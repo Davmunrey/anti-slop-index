@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use or adapt this material, credit it as below."
+title: "Anti-Slop Index"
+type: dataset
+authors:
+  - name: "Davmunrey and the Anti-Slop Index contributors"
+repository-code: "https://github.com/Davmunrey/anti-slop-index"
+url: "https://github.com/Davmunrey/anti-slop-index"
+license: CC-BY-4.0
+date-released: "2026-12-07"
+abstract: >-
+  A curated index of repositories that reduce generic AI output in writing,
+  code, interface design, charts, slides and chat replies, with short
+  distilled skills and a scorer for measuring them.

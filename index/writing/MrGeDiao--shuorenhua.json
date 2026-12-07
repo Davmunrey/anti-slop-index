@@ -1,0 +1,21 @@
+{
+  "repo": "MrGeDiao/shuorenhua",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "zh",
+    "en"
+  ],
+  "summary": "Rewrite rules with a plain mode, an audit-only mode and a numbered change list the user can undo item by item. Chinese first, with English.",
+  "verdict": "The numbered, reversible change list is worth copying. States that it neither detects AI nor passes detectors.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 2967,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

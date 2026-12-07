@@ -1,0 +1,21 @@
+{
+  "repo": "labarba/sciwrite",
+  "domain": "measurement",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "CC-BY-4.0 and BSD-3-Clause",
+  "languages": [
+    "en"
+  ],
+  "summary": "Audit skill for scientific prose, published with an eval that runs each test with and without the skill.",
+  "verdict": "Says nothing about AI text. Listed for its eval notes: 0.74 against 0.56 mean pass rate on single runs, and the skill failed to load in three of seven tests.",
+  "evidence": "evals",
+  "context_words": 3400,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1211,
+    "pushed": "2026-11-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

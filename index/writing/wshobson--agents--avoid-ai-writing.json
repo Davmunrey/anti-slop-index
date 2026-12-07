@@ -1,0 +1,22 @@
+{
+  "repo": "wshobson/agents",
+  "path": "plugins/avoid-ai-writing",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "From a marketplace of 91 plugins: a 1,205-word edition of avoid-ai-writing, submitted by that skill's own maintainer.",
+  "verdict": "A lighter load than the original, which remains the source. We found nothing else in the marketplace about generic output.",
+  "evidence": "none",
+  "context_words": 1205,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 43325,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

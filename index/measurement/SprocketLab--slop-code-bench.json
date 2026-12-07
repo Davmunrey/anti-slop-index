@@ -1,0 +1,20 @@
+{
+  "repo": "SprocketLab/slop-code-bench",
+  "domain": "measurement",
+  "kind": "benchmark",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Benchmark that scores how code erodes as an agent extends its own work across checkpoints, with a judge rubric of about 45 named patterns.",
+  "verdict": "The only benchmark we found that measures slop in code over time. It needs Docker and API keys. We did not read its results or the paper.",
+  "evidence": "benchmark",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 368,
+    "pushed": "2026-11-19",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

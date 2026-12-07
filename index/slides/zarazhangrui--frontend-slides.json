@@ -1,0 +1,21 @@
+{
+  "repo": "zarazhangrui/frontend-slides",
+  "domain": "slides",
+  "kind": "skill",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill for HTML decks with style presets, density modes, a rule to split a slide before shrinking its text, and screenshot checks.",
+  "verdict": "The most used slide skill, with an explicit paragraph on avoiding generic output. No tests or evals, and its presets push decorative gradients.",
+  "evidence": "none",
+  "context_words": 4150,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 34019,
+    "pushed": "2026-06-23",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

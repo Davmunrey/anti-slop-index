@@ -1,0 +1,21 @@
+{
+  "repo": "lennney/stop-that-shit",
+  "domain": "code",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill plus enforcing hooks against unrequested hardening, scope creep and editing during a read-only review.",
+  "verdict": "The only source with task modes (review, answer, change) that hooks can enforce. The guard machinery around it is large.",
+  "evidence": "tests",
+  "context_words": 1306,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 4213,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

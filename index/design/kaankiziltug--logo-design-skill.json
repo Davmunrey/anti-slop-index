@@ -1,0 +1,21 @@
+{
+  "repo": "kaankiziltug/logo-design-skill",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Logo skill with a pass for where marks drawn by a model fall short, and a script that audits the SVG.",
+  "verdict": "The only logo skill we found. Three evals are defined, with no results published.",
+  "evidence": "tests",
+  "context_words": 2550,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 8779,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "seyedehsanhadi/sloptrim",
+  "domain": "writing",
+  "kind": "linter",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Local linter, editor hooks and skill with 71 patterns, benchmarked on a published human and machine dataset.",
+  "verdict": "Honest about its limits: at the default threshold it catches little, and it says it is no authorship classifier. A cleaning flag strips invisible characters.",
+  "evidence": "benchmark",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 443,
+    "pushed": "2026-12-02",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

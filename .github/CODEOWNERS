@@ -1,0 +1,5 @@
+# Every change needs a maintainer's review. Skills and workflows are the
+# sensitive paths: a skill is instructions an agent will follow.
+*                   @Davmunrey
+/skills/            @Davmunrey
+/.github/           @Davmunrey

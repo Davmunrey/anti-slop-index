@@ -1,0 +1,20 @@
+{
+  "repo": "fairpr/fairpr",
+  "domain": "defences",
+  "kind": "github-action",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "GitHub Action and local command that put a doubtful pull request on hold with one comment. Contributors can run the same check first.",
+  "verdict": "The best design on paper: it never closes, has a dry-run mode and publishes a benchmark on 972 real pull requests. No adoption yet, and we did not read the report.",
+  "evidence": "benchmark",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 0,
+    "pushed": "2026-11-14",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "theclaymethod/unslop",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "Minimal-edit skill with a scanner, adversarial evals in CI and a published critique of its own output.",
+  "verdict": "The most self-critical project here: it found its output had become a recognisable clipped style. No license file, so link to it and copy nothing.",
+  "evidence": "evals",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1309,
+    "pushed": "2026-11-14",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

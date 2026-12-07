@@ -1,0 +1,20 @@
+{
+  "repo": "dmmulroy/anti-slop",
+  "domain": "code",
+  "kind": "linter",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Eighteen Oxlint rules for TypeScript and JavaScript that reject escape hatches such as double casts, module mocks and loose signatures.",
+  "verdict": "Well tested and deliberately strict. Its own README points readers to cloudflare/oxlint-config as the maintained option.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 6650,
+    "pushed": "2026-11-20",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

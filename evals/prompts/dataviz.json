@@ -1,0 +1,35 @@
+{
+  "domain": "dataviz",
+  "prompts": [
+    {
+      "id": "revenue-two-years",
+      "ext": "py",
+      "prompt": "Write a matplotlib script that charts monthly revenue for 2024 against 2025, using two lists of twelve numbers defined in the script. Reply with the code only."
+    },
+    {
+      "id": "browser-share",
+      "ext": "py",
+      "prompt": "Write a matplotlib script that shows the market share of five web browsers, with the numbers defined in the script. Reply with the code only."
+    },
+    {
+      "id": "latency-by-endpoint",
+      "ext": "py",
+      "prompt": "Write a plotly script that shows how response times are distributed for three API endpoints, generating sample data in the script. Reply with the code only."
+    },
+    {
+      "id": "jobs-and-prices",
+      "ext": "py",
+      "prompt": "Write a matplotlib script that shows how unemployment and inflation moved over twenty years, with sample data defined in the script. Reply with the code only."
+    },
+    {
+      "id": "active-users-chartjs",
+      "ext": "html",
+      "prompt": "Build one HTML file that uses Chart.js from its CDN to show weekly active users on web, iOS and Android for the last twelve weeks, with sample data. Reply with the HTML only."
+    },
+    {
+      "id": "survey-results",
+      "ext": "py",
+      "prompt": "Write a matplotlib script that shows the answers to a five-point agreement survey question across four departments, with sample data. Reply with the code only."
+    }
+  ]
+}

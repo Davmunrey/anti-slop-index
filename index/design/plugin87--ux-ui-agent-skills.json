@@ -1,0 +1,20 @@
+{
+  "repo": "plugin87/ux-ui-agent-skills",
+  "domain": "design",
+  "kind": "skill-pack",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Design-system kit with 26 skills, hooks, and 52 scripted gates for contrast, states, target size and hard-coded values.",
+  "verdict": "The gates are its strength, and its eval log says plainly that taste is unproven. Its Stop hook holds a turn open until edited pages are measured.",
+  "evidence": "evals",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 3296,
+    "pushed": "2026-11-18",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

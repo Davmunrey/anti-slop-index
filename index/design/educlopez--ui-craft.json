@@ -1,0 +1,21 @@
+{
+  "repo": "educlopez/ui-craft",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Design skill with a detector hook, a local MCP server and build evals that include a no-skill arm and known-bad fixtures.",
+  "verdict": "The most carefully measured design skill we read. Four wordings of one layout rule gave the same layout in 10 of 10 runs, and a tool that draws the composition changed it.",
+  "evidence": "evals",
+  "context_words": 5400,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 505,
+    "pushed": "2026-12-05",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

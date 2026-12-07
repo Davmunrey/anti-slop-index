@@ -1,0 +1,21 @@
+{
+  "repo": "Nanako0129/sepia",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Research-led writing skill covering calibration, what to add back, deletion tests and a list of false positives. Tuned to pass no detector.",
+  "verdict": "The deepest source on overcorrection. Heavy: about 2,700 words plus references several times that size, and many citations we could not verify.",
+  "evidence": "evals",
+  "context_words": 2700,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 4056,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

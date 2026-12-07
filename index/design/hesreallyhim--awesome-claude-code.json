@@ -1,0 +1,20 @@
+{
+  "repo": "hesreallyhim/awesome-claude-code",
+  "domain": "design",
+  "kind": "list",
+  "tier": "niche",
+  "license": "CC-BY-NC-ND-4.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Annotated list of about 280 Claude Code resources, with sections on design and on prose quality.",
+  "verdict": "The most selective of the general lists we checked, with 19 entries on these two topics. Its licence forbids derivatives, so we link to it and copy nothing.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 59573,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

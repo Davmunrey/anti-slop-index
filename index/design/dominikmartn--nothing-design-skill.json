@@ -1,0 +1,21 @@
+{
+  "repo": "dominikmartn/nothing-design-skill",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "One industrial monochrome style with fixed fonts and tokens, inspired by the Nothing brand.",
+  "verdict": "A look to apply on request. It tells the agent never to trigger on its own, which is the right behaviour for a style preset.",
+  "evidence": "none",
+  "context_words": 1430,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 2926,
+    "pushed": "2026-11-10",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

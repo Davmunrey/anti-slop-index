@@ -1,0 +1,60 @@
+name: Propose a rule
+description: Propose a new scorer rule or a new line in a skill.
+title: "Rule: "
+labels: ["rule"]
+body:
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where it goes
+      options:
+        - Scorer rule (a pattern a script can detect)
+        - Skill line (guidance a model has to judge)
+        - Both
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Writing
+        - Code
+        - Interface design
+        - Charts and data visualization
+        - Slides
+    validations:
+      required: true
+  - type: textarea
+    id: pattern
+    attributes:
+      label: The pattern
+      description: What does a reader or reviewer see, and why does it read as generated?
+    validations:
+      required: true
+  - type: textarea
+    id: match
+    attributes:
+      label: Examples that should be caught
+      description: At least two, one per line.
+    validations:
+      required: true
+  - type: textarea
+    id: nomatch
+    attributes:
+      label: Examples that should not be caught
+      description: At least one piece of ordinary human work that looks similar.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Two independent sources that list this pattern, or eval numbers showing it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: tradeoff
+    attributes:
+      label: What it replaces
+      description: Skills have a word budget. If the skill is full, which line would you cut or merge?

@@ -1,0 +1,21 @@
+{
+  "repo": "yetone/kill-ai-slop",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "core",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill, a taxonomy of 35 tells with search patterns and false-positive notes, and a scanner with no dependencies.",
+  "verdict": "Best signal per word. It also covers the looks models adopt when told to avoid the first set, such as the tasteful terminal.",
+  "evidence": "tests",
+  "context_words": 900,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1495,
+    "pushed": "2026-09-15",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "url": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+  "slug": "wikipedia-signs-of-ai-writing",
+  "title": "Wikipedia: Signs of AI writing",
+  "domain": "writing",
+  "kind": "field-guide",
+  "tier": "core",
+  "license": "CC-BY-SA-4.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "The guide Wikipedia editors keep for spotting generated text. Most lists on GitHub descend from it.",
+  "verdict": "The root source. It now also lists signs of human writing and tells that have stopped working, which several popular repositories still ban.",
+  "evidence": "examples",
+  "added": "2026-12-07"
+}

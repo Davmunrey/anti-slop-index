@@ -1,0 +1,21 @@
+{
+  "repo": "ayghri/i-have-adhd",
+  "domain": "chat-style",
+  "kind": "skill",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Ten rules for replies that lead with the answer, each with a bad and a good example, and a check to run before sending.",
+  "verdict": "Clear, short and widely adopted. Its results file is honest: a blind eval gain of about 0.4 points, a release gate that failed, and one rule that caused a regression.",
+  "evidence": "evals",
+  "context_words": 1250,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 65222,
+    "pushed": "2026-12-06",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

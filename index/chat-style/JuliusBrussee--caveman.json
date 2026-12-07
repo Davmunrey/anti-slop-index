@@ -1,0 +1,21 @@
+{
+  "repo": "JuliusBrussee/caveman",
+  "domain": "chat-style",
+  "kind": "skill",
+  "tier": "core",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Terse-reply skill inside a larger token-saving toolset, with a list of the cases where full prose is required.",
+  "verdict": "Good core rules and candid numbers: 3% less output than a plain request to be concise, and about no change in total cost. Only the 740-word skill matters here.",
+  "evidence": "benchmark",
+  "context_words": 740,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 125421,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

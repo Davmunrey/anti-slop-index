@@ -1,0 +1,20 @@
+{
+  "repo": "dani-z/frontend-design-skill-benchmark",
+  "domain": "design",
+  "kind": "benchmark",
+  "tier": "niche",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "Three prompts run once each with and without an older Anthropic frontend skill, graded by a model.",
+  "verdict": "Cautionary evidence. The headline of 100% against 28% rests on circular checks, and the winning pages show looks that current skills flag.",
+  "evidence": "benchmark",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 24,
+    "pushed": "2026-03-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

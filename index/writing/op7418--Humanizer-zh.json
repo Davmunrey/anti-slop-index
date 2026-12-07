@@ -1,0 +1,20 @@
+{
+  "repo": "op7418/Humanizer-zh",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "zh"
+  ],
+  "summary": "Chinese port of the humanizer skill, rewritten to stop editing ordinary parallelism, dashes and connectives by default.",
+  "verdict": "The reference entry for Simplified Chinese. States that it proves nothing about authorship and promises nothing about detectors.",
+  "evidence": "examples",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 24533,
+    "pushed": "2026-09-23",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "43081j/ai-policy",
+  "domain": "defences",
+  "kind": "policy",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Four versioned AI contribution policies that a project can copy, with a site that helps pick one.",
+  "verdict": "The clean reference for maintainers who want a written policy and no bot. Each policy runs between 128 and 402 words.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 73,
+    "pushed": "2026-12-02",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

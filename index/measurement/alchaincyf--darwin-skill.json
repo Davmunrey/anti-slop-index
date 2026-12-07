@@ -1,0 +1,20 @@
+{
+  "repo": "alchaincyf/darwin-skill",
+  "domain": "measurement",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "zh"
+  ],
+  "summary": "Chinese skill that keeps an edit to another skill only if blind-judged outputs improve against a bare-model baseline.",
+  "verdict": "The most relevant of the skill-tuning tools: it judges what a skill produces and ignores how the file reads. We did not verify the papers it cites.",
+  "evidence": "examples",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 7211,
+    "pushed": "2026-12-05",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

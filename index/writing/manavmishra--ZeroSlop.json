@@ -1,0 +1,21 @@
+{
+  "repo": "manavmishra/ZeroSlop",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Writing skill with a local scorer and a large bench folder of saved comparisons against three rival skills.",
+  "verdict": "Sound hard rules and the most evidence in its batch. Rivals are scored with its own metric, about 10,000 words load before work starts, and the plugin registers a hosted service.",
+  "evidence": "benchmark",
+  "context_words": 10100,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 187,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

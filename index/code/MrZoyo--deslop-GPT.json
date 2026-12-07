@@ -1,0 +1,21 @@
+{
+  "repo": "MrZoyo/deslop-GPT",
+  "domain": "code",
+  "kind": "skill",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Deletion-first cleanup skill for test bloat, verification theatre and speculative fallbacks, with paired delete and preserve eval cases.",
+  "verdict": "Small audience, highest rigour. Its published results also show the risk: behaviour preservation fell as deletion recall rose.",
+  "evidence": "evals",
+  "context_words": 2219,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 145,
+    "pushed": "2026-10-06",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

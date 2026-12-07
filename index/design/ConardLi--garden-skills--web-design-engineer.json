@@ -1,0 +1,22 @@
+{
+  "repo": "ConardLi/garden-skills",
+  "path": "skills/web-design-engineer",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "From a pack of six production skills: a 5,300-word design skill that gives each rule against a cliché a reason and an exception.",
+  "verdict": "Forbids fabricated statistics and logos. It also bans a font list and tells the agent to aim to stun, and the README opens with an advert.",
+  "evidence": "none",
+  "context_words": 5330,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 16386,
+    "pushed": "2026-11-19",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

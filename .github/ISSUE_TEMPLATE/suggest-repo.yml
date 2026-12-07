@@ -1,0 +1,66 @@
+name: Suggest a repository
+description: Propose a repository for the index. You can also open a pull request directly.
+title: "Add: owner/name"
+labels: ["index"]
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: Repository
+      placeholder: https://github.com/owner/name
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Writing
+        - Code
+        - Interface design
+        - Charts and data visualization
+        - Slides
+        - Images
+        - Video and motion
+        - Agent reply style
+        - Measurement
+        - Defences
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What it does
+      description: One or two plain sentences in your own words, not the README tagline.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What it adds
+      description: What does it do that the entries already listed in that area do not?
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: Evidence that it works
+      options:
+        - None that I found
+        - Before and after examples
+        - Tests
+        - Evals with numbers
+        - A benchmark
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I have read the repository's main files, not only its README.
+          required: true
+        - label: Its purpose is not to evade AI detectors, plagiarism checkers or watermarks.
+          required: true
+        - label: If this is my own project, I have said so above.
+          required: true

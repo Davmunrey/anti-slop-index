@@ -1,0 +1,20 @@
+{
+  "repo": "alvi-se/ai-ublock-blacklist",
+  "domain": "defences",
+  "kind": "blocklist",
+  "tier": "core",
+  "license": "GPL-3.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Blocklists of AI content farms for uBlock Origin and uBlacklist, generated from JSON with a reason and references for each site.",
+  "verdict": "The best-kept list. It documents how to recognise a farm and blocks the offending blog, leaving the platform that hosts it alone.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 737,
+    "pushed": "2026-12-06",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

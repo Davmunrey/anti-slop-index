@@ -1,0 +1,21 @@
+{
+  "repo": "talhapythoneer/anti-sycophancy-prompt",
+  "domain": "chat-style",
+  "kind": "prompt",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A 760-word system prompt against flattery and agreement by default, with 42 cited sources.",
+  "verdict": "Clear and small: judge the content, hold a position unless given new evidence, never open with praise. States its own limit.",
+  "evidence": "none",
+  "context_words": 760,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 29,
+    "pushed": "2026-09-16",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "miqdadbadjuber/anti-slop",
+  "domain": "design",
+  "kind": "skill-pack",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Rule packs for interface, copy, code and mobile work, with each tell written as tell, why and fix.",
+  "verdict": "Clearest statement that a filter without a direction gives a sterile default. Large, and it ships an always-on rule that makes the agent announce itself.",
+  "evidence": "examples",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 11016,
+    "pushed": "2026-12-06",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

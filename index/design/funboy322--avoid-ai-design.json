@@ -1,0 +1,21 @@
+{
+  "repo": "funboy322/avoid-ai-design",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill, detector and a cited catalogue of tells graded by who would notice them, with a section on what gets blamed too often.",
+  "verdict": "The best-cited catalogue, and candid: it records that its own demo overcorrected twice. The catalogue runs to about 10,000 words.",
+  "evidence": "tests",
+  "context_words": 2300,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 189,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

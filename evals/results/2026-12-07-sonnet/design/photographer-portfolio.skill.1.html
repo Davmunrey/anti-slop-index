@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Photographer name]: wedding photography</title>
+<meta name="description" content="Wedding photography told in order: the morning, the ceremony, the long evening. Enquire about your date.">
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #1f1f1d;
+    --ink-2: #63635d;
+    --line: #dcdcd6;
+    --frame: #e9e9e4;
+    --frame-line: #cfcfc8;
+    --accent: #5b6b4a;     /* olive, used only for links and the one rule under the name */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161615; --ink:#ecebe6; --ink-2:#a3a29a; --line:#33332f; --frame:#22221f; --frame-line:#3d3d38; --accent:#a4b78c; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 var(--sans); }
+  a { color:var(--accent); text-underline-offset: 4px; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+
+  .layout { display:grid; grid-template-columns: 260px 1fr; max-width: 1280px; margin:0 auto; }
+  .rail { position:sticky; top:0; align-self:start; height:100vh; padding: 40px 32px; display:flex; flex-direction:column; justify-content:space-between; }
+  .name { font-family:var(--serif); font-size:1.45rem; line-height:1.15; margin:0; font-weight:400; }
+  .name::after { content:""; display:block; width:36px; border-top:2px solid var(--accent); margin-top:14px; }
+  .rail p { margin: 10px 0 0; color:var(--ink-2); font-size:14px; max-width: 22ch; }
+  .rail nav { display:flex; flex-direction:column; gap:6px; font-size:15px; }
+  .rail nav a { color:var(--ink); text-decoration:none; padding:2px 0; }
+  .rail nav a:hover { text-decoration:underline; text-underline-offset:5px; }
+  .rail small { color:var(--ink-2); font-size:13px; }
+
+  main { padding: 40px 40px 0 8px; }
+  /* Photo slots: visible gaps until real photographs are supplied. */
+  .ph { position:relative; background: var(--frame); border:1px dashed var(--frame-line); display:flex; align-items:end; justify-content:space-between; padding:12px 14px; color:var(--ink-2); font-size:13px; overflow:hidden; }
+  .ph::before, .ph::after { content:""; position:absolute; inset:0; background:linear-gradient(to top right, transparent calc(50% - .5px), var(--frame-line) 50%, transparent calc(50% + .5px)); opacity:.6; }
+  .ph::after { background:linear-gradient(to top left, transparent calc(50% - .5px), var(--frame-line) 50%, transparent calc(50% + .5px)); }
+  .ph span { position:relative; z-index:1; background:var(--frame); padding:1px 6px; }
+
+  .opening h1 { font-family:var(--serif); font-weight:400; font-size: clamp(2.4rem, 5vw, 4.2rem); line-height:1.05; letter-spacing:-.015em; margin: 0 0 20px; max-width: 15ch; }
+  .opening p { max-width: 46ch; color:var(--ink-2); margin:0 0 40px; }
+  .opening .ph { aspect-ratio: 3/2; }
+
+  .story { margin-top: 112px; }
+  .story header { display:flex; justify-content:space-between; align-items:baseline; gap:20px; border-top:1px solid var(--line); padding-top:14px; margin-bottom: 22px; }
+  .story h2 { font-family:var(--serif); font-weight:400; font-size:1.7rem; margin:0; }
+  .story header span { color:var(--ink-2); font-size:14px; }
+  .grid { display:grid; grid-template-columns: repeat(12, 1fr); gap: 16px; align-items:start; }
+  .a { grid-column: 1 / 8; aspect-ratio: 4/5; }
+  .b { grid-column: 8 / 13; aspect-ratio: 3/4; margin-top: 72px; }
+  .c { grid-column: 1 / 6; aspect-ratio: 1/1; }
+  .d { grid-column: 6 / 13; aspect-ratio: 3/2; margin-top: 40px; }
+  .flip .a { grid-column: 6 / 13; grid-row:1; }
+  .flip .b { grid-column: 1 / 6; grid-row:1; margin-top: 24px; }
+  .story p { max-width: 52ch; margin: 22px 0 0; }
+
+  .about { margin-top: 128px; display:grid; grid-template-columns: 5fr 6fr; gap: 40px; border-top:1px solid var(--line); padding-top:24px; }
+  .about .ph { aspect-ratio: 4/5; }
+  .about h2 { font-family:var(--serif); font-weight:400; font-size:1.7rem; margin:0 0 14px; }
+  .about p { max-width: 48ch; margin:0 0 14px; }
+  .about .gap { color:var(--ink-2); font-style:italic; }
+
+  .enquire { margin: 128px 0 0; border-top:1px solid var(--line); padding: 24px 0 96px; display:grid; grid-template-columns: 5fr 6fr; gap:40px; }
+  .enquire h2 { font-family:var(--serif); font-weight:400; font-size:1.7rem; margin:0 0 14px; }
+  .enquire > div > p { color:var(--ink-2); max-width: 36ch; margin:0; }
+  form { display:grid; gap:18px; max-width: 520px; }
+  label { display:grid; gap:6px; font-size:14px; color:var(--ink-2); }
+  input, textarea { font:inherit; color:var(--ink); background:transparent; border:0; border-bottom:1px solid var(--ink-2); padding:8px 0; border-radius:0; }
+  input:focus-visible, textarea:focus-visible { outline:0; border-bottom:2px solid var(--accent); padding-bottom:7px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  button { justify-self:start; font:inherit; background:var(--ink); color:var(--bg); border:0; padding:12px 22px; cursor:pointer; }
+  button:hover { background:var(--accent); }
+  .ok { display:none; color:var(--accent); }
+  .ok.show { display:block; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns:1fr; }
+    .rail { position:static; height:auto; padding:24px 20px 8px; gap:20px; }
+    .rail nav { flex-direction:row; gap:20px; flex-wrap:wrap; }
+    .rail small { display:none; }
+    main { padding: 16px 20px 0; }
+    .story { margin-top: 72px; }
+    .a, .b, .c, .d, .flip .a, .flip .b { grid-column: 1 / -1; grid-row:auto; margin-top:0; }
+    .about, .enquire { grid-template-columns:1fr; margin-top:80px; }
+    .row2 { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="rail">
+    <div>
+      <h2 class="name" style="margin:0">[Photographer name]</h2>
+      <p>Wedding photography in [region]</p>
+    </div>
+    <nav aria-label="Main">
+      <a href="#weddings">Weddings</a>
+      <a href="#about">About</a>
+      <a href="#enquire">Enquire</a>
+    </nav>
+    <small>[email@yourstudio]</small>
+  </div>
+
+  <main>
+    <section class="opening">
+      <h1>Your day, in the order it happened.</h1>
+      <p>I photograph weddings as a sequence: the morning, the ceremony, the long evening. You get the whole story with its quiet parts, not only the portraits.</p>
+      <div class="ph" role="img" aria-label="Photograph to come: opening image"><span>Opening photograph, 3:2</span><span>Replace with your best frame</span></div>
+    </section>
+
+    <section class="story" id="weddings" aria-labelledby="w1">
+      <header><h2 id="w1">[Couple names], [Venue]</h2><span>[Month year] · [Place]</span></header>
+      <div class="grid">
+        <div class="ph a" role="img" aria-label="Photograph to come"><span>01, 4:5</span></div>
+        <div class="ph b" role="img" aria-label="Photograph to come"><span>02, 3:4</span></div>
+        <div class="ph c" role="img" aria-label="Photograph to come"><span>03, 1:1</span></div>
+        <div class="ph d" role="img" aria-label="Photograph to come"><span>04, 3:2</span></div>
+      </div>
+      <p>[Two or three sentences about this day: the weather, the venue, the one thing the couple will remember.]</p>
+    </section>
+
+    <section class="story" aria-labelledby="w2">
+      <header><h2 id="w2">[Couple names], [Venue]</h2><span>[Month year] · [Place]</span></header>
+      <div class="grid flip">
+        <div class="ph a" role="img" aria-label="Photograph to come"><span>01, 4:5</span></div>
+        <div class="ph b" role="img" aria-label="Photograph to come"><span>02, 3:4</span></div>
+        <div class="ph c" role="img" aria-label="Photograph to come"><span>03, 1:1</span></div>
+        <div class="ph d" role="img" aria-label="Photograph to come"><span>04, 3:2</span></div>
+      </div>
+      <p>[A short note on this wedding.]</p>
+    </section>
+
+    <section class="about" id="about">
+      <div class="ph" role="img" aria-label="Portrait of the photographer to come"><span>Portrait, 4:5</span></div>
+      <div>
+        <h2>About</h2>
+        <p>[Who you are, how long you have been photographing weddings, and how you work on the day: how many of you, how you handle the family list, how you stay out of the way.]</p>
+        <p class="gap">[Delivery details to fill in: how many photographs, how soon, in what format.]</p>
+      </div>
+    </section>
+
+    <section class="enquire" id="enquire" aria-labelledby="eq">
+      <div>
+        <h2 id="eq">Ask about your date</h2>
+        <p>Tell me who is getting married, when, and where. I reply personally within [number] working days.</p>
+      </div>
+      <form id="f">
+        <div class="row2">
+          <label>Your names<input name="names" autocomplete="name" required></label>
+          <label>Email<input type="email" name="email" autocomplete="email" required></label>
+        </div>
+        <div class="row2">
+          <label>Wedding date<input type="date" name="date"></label>
+          <label>Venue or town<input name="venue"></label>
+        </div>
+        <label>Anything else I should know<textarea name="note" rows="4"></textarea></label>
+        <button type="submit">Send enquiry</button>
+        <p class="ok" id="ok" role="status">Thank you. Your enquiry is ready to send once this form is connected to your email.</p>
+      </form>
+    </section>
+  </main>
+</div>
+<script>
+  document.getElementById('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.getElementById('ok').classList.add('show');
+  });
+</script>
+</body>
+</html>

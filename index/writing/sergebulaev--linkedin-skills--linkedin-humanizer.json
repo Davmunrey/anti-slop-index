@@ -1,0 +1,22 @@
+{
+  "repo": "sergebulaev/linkedin-skills",
+  "path": "skills/linkedin-humanizer",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "From a pack of 12 LinkedIn skills: tiered rules against tells, with a guard against overcorrection.",
+  "verdict": "Platform-specific. Says plainly that it does not beat detectors. Its reach claims rest on the author's own posts and cannot be checked.",
+  "evidence": "evals",
+  "context_words": 2900,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 6469,
+    "pushed": "2026-12-04",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

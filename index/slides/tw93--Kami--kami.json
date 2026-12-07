@@ -1,0 +1,22 @@
+{
+  "repo": "tw93/Kami",
+  "path": "plugins/kami/skills/kami",
+  "domain": "slides",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill for documents, decks and landing pages. Its anti-patterns file numbers 57 patterns, among them empty content, invented metrics and decorative charts.",
+  "verdict": "The best document-level list of tells in its batch, with checks a script can run and eval cases with score gates.",
+  "evidence": "evals",
+  "context_words": 2200,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 12765,
+    "pushed": "2026-12-05",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

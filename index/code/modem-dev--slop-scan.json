@@ -1,0 +1,20 @@
+{
+  "repo": "modem-dev/slop-scan",
+  "domain": "code",
+  "kind": "scanner",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Scanner for JavaScript and TypeScript that flags catch-block behaviour, pass-through wrappers and generic casts, with a delta mode for CI.",
+  "verdict": "Small and evidence-minded: compared on nine AI-built repositories against nine mature ones, all chosen by its author.",
+  "evidence": "benchmark",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 343,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

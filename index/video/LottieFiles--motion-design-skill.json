@@ -1,0 +1,21 @@
+{
+  "repo": "LottieFiles/motion-design-skill",
+  "domain": "video",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Motion fundamentals for agents: timing, easing and choreography, with a severity checklist.",
+  "verdict": "Sound basics with no anti-slop aim. Some of its advice, such as always building an ambient layer, is what other entries flag.",
+  "evidence": "none",
+  "context_words": 1840,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 4257,
+    "pushed": "2026-11-23",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

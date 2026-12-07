@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/Davmunrey/anti-slop-index/discussions
+    about: Ask in Discussions if it is not a concrete entry, rule or bug.
+  - name: Security report
+    url: https://github.com/Davmunrey/anti-slop-index/security/advisories/new
+    about: Report a harmful skill or a vulnerability privately.

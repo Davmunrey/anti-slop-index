@@ -1,0 +1,21 @@
+{
+  "repo": "NB-Corp/gpt-with-taste",
+  "domain": "chat-style",
+  "kind": "prompt",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Standing prompts and turn reminders for GPT coding agents, packaged for 12 tools.",
+  "verdict": "Distinctive reply rules: disclose only what changes the reader's next action, and drop the list of what was left alone. Tuned for GPT models.",
+  "evidence": "examples",
+  "context_words": 3950,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1125,
+    "pushed": "2026-12-05",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

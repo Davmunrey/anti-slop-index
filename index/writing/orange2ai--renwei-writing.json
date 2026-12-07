@@ -1,0 +1,20 @@
+{
+  "repo": "orange2ai/renwei-writing",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "Custom",
+  "languages": [
+    "zh"
+  ],
+  "summary": "Chinese skill that edits a person's own draft with as few changes as possible.",
+  "verdict": "Runs its tell checklist only on sentences the agent itself changed. A two-day repository with one case study, and its licence restricts commercial use.",
+  "evidence": "examples",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1138,
+    "pushed": "2026-06-13",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

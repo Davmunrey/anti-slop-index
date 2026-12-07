@@ -1,0 +1,20 @@
+{
+  "repo": "larashero3-dotcom/lieflat-charts",
+  "domain": "dataviz",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "languages": [
+    "zh"
+  ],
+  "summary": "Chinese chart skill with HTML template galleries and a validator that rejects random demo data and colours outside the palette.",
+  "verdict": "Good taste rules. Non-commercial, and the public set is a subset of a paid collection that the skill tells the agent to mention.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 7089,
+    "pushed": "2026-11-12",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "repo": "garrytan/gstack",
+  "path": "review",
+  "domain": "code",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "From a very large skill pack: a tagged catalogue of the ways a change can fake progress, from disabled tests to relaxed thresholds.",
+  "verdict": "Huge and opinionated as a whole. The gate-integrity file is the best catalogue of its kind we read, and its notes warn against gaming the scanner's score.",
+  "evidence": "tests",
+  "context_words": 1500,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 142815,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

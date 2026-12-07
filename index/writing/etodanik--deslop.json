@@ -1,0 +1,21 @@
+{
+  "repo": "etodanik/deslop",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill, scanner and blind A/B tests of its own passes, with the numbers published.",
+  "verdict": "Small audience, strong evidence. Shows that a second pass makes text worse and that a model misses its own tells without a sentence-by-sentence check.",
+  "evidence": "evals",
+  "context_words": 2100,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 56,
+    "pushed": "2026-11-17",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

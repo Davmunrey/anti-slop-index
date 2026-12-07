@@ -1,0 +1,21 @@
+{
+  "repo": "erkamyaman/unslop-anything",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill and detector that put user friction and truthfulness ahead of looks, backed by a study of 5 million app store reviews.",
+  "verdict": "The only source that ranks priorities with data: people leave over crashes, paywalls and login, rarely over a gradient. Builds on three other entries, with credit.",
+  "evidence": "tests",
+  "context_words": 2200,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 3311,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

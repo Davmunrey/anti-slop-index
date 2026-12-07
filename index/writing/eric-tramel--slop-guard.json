@@ -1,0 +1,20 @@
+{
+  "repo": "eric-tramel/slop-guard",
+  "domain": "writing",
+  "kind": "linter",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Rule-based prose scorer with 24 rules at word, sentence, paragraph and passage level, as a command line tool and MCP server.",
+  "verdict": "Clean and small. Ships tools for fitting weights against a human baseline, with no published accuracy figures.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 173,
+    "pushed": "2026-07-09",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

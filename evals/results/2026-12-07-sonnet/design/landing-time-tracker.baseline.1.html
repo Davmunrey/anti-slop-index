@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tempo - Time tracking for freelancers</title>
+<style>
+  :root {
+    --ink: #1b1f3b;
+    --muted: #5d6385;
+    --brand: #5b5bf0;
+    --brand-dark: #4343cc;
+    --bg: #f7f8fc;
+    --card: #ffffff;
+    --accent: #ffb547;
+    --line: #e4e6f2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
+  a { color: inherit; text-decoration: none; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 20px 0; }
+  nav { display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-weight: 800; font-size: 22px; letter-spacing: -0.5px; }
+  .logo span { color: var(--brand); }
+  nav ul { display: flex; gap: 28px; list-style: none; align-items: center; }
+  nav ul a { color: var(--muted); font-weight: 500; }
+  nav ul a:hover { color: var(--ink); }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 10px; font-weight: 600; background: var(--brand); color: #fff; transition: background .2s, transform .2s; }
+  .btn:hover { background: var(--brand-dark); transform: translateY(-1px); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn.ghost:hover { background: #fff; }
+  .hero { text-align: center; padding: 80px 0 60px; }
+  .badge { display: inline-block; background: #ececff; color: var(--brand-dark); padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; margin-bottom: 24px; }
+  h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.1; letter-spacing: -1.5px; max-width: 760px; margin: 0 auto 20px; }
+  .hero p.lead { font-size: 20px; color: var(--muted); max-width: 560px; margin: 0 auto 32px; }
+  .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .note { margin-top: 16px; font-size: 14px; color: var(--muted); }
+  .mock { margin: 56px auto 0; max-width: 720px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 30px 60px -30px rgba(40,40,120,.3); padding: 28px; text-align: left; }
+  .mock-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .timer { font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pill { background: #e8f8ee; color: #1a8a47; font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 999px; }
+  .entry { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .entry small { color: var(--muted); display: block; }
+  .entry b { font-variant-numeric: tabular-nums; }
+  section { padding: 72px 0; }
+  h2 { font-size: 36px; letter-spacing: -1px; text-align: center; margin-bottom: 12px; }
+  .sub { text-align: center; color: var(--muted); max-width: 520px; margin: 0 auto 48px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
+  .icon { width: 44px; height: 44px; border-radius: 12px; background: #ececff; display: grid; place-items: center; font-size: 22px; margin-bottom: 16px; }
+  .card h3 { margin-bottom: 8px; font-size: 18px; }
+  .card p { color: var(--muted); font-size: 15px; }
+  .steps { counter-reset: s; }
+  .steps .card { position: relative; }
+  .steps .card::before { counter-increment: s; content: counter(s); position: absolute; top: -16px; left: 24px; background: var(--accent); color: var(--ink); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; }
+  .quote { background: var(--ink); color: #fff; border-radius: 24px; padding: 56px 40px; text-align: center; }
+  .quote p { font-size: 24px; max-width: 640px; margin: 0 auto 20px; line-height: 1.4; }
+  .quote span { color: #aab0e0; font-size: 15px; }
+  .final { text-align: center; }
+  footer { border-top: 1px solid var(--line); padding: 32px 0; color: var(--muted); font-size: 14px; }
+  footer .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  @media (max-width: 640px) { nav ul li:not(:last-child) { display: none; } .timer { font-size: 32px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <nav>
+      <a href="#" class="logo">Tempo<span>.</span></a>
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#start">Pricing</a></li>
+        <li><a href="#start" class="btn">Start free</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="container hero">
+    <span class="badge">Built for solo professionals</span>
+    <h1>Track every billable minute. Get paid for all of them.</h1>
+    <p class="lead">Tempo turns your hours into clean timesheets and invoices, so you can spend less time on admin and more time on client work.</p>
+    <div class="cta-row">
+      <a href="#start" class="btn">Start your free trial</a>
+      <a href="#how" class="btn ghost">See how it works</a>
+    </div>
+    <p class="note">No credit card required. 14 days free.</p>
+
+    <div class="mock" aria-label="App preview">
+      <div class="mock-top">
+        <div>
+          <small style="color:var(--muted)">Brand refresh - Northwind Studio</small>
+          <div class="timer">02:14:36</div>
+        </div>
+        <span class="pill">Running</span>
+      </div>
+      <div class="entry"><div>Homepage wireframes<small>Today, 9:00 - 11:30</small></div><b>2h 30m</b></div>
+      <div class="entry"><div>Client call<small>Yesterday</small></div><b>0h 45m</b></div>
+      <div class="entry"><div>Logo exploration<small>Yesterday</small></div><b>3h 10m</b></div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="container">
+      <h2>Everything you need, nothing you don't</h2>
+      <p class="sub">A simple tool that fits the way independent work actually happens.</p>
+      <div class="grid">
+        <div class="card"><div class="icon">⏱</div><h3>One-click timer</h3><p>Start tracking from your browser, desktop or phone. Forgot to start? Add time after the fact.</p></div>
+        <div class="card"><div class="icon">📁</div><h3>Projects and clients</h3><p>Organize work by client with their own rates, budgets and alerts before you go over.</p></div>
+        <div class="card"><div class="icon">🧾</div><h3>Instant invoices</h3><p>Turn tracked hours into a professional invoice in seconds and send it with a link to pay.</p></div>
+        <div class="card"><div class="icon">📊</div><h3>Clear reports</h3><p>See where your week goes, which clients are most profitable and what your real hourly rate is.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="container">
+      <h2>Up and running in three steps</h2>
+      <p class="sub">Most freelancers are tracking within five minutes.</p>
+      <div class="grid steps">
+        <div class="card"><h3>Add a client</h3><p>Set a name and hourly rate, or a fixed project fee.</p></div>
+        <div class="card"><h3>Track your time</h3><p>Press start while you work. Tempo does the counting.</p></div>
+        <div class="card"><h3>Send the invoice</h3><p>Review your hours, click once and get paid faster.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="quote">
+        <p>"I used to lose about five billable hours a week. Tempo paid for itself in the first month."</p>
+        <span>Maya R., freelance designer</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="start" class="final">
+    <div class="container">
+      <h2>Ready to value your time?</h2>
+      <p class="sub">Join thousands of freelancers who track smarter and invoice faster.</p>
+      <a href="#" class="btn">Start your free trial</a>
+      <p class="note">Plans from $9/month after your trial.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <span>&copy; 2026 Tempo. All rights reserved.</span>
+    <span><a href="#">Privacy</a> &middot; <a href="#">Terms</a> &middot; <a href="#">Contact</a></span>
+  </div>
+</footer>
+</body>
+</html>

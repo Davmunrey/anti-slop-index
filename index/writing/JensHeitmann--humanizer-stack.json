@@ -1,0 +1,20 @@
+{
+  "repo": "JensHeitmann/humanizer-stack",
+  "domain": "writing",
+  "kind": "skill-pack",
+  "tier": "niche",
+  "license": "MIT, modified",
+  "languages": [
+    "en"
+  ],
+  "summary": "An older copy of the blader tell list, paired with a skill that audits the outline of a piece before its sentences.",
+  "verdict": "The structural audit is the one original part. It has no tests, and the README promotes the author's community.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 390,
+    "pushed": "2026-07-24",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

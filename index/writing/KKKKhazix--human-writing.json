@@ -1,0 +1,20 @@
+{
+  "repo": "KKKKhazix/human-writing",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "zh"
+  ],
+  "summary": "Chinese drafting and revision skill for non-fiction and fiction, with a regex prose checker.",
+  "verdict": "Will not draft long non-fiction without five sourced materials. Its total bans on em dashes and most colons are house style, and nothing measures its effect.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 4890,
+    "pushed": "2026-11-15",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

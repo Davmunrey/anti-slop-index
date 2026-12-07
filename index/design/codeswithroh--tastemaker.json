@@ -1,0 +1,21 @@
+{
+  "repo": "codeswithroh/tastemaker",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Generates a palette per project against a computed contrast matrix, and keeps a style lock and a log of past layouts.",
+  "verdict": "Frank that only contrast is verified. The rules file runs to about 9,600 words, and a page without scroll animation counts as a skipped step.",
+  "evidence": "tests",
+  "context_words": 9570,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 650,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

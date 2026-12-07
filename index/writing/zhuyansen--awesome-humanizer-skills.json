@@ -1,0 +1,20 @@
+{
+  "repo": "zhuyansen/awesome-humanizer-skills",
+  "domain": "writing",
+  "kind": "list",
+  "tier": "niche",
+  "license": "CC0-1.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "List of 316 repositories with an end-to-end test of 41 tools on three texts, judged by one model.",
+  "verdict": "The cross-tool test is the useful part: no tool rewrote structure. Selection is done by a model, and tools built to defeat detectors sit beside writing aids.",
+  "evidence": "evals",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 24,
+    "pushed": "2026-12-06",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

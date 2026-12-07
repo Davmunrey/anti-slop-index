@@ -1,0 +1,21 @@
+{
+  "repo": "LeonardNJU/code-humanizer",
+  "domain": "code",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Sixteen code patterns in five tiers, with a scan mode and a guard mode.",
+  "verdict": "Good rules for a safe clean-up: report before rewriting, and report only when there are no tests. Python examples only, and one anecdote as evidence.",
+  "evidence": "none",
+  "context_words": 2260,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 113,
+    "pushed": "2026-07-26",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

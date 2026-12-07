@@ -1,0 +1,21 @@
+{
+  "repo": "felipebasurto/unslop-ui",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Single skill for interface copy, decorative chrome and charts, with fixture evals that require a clean screen to come back unchanged.",
+  "verdict": "Narrow and careful, and the only interface source with real chart rules. Its test for badges and status dots, whether real state sits behind them, is worth learning.",
+  "evidence": "evals",
+  "context_words": 3400,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1115,
+    "pushed": "2026-11-25",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

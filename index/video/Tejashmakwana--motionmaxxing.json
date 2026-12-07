@@ -1,0 +1,21 @@
+{
+  "repo": "Tejashmakwana/motionmaxxing",
+  "domain": "video",
+  "kind": "skill",
+  "tier": "core",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill for brand and launch films with render, look and lint scripts, gates computed from the render, and a long catalogue of tells.",
+  "verdict": "The top source for film-style motion and for overcorrection: each tell comes with the condition under which it works. Very new, and tied to a product by a notice line.",
+  "evidence": "tests",
+  "context_words": 3200,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 2031,
+    "pushed": "2026-10-06",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

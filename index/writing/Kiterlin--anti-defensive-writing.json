@@ -1,0 +1,21 @@
+{
+  "repo": "Kiterlin/anti-defensive-writing",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Removes stacked hedges and reflex disclaimers from academic prose.",
+  "verdict": "Keeps unfavourable results and real limitations by rule. Some of its own examples replace a caveat with a stronger claim.",
+  "evidence": "examples",
+  "context_words": 2070,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 2589,
+    "pushed": "2026-10-17",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

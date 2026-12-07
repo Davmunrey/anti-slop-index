@@ -1,0 +1,22 @@
+{
+  "repo": "addyosmani/agent-skills",
+  "path": "skills/constraint-driven-development",
+  "domain": "code",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "From a general engineering pack of about 26 skills: a fixed floor for every change, and five moves an agent makes to reach green cheaply.",
+  "verdict": "Listed for this file and two siblings that target agent shortcuts directly. Behavioural eval cases are defined, with no published results.",
+  "evidence": "tests",
+  "context_words": 3700,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 123263,
+    "pushed": "2026-12-03",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

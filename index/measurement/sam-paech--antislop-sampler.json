@@ -1,0 +1,20 @@
+{
+  "repo": "sam-paech/antislop-sampler",
+  "domain": "measurement",
+  "kind": "sampler",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Sampler that backtracks during generation when a banned phrase starts to appear, described in a paper.",
+  "verdict": "Prevention at generation time. It needs token probabilities, so it works with local models and not with hosted APIs.",
+  "evidence": "evals",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 361,
+    "pushed": "2026-03-05",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

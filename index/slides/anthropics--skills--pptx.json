@@ -1,0 +1,22 @@
+{
+  "repo": "anthropics/skills",
+  "path": "skills/pptx",
+  "domain": "slides",
+  "kind": "skill",
+  "tier": "core",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Anthropic's PowerPoint skill, with scripts that render thumbnails and search for placeholder text.",
+  "verdict": "The clearest list of generated-slide tells in English: accent lines under titles, colour bars, default blue. It also suggests icons in coloured circles, which others flag.",
+  "evidence": "tests",
+  "context_words": 4300,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 205473,
+    "pushed": "2026-12-04",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

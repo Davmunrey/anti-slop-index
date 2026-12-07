@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Engine tests. Rule content is tested by scripts/validate.py against each rule's own examples."""
+import io
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scorer"))
+import slop_score  # noqa: E402
+
+
+def ruleset(unit, *rules):
+    for rule in rules:
+        rule.setdefault("title", rule["id"])
+        rule["_re"] = slop_score.compile_rule(rule)
+    return {"domain": "test", "unit": unit, "rules": list(rules)}
+
+
+class ProseView(unittest.TestCase):
+    def test_code_urls_and_comments_are_hidden_but_lines_survive(self):
+        text = "One delve.\n```\ndelve\n```\nSee `delve` and https://x.dev/delve\n<!-- delve -->\nlast"
+        view = slop_score.prose_view(text)
+        self.assertEqual(view.count("delve"), 1)
+        self.assertEqual(view.count("\n"), text.count("\n"))
+
+    def test_ignore_block(self):
+        text = "a\n<!-- slop-ignore-start -->\ndelve\n<!-- slop-ignore-end -->\nb"
+        self.assertNotIn("delve", slop_score.prose_view(text))
+        self.assertNotIn("delve", slop_score.raw_view(text))
+
+    def test_curly_quotes_are_straightened(self):
+        self.assertIn("it's", slop_score.prose_view("it’s"))
+
+
+class Rules(unittest.TestCase):
+    def test_phrase_stem_and_boundaries(self):
+        rule = {"id": "T001", "phrases": ["delv*", "rich tapestry"]}
+        pattern = slop_score.compile_rule(rule)
+        self.assertEqual(len(pattern.findall("Delving into a rich\n tapestry, she delved.")), 3)
+        self.assertFalse(pattern.search("The undelved self-delving"))
+
+    def test_regex_rule_defaults_to_case_insensitive(self):
+        pattern = slop_score.compile_rule({"id": "T002", "regex": r"^in conclusion\b"})
+        self.assertTrue(pattern.search("x\nIn conclusion, y"))
+
+    def test_allowance_forgives_hits_in_proportion_to_length(self):
+        rules = ruleset("words", {"id": "T003", "regex": "—", "allowance": 2, "weight": 1})
+        text = ("word " * 1000) + "— — —"
+        result = slop_score.score_text(text, "test", rules)
+        self.assertEqual(result["findings"][0]["hits"], 3)
+        self.assertAlmostEqual(result["weighted_hits"], 1.0, places=1)
+
+    def test_weight_and_line_numbers(self):
+        rules = ruleset("lines", {"id": "T004", "regex": r"except:\s*pass", "weight": 3})
+        text = "\n".join(["x = 1"] * 99 + ["try: f()", "except: pass"])
+        result = slop_score.score_text(text, "test", rules)
+        self.assertEqual(result["findings"][0]["examples"][0]["line"], 101)
+        self.assertAlmostEqual(result["score"], 3 / 1.01, places=1)
+
+    def test_tiny_input_does_not_explode(self):
+        rules = ruleset("words", {"id": "T005", "phrases": ["delve"]})
+        self.assertEqual(slop_score.score_text("delve", "test", rules)["score"], 5.0)
+
+    def test_code_rules_see_code_that_prose_rules_skip(self):
+        raw = ruleset("lines", {"id": "T006", "regex": "TODO"})
+        prose = ruleset("words", {"id": "T007", "regex": "TODO"})
+        text = "```\nTODO\n```"
+        self.assertEqual(len(slop_score.score_text(text, "test", raw)["findings"]), 1)
+        self.assertEqual(len(slop_score.score_text(text, "test", prose)["findings"]), 0)
+
+
+class CommandLine(unittest.TestCase):
+    def setUp(self):
+        if "writing" not in slop_score.available_domains():
+            self.skipTest("no writing rules yet")
+
+    def run_cli(self, *argv):
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            code = slop_score.main(list(argv))
+        return code, buffer.getvalue()
+
+    def test_clean_file_passes_and_sloppy_file_fails_the_gate(self):
+        with tempfile.TemporaryDirectory() as folder:
+            clean = Path(folder, "clean.md")
+            clean.write_text("The build takes four minutes. Caching the vendor folder cuts it to one.\n" * 20)
+            sloppy = Path(folder, "sloppy.md")
+            sloppy.write_text("In today's fast-paced world, let's delve into the rich tapestry of "
+                              "innovation. It's not just a tool, it's a game-changer.\n" * 5)
+            self.assertEqual(self.run_cli(str(clean), "--max-score", "5")[0], 0)
+            code, output = self.run_cli(str(sloppy), "--max-score", "5")
+            self.assertEqual(code, 1)
+            self.assertIn("[writing]", output)
+
+    def test_domain_is_guessed_from_extension(self):
+        self.assertEqual(slop_score.detect_domains(Path("a.md"), "hello"), ["writing"])
+
+
+if __name__ == "__main__":
+    unittest.main()

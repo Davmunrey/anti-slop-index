@@ -1,0 +1,21 @@
+{
+  "repo": "skthewimp/karthik-data-visualization-skill",
+  "domain": "dataviz",
+  "kind": "skill-pack",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Pack of 18 chart and slide skills with a fixed eval page and a public post-mortem of six weeks spent adding a rule per failing chart.",
+  "verdict": "Strong rules, and the most honest account of overcorrection in any area: the rule set nearly doubled, 16% of commits were reverts, and it was rolled back.",
+  "evidence": "evals",
+  "context_words": 2300,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 54,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

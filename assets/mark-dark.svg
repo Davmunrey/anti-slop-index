@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="asi-mark-dark-title">
+  <title id="asi-mark-dark-title">Anti-Slop Index</title>
+  <!-- A word, set in ink. -->
+  <rect x="3" y="36" width="38" height="18" rx="1.5" fill="#E9EAEC"/>
+  <!-- The proofreader's delete mark: a strike that ends in a loop. -->
+  <path d="M1 45H36C48 45 56 36 56 25C56 15 44 13 43 23C42 32 50 37 60 33"
+        fill="none" stroke="#E5321B" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

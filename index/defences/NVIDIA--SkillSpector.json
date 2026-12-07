@@ -1,0 +1,20 @@
+{
+  "repo": "NVIDIA/SkillSpector",
+  "domain": "defences",
+  "kind": "scanner",
+  "tier": "niche",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Static scanner for agent skill files, with 71 vulnerability patterns such as prompt injection and data exfiltration.",
+  "verdict": "About the security of skills, with nothing on output quality. Listed because every skill in this index is text that an agent will obey.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 29103,
+    "pushed": "2026-12-04",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

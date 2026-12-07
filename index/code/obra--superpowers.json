@@ -1,0 +1,20 @@
+{
+  "repo": "obra/superpowers",
+  "domain": "code",
+  "kind": "skill-pack",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "General agent workflow library. Its verification skill forbids any claim of completion without fresh output from a command.",
+  "verdict": "Not an anti-slop project as a whole. Listed for that one 580-word skill, the clearest statement of the rule.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 334368,
+    "pushed": "2026-11-28",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

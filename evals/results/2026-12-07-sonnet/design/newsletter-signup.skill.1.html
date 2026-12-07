@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fire Escape Garden: a newsletter for people who grow food in small spaces</title>
+<meta name="description" content="One email every other Thursday about growing food on balconies, roofs, windowsills and shared plots in the city.">
+<style>
+  :root {
+    --bg: #dfe8d4;
+    --packet: #fbfcf8;
+    --ink: #1f2b1d;
+    --ink-2: #4c5c48;
+    --leaf: #2d5a2f;
+    --tomato: #cf3b25;
+    --line: #b7c6aa;
+    --slab: Rockwell, "Roboto Slab", "Courier New", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15201a; --packet:#1d2a22; --ink:#eaf1e4; --ink-2:#a9bba3; --leaf:#8fd08f; --tomato:#ff7a62; --line:#34473a; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.55 var(--sans); min-height:100vh; padding: 40px 20px 56px; }
+  :focus-visible { outline:3px solid var(--tomato); outline-offset:2px; }
+
+  .packet { max-width: 880px; margin: 0 auto; background:var(--packet); border:2px solid var(--ink); border-radius: 6px 6px 22px 22px; display:grid; grid-template-columns: 1fr 1fr; position:relative; }
+  /* the crimped top edge of a seed packet */
+  .packet::before { content:""; position:absolute; left:-2px; right:-2px; top:-14px; height:14px; border:2px solid var(--ink); border-bottom:0; border-radius:4px 4px 0 0; background: repeating-linear-gradient(90deg, var(--packet) 0 6px, var(--line) 6px 8px); }
+
+  .left { padding: 40px 36px 36px 40px; border-right:2px dashed var(--line); }
+  .kicker { margin:0 0 6px; font-weight:700; color:var(--tomato); font-size:15px; }
+  h1 { font-family:var(--slab); font-weight:800; font-size: clamp(2.1rem, 4.4vw, 3.1rem); line-height:1.02; letter-spacing:-.01em; margin:0 0 18px; color:var(--leaf); }
+  .left p { margin: 0 0 14px; max-width: 34ch; }
+  .sow { margin:28px 0 0; padding:0; list-style:none; border-top:2px solid var(--ink); }
+  .sow li { display:flex; justify-content:space-between; gap:12px; padding: 9px 0; border-bottom:1px solid var(--line); font-size:16px; }
+  .sow b { font-family:var(--slab); }
+  .sow span { color:var(--ink-2); text-align:right; }
+
+  .right { padding: 40px 40px 36px 36px; }
+  .right h2 { font-family:var(--slab); font-size:1.35rem; margin:0 0 4px; }
+  .right .sub { margin:0 0 22px; color:var(--ink-2); font-size:16px; }
+  form { display:grid; gap:18px; }
+  label, legend { font-weight:600; font-size:16px; display:block; padding:0; }
+  input[type=email], select { width:100%; font:inherit; color:var(--ink); background:var(--bg); border:2px solid var(--ink); border-radius:4px; padding:12px 12px; margin-top:6px; }
+  input[type=email]::placeholder { color:var(--ink-2); opacity:.8; }
+  fieldset { border:0; padding:0; margin:0; }
+  .opts { display:grid; gap:8px; margin-top:8px; }
+  .opts label { font-weight:400; display:flex; gap:10px; align-items:flex-start; }
+  .opts input { width:20px; height:20px; margin:2px 0 0; accent-color: var(--leaf); flex:none; }
+  button { font:inherit; font-weight:700; font-family:var(--slab); background:var(--tomato); color:#fff; border:2px solid var(--ink); border-radius:4px; padding:14px 18px; cursor:pointer; box-shadow: 3px 3px 0 var(--ink); transition: transform .12s ease-out, box-shadow .12s ease-out; }
+  button:hover { transform: translate(1px,1px); box-shadow: 2px 2px 0 var(--ink); }
+  button:active { transform: translate(3px,3px); box-shadow:0 0 var(--ink); }
+  .small { font-size:14px; color:var(--ink-2); margin:0; }
+  .msg { display:none; padding:14px; border:2px solid var(--leaf); border-radius:4px; background:var(--bg); }
+  .msg.show { display:block; }
+  .err { color:var(--tomato); font-size:15px; margin:6px 0 0; min-height:0; }
+
+  .latest { max-width:880px; margin: 28px auto 0; display:grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+  .latest h2 { grid-column:1/-1; font-family:var(--slab); font-size:1.1rem; margin:0 0 6px; }
+  .latest p { margin:0; padding:10px 0; border-top:1px solid var(--line); font-size:16px; }
+  .latest small { color:var(--ink-2); display:block; }
+
+  @media (max-width: 760px) {
+    .packet { grid-template-columns:1fr; }
+    .left { border-right:0; border-bottom:2px dashed var(--line); padding: 32px 24px 28px; }
+    .right { padding: 28px 24px 32px; }
+    .latest { grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { button { transition:none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="packet">
+    <div class="left">
+      <p class="kicker">Fire Escape Garden</p>
+      <h1>Grow food where there is no garden.</h1>
+      <p>One email every other Thursday for people growing on balconies, rooftops, windowsills and shared plots. What to sow now, what to do about the shade, and what actually worked.</p>
+      <ul class="sow" aria-label="What comes in each issue">
+        <li><b>Sow this fortnight</b><span>Seasonal, for cities with cold winters</span></li>
+        <li><b>One small fix</b><span>Drainage, shade, wind, pests</span></li>
+        <li><b>Reader question</b><span>Answered in full</span></li>
+      </ul>
+    </div>
+
+    <div class="right">
+      <h2>Get the next issue</h2>
+      <p class="sub">Free. Unsubscribe in one click.</p>
+      <form id="f" novalidate>
+        <div>
+          <label for="email">Email address</label>
+          <input id="email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="err">
+          <p class="err" id="err" role="alert"></p>
+        </div>
+        <div>
+          <label for="space">Where do you grow?</label>
+          <select id="space" name="space">
+            <option value="">Choose one (optional)</option>
+            <option>Balcony</option>
+            <option>Windowsill or indoors</option>
+            <option>Rooftop</option>
+            <option>Community or allotment plot</option>
+            <option>Courtyard or yard</option>
+            <option>Not yet, I am planning</option>
+          </select>
+        </div>
+        <fieldset>
+          <legend>What would you like more of?</legend>
+          <div class="opts">
+            <label><input type="checkbox" name="topic" value="veg"> Vegetables and herbs</label>
+            <label><input type="checkbox" name="topic" value="fruit"> Fruit in pots</label>
+            <label><input type="checkbox" name="topic" value="pollinators"> Bees and pollinators</label>
+            <label><input type="checkbox" name="topic" value="compost"> Compost and soil in tight spaces</label>
+          </div>
+        </fieldset>
+        <button type="submit">Send me the next issue</button>
+        <p class="small">We use your email only to send the newsletter, and we do not share it.</p>
+        <div class="msg" id="msg" role="status" tabindex="-1">Check your inbox. We sent a message to confirm your address; the newsletter starts once you click the link in it.</div>
+      </form>
+    </div>
+  </div>
+
+  <section class="latest" aria-labelledby="lh">
+    <h2 id="lh">Recent subject lines</h2>
+    <p>Tomatoes in 20 litres of soil<small>Sample issue title</small></p>
+    <p>The north-facing balcony problem<small>Sample issue title</small></p>
+  </section>
+</main>
+
+<script>
+  var f = document.getElementById('f'), email = document.getElementById('email'), err = document.getElementById('err'), msg = document.getElementById('msg');
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+      err.textContent = 'Enter an email address like name@example.com.';
+      email.setAttribute('aria-invalid', 'true');
+      email.focus();
+      return;
+    }
+    err.textContent = '';
+    email.removeAttribute('aria-invalid');
+    msg.classList.add('show');
+    msg.focus();
+  });
+</script>
+</body>
+</html>

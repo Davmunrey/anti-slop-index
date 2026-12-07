@@ -1,0 +1,20 @@
+{
+  "repo": "alchaincyf/huashu-design",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "zh"
+  ],
+  "summary": "Chinese design skill with a lint script and a ledger of past looks that manages repetition without bans.",
+  "verdict": "Names the model's own cream, serif and terracotta look as a tell, and argues for adding options over banning them. No evals found.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 31845,
+    "pushed": "2026-12-05",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

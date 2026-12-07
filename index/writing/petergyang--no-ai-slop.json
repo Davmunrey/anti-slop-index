@@ -1,0 +1,21 @@
+{
+  "repo": "petergyang/no-ai-slop",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Compact editing skill built on minimum effective edits: keep the writer's voice, protect specific facts, and name each pattern with a quote.",
+  "verdict": "The best short skill we read. Balanced where others are absolute, and its detect mode refuses to guess who wrote a text.",
+  "evidence": "examples",
+  "context_words": 1700,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 14055,
+    "pushed": "2026-09-02",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

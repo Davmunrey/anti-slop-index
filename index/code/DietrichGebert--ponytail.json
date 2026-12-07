@@ -1,0 +1,21 @@
+{
+  "repo": "DietrichGebert/ponytail",
+  "domain": "code",
+  "kind": "rules-file",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Rules file built on a six-step ladder for the smallest complete change, with a list of things an agent must never cut.",
+  "verdict": "Short, and the only rules file here with an A/B benchmark: about half the code at the same correctness, by the author's own runs.",
+  "evidence": "benchmark",
+  "context_words": 473,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 206502,
+    "pushed": "2026-11-22",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

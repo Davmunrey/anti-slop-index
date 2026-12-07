@@ -1,0 +1,20 @@
+{
+  "repo": "carnot-tech/jinba-consulting-pptx-skill",
+  "domain": "slides",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "languages": [
+    "ja"
+  ],
+  "summary": "Japanese consulting-slide skill with deck and layout linters and a large test suite.",
+  "verdict": "The most rigorous slide source and the only one with a tested linter. Commercial use, internal business decks included, needs a paid license.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1688,
+    "pushed": "2026-12-03",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

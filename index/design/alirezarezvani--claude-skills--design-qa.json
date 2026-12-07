@@ -1,0 +1,22 @@
+{
+  "repo": "alirezarezvani/claude-skills",
+  "path": "product-team/design-qa",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "From a collection of several hundred skills: a design check that blocks unfinished work and only warns on template defaults.",
+  "verdict": "Link this folder only. The same collection has a content humanizer that tells the agent to add anecdotes, opinions and fragments.",
+  "evidence": "none",
+  "context_words": 780,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 31024,
+    "pushed": "2026-12-05",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "repo": "tt-a1i/archify",
+  "domain": "dataviz",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill and command line tool that turns a plan or a codebase into a diagram, with validation, source-evidence gates and a check in a real browser.",
+  "verdict": "Strong validation. Its default look, dark with cyan and one monospace font throughout, is what two other entries list as the main tell of a generated diagram.",
+  "evidence": "tests",
+  "context_words": 3500,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 105240,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

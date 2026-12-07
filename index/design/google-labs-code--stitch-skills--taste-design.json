@@ -1,0 +1,22 @@
+{
+  "repo": "google-labs-code/stitch-skills",
+  "path": "plugins/stitch-utilities/skills/taste-design",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "From a skill pack for Google's Stitch design service: a skill that writes a design file meant to steer output away from the generic.",
+  "verdict": "Needs an API key. It bans Inter, prescribes four replacement fonts and gives every active component an endless animation, which other entries list as tells.",
+  "evidence": "tests",
+  "context_words": 1770,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 17168,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

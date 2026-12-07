@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-labelledby="asi-banner-title">
+  <title id="asi-banner-title">A paragraph on a galley proof with three phrases struck out by a proofreader</title>
+  <!-- Greeked text: each bar stands for a word. -->
+  <g fill="#16181D">
+    <rect x="100" y="42" width="124" height="20" rx="1.5"/>
+    <rect x="242" y="42" width="50" height="20" rx="1.5"/>
+    <rect x="310" y="42" width="172" height="20" rx="1.5"/>
+    <rect x="520" y="42" width="84" height="20" rx="1.5"/>
+    <rect x="622" y="42" width="110" height="20" rx="1.5"/>
+    <rect x="750" y="42" width="150" height="20" rx="1.5"/>
+    <rect x="918" y="42" width="60" height="20" rx="1.5"/>
+    <rect x="996" y="42" width="96" height="20" rx="1.5"/>
+    <rect x="48" y="96" width="76" height="20" rx="1.5"/>
+    <rect x="142" y="96" width="160" height="20" rx="1.5"/>
+    <rect x="320" y="96" width="58" height="20" rx="1.5"/>
+    <rect x="396" y="96" width="120" height="20" rx="1.5"/>
+    <rect x="534" y="96" width="196" height="20" rx="1.5"/>
+    <rect x="748" y="96" width="48" height="20" rx="1.5"/>
+    <rect x="814" y="96" width="102" height="20" rx="1.5"/>
+    <rect x="934" y="96" width="92" height="20" rx="1.5"/>
+    <rect x="48" y="150" width="146" height="20" rx="1.5"/>
+    <rect x="212" y="150" width="68" height="20" rx="1.5"/>
+    <rect x="298" y="150" width="112" height="20" rx="1.5"/>
+    <rect x="428" y="150" width="52" height="20" rx="1.5"/>
+    <rect x="498" y="150" width="178" height="20" rx="1.5"/>
+    <rect x="714" y="150" width="90" height="20" rx="1.5"/>
+    <rect x="822" y="150" width="128" height="20" rx="1.5"/>
+    <rect x="968" y="150" width="84" height="20" rx="1.5"/>
+    <rect x="48" y="204" width="96" height="20" rx="1.5"/>
+    <rect x="162" y="204" width="184" height="20" rx="1.5"/>
+    <rect x="364" y="204" width="62" height="20" rx="1.5"/>
+    <rect x="444" y="204" width="136" height="20" rx="1.5"/>
+    <rect x="598" y="204" width="80" height="20" rx="1.5"/>
+    <rect x="696" y="204" width="154" height="20" rx="1.5"/>
+    <rect x="888" y="204" width="44" height="20" rx="1.5"/>
+    <rect x="950" y="204" width="118" height="20" rx="1.5"/>
+    <rect x="48" y="258" width="164" height="20" rx="1.5"/>
+    <rect x="230" y="258" width="86" height="20" rx="1.5"/>
+    <rect x="334" y="258" width="122" height="20" rx="1.5"/>
+    <rect x="474" y="258" width="56" height="20" rx="1.5"/>
+  </g>
+  <!-- Proof red: the delete marks. -->
+  <g fill="none" stroke="#E5321B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M305 52H478C490 52 498 43 498 32C498 22 486 20 485 30C484 39 492 44 502 40"/>
+    <path d="M423 160H672C684 160 692 151 692 140C692 130 680 128 679 138C678 147 686 152 696 148"/>
+    <path d="M691 214H846C858 214 866 205 866 194C866 184 854 182 853 192C852 201 860 206 870 202"/>
+  </g>
+  <!-- Pencil blue: dots under a word mean "let it stand". -->
+  <g fill="#1F49B6">
+    <circle cx="538" cy="126" r="2.6"/><circle cx="550" cy="126" r="2.6"/><circle cx="562" cy="126" r="2.6"/><circle cx="574" cy="126" r="2.6"/><circle cx="586" cy="126" r="2.6"/><circle cx="598" cy="126" r="2.6"/><circle cx="610" cy="126" r="2.6"/><circle cx="622" cy="126" r="2.6"/><circle cx="634" cy="126" r="2.6"/><circle cx="646" cy="126" r="2.6"/><circle cx="658" cy="126" r="2.6"/><circle cx="670" cy="126" r="2.6"/><circle cx="682" cy="126" r="2.6"/><circle cx="694" cy="126" r="2.6"/><circle cx="706" cy="126" r="2.6"/><circle cx="718" cy="126" r="2.6"/>
+  </g>
+  <!-- The margin, where each correction is repeated. -->
+  <path d="M1104 30V290" stroke="#D9DBDF" stroke-width="1"/>
+  <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1140 56H1162C1174 56 1182 47 1182 36C1182 26 1170 24 1169 34C1168 43 1176 48 1186 44" stroke="#E5321B"/>
+    <path d="M1142 107l10 10l18 -23" stroke="#1F49B6"/>
+    <path d="M1140 164H1162C1174 164 1182 155 1182 144C1182 134 1170 132 1169 142C1168 151 1176 156 1186 152" stroke="#E5321B"/>
+    <path d="M1140 218H1162C1174 218 1182 209 1182 198C1182 188 1170 186 1169 196C1168 205 1176 210 1186 206" stroke="#E5321B"/>
+  </g>
+</svg>

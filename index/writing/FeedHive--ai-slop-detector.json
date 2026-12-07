@@ -1,0 +1,21 @@
+{
+  "repo": "FeedHive/ai-slop-detector",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill and pattern file with 120 patterns, from a social media scheduling company.",
+  "verdict": "Overlaps heavily with the lists above. Worth it for the social post and LinkedIn category, which the others lack.",
+  "evidence": "none",
+  "context_words": 3600,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 121,
+    "pushed": "2026-10-12",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

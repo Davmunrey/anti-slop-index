@@ -1,0 +1,20 @@
+{
+  "repo": "flamehaven01/AI-SLOP-Detector",
+  "domain": "code",
+  "kind": "scanner",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Python-first scanner for hollow code: constant-return stubs, ignored parameters, failure reported as success, imports that do not exist.",
+  "verdict": "Worth it for the hollow-code rules. Expect a very large volume of documentation around a small core.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 129,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

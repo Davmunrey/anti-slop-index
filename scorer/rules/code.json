@@ -1,0 +1,389 @@
+{
+  "domain": "code",
+  "unit": "lines",
+  "about": "Regex heuristics over source text. They do not replace a linter or a type checker: use ruff, typescript-eslint, knip, clippy or golangci-lint for unused code, invented imports and type errors.",
+  "rules": [
+    {
+      "id": "C001",
+      "title": "Comment restates the code",
+      "why": "It repeats what the next line already says and goes stale when the line changes.",
+      "regex": "^[ \\t]*(?:#|//)[ \\t]*(?:Import(?:s|ing)?\\b|Initiali[sz]e\\b|Define\\b|Declare\\b|Create (?:a|an|the)\\b|Set (?:the|up)\\b|Get (?:the|all)\\b|Loop (?:through|over)\\b|Iterate (?:through|over)\\b|Return (?:the|a|an|result)\\b|Check (?:if|whether)\\b|Call the\\b|Print the\\b|Increment\\b|Open the file\\b|Read the file\\b|Close the\\b|Add the\\b|Remove the\\b|Update the\\b|Handle (?:the )?(?:error|exception)s?\\b|Main function\\b|Constructor\\b|Helper function\\b|Function to\\b|Method to\\b|Export\\b)",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "scanaislop/aislop",
+        "miqdadbadjuber/anti-slop",
+        "peteromallet/desloppify",
+        "MrZoyo/deslop-GPT",
+        "DietrichGebert/ponytail"
+      ],
+      "should_match": [
+        "    # Loop through the rows",
+        "// Return the result",
+        "# Initialize the counter"
+      ],
+      "should_not_match": [
+        "# Rows can repeat when the export job retries, so keep the first.",
+        "x = 1  # increment happens in flush()"
+      ]
+    },
+    {
+      "id": "C002",
+      "title": "Step-by-step narration in comments",
+      "why": "Numbered steps describe the order of lines, which the reader can already see.",
+      "regex": "^[ \\t]*(?:#|//)[ \\t]*(?:Step \\d+\\b|First,|Next,|Then,|Finally,|Now (?:we|let's)\\b)",
+      "weight": 1,
+      "sources": [
+        "miqdadbadjuber/anti-slop",
+        "scanaislop/aislop"
+      ],
+      "should_match": [
+        "# Step 1: validate the input",
+        "// Now we send the request",
+        "    # Finally, close the file"
+      ],
+      "should_not_match": [
+        "# Steps must run in this order because the lock is not re-entrant.",
+        "// first-fit allocation"
+      ]
+    },
+    {
+      "id": "C003",
+      "title": "Comment describes the change, not the code",
+      "why": "History belongs in the commit message. In the file it is noise the next reader has to skip.",
+      "regex": "(?:#|//)[ \\t]*(?:(?:Added|Removed|Updated|Changed|Fixed|Modified|Refactored|Replaced)(?= (?:to|the|a|an|this|that|for|from|so|bug|issue|import|support|handling|check|validation|logic|error|missing)\\b)|Now (?:uses|handles|returns|supports)\\b|Previously[,: ]|No longer (?:needed|used|required)\\b|Phase \\d+\\b|As (?:requested|discussed)\\b|Per (?:the )?review\\b)",
+      "weight": 2,
+      "sources": [
+        "scanaislop/aislop",
+        "miqdadbadjuber/anti-slop"
+      ],
+      "should_match": [
+        "# Added validation for empty input",
+        "// Fixed the off-by-one error",
+        "# Now uses the shared client",
+        "// Phase 2: refactored per review"
+      ],
+      "should_not_match": [
+        "// Fixed-size buffer: the device rejects frames over 512 bytes.",
+        "# Updated timestamps are written by the trigger, not here."
+      ]
+    },
+    {
+      "id": "C004",
+      "title": "Banner or separator comment",
+      "why": "Decoration that adds length without information. One divider in a long file is fine.",
+      "regex": "^[ \\t]*(?:#|//)[ \\t]*(?:[=\\-*#~]{8,}[ \\t]*$|[=\\-*~]{3,}[ \\t]*\\S.*?[ \\t]*[=\\-*~]{3,}[ \\t]*$)",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "miqdadbadjuber/anti-slop",
+        "scanaislop/aislop"
+      ],
+      "should_match": [
+        "# ==========================",
+        "// ======== ROUTES ========",
+        "# ---- Helpers ----"
+      ],
+      "should_not_match": [
+        "# --- is the YAML document separator",
+        "x = a - b  # --"
+      ]
+    },
+    {
+      "id": "C005",
+      "title": "Vague to-do marker",
+      "why": "A marker that names no task and links no issue is a promise nobody will keep.",
+      "regex": "(?:#|//)[ \\t]*(?:TODO|FIXME|XXX)\\b:?(?![^\\n]*(?:https?://|#\\d+|[A-Z]{2,}-\\d+))(?:[ \\t]+\\S+){0,4}[ \\t]*$",
+      "flags": "",
+      "weight": 1,
+      "sources": [
+        "scanaislop/aislop",
+        "flamehaven01/AI-SLOP-Detector",
+        "miqdadbadjuber/anti-slop",
+        "peteromallet/desloppify"
+      ],
+      "should_match": [
+        "# TODO: implement this",
+        "// FIXME",
+        "    # TODO improve error handling"
+      ],
+      "should_not_match": [
+        "# TODO(#412): drop the v1 parser once the mobile app stops sending it",
+        "// TODO: remove after the 2027-01 billing migration finishes (PAY-88)"
+      ]
+    },
+    {
+      "id": "C006",
+      "title": "Placeholder or stub language",
+      "why": "It admits the code is not the real implementation.",
+      "regex": "\\bin a real (?:implementation|application|app|system|project|scenario)\\b|\\bin (?:a )?production,? (?:you|this|we) (?:would|should|might)\\b|\\bfor (?:demonstration|demo|simplicity|brevity)(?: purposes)?\\b|\\bsimplified (?:version|implementation)\\b|\\bmock implementation\\b|\\byour[_ -]?(?:api[_ -]?key|token|secret)(?:[_ -]?here)?\\b|(?:#|//)[ \\t]*\\.\\.\\.[ \\t]*(?:rest|existing|other|more)\\b|\\bplaceholder (?:value|implementation|logic|for now)\\b",
+      "weight": 2,
+      "sources": [
+        "scanaislop/aislop",
+        "flamehaven01/AI-SLOP-Detector",
+        "peteromallet/desloppify"
+      ],
+      "should_match": [
+        "# In a real implementation, this would call the API",
+        "API_KEY = \"your-api-key-here\"",
+        "// ... rest of the code",
+        "# Simplified version for demonstration purposes"
+      ],
+      "should_not_match": [
+        "<input placeholder=\"Search\">",
+        "# The demo account is read-only, so skip the write test."
+      ]
+    },
+    {
+      "id": "C007",
+      "title": "Hedging in a comment",
+      "why": "The author was not sure the code works and said so instead of checking.",
+      "regex": "(?:#|//)[^\\n]*\\b(?:should work\\b|for now\\b|hopefully\\b|quick (?:fix|hack)\\b|temporary (?:fix|hack|workaround)\\b|not sure (?:if|why|whether)\\b|might need to\\b|probably (?:fine|works|ok|okay)\\b)",
+      "weight": 1,
+      "sources": [
+        "skew202/antislop",
+        "rsionnach/sloppylint"
+      ],
+      "should_match": [
+        "# This should work for most cases",
+        "// quick fix, hopefully enough",
+        "# not sure why this is needed"
+      ],
+      "should_not_match": [
+        "# Retry once: the first call fails while the token cache warms up.",
+        "timeout = 30  # seconds"
+      ]
+    },
+    {
+      "id": "C008",
+      "title": "Empty error handler",
+      "why": "The failure disappears and the program carries on with bad state.",
+      "regex": "\\bexcept\\b[^\\n:]*:[ \\t]*(?:#[^\\n]*)?\\n[ \\t]*(?:pass|\\.\\.\\.)[ \\t]*$|\\bexcept\\b[^\\n:]*:[ \\t]*pass\\b|\\bcatch[ \\t]*(?:\\([^)]*\\))?[ \\t]*\\{\\s*(?://[^\\n]*\\s*)?\\}",
+      "weight": 3,
+      "sources": [
+        "scanaislop/aislop",
+        "modem-dev/slop-scan",
+        "peteromallet/desloppify",
+        "flamehaven01/AI-SLOP-Detector",
+        "tarek-zy/anti-slopware",
+        "MrZoyo/deslop-GPT",
+        "anthropics/claude-plugins-official"
+      ],
+      "should_match": [
+        "try:\n    load()\nexcept Exception:\n    pass",
+        "try { load() } catch (e) {}",
+        "except: pass",
+        "} catch {\n  // ignore\n}"
+      ],
+      "should_not_match": [
+        "except FileNotFoundError:\n    return default_config()",
+        "try { load() } catch (e) { throw new ConfigError('bad config', { cause: e }) }"
+      ]
+    },
+    {
+      "id": "C009",
+      "title": "Handler that only logs and carries on",
+      "why": "Printing an error is not handling it. The caller still gets no signal that the work failed.",
+      "regex": "\\bcatch[ \\t]*\\(\\w+\\)[ \\t]*\\{\\s*console\\.(?:log|error|warn)\\([^\\n]*\\);?\\s*\\}|\\bexcept\\b[^\\n:]*:[ \\t]*\\n[ \\t]*(?:print|log(?:ger|ging)?\\.\\w+)\\([^\\n]*\\)[ \\t]*(?:\\n(?![ \\t]+(?:raise|return|sys\\.exit|exit|continue|break)\\b)|\\Z)",
+      "weight": 2,
+      "sources": [
+        "peteromallet/desloppify",
+        "scanaislop/aislop",
+        "modem-dev/slop-scan",
+        "tarek-zy/anti-slopware",
+        "anthropics/claude-plugins-official"
+      ],
+      "should_match": [
+        "try { save() } catch (err) { console.error(err); }",
+        "try:\n    save()\nexcept Exception as e:\n    print(f\"Error: {e}\")\nnext_step()"
+      ],
+      "should_not_match": [
+        "except OSError as e:\n    logger.error(\"save failed: %s\", e)\n    raise",
+        "try { save() } catch (err) { console.error(err); throw err; }"
+      ]
+    },
+    {
+      "id": "C010",
+      "title": "Handler that returns a default",
+      "why": "The caller cannot tell an empty result from a failure.",
+      "regex": "\\bexcept\\b[^\\n:]*:[ \\t]*\\n[ \\t]*return[ \\t]+(?:None|\\[\\]|\\{\\}|\"\"|''|0|False|True)[ \\t]*$|\\bcatch[ \\t]*(?:\\([^)]*\\))?[ \\t]*\\{\\s*return[ \\t]+(?:null|undefined|\\[\\]|\\{\\}|\"\"|''|0|false|true);?\\s*\\}",
+      "weight": 2,
+      "sources": [
+        "peteromallet/desloppify",
+        "scanaislop/aislop",
+        "flamehaven01/AI-SLOP-Detector",
+        "modem-dev/slop-scan",
+        "tarek-zy/anti-slopware",
+        "MrZoyo/deslop-GPT",
+        "lennney/stop-that-shit"
+      ],
+      "should_match": [
+        "try:\n    return fetch()\nexcept Exception:\n    return []",
+        "try { return parse(x) } catch (e) { return null; }"
+      ],
+      "should_not_match": [
+        "except KeyError:\n    return compute_default(key)",
+        "try { return parse(x) } catch (e) { return fallbackParser(x) }"
+      ]
+    },
+    {
+      "id": "C011",
+      "title": "Catch-everything handler",
+      "why": "It also catches the bugs you did not expect, and hides them.",
+      "regex": "\\bexcept[ \\t]*:|\\bexcept[ \\t]+(?:Exception|BaseException)\\b|\\bcatch[ \\t]*\\([ \\t]*(?:Exception|Throwable)[ \\t]+\\w+[ \\t]*\\)",
+      "flags": "",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "scanaislop/aislop",
+        "flamehaven01/AI-SLOP-Detector",
+        "rsionnach/sloppylint",
+        "tarek-zy/anti-slopware",
+        "MrZoyo/deslop-GPT",
+        "anthropics/claude-plugins-official"
+      ],
+      "should_match": [
+        "except Exception as e:",
+        "except:",
+        "} catch (Exception e) {"
+      ],
+      "should_not_match": [
+        "except (KeyError, ValueError) as e:",
+        "} catch (IOException e) {",
+        "class ParseException(Exception):"
+      ]
+    },
+    {
+      "id": "C012",
+      "title": "Handler that only re-raises",
+      "why": "It does nothing. Removing it changes no behaviour.",
+      "regex": "\\bcatch[ \\t]*\\((\\w+)\\)[ \\t]*\\{\\s*throw[ \\t]+\\1;?\\s*\\}|\\bexcept\\b[^\\n:]*:[ \\t]*\\n[ \\t]*raise[ \\t]*$",
+      "weight": 1,
+      "sources": [
+        "scanaislop/aislop",
+        "peteromallet/desloppify",
+        "MrZoyo/deslop-GPT"
+      ],
+      "should_match": [
+        "try { return a + b } catch (e) { throw e }",
+        "try:\n    run()\nexcept ValueError:\n    raise"
+      ],
+      "should_not_match": [
+        "except ValueError:\n    cleanup()\n    raise",
+        "catch (e) { throw new AppError('run failed', { cause: e }) }"
+      ]
+    },
+    {
+      "id": "C013",
+      "title": "Re-raise that drops the cause",
+      "why": "The new error hides where the original one came from.",
+      "regex": "\\bexcept\\b[^\\n:]*:[ \\t]*\\n[ \\t]*raise[ \\t]+\\w+(?:\\.\\w+)*\\((?:(?!\\)[ \\t]+from\\b)[^\\n])*\\)[ \\t]*$",
+      "weight": 1,
+      "sources": [
+        "modem-dev/slop-scan",
+        "tarek-zy/anti-slopware",
+        "peteromallet/desloppify"
+      ],
+      "should_match": [
+        "except KeyError:\n    raise ApiError(\"lookup failed\")"
+      ],
+      "should_not_match": [
+        "except KeyError as e:\n    raise ApiError(\"lookup failed\") from e",
+        "except KeyError:\n    raise"
+      ]
+    },
+    {
+      "id": "C014",
+      "title": "Type-checker escape hatch",
+      "why": "It silences the checker without fixing what the checker saw.",
+      "regex": "\\bas any\\b|:[ \\t]*any\\b(?![\\w-])|\\bas unknown as\\b|@ts-ignore\\b|@ts-nocheck\\b|#[ \\t]*type:[ \\t]*ignore\\b(?!\\[)|#[ \\t]*noqa[ \\t]*$|/\\*[ \\t]*eslint-disable[ \\t]*\\*/",
+      "flags": "",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "peteromallet/desloppify",
+        "scanaislop/aislop",
+        "flamehaven01/AI-SLOP-Detector",
+        "millionco/deslop-js",
+        "dmmulroy/anti-slop"
+      ],
+      "should_match": [
+        "const user = data as any;",
+        "function f(x: any) {}",
+        "const id = raw as unknown as UserId;",
+        "// @ts-ignore",
+        "import yaml  # type: ignore"
+      ],
+      "should_not_match": [
+        "import yaml  # type: ignore[import-untyped]",
+        "// if any item fails, stop",
+        "x = compute()  # noqa: E501"
+      ]
+    },
+    {
+      "id": "C015",
+      "title": "Assertion that cannot fail",
+      "why": "The test passes whatever the code does, so it protects nothing.",
+      "regex": "\\bassert True\\b|\\bassertTrue\\([ \\t]*True[ \\t]*\\)|\\bexpect\\([ \\t]*(true|false|1|0)[ \\t]*\\)\\.toBe\\([ \\t]*\\1[ \\t]*\\)|\\bexpect\\([ \\t]*true[ \\t]*\\)\\.toBeTruthy\\(\\)|\\bassert[ \\t]+1[ \\t]*==[ \\t]*1\\b",
+      "flags": "",
+      "weight": 3,
+      "sources": [
+        "scanaislop/aislop",
+        "tarek-zy/anti-slopware",
+        "MrZoyo/deslop-GPT"
+      ],
+      "should_match": [
+        "    assert True",
+        "expect(true).toBe(true);",
+        "self.assertTrue(True)"
+      ],
+      "should_not_match": [
+        "assert slugify(\"A b\") == \"a-b\"",
+        "expect(isValid(input)).toBe(true);"
+      ]
+    },
+    {
+      "id": "C016",
+      "title": "Nested ternary",
+      "why": "Compact, and the reader has to unpick it. An if statement or a lookup table reads at a glance.",
+      "regex": "(?<!\\?)\\?(?![.?:])[^?;\\n]*(?<!\\?)\\?(?![.?:])[^;\\n]*:",
+      "weight": 1,
+      "sources": [
+        "anthropics/claude-plugins-official",
+        "DietrichGebert/ponytail",
+        "tarek-zy/anti-slopware",
+        "millionco/deslop-js"
+      ],
+      "should_match": [
+        "const tier = n > 100 ? 'big' : n > 10 ? 'mid' : 'small';"
+      ],
+      "should_not_match": [
+        "const label = count === 1 ? 'item' : 'items';",
+        "const name = user?.profile?.name ?? 'anonymous';",
+        "interface A { b?: string; c?: number }"
+      ]
+    },
+    {
+      "id": "C017",
+      "title": "Doc comment that echoes the signature",
+      "why": "A parameter line that repeats the parameter's name tells the reader nothing new.",
+      "regex": "@param[ \\t]+(?:\\{[^}\\n]*\\}[ \\t]*)?(\\w+)[ \\t]+-?[ \\t]*(?:The|A|An)[ \\t]+\\1\\.?[ \\t]*$|:param[ \\t]+(\\w+):[ \\t]*(?:The|A|An)[ \\t]+\\2\\.?[ \\t]*$|@returns?[ \\t]+(?:\\{[^}\\n]*\\}[ \\t]*)?(?:The|A)[ \\t]+(?:result|return value|output)\\.?[ \\t]*$",
+      "weight": 1,
+      "sources": [
+        "miqdadbadjuber/anti-slop",
+        "peteromallet/desloppify",
+        "scanaislop/aislop",
+        "flamehaven01/AI-SLOP-Detector"
+      ],
+      "should_match": [
+        " * @param price The price.",
+        "    :param name: The name",
+        " * @returns {number} The result"
+      ],
+      "should_not_match": [
+        " * @param price Net price in cents, before tax.",
+        "    :param name: Display name; may contain spaces."
+      ]
+    }
+  ]
+}

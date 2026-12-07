@@ -1,0 +1,20 @@
+{
+  "repo": "mshumer/unslop",
+  "domain": "writing",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Generates an avoid-list for one model and one domain by sampling about a hundred outputs and finding what repeats.",
+  "verdict": "The contribution is the method: measure your own model's habits in place of borrowing a list. You have to run code to use it.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 576,
+    "pushed": "2026-03-18",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

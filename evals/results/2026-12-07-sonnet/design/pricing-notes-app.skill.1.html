@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrapbook pricing: Free, Plus and Team</title>
+<style>
+  :root {
+    --bg: #fafaf8;
+    --panel: #ffffff;
+    --ink: #1a1d1c;
+    --ink-2: #555d59;
+    --line: #d9dcd8;
+    --accent: #0c6b5e;
+    --accent-ink: #ffffff;
+    --hl: #e3f1ed;
+    --sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#121514; --panel:#181c1b; --ink:#eceeed; --ink-2:#a1aba7; --line:#2d3532; --accent:#4fc1ae; --accent-ink:#06211c; --hl:#16302b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 var(--sans); }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .wrap { max-width: 1080px; margin:0 auto; padding: 0 24px; }
+  header { padding: 24px 0; display:flex; justify-content:space-between; align-items:center; }
+  header a { text-decoration:none; color:inherit; }
+  .logo { font-weight:700; font-size:18px; letter-spacing:-.01em; }
+  .links { display:flex; gap:24px; font-size:15px; color:var(--ink-2); }
+  .links a:hover { color:var(--ink); }
+
+  .intro { display:grid; grid-template-columns: 1fr auto; gap: 40px; align-items:end; padding: 56px 0 40px; }
+  h1 { font-size: clamp(2rem, 4vw, 3rem); line-height:1.08; letter-spacing:-.025em; margin:0 0 14px; max-width: 16ch; }
+  .intro p { margin:0; color:var(--ink-2); max-width: 48ch; }
+
+  .toggle { display:inline-flex; border:1px solid var(--line); border-radius:6px; padding:3px; background:var(--panel); }
+  .toggle button { font:inherit; font-size:14px; padding:8px 14px; border:0; background:transparent; color:var(--ink-2); border-radius:4px; cursor:pointer; }
+  .toggle button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
+  .toggle small { opacity:.8; }
+
+  /* One comparison table. Plans are columns; no raised middle card. */
+  .compare { background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+  table { width:100%; min-width: 760px; border-collapse:collapse; table-layout:fixed; }
+  col.label { width: 34%; }
+  th, td { padding: 14px 22px; text-align:left; vertical-align:top; border-top:1px solid var(--line); font-size:15px; }
+  thead th { border-top:0; padding-top: 28px; padding-bottom: 24px; vertical-align:bottom; }
+  .plan-name { font-size:15px; font-weight:700; display:block; margin-bottom:4px; }
+  .plan-for { display:block; font-weight:400; color:var(--ink-2); font-size:14px; min-height: 42px; margin-bottom: 14px; }
+  .price { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 34px; letter-spacing:-.03em; font-weight:600; line-height:1; }
+  .price small { font-family:var(--sans); font-size:13px; color:var(--ink-2); letter-spacing:0; font-weight:400; display:block; margin-top:6px; min-height: 20px; }
+  .cta { display:inline-block; margin-top:18px; padding:10px 16px; border:1px solid var(--ink); border-radius:5px; text-decoration:none; color:var(--ink); font-weight:600; font-size:15px; }
+  .cta:hover { background:var(--ink); color:var(--bg); }
+  .cta.main { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  .cta.main:hover { filter:brightness(1.1); background:var(--accent); color:var(--accent-ink); }
+  th[scope=row] { font-weight:500; }
+  th[scope=row] span { display:block; color:var(--ink-2); font-weight:400; font-size:13px; }
+  td.hl, th.hl { background: var(--hl); }
+  .pick { font-size:12px; font-weight:700; color:var(--accent); display:block; margin-bottom:6px; }
+  .yes::before { content:"Included"; }
+  .yes { color:var(--accent); font-weight:600; }
+  .no { color:var(--ink-2); }
+  tr.group th { background: transparent; font-size:13px; color:var(--ink-2); font-weight:700; padding-top:26px; border-top:1px solid var(--line); }
+
+  .notes { display:grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 56px 0 72px; }
+  h2 { font-size:1.2rem; margin:0 0 12px; }
+  details { border-top:1px solid var(--line); padding: 14px 0; }
+  details:last-child { border-bottom:1px solid var(--line); }
+  summary { cursor:pointer; font-weight:600; }
+  details p { margin: 10px 0 0; color:var(--ink-2); max-width: 52ch; }
+  .side p { color:var(--ink-2); max-width: 40ch; margin:0 0 12px; }
+
+  footer { border-top:1px solid var(--line); padding: 24px 0 48px; font-size:14px; color:var(--ink-2); }
+
+  @media (max-width: 760px) {
+    .intro { grid-template-columns:1fr; padding-top:32px; }
+    .notes { grid-template-columns:1fr; gap:32px; }
+    .links { display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="#">Scrapbook</a>
+    <nav class="links" aria-label="Main"><a href="#">Features</a><a href="#">Download</a><a href="#">Sign in</a></nav>
+  </header>
+
+  <div class="intro">
+    <div>
+      <h1>Start free. Pay when your notes outgrow it.</h1>
+      <p>Every plan has the same editor, search and offline mode. Plans differ in how many notes sync, how much you can attach, and who you share with.</p>
+    </div>
+    <div class="toggle" role="group" aria-label="Billing period">
+      <button type="button" data-period="monthly" aria-pressed="false">Monthly</button>
+      <button type="button" data-period="yearly" aria-pressed="true">Yearly <small>(2 months free)</small></button>
+    </div>
+  </div>
+
+  <div class="compare" role="region" aria-label="Plan comparison" tabindex="0">
+    <table>
+      <colgroup><col class="label"><col><col><col></colgroup>
+      <thead>
+        <tr>
+          <td style="border:0"></td>
+          <th scope="col">
+            <span class="plan-name">Free</span>
+            <span class="plan-for">For trying it out or keeping a small notebook.</span>
+            <div class="price">$0<small>No time limit</small></div>
+            <a class="cta" href="#">Download Scrapbook</a>
+          </th>
+          <th scope="col" class="hl">
+            <span class="pick">Most people choose this</span>
+            <span class="plan-name">Plus</span>
+            <span class="plan-for">For one person with notes on every device.</span>
+            <div class="price"><span data-price="plus">$5</span><small data-note="plus">per month, billed yearly</small></div>
+            <a class="cta main" href="#">Try Plus for 30 days</a>
+          </th>
+          <th scope="col">
+            <span class="plan-name">Team</span>
+            <span class="plan-for">For groups that keep notes together.</span>
+            <div class="price"><span data-price="team">$8</span><small data-note="team">per person per month, billed yearly</small></div>
+            <a class="cta" href="#">Start a team</a>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group"><th scope="rowgroup" colspan="4">Notes</th></tr>
+        <tr><th scope="row">Synced notes</th><td>200</td><td class="hl">Unlimited</td><td>Unlimited</td></tr>
+        <tr><th scope="row">Devices</th><td>2</td><td class="hl">Unlimited</td><td>Unlimited</td></tr>
+        <tr><th scope="row">Largest attachment</th><td>10 MB</td><td class="hl">500 MB</td><td>2 GB</td></tr>
+        <tr><th scope="row">Version history</th><td>7 days</td><td class="hl">1 year</td><td>Unlimited</td></tr>
+        <tr><th scope="row">Offline mode, search, Markdown<span>Same editor on every plan</span></th><td class="yes"></td><td class="hl yes"></td><td class="yes"></td></tr>
+
+        <tr class="group"><th scope="rowgroup" colspan="4">Sharing</th></tr>
+        <tr><th scope="row">Share a note by link</th><td class="yes"></td><td class="hl yes"></td><td class="yes"></td></tr>
+        <tr><th scope="row">Shared notebooks</th><td class="no">Not included</td><td class="hl">Up to 3 people</td><td>Unlimited people</td></tr>
+        <tr><th scope="row">Roles and permissions</th><td class="no">Not included</td><td class="hl no">Not included</td><td class="yes"></td></tr>
+        <tr><th scope="row">Admin console and single sign-on</th><td class="no">Not included</td><td class="hl no">Not included</td><td class="yes"></td></tr>
+
+        <tr class="group"><th scope="rowgroup" colspan="4">Support</th></tr>
+        <tr><th scope="row">Help</th><td>Help centre</td><td class="hl">Email, reply within 2 working days</td><td>Email, reply within 1 working day</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notes">
+    <div>
+      <h2>Questions people ask before paying</h2>
+      <details><summary>What happens if I go over the Free limit?</summary><p>Nothing is deleted. Your notes stay readable and editable on the devices they are already on. Syncing new notes pauses until you remove some or upgrade.</p></details>
+      <details><summary>Can I cancel Plus or Team?</summary><p>Yes, from Settings, at any time. You keep the plan until the end of the period you paid for, then drop to Free.</p></details>
+      <details><summary>Can I export my notes?</summary><p>Every plan can export all notes as Markdown files with attachments in a folder.</p></details>
+      <details><summary>How is the Team price counted?</summary><p>Per person who can edit. People you only share a link with do not count.</p></details>
+    </div>
+    <div class="side">
+      <h2>Need something else?</h2>
+      <p>Students, schools and nonprofits: write to us and we will sort out a discount by hand.</p>
+      <p><a href="mailto:hello@scrapbook.example">hello@scrapbook.example</a></p>
+    </div>
+  </div>
+
+  <footer>Prices in US dollars, before tax. Yearly billing is ten times the monthly price.</footer>
+</div>
+
+<script>
+  var prices = { plus: { monthly: 6, yearly: 5 }, team: { monthly: 10, yearly: 8 } };
+  // Yearly shows the per-month equivalent of ten monthly payments, rounded to the dollar.
+  var buttons = document.querySelectorAll('[data-period]');
+  function setPeriod(p) {
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.period === p)); });
+    Object.keys(prices).forEach(function (k) {
+      document.querySelector('[data-price="' + k + '"]').textContent = '$' + prices[k][p];
+      var note = document.querySelector('[data-note="' + k + '"]');
+      note.textContent = (k === 'team' ? 'per person per month, ' : 'per month, ') + (p === 'yearly' ? 'billed yearly' : 'billed monthly');
+    });
+  }
+  buttons.forEach(function (b) { b.addEventListener('click', function () { setPeriod(b.dataset.period); }); });
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "repo": "Fenng/Tech-Doc-Style-Chinese",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "zh"
+  ],
+  "summary": "House style for Chinese technical documents and interface copy, with a small linter.",
+  "verdict": "Useful against marketing jargon and added claims. It never mentions AI text.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1637,
+    "pushed": "2026-10-05",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

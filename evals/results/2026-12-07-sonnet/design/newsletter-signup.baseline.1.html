@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Window Box - Urban gardening newsletter</title>
+<style>
+  :root { --green:#2f6b3f; --green-dark:#214d2d; --leaf:#e5f1e3; --cream:#fbf9f2; --ink:#23301f; --muted:#5f6d5a; --clay:#d97b4a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, "Times New Roman", serif; background: var(--cream); color: var(--ink); line-height: 1.6; min-height: 100vh; }
+  .sans { font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  .page { max-width: 1000px; margin: 0 auto; padding: 32px 24px 48px; }
+  .brand { font-size: 22px; font-weight: 700; color: var(--green); margin-bottom: 48px; }
+  .brand span { color: var(--clay); }
+  .layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
+  .kicker { font-family: -apple-system, Arial, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--clay); margin-bottom: 14px; }
+  h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.12; margin-bottom: 18px; }
+  .lead { font-size: 19px; color: var(--muted); margin-bottom: 28px; }
+  ul.perks { list-style: none; font-family: -apple-system, Arial, sans-serif; font-size: 16px; }
+  ul.perks li { padding: 8px 0 8px 34px; position: relative; }
+  ul.perks li::before { content: "🌱"; position: absolute; left: 0; }
+  .card { background: #fff; border-radius: 20px; padding: 36px 32px; box-shadow: 0 24px 48px -28px rgba(33,77,45,.45); border: 1px solid #e3ebdc; font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  .card h2 { font-family: Georgia, serif; font-size: 26px; margin-bottom: 6px; }
+  .card > p { color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  input[type=text], input[type=email], select { width: 100%; padding: 12px 14px; font: inherit; font-size: 16px; border: 1.5px solid #cfd9c8; border-radius: 10px; background: #fff; margin-bottom: 18px; }
+  input:focus, select:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(47,107,63,.18); }
+  fieldset { border: 0; margin-bottom: 18px; }
+  legend { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips input { position: absolute; opacity: 0; pointer-events: none; }
+  .chips label { margin: 0; font-weight: 500; padding: 7px 14px; border: 1.5px solid #cfd9c8; border-radius: 999px; cursor: pointer; font-size: 14px; transition: all .15s; }
+  .chips input:checked + label { background: var(--leaf); border-color: var(--green); color: var(--green-dark); font-weight: 600; }
+  .chips input:focus-visible + label { box-shadow: 0 0 0 3px rgba(47,107,63,.25); }
+  button { width: 100%; padding: 14px; font: inherit; font-size: 16px; font-weight: 700; color: #fff; background: var(--green); border: 0; border-radius: 10px; cursor: pointer; transition: background .2s; }
+  button:hover { background: var(--green-dark); }
+  .fine { font-size: 13px; color: var(--muted); text-align: center; margin-top: 14px; }
+  .thanks { display: none; text-align: center; padding: 24px 0; }
+  .thanks .big { font-size: 48px; }
+  .thanks h2 { margin: 8px 0; }
+  .proof { margin-top: 40px; padding-top: 24px; border-top: 1px solid #dfe6d6; font-family: -apple-system, Arial, sans-serif; font-size: 14px; color: var(--muted); text-align: center; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; gap: 32px; } .brand { margin-bottom: 28px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="brand">The Window Box<span>.</span></div>
+
+  <div class="layout">
+    <section>
+      <p class="kicker">A weekly newsletter</p>
+      <h1>Grow more in less space.</h1>
+      <p class="lead">Practical tips for balconies, rooftops, windowsills and tiny backyards, delivered every Thursday morning.</p>
+      <ul class="perks">
+        <li>Seasonal planting guides for small spaces</li>
+        <li>Container and vertical garden ideas that work</li>
+        <li>Pest and soil troubleshooting, in plain language</li>
+        <li>Reader gardens, seed swaps and city garden events</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-live="polite">
+      <form id="form">
+        <h2>Join the window box</h2>
+        <p>Free, weekly, and easy to unsubscribe from.</p>
+
+        <label for="name">First name</label>
+        <input type="text" id="name" name="name" placeholder="Alex" autocomplete="given-name">
+
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+
+        <fieldset>
+          <legend>What are you growing in?</legend>
+          <div class="chips">
+            <input type="checkbox" id="c1" name="space" value="balcony"><label for="c1">Balcony</label>
+            <input type="checkbox" id="c2" name="space" value="windowsill"><label for="c2">Windowsill</label>
+            <input type="checkbox" id="c3" name="space" value="rooftop"><label for="c3">Rooftop</label>
+            <input type="checkbox" id="c4" name="space" value="community"><label for="c4">Community plot</label>
+            <input type="checkbox" id="c5" name="space" value="indoor"><label for="c5">Indoors</label>
+          </div>
+        </fieldset>
+
+        <label for="level">Experience</label>
+        <select id="level" name="level">
+          <option>Just getting started</option>
+          <option>A few seasons in</option>
+          <option>Seasoned grower</option>
+        </select>
+
+        <button type="submit">Subscribe for free</button>
+        <p class="fine">No spam. Unsubscribe anytime.</p>
+      </form>
+
+      <div class="thanks" id="thanks">
+        <div class="big">🌿</div>
+        <h2>You're in!</h2>
+        <p>Check your inbox to confirm your email, and your first issue will arrive on Thursday.</p>
+      </div>
+    </section>
+  </div>
+
+  <p class="proof">Joined by 12,000+ city gardeners</p>
+</div>
+
+<script>
+  document.getElementById('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    this.style.display = 'none';
+    document.getElementById('thanks').style.display = 'block';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "repo": "millionco/deslop-js",
+  "domain": "code",
+  "kind": "scanner",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Analyzer for JavaScript and TypeScript: unused files and exports, cycles, duplicate blocks, identity wrappers and type escape hatches.",
+  "verdict": "Solid and deterministic. It overlaps heavily with knip, so it matters most where knip is not already in use.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 60,
+    "pushed": "2026-06-20",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

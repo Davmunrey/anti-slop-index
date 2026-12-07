@@ -1,0 +1,21 @@
+{
+  "repo": "ehmo/slopkit",
+  "domain": "chat-style",
+  "kind": "skill-pack",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Two skills, one for writing that ships and one for the agent's own replies, each with benchmark notes.",
+  "verdict": "Candid about its own results: on real output from five tools, 23 of 25 cases tied and its own skill came last on the mean. The headline table in its README is a coverage rubric.",
+  "evidence": "benchmark",
+  "context_words": 1500,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 118,
+    "pushed": "2026-07-22",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "rafal-qa/slopo",
+  "domain": "code",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "AGPL-3.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Command line tool that uses code embeddings to find functions and blocks that duplicate each other in meaning, in 15 languages.",
+  "verdict": "Catches the one tell a rules file cannot: a helper that already exists elsewhere in the codebase. With a hosted embedding provider your code is sent to it.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 835,
+    "pushed": "2026-10-31",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

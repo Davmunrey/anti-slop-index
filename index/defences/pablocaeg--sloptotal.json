@@ -1,0 +1,20 @@
+{
+  "repo": "pablocaeg/sloptotal",
+  "domain": "defences",
+  "kind": "detector",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Self-hosted ensemble of 23 text detectors with its own benchmark of 1,626 human and 1,626 machine texts.",
+  "verdict": "The most honest detector we found: it reports false positives by population, among them 15% of English-learner essays, and says where it fails.",
+  "evidence": "benchmark",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 198,
+    "pushed": "2026-12-06",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

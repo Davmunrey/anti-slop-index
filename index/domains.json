@@ -1,0 +1,61 @@
+{
+  "domains": [
+    {
+      "id": "writing",
+      "title": "Writing",
+      "blurb": "Prose that reads as machine-written: stock vocabulary, formula sentences, inflated significance, chat filler."
+    },
+    {
+      "id": "code",
+      "title": "Code",
+      "blurb": "Agent-written code that is larger than the task: speculative abstractions, swallowed errors, comments that restate the line, tests that assert nothing."
+    },
+    {
+      "id": "design",
+      "title": "Interface design",
+      "blurb": "Sites and apps with the default generated look: the same gradients, fonts, card grids and motion on every page."
+    },
+    {
+      "id": "dataviz",
+      "title": "Charts and diagrams",
+      "blurb": "Charts left on library defaults or crowded with decoration, and diagrams that are identical boxes joined by glowing arrows."
+    },
+    {
+      "id": "slides",
+      "title": "Slides",
+      "blurb": "Decks made of bullet walls, topic titles and stock layouts."
+    },
+    {
+      "id": "images",
+      "title": "Images",
+      "blurb": "Generated images with the familiar sheen, and field guides for spotting them."
+    },
+    {
+      "id": "video",
+      "title": "Video and motion",
+      "blurb": "Generated video and motion graphics, and skills that give them direction."
+    },
+    {
+      "id": "chat-style",
+      "title": "Agent reply style",
+      "blurb": "Prompts and output styles that make an agent's replies short and direct."
+    },
+    {
+      "id": "measurement",
+      "title": "Measurement",
+      "blurb": "Tools that count slop: over-represented phrases, scores, samplers and benchmarks. Use them to check whether a rule changes anything."
+    },
+    {
+      "id": "defences",
+      "title": "Defences",
+      "blurb": "For people on the receiving end: triage for low-effort pull requests, blocklists and filters."
+    }
+  ],
+  "kinds": [
+    "skill", "skill-pack", "prompt", "rules-file", "linter", "scanner", "harness", "sampler",
+    "benchmark", "github-action", "blocklist", "extension", "detector", "field-guide", "list",
+    "policy", "tool"
+  ],
+  "evidence": ["none", "examples", "tests", "evals", "benchmark"],
+  "tiers": ["core", "notable", "niche"]
+}

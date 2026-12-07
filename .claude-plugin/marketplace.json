@@ -1,0 +1,14 @@
+{
+  "name": "anti-slop-index",
+  "description": "Skills from the Anti-Slop Index: short rule sets, distilled from the best public sources, that keep generic AI patterns out of your work.",
+  "owner": {
+    "name": "Davmunrey"
+  },
+  "plugins": [
+    {
+      "name": "anti-slop",
+      "source": "./",
+      "description": "Six short skills that keep generic AI patterns out of writing, code, interface design, charts, slides and chat replies."
+    }
+  ]
+}

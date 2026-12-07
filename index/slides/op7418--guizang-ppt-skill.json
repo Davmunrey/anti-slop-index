@@ -1,0 +1,20 @@
+{
+  "repo": "op7418/guizang-ppt-skill",
+  "domain": "slides",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "AGPL-3.0",
+  "languages": [
+    "zh"
+  ],
+  "summary": "Chinese slide skill with a long checklist and a validator that measures overflow and whitespace after rendering.",
+  "verdict": "Strong checklist tied to two house templates. AGPL, and the README carries sponsor links.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 31023,
+    "pushed": "2026-10-30",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

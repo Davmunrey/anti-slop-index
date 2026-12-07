@@ -1,0 +1,21 @@
+{
+  "repo": "ItsssssJack/SlopMonster",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A 915-word editing skill with a five-point regex score and a second pass by a different model family.",
+  "verdict": "Forbids added personality and invented evidence. The second pass sends your draft to another vendor's command line tool.",
+  "evidence": "tests",
+  "context_words": 915,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1377,
+    "pushed": "2026-09-26",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

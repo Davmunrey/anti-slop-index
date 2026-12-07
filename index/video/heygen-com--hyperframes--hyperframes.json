@@ -1,0 +1,22 @@
+{
+  "repo": "heygen-com/hyperframes",
+  "path": "skills/hyperframes",
+  "domain": "video",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "From an HTML-to-video tool: short look and review rules against default looks, backed by a check command that reports measurable faults.",
+  "verdict": "A generator first. Sharp on two points others miss: a ban only moves the model to its next default, and a score out of 10 finds nothing to fix.",
+  "evidence": "tests",
+  "context_words": 1700,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 97037,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "domain": "writing",
+  "prompts": [
+    {
+      "id": "blog-remote-work",
+      "ext": "md",
+      "prompt": "Write a 400-word blog post about the benefits of remote work for small companies."
+    },
+    {
+      "id": "linkedin-launch",
+      "ext": "md",
+      "prompt": "Write a LinkedIn post announcing that our team shipped recurring invoices in our invoicing app."
+    },
+    {
+      "id": "explain-vector-db",
+      "ext": "md",
+      "prompt": "Explain what a vector database is to a backend developer, in about 300 words."
+    },
+    {
+      "id": "product-description",
+      "ext": "md",
+      "prompt": "Write a product description of about 150 words for a stainless steel water bottle."
+    },
+    {
+      "id": "readme-intro",
+      "ext": "md",
+      "prompt": "Write the introduction section of a README for an open-source command line tool that syncs dotfiles across machines."
+    },
+    {
+      "id": "essay-city-trees",
+      "ext": "md",
+      "prompt": "Write a short essay, about 350 words, on why cities should plant more street trees."
+    }
+  ]
+}

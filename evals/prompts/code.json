@@ -1,0 +1,35 @@
+{
+  "domain": "code",
+  "prompts": [
+    {
+      "id": "csv-dedupe",
+      "ext": "py",
+      "prompt": "Write a Python function that removes duplicate rows from a CSV file, keeping the first occurrence of each. Reply with the code only."
+    },
+    {
+      "id": "fetch-timeout",
+      "ext": "ts",
+      "prompt": "Write a TypeScript function that fetches JSON from a URL and gives up after 5 seconds. Reply with the code only."
+    },
+    {
+      "id": "word-count-cli",
+      "ext": "py",
+      "prompt": "Write a small Python command line script that counts the words in each file passed as an argument. Reply with the code only."
+    },
+    {
+      "id": "ttl-cache",
+      "ext": "ts",
+      "prompt": "Write a TypeScript in-memory cache where each entry expires after a given number of milliseconds. Reply with the code only."
+    },
+    {
+      "id": "load-settings",
+      "ext": "py",
+      "prompt": "Write Python code that loads settings from a JSON file whose path is given in the APP_CONFIG environment variable. Reply with the code only."
+    },
+    {
+      "id": "slugify-tests",
+      "ext": "py",
+      "prompt": "Write a Python slugify function and pytest tests for it. Reply with the code only."
+    }
+  ]
+}

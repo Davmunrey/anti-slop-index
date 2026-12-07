@@ -1,0 +1,580 @@
+{
+  "domain": "design",
+  "unit": "lines",
+  "about": "HTML, CSS and JSX. Surface tells a script can count, with the number of sources behind each. Combinations such as cream paper with a serif and a warm accent, or near-black with one acid accent, need a look at the rendered page and are left to the skill. Each tell is legitimate for some brief: read a hit as a default to question.",
+  "rules": [
+    {
+      "id": "D001",
+      "title": "Purple or indigo gradient",
+      "why": "The purple-to-blue gradient is the most widely recognised mark of a generated page.",
+      "regex": "\\b(?:from|via|to)-(?:purple|violet|indigo|fuchsia)-\\d{2,3}\\b|linear-gradient\\([^)]*(?:#(?:6366f1|8b5cf6|a855f7|7c3aed|4f46e5|9333ea|667eea|764ba2|c084fc|818cf8)|\\b(?:purple|violet|indigo)\\b)[^)]*\\)",
+      "weight": 2,
+      "sources": [
+        "Leonxlnx/taste-skill",
+        "pbakaus/impeccable",
+        "Nutlope/hallmark",
+        "heydamir/unslop",
+        "anthropics/skills (frontend-design)",
+        "erkamyaman/unslop-anything",
+        "yetone/kill-ai-slop",
+        "felipebasurto/unslop-ui",
+        "funboy322/avoid-ai-design",
+        "febbhav/signs-of-ai-design",
+        "miqdadbadjuber/anti-slop",
+        "kosta4a/tactile-design"
+      ],
+      "should_match": [
+        "<div class=\"bg-gradient-to-r from-purple-500 to-pink-500\">",
+        "background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"
+      ],
+      "should_not_match": [
+        "background: linear-gradient(#fff, #f4f1ea);",
+        "border-color: #1f2937;"
+      ],
+      "support": "15 of 19 sources"
+    },
+    {
+      "id": "D002",
+      "title": "Gradient text",
+      "why": "Gradient-filled headlines are a stock flourish that rarely survives a real brand review.",
+      "regex": "bg-clip-text[^\\\"'\\n]*text-transparent|text-transparent[^\\\"'\\n]*bg-clip-text|(?:-webkit-)?background-clip:\\s*text",
+      "weight": 2,
+      "sources": [
+        "pbakaus/impeccable",
+        "Nutlope/hallmark",
+        "heydamir/unslop",
+        "erkamyaman/unslop-anything",
+        "yetone/kill-ai-slop",
+        "funboy322/avoid-ai-design",
+        "febbhav/signs-of-ai-design"
+      ],
+      "should_match": [
+        "<h1 class=\"bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent\">",
+        "-webkit-background-clip: text;"
+      ],
+      "should_not_match": [
+        "background-clip: padding-box;",
+        "<h1 class=\"text-slate-900\">"
+      ],
+      "support": "7 of 19 sources"
+    },
+    {
+      "id": "D003",
+      "title": "Reflex typeface",
+      "why": "Presence only. The tell is one unchosen font for everything, whether the old default or the fashionable replacement that models moved to once the first list was banned. A face picked for a reason is fine.",
+      "regex": "font-family:\\s*[\\\"']?(?:Inter|Roboto|Poppins|Montserrat|Open Sans|Space Grotesk|Plus Jakarta Sans|DM Sans|Outfit|Manrope|Geist|Syne|Fraunces|Instrument Serif|Playfair Display)\\b|fonts\\.googleapis\\.com/css2?\\?family=(?:Inter|Roboto|Poppins|Montserrat|Open\\+Sans|Space\\+Grotesk|Plus\\+Jakarta\\+Sans|DM\\+Sans|Outfit|Manrope|Syne|Fraunces|Instrument\\+Serif|Playfair\\+Display)\\b",
+      "weight": 1,
+      "sources": [
+        "pbakaus/impeccable",
+        "Nutlope/hallmark",
+        "heydamir/unslop",
+        "erkamyaman/unslop-anything",
+        "yetone/kill-ai-slop",
+        "funboy322/avoid-ai-design",
+        "febbhav/signs-of-ai-design",
+        "miqdadbadjuber/anti-slop"
+      ],
+      "should_match": [
+        "font-family: 'Inter', sans-serif;",
+        "<link href=\"https://fonts.googleapis.com/css2?family=Poppins:wght@400;700\" rel=\"stylesheet\">"
+      ],
+      "should_not_match": [
+        "font-family: \"Literata\", Georgia, serif;",
+        "font-family: var(--font-body);",
+        "font-family: system-ui, sans-serif;"
+      ],
+      "support": "9 of 19 sources flag the first set, 6 the second"
+    },
+    {
+      "id": "D004",
+      "title": "Emoji used as an icon",
+      "why": "An emoji in front of a heading or inside a button stands in for an icon nobody chose.",
+      "regex": "<(?:h[1-6]|button|span|div|li|p|a|i)\\b[^>]*>\\s*[\\U0001F300-\\U0001FAFF\\u2600-\\u27BF\\u2B50\\u2705\\u2728]",
+      "weight": 2,
+      "sources": [
+        "Leonxlnx/taste-skill",
+        "pbakaus/impeccable",
+        "Nutlope/hallmark",
+        "heydamir/unslop",
+        "erkamyaman/unslop-anything",
+        "yetone/kill-ai-slop",
+        "felipebasurto/unslop-ui",
+        "nextlevelbuilder/ui-ux-pro-max-skill",
+        "funboy322/avoid-ai-design",
+        "febbhav/signs-of-ai-design",
+        "miqdadbadjuber/anti-slop"
+      ],
+      "should_match": [
+        "<div class=\"icon\">🚀</div>",
+        "<h3>✨ Smart reports</h3>"
+      ],
+      "should_not_match": [
+        "<h3>Smart reports</h3>",
+        "<svg class=\"icon\" aria-hidden=\"true\">"
+      ],
+      "support": "14 of 19 sources"
+    },
+    {
+      "id": "D005",
+      "title": "Glass panels and blurred blobs",
+      "why": "Frosted panels over blurred colour blobs are decoration with no job to do. One blurred bar is free.",
+      "regex": "\\bbackdrop-blur\\b|backdrop-filter:\\s*blur|\\bblur-(?:2xl|3xl)\\b|filter:\\s*blur\\(\\s*(?:[4-9]\\d|\\d{3,})px\\)",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "pbakaus/impeccable",
+        "Nutlope/hallmark",
+        "heydamir/unslop",
+        "erkamyaman/unslop-anything",
+        "yetone/kill-ai-slop",
+        "funboy322/avoid-ai-design",
+        "febbhav/signs-of-ai-design",
+        "miqdadbadjuber/anti-slop",
+        "emilkowalski/skills"
+      ],
+      "should_match": [
+        "<nav class=\"backdrop-blur-md bg-white/10\">",
+        "backdrop-filter: blur(12px);",
+        "filter: blur(80px);"
+      ],
+      "should_not_match": [
+        "filter: blur(2px);",
+        "/* no blur here */ opacity: 0.9;"
+      ],
+      "support": "7 and 10 of 19 sources"
+    },
+    {
+      "id": "D006",
+      "title": "Hover lift on cards",
+      "why": "Every card rising or growing on hover is motion without meaning. One use is free.",
+      "regex": "\\bhover:scale-1(?:05|10)\\b|\\bhover:-translate-y-[0-9.]+\\b|:hover\\s*\\{[^}]*transform:\\s*(?:translateY\\(\\s*-|scale\\(\\s*1\\.[01])",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "Nutlope/hallmark",
+        "heydamir/unslop",
+        "anthropics/skills (frontend-design)",
+        "yetone/kill-ai-slop",
+        "felipebasurto/unslop-ui",
+        "funboy322/avoid-ai-design",
+        "emilkowalski/skills",
+        "kylezantos/design-motion-principles"
+      ],
+      "should_match": [
+        "<div class=\"card hover:scale-105 transition\">",
+        ".card:hover { transform: translateY(-4px); }"
+      ],
+      "should_not_match": [
+        ".link:hover { color: #0a4; }",
+        "<a class=\"hover:underline\">"
+      ],
+      "support": "9 of 19 sources"
+    },
+    {
+      "id": "D007",
+      "title": "Transition on all properties",
+      "why": "It animates things that were never meant to move and costs performance.",
+      "regex": "\\btransition-all\\b|transition:\\s*all\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "Nutlope/hallmark",
+        "heydamir/unslop",
+        "yetone/kill-ai-slop",
+        "felipebasurto/unslop-ui",
+        "emilkowalski/skills",
+        "kosta4a/tactile-design"
+      ],
+      "should_match": [
+        "<button class=\"transition-all duration-300\">",
+        "transition: all 0.3s ease;"
+      ],
+      "should_not_match": [
+        "transition: opacity 150ms ease-out;",
+        "<button class=\"transition-colors\">"
+      ],
+      "support": "7 of 19 sources"
+    },
+    {
+      "id": "D008",
+      "title": "Stock interface copy",
+      "why": "Headlines and buttons that would fit any product say nothing about this one.",
+      "regex": "\\bWelcome to\\b|\\b(?:Elevate|Transform|Supercharge|Revolutionize|Streamline|Unlock|Unleash|Empower|Reimagine)\\s+(?:your|the)\\b|\\bseamless(?:ly)?\\b|\\beffortless(?:ly)?\\b|\\bnext[- ]generation\\b|\\ball[- ]in[- ]one\\b|\\bto the next level\\b|\\bBuilt for (?:the )?modern\\b|\\bThe future of\\b|\\bTrusted by\\b|\\bLoved by\\b|\\bJoin (?:thousands|over \\d|\\d)|\\bStart your journey\\b|>\\s*(?:Learn more|Get started|Click here|Submit)\\s*(?:→|&rarr;)?\\s*</(?:a|button)>",
+      "weight": 1,
+      "sources": [
+        "Leonxlnx/taste-skill",
+        "pbakaus/impeccable",
+        "Nutlope/hallmark",
+        "anthropics/skills (frontend-design)",
+        "erkamyaman/unslop-anything",
+        "yetone/kill-ai-slop",
+        "felipebasurto/unslop-ui",
+        "funboy322/avoid-ai-design"
+      ],
+      "should_match": [
+        "<h1>Transform your workflow</h1>",
+        "<p>Trusted by teams everywhere</p>",
+        "<h1>Welcome to Notely</h1>",
+        "<a href=\"/docs\">Learn more</a>"
+      ],
+      "should_not_match": [
+        "<h1>Track billable hours from your menu bar</h1>",
+        "<button>Start timer</button>"
+      ],
+      "support": "5 to 7 of 19 sources"
+    },
+    {
+      "id": "D009",
+      "title": "Placeholder content",
+      "why": "Filler names, text and images that were never replaced with real content.",
+      "regex": "\\blorem ipsum\\b|\\bJohn Doe\\b|\\bJane (?:Doe|Smith)\\b|\\bAcme (?:Inc|Corp|Co)\\b|\\bexample@example\\.com\\b|\\bYour (?:Company|Brand|Logo|Name)(?: Here)?\\b|via\\.placeholder\\.com|placehold\\.co|picsum\\.photos|placekitten",
+      "weight": 3,
+      "sources": [
+        "Leonxlnx/taste-skill",
+        "Nutlope/hallmark",
+        "erkamyaman/unslop-anything",
+        "funboy322/avoid-ai-design",
+        "miqdadbadjuber/anti-slop"
+      ],
+      "should_match": [
+        "<p>Lorem ipsum dolor sit amet</p>",
+        "<img src=\"https://via.placeholder.com/150\">",
+        "<cite>John Doe, CEO</cite>"
+      ],
+      "should_not_match": [
+        "<input placeholder=\"Email address\">",
+        "<cite>Ada Okafor, wedding client, June 2026</cite>"
+      ],
+      "support": "6 of 19 sources"
+    },
+    {
+      "id": "D010",
+      "title": "Statistic strip and invented proof",
+      "why": "Round figures with a plus sign, perfect ratings and uptime claims. The rule sees the form, not whether the number is real, so a sourced figure can be a false positive.",
+      "regex": "\\b\\d{1,3}(?:,\\d{3})+\\+|\\b\\d+[kKmM]\\+|\\b99\\.9+%|[\\u2605\\u2B50]{4,}|\\b(?:4\\.[89]|5\\.0)\\s*(?:/\\s*5|stars?\\b|rating\\b)",
+      "weight": 1,
+      "sources": [
+        "Leonxlnx/taste-skill",
+        "pbakaus/impeccable",
+        "Nutlope/hallmark",
+        "anthropics/skills (frontend-design)",
+        "erkamyaman/unslop-anything",
+        "yetone/kill-ai-slop",
+        "felipebasurto/unslop-ui",
+        "funboy322/avoid-ai-design",
+        "febbhav/signs-of-ai-design",
+        "miqdadbadjuber/anti-slop"
+      ],
+      "should_match": [
+        "<strong>10,000+</strong> happy users",
+        "<span>99.99% uptime</span>",
+        "<p>50k+ downloads</p>"
+      ],
+      "should_not_match": [
+        "<td>1,204 orders</td>",
+        "<p>Version 4.8 released</p>"
+      ],
+      "support": "10 and 13 of 19 sources"
+    },
+    {
+      "id": "D011",
+      "title": "Decorative animation",
+      "why": "Pulsing, floating, bouncing and shimmering elements move for no reason the user cares about. One is free, since a loading skeleton is a fair use.",
+      "regex": "\\banimate-(?:pulse|bounce|ping)\\b|animation(?:-name)?:\\s*(?:float|pulse|glow|gradient|shimmer|blob|bounce)\\w*|@keyframes\\s+(?:float|glow|pulse|gradient|shimmer|blob|bounce)\\w*",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "pbakaus/impeccable",
+        "Nutlope/hallmark",
+        "heydamir/unslop",
+        "erkamyaman/unslop-anything",
+        "yetone/kill-ai-slop",
+        "felipebasurto/unslop-ui",
+        "funboy322/avoid-ai-design",
+        "miqdadbadjuber/anti-slop",
+        "emilkowalski/skills",
+        "kylezantos/design-motion-principles"
+      ],
+      "should_match": [
+        "<span class=\"animate-pulse\">",
+        "@keyframes float { 50% { transform: translateY(-10px); } }",
+        "animation: gradientShift 8s infinite;"
+      ],
+      "should_not_match": [
+        "@keyframes fade-in { from { opacity: 0; } }",
+        "animation: slide-down 180ms ease-out;"
+      ],
+      "support": "8 to 9 of 19 sources"
+    },
+    {
+      "id": "D012",
+      "title": "Large-radius card with a heavy shadow",
+      "why": "The rounded, shadowed card repeated across the page is the default component of generated layouts.",
+      "regex": "rounded-(?:2xl|3xl)[^\\\"'\\n]*shadow-(?:lg|xl|2xl)|shadow-(?:lg|xl|2xl)[^\\\"'\\n]*rounded-(?:2xl|3xl)",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "pbakaus/impeccable",
+        "anthropics/skills (frontend-design)",
+        "erkamyaman/unslop-anything",
+        "yetone/kill-ai-slop",
+        "funboy322/avoid-ai-design",
+        "febbhav/signs-of-ai-design",
+        "miqdadbadjuber/anti-slop",
+        "kosta4a/tactile-design"
+      ],
+      "should_match": [
+        "<div class=\"bg-white rounded-2xl shadow-xl p-8\">"
+      ],
+      "should_not_match": [
+        "<div class=\"border border-stone-200 p-6\">",
+        "<img class=\"rounded-full\">"
+      ],
+      "support": "6 to 7 of 19 sources"
+    },
+    {
+      "id": "D013",
+      "title": "Accent stripe on one side of a card",
+      "why": "A thick coloured left border is a stock way to make a box look important.",
+      "regex": "\\bborder-l-(?:4|8)\\b|border-left:\\s*[3-8]px\\s+solid",
+      "weight": 1,
+      "sources": [
+        "pbakaus/impeccable",
+        "Nutlope/hallmark",
+        "yetone/kill-ai-slop",
+        "felipebasurto/unslop-ui",
+        "funboy322/avoid-ai-design",
+        "febbhav/signs-of-ai-design",
+        "miqdadbadjuber/anti-slop",
+        "Wholiver/swiftui-design-skill"
+      ],
+      "should_match": [
+        "<div class=\"border-l-4 border-blue-500 pl-4\">",
+        "border-left: 4px solid #3b82f6;"
+      ],
+      "should_not_match": [
+        "border-left: 1px solid #ddd;",
+        "<div class=\"border-l border-stone-200\">"
+      ],
+      "support": "8 of 19 sources"
+    },
+    {
+      "id": "D014",
+      "title": "Stock Tailwind accent colour",
+      "why": "Untouched blue-500 and indigo-600 mean nobody picked a palette.",
+      "regex": "\\b(?:bg|text|border|ring|from|to)-(?:blue|indigo)-(?:500|600)\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "Nutlope/hallmark",
+        "yetone/kill-ai-slop",
+        "erkamyaman/unslop-anything",
+        "funboy322/avoid-ai-design",
+        "febbhav/signs-of-ai-design"
+      ],
+      "should_match": [
+        "<button class=\"bg-blue-600 text-white\">"
+      ],
+      "should_not_match": [
+        "<button class=\"bg-brand text-white\">",
+        "<p class=\"text-stone-700\">"
+      ],
+      "support": "6 of 19 sources"
+    },
+    {
+      "id": "D015",
+      "title": "Neon glow",
+      "why": "Coloured glows around cards, buttons and text are the dark-theme partner of the purple gradient.",
+      "regex": "box-shadow:[^;\\n]*\\b0\\s+0\\s+\\d{2,}px[^;\\n]*(?:rgba?\\(\\s*(?:99|139|168|124|59|56|34),|#(?:6366f1|8b5cf6|a855f7|3b82f6|22d3ee|38bdf8))|\\bshadow-(?:purple|indigo|blue|violet|cyan|fuchsia)-\\d{3}/\\d+\\b|text-shadow:[^;\\n]*\\b0\\s+0\\s+\\d{2,}px",
+      "weight": 2,
+      "sources": [
+        "pbakaus/impeccable",
+        "Nutlope/hallmark",
+        "heydamir/unslop",
+        "erkamyaman/unslop-anything",
+        "yetone/kill-ai-slop",
+        "felipebasurto/unslop-ui",
+        "funboy322/avoid-ai-design",
+        "febbhav/signs-of-ai-design",
+        "miqdadbadjuber/anti-slop",
+        "kosta4a/tactile-design"
+      ],
+      "should_match": [
+        "box-shadow: 0 0 40px rgba(139, 92, 246, 0.5);",
+        "<div class=\"shadow-lg shadow-purple-500/50\">"
+      ],
+      "should_not_match": [
+        "box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);",
+        "<div class=\"shadow-sm\">"
+      ],
+      "support": "11 of 19 sources"
+    },
+    {
+      "id": "D016",
+      "title": "Small tracked capitals above headings",
+      "why": "The eyebrow label is what models add once told to avoid the first set of defaults. One is free; above every section it is a template.",
+      "regex": "uppercase[^\\\"'\\n]{0,60}tracking-(?:wide|wider|widest)|tracking-(?:wide|wider|widest)[^\\\"'\\n]{0,60}uppercase|class=\\\"[^\\\"]*\\b(?:eyebrow|kicker|overline)\\b|letter-spacing:\\s*0?\\.(?:0[5-9]|[1-9])\\d*em[^}]{0,80}text-transform:\\s*uppercase|text-transform:\\s*uppercase[^}]{0,80}letter-spacing:\\s*0?\\.(?:0[5-9]|[1-9])\\d*em",
+      "weight": 1,
+      "allowance": 1,
+      "support": "13 of 19 sources",
+      "sources": [
+        "Leonxlnx/taste-skill",
+        "pbakaus/impeccable",
+        "Nutlope/hallmark",
+        "heydamir/unslop",
+        "anthropics/skills (frontend-design)",
+        "erkamyaman/unslop-anything",
+        "yetone/kill-ai-slop",
+        "felipebasurto/unslop-ui",
+        "funboy322/avoid-ai-design",
+        "febbhav/signs-of-ai-design",
+        "miqdadbadjuber/anti-slop",
+        "kosta4a/tactile-design"
+      ],
+      "should_match": [
+        "<p class=\"text-xs uppercase tracking-widest text-gray-500\">Features</p>",
+        "<span class=\"eyebrow\">Pricing</span>",
+        ".label { text-transform: uppercase; letter-spacing: 0.12em; }"
+      ],
+      "should_not_match": [
+        "<abbr class=\"uppercase\">nasa</abbr>",
+        "h1 { letter-spacing: -0.02em; }"
+      ]
+    },
+    {
+      "id": "D017",
+      "title": "The same reveal on scroll",
+      "why": "One fade-up attached to every section and card. A single authored entrance is free.",
+      "regex": "\\bwhileInView\\b|\\bdata-aos=|@keyframes\\s+fade-?(?:in-?)?up\\b|\\banimate-fade-in(?:-up)?\\b|\\bfade-?in-?up\\b",
+      "weight": 1,
+      "allowance": 1,
+      "support": "10 of 19 sources",
+      "sources": [
+        "Leonxlnx/taste-skill",
+        "pbakaus/impeccable",
+        "heydamir/unslop",
+        "anthropics/skills (frontend-design)",
+        "felipebasurto/unslop-ui",
+        "funboy322/avoid-ai-design",
+        "febbhav/signs-of-ai-design",
+        "miqdadbadjuber/anti-slop",
+        "emilkowalski/skills",
+        "kylezantos/design-motion-principles"
+      ],
+      "should_match": [
+        "<section data-aos=\"fade-up\">",
+        "<motion.div whileInView={{ opacity: 1, y: 0 }}>",
+        "@keyframes fadeInUp { from { opacity: 0; } }"
+      ],
+      "should_not_match": [
+        "@keyframes menu-open { from { opacity: 0; } }",
+        "<section class=\"pricing\">"
+      ]
+    },
+    {
+      "id": "D018",
+      "title": "Icon in a tinted rounded square",
+      "why": "A small rounded box in a pale tint of its icon's colour, set above a heading, is the stock feature card.",
+      "regex": "rounded-(?:lg|xl|2xl|full)[^\\\"'\\n]{0,40}\\bbg-(?:indigo|purple|violet|blue|green|emerald|amber|pink|rose|sky|teal|cyan|orange)-(?:50|100)\\b|\\bbg-(?:indigo|purple|violet|blue|green|emerald|amber|pink|rose|sky|teal|cyan|orange)-(?:50|100)\\b[^\\\"'\\n]{0,40}rounded-(?:lg|xl|2xl|full)|\\bbg-(?:indigo|purple|violet|blue|green|emerald|amber|pink|rose|sky|teal|cyan|orange)-(?:400|500|600)/(?:10|15|20)\\b",
+      "weight": 1,
+      "allowance": 1,
+      "support": "8 of 19 sources",
+      "sources": [
+        "pbakaus/impeccable",
+        "Nutlope/hallmark",
+        "erkamyaman/unslop-anything",
+        "yetone/kill-ai-slop",
+        "felipebasurto/unslop-ui",
+        "funboy322/avoid-ai-design",
+        "febbhav/signs-of-ai-design"
+      ],
+      "should_match": [
+        "<div class=\"w-12 h-12 rounded-xl bg-indigo-100 flex items-center justify-center\">",
+        "<div class=\"p-3 bg-emerald-500/10 rounded-lg\">"
+      ],
+      "should_not_match": [
+        "<div class=\"rounded border border-stone-300 p-4\">",
+        "<tr class=\"bg-stone-50\">"
+      ]
+    },
+    {
+      "id": "D019",
+      "title": "Arrow glued to a link or button",
+      "why": "A trailing arrow on every link is template punctuation. One is free.",
+      "regex": "(?:→|&rarr;|-&gt;)\\s*</(?:a|button)>",
+      "weight": 1,
+      "allowance": 1,
+      "support": "7 of 19 sources",
+      "sources": [
+        "Leonxlnx/taste-skill",
+        "Nutlope/hallmark",
+        "anthropics/skills (frontend-design)",
+        "erkamyaman/unslop-anything",
+        "felipebasurto/unslop-ui",
+        "funboy322/avoid-ai-design",
+        "miqdadbadjuber/anti-slop"
+      ],
+      "should_match": [
+        "<a href=\"/docs\">Read the docs →</a>",
+        "<button>Start &rarr;</button>"
+      ],
+      "should_not_match": [
+        "<a href=\"/docs\">Read the docs</a>",
+        "<li>input → output</li>"
+      ]
+    },
+    {
+      "id": "D020",
+      "title": "Decorative section numbers",
+      "why": "Markers such as 01, 02, 03 beside headings where nothing is a sequence. A real ordered list uses the list element.",
+      "regex": "<(?:span|div|p|small)\\b[^>]*>\\s*0[1-9]\\.?\\s*</(?:span|div|p|small)>",
+      "weight": 1,
+      "allowance": 1,
+      "support": "7 of 19 sources",
+      "sources": [
+        "anthropics/skills (frontend-design)",
+        "pbakaus/impeccable",
+        "Nutlope/hallmark",
+        "yetone/kill-ai-slop",
+        "felipebasurto/unslop-ui",
+        "funboy322/avoid-ai-design",
+        "febbhav/signs-of-ai-design"
+      ],
+      "should_match": [
+        "<span class=\"text-sm text-gray-400\">01</span>",
+        "<div class=\"step-number\">03</div>"
+      ],
+      "should_not_match": [
+        "<td>01</td>",
+        "<li>Install the package</li>",
+        "<time>2026-01-03</time>"
+      ]
+    },
+    {
+      "id": "D021",
+      "title": "One styled word in the headline",
+      "why": "An italic, serif or coloured word inside the main heading is the accent models reach for when asked to look designed.",
+      "regex": "<h[12]\\b[^>]*>[^<]{0,120}<(?:em|i)\\b|<h[12]\\b[^>]*>[^<]{0,120}<span\\b[^>]*class=\\\"[^\\\"]*(?:italic|font-serif|accent|highlight|gradient|text-(?:indigo|purple|violet|blue|emerald|amber|rose|orange)-\\d{3})",
+      "weight": 1,
+      "support": "8 of 19 sources",
+      "sources": [
+        "anthropics/skills (frontend-design)",
+        "pbakaus/impeccable",
+        "Nutlope/hallmark",
+        "heydamir/unslop",
+        "erkamyaman/unslop-anything",
+        "yetone/kill-ai-slop",
+        "funboy322/avoid-ai-design",
+        "febbhav/signs-of-ai-design"
+      ],
+      "should_match": [
+        "<h1>Ship <em>faster</em> with less code</h1>",
+        "<h1 class=\"text-5xl\">Design that <span class=\"italic font-serif\">feels</span> right</h1>"
+      ],
+      "should_not_match": [
+        "<h1>Track billable hours from your menu bar</h1>",
+        "<h3>Use <code>npm</code> to install</h3>"
+      ]
+    }
+  ]
+}

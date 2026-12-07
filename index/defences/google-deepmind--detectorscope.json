@@ -1,0 +1,20 @@
+{
+  "repo": "google-deepmind/detectorscope",
+  "domain": "defences",
+  "kind": "detector",
+  "tier": "niche",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Research code that turns a detector's decision into a sum of named, validated features with positions in the text.",
+  "verdict": "No ready product, but the best answer we found to the question of why a text was flagged.",
+  "evidence": "benchmark",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 506,
+    "pushed": "2026-10-24",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

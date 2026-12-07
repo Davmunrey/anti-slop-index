@@ -1,0 +1,20 @@
+{
+  "repo": "ibelick/ui-skills",
+  "domain": "design",
+  "kind": "list",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Source of a directory site that indexes several hundred interface skills from other publishers, with a CLI and a remote MCP server.",
+  "verdict": "A directory more than a rule set, and its tools fetch skill text at run time. The author's own 508-word baseline rules live in ibelick/skills.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 11912,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "repo": "elayadesign/ai-design-skills",
+  "domain": "design",
+  "kind": "skill-pack",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Two skills from one designer: a fixed landing-page skeleton with its own visual system, and a Figma workflow.",
+  "verdict": "Replaces the model's default with another template: prescribed fonts, a required scroll-reveal section and slow entrances, applied to any web work.",
+  "evidence": "none",
+  "context_words": 3740,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 17379,
+    "pushed": "2026-11-01",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

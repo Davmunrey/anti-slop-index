@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledgerline: time tracking that ends in an invoice line</title>
+<meta name="description" content="Ledgerline tracks your hours per client and turns a week of entries into invoice lines you can check before you send.">
+<style>
+  :root {
+    --paper: #f2f4f1;
+    --sheet: #fcfdfb;
+    --ink: #15211e;
+    --ink-2: #4b5a55;
+    --rule: #c9d1cc;
+    --mark: #f3d34a;        /* highlighter: the one accent, used for the running entry */
+    --mark-ink: #4a3d00;
+    --ok: #1f6b4f;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+    --s1: 4px; --s2: 8px; --s3: 14px; --s4: 24px; --s5: 40px; --s6: 72px; --s7: 120px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper:#111a18; --sheet:#18231f; --ink:#e8eee9; --ink-2:#9db0a8; --rule:#2e3f39; --mark:#e6c63a; --mark-ink:#2b2300; --ok:#6fcaa0; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.55 var(--sans); }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--s4); }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  header { padding: var(--s4) 0; }
+  header .wrap { display:flex; align-items:center; justify-content:space-between; gap:var(--s4); }
+  .brand { font-weight:700; letter-spacing:-.01em; text-decoration:none; font-size:19px; }
+  .brand span { border-bottom: 3px solid var(--mark); }
+  nav { display:flex; gap:var(--s4); align-items:center; font-size:15px; }
+  nav a { text-decoration:none; color:var(--ink-2); }
+  nav a:hover { color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
+  .btn { display:inline-block; background:var(--ink); color:var(--paper); padding:12px 20px; border-radius:3px; font-weight:600; text-decoration:none; font-size:16px; border:0; cursor:pointer; }
+  .btn:hover { background: var(--ok); color:#fff; }
+  nav .btn { color:var(--paper); padding:8px 14px; font-size:15px; }
+
+  .hero { display:grid; grid-template-columns: 5fr 6fr; gap: var(--s6); padding: var(--s6) 0 var(--s7); align-items:start; }
+  h1 { font-size: clamp(2.3rem, 4.6vw, 3.8rem); line-height:1.04; letter-spacing:-.025em; margin:0 0 var(--s4); font-weight:700; max-width: 13ch; }
+  .lede { font-size: 1.2rem; max-width: 40ch; color:var(--ink-2); margin: 0 0 var(--s5); }
+  .hero .fine { margin-top: var(--s3); font-size:14px; color:var(--ink-2); }
+
+  /* The timesheet is the product, shown at the size it is used. */
+  .sheet { background:var(--sheet); border:1px solid var(--rule); border-radius:4px; box-shadow: 0 1px 0 var(--rule); }
+  .sheet-head { display:flex; justify-content:space-between; padding: var(--s3) var(--s4); border-bottom:1px solid var(--rule); font-size:14px; color:var(--ink-2); }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th { text-align:left; font-weight:600; font-size:13px; color:var(--ink-2); padding: 10px var(--s4) 6px; }
+  th:last-child, td:last-child { text-align:right; }
+  td { padding: 11px var(--s4); border-top:1px solid var(--rule); }
+  tr.run td { background: var(--mark); color: var(--mark-ink); font-weight:600; }
+  tfoot td { border-top:2px solid var(--ink); font-weight:700; }
+  .sheet-foot { padding: var(--s3) var(--s4); border-top:1px solid var(--rule); display:flex; justify-content:space-between; align-items:center; gap:var(--s3); font-size:14px; color:var(--ink-2); }
+  .sheet-foot b { color: var(--ok); }
+
+  section { padding: var(--s6) 0; border-top:1px solid var(--rule); }
+  h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); line-height:1.12; letter-spacing:-.02em; margin:0 0 var(--s4); max-width:20ch; }
+  .split { display:grid; grid-template-columns: 4fr 7fr; gap: var(--s6); }
+  .steps { list-style:none; margin:0; padding:0; }
+  .steps li { display:grid; grid-template-columns: 9.5rem 1fr; gap: var(--s4); padding: var(--s4) 0; border-top:1px solid var(--rule); }
+  .steps li:first-child { border-top:0; padding-top:0; }
+  .steps h3 { margin:0; font-size:1.05rem; }
+  .steps p { margin:0; color:var(--ink-2); max-width:52ch; }
+
+  .gaps { display:grid; grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s6); }
+  .gaps h3 { margin:0 0 var(--s2); font-size:1.05rem; }
+  .gaps p { margin:0; color:var(--ink-2); max-width:44ch; }
+
+  .price { display:flex; flex-wrap:wrap; align-items:baseline; gap: var(--s3) var(--s5); }
+  .price .big { font-size: clamp(3rem, 7vw, 5rem); letter-spacing:-.04em; font-weight:700; line-height:1; }
+  .price small { font-size:1rem; font-weight:400; color:var(--ink-2); letter-spacing:0; }
+  .price ul { margin:0; padding:0 0 0 1.1em; color:var(--ink-2); max-width:42ch; }
+  .price li { margin-bottom: 4px; }
+
+  footer { padding: var(--s5) 0 var(--s6); border-top:1px solid var(--rule); font-size:14px; color:var(--ink-2); }
+  footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:var(--s3); }
+
+  @media (max-width: 860px) {
+    .hero, .split, .gaps { grid-template-columns: 1fr; gap: var(--s5); }
+    .hero { padding: var(--s5) 0 var(--s6); }
+    .steps li { grid-template-columns: 1fr; gap: var(--s2); }
+    nav a:not(.btn) { display:none; }
+    th, td, .sheet-head, .sheet-foot { padding-left: var(--s3); padding-right: var(--s3); }
+    td, th { font-size:14px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#"><span>Ledgerline</span></a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#price">Price</a>
+      <a class="btn" href="#start">Start tracking</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Track the hour. Bill the week.</h1>
+        <p class="lede">Ledgerline keeps a timer per client and project. On Friday, your entries become invoice lines you can read through and fix before anything goes out.</p>
+        <a class="btn" id="start" href="#">Start a free timer</a>
+        <p class="fine">No card needed. Works in the browser, on your phone, and offline.</p>
+      </div>
+
+      <div class="sheet" role="group" aria-label="Example timesheet, sample data">
+        <div class="sheet-head"><span>Week of 30 Nov, sample data</span><span>Client: Harbour Press</span></div>
+        <table>
+          <thead><tr><th>Task</th><th>Rate</th><th>Time</th></tr></thead>
+          <tbody>
+            <tr><td>Cover layout, round 2</td><td class="num">$70/h</td><td class="num">3:40</td></tr>
+            <tr><td>Client call, spring list</td><td class="num">$70/h</td><td class="num">0:45</td></tr>
+            <tr class="run"><td>Index typesetting</td><td class="num">$70/h</td><td class="num" id="clock" aria-live="off">1:12:08</td></tr>
+          </tbody>
+          <tfoot><tr><td colspan="2">Invoice line total</td><td class="num" id="total">$393.00</td></tr></tfoot>
+        </table>
+        <div class="sheet-foot"><span>The highlighted row is the running timer.</span><b>Ready to review</b></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap split">
+      <h2>From a running timer to a sent invoice</h2>
+      <ol class="steps">
+        <li><h3>Start from the task</h3><p>Pick a client, pick a task, press start. Your last five tasks sit at the top, so a returning client is one tap.</p></li>
+        <li><h3>Forgot to stop?</h3><p>If a timer runs past the time your device went idle, Ledgerline asks what to keep. You choose, it does not guess.</p></li>
+        <li><h3>Review on Friday</h3><p>Entries group by client into invoice lines. Edit a description, round a duration, drop a line. Nothing is billed until you say so.</p></li>
+        <li><h3>Send or export</h3><p>Send a PDF invoice from Ledgerline, or export the lines as CSV into the accounting tool you already use.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Built around how freelance weeks go wrong</h2>
+      <div class="gaps">
+        <div><h3>Different rates per client</h3><p>Set a rate on the client, override it on a project, override it again on one task. The invoice shows which rate it used.</p></div>
+        <div><h3>Fixed-fee projects</h3><p>Track hours against a flat fee to see whether the job paid what you hoped, without putting hours on the invoice.</p></div>
+        <div><h3>Time you cannot bill</h3><p>Pitching, admin and learning get their own non-billable tag, so the week adds up to the hours you actually worked.</p></div>
+        <div><h3>Your data stays yours</h3><p>Export every entry as CSV at any time, on any plan, including the free one.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="price">
+    <div class="wrap">
+      <h2>One plan, one price</h2>
+      <div class="price">
+        <div class="big num">$9<small> per month, billed monthly</small></div>
+        <ul>
+          <li>Unlimited clients, projects and invoices</li>
+          <li>14-day free trial, then cancel from your account page</li>
+          <li>Export your data whenever you like</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Ledgerline</span>
+    <span>support@ledgerline.example</span>
+  </div>
+</footer>
+
+<script>
+  // Demo timer in the sample timesheet. Static when reduced motion is requested.
+  (function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    var clock = document.getElementById('clock'), total = document.getElementById('total');
+    var secs = 1 * 3600 + 12 * 60 + 8, rate = 70;
+    var base = (3 * 60 + 40 + 45) / 60 * rate;
+    function pad(n) { return String(n).padStart(2, '0'); }
+    setInterval(function () {
+      secs++;
+      clock.textContent = Math.floor(secs / 3600) + ':' + pad(Math.floor(secs % 3600 / 60)) + ':' + pad(secs % 60);
+      total.textContent = '$' + (base + secs / 3600 * rate).toFixed(2);
+    }, 1000);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "repo": "epoko77-ai/im-not-ai",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "ko"
+  ],
+  "summary": "Korean taxonomy of 10 categories and 86 patterns, strong on translationese, with a vocabulary layer chosen by blind rating against older human text.",
+  "verdict": "The most rigorous language-specific source we found. It added false-positive rules after an outside test on 532 human texts.",
+  "evidence": "evals",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 6952,
+    "pushed": "2026-12-05",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

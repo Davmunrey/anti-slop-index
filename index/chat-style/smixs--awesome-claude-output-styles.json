@@ -1,0 +1,20 @@
+{
+  "repo": "smixs/awesome-claude-output-styles",
+  "domain": "chat-style",
+  "kind": "skill-pack",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "17 output styles for Claude Code, a benchmark harness and a field guide to the model's verbal habits.",
+  "verdict": "Mostly novelty styles. Two are well made, and it explains why its list of tells stays out of the prompt: a model repeats what a ban mentions.",
+  "evidence": "examples",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 155,
+    "pushed": "2026-08-22",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

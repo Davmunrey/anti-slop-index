@@ -1,0 +1,20 @@
+{
+  "repo": "Jimmy-ai-studio/cinematic-image-prompt-skill",
+  "domain": "images",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "custom",
+  "languages": [
+    "zh"
+  ],
+  "summary": "Chinese prompt skill with a catalogue of default image failures and the practice of locking only the failures a given image risks.",
+  "verdict": "Small, and a credited derivative of another prompt skill. The failure catalogue is the useful part.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 15,
+    "pushed": "2026-08-13",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

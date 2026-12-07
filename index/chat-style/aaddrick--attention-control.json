@@ -1,0 +1,21 @@
+{
+  "repo": "aaddrick/attention-control",
+  "domain": "chat-style",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Reply-style skill that adds a controlled-English layer with numeric limits on top of the i-have-adhd rules.",
+  "verdict": "The most checkable reply rules we read, with two eval runs and a ledger that criticises its own rubric. Very few stars.",
+  "evidence": "evals",
+  "context_words": 2400,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 167,
+    "pushed": "2026-08-09",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

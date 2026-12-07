@@ -1,0 +1,22 @@
+{
+  "repo": "nexu-io/open-design",
+  "path": "craft",
+  "domain": "design",
+  "kind": "rules-file",
+  "tier": "niche",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "From a design workspace app: a 570-word list of checkable bans that an in-app linter enforces.",
+  "verdict": "A product first. This one file is relevant, and it is adapted from referodesign/refero_skill. Several bundled skills come from repositories listed elsewhere here.",
+  "evidence": "none",
+  "context_words": 570,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 111421,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

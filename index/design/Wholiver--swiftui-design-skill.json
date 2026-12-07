@@ -1,0 +1,21 @@
+{
+  "repo": "Wholiver/swiftui-design-skill",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Ban list and design directions for SwiftUI apps.",
+  "verdict": "The only native Swift entry. Its suggested replacements, warm white with a serif display face, are a default look in their own right.",
+  "evidence": "none",
+  "context_words": 1600,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 220,
+    "pushed": "2026-05-01",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

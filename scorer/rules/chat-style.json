@@ -1,0 +1,229 @@
+{
+ "domain": "chat-style",
+ "unit": "words",
+ "about": "Replies in a chat or agent session. Counts openers, closers, wrappers, narration and reflex praise. Whether the first line is the answer, and whether a warning or number was dropped, need a reader. Do not run it on documents: use the writing rules there.",
+ "rules": [
+  {
+   "id": "R001",
+   "title": "Opener before the answer",
+   "why": "A greeting, a compliment or an announcement where the first line should be the answer.",
+   "regex": "^(?:Sure|Certainly|Absolutely|Of course|Definitely)[!,.]|^(?:Great|Good|Excellent|Fantastic|Interesting|Nice) (?:question|point|catch|idea|choice|call)\\b|^I(?:'d| would) be (?:happy|glad) to\\b|^Thanks for (?:asking|sharing|the (?:question|context|details))\\b",
+   "weight": 3,
+   "support": "6 of 7 sources",
+   "sources": [
+    "JuliusBrussee/caveman",
+    "ayghri/i-have-adhd",
+    "alexgreensh/attention-span",
+    "smixs/awesome-claude-output-styles",
+    "NB-Corp/gpt-with-taste",
+    "talhapythoneer/anti-sycophancy-prompt"
+   ],
+   "should_match": [
+    "Sure! Here is how to do it.",
+    "Great question. The short answer is yes.",
+    "I'd be happy to help with that."
+   ],
+   "should_not_match": [
+    "Yes. Delete the lockfile and reinstall.",
+    "Use click.",
+    "The great majority of builds pass."
+   ]
+  },
+  {
+   "id": "R002",
+   "title": "Closing offer",
+   "why": "An offer of more help after the answer is finished. A real question that blocks the work is different and goes last.",
+   "regex": "\\blet me know if (?:you|there|that|this|I|any)\\b|\\bfeel free to\\b|\\bhope (?:this|that|it) helps\\b|\\bhappy to (?:help|elaborate|explain|adjust|dig|go|walk|clarify)\\b|\\bis there anything else\\b|\\bif you(?:'d| would) like,? I can\\b|\\bwould you like me to (?:also|explain|elaborate|go|walk|show|provide|expand)\\b",
+   "weight": 3,
+   "support": "5 of 7 sources",
+   "sources": [
+    "JuliusBrussee/caveman",
+    "ayghri/i-have-adhd",
+    "alexgreensh/attention-span",
+    "smixs/awesome-claude-output-styles",
+    "NB-Corp/gpt-with-taste"
+   ],
+   "should_match": [
+    "Let me know if you have any questions.",
+    "Hope this helps!",
+    "If you'd like, I can also add tests."
+   ],
+   "should_not_match": [
+    "Run the tests and tell me the first failing line.",
+    "Should I delete the branch as well?",
+    "Let the build finish first."
+   ]
+  },
+  {
+   "id": "R003",
+   "title": "Wrapper around a requested deliverable",
+   "why": "Asked for a commit message or an email, the reply should be that text and nothing around it.",
+   "regex": "^Here(?:'s| is| are) (?:a|an|the|your|some|my)\\b[^.\\n]{0,80}:[ \\t]*$",
+   "weight": 2,
+   "support": "4 of 7 sources",
+   "sources": [
+    "alexgreensh/attention-span",
+    "smixs/awesome-claude-output-styles",
+    "NB-Corp/gpt-with-taste",
+    "JuliusBrussee/caveman"
+   ],
+   "should_match": [
+    "Here's a commit message for that change:",
+    "Here is the email you asked for:"
+   ],
+   "should_not_match": [
+    "Here the config is read once.",
+    "The fix is one line: return the defaults."
+   ]
+  },
+  {
+   "id": "R004",
+   "title": "Recap of what was just said",
+   "why": "A closing paragraph that repeats the reply costs the reader a second pass for nothing new.",
+   "regex": "^(?:In summary|To summarize|To summarise|To recap|In short|To sum up|In conclusion|Bottom line)[,:]",
+   "weight": 2,
+   "support": "4 of 7 sources",
+   "sources": [
+    "alexgreensh/attention-span",
+    "ayghri/i-have-adhd",
+    "JuliusBrussee/caveman",
+    "NB-Corp/gpt-with-taste"
+   ],
+   "should_match": [
+    "In summary, use click for this tool.",
+    "To recap: the cache was stale."
+   ],
+   "should_not_match": [
+    "The summary table is below.",
+    "Short answer: yes."
+   ]
+  },
+  {
+   "id": "R005",
+   "title": "Narrated process",
+   "why": "Announcing routine steps delays the result. Report what happened and what is blocked.",
+   "regex": "^(?:First,? )?(?:I(?:'ll| will|'m going to| am going to)|Let me) (?:start|begin|first|now|take a look|check|look|go ahead|walk you|break (?:this|it) down|explain)\\b|\\bNow I(?:'ll| will)\\b|\\bLet's (?:dive|break (?:this|it) down|walk through|take a look)\\b",
+   "weight": 2,
+   "support": "4 of 7 sources",
+   "sources": [
+    "alexgreensh/attention-span",
+    "JuliusBrussee/caveman",
+    "NB-Corp/gpt-with-taste",
+    "ayghri/i-have-adhd"
+   ],
+   "should_match": [
+    "Let me break this down for you.",
+    "I'll start by looking at the config.",
+    "Now I'll run the tests."
+   ],
+   "should_not_match": [
+    "I ran the tests: 41 pass, 2 fail.",
+    "Let the server restart, then retry."
+   ]
+  },
+  {
+   "id": "R006",
+   "title": "Praise and agreement by reflex",
+   "why": "Flattery before the answer, and agreement the user's evidence did not earn.",
+   "regex": "\\byou(?:'re| are) (?:absolutely|totally|completely|exactly|quite) right\\b|\\bthat(?:'s| is) (?:a|an) (?:great|excellent|fantastic|really good|brilliant|insightful|astute) (?:question|point|idea|observation|instinct)\\b|\\bwhat (?:a|an) (?:great|good|excellent) question\\b|\\bgood (?:instinct|thinking)\\b",
+   "weight": 2,
+   "support": "4 of 7 sources",
+   "sources": [
+    "talhapythoneer/anti-sycophancy-prompt",
+    "NB-Corp/gpt-with-taste",
+    "smixs/awesome-claude-output-styles",
+    "ayghri/i-have-adhd"
+   ],
+   "should_match": [
+    "You're absolutely right, lists are faster.",
+    "That's a great question."
+   ],
+   "should_not_match": [
+    "That is right for bars, and wrong for lines.",
+    "The right answer is tuples."
+   ]
+  },
+  {
+   "id": "R007",
+   "title": "Hedge that says nothing",
+   "why": "A hedge should report real uncertainty once. Stacked or reflex hedges hide whether the writer knows.",
+   "regex": "\\b(?:might|may|could) (?:possibly|potentially|perhaps)\\b|\\bshould (?:probably |hopefully )?(?:work|be fine|do the trick)\\b|\\bit (?:really )?depends\\b(?! on\\b)|\\byou (?:may|might) want to consider\\b|\\bI think (?:maybe|perhaps)\\b|\\bgenerally speaking\\b",
+   "weight": 1,
+   "allowance": 1,
+   "support": "4 of 7 sources",
+   "sources": [
+    "ayghri/i-have-adhd",
+    "JuliusBrussee/caveman",
+    "alexgreensh/attention-span",
+    "talhapythoneer/anti-sycophancy-prompt"
+   ],
+   "should_match": [
+    "This should work. It could potentially fail on Windows. You might want to consider a retry.",
+    "Generally speaking, it depends. That should be fine, and it might possibly help."
+   ],
+   "should_not_match": [
+    "I have not run this on Windows.",
+    "It depends on the size of the index."
+   ]
+  },
+  {
+   "id": "R008",
+   "title": "Alarm or apology",
+   "why": "An error report names where it happened, the cause if known, and the fix. Apology and alarm add length and no information.",
+   "regex": "\\bI apologi[sz]e\\b|\\b(?:my|sincere) apologies\\b|\\b(?:I'm |I am )?(?:so |really |very )?sorry (?:for|about) (?:the|any|that|this)\\b|\\buh[- ]oh\\b|\\boops\\b|\\byikes\\b",
+   "weight": 1,
+   "support": "2 of 7 sources",
+   "sources": [
+    "ayghri/i-have-adhd",
+    "NB-Corp/gpt-with-taste"
+   ],
+   "should_match": [
+    "I apologize for the confusion.",
+    "Oops, that flag does not exist."
+   ],
+   "should_not_match": [
+    "The build failed at step 4: the disk is full.",
+    "The apology email is in drafts."
+   ]
+  },
+  {
+   "id": "R009",
+   "title": "Tangent inside the answer",
+   "why": "Finish the first issue. A second one is a separate short question.",
+   "regex": "\\b(?:by the way|as a side note|on a (?:related|side) note|while (?:I'm|I am|we're|we are) at it|as an aside)\\b",
+   "weight": 1,
+   "support": "2 of 7 sources",
+   "sources": [
+    "ayghri/i-have-adhd",
+    "alexgreensh/attention-span"
+   ],
+   "should_match": [
+    "By the way, your linter config is also out of date."
+   ],
+   "should_not_match": [
+    "The way the cache is keyed causes this."
+   ]
+  },
+  {
+   "id": "R010",
+   "title": "Decorative emoji",
+   "why": "Emoji used as bullets or cheer. One of the sources uses them on purpose as markers for a stated audience, so this rule has an allowance.",
+   "regex": "[\\U0001F300-\\U0001FAFF✅✨⭐❌⚠]",
+   "weight": 1,
+   "allowance": 2,
+   "scope": "raw",
+   "support": "2 of 7 sources",
+   "sources": [
+    "JuliusBrussee/caveman",
+    "smixs/awesome-claude-output-styles"
+   ],
+   "should_match": [
+    "✅ Done! 🚀 Shipped! ✨ Clean! 🎉 Party!"
+   ],
+   "should_not_match": [
+    "Done. Tests pass.",
+    "Step 3 of 5 is finished."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+  "repo": "multica-ai/andrej-karpathy-skills",
+  "domain": "code",
+  "kind": "rules-file",
+  "tier": "core",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "A 358-word CLAUDE.md with four principles: think before coding, keep it simple, change only what the task needs, verify against a goal.",
+  "verdict": "The most copied text in this area. Unmeasured, has no license file, and its error-handling line has no exception for trust boundaries.",
+  "evidence": "none",
+  "context_words": 358,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 239180,
+    "pushed": "2026-04-20",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

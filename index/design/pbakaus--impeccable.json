@@ -1,0 +1,20 @@
+{
+  "repo": "pbakaus/impeccable",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "core",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "One skill with 24 sub-commands and a deterministic detector of 62 rules that runs as a command line tool, an edit hook and a browser extension.",
+  "verdict": "The most engineered source, and the only one that enforces a size budget on its own context. Its launcher fetches a binary on first run.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 123484,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

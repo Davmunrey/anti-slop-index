@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-labelledby="asi-favicon-title">
+  <title id="asi-favicon-title">Anti-Slop Index</title>
+  <style>
+    .ink { fill: #16181D; }
+    .cut { stroke: #E5321B; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #E9EAEC; }
+    }
+  </style>
+  <!-- Drawn heavier than the full mark so the loop stays open at 16 px. -->
+  <rect class="ink" x="1" y="17" width="19" height="11" rx="1"/>
+  <path class="cut" d="M0.5 22.5H16.5C23.5 22.5 28.5 17.5 28.5 11C28.5 3.5 20.5 3 20 9.5C19.6 15 24.5 17 31 14.5"
+        fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

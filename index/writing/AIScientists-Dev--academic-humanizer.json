@@ -1,0 +1,21 @@
+{
+  "repo": "AIScientists-Dev/academic-humanizer",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT, modified",
+  "languages": [
+    "en"
+  ],
+  "summary": "Academic layer on the humanizer list: over-claiming verbs, novelty padding, citation dumping, and a list of what to keep, such as real hedges and the passive.",
+  "verdict": "The one to use for papers and grant text. Says plainly that it is not for hiding AI use where disclosure is required.",
+  "evidence": "examples",
+  "context_words": 2400,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 7276,
+    "pushed": "2026-07-03",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

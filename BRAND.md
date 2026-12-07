@@ -1,0 +1,77 @@
+# Brand
+
+## Direction
+
+A marked proof. This project reads other people's work and says what to cut, so it looks like the desk where that happens: black type on white paper, a red pencil for cuts, a blue pencil for what stays, and a back-of-book index for the list. The tone is exact and a little strict.
+
+Colour carries meaning and nothing else. Red means cut. Blue means a link or a keep.
+
+## The mark
+
+A proofreader's delete mark striking a bar of ink. The bar stands for a word. The strike runs through it and ends in the loop an editor draws to say "take this out".
+
+| File | Use |
+| --- | --- |
+| `assets/mark.svg` | Light grounds, 24 px and up |
+| `assets/mark-dark.svg` | Dark grounds, 24 px and up |
+| `assets/favicon.svg` | 16 to 32 px. Drawn heavier so the loop stays open, and it switches the bar with the reader's colour scheme |
+| `assets/banner-light.svg`, `assets/banner-dark.svg` | README header, 1280 x 320, transparent ground |
+| `assets/social-preview.png` | Link card, 1280 x 640, rendered from `assets/social-preview.html` |
+| `assets/icon.svg` | The mark on paper with its clear space, for square icons. `.claude-plugin/icon.png` is rendered from it at 1024 px |
+
+Clear space: the height of the ink bar on every side, which is 18 of the mark's 64 units. Minimum size: 16 px with the favicon drawing, 24 px with the full mark.
+
+Keep the two colours, the proportions and the direction of the loop. The mark sits on paper white or on the dark ground, and on nothing busier.
+
+## Palette
+
+Contrast is the WCAG ratio against the ground of the same column, measured on the rendered page.
+
+| Name | Light | Dark | Role | Contrast, light / dark |
+| --- | --- | --- | --- | --- |
+| Paper | `#FFFFFF` | `#111317` | Ground | |
+| Ink | `#16181D` | `#E9EAEC` | Text, the bar in the mark | 17.76 / 15.45 |
+| Proof red | `#E5321B` | `#E5321B` | Strikes, loops, the mark. Never text | 4.37 / 4.25 |
+| Red text | `#C4260F` | `#F04A32` | Rule IDs and hit counts | 5.78 / 5.07 |
+| Pencil blue | `#1F49B6` | `#8FB0FF` | Links, focus ring, keep marks | 7.82 / 8.70 |
+| Margin grey | `#6B7078` | `#9CA2AA` | Secondary text, control borders, dot leaders | 4.98 / 7.23 |
+| Rule | `#D9DBDF` | `#2E323A` | Hairlines, decorative only | 1.39 / 1.45 |
+| Tint | `#F5F6F7` | `#191C21` | Code blocks only | |
+
+On the tint: ink 16.41 / 14.19, red text 5.34 / 4.66, pencil blue 7.22 / 7.99, margin grey 4.61 / 6.64.
+
+Proof red is one colour on both grounds so the mark never changes. Where the strike crosses the bar it measures 4.06 on the dark bar and 3.63 on the light one. On GitHub's dark ground `#0D1117` the banner's bars measure 15.72 and its strikes 4.33.
+
+## Type
+
+- **Text** is the reader's system face: `system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif`. The page requests no font, so it renders at once and matches the platform. The marks carry the identity, which lets the face stay quiet.
+- **Mono** is `ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace`, used for code and rule IDs because those are things a reader types or searches for.
+- **Figures** are tabular wherever numbers stack: star counts, word counts, entry counts.
+- **Italic** marks our verdict on an index entry, to separate our opinion from the description above it.
+- Nothing is set smaller than 12 px.
+
+## Layout and motion
+
+- The index is a dense list: name, dot leader, star count, and the notes in a hanging indent below.
+- Rules are hairlines. Corners are 0 to 2 px. There are no shadows.
+- Where the proof has room it is set line for line, 44 characters to a line, with each rule ID in the margin level with the strike it names. On a narrow screen the same text runs on and the IDs sit beside their strikes.
+- One motion: the strikes draw once on load, in 400 ms, and each loop follows. The text is visible from the start, and readers who ask for reduced motion get the finished marks.
+
+## What the identity leaves out
+
+- The developer-tool look: dark ground, neon accent, monospace body text.
+- The reaction to it: cream paper, a serif display face, a terracotta accent.
+- Gradients, glows, blur, shadows, large radii, pills, cards, hover lift and scroll reveals.
+- Tracked uppercase labels, numbered section markers, stat strips, emoji and fake window chrome.
+- Red or blue as decoration.
+- Lettering inside the images. The social card is the one exception.
+
+## How it was checked
+
+- `docs/index.html` was rendered in Chrome on macOS at 375, 768, 1280 and 1920 px wide, in light and dark. It has no horizontal scroll at 375.
+- Contrast was computed for every text and background pair on the rendered page in both schemes. The figures are in the palette table.
+- The filter was used from the keyboard: the skip link takes focus first, every control shows a 2 px blue focus ring, and typing in the search field filters the list.
+- The mark was viewed at 16, 32, 128 and 560 px, and the banners on white and on `#0D1117`.
+- `python3 scorer/slop_score.py docs/index.html --domain design` scores 0.0. The page's own copy scores 0.0 on the writing rules. The marked paragraph and the scorer report under it are slop on purpose and sit inside ignore comments.
+
+Left unchecked: Safari and Firefox, the system fonts of Windows and Android, forced-colours mode, a screen reader, and print.

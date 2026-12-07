@@ -1,0 +1,21 @@
+{
+  "repo": "Gabberflast/academic-pptx-skill",
+  "domain": "slides",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill for academic talks: action titles, the ghost-deck test, one exhibit per slide and minimum font sizes.",
+  "verdict": "Solid rules for research talks. No tests or evals.",
+  "evidence": "none",
+  "context_words": 1150,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1814,
+    "pushed": "2026-07-14",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

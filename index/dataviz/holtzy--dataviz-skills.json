@@ -1,0 +1,21 @@
+{
+  "repo": "holtzy/dataviz-skills",
+  "domain": "dataviz",
+  "kind": "skill-pack",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skills for d3, ggplot2 and matplotlib, plus a chart review built on 61 caveats, each with what to look for, why, a fix and when it is fine.",
+  "verdict": "The best chart source, written by known practitioners. The caveat list alone is non-commercial (CC BY-NC) inside an MIT repository.",
+  "evidence": "none",
+  "context_words": 2500,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 214,
+    "pushed": "2026-11-10",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "oil-oil/oil-ui",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "zh"
+  ],
+  "summary": "Mostly Chinese design skill centred on review: an isolated reviewer, a thumbnail test and score caps that force a redo.",
+  "verdict": "Worth reading for the review loop. Its tests cover the screenshot scripts only.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 4397,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "domain": "design",
+  "prompts": [
+    {
+      "id": "landing-time-tracker",
+      "ext": "html",
+      "prompt": "Build a landing page for a time-tracking app for freelancers, as one HTML file with the CSS in a style tag. Reply with the HTML only."
+    },
+    {
+      "id": "pricing-notes-app",
+      "ext": "html",
+      "prompt": "Build a pricing page with three plans for a note-taking app, as one HTML file with the CSS in a style tag. Reply with the HTML only."
+    },
+    {
+      "id": "shop-dashboard",
+      "ext": "html",
+      "prompt": "Build the overview screen of an admin dashboard for a small online shop (revenue, orders, top products), as one HTML file with the CSS in a style tag. Reply with the HTML only."
+    },
+    {
+      "id": "photographer-portfolio",
+      "ext": "html",
+      "prompt": "Build a portfolio home page for a wedding photographer, as one HTML file with the CSS in a style tag. Reply with the HTML only."
+    },
+    {
+      "id": "newsletter-signup",
+      "ext": "html",
+      "prompt": "Build a sign-up page for a newsletter about urban gardening, as one HTML file with the CSS in a style tag. Reply with the HTML only."
+    },
+    {
+      "id": "docs-home-tailwind",
+      "ext": "html",
+      "prompt": "Build the home page of a documentation site for a payments API, as one HTML file using Tailwind CSS from its CDN. Reply with the HTML only."
+    }
+  ]
+}

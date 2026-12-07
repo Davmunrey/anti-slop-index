@@ -1,0 +1,20 @@
+{
+  "repo": "alvaromieres9/humanizer-es",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "es"
+  ],
+  "summary": "Spanish skill with a layer of 23 lexical calques and 5 calqued structures from English, plus a correction log.",
+  "verdict": "Written for Spanish and no translation of the English list. Tiny audience. Says plainly that it is no detector.",
+  "evidence": "examples",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 2,
+    "pushed": "2026-09-19",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

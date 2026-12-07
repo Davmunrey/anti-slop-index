@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weekly Active Users</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: #f5f6fa;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+      font-size: 20px;
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Weekly Active Users (Last 12 Weeks)</h1>
+    <canvas id="chart" height="120"></canvas>
+  </div>
+
+  <script>
+    const labels = ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12"];
+
+    const data = {
+      labels: labels,
+      datasets: [
+        {
+          label: "Web",
+          data: [12400, 12800, 13100, 13500, 13300, 13900, 14200, 14600, 14900, 15300, 15700, 16100],
+          borderColor: "#36a2eb",
+          backgroundColor: "#36a2eb",
+          tension: 0.3
+        },
+        {
+          label: "iOS",
+          data: [9800, 10100, 10500, 10900, 11200, 11600, 11900, 12400, 12800, 13200, 13700, 14100],
+          borderColor: "#ff6384",
+          backgroundColor: "#ff6384",
+          tension: 0.3
+        },
+        {
+          label: "Android",
+          data: [11000, 11400, 11700, 12200, 12600, 12900, 13400, 13800, 14300, 14700, 15200, 15800],
+          borderColor: "#4bc0c0",
+          backgroundColor: "#4bc0c0",
+          tension: 0.3
+        }
+      ]
+    };
+
+    new Chart(document.getElementById("chart"), {
+      type: "line",
+      data: data,
+      options: {
+        responsive: true,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { position: "top" },
+          title: { display: true, text: "Weekly Active Users by Platform" }
+        },
+        scales: {
+          x: { title: { display: true, text: "Week" } },
+          y: {
+            title: { display: true, text: "Active users" },
+            beginAtZero: false
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

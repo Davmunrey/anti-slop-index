@@ -1,0 +1,21 @@
+{
+  "repo": "z3tt/dataviz-skills",
+  "domain": "dataviz",
+  "kind": "skill-pack",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Compact chart principles, a review skill, typography and ggplot2 guidance from a known practitioner.",
+  "verdict": "Short and sound. Its caveat list is a credited condensation of holtzy's, and the pack ships its author's own palette and fonts.",
+  "evidence": "none",
+  "context_words": 1300,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 19,
+    "pushed": "2026-12-04",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

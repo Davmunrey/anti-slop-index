@@ -1,0 +1,21 @@
+{
+  "repo": "hardikpandya/stop-slop",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A 360-word skill with reference lists: cut filler, drop adverbs, avoid passive voice, no em dashes, no lists of three.",
+  "verdict": "Short and easy to remember, but absolute. Several of its bans go against the published measurements, so treat them as house style.",
+  "evidence": "none",
+  "context_words": 360,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 19484,
+    "pushed": "2026-03-17",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "sam-paech/slop-score",
+  "domain": "measurement",
+  "kind": "benchmark",
+  "tier": "notable",
+  "license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "In-browser metric and model leaderboard: 60% slop words, 25% not-X-but-Y patterns, 15% slop trigrams.",
+  "verdict": "Simple and inspectable. It measures wording and is silent on structure, where the durable tells are.",
+  "evidence": "benchmark",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 44,
+    "pushed": "2025-11-22",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "The most starred design skill: a searchable database that maps a product category to a page pattern, style, palette and font pair.",
+  "verdict": "Good accessibility checklist. As an anti-slop source it works against the goal: it picks a look by category, and its data returns glass for SaaS and purple for AI products.",
+  "evidence": "tests",
+  "context_words": 2500,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 160428,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

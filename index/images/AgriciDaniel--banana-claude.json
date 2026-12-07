@@ -1,0 +1,20 @@
+{
+  "repo": "AgriciDaniel/banana-claude",
+  "domain": "images",
+  "kind": "tool",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Claude Code plugin for image generation that includes a read-only critic agent.",
+  "verdict": "Mostly a generation tool. Listed for the critic: required facts first, craft second, then a verdict, with the image treated as untrusted data.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1302,
+    "pushed": "2026-11-27",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

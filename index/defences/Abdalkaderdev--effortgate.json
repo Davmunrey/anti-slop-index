@@ -1,0 +1,20 @@
+{
+  "repo": "Abdalkaderdev/effortgate",
+  "domain": "defences",
+  "kind": "github-action",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "GitHub Action for pull requests and issues that checks evidence of effort and ignores writing style.",
+  "verdict": "The clearest statement of the evidence-over-style approach, with dry-run as the default. No adoption yet.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 0,
+    "pushed": "2026-10-09",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

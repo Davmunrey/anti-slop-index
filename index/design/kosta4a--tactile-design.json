@@ -1,0 +1,21 @@
+{
+  "repo": "kosta4a/tactile-design",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "One house style for product interfaces, written as roles and ratios, with a decision order that starts from the single next action.",
+  "verdict": "Read it for the decision order. Its defaults, such as a 13 px body and half-pixel lines, are one look and can fail legibility checks.",
+  "evidence": "none",
+  "context_words": 3200,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 113,
+    "pushed": "2026-11-01",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

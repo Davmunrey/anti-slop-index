@@ -1,0 +1,21 @@
+{
+  "repo": "dickwu/apple-design-skill",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Reviews app interfaces against 123 bundled Apple guideline pages, citing each by file and heading.",
+  "verdict": "The only entry for native platforms, with a short craft section naming three dominant generated looks. It redistributes Apple's guideline text and has no tests.",
+  "evidence": "none",
+  "context_words": 4170,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 7016,
+    "pushed": "2026-12-04",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

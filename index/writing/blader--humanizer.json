@@ -1,0 +1,21 @@
+{
+  "repo": "blader/humanizer",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "The most used de-AI writing skill: 26 patterns ranked strongest first, with notes on which mean little alone and when to leave text as it is.",
+  "verdict": "The reference list, at about 5,400 words. No evals of its own, and in two third-party tests it changed facts more often than rivals built to preserve them.",
+  "evidence": "examples",
+  "context_words": 5400,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 77996,
+    "pushed": "2026-11-19",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "Raymondhou0917/speak-human-tw",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "zh-TW"
+  ],
+  "summary": "About 38 patterns for Traditional Chinese as used in Taiwan, plus localisation rules for vocabulary and punctuation.",
+  "verdict": "The only notable Taiwan entry. One of its own after examples contains details that are not in the before text.",
+  "evidence": "examples",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1246,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

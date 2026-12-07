@@ -1,0 +1,21 @@
+{
+  "repo": "cathrynlavery/diagram-design",
+  "domain": "dataviz",
+  "kind": "skill",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Diagram skill with hard budgets for nodes, arrows and accents, connector rules, and a script that verifies the geometry.",
+  "verdict": "The only source we read that names the tells of generated diagrams and checks connectors by script. No blind evals.",
+  "evidence": "tests",
+  "context_words": 4900,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 80291,
+    "pushed": "2026-12-06",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

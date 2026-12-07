@@ -1,0 +1,20 @@
+{
+  "repo": "scanaislop/aislop",
+  "domain": "code",
+  "kind": "scanner",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Scanner that wraps existing formatters and linters and adds its own rules for AI-specific patterns across eleven languages.",
+  "verdict": "The broadest list of checkable patterns. Its own rules are mostly regex, and telemetry is on unless you switch it off.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 814,
+    "pushed": "2026-12-05",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

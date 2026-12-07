@@ -1,0 +1,22 @@
+{
+  "repo": "anthropics/skills",
+  "path": "skills/frontend-design",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "core",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Anthropic's frontend skill in one 1,500-word file: plan, review the plan against generic defaults, build, then screenshot and critique.",
+  "verdict": "The leanest baseline. Names five default looks to avoid, its own vendor's cream and terracotta among them. No detector and no evals.",
+  "evidence": "none",
+  "context_words": 1500,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 205471,
+    "pushed": "2026-12-04",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

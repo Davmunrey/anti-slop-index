@@ -1,0 +1,36 @@
+Anti-Slop Index
+Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+https://github.com/Davmunrey/anti-slop-index
+
+This project has two licenses.
+
+1. Content: Creative Commons Attribution 4.0 International (see LICENSE).
+   Covers the index (README.md, index/), the skills (skills/), the scorer
+   rule sets (scorer/rules/), the eval prompts (evals/prompts/), the research
+   notes (research/), the published eval replies (evals/results/), the
+   identity (assets/, BRAND.md), the site (docs/) and all documentation.
+
+2. Code: Apache License 2.0 (see LICENSE-CODE).
+   Covers the Python programs in scorer/, scripts/, evals/ and tests/, and the
+   workflow files in .github/.
+
+Credit is required under both licenses.
+
+If you copy, republish, translate, bundle or adapt any content, you must give
+credit where a reader of your copy will see it. This line is enough:
+
+    Based on Anti-Slop Index by Davmunrey and contributors
+    (https://github.com/Davmunrey/anti-slop-index), licensed CC BY 4.0.
+
+If you changed the material, say so next to the credit. Each skill file ends
+with a credit line: keep it in every copy and adaptation.
+
+If you redistribute the code, keep the copyright headers and ship this NOTICE
+file with it, as section 4 of the Apache License requires.
+
+You do not owe credit for what you produce while using the skills or the
+scorer. Text, code and designs you make with their help are yours.
+
+The repositories listed in the index belong to their authors and keep their
+own licenses. This project links to them and does not redistribute them. The
+sources each skill draws on are credited in that skill's SOURCES.md.

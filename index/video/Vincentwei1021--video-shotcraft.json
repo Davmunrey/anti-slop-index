@@ -1,0 +1,20 @@
+{
+  "repo": "Vincentwei1021/video-shotcraft",
+  "domain": "video",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "Apache-2.0",
+  "languages": [
+    "zh"
+  ],
+  "summary": "Chinese skill that generates product promos, with a long rule file on rhythm, camera, sound and on-screen copy.",
+  "verdict": "A generator, but its rule file reads like case law and defines an independent review step. No tests or evals found.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 25595,
+    "pushed": "2026-12-05",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

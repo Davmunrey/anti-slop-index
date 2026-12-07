@@ -1,0 +1,20 @@
+{
+  "repo": "anthropics/claude-plugins-official",
+  "domain": "code",
+  "kind": "skill-pack",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Anthropic's plugin collection, including a code simplifier and review agents for comments, silent failures, tests and type design.",
+  "verdict": "Useful as checklists. Two of the agents assume one project's style preferences and logging helpers, so adapt before use.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 49365,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

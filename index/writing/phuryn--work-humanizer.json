@@ -1,0 +1,20 @@
+{
+  "repo": "phuryn/work-humanizer",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill for work writing that builds from the writer's own notes and asks for missing facts. Tested blind with four AI judges and a meaning-change audit.",
+  "verdict": "Its test shows the trade-off most tools hide: the rewrite that read most human also changed the meaning most often.",
+  "evidence": "evals",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 147,
+    "pushed": "2026-10-10",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

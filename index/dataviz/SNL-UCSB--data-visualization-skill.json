@@ -1,0 +1,21 @@
+{
+  "repo": "SNL-UCSB/data-visualization-skill",
+  "domain": "dataviz",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill for research-paper figures, with a presentation gate of runnable checks on fonts and rendered output.",
+  "verdict": "Thorough for LaTeX papers and heavy elsewhere at about 7,000 words. Source of the rule that a paper figure carries no title inside it.",
+  "evidence": "none",
+  "context_words": 7000,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 5,
+    "pushed": "2026-07-27",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

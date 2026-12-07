@@ -1,0 +1,21 @@
+{
+  "repo": "tarek-zy/anti-slopware",
+  "domain": "code",
+  "kind": "skill-pack",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Ten cleanup skills. The test skill proves a test is weak by breaking the code and showing that the test still passes.",
+  "verdict": "Almost no adoption, but its test and error-handling skills are the most careful rule texts we read in this area.",
+  "evidence": "examples",
+  "context_words": 1265,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 8,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

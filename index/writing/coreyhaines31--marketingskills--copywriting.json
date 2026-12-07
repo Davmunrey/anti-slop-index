@@ -1,0 +1,22 @@
+{
+  "repo": "coreyhaines31/marketingskills",
+  "path": "skills/copywriting",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "From a pack of about 40 marketing skills: a 3,400-word file on AI tells that separates bans from caps and lists the tells that appear after a clean-up.",
+  "verdict": "Among the most careful tell lists we read. Evals are defined, one requiring that clean copy be left alone, with no published results for the copy skills.",
+  "evidence": "evals",
+  "context_words": 3400,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 64970,
+    "pushed": "2026-12-06",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

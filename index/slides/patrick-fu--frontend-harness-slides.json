@@ -1,0 +1,21 @@
+{
+  "repo": "patrick-fu/frontend-harness-slides",
+  "domain": "slides",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Small engineering harness for HTML decks with a final copy check and 16 written evals.",
+  "verdict": "Small and new. Its evals are checklists of expected output, with no published results.",
+  "evidence": "examples",
+  "context_words": 1570,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 47,
+    "pushed": "2026-11-28",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

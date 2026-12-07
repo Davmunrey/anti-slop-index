@@ -1,0 +1,136 @@
+# Contributing
+
+There are three things to contribute, and CI checks each one:
+
+1. [An index entry](#add-a-repository-to-the-index): a repository worth listing, or a correction to one.
+2. [A scorer rule](#add-or-fix-a-scorer-rule): a pattern a script can detect, with examples that prove it.
+3. [A skill change](#change-a-skill): a line of guidance for a model, with eval numbers.
+
+You need Python 3.9 or newer and nothing else. Before you push, run:
+
+```bash
+python3 scripts/validate.py
+```
+
+It checks every file a pull request can break and prints what to fix.
+
+## Add a repository to the index
+
+Each entry is one small JSON file, so two pull requests never touch the same file.
+
+```bash
+python3 scripts/new_entry.py owner/name --domain writing --kind skill
+```
+
+This fetches the stars, license and last push, then writes `index/writing/owner--name.json`. Open it and fill in three fields:
+
+| Field | What to write |
+|---|---|
+| `summary` | One sentence saying what the repository does. Your words, 30 to 220 characters. |
+| `verdict` | One sentence saying why it earns a place, or the caveat a reader should know. It can be critical. |
+| `evidence` | The strongest proof you found that it works: `none`, `examples`, `tests`, `evals` or `benchmark`. |
+
+Optional fields: `languages` (for example `["zh"]` for a Chinese-only skill), `context_words` (the size of the file an agent loads) and `title`.
+
+When only one folder of a large repository is relevant, list the folder:
+
+```bash
+python3 scripts/new_entry.py owner/name --path skills/copywriting --domain writing --kind skill
+```
+
+The entry then links to that folder, and one repository can have an entry in more than one area. GitHub reports a license for the repository only, so set `license` by hand if the folder has its own.
+
+Then rebuild the README tables and validate:
+
+```bash
+python3 scripts/build_index.py
+python3 scripts/validate.py
+```
+
+For a resource that is not on GitHub, copy an existing `web--*.json` entry and set `url`, `slug` and `title` in place of `repo`.
+
+### What gets in
+
+- It reduces generic AI output, measures it, or helps people on the receiving end of it.
+- It has content of its own. Forks, re-uploads and translations with no changes are listed only when the original is gone.
+- You have read its main files. The README alone is not enough to write a verdict.
+- If the project is yours, say so in the pull request. Submitting your own work is fine.
+
+A missing license does not block an entry. The index links to repositories and does not copy them, so we list the license as `none` and readers can decide.
+
+### What stays out
+
+- Tools built to get past AI detectors, plagiarism checkers or watermarks. Writing well and hiding authorship are different goals, and this index covers the first.
+- Repositories that exist to sell a paid product and give nothing usable for free.
+- Lists of other lists.
+
+### Tiers
+
+`core` marks the entries a newcomer should read first. Maintainers assign it after reading the repository in full. Propose new entries as `notable`, or `niche` when they serve one language, framework or field.
+
+Entries are removed when the repository vanishes, turns into an advert, or is archived and has a better replacement in the index.
+
+### If you disagree with a verdict
+
+Open a [verdict correction](../../issues/new?template=dispute-verdict.yml) and point to what we can read. A verdict changes on evidence. [REVIEW.md](REVIEW.md) says how maintainers handle it.
+
+## Add or fix a scorer rule
+
+Rules live in `scorer/rules/<area>.json`. A rule looks like this:
+
+```json
+{
+  "id": "W014",
+  "title": "Sentence that ends by announcing significance",
+  "why": "The claim of importance replaces the fact that would show it.",
+  "regex": ", (highlighting|underscoring|reflecting) (its|their|the) \\w+",
+  "weight": 2,
+  "sources": ["wikipedia:Signs_of_AI_writing", "blader/humanizer"],
+  "should_match": ["The bridge opened in 1932, highlighting its role in the region."],
+  "should_not_match": ["She spent the afternoon highlighting the report in yellow."]
+}
+```
+
+- Use `phrases` (a word list; end a stem with `*` to catch its endings) or `regex`, not both.
+- `weight` is 1 for a mild tell, 2 for one most readers notice, 3 for one that is close to proof.
+- `allowance` is how many hits per 1,000 words (or per 100 lines) are free. Use it for things that are fine in moderation, such as dashes.
+- `sources` needs two independent sources that list the pattern, or a link to data.
+- `should_match` and `should_not_match` are the rule's tests. The validator runs them. Include a human-written near miss in `should_not_match`.
+
+If the scorer flags ordinary human work, open a [false positive](../../issues/new?template=false-positive.yml) issue, or send a pull request that adds the passage to `should_not_match` and narrows the pattern until it passes.
+
+## Change a skill
+
+Skills are deliberately short. A long rule list costs context on every use and a model follows it less closely, so each `SKILL.md` body has a budget of 800 words and CI enforces it.
+
+- When a skill is at its budget, adding a line means cutting or merging another. Say which in the pull request.
+- Prefer an instruction that says what to do over a ban. Bans tend to trade one tic for the next.
+- A new line needs two independent sources, credited in the skill's `SOURCES.md`.
+- Skills contain no shell commands and no links outside this repository. See [SECURITY.md](SECURITY.md).
+- The credit line at the end of each skill stays.
+
+Show that the change helps. Run the evals before and after your edit and paste both tables in the pull request:
+
+```bash
+python3 evals/run_evals.py --domain writing
+```
+
+The runner calls the `claude` command line tool, so it uses your own account. To use another model or agent, export the prompts with `--dump-jobs`, save the replies and score them with `--score`.
+
+A change that does not move the numbers, or moves them the wrong way, will not be merged, however sensible it sounds. The scorer counts some of the same patterns the skills warn about, so a better score shows that the skill is followed. It does not show that readers prefer the result. Say so if you have evidence of the second kind.
+
+## Tooling and docs
+
+Scripts use the standard library only. Add a test in `tests/` for any change to `scorer/slop_score.py`. Documentation has to pass the project's own writing rules, which the validator checks.
+
+## Licensing of contributions
+
+By opening a pull request you agree that your contribution is licensed under the project's licenses: CC BY 4.0 for content and Apache 2.0 for code. See [NOTICE](NOTICE).
+
+Do not paste text from other projects into a skill or rule. Describe the pattern in your own words and credit the source in `SOURCES.md`.
+
+## How decisions are made
+
+Maintainers listed in [CODEOWNERS](.github/CODEOWNERS) review and merge, following [REVIEW.md](REVIEW.md). If you work with a coding agent, point it at [AGENTS.md](AGENTS.md). Evidence outranks opinion: an eval result, a failing example or a second source settles most disagreements. When it does not, the maintainers decide and write down why in the pull request.
+
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).

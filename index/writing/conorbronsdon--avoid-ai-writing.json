@@ -1,0 +1,21 @@
+{
+  "repo": "conorbronsdon/avoid-ai-writing",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Audit and rewrite skill with a detector, published with a per-rule test on 903 human and 775 machine paragraphs.",
+  "verdict": "The only project we found that tests each rule against human text and publishes the failures. Its em dash rule fired more on people than on models.",
+  "evidence": "benchmark",
+  "context_words": 5500,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 6581,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

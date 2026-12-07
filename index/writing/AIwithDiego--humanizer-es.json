@@ -1,0 +1,20 @@
+{
+  "repo": "AIwithDiego/humanizer-es",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "es"
+  ],
+  "summary": "Spanish skill, paste-in prompt and checker, tested blind on a locked set with the verdicts published.",
+  "verdict": "A handful of stars and the best evidence of any Spanish option: its rewrites changed no facts across 180 verdicts, by its authors' own test.",
+  "evidence": "evals",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 3,
+    "pushed": "2026-11-09",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

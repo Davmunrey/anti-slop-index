@@ -1,0 +1,25 @@
+{
+  "domain": "slides",
+  "prompts": [
+    {
+      "id": "pitch-bike-repair",
+      "ext": "md",
+      "prompt": "Write a six-slide deck in Marp Markdown pitching a mobile bike-repair service to city commuters. Reply with the Markdown only."
+    },
+    {
+      "id": "quarterly-review",
+      "ext": "md",
+      "prompt": "Write a six-slide deck in Marp Markdown for a quarterly review of a customer support team, with invented but plausible numbers. Reply with the Markdown only."
+    },
+    {
+      "id": "intro-to-git",
+      "ext": "md",
+      "prompt": "Write a seven-slide deck in Marp Markdown that teaches Git branching to new developers. Reply with the Markdown only."
+    },
+    {
+      "id": "research-talk",
+      "ext": "md",
+      "prompt": "Write a six-slide deck in Marp Markdown presenting a study on how office noise affects concentration, with invented but plausible results. Reply with the Markdown only."
+    }
+  ]
+}

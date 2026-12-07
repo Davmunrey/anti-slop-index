@@ -1,0 +1,21 @@
+{
+  "repo": "alexgreensh/attention-span",
+  "domain": "chat-style",
+  "kind": "skill-pack",
+  "tier": "core",
+  "license": "AGPL-3.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Three output styles and a summary skill, benchmarked on 12 coding tasks with hidden tests and no model as judge.",
+  "verdict": "The best-evidenced style source: same pass rate, replies about 43% shorter, the answer in the first line 75% of the time against 3%. AGPL, and heavy on bold and emoji.",
+  "evidence": "benchmark",
+  "context_words": 1700,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1644,
+    "pushed": "2026-12-06",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

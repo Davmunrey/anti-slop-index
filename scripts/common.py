@@ -1,0 +1,117 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Shared helpers for the index scripts. Standard library only."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+INDEX_DIR = ROOT / "index"
+SKILLS_DIR = ROOT / "skills"
+RULES_DIR = ROOT / "scorer" / "rules"
+README = ROOT / "README.md"
+REPO_URL = "https://github.com/Davmunrey/anti-slop-index"
+CREDIT_MARK = "Anti-Slop Index"
+
+
+def load_config() -> dict:
+    return json.loads((INDEX_DIR / "domains.json").read_text(encoding="utf-8"))
+
+
+def entry_files() -> list[Path]:
+    return sorted(p for p in INDEX_DIR.glob("*/*.json"))
+
+
+def load_entries() -> list[tuple[Path, dict]]:
+    return [(path, json.loads(path.read_text(encoding="utf-8"))) for path in entry_files()]
+
+
+def entry_filename(entry: dict) -> str:
+    """owner/name -> owner--name.json; a folder inside a repository adds --<last folder>;
+    non-GitHub resources use web--<slug>.json."""
+    if entry.get("repo"):
+        name = entry["repo"].replace("/", "--")
+        if entry.get("path"):
+            name += "--" + entry["path"].strip("/").split("/")[-1]
+        return name + ".json"
+    return "web--" + entry["slug"] + ".json"
+
+
+def entry_identity(entry: dict) -> str:
+    """What makes an entry unique: the repository (plus folder, if any) or the URL."""
+    if entry.get("repo"):
+        return (entry["repo"] + ("#" + entry["path"].strip("/") if entry.get("path") else "")).lower()
+    return entry.get("url", "").lower()
+
+
+def entry_name(entry: dict) -> str:
+    if entry.get("title"):
+        return entry["title"]
+    if entry.get("path"):
+        return f"{entry['repo']}: {entry['path'].strip('/').split('/')[-1]}"
+    return entry["repo"]
+
+
+def entry_url(entry: dict) -> str:
+    if entry.get("url"):
+        return entry["url"]
+    if entry.get("path"):
+        return f"https://github.com/{entry['repo']}/tree/HEAD/{entry['path'].strip('/')}"
+    return f"https://github.com/{entry['repo']}"
+
+
+def write_entry(path: Path, entry: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(entry, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _token() -> str | None:
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+        return token
+    try:
+        out = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=10)
+        return out.stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def github_get(path: str) -> dict | None:
+    """GET api.github.com/<path>. Returns None on 404; raises on other errors."""
+    request = urllib.request.Request(
+        f"https://api.github.com/{path.lstrip('/')}",
+        headers={"Accept": "application/vnd.github+json", "User-Agent": "anti-slop-index"},
+    )
+    token = _token()
+    if token:
+        request.add_header("Authorization", f"Bearer {token}")
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return None
+        raise
+
+
+def repo_stats(repo: str) -> dict | None:
+    """Live facts about a repository, in the shape stored under an entry's "stats" key."""
+    data = github_get(f"repos/{repo}")
+    if data is None:
+        return None
+    license_info = data.get("license") or {}
+    spdx = license_info.get("spdx_id")
+    return {
+        "full_name": data["full_name"],
+        "description": data.get("description") or "",
+        # GitHub reports NOASSERTION when a license file exists but is not a known license.
+        "license": "custom" if spdx == "NOASSERTION" else spdx,
+        "stars": data["stargazers_count"],
+        "pushed": (data.get("pushed_at") or "")[:10],
+        "archived": bool(data.get("archived")),
+    }

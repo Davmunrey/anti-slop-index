@@ -1,0 +1,21 @@
+{
+  "repo": "eduardo-de-bastiani/slideshow-skill",
+  "domain": "slides",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill for single-file HTML decks, phrased almost entirely as what to do, with a separate file on visual direction.",
+  "verdict": "The best-written small slide skill. Created days before we read it, so untested by time.",
+  "evidence": "none",
+  "context_words": 2000,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 43,
+    "pushed": "2026-12-03",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

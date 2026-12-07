@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly active users by platform</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  body { margin: 0; padding: 32px; font-family: Helvetica, Arial, sans-serif; color: #222; background: #fff; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { font-size: 13px; color: #6b7078; margin: 0 0 16px; }
+  .box { position: relative; height: 420px; }
+  .src { font-size: 12px; color: #6b7078; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>iOS and Android grew steadily while web stayed flat over twelve weeks</h1>
+  <p class="sub">Weekly active users (thousands), by platform, last 12 weeks</p>
+  <div class="box"><canvas id="chart" role="img" aria-label="Line chart of weekly active users for web, iOS and Android over twelve weeks"></canvas></div>
+  <p class="src">Source: sample data defined in this file, not real measurements.</p>
+</div>
+
+<script>
+const weeks = ["W1","W2","W3","W4","W5","W6","W7","W8","W9","W10","W11","W12"];
+// Sample data (thousands of weekly active users)
+const series = [
+  { label: "iOS",     color: "#1f5fbf", data: [62, 64, 65, 68, 70, 73, 75, 79, 82, 85, 89, 93] },
+  { label: "Android", color: "#d97706", data: [48, 49, 51, 52, 55, 56, 58, 61, 62, 65, 67, 70] },
+  { label: "Web",     color: "#7b8794", data: [55, 54, 56, 55, 55, 56, 54, 55, 56, 55, 54, 55] }
+];
+
+// Direct labels at the end of each line replace the legend.
+const endLabels = {
+  id: "endLabels",
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    ctx.save();
+    ctx.font = "600 13px Helvetica, Arial, sans-serif";
+    ctx.textBaseline = "middle";
+    chart.data.datasets.forEach((ds, i) => {
+      const pt = chart.getDatasetMeta(i).data[ds.data.length - 1];
+      ctx.fillStyle = ds.borderColor;
+      ctx.fillText(ds.label, pt.x + 10, pt.y);
+    });
+    ctx.restore();
+  }
+};
+
+// Annotation: why a point matters
+const note = {
+  id: "note",
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    const pt = chart.getDatasetMeta(0).data[7];
+    ctx.save();
+    ctx.fillStyle = "#222";
+    ctx.font = "12px Helvetica, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("iOS passes 75k in W7", pt.x, pt.y - 22);
+    ctx.strokeStyle = "#9aa0a6";
+    ctx.beginPath(); ctx.moveTo(pt.x, pt.y - 16); ctx.lineTo(pt.x, pt.y - 6); ctx.stroke();
+    ctx.restore();
+  }
+};
+
+new Chart(document.getElementById("chart"), {
+  type: "line",
+  data: {
+    labels: weeks,
+    datasets: series.map(s => ({
+      label: s.label,
+      data: s.data,
+      borderColor: s.color,
+      backgroundColor: s.color,
+      borderWidth: s.label === "Web" ? 2 : 2.6,
+      pointRadius: 0,
+      pointHoverRadius: 4,
+      tension: 0.15
+    }))
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    layout: { padding: { right: 70, top: 20 } },
+    interaction: { mode: "index", intersect: false },
+    plugins: {
+      legend: { display: false },
+      title: { display: false },
+      tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y}k` } }
+    },
+    scales: {
+      x: { grid: { display: false }, border: { color: "#b8bcc2" }, ticks: { color: "#222" } },
+      y: {
+        beginAtZero: true,
+        suggestedMax: 100,
+        border: { display: false },
+        grid: { color: "#e6e8eb" },
+        ticks: { color: "#222", callback: v => v + "k" },
+        title: { display: false }
+      }
+    }
+  },
+  plugins: [endLabels, note]
+});
+</script>
+</body>
+</html>

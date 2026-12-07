@@ -1,0 +1,20 @@
+{
+  "repo": "threerocks/sweety-image-art-direction",
+  "domain": "images",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "zh"
+  ],
+  "summary": "Chinese art-direction skill for image prompts that names the usual failures: fragmented detail, plastic surfaces, fake lighting, the template look.",
+  "verdict": "The best art-direction source we found, and it keeps the user's named style above its own defaults. No tests.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 102,
+    "pushed": "2026-10-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,302 @@
+{
+  "domain": "dataviz",
+  "unit": "lines",
+  "about": "Chart code for matplotlib, seaborn, plotly and Chart.js, with the number of sources behind each rule. A script cannot see whether the chart form fits the question, whether colour carries meaning or whether text is legible at final size. Render the chart and look; the skill covers the rest.",
+  "rules": [
+    {
+      "id": "V001",
+      "title": "3D chart",
+      "why": "Perspective distorts the values the chart exists to compare.",
+      "regex": "projection\\s*=\\s*[\\\"']3d[\\\"']|\\bmplot3d\\b|\\bScatter3d\\b|\\bSurface\\(|type:\\s*[\\\"'](?:pie3d|bar3d|column3d)[\\\"']|is3D:\\s*true",
+      "weight": 2,
+      "sources": [
+        "holtzy/dataviz-skills",
+        "z3tt/dataviz-skills",
+        "larashero3-dotcom/lieflat-charts",
+        "felipebasurto/unslop-ui",
+        "skthewimp/karthik-data-visualization-skill"
+      ],
+      "should_match": [
+        "ax = fig.add_subplot(projection='3d')",
+        "options: { is3D: true }"
+      ],
+      "should_not_match": [
+        "ax = fig.add_subplot(111)",
+        "# three dimensions of data: region, month, revenue"
+      ],
+      "support": "5 of 8 sources"
+    },
+    {
+      "id": "V002",
+      "title": "Rainbow colour map",
+      "why": "Rainbow scales invent boundaries that are not in the data and fail for colour-blind readers.",
+      "regex": "cmap\\s*=\\s*[\\\"'](?:jet|rainbow|hsv|gist_rainbow|nipy_spectral)(?:_r)?[\\\"']|colorscale\\s*[:=]\\s*[\\\"'](?:Jet|Rainbow|HSV)[\\\"']",
+      "weight": 2,
+      "sources": [
+        "holtzy/dataviz-skills",
+        "z3tt/dataviz-skills",
+        "skthewimp/karthik-data-visualization-skill",
+        "larashero3-dotcom/lieflat-charts",
+        "atlassian-labs/data-visualization-skill",
+        "SNL-UCSB/data-visualization-skill"
+      ],
+      "should_match": [
+        "plt.imshow(grid, cmap='jet')",
+        "colorscale='Rainbow'"
+      ],
+      "should_not_match": [
+        "plt.imshow(grid, cmap='viridis')",
+        "colorscale='Blues'"
+      ],
+      "support": "7 of 8 sources"
+    },
+    {
+      "id": "V003",
+      "title": "Pie or donut chart",
+      "why": "Angles are hard to compare. Past two or three parts a bar chart reads faster. The rule cannot count slices, so a two-part pie is a false positive.",
+      "regex": "\\.pie\\(|\\bgo\\.Pie\\b|\\bpx\\.pie\\b|type:\\s*[\\\"'](?:pie|doughnut)[\\\"']|<Pie(?:Chart)?\\b",
+      "weight": 1,
+      "sources": [
+        "holtzy/dataviz-skills",
+        "z3tt/dataviz-skills",
+        "skthewimp/karthik-data-visualization-skill"
+      ],
+      "should_match": [
+        "plt.pie(shares, labels=names)",
+        "type: 'doughnut',"
+      ],
+      "should_not_match": [
+        "ax.barh(names, shares)",
+        "# pieces of the pipeline"
+      ],
+      "support": "3 of 8 sources; one allows up to five slices"
+    },
+    {
+      "id": "V004",
+      "title": "Two y-axes",
+      "why": "The reader cannot tell which line belongs to which scale, and the crossing point is an accident of the axis ranges.",
+      "regex": "\\.twinx\\(\\)|secondary_y\\s*=\\s*True|\\byaxis2\\b|yAxisID\\s*:",
+      "weight": 1,
+      "sources": [
+        "holtzy/dataviz-skills",
+        "z3tt/dataviz-skills",
+        "skthewimp/karthik-data-visualization-skill"
+      ],
+      "should_match": [
+        "ax2 = ax1.twinx()",
+        "fig = make_subplots(specs=[[{'secondary_y': True}]]); fig.add_trace(t, secondary_y=True)"
+      ],
+      "should_not_match": [
+        "fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)"
+      ],
+      "support": "3 of 8 sources; one ships it as a pattern"
+    },
+    {
+      "id": "V005",
+      "title": "Title that names the chart type or only a topic",
+      "why": "A title such as Sales Overview or Line Chart of Revenue tells the reader nothing. State the finding when the data is fixed and supports one. On live data name the metric, scope and period.",
+      "regex": "(?:\\btitle|set_title|suptitle|title_text)\\s*(?:\\(|=|:)\\s*\\{?\\s*(?:text:\\s*)?f?[\\\"'](?:(?:Line|Bar|Pie|Area|Scatter)(?: Chart| Graph| Plot)? (?:of|for|showing) [\\w ]+|[\\w ]+ (?:Distribution|Comparison|Analysis|Overview|Breakdown|Chart|Graph|Plot|Results|Visualization))[\\\"']",
+      "weight": 1,
+      "sources": [
+        "holtzy/dataviz-skills",
+        "z3tt/dataviz-skills",
+        "skthewimp/karthik-data-visualization-skill",
+        "larashero3-dotcom/lieflat-charts",
+        "felipebasurto/unslop-ui"
+      ],
+      "should_match": [
+        "ax.set_title(\"Response Time Distribution\")",
+        "plt.title('Sales Overview')",
+        "title: { text: 'Bar chart of signups' }"
+      ],
+      "should_not_match": [
+        "ax.set_title('2025 revenue passed 2024 in every month after March')",
+        "plt.title('Weekly active users, EU, Jan to Jun 2026')"
+      ],
+      "support": "6 of 8 sources"
+    },
+    {
+      "id": "V006",
+      "title": "Legend where direct labels would do",
+      "why": "A legend makes the reader look away and match colours. With four or fewer series, label the marks. One legend per 100 lines is free, since larger charts need one.",
+      "regex": "\\.legend\\(|showlegend\\s*=\\s*True",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "holtzy/dataviz-skills",
+        "z3tt/dataviz-skills",
+        "skthewimp/karthik-data-visualization-skill",
+        "felipebasurto/unslop-ui"
+      ],
+      "should_match": [
+        "plt.legend()",
+        "fig.update_layout(showlegend=True)"
+      ],
+      "should_not_match": [
+        "ax.text(11.2, y[-1], '2025', color=c)",
+        "ax.annotate('2025', xy=(11, 80))"
+      ],
+      "support": "4 of 8 sources"
+    },
+    {
+      "id": "V007",
+      "title": "Stock theme left untouched",
+      "why": "A named default theme is a sign no styling decision was made for this chart.",
+      "regex": "plt\\.style\\.use\\(\\s*[\\\"'](?:seaborn[\\w-]*|ggplot|default|fivethirtyeight|dark_background|classic)[\\\"']\\s*\\)|\\bsns\\.set(?:_theme|_style)?\\(\\s*(?:[\\\"'](?:darkgrid|whitegrid)[\\\"'])?\\s*\\)|template\\s*=\\s*[\\\"']plotly(?:_dark|_white)?[\\\"']",
+      "weight": 1,
+      "sources": [
+        "holtzy/dataviz-skills",
+        "skthewimp/karthik-data-visualization-skill",
+        "larashero3-dotcom/lieflat-charts",
+        "atlassian-labs/data-visualization-skill",
+        "SNL-UCSB/data-visualization-skill"
+      ],
+      "should_match": [
+        "plt.style.use('seaborn-v0_8-darkgrid')",
+        "sns.set_theme()",
+        "fig.update_layout(template='plotly_dark')"
+      ],
+      "should_not_match": [
+        "plt.rcParams.update({'axes.spines.top': False})",
+        "sns.despine()"
+      ],
+      "support": "5 of 8 sources"
+    },
+    {
+      "id": "V008",
+      "title": "Chart decoration",
+      "why": "Shadows, exploded slices, heavy borders and smoothed lines add ink and remove accuracy.",
+      "regex": "\\bshadow\\s*=\\s*True|\\bexplode\\s*=|edgecolor\\s*=\\s*[\\\"'](?:black|k)[\\\"']|borderWidth:\\s*[3-9]\\b|tension:\\s*0\\.[3-9]|line_shape\\s*=\\s*[\\\"']spline[\\\"']|\\bfancybox\\s*=\\s*True",
+      "weight": 1,
+      "sources": [
+        "holtzy/dataviz-skills",
+        "z3tt/dataviz-skills",
+        "skthewimp/karthik-data-visualization-skill",
+        "larashero3-dotcom/lieflat-charts",
+        "felipebasurto/unslop-ui",
+        "SNL-UCSB/data-visualization-skill"
+      ],
+      "should_match": [
+        "plt.pie(x, explode=(0.1, 0, 0), shadow=True)",
+        "tension: 0.4,",
+        "ax.bar(x, y, edgecolor='black')"
+      ],
+      "should_not_match": [
+        "ax.bar(x, y, color='#4a6fa5')",
+        "tension: 0,"
+      ],
+      "support": "5 to 6 of 8 sources"
+    },
+    {
+      "id": "V009",
+      "title": "Rotated tick labels",
+      "why": "If the labels need rotating, the chart wants to be horizontal.",
+      "regex": "rotation\\s*=\\s*(?:45|60|90)\\b|tickangle\\s*=\\s*-?(?:45|60|90)\\b|maxRotation:\\s*(?:45|60|90)\\b",
+      "weight": 1,
+      "sources": [
+        "holtzy/dataviz-skills",
+        "larashero3-dotcom/lieflat-charts",
+        "SNL-UCSB/data-visualization-skill",
+        "skthewimp/karthik-data-visualization-skill"
+      ],
+      "should_match": [
+        "plt.xticks(rotation=45)",
+        "fig.update_xaxes(tickangle=-45)"
+      ],
+      "should_not_match": [
+        "ax.barh(names, values)",
+        "plt.xticks(range(12), months)"
+      ],
+      "support": "5 of 8 sources"
+    },
+    {
+      "id": "V010",
+      "title": "Library default palette",
+      "why": "The stock Chart.js colours and a list of primary colour names show nobody chose the palette.",
+      "regex": "rgba?\\(\\s*(?:255,\\s*99,\\s*132|54,\\s*162,\\s*235|255,\\s*206,\\s*86|75,\\s*192,\\s*192|153,\\s*102,\\s*255|255,\\s*159,\\s*64)\\b|colors?\\s*=\\s*\\[\\s*[\\\"'](?:red|blue|green|orange|purple|yellow)[\\\"']\\s*,\\s*[\\\"'](?:red|blue|green|orange|purple|yellow)[\\\"']|color(?:s|way)?\\s*[=:]\\s*\\[?\\s*[\\\"'](?:#1f77b4|#636EFA|tab:blue)[\\\"']",
+      "weight": 2,
+      "sources": [
+        "holtzy/dataviz-skills",
+        "skthewimp/karthik-data-visualization-skill",
+        "larashero3-dotcom/lieflat-charts",
+        "atlassian-labs/data-visualization-skill",
+        "SNL-UCSB/data-visualization-skill"
+      ],
+      "should_match": [
+        "backgroundColor: 'rgba(255, 99, 132, 0.2)',",
+        "colors = ['red', 'blue', 'green']",
+        "ax.plot(x, y, color='#1f77b4')"
+      ],
+      "should_not_match": [
+        "backgroundColor: '#1b4d6b',",
+        "colors = ['#1b4d6b', '#c9c9c9', '#c9c9c9']"
+      ],
+      "support": "5 of 8 sources"
+    },
+    {
+      "id": "V011",
+      "title": "Heavy grid",
+      "why": "A full grid competes with the data. Light horizontal guides, or none, are usually enough.",
+      "regex": "\\.grid\\(\\s*(?:True)?\\s*\\)|\\.grid\\(\\s*True\\s*,\\s*(?:which\\s*=\\s*[\\\"']both[\\\"']|linestyle\\s*=\\s*[\\\"']--[\\\"'])",
+      "weight": 1,
+      "sources": [
+        "holtzy/dataviz-skills",
+        "skthewimp/karthik-data-visualization-skill",
+        "felipebasurto/unslop-ui",
+        "larashero3-dotcom/lieflat-charts",
+        "SNL-UCSB/data-visualization-skill"
+      ],
+      "should_match": [
+        "plt.grid(True)",
+        "ax.grid()",
+        "ax.grid(True, linestyle='--')"
+      ],
+      "should_not_match": [
+        "ax.grid(axis='y', color='#eee', linewidth=0.6)",
+        "ax.spines[['top', 'right']].set_visible(False)"
+      ],
+      "support": "6 of 8 sources"
+    },
+    {
+      "id": "V012",
+      "title": "Random numbers as chart data",
+      "why": "A chart drawn from random numbers shows nothing, and invented data can pass for real once the chart is shared.",
+      "regex": "Math\\.random\\(\\)|\\bnp\\.random\\.(?:rand|randn|randint|normal|uniform|random)\\(|\\brandom\\.(?:random|randint|uniform|gauss)\\(",
+      "weight": 1,
+      "support": "3 of 8 sources",
+      "sources": [
+        "larashero3-dotcom/lieflat-charts",
+        "skthewimp/karthik-data-visualization-skill",
+        "felipebasurto/unslop-ui"
+      ],
+      "should_match": [
+        "data: labels.map(() => Math.random() * 100)",
+        "y = np.random.randn(50).cumsum()"
+      ],
+      "should_not_match": [
+        "y = df['revenue'].to_numpy()",
+        "rng_seed = 42"
+      ]
+    },
+    {
+      "id": "V013",
+      "title": "Caption that explains how to read the chart",
+      "why": "If the chart needs reading instructions, fix the chart.",
+      "regex": "\\b(?:this|the) (?:chart|graph|plot|figure) (?:shows|displays|illustrates|represents|visualizes)\\b|\\beach (?:bar|line|dot|point|slice|bubble) represents\\b|\\bhover (?:over|to see)\\b",
+      "weight": 1,
+      "support": "2 of 8 sources",
+      "sources": [
+        "felipebasurto/unslop-ui",
+        "skthewimp/karthik-data-visualization-skill"
+      ],
+      "should_match": [
+        "subtitle = 'This chart shows revenue by month'",
+        "caption: 'Each bar represents one region'"
+      ],
+      "should_not_match": [
+        "caption = 'Source: Eurostat, 2025'",
+        "# hover state for the nav"
+      ]
+    }
+  ]
+}

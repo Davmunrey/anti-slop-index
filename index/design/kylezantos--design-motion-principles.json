@@ -1,0 +1,21 @@
+{
+  "repo": "kylezantos/design-motion-principles",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill with create and audit modes for interface motion, with count thresholds for motion that has become a habit.",
+  "verdict": "A compact list of motion tells, second to emilkowalski/skills. Its audit emits a branded HTML report.",
+  "evidence": "none",
+  "context_words": 1000,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1716,
+    "pushed": "2026-05-30",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

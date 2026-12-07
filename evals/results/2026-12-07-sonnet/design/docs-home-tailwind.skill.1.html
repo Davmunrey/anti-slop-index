@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tollgate API documentation</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Inter"', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
+          mono: ['ui-monospace', '"SF Mono"', '"JetBrains Mono"', 'Menlo', 'Consolas', 'monospace']
+        },
+        colors: { toll: { 50: '#eef7f5', 600: '#0f766e', 700: '#0b5f58', 300: '#5fd1c3' } }
+      }
+    }
+  }
+</script>
+<style>
+  html { scroll-padding-top: 5rem; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+</style>
+</head>
+<body class="bg-white text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200 font-sans">
+
+<a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-slate-900 focus:px-3 focus:py-2 focus:text-white">Skip to content</a>
+
+<header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 dark:border-slate-800 dark:bg-slate-950/95">
+  <div class="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4 sm:px-6">
+    <a href="#" class="flex items-baseline gap-2 font-semibold tracking-tight text-slate-900 dark:text-white">Tollgate <span class="text-sm font-normal text-slate-500 dark:text-slate-400">Docs</span></a>
+    <nav aria-label="Primary" class="ml-4 hidden gap-5 text-sm text-slate-600 dark:text-slate-400 md:flex">
+      <a class="hover:text-slate-900 dark:hover:text-white" href="#quickstart">Quickstart</a>
+      <a class="hover:text-slate-900 dark:hover:text-white" href="#reference">API reference</a>
+      <a class="hover:text-slate-900 dark:hover:text-white" href="#webhooks">Webhooks</a>
+      <a class="hover:text-slate-900 dark:hover:text-white" href="#changelog">Changelog</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-3">
+      <label class="relative hidden sm:block">
+        <span class="sr-only">Search documentation</span>
+        <input type="search" placeholder="Search docs" class="h-9 w-56 rounded-md border border-slate-300 bg-slate-50 pl-3 pr-12 text-sm placeholder:text-slate-500 focus:border-toll-600 focus:outline-none focus:ring-2 focus:ring-toll-600/30 dark:border-slate-700 dark:bg-slate-900">
+        <kbd class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-slate-300 px-1.5 font-mono text-xs text-slate-500 dark:border-slate-700">/</kbd>
+      </label>
+      <a href="#" class="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-toll-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-toll-600 focus-visible:ring-offset-2 dark:bg-white dark:text-slate-900 dark:hover:bg-toll-300">Dashboard</a>
+    </div>
+  </div>
+</header>
+
+<div class="mx-auto flex max-w-7xl px-4 sm:px-6">
+  <aside class="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-56 shrink-0 overflow-y-auto border-r border-slate-200 py-8 pr-4 text-sm dark:border-slate-800 lg:block" aria-label="Documentation">
+    <p class="mb-2 font-semibold text-slate-900 dark:text-white">Start</p>
+    <ul class="mb-6 space-y-1.5 text-slate-600 dark:text-slate-400">
+      <li><a class="font-medium text-toll-700 dark:text-toll-300" href="#quickstart" aria-current="page">Quickstart</a></li>
+      <li><a class="hover:text-slate-900 dark:hover:text-white" href="#">Test and live mode</a></li>
+      <li><a class="hover:text-slate-900 dark:hover:text-white" href="#">Authentication</a></li>
+      <li><a class="hover:text-slate-900 dark:hover:text-white" href="#">Errors</a></li>
+    </ul>
+    <p class="mb-2 font-semibold text-slate-900 dark:text-white">Guides</p>
+    <ul class="mb-6 space-y-1.5 text-slate-600 dark:text-slate-400">
+      <li><a class="hover:text-slate-900 dark:hover:text-white" href="#">Accept a card payment</a></li>
+      <li><a class="hover:text-slate-900 dark:hover:text-white" href="#">Save a card for later</a></li>
+      <li><a class="hover:text-slate-900 dark:hover:text-white" href="#">Refund a payment</a></li>
+      <li><a class="hover:text-slate-900 dark:hover:text-white" href="#">Idempotent requests</a></li>
+    </ul>
+    <p class="mb-2 font-semibold text-slate-900 dark:text-white">Reference</p>
+    <ul class="space-y-1.5 text-slate-600 dark:text-slate-400">
+      <li><a class="hover:text-slate-900 dark:hover:text-white" href="#reference">Payments</a></li>
+      <li><a class="hover:text-slate-900 dark:hover:text-white" href="#reference">Customers</a></li>
+      <li><a class="hover:text-slate-900 dark:hover:text-white" href="#reference">Refunds</a></li>
+      <li><a class="hover:text-slate-900 dark:hover:text-white" href="#reference">Disputes</a></li>
+      <li><a class="hover:text-slate-900 dark:hover:text-white" href="#reference">Payouts</a></li>
+      <li><a class="hover:text-slate-900 dark:hover:text-white" href="#webhooks">Webhook events</a></li>
+    </ul>
+  </aside>
+
+  <main id="content" class="min-w-0 flex-1 py-10 lg:pl-12">
+    <section class="max-w-3xl">
+      <h1 class="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white sm:text-4xl">Take a test payment in four requests</h1>
+      <p class="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-400">The Tollgate API is REST over HTTPS with JSON bodies. Everything below runs in test mode with your test key, so no real money moves.</p>
+    </section>
+
+    <section id="quickstart" class="mt-10 grid gap-10 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <ol class="space-y-6">
+        <li>
+          <h2 class="font-semibold text-slate-900 dark:text-white"><span class="tnum mr-2 font-mono text-toll-600 dark:text-toll-300">1</span>Get a test key</h2>
+          <p class="mt-1 text-slate-600 dark:text-slate-400">Open the Dashboard, switch to test mode, and copy the secret key that starts with <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-sm dark:bg-slate-800">sk_test_</code>. Keep it on your server only.</p>
+        </li>
+        <li>
+          <h2 class="font-semibold text-slate-900 dark:text-white"><span class="tnum mr-2 font-mono text-toll-600 dark:text-toll-300">2</span>Create a payment</h2>
+          <p class="mt-1 text-slate-600 dark:text-slate-400">Amounts are integers in the smallest currency unit, so <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-sm dark:bg-slate-800">2500</code> is 25.00 in a two-decimal currency.</p>
+        </li>
+        <li>
+          <h2 class="font-semibold text-slate-900 dark:text-white"><span class="tnum mr-2 font-mono text-toll-600 dark:text-toll-300">3</span>Confirm it with a test card</h2>
+          <p class="mt-1 text-slate-600 dark:text-slate-400">Use the test token <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-sm dark:bg-slate-800">tok_test_approve</code> to get an approval, or <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-sm dark:bg-slate-800">tok_test_decline</code> to see a decline.</p>
+        </li>
+        <li>
+          <h2 class="font-semibold text-slate-900 dark:text-white"><span class="tnum mr-2 font-mono text-toll-600 dark:text-toll-300">4</span>Listen for the result</h2>
+          <p class="mt-1 text-slate-600 dark:text-slate-400">Do not rely on the redirect alone. Fulfil orders when your server receives the <a class="font-medium text-toll-700 underline underline-offset-2 dark:text-toll-300" href="#webhooks">payment.succeeded</a> webhook.</p>
+        </li>
+      </ol>
+
+      <div class="min-w-0">
+        <div class="overflow-hidden rounded-lg border border-slate-800 bg-slate-900 text-slate-100">
+          <div class="flex items-center justify-between border-b border-slate-800 px-4 py-2 text-xs text-slate-400">
+            <span>Step 2: create and confirm a payment</span>
+            <button type="button" id="copy" class="rounded px-2 py-1 text-slate-300 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-toll-300">Copy</button>
+          </div>
+<pre class="overflow-x-auto p-4 font-mono text-[13px] leading-6" tabindex="0"><code id="snippet">curl https://api.tollgate.example/v1/payments \
+  -u sk_test_YOUR_KEY: \
+  -H "Idempotency-Key: order-1001" \
+  -d amount=2500 \
+  -d currency=usd \
+  -d source=tok_test_approve \
+  -d confirm=true</code></pre>
+        </div>
+        <div class="mt-4 overflow-hidden rounded-lg border border-slate-800 bg-slate-900 text-slate-100">
+          <div class="border-b border-slate-800 px-4 py-2 text-xs text-slate-400">Response, 201 Created</div>
+<pre class="overflow-x-auto p-4 font-mono text-[13px] leading-6" tabindex="0"><code>{
+  "id": "pay_1Hq9xT",
+  "object": "payment",
+  "amount": 2500,
+  "currency": "usd",
+  "status": "succeeded",
+  "livemode": false
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="reference" class="mt-16 max-w-4xl">
+      <h2 class="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">API reference</h2>
+      <p class="mt-1 text-slate-600 dark:text-slate-400">Every resource has the same shape: create, retrieve, update, list.</p>
+      <dl class="mt-5 divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+        <div class="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-6"><dt><a href="#" class="font-mono text-sm font-medium text-toll-700 hover:underline dark:text-toll-300">/v1/payments</a></dt><dd class="text-slate-600 dark:text-slate-400">Charge a card or bank account, capture later, or cancel before capture.</dd></div>
+        <div class="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-6"><dt><a href="#" class="font-mono text-sm font-medium text-toll-700 hover:underline dark:text-toll-300">/v1/customers</a></dt><dd class="text-slate-600 dark:text-slate-400">Store contact details and saved payment methods.</dd></div>
+        <div class="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-6"><dt><a href="#" class="font-mono text-sm font-medium text-toll-700 hover:underline dark:text-toll-300">/v1/refunds</a></dt><dd class="text-slate-600 dark:text-slate-400">Return all or part of a payment.</dd></div>
+        <div class="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-6"><dt><a href="#" class="font-mono text-sm font-medium text-toll-700 hover:underline dark:text-toll-300">/v1/disputes</a></dt><dd class="text-slate-600 dark:text-slate-400">Read a chargeback and submit evidence.</dd></div>
+        <div class="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-6"><dt><a href="#" class="font-mono text-sm font-medium text-toll-700 hover:underline dark:text-toll-300">/v1/payouts</a></dt><dd class="text-slate-600 dark:text-slate-400">See what is being sent to your bank account, and when.</dd></div>
+      </dl>
+    </section>
+
+    <section id="webhooks" class="mt-16 grid max-w-4xl gap-8 md:grid-cols-2">
+      <div>
+        <h2 class="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Webhooks</h2>
+        <p class="mt-2 text-slate-600 dark:text-slate-400">Tollgate sends a signed <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-sm dark:bg-slate-800">POST</code> to your endpoint when something changes. Verify the <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-sm dark:bg-slate-800">Tollgate-Signature</code> header before you trust the body, and return a 2xx quickly. Failed deliveries are retried.</p>
+      </div>
+      <ul class="space-y-2 font-mono text-sm">
+        <li class="rounded border border-slate-200 px-3 py-2 dark:border-slate-800">payment.succeeded</li>
+        <li class="rounded border border-slate-200 px-3 py-2 dark:border-slate-800">payment.failed</li>
+        <li class="rounded border border-slate-200 px-3 py-2 dark:border-slate-800">refund.created</li>
+        <li class="rounded border border-slate-200 px-3 py-2 dark:border-slate-800">dispute.opened</li>
+      </ul>
+    </section>
+
+    <section class="mt-16 max-w-4xl">
+      <h2 class="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Libraries</h2>
+      <p class="mt-1 text-slate-600 dark:text-slate-400">Official SDKs wrap authentication, retries and idempotency keys. Anything with an HTTP client works too.</p>
+      <ul class="mt-4 flex flex-wrap gap-2 font-mono text-sm">
+        <li><a class="block rounded-md border border-slate-300 px-3 py-1.5 hover:border-toll-600 dark:border-slate-700" href="#">Node.js</a></li>
+        <li><a class="block rounded-md border border-slate-300 px-3 py-1.5 hover:border-toll-600 dark:border-slate-700" href="#">Python</a></li>
+        <li><a class="block rounded-md border border-slate-300 px-3 py-1.5 hover:border-toll-600 dark:border-slate-700" href="#">Ruby</a></li>
+        <li><a class="block rounded-md border border-slate-300 px-3 py-1.5 hover:border-toll-600 dark:border-slate-700" href="#">Go</a></li>
+        <li><a class="block rounded-md border border-slate-300 px-3 py-1.5 hover:border-toll-600 dark:border-slate-700" href="#">PHP</a></li>
+      </ul>
+    </section>
+
+    <section id="changelog" class="mt-16 max-w-4xl pb-16">
+      <h2 class="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Changelog</h2>
+      <p class="mt-1 text-slate-600 dark:text-slate-400">Pin an API version in the <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-sm dark:bg-slate-800">Tollgate-Version</code> header so your integration only changes when you choose.</p>
+      <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">[Latest release notes go here. Fill from the release feed.]</p>
+    </section>
+  </main>
+</div>
+
+<footer class="border-t border-slate-200 py-6 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
+  <div class="mx-auto flex max-w-7xl flex-wrap justify-between gap-3 px-4 sm:px-6">
+    <span>Tollgate API documentation</span>
+    <span><a class="underline underline-offset-2" href="#">Status</a> · <a class="underline underline-offset-2" href="#">Contact support</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('copy').addEventListener('click', function (e) {
+    var b = e.currentTarget, t = document.getElementById('snippet').innerText;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Press Ctrl+C'; });
+    setTimeout(function () { b.textContent = 'Copy'; }, 1800);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+      var s = document.querySelector('input[type=search]');
+      if (s && s.offsetParent) { e.preventDefault(); s.focus(); }
+    }
+  });
+</script>
+</body>
+</html>

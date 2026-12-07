@@ -1,0 +1,20 @@
+{
+  "repo": "Phineas1500/sieve-ai-image-detector",
+  "domain": "defences",
+  "kind": "extension",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Chrome extension that runs a local model and labels images with a probability, benchmarked on 36,384 held-out images.",
+  "verdict": "The best-evidenced image detector for browsing, and it documents a regression its own benchmark missed. Treat the label as one piece of evidence.",
+  "evidence": "benchmark",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 50,
+    "pushed": "2026-08-31",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

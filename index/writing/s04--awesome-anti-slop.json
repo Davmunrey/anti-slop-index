@@ -1,0 +1,20 @@
+{
+  "repo": "s04/awesome-anti-slop",
+  "domain": "writing",
+  "kind": "list",
+  "tier": "niche",
+  "license": "CC0-1.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Neutral alphabetical list of 191 resources with pinned revisions, licenses and a similarity analysis of 70 skill files.",
+  "verdict": "New and careful. It ranks nothing, which makes it a good complement to an index that does.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 0,
+    "pushed": "2026-11-18",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

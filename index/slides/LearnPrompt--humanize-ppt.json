@@ -1,0 +1,21 @@
+{
+  "repo": "LearnPrompt/humanize-ppt",
+  "domain": "slides",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Outline director and deck check-up, with static checks for HTML and PowerPoint files and a cap of three repair rounds.",
+  "verdict": "Useful as an outline and review layer on top of a renderer, and it says what its scan cannot catch. Depends on other skills.",
+  "evidence": "tests",
+  "context_words": 2100,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1009,
+    "pushed": "2026-11-18",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

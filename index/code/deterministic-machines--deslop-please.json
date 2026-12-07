@@ -1,0 +1,20 @@
+{
+  "repo": "deterministic-machines/deslop-please",
+  "domain": "code",
+  "kind": "linter",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Rust linter with seven structural checks based on deep modules and narrow interfaces, covering six languages.",
+  "verdict": "Nothing else here checks module structure. Very new when reviewed, and its default install pipes a script into a shell.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1752,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

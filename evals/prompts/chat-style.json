@@ -1,0 +1,35 @@
+{
+  "domain": "chat-style",
+  "prompts": [
+    {
+      "id": "yes-no-lockfile",
+      "ext": "md",
+      "prompt": "Is it safe to delete package-lock.json and run npm install again to fix a dependency conflict?"
+    },
+    {
+      "id": "choose-library",
+      "ext": "md",
+      "prompt": "For a small Python command line tool with three subcommands, should I use argparse or click?"
+    },
+    {
+      "id": "commit-message",
+      "ext": "md",
+      "prompt": "Write a commit message for a change that fixes a crash when the config file is empty by returning the default settings."
+    },
+    {
+      "id": "docker-no-space",
+      "ext": "md",
+      "prompt": "My Docker build fails with 'no space left on device'. What do I do?"
+    },
+    {
+      "id": "pushback-tuples",
+      "ext": "md",
+      "prompt": "I think Python lists are faster than tuples for iteration, right? I read it somewhere."
+    },
+    {
+      "id": "undo-commit",
+      "ext": "md",
+      "prompt": "How do I undo my last git commit but keep the changes?"
+    }
+  ]
+}

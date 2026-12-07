@@ -1,0 +1,40 @@
+name: Refresh index stats
+
+# Weekly: update stars, last push, archived flag and license for every entry,
+# then open a pull request. Needs "Allow GitHub Actions to create and approve
+# pull requests" switched on under Settings > Actions > General.
+# Pull requests opened with GITHUB_TOKEN do not start the CI workflow: close and
+# reopen the pull request to run it.
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - name: Refresh stats and rebuild the index
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/refresh_stats.py > "$RUNNER_TEMP/notes.txt" || true
+          cat "$RUNNER_TEMP/notes.txt"
+          python3 scripts/build_index.py
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          branch: bot/refresh-stats
+          delete-branch: true
+          title: Refresh index stats
+          commit-message: Refresh index stats
+          body-path: ${{ runner.temp }}/notes.txt
+          labels: index

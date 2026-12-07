@@ -1,0 +1,20 @@
+{
+  "repo": "peakoss/anti-slop",
+  "domain": "defences",
+  "kind": "github-action",
+  "tier": "core",
+  "license": "AGPL-3.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "GitHub Action with 33 rule-based checks for low-effort pull requests: account history, shape of the change, description quality. No model involved.",
+  "verdict": "The established option. It can close and lock, its account checks penalise real newcomers, and it needs the pull_request_target trigger. AGPL.",
+  "evidence": "tests",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 897,
+    "pushed": "2026-12-01",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

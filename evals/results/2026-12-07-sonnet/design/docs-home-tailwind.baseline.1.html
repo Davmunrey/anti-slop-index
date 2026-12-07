@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payfold API Documentation</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-slate-800 antialiased">
+
+<header class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+    <div class="flex items-center gap-8">
+      <a href="#" class="text-lg font-bold text-slate-900">Payfold <span class="font-medium text-indigo-600">Docs</span></a>
+      <nav class="hidden gap-6 text-sm font-medium text-slate-600 md:flex">
+        <a href="#" class="text-indigo-600">Guides</a>
+        <a href="#" class="hover:text-slate-900">API reference</a>
+        <a href="#" class="hover:text-slate-900">SDKs</a>
+        <a href="#" class="hover:text-slate-900">Changelog</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-500 sm:flex">
+        <span>Search docs</span>
+        <kbd class="rounded border border-slate-300 bg-white px-1.5 text-xs">/</kbd>
+      </div>
+      <a href="#" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Dashboard</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="border-b border-slate-200 bg-gradient-to-b from-indigo-50 to-white">
+    <div class="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+      <div>
+        <span class="inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">API v2024-11 is live</span>
+        <h1 class="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">Accept payments with a few lines of code</h1>
+        <p class="mt-5 max-w-xl text-lg text-slate-600">Everything you need to take cards, bank debits and wallets, manage subscriptions and pay out to sellers. Start with a quickstart or dive into the reference.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="#" class="rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700">Quickstart</a>
+          <a href="#" class="rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">API reference</a>
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-xl bg-slate-900 shadow-xl ring-1 ring-slate-900/10">
+        <div class="flex items-center justify-between border-b border-slate-700 px-4 py-2.5">
+          <div class="flex gap-1.5"><span class="h-3 w-3 rounded-full bg-red-400"></span><span class="h-3 w-3 rounded-full bg-yellow-400"></span><span class="h-3 w-3 rounded-full bg-green-400"></span></div>
+          <div class="flex gap-4 text-xs font-medium text-slate-400"><span class="text-white">cURL</span><span>Node</span><span>Python</span></div>
+        </div>
+        <pre class="overflow-x-auto p-5 text-sm leading-relaxed text-slate-300"><code><span class="text-slate-500"># Create a payment</span>
+<span class="text-pink-400">curl</span> https://api.payfold.example/v1/payments \
+  -u sk_test_...: \
+  -d amount=<span class="text-amber-300">2400</span> \
+  -d currency=<span class="text-emerald-300">usd</span> \
+  -d "payment_method"=<span class="text-emerald-300">pm_card_visa</span> \
+  -d confirm=<span class="text-amber-300">true</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+    <h2 class="text-2xl font-bold text-slate-900">Start building</h2>
+    <p class="mt-2 text-slate-600">Pick the integration that fits your product.</p>
+    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-100 text-xl">💳</div>
+        <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Payments</h3>
+        <p class="mt-1 text-sm text-slate-600">Accept cards and local payment methods with hosted checkout or custom forms.</p>
+      </a>
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 text-xl">🔁</div>
+        <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Subscriptions</h3>
+        <p class="mt-1 text-sm text-slate-600">Recurring billing with trials, proration, coupons and automatic retries.</p>
+      </a>
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 text-xl">🏦</div>
+        <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Payouts</h3>
+        <p class="mt-1 text-sm text-slate-600">Send funds to sellers, contractors and customers across 40+ countries.</p>
+      </a>
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-sky-100 text-xl">🪝</div>
+        <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Webhooks</h3>
+        <p class="mt-1 text-sm text-slate-600">Listen for events, verify signatures and handle retries safely.</p>
+      </a>
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-rose-100 text-xl">🛡</div>
+        <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Fraud and disputes</h3>
+        <p class="mt-1 text-sm text-slate-600">Risk rules, 3D Secure and tools to respond to chargebacks.</p>
+      </a>
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-violet-100 text-xl">🧪</div>
+        <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Testing</h3>
+        <p class="mt-1 text-sm text-slate-600">Test cards, sandbox keys and simulated events for every scenario.</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="border-y border-slate-200 bg-slate-50">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <h2 class="text-2xl font-bold text-slate-900">Official libraries</h2>
+      <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <a href="#" class="rounded-lg border border-slate-200 bg-white px-4 py-3 text-center text-sm font-semibold hover:border-indigo-300">Node.js</a>
+        <a href="#" class="rounded-lg border border-slate-200 bg-white px-4 py-3 text-center text-sm font-semibold hover:border-indigo-300">Python</a>
+        <a href="#" class="rounded-lg border border-slate-200 bg-white px-4 py-3 text-center text-sm font-semibold hover:border-indigo-300">Ruby</a>
+        <a href="#" class="rounded-lg border border-slate-200 bg-white px-4 py-3 text-center text-sm font-semibold hover:border-indigo-300">PHP</a>
+        <a href="#" class="rounded-lg border border-slate-200 bg-white px-4 py-3 text-center text-sm font-semibold hover:border-indigo-300">Go</a>
+        <a href="#" class="rounded-lg border border-slate-200 bg-white px-4 py-3 text-center text-sm font-semibold hover:border-indigo-300">Java</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 md:grid-cols-2">
+    <div>
+      <h2 class="text-xl font-bold text-slate-900">Popular guides</h2>
+      <ul class="mt-4 divide-y divide-slate-200 rounded-xl border border-slate-200">
+        <li><a href="#" class="flex justify-between px-5 py-3 text-sm hover:bg-slate-50"><span>Accept your first payment</span><span class="text-slate-400">&rarr;</span></a></li>
+        <li><a href="#" class="flex justify-between px-5 py-3 text-sm hover:bg-slate-50"><span>Verify webhook signatures</span><span class="text-slate-400">&rarr;</span></a></li>
+        <li><a href="#" class="flex justify-between px-5 py-3 text-sm hover:bg-slate-50"><span>Handle idempotency and retries</span><span class="text-slate-400">&rarr;</span></a></li>
+        <li><a href="#" class="flex justify-between px-5 py-3 text-sm hover:bg-slate-50"><span>Go live checklist</span><span class="text-slate-400">&rarr;</span></a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="text-xl font-bold text-slate-900">Latest changes</h2>
+      <ul class="mt-4 space-y-4">
+        <li class="rounded-xl border border-slate-200 p-5"><p class="text-xs font-semibold text-indigo-600">Dec 3, 2026</p><p class="mt-1 text-sm text-slate-700">Added <code class="rounded bg-slate-100 px-1">payment_method_options</code> for bank debits.</p></li>
+        <li class="rounded-xl border border-slate-200 p-5"><p class="text-xs font-semibold text-indigo-600">Nov 19, 2026</p><p class="mt-1 text-sm text-slate-700">Payouts now support instant settlement in more regions.</p></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t border-slate-200">
+  <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-8 text-sm text-slate-500 sm:flex-row sm:justify-between sm:px-6">
+    <span>&copy; 2026 Payfold, Inc.</span>
+    <div class="flex gap-5"><a href="#" class="hover:text-slate-800">Status</a><a href="#" class="hover:text-slate-800">Support</a><a href="#" class="hover:text-slate-800">Terms</a><a href="#" class="hover:text-slate-800">Privacy</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

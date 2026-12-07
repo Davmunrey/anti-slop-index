@@ -1,0 +1,21 @@
+{
+  "repo": "peteromallet/desloppify",
+  "domain": "code",
+  "kind": "harness",
+  "tier": "notable",
+  "license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Command line harness that scans, scores, reviews and fixes a codebase in a loop, with skill files for each agent.",
+  "verdict": "The most complete cleanup loop, but three quarters of the score is model opinion and the license is custom. Run it on a branch.",
+  "evidence": "tests",
+  "context_words": 1986,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 4208,
+    "pushed": "2026-10-27",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

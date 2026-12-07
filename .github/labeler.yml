@@ -1,0 +1,20 @@
+index:
+  - changed-files:
+      - any-glob-to-any-file: "index/**"
+rule:
+  - changed-files:
+      - any-glob-to-any-file: "scorer/rules/**"
+skill:
+  - changed-files:
+      - any-glob-to-any-file: "skills/**"
+tooling:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "scripts/**"
+          - "scorer/*.py"
+          - "evals/**"
+          - "tests/**"
+          - ".github/**"
+docs:
+  - changed-files:
+      - any-glob-to-any-file: "*.md"

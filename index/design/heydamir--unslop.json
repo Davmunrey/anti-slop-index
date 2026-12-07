@@ -1,0 +1,21 @@
+{
+  "repo": "heydamir/unslop",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "CC-BY-4.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Redline pass for existing screens: audit, decide between heavy, light or no change, then nine passes in a fixed order.",
+  "verdict": "Best discipline on how much to change, and the only source with right-to-left and CJK tells. Opinionated house style. Attribution required.",
+  "evidence": "tests",
+  "context_words": 5800,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 27340,
+    "pushed": "2026-12-04",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

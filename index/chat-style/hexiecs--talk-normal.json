@@ -1,0 +1,22 @@
+{
+  "repo": "hexiecs/talk-normal",
+  "domain": "chat-style",
+  "kind": "prompt",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "summary": "A 545-word system prompt in English and Chinese for direct chat answers, with a log of how one rule fared across versions.",
+  "verdict": "The best public evidence on phrasing a rule so a model obeys it: move it up the prompt, show a bad and a good pair, describe the structure.",
+  "evidence": "evals",
+  "context_words": 545,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1897,
+    "pushed": "2026-04-22",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

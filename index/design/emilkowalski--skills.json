@@ -1,0 +1,21 @@
+{
+  "repo": "emilkowalski/skills",
+  "domain": "design",
+  "kind": "skill-pack",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Pack of 20 skills for interface motion and polish, each loaded on its own, with concrete curves and durations.",
+  "verdict": "The best motion source: a frequency test before any animation, and a skill that only removes motion and knows what breaks. Each skill opens with a canned first reply.",
+  "evidence": "none",
+  "context_words": 4000,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 63513,
+    "pushed": "2026-12-02",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

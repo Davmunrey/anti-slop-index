@@ -1,0 +1,20 @@
+{
+  "repo": "microsoft/SkillOpt",
+  "domain": "measurement",
+  "kind": "tool",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Research code that tunes a skill file through scored runs and accepts an edit only when a held-out score improves.",
+  "verdict": "A method for testing a skill, with no rules of its own. Its evidence is the paper and benchmarks its README describes, which we did not check.",
+  "evidence": "benchmark",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 19722,
+    "pushed": "2026-12-02",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

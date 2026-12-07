@@ -1,0 +1,21 @@
+{
+  "repo": "Leonxlnx/taste-skill",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill, starter kit and headless-browser checks. A script deals the visual direction against a log of past builds, so pages differ.",
+  "verdict": "Best mechanism for variety and the best file on copy tells. Also the heaviest load here, with about 65,000 words of references and house rules that form their own template.",
+  "evidence": "tests",
+  "context_words": 4700,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 126732,
+    "pushed": "2026-12-04",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

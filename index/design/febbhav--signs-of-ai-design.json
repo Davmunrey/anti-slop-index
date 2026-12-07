@@ -1,0 +1,20 @@
+{
+  "repo": "febbhav/signs-of-ai-design",
+  "domain": "design",
+  "kind": "field-guide",
+  "tier": "niche",
+  "license": "CC-BY-SA-4.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Field guide to signs of generated design, with a reliability grade and a decay status for each sign.",
+  "verdict": "Written like an encyclopaedia entry, and it tracks which signs have stopped working. Share-alike license.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 40,
+    "pushed": "2026-07-31",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

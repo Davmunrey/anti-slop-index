@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing - Jotly Notes</title>
+<style>
+  :root { --ink:#1f2430; --muted:#667085; --brand:#6c47ff; --brand-dark:#5636d6; --bg:#f8f7fc; --line:#e6e4f0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 22px 0; }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-weight: 800; font-size: 22px; color: var(--brand); }
+  header a.link { color: var(--muted); text-decoration: none; font-weight: 500; }
+  .intro { text-align: center; padding: 56px 0 32px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); letter-spacing: -1px; margin-bottom: 12px; }
+  .intro p { color: var(--muted); font-size: 18px; max-width: 520px; margin: 0 auto 28px; }
+  .toggle { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+  .toggle button { border: 0; background: transparent; padding: 8px 20px; border-radius: 999px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .toggle button.active { background: var(--brand); color: #fff; }
+  .toggle em { font-style: normal; font-size: 12px; margin-left: 6px; opacity: .85; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 40px 0 24px; align-items: stretch; }
+  .plan { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 32px 28px; display: flex; flex-direction: column; position: relative; }
+  .plan.featured { border: 2px solid var(--brand); box-shadow: 0 24px 48px -24px rgba(108,71,255,.4); transform: translateY(-8px); }
+  .tag { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: var(--brand); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 14px; border-radius: 999px; letter-spacing: .5px; text-transform: uppercase; }
+  .plan h2 { font-size: 20px; margin-bottom: 4px; }
+  .plan .desc { color: var(--muted); font-size: 14px; min-height: 42px; }
+  .price { margin: 20px 0 4px; font-size: 44px; font-weight: 800; letter-spacing: -1px; }
+  .price small { font-size: 15px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+  .billed { font-size: 13px; color: var(--muted); margin-bottom: 24px; min-height: 20px; }
+  .plan ul { list-style: none; margin-bottom: 28px; flex: 1; }
+  .plan li { padding: 7px 0 7px 28px; position: relative; font-size: 15px; }
+  .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--brand); font-weight: 700; }
+  .plan li.off { color: #a3a8b8; }
+  .plan li.off::before { content: "–"; color: #a3a8b8; }
+  .btn { display: block; text-align: center; padding: 12px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); color: var(--ink); background: #fff; transition: all .2s; }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .featured .btn { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .featured .btn:hover { background: var(--brand-dark); color: #fff; }
+  .faq { padding: 56px 0 32px; max-width: 720px; margin: 0 auto; }
+  .faq h2 { text-align: center; margin-bottom: 24px; font-size: 28px; }
+  details { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 10px; }
+  summary { font-weight: 600; cursor: pointer; }
+  details p { color: var(--muted); margin-top: 10px; font-size: 15px; }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 40px 0; }
+  @media (max-width: 860px) { .plans { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; } .plan.featured { transform: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="logo">Jotly</span>
+    <a class="link" href="#">Sign in</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Simple pricing for every thinker</h1>
+    <p>Start free and upgrade when your ideas outgrow it. Cancel anytime.</p>
+    <div class="toggle" role="group" aria-label="Billing period">
+      <button id="monthly" class="active" type="button">Monthly</button>
+      <button id="yearly" type="button">Yearly<em>save 20%</em></button>
+    </div>
+  </section>
+
+  <section class="plans">
+    <article class="plan">
+      <h2>Free</h2>
+      <p class="desc">For personal notes and getting started.</p>
+      <div class="price">$0</div>
+      <div class="billed">Free forever</div>
+      <ul>
+        <li>Up to 100 notes</li>
+        <li>Sync on 2 devices</li>
+        <li>Basic search</li>
+        <li>Markdown support</li>
+        <li class="off">Offline access</li>
+        <li class="off">Collaboration</li>
+      </ul>
+      <a href="#" class="btn">Get started</a>
+    </article>
+
+    <article class="plan featured">
+      <span class="tag">Most popular</span>
+      <h2>Pro</h2>
+      <p class="desc">For students and professionals who live in their notes.</p>
+      <div class="price"><span class="amt" data-m="8" data-y="6.40">$8</span><small> /month</small></div>
+      <div class="billed" data-m="Billed monthly" data-y="Billed $76.80 yearly">Billed monthly</div>
+      <ul>
+        <li>Unlimited notes</li>
+        <li>Sync on unlimited devices</li>
+        <li>Full-text and attachment search</li>
+        <li>Offline access</li>
+        <li>Version history (30 days)</li>
+        <li class="off">Team workspaces</li>
+      </ul>
+      <a href="#" class="btn">Start 14-day trial</a>
+    </article>
+
+    <article class="plan">
+      <h2>Team</h2>
+      <p class="desc">For groups that think and plan together.</p>
+      <div class="price"><span class="amt" data-m="14" data-y="11.20">$14</span><small> /user/month</small></div>
+      <div class="billed" data-m="Billed monthly" data-y="Billed $134.40 per user yearly">Billed monthly</div>
+      <ul>
+        <li>Everything in Pro</li>
+        <li>Shared workspaces</li>
+        <li>Real-time collaboration</li>
+        <li>Admin controls and SSO</li>
+        <li>Unlimited version history</li>
+        <li>Priority support</li>
+      </ul>
+      <a href="#" class="btn">Contact sales</a>
+    </article>
+  </section>
+
+  <section class="faq">
+    <h2>Questions, answered</h2>
+    <details><summary>Can I switch plans later?</summary><p>Yes. Upgrade or downgrade at any time and we'll prorate the difference.</p></details>
+    <details><summary>What happens to my notes if I downgrade?</summary><p>Nothing is deleted. Notes beyond the Free limit become read-only until you upgrade or archive some.</p></details>
+    <details><summary>Do you offer student discounts?</summary><p>Students get Pro for 50% off with a valid school email address.</p></details>
+  </section>
+</main>
+
+<footer>&copy; 2026 Jotly. All rights reserved.</footer>
+
+<script>
+  const btns = { m: document.getElementById('monthly'), y: document.getElementById('yearly') };
+  function set(mode) {
+    btns.m.classList.toggle('active', mode === 'm');
+    btns.y.classList.toggle('active', mode === 'y');
+    document.querySelectorAll('.amt').forEach(e => e.textContent = '$' + e.dataset[mode]);
+    document.querySelectorAll('.billed[data-m]').forEach(e => e.textContent = e.dataset[mode]);
+  }
+  btns.m.onclick = () => set('m');
+  btns.y.onclick = () => set('y');
+</script>
+</body>
+</html>

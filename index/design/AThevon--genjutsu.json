@@ -1,0 +1,20 @@
+{
+  "repo": "AThevon/genjutsu",
+  "domain": "design",
+  "kind": "skill-pack",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill pack for interface motion with evals, graders and published results that include its failures.",
+  "verdict": "Best statement of why a list should name no replacements: the replacement becomes the next default.",
+  "evidence": "evals",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 966,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

@@ -1,0 +1,37 @@
+name: Correct a verdict
+description: An entry in the index says something wrong or out of date about a repository.
+title: "Verdict: owner/name"
+labels: ["index", "verdict"]
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: Repository
+      placeholder: owner/name
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What the entry says that is wrong
+      description: Quote the sentence from the summary or the verdict.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Where we can check
+      description: A file, a commit, a results page. A verdict changes on evidence we can read.
+    validations:
+      required: true
+  - type: dropdown
+    id: relation
+    attributes:
+      label: Your relation to the repository
+      options:
+        - I maintain it
+        - I contribute to it
+        - I use it
+        - None
+    validations:
+      required: true

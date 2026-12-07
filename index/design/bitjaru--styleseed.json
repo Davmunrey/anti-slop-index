@@ -1,0 +1,20 @@
+{
+  "repo": "bitjaru/styleseed",
+  "domain": "design",
+  "kind": "harness",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Engine that locks an agent to a design system, with a router skill and 22 workflows.",
+  "verdict": "Heavy for most uses. Listed for its reported finding that rules alone made one agent worse while a render, score and revise loop helped. We did not read the raw data.",
+  "evidence": "benchmark",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1088,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

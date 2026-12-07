@@ -1,0 +1,21 @@
+{
+  "repo": "Dodaios/ste80-humanizer",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Two passes for technical prose: a tell list, then controlled technical English, with a checker.",
+  "verdict": "Strong rules on keeping facts intact. The output is a recognisable short-sentence register, and the evidence is four small eval cases.",
+  "evidence": "evals",
+  "context_words": 2700,
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 1360,
+    "pushed": "2026-11-24",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

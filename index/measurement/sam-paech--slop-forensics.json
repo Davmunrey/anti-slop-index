@@ -1,0 +1,20 @@
+{
+  "repo": "sam-paech/slop-forensics",
+  "domain": "measurement",
+  "kind": "tool",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Toolkit that finds the words and phrases a model overuses against a human baseline, and builds slop lists and model family trees.",
+  "verdict": "The standard way to derive a word list from data in place of opinion. The default lists lean on fiction and are noisy.",
+  "evidence": "examples",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 373,
+    "pushed": "2025-11-01",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}

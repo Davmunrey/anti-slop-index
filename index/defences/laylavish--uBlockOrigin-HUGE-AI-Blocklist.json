@@ -1,0 +1,20 @@
+{
+  "repo": "laylavish/uBlockOrigin-HUGE-AI-Blocklist",
+  "domain": "defences",
+  "kind": "blocklist",
+  "tier": "notable",
+  "license": "CC0-1.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "More than 1,000 sites with AI imagery, for cleaning image search results, with an opt-in list for sites that mix human and generated work.",
+  "verdict": "The most popular list, last updated in October 2025. Broader than its name: the main list also hides legitimate AI tools.",
+  "evidence": "none",
+  "added": "2026-12-07",
+  "stats": {
+    "stars": 5872,
+    "pushed": "2025-10-02",
+    "archived": false,
+    "checked": "2026-12-07"
+  }
+}
