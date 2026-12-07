@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import statistics
 import sys
 
 from common import (README, SKILLS_DIR, RULES_DIR, entry_name, entry_url, load_config,
@@ -157,9 +158,11 @@ def render_evals() -> str:
             per_prompt: dict[str, list[dict]] = {}
             for r in (r for r in mine if r["arm"] == arm):
                 per_prompt.setdefault(r["id"], []).append(r)
-            scores = [sum(x["score"] for x in rs) / len(rs) for rs in per_prompt.values()]
-            sizes = [sum(x["size"] for x in rs) / len(rs) for rs in per_prompt.values()]
-            mean[arm] = (sum(scores) / len(scores), sum(sizes) / len(sizes), len(scores))
+            # statistics.mean is exact. The built-in sum() of floats changed in Python 3.12,
+            # and a mean that lands on a rounding boundary then printed differently by version.
+            scores = [statistics.mean(x["score"] for x in rs) for rs in per_prompt.values()]
+            sizes = [statistics.mean(x["size"] for x in rs) for rs in per_prompt.values()]
+            mean[arm] = (statistics.mean(scores), statistics.mean(sizes), len(scores))
         rows.append(f"| {titles[domain]} | {mean['baseline'][2]} | {mean['baseline'][0]:.1f} | "
                     f"{mean['skill'][0]:.1f} | {mean['baseline'][1]:.0f} to {mean['skill'][1]:.0f} {unit} |")
     link = f"evals/results/{run.name}"

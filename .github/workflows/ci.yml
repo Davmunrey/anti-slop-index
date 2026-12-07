@@ -11,11 +11,15 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.x"]   # the oldest version we support, and the newest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.x"
+          python-version: ${{ matrix.python }}
       - name: Validate index, rules, skills and docs
         run: python3 scripts/validate.py
       - name: Unit tests
