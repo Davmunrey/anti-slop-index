@@ -10,11 +10,17 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    name: validate (Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.x"]   # the oldest version we support, and the newest
+        include:
+          # The oldest version we support. The newest runner image no longer offers it.
+          - python: "3.9"
+            os: ubuntu-24.04
+          - python: "3.x"
+            os: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
