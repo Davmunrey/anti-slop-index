@@ -4,6 +4,7 @@
   "kind": "skill",
   "tier": "notable",
   "license": "MIT",
+  "github_license": "custom",
   "languages": [
     "en"
   ],

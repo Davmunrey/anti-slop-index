@@ -4,6 +4,7 @@
   "kind": "skill",
   "tier": "niche",
   "license": "CC-BY-4.0 and BSD-3-Clause",
+  "github_license": "custom",
   "languages": [
     "en"
   ],

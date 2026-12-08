@@ -4,6 +4,7 @@
   "kind": "list",
   "tier": "niche",
   "license": "CC0-1.0",
+  "github_license": "custom",
   "languages": [
     "en"
   ],

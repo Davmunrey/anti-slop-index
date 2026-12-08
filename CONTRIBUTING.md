@@ -30,7 +30,7 @@ This fetches the stars, license and last push, then writes `index/writing/owner-
 | `verdict` | One sentence saying why it earns a place, or the caveat a reader should know. It can be critical. |
 | `evidence` | The strongest proof you found that it works: `none`, `examples`, `tests`, `evals` or `benchmark`. |
 
-Optional fields: `languages` (for example `["zh"]` for a Chinese-only skill), `context_words` (the size of the file an agent loads) and `title`.
+Optional fields: `languages` (for example `["zh"]` for a Chinese-only skill), `context_words` (the size of the file an agent loads), `title` and `github_license` (see below).
 
 When only one folder of a large repository is relevant, list the folder:
 
@@ -39,6 +39,8 @@ python3 scripts/new_entry.py owner/name --path skills/copywriting --domain writi
 ```
 
 The entry then links to that folder, and one repository can have an entry in more than one area. GitHub reports a license for the repository only, so set `license` by hand if the folder has its own.
+
+When GitHub cannot name a license (it reports `custom` or `none`), or the entry points at a folder, the weekly refresh asks a maintainer to read the license file. After you read it, set `license` to what the file says and `github_license` to what GitHub reports. The refresh stays quiet about that entry until GitHub's answer changes.
 
 Then rebuild the README tables and validate:
 

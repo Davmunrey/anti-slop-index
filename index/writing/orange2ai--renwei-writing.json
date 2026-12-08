@@ -4,6 +4,7 @@
   "kind": "skill",
   "tier": "niche",
   "license": "Custom",
+  "github_license": "custom",
   "languages": [
     "zh"
   ],

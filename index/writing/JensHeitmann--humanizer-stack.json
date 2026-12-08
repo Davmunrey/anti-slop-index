@@ -4,6 +4,7 @@
   "kind": "skill-pack",
   "tier": "niche",
   "license": "MIT, modified",
+  "github_license": "custom",
   "languages": [
     "en"
   ],
