@@ -1,0 +1,20 @@
+{
+  "repo": "mitchellh/vouch",
+  "domain": "defences",
+  "kind": "github-action",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Trust list for contributors: people must be vouched for before their issues or PRs stay open, and denounced users are blocked. GitHub Actions plus a Nushell CLI.",
+  "verdict": "Sidesteps detection: it judges people, not text, and Ghostty runs it. It shuts out newcomers until someone vouches, check-pr needs pull_request_target, and the README calls it experimental.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 5218,
+    "pushed": "2026-10-11",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

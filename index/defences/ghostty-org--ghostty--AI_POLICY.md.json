@@ -1,0 +1,21 @@
+{
+  "repo": "ghostty-org/ghostty",
+  "path": "AI_POLICY.md",
+  "domain": "defences",
+  "kind": "policy",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Ghostty's AI usage policy: disclose every AI use, understand all code, human-edit AI text, no AI-generated media, and a public denouncement list for bad AI drivers.",
+  "verdict": "Short, blunt and enforced: first-time contributors need a maintainer's vouch or their PRs are closed. Maintainers are exempt, which the file states openly.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 65065,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "protectskills/MaliciousAgentSkillsBench",
+  "domain": "defences",
+  "kind": "benchmark",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "USENIX Security 2026 artifact: 157 labelled malicious agent skills from public registries, an ecosystem snapshot, and the crawler, static scanner and sandbox used to find them.",
+  "verdict": "A real-world test set for any skill scanner, built with static rules, sandbox runs and manual labels. It covers security only, not low-quality skills, and centres on Claude Code.",
+  "evidence": "benchmark",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 82,
+    "pushed": "2026-08-03",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

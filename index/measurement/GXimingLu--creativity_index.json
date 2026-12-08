@@ -1,0 +1,20 @@
+{
+  "repo": "GXimingLu/creativity_index",
+  "domain": "measurement",
+  "kind": "tool",
+  "tier": "niche",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "Code for 'AI as Humanity's Salieri': scores how much of a text can be rebuilt from n-gram spans found on the web, as a measure of linguistic originality.",
+  "verdict": "A rare measure of originality rather than a word list. It needs the infini-gram API, a Hugging Face token and an Elasticsearch key, has no licence, and was last pushed in January 2025.",
+  "evidence": "evals",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 29,
+    "pushed": "2025-01-12",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

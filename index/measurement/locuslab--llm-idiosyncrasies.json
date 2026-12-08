@@ -1,0 +1,20 @@
+{
+  "repo": "locuslab/llm-idiosyncrasies",
+  "domain": "measurement",
+  "kind": "detector",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Code for 'Idiosyncrasies in Large Language Models': trains classifiers that tell which model wrote a response, and rewrites responses to see which features carry that signal.",
+  "verdict": "Its transforms (word shuffle, markdown only, paraphrase) let you test whether a tell is in words or in layout. Research code: classifiers need a 24 GB GPU and data is on Google Drive.",
+  "evidence": "evals",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 65,
+    "pushed": "2025-07-21",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

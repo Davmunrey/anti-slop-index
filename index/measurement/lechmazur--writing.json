@@ -1,0 +1,20 @@
+{
+  "repo": "lechmazur/writing",
+  "domain": "measurement",
+  "kind": "benchmark",
+  "tier": "notable",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "Short-story benchmark: 67 writer models, each story must use ten required elements, judged pairwise by several evaluator models, with reports on recurring habits.",
+  "verdict": "Its pair reports name repeated moves, such as maxim closers and stock numbers, with story IDs. The ranking is about overall quality, so cliche is one input among many. No licence.",
+  "evidence": "benchmark",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 488,
+    "pushed": "2026-11-17",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

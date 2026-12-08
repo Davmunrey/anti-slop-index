@@ -1,0 +1,22 @@
+{
+  "repo": "llvm/llvm-project",
+  "path": "llvm/docs/AIToolPolicy.md",
+  "domain": "defences",
+  "kind": "policy",
+  "tier": "core",
+  "license": "Apache-2.0 WITH LLVM-exception",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "LLVM's AI tool policy: a human in the loop, disclosed tool use, human-written PR descriptions, no AI on good first issues, and an 'extractive' label for low-value PRs.",
+  "verdict": "The most complete project policy read here: it names the cost to reviewers and gives a canned reply and a label to apply. It rests on maintainer judgment, with no automated check.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 41746,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

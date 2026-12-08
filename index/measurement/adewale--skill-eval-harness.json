@@ -1,0 +1,20 @@
+{
+  "repo": "adewale/skill-eval-harness",
+  "domain": "measurement",
+  "kind": "harness",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Python CLI that runs each eval case with and without an agent skill and reports the paired lift, with split discipline, leakage checks, ablations and cost per run.",
+  "verdict": "Answers the question most skills skip: does it change the output? Grading is string, regex and file assertions or a judge you supply, so effects on taste need your own rubric.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 78,
+    "pushed": "2026-11-15",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -14,7 +14,7 @@ Repositories that help an agent avoid generic output, grouped by area. Each one 
 
 <!-- areas:start -->
 
-220 entries in 13 areas. Star counts last refreshed 2026-12-08.
+242 entries in 13 areas. Star counts last refreshed 2026-12-08.
 
 | Area | Entries | What it covers |
 |---|---|---|
@@ -29,8 +29,8 @@ Repositories that help an agent avoid generic output, grouped by area. Each one 
 | [Images](images.md) | 4 | Generated images with the familiar sheen, and field guides for spotting them. |
 | [Video and motion](video.md) | 4 | Generated video and motion graphics, and skills that give them direction. |
 | [Agent reply style](chat-style.md) | 9 | Prompts and output styles that make an agent's replies short and direct. |
-| [Measurement](measurement.md) | 7 | Tools that count slop: over-represented phrases, scores, samplers and benchmarks. Use them to check whether a rule changes anything. |
-| [Defences](defences.md) | 10 | For people on the receiving end: triage for low-effort pull requests, blocklists and filters. |
+| [Measurement](measurement.md) | 18 | Tools that count slop: over-represented phrases, scores, samplers and benchmarks. Use them to check whether a rule changes anything. |
+| [Defences](defences.md) | 21 | For people on the receiving end: triage for low-effort pull requests, blocklists and filters. |
 
 ## Best known
 
@@ -39,6 +39,7 @@ The 20 most-starred repositories in the index, with our verdict on each. Stars m
 | Repository | Area | Stars | Our verdict |
 |---|---|---|---|
 | [obra/superpowers](https://github.com/obra/superpowers) | [Code](code.md) | 334.6k | Not an anti-slop project as a whole. Listed for that one 580-word skill, the clearest statement of the rule. |
+| [torvalds/linux](https://github.com/torvalds/linux) | [Defences](defences.md) | 257.8k | Clear on accountability: only a human can sign the DCO. On low-effort patches it is mild, leaving each maintainer to accept, deprioritise or reject, with no thresholds. (one folder) |
 | **[multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)** | [Code](code.md) | 239.3k | The most copied text in this area. Unmeasured, has no license file, and its error-handling line has no exception for trust boundaries. |
 | **[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)** | [Code](code.md) | 206.8k | Short, and the only rules file here with an A/B benchmark: about half the code at the same correctness, by the author's own runs. |
 | **[anthropics/skills](https://github.com/anthropics/skills)** | [Interface design](design.md), [Documentation](docs.md), [Slides](slides.md) | 205.6k | The leanest baseline. Names five default looks to avoid, its own vendor's cream and terracotta among them. No detector and no evals. (one folder) |
@@ -56,8 +57,7 @@ The 20 most-starred repositories in the index, with our verdict on each. Stars m
 | [thedaviddias/Front-End-Checklist](https://github.com/thedaviddias/Front-End-Checklist) | [Shipping and launch](shipping.md) | 75.0k | Broad and ranked by priority, from security headers to privacy notices and share images. Some rules overlap, such as four on compressing images, and the MCP server is hosted by the author. |
 | **[Nutlope/hallmark](https://github.com/Nutlope/hallmark)** | [Interface design](design.md) | 68.4k | The best-evidenced design skill. Its own eval shows a ban list alone doing far worse than bans plus process. Made by Together AI, which it promotes. |
 | **[ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd)** | [Agent reply style](chat-style.md) | 65.3k | Clear, short and widely adopted. Its results file is honest: a blind eval gain of about 0.4 points, a release gate that failed, and one rule that caused a regression. |
-| [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | [Writing](writing.md) | 65.1k | Among the most careful tell lists we read. Evals are defined, one requiring that clean copy be left alone, with no published results for the copy skills. (one folder) |
-| **[emilkowalski/skills](https://github.com/emilkowalski/skills)** | [Interface design](design.md) | 63.6k | The best motion source: a frequency test before any animation, and a skill that only removes motion and knows what breaks. Each skill opens with a canned first reply. |
+| [ghostty-org/ghostty](https://github.com/ghostty-org/ghostty) | [Defences](defences.md) | 65.1k | Short, blunt and enforced: first-time contributors need a maintainer's vouch or their PRs are closed. Maintainers are exempt, which the file states openly. (one folder) |
 
 Where an entry is one folder of a larger repository, the count is for the whole repository and the verdict is for the folder.
 

@@ -32,10 +32,10 @@ Each area has its own page with every entry, what it does and our verdict on it.
 | [Images](index/images.md) | 4 | [threerocks/sweety-image-art-direction](https://github.com/threerocks/sweety-image-art-direction) | none yet |
 | [Video and motion](index/video.md) | 4 | [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) | none yet |
 | [Agent reply style](index/chat-style.md) | 9 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | [`anti-slop-chat-style`](skills/anti-slop-chat-style/SKILL.md) · [`chat-style.json`](scorer/rules/chat-style.json) |
-| [Measurement](index/measurement.md) | 7 | [sam-paech/slop-forensics](https://github.com/sam-paech/slop-forensics) | none yet |
-| [Defences](index/defences.md) | 10 | [peakoss/anti-slop](https://github.com/peakoss/anti-slop) | none yet |
+| [Measurement](index/measurement.md) | 18 | [sam-paech/slop-forensics](https://github.com/sam-paech/slop-forensics) | none yet |
+| [Defences](index/defences.md) | 21 | [llvm/llvm-project: AIToolPolicy.md](https://github.com/llvm/llvm-project/tree/HEAD/llvm/docs/AIToolPolicy.md) | none yet |
 
-220 entries in 13 areas, star counts from 2026-12-08. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
+242 entries in 13 areas, star counts from 2026-12-08. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
 
 <!-- index:end -->
 

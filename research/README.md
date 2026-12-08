@@ -13,6 +13,7 @@ These are the working notes behind the index, one file per batch of repositories
 | [shipping.md](shipping.md) | Shipping and launch: 12 checklists and audits, read for the shipping area and skill |
 | [ui-kits.md](ui-kits.md) | UI kits and design systems: the defaults of each library, file by file |
 | [docs.md](docs.md) | Documentation: 13 patterns of generated docs with their sources, and 20 repositories read |
+| [measurement-defences.md](measurement-defences.md) | A second batch for Measurement and Defences: slop benchmarks, eval harnesses, project AI policies, blocklists and skill scanners |
 
 ## How they were made
 

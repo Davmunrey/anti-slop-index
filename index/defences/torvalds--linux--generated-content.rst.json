@@ -1,0 +1,22 @@
+{
+  "repo": "torvalds/linux",
+  "path": "Documentation/process/generated-content.rst",
+  "domain": "defences",
+  "kind": "policy",
+  "tier": "niche",
+  "license": "GPL-2.0",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Linux kernel guidelines for tool-generated content, with a companion page for AI coding assistants: disclose tools and prompts, and agents never add Signed-off-by.",
+  "verdict": "Clear on accountability: only a human can sign the DCO. On low-effort patches it is mild, leaving each maintainer to accept, deprioritise or reject, with no thresholds.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 257772,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

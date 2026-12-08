@@ -1,0 +1,22 @@
+{
+  "repo": "qemu/qemu",
+  "path": "docs/devel/llm-usage.rst",
+  "domain": "defences",
+  "kind": "policy",
+  "tier": "notable",
+  "license": "GPL-2.0",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "QEMU's rules for AI-generated content: commit messages, cover letters, review replies and issues must be human-written; large LLM-written code is not accepted.",
+  "verdict": "Precise about thresholds: small LLM fixes under about ten lines pass with an AI-used-for trailer. It forbids pasting prompts, where the Linux kernel suggests including them.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 14160,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -6,7 +6,7 @@ Tools that count slop: over-represented phrases, scores, samplers and benchmarks
 
 [All areas](README.md)
 
-7 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+18 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -26,7 +26,39 @@ Benchmark that scores how code erodes as an agent extends its own work across ch
 
 Our verdict: The only benchmark we found that measures slop in code over time. It needs Docker and API keys. We did not read its results or the paper.
 
+### [EQ-bench/creative-writing-bench](https://github.com/EQ-bench/creative-writing-bench)
+
+benchmark · evidence: benchmark · license: none · 156 stars
+
+Creative Writing v3 benchmark behind the EQ-Bench leaderboard: 32 prompts, rubric and pairwise Elo judged by Claude Sonnet 4.6, plus slop and repetition metrics.
+
+Our verdict: Its rubric penalises purple prose and unearned happy endings, and core/metrics.py adds a slop index and an over-used-word score. The README says judge slop bias is not controlled.
+
+### [adewale/skill-eval-harness](https://github.com/adewale/skill-eval-harness)
+
+harness · evidence: tests · license: MIT · 78 stars
+
+Python CLI that runs each eval case with and without an agent skill and reports the paired lift, with split discipline, leakage checks, ablations and cost per run.
+
+Our verdict: Answers the question most skills skip: does it change the output? Grading is string, regex and file assertions or a judge you supply, so effects on taste need your own rubric.
+
+### [novelty-bench/novelty-bench](https://github.com/novelty-bench/novelty-bench)
+
+benchmark · evidence: benchmark · license: MIT · 36 stars
+
+Output-diversity benchmark: asks a model the same prompt ten times and counts distinct answers, weighted by quality. 100 curated and 1,000 WildChat prompts.
+
+Our verdict: The clearest test of mode collapse, where every answer comes out alike. v1.1 needs two paid LLM judges, and the v1.0 classifier reads only the first 128 tokens of each answer.
+
 ## Worth knowing
+
+### [lechmazur/writing](https://github.com/lechmazur/writing)
+
+benchmark · evidence: benchmark · license: none · 488 stars
+
+Short-story benchmark: 67 writer models, each story must use ten required elements, judged pairwise by several evaluator models, with reports on recurring habits.
+
+Our verdict: Its pair reports name repeated moves, such as maxim closers and stock numbers, with story IDs. The ranking is about overall quality, so cliche is one input among many. No licence.
 
 ### [sam-paech/antislop-sampler](https://github.com/sam-paech/antislop-sampler)
 
@@ -36,6 +68,22 @@ Sampler that backtracks during generation when a banned phrase starts to appear,
 
 Our verdict: Prevention at generation time. It needs token probabilities, so it works with local models and not with hosted APIs.
 
+### [sam-paech/auto-antislop](https://github.com/sam-paech/auto-antislop)
+
+tool · evidence: tests · license: none · 218 stars
+
+Pipeline that finds a model's over-used words, phrases and n-grams, regenerates with them banned, and fine-tunes the model away from them with FTPO.
+
+Our verdict: The most complete loop from measuring slop to training it out, with configs for Gemma 3, GLM-4 and Mistral Small. It needs an NVIDIA GPU and vLLM, and has no licence file.
+
+### [berenslab/llm-excess-vocab](https://github.com/berenslab/llm-excess-vocab)
+
+list · evidence: benchmark · license: MIT · 58 stars
+
+Code and data for Kobak et al. 2025 in Science Advances: 900 words whose use in PubMed abstracts jumped after 2023, each tagged as content or style.
+
+Our verdict: Peer-reviewed and reproducible, with a 15-year count matrix behind the list. The words come from biomedical abstracts, so they show what spread in science writing, not in all prose.
+
 ### [sam-paech/slop-score](https://github.com/sam-paech/slop-score)
 
 benchmark · evidence: benchmark · license: custom · 44 stars
@@ -43,6 +91,14 @@ benchmark · evidence: benchmark · license: custom · 44 stars
 In-browser metric and model leaderboard: 60% slop words, 25% not-X-but-Y patterns, 15% slop trigrams.
 
 Our verdict: Simple and inspectable. It measures wording and is silent on structure, where the durable tells are.
+
+### [cshaib/diversity](https://github.com/cshaib/diversity)
+
+tool · evidence: tests · license: Apache-2.0 · 36 stars
+
+Python package of text-diversity metrics: compression ratio, homogenisation, n-gram diversity, self-repetition, part-of-speech templates, embedding spread and QUDSim.
+
+Our verdict: Good for a before-and-after check on whether a rule makes a batch of outputs less alike. Scores are corpus-level and relative; they do not say which phrases cause the sameness.
 
 ## For a narrow case
 
@@ -61,6 +117,38 @@ skill · evidence: evals · license: CC-BY-4.0 and BSD-3-Clause · 1.2k stars
 Audit skill for scientific prose, published with an eval that runs each test with and without the skill.
 
 Our verdict: Says nothing about AI text. Listed for its eval notes: 0.74 against 0.56 mean pass rate on single runs, and the skill failed to load in three of seven tests.
+
+### [Weixin-Liang/Mapping-the-Increasing-Use-of-LLMs-in-Scientific-Papers](https://github.com/Weixin-Liang/Mapping-the-Increasing-Use-of-LLMs-in-Scientific-Papers)
+
+tool · evidence: evals · license: MIT · 74 stars
+
+Distributional estimator from Liang et al.: measures what share of a corpus was substantially written or changed by an LLM, from word frequencies by maximum likelihood.
+
+Our verdict: Estimates a share for a whole corpus, not a verdict on one text, so it cannot accuse a single author. Word distributions ship for seven science corpora only; other domains need new ones.
+
+### [locuslab/llm-idiosyncrasies](https://github.com/locuslab/llm-idiosyncrasies)
+
+detector · evidence: evals · license: MIT · 65 stars
+
+Code for 'Idiosyncrasies in Large Language Models': trains classifiers that tell which model wrote a response, and rewrites responses to see which features carry that signal.
+
+Our verdict: Its transforms (word shuffle, markdown only, paraphrase) let you test whether a tell is in words or in layout. Research code: classifiers need a 24 GB GPU and data is on Google Drive.
+
+### [GXimingLu/creativity_index](https://github.com/GXimingLu/creativity_index)
+
+tool · evidence: evals · license: none · 29 stars
+
+Code for 'AI as Humanity's Salieri': scores how much of a text can be rebuilt from n-gram spans found on the web, as a measure of linguistic originality.
+
+Our verdict: A rare measure of originality rather than a word list. It needs the infini-gram API, a Hugging Face token and an Elasticsearch key, has no licence, and was last pushed in January 2025.
+
+### [sam-paech/not-x-but-y-bench](https://github.com/sam-paech/not-x-but-y-bench)
+
+benchmark · evidence: benchmark · license: none · 1 stars
+
+Counts 'not X, but Y' constructions per 1,000 characters in 300 creative-writing outputs per model, against a human baseline of 0.065 from 82 published books.
+
+Our verdict: Measures one durable structural tell against a human baseline, which word lists miss. It covers one pattern in English, matched by regex and spaCy, and has no licence.
 
 ## Other languages
 

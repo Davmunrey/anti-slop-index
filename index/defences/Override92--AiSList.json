@@ -1,0 +1,21 @@
+{
+  "repo": "Override92/AiSList",
+  "domain": "defences",
+  "kind": "blocklist",
+  "tier": "notable",
+  "license": "CC-BY-NC-4.0",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Community-maintained lists of YouTube channels that mainly publish AI-generated video, voice or music, used by the AiBlock extension. About 73,000 channels blocked.",
+  "verdict": "Large and active, with a review step and a separate warnlist for doubtful cases. A volume leaderboard rewards mass submissions, and removals are not prioritised. Non-commercial licence.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 491,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}
