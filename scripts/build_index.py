@@ -141,8 +141,14 @@ def render_skills() -> str:
 
 
 def render_evals() -> str:
-    """Summary of the newest published eval run in evals/results/: one row per area."""
+    """Summary of the newest published eval run in evals/results/ that covers every area: one row per area.
+
+    A run of one area, such as a rerun of the reply-style prompts, has its own notes and is not shown here.
+    """
+    areas = {d["id"] for d in load_config()["domains"]} & {p.stem for p in (README.parent / "evals" / "prompts").glob("*.json")}
     runs = sorted(p for p in RESULTS_DIR.glob("*/results.json")) if RESULTS_DIR.exists() else []
+    runs = [p for p in runs
+            if areas <= {r["domain"] for r in json.loads(p.read_text(encoding="utf-8"))}]
     if not runs:
         return "\n".join([EVALS_START, "", "No published run yet.", "", EVALS_END])
     run = runs[-1].parent

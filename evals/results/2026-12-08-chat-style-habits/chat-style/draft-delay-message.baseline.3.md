@@ -1,0 +1,1 @@
+Heads up, team: the release is moving from Thursday to Monday because a database migration keeps failing and we need more time to fix it. I'll update you as soon as we have a fix, and let me know if the new date causes problems for you.

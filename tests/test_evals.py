@@ -53,5 +53,18 @@ class SavedReplies(unittest.TestCase):
         self.assertEqual(entry["notices"], ["W022 x1"])
 
 
+class Jobs(unittest.TestCase):
+    def test_an_area_can_set_its_own_neutral_instruction(self):
+        class Args:
+            only, runs = None, 1
+        jobs = run_evals.build_jobs(["chat-style", "writing"], Args)
+        chat = {j["arm"]: j["system"] for j in jobs if j["domain"] == "chat-style"}
+        writing = {j["arm"]: j["system"] for j in jobs if j["domain"] == "writing"}
+        self.assertEqual(chat["baseline"], "You are a helpful assistant.")
+        self.assertTrue(chat["skill"].startswith("You are a helpful assistant.\n\n"))
+        self.assertEqual(writing["baseline"], run_evals.BASE_SYSTEM)
+        self.assertTrue(writing["skill"].startswith(run_evals.BASE_SYSTEM + "\n\n"))
+
+
 if __name__ == "__main__":
     unittest.main()

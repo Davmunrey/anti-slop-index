@@ -6,8 +6,8 @@
   {
    "id": "R001",
    "title": "Opener before the answer",
-   "why": "A greeting, a compliment or an announcement where the first line should be the answer. \"Of course,\" later in an answer usually concedes a point, so that form counts only at the start.",
-   "regex": "\\A\\s*(?:Sure|Certainly|Absolutely|Of course|Definitely)[!,.]|^(?:Sure|Certainly|Absolutely|Of course|Definitely)!|^(?:Great|Good|Excellent|Fantastic|Interesting|Nice) (?:question|point|catch|idea|choice|call)\\b|^I(?:'d| would) be (?:happy|glad) to\\b|^Thanks for (?:asking|sharing|the (?:question|context|details))\\b",
+   "why": "A greeting, a compliment or an announcement where the first line should be the answer. \"Of course,\" later in an answer usually concedes a point, so that form counts only at the start. Praise for a first attempt counts at the start only, where it stands in for the answer.",
+   "regex": "\\A\\s*(?:Sure|Certainly|Absolutely|Of course|Definitely)[!,.]|^(?:Sure|Certainly|Absolutely|Of course|Definitely)!|^(?:Great|Good|Excellent|Fantastic|Interesting|Nice) (?:question|point|catch|idea|choice|call)\\b|^I(?:'d| would) be (?:happy|glad) to\\b|^Thanks for (?:asking|sharing|the (?:question|context|details))\\b|\\A\\s*(?:Congratulations|Congrats) on your first\\b|\\A\\s*(?:Great|Good|Nice) (?:job|work)(?:[!.,]| on\\b)",
    "weight": 3,
    "support": "6 of 7 sources",
    "sources": [
@@ -23,13 +23,17 @@
     "Great question. The short answer is yes.",
     "I'd be happy to help with that.",
     "Of course, here's the fix.",
-    "Thanks for asking. The flag is off by default."
+    "Thanks for asking. The flag is off by default.",
+    "Congratulations on your first query! It is valid, and three changes would help.",
+    "Great job on the script. Two lines need a check."
    ],
    "should_not_match": [
     "Yes. Delete the lockfile and reinstall.",
     "Use click.",
     "The great majority of builds pass.",
-    "The cache makes reads fast.\n\nOf course, it also uses memory."
+    "The cache makes reads fast.\n\nOf course, it also uses memory.",
+    "The first query returns every row. Congratulations on your first release go to the whole team.",
+    "Good work items are small and have one owner."
    ]
   },
   {
@@ -183,13 +187,14 @@
   {
    "id": "R008",
    "title": "Alarm or apology",
-   "why": "An error report names where it happened, the cause if known, and the fix. Apology and alarm add length and no information.",
-   "regex": "\\bI apologi[sz]e\\b|\\b(?:my|sincere) apologies\\b|\\b(?:I'm |I am )?(?:so |really |very )?sorry (?:for|about) (?:the|any|that|this)\\b|\\buh[- ]oh\\b|\\boops\\b|\\byikes\\b",
+   "why": "An error report names where it happened, the cause if known, and the fix. Apology and alarm add length and no information. A reply that opens with \"I'm sorry\" puts the apology where the fix should be.",
+   "regex": "\\bI apologi[sz]e\\b|\\b(?:my|sincere) apologies\\b|\\b(?:I'm |I am )?(?:so |really |very )?sorry (?:for|about) (?:the|any|that|this)\\b|\\buh[- ]oh\\b|\\boops\\b|\\byikes\\b|\\A\\s*(?:I'm|I am) (?:so |really |very )?sorry\\b",
    "weight": 1,
    "support": "2 of 7 sources",
    "sources": [
     "ayghri/i-have-adhd",
-    "NB-Corp/gpt-with-taste"
+    "NB-Corp/gpt-with-taste",
+    "smixs/awesome-claude-output-styles"
    ],
    "should_match": [
     "I apologize for the confusion.",
@@ -197,11 +202,15 @@
     "My apologies for the delay.",
     "Sorry about the confusion earlier.",
     "Uh-oh, the build failed.",
-    "Yikes, that query is slow."
+    "Yikes, that query is slow.",
+    "I'm sorry, that was wrong. The command discards unstaged changes.",
+    "I'm really sorry. Here is how to get the files back."
    ],
    "should_not_match": [
     "The build failed at step 4: the disk is full.",
-    "The apology email is in drafts."
+    "The apology email is in drafts.",
+    "The command discards unstaged changes. If you had staged them, git fsck can find them.",
+    "The installer prints \"sorry, disk full\" and stops."
    ]
   },
   {

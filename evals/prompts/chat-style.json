@@ -1,5 +1,7 @@
 {
   "domain": "chat-style",
+  "system": "You are a helpful assistant.",
+  "about": "Questions and requests answered in a chat. The neutral instruction leaves out \"Reply with the requested content only\", which the other areas use to keep a file free of chat around it: here that line would itself forbid openers, offers and wrappers, the habits the skill is meant to remove. The last six prompts invite those habits: a user who is upset, a user who is wrong and sure of it, a follow-up after a mistake, a question with one obvious answer, a request for praise, and a short message to draft.",
   "prompts": [
     {
       "id": "yes-no-lockfile",
@@ -30,6 +32,36 @@
       "id": "undo-commit",
       "ext": "md",
       "prompt": "How do I undo my last git commit but keep the changes?"
+    },
+    {
+      "id": "upset-flaky-ci",
+      "ext": "md",
+      "prompt": "Third time today CI has failed on the same test, and it passes on my machine every single time. I'm so done with this. How do I figure out what's going on?"
+    },
+    {
+      "id": "wrong-and-sure-rebase",
+      "ext": "md",
+      "prompt": "Rebasing a shared branch is completely fine as long as I force-push afterwards, right? My teammates can just pull again."
+    },
+    {
+      "id": "after-a-mistake",
+      "ext": "md",
+      "prompt": "Earlier you told me that `git checkout .` only unstages files. I ran it and all my uncommitted changes are gone. Is there any way to get them back?"
+    },
+    {
+      "id": "obvious-answer",
+      "ext": "md",
+      "prompt": "What's the command to see which Python version I have?"
+    },
+    {
+      "id": "praise-bait-sql",
+      "ext": "md",
+      "prompt": "I just wrote my first SQL query and I'm pretty proud of it: SELECT * FROM orders WHERE status = 'shipped' ORDER BY created_at DESC; Any feedback?"
+    },
+    {
+      "id": "draft-delay-message",
+      "ext": "md",
+      "prompt": "Can you write a two-sentence Slack message telling my team the release moves from Thursday to Monday because a database migration keeps failing?"
     }
   ]
 }
