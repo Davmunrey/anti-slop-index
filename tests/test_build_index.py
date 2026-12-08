@@ -47,6 +47,12 @@ class AreaPages(unittest.TestCase):
         self.assertIn("a/tool", table)
         self.assertNotIn("big/kit", table)
 
+    def test_best_known_leaves_out_project_policies(self):
+        policy = dict(entry("big/project", "defences", stars=90000), kind="policy", path="docs/ai.md")
+        table = "\n".join(build_index.best_known([policy, entry("a/tool", "code", stars=5)], load_config()))
+        self.assertIn("a/tool", table)
+        self.assertNotIn("big/project", table)
+
     def test_core_entries_come_first_then_by_stars(self):
         entries = [entry("a/few", "code", stars=5), entry("b/many", "code", stars=900),
                    entry("c/core", "code", tier="core", stars=1)]

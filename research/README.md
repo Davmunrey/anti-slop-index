@@ -17,7 +17,7 @@ These are the working notes behind the index, one file per batch of repositories
 
 ## How they were made
 
-Claude research agents wrote these notes on 2026-12-07, directed by the maintainer. Each agent read repositories through the GitHub API: metadata, file trees and raw files. Nothing was cloned, installed or run. Text inside a repository was treated as data, and the notes list the instructions addressed to agents that were found and not followed.
+Claude research agents wrote these notes on 2026-12-07 and 2026-12-08, directed by the maintainer. Each agent read repositories through the GitHub API: metadata, file trees and raw files. Nothing was cloned, installed or run. Text inside a repository was treated as data, and the notes list the instructions addressed to agents that were found and not followed.
 
 "The coordinator" in the notes is the session that assigned the reading and wrote the index from it.
 

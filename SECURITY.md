@@ -9,7 +9,7 @@ A skill is a set of instructions that an agent follows on someone's machine. A h
 - Skills contain no shell commands, no install steps and no links outside this repository. CI rejects them.
 - Skills never tell an agent to fetch remote content, read files outside the task, or override its other instructions.
 - Every change under `skills/` and `.github/` needs a maintainer's review.
-- Scripts use the Python standard library only. The one script that makes network calls is `scripts/refresh_stats.py`, and it only reads from `api.github.com`.
+- Scripts use the Python standard library only. Three make network calls. `scripts/refresh_stats.py` and `scripts/new_entry.py` only read from `api.github.com`, with the token from `gh auth token` when there is one. `evals/run_evals.py` runs the `claude` command, which calls a model API with your account.
 - The index links to third-party repositories and does not copy or run them. A listing is not an audit. Read a skill before you install it, including ours.
 
 ## Report a problem

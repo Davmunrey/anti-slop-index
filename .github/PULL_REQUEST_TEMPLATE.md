@@ -18,4 +18,4 @@ Kind of change (delete the lines that do not apply):
 
 ## Eval results (skill changes only)
 
-<!-- Paste the table printed by: python3 evals/run_evals.py --domain <area> -->
+<!-- Paste the tables from before and after your change, each printed by: python3 evals/run_evals.py --domain <area> --runs 3 -->

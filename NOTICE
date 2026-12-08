@@ -11,8 +11,10 @@ This project has two licenses.
    identity (assets/, BRAND.md), the site (docs/) and all documentation.
 
 2. Code: Apache License 2.0 (see LICENSE-CODE).
-   Covers the Python programs in scorer/, scripts/, evals/ and tests/, and the
-   workflow files in .github/.
+   Covers the Python programs in scorer/, scripts/, evals/ and tests/, the
+   workflow files in .github/, the GitHub Action (action.yml), the pre-commit
+   hook definition (.pre-commit-hooks.yaml) and the package metadata
+   (pyproject.toml).
 
 Credit is required under both licenses.
 

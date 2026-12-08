@@ -42,10 +42,11 @@ The entry then links to that folder, and one repository can have an entry in mor
 
 When GitHub cannot name a license (it reports `custom` or `none`), or the entry points at a folder, the weekly refresh asks a maintainer to read the license file. After you read it, set `license` to what the file says and `github_license` to what GitHub reports. The refresh stays quiet about that entry until GitHub's answer changes.
 
-Then rebuild the README tables and the area pages, and validate:
+Then rebuild the README tables, the area pages and the site, and validate:
 
 ```bash
 python3 scripts/build_index.py
+python3 scripts/build_site.py
 python3 scripts/validate.py
 ```
 
@@ -78,11 +79,11 @@ Open a [verdict correction](../../issues/new?template=dispute-verdict.yml) and p
 
 ## Add or fix a scorer rule
 
-Rules live in `scorer/rules/<area>.json`. A rule looks like this:
+Rules live in `scorer/rules/<area>.json`. A rule looks like this. The example only shows the format: W003 already covers this pattern.
 
 ```json
 {
-  "id": "W014",
+  "id": "W023",
   "title": "Sentence that ends by announcing significance",
   "why": "The claim of importance replaces the fact that would show it.",
   "regex": ", (highlighting|underscoring|reflecting) (its|their|the) \\w+",
@@ -99,10 +100,11 @@ Rules live in `scorer/rules/<area>.json`. A rule looks like this:
 - `weight` is 1 for a mild tell, 2 for one most readers notice, 3 for one that is close to proof.
 - `allowance` is how many hits per 1,000 words (or per 100 lines) are free. Use it for things that are fine in moderation, such as dashes.
 - `ignore` is an optional regex. A hit that starts inside one of its matches does not count. Use it when the pattern is right and one context is not, such as the dash between a term and its description in a list. Each alternative in it needs a `should_not_match` example that it clears.
-- Rules for another language go in a file of their own, named after the area and the language code, such as `writing-es.json`, with `"language": "es"`. Write the rules for that language from sources in it. Do not translate the English list. The scorer picks `writing-es` for prose in Spanish; another language needs its own word list in `guess_language` in `scorer/slop_score.py`.
+- Rules for another language go in a file of their own, named after the area and the language code, such as `writing-es.json`, with `"language": "es"`. Write the rules for that language from sources in it. Do not translate the English list. The scorer picks `writing-es` for prose in Spanish. A language already in `FUNCTION_WORDS` in `scorer/slop_score.py` needs only its rule file; a new one also needs a list of its common short words there.
 - `"scored": false` makes the rule a notice. Its hits are listed under the score and never count. Use it for something a writer should check before publishing that is not a tell, such as a gap left on purpose.
 - `sources` needs two independent sources that list the pattern, or a link to data.
 - `should_match` and `should_not_match` are the rule's tests. The validator runs them. Give at least two of each, and one `should_match` for every alternative in a `regex`: the validator names any alternative that no example reaches. Include a human-written near miss in `should_not_match`.
+- The site shows the number of rules, so run `python3 scripts/build_site.py` before `validate.py`.
 - Before you send a rule, run it over text you know a person wrote, such as a manual or code from before 2022: `python3 scripts/false_positives.py FOLDER --domain writing`. Read the hits. A rule that fires on ordinary human text needs a narrower pattern or an allowance.
 
 If the scorer flags ordinary human work, open a [false positive](../../issues/new?template=false-positive.yml) issue, or send a pull request that adds the passage to `should_not_match` and narrows the pattern until it passes.
@@ -116,6 +118,7 @@ Skills are deliberately short. A long rule list costs context on every use and a
 - A new line needs two independent sources, credited in the skill's `SOURCES.md`.
 - Skills contain no shell commands and no links outside this repository. See [SECURITY.md](SECURITY.md).
 - The credit line at the end of each skill stays.
+- The README and the site show each skill's word count, so run `build_index.py` and `build_site.py` before `validate.py`.
 
 Show that the change helps. Run the evals before and after your edit, three runs each, and paste both tables in the pull request:
 
@@ -123,7 +126,7 @@ Show that the change helps. Run the evals before and after your edit, three runs
 python3 evals/run_evals.py --domain writing --runs 3
 ```
 
-One run is not enough. In [our own run](evals/results/2026-12-08-sonnet-3runs/README.md) the same model with the same instruction scored 13.5 in one run and 4.8 in another.
+One run is not enough. In [our own run](evals/results/2026-12-08-sonnet-3runs/README.md) the same model with the same instruction scored 13.4 in one run and 4.8 in another.
 
 The runner calls the `claude` command line tool, so it uses your own account. To use another model or agent, export the prompts with `--dump-jobs`, save the replies and score them with `--score`.
 

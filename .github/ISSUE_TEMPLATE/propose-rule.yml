@@ -23,6 +23,9 @@ body:
         - Interface design
         - Charts and data visualization
         - Slides
+        - Agent reply style
+        - Shipping and launch
+        - Writing in another language (say which below)
     validations:
       required: true
   - type: textarea

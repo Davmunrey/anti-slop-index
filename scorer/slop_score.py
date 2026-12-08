@@ -90,7 +90,7 @@ FUNCTION_WORDS = {code: frozenset(words.split()) for code, words in {
 }.items()}
 MIN_GUESS_WORDS = 50
 # Share of words that must be the guessed language's function words. Spanish keeps the floor it was
-# tuned with. Slavic and Baltic languages inflect where others use short words, so they have fewer.
+# tuned with. Every other language needs 8%: Slavic and Baltic ones inflect where others use short words.
 GUESS_FLOOR = {"es": 0.15}
 MIN_GUESS_LETTERS = 100
 # Han characters, hiragana and katakana. Text in these scripts has no spaces between words, so each

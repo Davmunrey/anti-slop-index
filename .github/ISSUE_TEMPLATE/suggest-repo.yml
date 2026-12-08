@@ -16,8 +16,11 @@ body:
       label: Area
       options:
         - Writing
+        - Documentation
         - Code
         - Interface design
+        - UI kits and design systems
+        - Shipping and launch
         - Charts and data visualization
         - Slides
         - Images

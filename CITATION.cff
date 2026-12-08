@@ -10,5 +10,6 @@ license: CC-BY-4.0
 date-released: "2026-12-07"
 abstract: >-
   A curated index of repositories that reduce generic AI output in writing,
-  code, interface design, charts, slides and chat replies, with short
-  distilled skills and a scorer for measuring them.
+  documentation, code, interface design, UI kits, shipping, charts, slides,
+  images, video and chat replies, with short distilled skills and a scorer
+  for measuring them.

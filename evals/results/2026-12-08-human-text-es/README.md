@@ -40,7 +40,7 @@ One rule changed after the run: E009 no longer reads a "?" that closes an error 
 
 ## The language guess
 
-When the scorer guesses the area of a prose file, it now also guesses whether the file is in Spanish, by counting common function words. On 2,126 files from the PostgreSQL, gettext and npm manuals and this repository, it guessed English for 2,125. The other one is our own launch notes, whose text outside the code blocks is in Spanish, so that guess was right. In the Spanish text it guessed Spanish for 133 files. Of the 44 it left as English, 38 are under the 50 words the guess needs and 6 are English pages in Spanish folders.
+When the scorer guesses the area of a prose file, it now also guesses whether the file is in Spanish, by counting common function words. On 2,126 files from the PostgreSQL, gettext and npm manuals and this repository, it guessed English for 2,125. The other one was a draft of our launch notes, kept outside the repository, whose text outside the code blocks was in Spanish, so that guess was right. In the Spanish text it guessed Spanish for 133 files. Of the 44 it left as English, 38 are under the 50 words the guess needs and 6 are English pages in Spanish folders.
 
 ## Limits
 
