@@ -1,0 +1,21 @@
+{
+  "repo": "supabase/agent-skills",
+  "path": "skills/supabase",
+  "domain": "shipping",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Supabase's own agent skill, with a security checklist of silent traps: user_metadata in auth checks, service keys in NEXT_PUBLIC_ variables, views and SECURITY DEFINER bypassing RLS.",
+  "verdict": "The vendor names the traps that leak data in vibe-coded Supabase apps, such as UPDATE needing a SELECT policy. No tests or evals for it, and it tells the agent to fetch live docs.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 3210,
+    "pushed": "2026-12-02",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

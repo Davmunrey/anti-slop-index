@@ -1,0 +1,20 @@
+{
+  "repo": "bikr/TRAP",
+  "domain": "shipping",
+  "kind": "prompt",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A versioned audit prompt that turns a coding agent into an adversarial review board and grades each control VERIFIED, NOT PRESENT or UNKNOWN, with a file and line per finding.",
+  "verdict": "Closest prompt to the shipping consensus: unknown is not a pass, an untested backup or RLS policy does not count, and paid AI routes need limits. Its one example audit is of a fictional app.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 21,
+    "pushed": "2026-07-21",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

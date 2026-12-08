@@ -1,0 +1,26 @@
+{
+  "repo": "Financial-Times/chart-doctor",
+  "path": "visual-vocabulary",
+  "domain": "dataviz",
+  "kind": "field-guide",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en",
+    "ja",
+    "zh",
+    "de",
+    "es",
+    "fr"
+  ],
+  "summary": "The FT's Visual Vocabulary: a chart chooser that groups chart types by the relationship they show, such as deviation, ranking or change over time, with reading links.",
+  "verdict": "A good check against reaching for the library's default bar or pie. It is a chooser, not a list of tells, and says nothing on styling defaults.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 3411,
+    "pushed": "2024-03-12",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

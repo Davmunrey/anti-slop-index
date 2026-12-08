@@ -1,0 +1,20 @@
+{
+  "repo": "Chartability/POUR-CAF",
+  "domain": "dataviz",
+  "kind": "field-guide",
+  "tier": "niche",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "Chartability: accessibility heuristics for charts and data interfaces in 7 groups, the 4 POUR principles plus compromising, assistive and flexible.",
+  "verdict": "Tests are phrased as failures to look for, some marked critical, which suits a review. It covers access, not generic look, and the repository has no licence.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 120,
+    "pushed": "2025-03-29",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

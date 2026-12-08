@@ -1,0 +1,20 @@
+{
+  "repo": "millwright-labs/minto-pyramid-skill",
+  "domain": "chat-style",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A skill that puts the conclusion first in writing that asks for a judgment, per Minto's pyramid, with a gate to offer rather than rewrite when the user only asked for a look.",
+  "verdict": "Real evals with failures shown: the offer gate failed on Sonnet, was rewritten and held 4 of 4, but Haiku ignored it and invented figures. Closer to writing than chat; eight cases.",
+  "evidence": "evals",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 104,
+    "pushed": "2026-08-16",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

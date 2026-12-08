@@ -1,0 +1,21 @@
+{
+  "repo": "dev-bello/motion-director",
+  "path": "skills/motion-director",
+  "domain": "video",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Motion-design skill built from 23 reference videos, with 44 principles tagged by how many independent sources support them and a quality ladder calibrated on the set.",
+  "verdict": "Honest about thin evidence: most principles are marked single-source and one studio counts once. The strip test and the list of corpus cliches are useful; one star, small corpus.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 1,
+    "pushed": "2026-10-10",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

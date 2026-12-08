@@ -1,0 +1,20 @@
+{
+  "repo": "tawgroup/vibesec",
+  "domain": "shipping",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A security review skill for vibe-coded Next.js and Supabase apps that detects the stack, loads matching checklists and reports each finding with a file and line.",
+  "verdict": "Tight Supabase checks: RLS off, service key in client code, user_metadata in auth, UPDATE without SELECT. The passed list is capped. Its CI script checks only the skill's structure.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 14,
+    "pushed": "2026-06-10",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

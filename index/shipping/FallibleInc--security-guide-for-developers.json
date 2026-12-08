@@ -1,0 +1,21 @@
+{
+  "repo": "FallibleInc/security-guide-for-developers",
+  "domain": "shipping",
+  "kind": "list",
+  "tier": "notable",
+  "license": "none",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "summary": "A widely starred, human-written security checklist for web developers covering sign-up and login, ownership checks on resources, uploads, CSRF, headers, debug mode and monitoring.",
+  "verdict": "Covers the account flows vibe-coded apps miss: login and OTP attempt limits, reset token expiry, killing sessions on reset, owner checks. No licence, and nothing on backups or AI spend.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 21108,
+    "pushed": "2025-08-30",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

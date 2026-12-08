@@ -1,0 +1,20 @@
+{
+  "repo": "anthropics/claude-code-security-review",
+  "domain": "shipping",
+  "kind": "github-action",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Anthropic's GitHub Action and slash command that reviews a pull request diff for security issues with Claude, reporting only findings above 80% confidence.",
+  "verdict": "Low noise by design, but its prompt tells the model to skip rate limits and DoS, which are core launch gaps. The README says it is not hardened against prompt injection in PRs.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 7304,
+    "pushed": "2026-02-11",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

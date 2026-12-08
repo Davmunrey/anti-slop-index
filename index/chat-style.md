@@ -6,7 +6,7 @@ Prompts and output styles that make an agent's replies short and direct.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md), [`chat-style.json`](../scorer/rules/chat-style.json)
 
-9 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+16 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -34,7 +34,23 @@ Three output styles and a summary skill, benchmarked on 12 coding tasks with hid
 
 Our verdict: The best-evidenced style source: same pass rate, replies about 43% shorter, the answer in the first line 75% of the time against 3%. AGPL, and heavy on bold and emoji.
 
+### [andykear/Peer](https://github.com/andykear/Peer)
+
+skill · evidence: evals · license: CC-BY-4.0 · 32 stars
+
+A skill that has the agent work out its own answer, hold it under pushback that brings no new argument, and drop simulated warmth and padding, with three rounds of evals.
+
+Our verdict: Best evidence in the area: judged better 112 to 16, gave in 1 time to 15. Its own tests show the catch: as a plain skill it loaded in 15 and 8 of 34 chats, never on a pushback turn.
+
 ## Worth knowing
+
+### [drona23/claude-token-efficient](https://github.com/drona23/claude-token-efficient)
+
+rules-file · evidence: benchmark · license: MIT · 6.3k stars
+
+A short CLAUDE.md that bans sycophantic openers, closing filler, emojis and em-dashes and asks the agent to check APIs before claiming them, plus longer profiles and a benchmark.
+
+Our verdict: Honest about its numbers: its own N=5 rerun says the headline 63% cut does not reproduce, and the small file trims output 1 to 18%. The README still leads with 63%.
 
 ### [hexiecs/talk-normal](https://github.com/hexiecs/talk-normal)
 
@@ -43,6 +59,14 @@ prompt · evidence: evals · license: MIT · 1.9k stars
 A 545-word system prompt in English and Chinese for direct chat answers, with a log of how one rule fared across versions.
 
 Our verdict: The best public evidence on phrasing a rule so a model obeys it: move it up the prompt, show a bad and a good pair, describe the structure.
+
+### [JayPokale/Chisle](https://github.com/JayPokale/Chisle)
+
+skill · evidence: benchmark · license: MIT · 1.3k stars
+
+A terse-reply skill that began as a merge of caveman and ponytail, writes in full for security warnings and irreversible steps, and leaves code, commits and PRs normal.
+
+Our verdict: Publishes its losses: on Haiku billed output was 91% of bare (CI 78 to 106%) with 16 of 39 backfires; Sonnet 61%, Opus 51%. Installs hooks via npx or a curl pipe to bash.
 
 ### [NB-Corp/gpt-with-taste](https://github.com/NB-Corp/gpt-with-taste)
 
@@ -62,6 +86,14 @@ Our verdict: Candid about its own results: on real output from five tools, 23 of
 
 ## For a narrow case
 
+### [openai/model_spec](https://github.com/openai/model_spec)
+
+policy · evidence: examples · license: CC0-1.0 · 847 stars
+
+OpenAI's published Model Spec, the behaviour rules for its models, with a section against sycophancy that keeps factual answers stable however a question is phrased.
+
+Our verdict: A citable source for the rule that stance should not shift to please. Most of its 40,000 words are about safety, not reply style, and its good example for critique is long and florid.
+
 ### [aaddrick/attention-control](https://github.com/aaddrick/attention-control)
 
 skill · evidence: evals · license: MIT · 168 stars
@@ -78,6 +110,22 @@ skill-pack · evidence: examples · license: MIT · 156 stars
 
 Our verdict: Mostly novelty styles. Two are well made, and it explains why its list of tells stays out of the prompt: a model repeats what a ban mentions.
 
+### [millwright-labs/minto-pyramid-skill](https://github.com/millwright-labs/minto-pyramid-skill)
+
+skill · evidence: evals · license: MIT · 104 stars
+
+A skill that puts the conclusion first in writing that asks for a judgment, per Minto's pyramid, with a gate to offer rather than rewrite when the user only asked for a look.
+
+Our verdict: Real evals with failures shown: the offer gate failed on Sonnet, was rewritten and held 4 of 4, but Haiku ignored it and invented figures. Closer to writing than chat; eight cases.
+
+### [myracheng/elephant](https://github.com/myracheng/elephant)
+
+benchmark · evidence: benchmark · license: CC0-1.0 · 53 stars
+
+Code for ELEPHANT, a benchmark of social sycophancy that scores validation, indirectness and framing, plus moral sycophancy on flipped AITA posts, against human answers.
+
+Our verdict: Tests the soft side of sycophancy that pushback tests miss. Needs an OpenAI judge key, the full data sits on OSF, and the README names an elephant.py that is not in the tree.
+
 ### [talhapythoneer/anti-sycophancy-prompt](https://github.com/talhapythoneer/anti-sycophancy-prompt)
 
 prompt · license: MIT · 29 stars
@@ -85,6 +133,14 @@ prompt · license: MIT · 29 stars
 A 760-word system prompt against flattery and agreement by default, with 42 cited sources.
 
 Our verdict: Clear and small: judge the content, hold a position unless given new evidence, never open with praise. States its own limit.
+
+### [nagisanzenin/less](https://github.com/nagisanzenin/less)
+
+prompt · license: MIT · 9 stars
+
+A Claude Code plugin whose hook re-sends a 320-word quiet-reply protocol on every prompt: answer first, keep load-bearing facts, use a picker for choices. Modes on, off, zen.
+
+Our verdict: Re-sent each turn, so it does not rely on the model choosing to load a skill. It keeps numbers, paths and risks and never trims other skills' reports. No examples or evals.
 
 ---
 

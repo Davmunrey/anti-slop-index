@@ -1,0 +1,20 @@
+{
+  "repo": "qkgecn93/portrait-prompt-director-skill",
+  "domain": "images",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "zh"
+  ],
+  "summary": "Chinese prompt skill for portrait images that defaults to a restrained, believable face with real skin texture instead of the smoothed AI influencer face.",
+  "verdict": "Names a trade-off others hide: a believable face scores lower at first glance than the smoothed template. Small, Chinese only, tuned for GPT Image 2, with no test results.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 13,
+    "pushed": "2026-11-17",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

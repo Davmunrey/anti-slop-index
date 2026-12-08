@@ -1,0 +1,21 @@
+{
+  "repo": "brycewang-stanford/many-ppt-skills",
+  "domain": "slides",
+  "kind": "benchmark",
+  "tier": "notable",
+  "license": "CC-BY-4.0 AND MIT",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "A registry of slide-deck skills with a benchmark: 3 fictional corpora and a 7-part rubric out of 35, where visual distinctiveness is the AI-slop axis.",
+  "verdict": "Careful method: a blind two-judge re-score cut its one run from 28 to 25. But only 1 of 78 planned runs exists, and the registry tiers skills by stars.",
+  "evidence": "benchmark",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 105,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

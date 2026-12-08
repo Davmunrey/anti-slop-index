@@ -1,0 +1,21 @@
+{
+  "repo": "UKPLab/acl2026-misviz",
+  "domain": "dataviz",
+  "kind": "benchmark",
+  "tier": "niche",
+  "license": "Apache-2.0 AND CC-BY-SA-4.0",
+  "github_license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Misviz: 2,604 real charts labelled with 12 kinds of misleading design, a synthetic matplotlib set, and a rule-based linter for axis problems.",
+  "verdict": "A tested list of chart misleaders and a small linter for truncated, inverted and dual axes. Its two READMEs disagree on the synthetic set's size.",
+  "evidence": "benchmark",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 6,
+    "pushed": "2026-09-06",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

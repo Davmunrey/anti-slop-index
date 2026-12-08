@@ -1,0 +1,20 @@
+{
+  "repo": "prodlint/prodlint",
+  "domain": "shipping",
+  "kind": "linter",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A no-LLM linter with 52 rules for JS/TS and Next.js apps: route auth, secrets in public env vars, rate limits, CORS, verbose errors, Supabase RLS, missing loading and error states.",
+  "verdict": "Covers most vibe-coded launch gaps with a test per rule. The auth rule only checks that an auth call exists, not ownership, and exempts routes named webhook, cron or public.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 15,
+    "pushed": "2026-12-01",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "repo": "anthropics/knowledge-work-plugins",
+  "path": "data/skills/data-visualization",
+  "domain": "dataviz",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Anthropic's data-visualization skill in its data plugin: chart choice by relationship, design rules, an accessibility section and matplotlib, seaborn and Plotly code.",
+  "verdict": "Sound rules on titles, sorting and zero baselines, but it calls seaborn's default red-and-green palette colour-blind friendly, and the sibling create-viz skill suggests dual axes.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 37742,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

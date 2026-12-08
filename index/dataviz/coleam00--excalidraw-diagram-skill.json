@@ -1,0 +1,20 @@
+{
+  "repo": "coleam00/excalidraw-diagram-skill",
+  "domain": "dataviz",
+  "kind": "skill",
+  "tier": "core",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "A skill for Excalidraw diagrams that make an argument, with a Playwright render-and-inspect loop and a checklist for arrows, overlap and spacing.",
+  "verdict": "Aims straight at the identical-box diagram: bans rows of equal boxes and card grids and keeps most text out of containers. A new pattern per concept can over-correct. No licence.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 5416,
+    "pushed": "2026-03-01",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

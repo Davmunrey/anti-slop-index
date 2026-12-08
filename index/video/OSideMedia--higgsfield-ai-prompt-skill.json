@@ -1,0 +1,20 @@
+{
+  "repo": "OSideMedia/higgsfield-ai-prompt-skill",
+  "domain": "video",
+  "kind": "skill-pack",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Archived prompt skill pack for Higgsfield and Seedance video, with an anti-bombast rule, a linter that flags hype words in English and Chinese, and golden-case evals.",
+  "verdict": "Its linter and evals make the word bans checkable, but word bans are all they check, and its own golden prompt uses the neon, wet-street, teal look. Archived; upstream of a listed entry.",
+  "evidence": "evals",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 971,
+    "pushed": "2026-11-18",
+    "archived": true,
+    "checked": "2026-12-08"
+  }
+}

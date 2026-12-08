@@ -1,0 +1,20 @@
+{
+  "repo": "hikaku-io/hikaku-extension",
+  "domain": "images",
+  "kind": "extension",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Browser extension that scores images and video on a page with a SwinV2 detector and reads C2PA, XMP and EXIF metadata, with a published benchmark on Reddit posts.",
+  "verdict": "Unusually frank about limits: its own benchmark catches 65% of AI images and flags 25% of real film photos. Good as one signal when checking an image, never as proof.",
+  "evidence": "benchmark",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 404,
+    "pushed": "2026-12-05",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

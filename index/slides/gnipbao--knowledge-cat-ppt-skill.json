@@ -1,0 +1,21 @@
+{
+  "repo": "gnipbao/knowledge-cat-ppt-skill",
+  "domain": "slides",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "summary": "A story-first deck skill with a 100-point QA rubric, an anti-generic list and an HTML validator that flags weak titles, repeated titles and theme streaks.",
+  "verdict": "The validator turns weak action titles and repeated themes into warnings. The anti-generic list repeats common bans, and the skill also offers AI-image decks and template mimicry.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 100,
+    "pushed": "2026-06-28",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

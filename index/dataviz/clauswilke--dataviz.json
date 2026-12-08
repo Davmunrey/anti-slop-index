@@ -1,0 +1,21 @@
+{
+  "repo": "clauswilke/dataviz",
+  "domain": "dataviz",
+  "kind": "field-guide",
+  "tier": "notable",
+  "license": "CC-BY-NC-ND-3.0",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Source of the book Fundamentals of Data Visualization: about 48 R Markdown chapters on chart choice, colour use, proportional ink and common pitfalls.",
+  "verdict": "Marks example figures ugly, bad or wrong, a clear severity scale. Non-commercial, no-derivatives licence and a finished book: link to it, do not adapt it.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 3565,
+    "pushed": "2022-07-27",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

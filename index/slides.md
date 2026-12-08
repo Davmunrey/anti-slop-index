@@ -6,7 +6,7 @@ Decks made of bullet walls, topic titles and stock layouts.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md), [`slides.json`](../scorer/rules/slides.json)
 
-9 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+15 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -25,6 +25,14 @@ skill · license: MIT · 34.0k stars
 Skill for HTML decks with style presets, density modes, a rule to split a slide before shrinking its text, and screenshot checks.
 
 Our verdict: The most used slide skill, with an explicit paragraph on avoiding generic output. No tests or evals, and its presets push decorative gradients.
+
+### [hanlulong/econ-slides-skill](https://github.com/hanlulong/econ-slides-skill)
+
+skill · evidence: examples · license: MIT · 37 stars
+
+Turns an economics paper into a Beamer seminar talk with a timed script, then checks the compiled PDF for wrapped titles, overfull and dense slides, and pause chains.
+
+Our verdict: Measures tells on the rendered PDF, not the source: wrapped titles, 6+ bullets, figures left unread. Bans delve-style words. Built for economics Beamer talks only.
 
 ## Worth knowing
 
@@ -52,6 +60,22 @@ Outline director and deck check-up, with static checks for HTML and PowerPoint f
 
 Our verdict: Useful as an outline and review layer on top of a renderer, and it says what its scan cannot catch. Depends on other skills.
 
+### [siril9/presentation-skill](https://github.com/siril9/presentation-skill)
+
+skill · evidence: tests · license: MIT · 113 stars
+
+An editable PPTX deck skill with 8 composition grammars, layout invariants, accessibility QA and a contact-sheet review that flags repeated layouts.
+
+Our verdict: Names template tells well: a motif seen only on slide 1, one card grid on every slide, prose forced into a giant KPI. Needs a pinned runtime and its own toolchain.
+
+### [brycewang-stanford/many-ppt-skills](https://github.com/brycewang-stanford/many-ppt-skills)
+
+benchmark · evidence: benchmark · license: CC-BY-4.0 AND MIT · 105 stars
+
+A registry of slide-deck skills with a benchmark: 3 fictional corpora and a 7-part rubric out of 35, where visual distinctiveness is the AI-slop axis.
+
+Our verdict: Careful method: a blind two-judge re-score cut its one run from 28 to 25. But only 1 of 78 planned runs exists, and the registry tiers skills by stars.
+
 ### [eduardo-de-bastiani/slideshow-skill](https://github.com/eduardo-de-bastiani/slideshow-skill)
 
 skill · license: MIT · 43 stars
@@ -62,6 +86,14 @@ Our verdict: The best-written small slide skill. Created days before we read it,
 
 ## For a narrow case
 
+### [gnipbao/knowledge-cat-ppt-skill](https://github.com/gnipbao/knowledge-cat-ppt-skill)
+
+skill · evidence: examples · license: MIT · 100 stars
+
+A story-first deck skill with a 100-point QA rubric, an anti-generic list and an HTML validator that flags weak titles, repeated titles and theme streaks.
+
+Our verdict: The validator turns weak action titles and repeated themes into warnings. The anti-generic list repeats common bans, and the skill also offers AI-image decks and template mimicry.
+
 ### [patrick-fu/frontend-harness-slides](https://github.com/patrick-fu/frontend-harness-slides)
 
 skill · evidence: examples · license: MIT · 47 stars
@@ -69,6 +101,14 @@ skill · evidence: examples · license: MIT · 47 stars
 Small engineering harness for HTML decks with a final copy check and 16 written evals.
 
 Our verdict: Small and new. Its evals are checklists of expected output, with no published results.
+
+### [leppardwang/pptx-lint](https://github.com/leppardwang/pptx-lint)
+
+linter · evidence: tests · license: MIT · 1 stars
+
+A small Python linter for .pptx files with five checks: text overflow, overlapping shapes, fake tables built from text boxes, small fonts and empty slides.
+
+Our verdict: Catches layout faults common in generated decks and has tests and CI. Very new, one star, and nothing on titles, bullet walls or repeated layouts.
 
 ## Other languages
 
@@ -87,6 +127,14 @@ skill · ja · evidence: tests · license: PolyForm-Noncommercial-1.0.0 · 1.7k 
 Japanese consulting-slide skill with deck and layout linters and a large test suite.
 
 Our verdict: The most rigorous slide source and the only one with a tested linter. Commercial use, internal business decks included, needs a paid license.
+
+### [minorun365/minorun-marp-skill: minorun-marp](https://github.com/minorun365/minorun-marp-skill/tree/HEAD/skills/minorun-marp)
+
+skill · ja · evidence: examples · license: Apache-2.0 · 435 stars
+
+A Japanese Marp slide skill with strict density rules and 13 checker scripts, including a regex scan for machine-sounding Japanese in changed slides.
+
+Our verdict: A rare Japanese tells list plus layout measured from the PDF, and it bans the repeated icon-heading-line card trio. Its own house theme is a pale turquoise glass look.
 
 ---
 

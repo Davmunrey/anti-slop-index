@@ -1,0 +1,20 @@
+{
+  "repo": "openai/model_spec",
+  "domain": "chat-style",
+  "kind": "policy",
+  "tier": "niche",
+  "license": "CC0-1.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "OpenAI's published Model Spec, the behaviour rules for its models, with a section against sycophancy that keeps factual answers stable however a question is phrased.",
+  "verdict": "A citable source for the rule that stance should not shift to please. Most of its 40,000 words are about safety, not reply style, and its good example for critique is long and florid.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 847,
+    "pushed": "2026-11-12",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

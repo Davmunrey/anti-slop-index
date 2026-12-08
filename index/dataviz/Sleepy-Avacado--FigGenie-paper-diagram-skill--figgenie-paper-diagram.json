@@ -1,0 +1,22 @@
+{
+  "repo": "Sleepy-Avacado/FigGenie-paper-diagram-skill",
+  "path": "skills/figgenie-paper-diagram",
+  "domain": "dataviz",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "summary": "A skill for research-paper architecture and mechanism figures drawn as SVG in points, with numbers measured from published figures and a geometry and style linter.",
+  "verdict": "Bans gradients, 3D, drop shadows, rainbow fills and a new shape per box, and its rated corpus finds loud and empty figures score worst. Narrow: paper figures only.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 521,
+    "pushed": "2026-10-22",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

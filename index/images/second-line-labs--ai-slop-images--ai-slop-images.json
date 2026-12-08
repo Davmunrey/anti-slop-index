@@ -1,0 +1,21 @@
+{
+  "repo": "second-line-labs/ai-slop-images",
+  "path": "skills/ai-slop-images",
+  "domain": "images",
+  "kind": "field-guide",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A field guide and scorer for the generic look in still images, from rendered layouts to generator pictures, with picture signs P1 to P19 and five decisive combinations.",
+  "verdict": "The best field guide we found for the generated look: it scores signs, keeps disputed ones unscored and never rules on whether an image is generated. Days old; some signs rest on search summaries.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 0,
+    "pushed": "2026-12-04",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "cloudflare/security-audit-skill",
+  "domain": "shipping",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A six-phase security audit skill: recon with a coverage ledger, isolated hunters, a fresh verifier that tries to disprove each lead, schema-checked findings and a report.",
+  "verdict": "Strong at cutting false findings, with tested validators. It needs parallel sub-agents and an OS sandbox, says one run finds about half of what repeats find, and won't count a lone missing rate limit.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 83334,
+    "pushed": "2026-09-14",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}
