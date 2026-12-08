@@ -6,28 +6,166 @@ Agent-written code that is larger than the task: speculative abstractions, swall
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-code`](../skills/anti-slop-code/SKILL.md), [`code.json`](../scorer/rules/code.json)
 
-19 entries. Bold entries are the ones to read first. The verdict, in italics, is ours. Star counts last refreshed 2026-12-08.
+19 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
 
-| Repository | What it does | Kind | Evidence | License | Stars |
-|---|---|---|---|---|---|
-| **[multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)** | A 358-word CLAUDE.md with four principles: think before coding, keep it simple, change only what the task needs, verify against a goal. _The most copied text in this area. Unmeasured, has no license file, and its error-handling line has no exception for trust boundaries._ | rules-file |  | none | 239.3k |
-| **[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)** | Rules file built on a six-step ladder for the smallest complete change, with a list of things an agent must never cut. _Short, and the only rules file here with an A/B benchmark: about half the code at the same correctness, by the author's own runs._ | rules-file | benchmark | MIT | 206.8k |
-| **[MrZoyo/deslop-GPT](https://github.com/MrZoyo/deslop-GPT)** | Deletion-first cleanup skill for test bloat, verification theatre and speculative fallbacks, with paired delete and preserve eval cases. _Small audience, highest rigour. Its published results also show the risk: behaviour preservation fell as deletion recall rose._ | skill | evals | MIT | 145 |
-| [garrytan/gstack: review](https://github.com/garrytan/gstack/tree/HEAD/review) | From a very large skill pack: a tagged catalogue of the ways a change can fake progress, from disabled tests to relaxed thresholds. _Huge and opinionated as a whole. The gate-integrity file is the best catalogue of its kind we read, and its notes warn against gaming the scanner's score._ | skill | tests | MIT | 142.9k |
-| [addyosmani/agent-skills: constraint-driven-development](https://github.com/addyosmani/agent-skills/tree/HEAD/skills/constraint-driven-development) | From a general engineering pack of about 26 skills: a fixed floor for every change, and five moves an agent makes to reach green cheaply. _Listed for this file and two siblings that target agent shortcuts directly. Behavioural eval cases are defined, with no published results._ | skill | tests | MIT | 123.4k |
-| [alibaba/open-code-review](https://github.com/alibaba/open-code-review) | A code review command from Alibaba that runs an agent over each changed file, then drops the comments that the diff proves wrong. _A general reviewer, not aimed at AI-written code. Its prompts make the agent review every file and stay quiet when unsure. Its benchmark is its own, with results shown only as a picture._ | tool | benchmark | Apache-2.0 | 58.9k |
-| [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | Anthropic's plugin collection, including a code simplifier and review agents for comments, silent failures, tests and type design. _Useful as checklists. Two of the agents assume one project's style preferences and logging helpers, so adapt before use._ | skill-pack |  | Apache-2.0 | 49.4k |
-| [dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop) | Eighteen Oxlint rules for TypeScript and JavaScript that reject escape hatches such as double casts, module mocks and loose signatures. _Well tested and deliberately strict. Its own README points readers to cloudflare/oxlint-config as the maintained option._ | linter | tests | MIT | 6.7k |
-| [lennney/stop-that-shit](https://github.com/lennney/stop-that-shit) | Skill plus enforcing hooks against unrequested hardening, scope creep and editing during a read-only review. _The only source with task modes (review, answer, change) that hooks can enforce. The guard machinery around it is large._ | skill | tests | MIT | 4.2k |
-| [peteromallet/desloppify](https://github.com/peteromallet/desloppify) | Command line harness that scans, scores, reviews and fixes a codebase in a loop, with skill files for each agent. _The most complete cleanup loop, but three quarters of the score is model opinion and the license is custom. Run it on a branch._ | harness | tests | custom | 4.2k |
-| [deterministic-machines/deslop-please](https://github.com/deterministic-machines/deslop-please) | Rust linter with seven structural checks based on deep modules and narrow interfaces, covering six languages. _Nothing else here checks module structure. Very new when reviewed, and its default install pipes a script into a shell._ | linter | tests | MIT | 1.8k |
-| [rafal-qa/slopo](https://github.com/rafal-qa/slopo) | Command line tool that uses code embeddings to find functions and blocks that duplicate each other in meaning, in 15 languages. _Catches the one tell a rules file cannot: a helper that already exists elsewhere in the codebase. With a hosted embedding provider your code is sent to it._ | tool | tests | AGPL-3.0 | 835 |
-| [scanaislop/aislop](https://github.com/scanaislop/aislop) | Scanner that wraps existing formatters and linters and adds its own rules for AI-specific patterns across eleven languages. _The broadest list of checkable patterns. Its own rules are mostly regex, and telemetry is on unless you switch it off._ | scanner | tests | MIT | 815 |
-| [modem-dev/slop-scan](https://github.com/modem-dev/slop-scan) | Scanner for JavaScript and TypeScript that flags catch-block behaviour, pass-through wrappers and generic casts, with a delta mode for CI. _Small and evidence-minded: compared on nine AI-built repositories against nine mature ones, all chosen by its author._ | scanner | benchmark | MIT | 343 |
-| [LeonardNJU/code-humanizer](https://github.com/LeonardNJU/code-humanizer) | Sixteen code patterns in five tiers, with a scan mode and a guard mode. _Good rules for a safe clean-up: report before rewriting, and report only when there are no tests. Python examples only, and one anecdote as evidence._ | skill |  | MIT | 114 |
-| [obra/superpowers](https://github.com/obra/superpowers) | General agent workflow library. Its verification skill forbids any claim of completion without fresh output from a command. _Not an anti-slop project as a whole. Listed for that one 580-word skill, the clearest statement of the rule._ | skill-pack |  | MIT | 334.6k |
-| [flamehaven01/AI-SLOP-Detector](https://github.com/flamehaven01/AI-SLOP-Detector) | Python-first scanner for hollow code: constant-return stubs, ignored parameters, failure reported as success, imports that do not exist. _Worth it for the hollow-code rules. Expect a very large volume of documentation around a small core._ | scanner | tests | MIT | 130 |
-| [millionco/deslop-js](https://github.com/millionco/deslop-js) | Analyzer for JavaScript and TypeScript: unused files and exports, cycles, duplicate blocks, identity wrappers and type escape hatches. _Solid and deterministic. It overlaps heavily with knip, so it matters most where knip is not already in use._ | scanner | tests | MIT | 60 |
-| [tarek-zy/anti-slopware](https://github.com/tarek-zy/anti-slopware) | Ten cleanup skills. The test skill proves a test is weak by breaking the code and showing that the test still passes. _Almost no adoption, but its test and error-handling skills are the most careful rule texts we read in this area._ | skill-pack | examples | MIT | 8 |
+## Read first
+
+### [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)
+
+rules-file · license: none · 239.3k stars
+
+A 358-word CLAUDE.md with four principles: think before coding, keep it simple, change only what the task needs, verify against a goal.
+
+Our verdict: The most copied text in this area. Unmeasured, has no license file, and its error-handling line has no exception for trust boundaries.
+
+### [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)
+
+rules-file · evidence: benchmark · license: MIT · 206.8k stars
+
+Rules file built on a six-step ladder for the smallest complete change, with a list of things an agent must never cut.
+
+Our verdict: Short, and the only rules file here with an A/B benchmark: about half the code at the same correctness, by the author's own runs.
+
+### [MrZoyo/deslop-GPT](https://github.com/MrZoyo/deslop-GPT)
+
+skill · evidence: evals · license: MIT · 145 stars
+
+Deletion-first cleanup skill for test bloat, verification theatre and speculative fallbacks, with paired delete and preserve eval cases.
+
+Our verdict: Small audience, highest rigour. Its published results also show the risk: behaviour preservation fell as deletion recall rose.
+
+## Worth knowing
+
+### [garrytan/gstack: review](https://github.com/garrytan/gstack/tree/HEAD/review)
+
+skill · evidence: tests · license: MIT · 142.9k stars
+
+From a very large skill pack: a tagged catalogue of the ways a change can fake progress, from disabled tests to relaxed thresholds.
+
+Our verdict: Huge and opinionated as a whole. The gate-integrity file is the best catalogue of its kind we read, and its notes warn against gaming the scanner's score.
+
+### [addyosmani/agent-skills: constraint-driven-development](https://github.com/addyosmani/agent-skills/tree/HEAD/skills/constraint-driven-development)
+
+skill · evidence: tests · license: MIT · 123.4k stars
+
+From a general engineering pack of about 26 skills: a fixed floor for every change, and five moves an agent makes to reach green cheaply.
+
+Our verdict: Listed for this file and two siblings that target agent shortcuts directly. Behavioural eval cases are defined, with no published results.
+
+### [alibaba/open-code-review](https://github.com/alibaba/open-code-review)
+
+tool · evidence: benchmark · license: Apache-2.0 · 58.9k stars
+
+A code review command from Alibaba that runs an agent over each changed file, then drops the comments that the diff proves wrong.
+
+Our verdict: A general reviewer, not aimed at AI-written code. Its prompts make the agent review every file and stay quiet when unsure. Its benchmark is its own, with results shown only as a picture.
+
+### [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official)
+
+skill-pack · license: Apache-2.0 · 49.4k stars
+
+Anthropic's plugin collection, including a code simplifier and review agents for comments, silent failures, tests and type design.
+
+Our verdict: Useful as checklists. Two of the agents assume one project's style preferences and logging helpers, so adapt before use.
+
+### [dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop)
+
+linter · evidence: tests · license: MIT · 6.7k stars
+
+Eighteen Oxlint rules for TypeScript and JavaScript that reject escape hatches such as double casts, module mocks and loose signatures.
+
+Our verdict: Well tested and deliberately strict. Its own README points readers to cloudflare/oxlint-config as the maintained option.
+
+### [lennney/stop-that-shit](https://github.com/lennney/stop-that-shit)
+
+skill · evidence: tests · license: MIT · 4.2k stars
+
+Skill plus enforcing hooks against unrequested hardening, scope creep and editing during a read-only review.
+
+Our verdict: The only source with task modes (review, answer, change) that hooks can enforce. The guard machinery around it is large.
+
+### [peteromallet/desloppify](https://github.com/peteromallet/desloppify)
+
+harness · evidence: tests · license: custom · 4.2k stars
+
+Command line harness that scans, scores, reviews and fixes a codebase in a loop, with skill files for each agent.
+
+Our verdict: The most complete cleanup loop, but three quarters of the score is model opinion and the license is custom. Run it on a branch.
+
+### [deterministic-machines/deslop-please](https://github.com/deterministic-machines/deslop-please)
+
+linter · evidence: tests · license: MIT · 1.8k stars
+
+Rust linter with seven structural checks based on deep modules and narrow interfaces, covering six languages.
+
+Our verdict: Nothing else here checks module structure. Very new when reviewed, and its default install pipes a script into a shell.
+
+### [rafal-qa/slopo](https://github.com/rafal-qa/slopo)
+
+tool · evidence: tests · license: AGPL-3.0 · 835 stars
+
+Command line tool that uses code embeddings to find functions and blocks that duplicate each other in meaning, in 15 languages.
+
+Our verdict: Catches the one tell a rules file cannot: a helper that already exists elsewhere in the codebase. With a hosted embedding provider your code is sent to it.
+
+### [scanaislop/aislop](https://github.com/scanaislop/aislop)
+
+scanner · evidence: tests · license: MIT · 815 stars
+
+Scanner that wraps existing formatters and linters and adds its own rules for AI-specific patterns across eleven languages.
+
+Our verdict: The broadest list of checkable patterns. Its own rules are mostly regex, and telemetry is on unless you switch it off.
+
+### [modem-dev/slop-scan](https://github.com/modem-dev/slop-scan)
+
+scanner · evidence: benchmark · license: MIT · 343 stars
+
+Scanner for JavaScript and TypeScript that flags catch-block behaviour, pass-through wrappers and generic casts, with a delta mode for CI.
+
+Our verdict: Small and evidence-minded: compared on nine AI-built repositories against nine mature ones, all chosen by its author.
+
+### [LeonardNJU/code-humanizer](https://github.com/LeonardNJU/code-humanizer)
+
+skill · license: MIT · 114 stars
+
+Sixteen code patterns in five tiers, with a scan mode and a guard mode.
+
+Our verdict: Good rules for a safe clean-up: report before rewriting, and report only when there are no tests. Python examples only, and one anecdote as evidence.
+
+## For a narrow case
+
+### [obra/superpowers](https://github.com/obra/superpowers)
+
+skill-pack · license: MIT · 334.6k stars
+
+General agent workflow library. Its verification skill forbids any claim of completion without fresh output from a command.
+
+Our verdict: Not an anti-slop project as a whole. Listed for that one 580-word skill, the clearest statement of the rule.
+
+### [flamehaven01/AI-SLOP-Detector](https://github.com/flamehaven01/AI-SLOP-Detector)
+
+scanner · evidence: tests · license: MIT · 130 stars
+
+Python-first scanner for hollow code: constant-return stubs, ignored parameters, failure reported as success, imports that do not exist.
+
+Our verdict: Worth it for the hollow-code rules. Expect a very large volume of documentation around a small core.
+
+### [millionco/deslop-js](https://github.com/millionco/deslop-js)
+
+scanner · evidence: tests · license: MIT · 60 stars
+
+Analyzer for JavaScript and TypeScript: unused files and exports, cycles, duplicate blocks, identity wrappers and type escape hatches.
+
+Our verdict: Solid and deterministic. It overlaps heavily with knip, so it matters most where knip is not already in use.
+
+### [tarek-zy/anti-slopware](https://github.com/tarek-zy/anti-slopware)
+
+skill-pack · evidence: examples · license: MIT · 8 stars
+
+Ten cleanup skills. The test skill proves a test is weak by breaking the code and showing that the test still passes.
+
+Our verdict: Almost no adoption, but its test and error-handling skills are the most careful rule texts we read in this area.
+
+---
 
 Each entry is one file in [code/](code/). To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md). If a verdict is wrong, [report it](https://github.com/Davmunrey/anti-slop-index/issues/new?template=dispute-verdict.yml).

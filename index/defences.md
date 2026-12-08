@@ -6,19 +6,94 @@ For people on the receiving end: triage for low-effort pull requests, blocklists
 
 [All areas](README.md)
 
-10 entries. Bold entries are the ones to read first. The verdict, in italics, is ours. Star counts last refreshed 2026-12-08.
+10 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
 
-| Repository | What it does | Kind | Evidence | License | Stars |
-|---|---|---|---|---|---|
-| **[peakoss/anti-slop](https://github.com/peakoss/anti-slop)** | GitHub Action with 33 rule-based checks for low-effort pull requests: account history, shape of the change, description quality. No model involved. _The established option. It can close and lock, its account checks penalise real newcomers, and it needs the pull_request_target trigger. AGPL._ | github-action | tests | AGPL-3.0 | 897 |
-| **[alvi-se/ai-ublock-blacklist](https://github.com/alvi-se/ai-ublock-blacklist)** | Blocklists of AI content farms for uBlock Origin and uBlacklist, generated from JSON with a reason and references for each site. _The best-kept list. It documents how to recognise a farm and blocks the offending blog, leaving the platform that hosts it alone._ | blocklist | tests | GPL-3.0 | 737 |
-| [laylavish/uBlockOrigin-HUGE-AI-Blocklist](https://github.com/laylavish/uBlockOrigin-HUGE-AI-Blocklist) | More than 1,000 sites with AI imagery, for cleaning image search results, with an opt-in list for sites that mix human and generated work. _The most popular list, last updated in October 2025. Broader than its name: the main list also hides legitimate AI tools._ | blocklist |  | CC0-1.0 | 5.9k |
-| [pablocaeg/sloptotal](https://github.com/pablocaeg/sloptotal) | Self-hosted ensemble of 23 text detectors with its own benchmark of 1,626 human and 1,626 machine texts. _The most honest detector we found: it reports false positives by population, among them 15% of English-learner essays, and says where it fails._ | detector | benchmark | MIT | 202 |
-| [43081j/ai-policy](https://github.com/43081j/ai-policy) | Four versioned AI contribution policies that a project can copy, with a site that helps pick one. _The clean reference for maintainers who want a written policy and no bot. Each policy runs between 128 and 402 words._ | policy |  | MIT | 73 |
-| [NVIDIA/SkillSpector](https://github.com/NVIDIA/SkillSpector) | Static scanner for agent skill files, with 71 vulnerability patterns such as prompt injection and data exfiltration. _About the security of skills, with nothing on output quality. Listed because every skill in this index is text that an agent will obey._ | scanner |  | Apache-2.0 | 29.1k |
-| [google-deepmind/detectorscope](https://github.com/google-deepmind/detectorscope) | Research code that turns a detector's decision into a sum of named, validated features with positions in the text. _No ready product, but the best answer we found to the question of why a text was flagged._ | detector | benchmark | Apache-2.0 | 507 |
-| [Phineas1500/sieve-ai-image-detector](https://github.com/Phineas1500/sieve-ai-image-detector) | Chrome extension that runs a local model and labels images with a probability, benchmarked on 36,384 held-out images. _The best-evidenced image detector for browsing, and it documents a regression its own benchmark missed. Treat the label as one piece of evidence._ | extension | benchmark | MIT | 50 |
-| [Abdalkaderdev/effortgate](https://github.com/Abdalkaderdev/effortgate) | GitHub Action for pull requests and issues that checks evidence of effort and ignores writing style. _The clearest statement of the evidence-over-style approach, with dry-run as the default. No adoption yet._ | github-action | tests | MIT | 0 |
-| [fairpr/fairpr](https://github.com/fairpr/fairpr) | GitHub Action and local command that put a doubtful pull request on hold with one comment. Contributors can run the same check first. _The best design on paper: it never closes, has a dry-run mode and publishes a benchmark on 972 real pull requests. No adoption yet, and we did not read the report._ | github-action | benchmark | MIT | 0 |
+## Read first
+
+### [peakoss/anti-slop](https://github.com/peakoss/anti-slop)
+
+github-action · evidence: tests · license: AGPL-3.0 · 897 stars
+
+GitHub Action with 33 rule-based checks for low-effort pull requests: account history, shape of the change, description quality. No model involved.
+
+Our verdict: The established option. It can close and lock, its account checks penalise real newcomers, and it needs the pull_request_target trigger. AGPL.
+
+### [alvi-se/ai-ublock-blacklist](https://github.com/alvi-se/ai-ublock-blacklist)
+
+blocklist · evidence: tests · license: GPL-3.0 · 737 stars
+
+Blocklists of AI content farms for uBlock Origin and uBlacklist, generated from JSON with a reason and references for each site.
+
+Our verdict: The best-kept list. It documents how to recognise a farm and blocks the offending blog, leaving the platform that hosts it alone.
+
+## Worth knowing
+
+### [laylavish/uBlockOrigin-HUGE-AI-Blocklist](https://github.com/laylavish/uBlockOrigin-HUGE-AI-Blocklist)
+
+blocklist · license: CC0-1.0 · 5.9k stars
+
+More than 1,000 sites with AI imagery, for cleaning image search results, with an opt-in list for sites that mix human and generated work.
+
+Our verdict: The most popular list, last updated in October 2025. Broader than its name: the main list also hides legitimate AI tools.
+
+### [pablocaeg/sloptotal](https://github.com/pablocaeg/sloptotal)
+
+detector · evidence: benchmark · license: MIT · 202 stars
+
+Self-hosted ensemble of 23 text detectors with its own benchmark of 1,626 human and 1,626 machine texts.
+
+Our verdict: The most honest detector we found: it reports false positives by population, among them 15% of English-learner essays, and says where it fails.
+
+### [43081j/ai-policy](https://github.com/43081j/ai-policy)
+
+policy · license: MIT · 73 stars
+
+Four versioned AI contribution policies that a project can copy, with a site that helps pick one.
+
+Our verdict: The clean reference for maintainers who want a written policy and no bot. Each policy runs between 128 and 402 words.
+
+## For a narrow case
+
+### [NVIDIA/SkillSpector](https://github.com/NVIDIA/SkillSpector)
+
+scanner · license: Apache-2.0 · 29.1k stars
+
+Static scanner for agent skill files, with 71 vulnerability patterns such as prompt injection and data exfiltration.
+
+Our verdict: About the security of skills, with nothing on output quality. Listed because every skill in this index is text that an agent will obey.
+
+### [google-deepmind/detectorscope](https://github.com/google-deepmind/detectorscope)
+
+detector · evidence: benchmark · license: Apache-2.0 · 507 stars
+
+Research code that turns a detector's decision into a sum of named, validated features with positions in the text.
+
+Our verdict: No ready product, but the best answer we found to the question of why a text was flagged.
+
+### [Phineas1500/sieve-ai-image-detector](https://github.com/Phineas1500/sieve-ai-image-detector)
+
+extension · evidence: benchmark · license: MIT · 50 stars
+
+Chrome extension that runs a local model and labels images with a probability, benchmarked on 36,384 held-out images.
+
+Our verdict: The best-evidenced image detector for browsing, and it documents a regression its own benchmark missed. Treat the label as one piece of evidence.
+
+### [Abdalkaderdev/effortgate](https://github.com/Abdalkaderdev/effortgate)
+
+github-action · evidence: tests · license: MIT · 0 stars
+
+GitHub Action for pull requests and issues that checks evidence of effort and ignores writing style.
+
+Our verdict: The clearest statement of the evidence-over-style approach, with dry-run as the default. No adoption yet.
+
+### [fairpr/fairpr](https://github.com/fairpr/fairpr)
+
+github-action · evidence: benchmark · license: MIT · 0 stars
+
+GitHub Action and local command that put a doubtful pull request on hold with one comment. Contributors can run the same check first.
+
+Our verdict: The best design on paper: it never closes, has a dry-run mode and publishes a benchmark on 972 real pull requests. No adoption yet, and we did not read the report.
+
+---
 
 Each entry is one file in [defences/](defences/). To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md). If a verdict is wrong, [report it](https://github.com/Davmunrey/anti-slop-index/issues/new?template=dispute-verdict.yml).

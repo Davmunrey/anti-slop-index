@@ -6,21 +6,72 @@ Tools that count slop: over-represented phrases, scores, samplers and benchmarks
 
 [All areas](README.md)
 
-7 entries. Bold entries are the ones to read first. The verdict, in italics, is ours. Star counts last refreshed 2026-12-08.
+7 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
 
-| Repository | What it does | Kind | Evidence | License | Stars |
-|---|---|---|---|---|---|
-| **[sam-paech/slop-forensics](https://github.com/sam-paech/slop-forensics)** | Toolkit that finds the words and phrases a model overuses against a human baseline, and builds slop lists and model family trees. _The standard way to derive a word list from data in place of opinion. The default lists lean on fiction and are noisy._ | tool | examples | MIT | 373 |
-| **[SprocketLab/slop-code-bench](https://github.com/SprocketLab/slop-code-bench)** | Benchmark that scores how code erodes as an agent extends its own work across checkpoints, with a judge rubric of about 45 named patterns. _The only benchmark we found that measures slop in code over time. It needs Docker and API keys. We did not read its results or the paper._ | benchmark | benchmark | MIT | 368 |
-| [sam-paech/antislop-sampler](https://github.com/sam-paech/antislop-sampler) | Sampler that backtracks during generation when a banned phrase starts to appear, described in a paper. _Prevention at generation time. It needs token probabilities, so it works with local models and not with hosted APIs._ | sampler | evals | Apache-2.0 | 361 |
-| [sam-paech/slop-score](https://github.com/sam-paech/slop-score) | In-browser metric and model leaderboard: 60% slop words, 25% not-X-but-Y patterns, 15% slop trigrams. _Simple and inspectable. It measures wording and is silent on structure, where the durable tells are._ | benchmark | benchmark | custom | 44 |
-| [microsoft/SkillOpt](https://github.com/microsoft/SkillOpt) | Research code that tunes a skill file through scored runs and accepts an edit only when a held-out score improves. _A method for testing a skill, with no rules of its own. Its evidence is the paper and benchmarks its README describes, which we did not check._ | tool | benchmark | MIT | 19.7k |
-| [labarba/sciwrite](https://github.com/labarba/sciwrite) | Audit skill for scientific prose, published with an eval that runs each test with and without the skill. _Says nothing about AI text. Listed for its eval notes: 0.74 against 0.56 mean pass rate on single runs, and the skill failed to load in three of seven tests._ | skill | evals | CC-BY-4.0 and BSD-3-Clause | 1.2k |
+## Read first
+
+### [sam-paech/slop-forensics](https://github.com/sam-paech/slop-forensics)
+
+tool · evidence: examples · license: MIT · 373 stars
+
+Toolkit that finds the words and phrases a model overuses against a human baseline, and builds slop lists and model family trees.
+
+Our verdict: The standard way to derive a word list from data in place of opinion. The default lists lean on fiction and are noisy.
+
+### [SprocketLab/slop-code-bench](https://github.com/SprocketLab/slop-code-bench)
+
+benchmark · evidence: benchmark · license: MIT · 368 stars
+
+Benchmark that scores how code erodes as an agent extends its own work across checkpoints, with a judge rubric of about 45 named patterns.
+
+Our verdict: The only benchmark we found that measures slop in code over time. It needs Docker and API keys. We did not read its results or the paper.
+
+## Worth knowing
+
+### [sam-paech/antislop-sampler](https://github.com/sam-paech/antislop-sampler)
+
+sampler · evidence: evals · license: Apache-2.0 · 361 stars
+
+Sampler that backtracks during generation when a banned phrase starts to appear, described in a paper.
+
+Our verdict: Prevention at generation time. It needs token probabilities, so it works with local models and not with hosted APIs.
+
+### [sam-paech/slop-score](https://github.com/sam-paech/slop-score)
+
+benchmark · evidence: benchmark · license: custom · 44 stars
+
+In-browser metric and model leaderboard: 60% slop words, 25% not-X-but-Y patterns, 15% slop trigrams.
+
+Our verdict: Simple and inspectable. It measures wording and is silent on structure, where the durable tells are.
+
+## For a narrow case
+
+### [microsoft/SkillOpt](https://github.com/microsoft/SkillOpt)
+
+tool · evidence: benchmark · license: MIT · 19.7k stars
+
+Research code that tunes a skill file through scored runs and accepts an edit only when a held-out score improves.
+
+Our verdict: A method for testing a skill, with no rules of its own. Its evidence is the paper and benchmarks its README describes, which we did not check.
+
+### [labarba/sciwrite](https://github.com/labarba/sciwrite)
+
+skill · evidence: evals · license: CC-BY-4.0 and BSD-3-Clause · 1.2k stars
+
+Audit skill for scientific prose, published with an eval that runs each test with and without the skill.
+
+Our verdict: Says nothing about AI text. Listed for its eval notes: 0.74 against 0.56 mean pass rate on single runs, and the skill failed to load in three of seven tests.
 
 ## Other languages
 
-| Repository | What it does | Language | Kind | Evidence | License | Stars |
-|---|---|---|---|---|---|---|
-| [alchaincyf/darwin-skill](https://github.com/alchaincyf/darwin-skill) | Chinese skill that keeps an edit to another skill only if blind-judged outputs improve against a bare-model baseline. _The most relevant of the skill-tuning tools: it judges what a skill produces and ignores how the file reads. We did not verify the papers it cites._ | zh | skill | examples | MIT | 7.2k |
+### [alchaincyf/darwin-skill](https://github.com/alchaincyf/darwin-skill)
+
+skill · zh · evidence: examples · license: MIT · 7.2k stars
+
+Chinese skill that keeps an edit to another skill only if blind-judged outputs improve against a bare-model baseline.
+
+Our verdict: The most relevant of the skill-tuning tools: it judges what a skill produces and ignores how the file reads. We did not verify the papers it cites.
+
+---
 
 Each entry is one file in [measurement/](measurement/). To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md). If a verdict is wrong, [report it](https://github.com/Davmunrey/anti-slop-index/issues/new?template=dispute-verdict.yml).

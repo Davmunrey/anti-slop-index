@@ -40,29 +40,6 @@ def cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
-def row(entry: dict, with_language: bool) -> str:
-    link = f"[{entry_name(entry)}]({entry_url(entry)})"
-    if entry["tier"] == "core":
-        link = f"**{link}**"
-    if (entry.get("stats") or {}).get("archived"):
-        link += " (archived)"
-    what = f"{cell(entry['summary'])} _{cell(entry['verdict'])}_"
-    evidence = "" if entry["evidence"] == "none" else entry["evidence"]
-    columns = [link, what, entry["kind"], evidence, entry["license"], stars_text(entry)]
-    if with_language:
-        columns.insert(2, ", ".join(entry.get("languages", [])))
-    return "| " + " | ".join(columns) + " |"
-
-
-def table(entries: list[dict], with_language: bool = False) -> list[str]:
-    header = ["Repository", "What it does", "Kind", "Evidence", "License", "Stars"]
-    if with_language:
-        header.insert(2, "Language")
-    entries = by_reach(entries)
-    return (["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-            + [row(e, with_language) for e in entries])
-
-
 def best_known(entries: list[dict], config: dict, count: int = BEST_KNOWN) -> list[str]:
     """The most-starred repositories across every area, one row per repository."""
     titles = {d["id"]: d["title"] for d in config["domains"]}
@@ -147,6 +124,27 @@ def render_overview() -> str:
     return "\n".join(out)
 
 
+TIER_HEADINGS = {"core": "Read first", "notable": "Worth knowing", "niche": "For a narrow case"}
+
+
+def block(entry: dict, with_language: bool = False) -> list[str]:
+    """One entry on an area page: a heading with the link, a line of facts, the summary, the verdict."""
+    title = f"[{entry_name(entry)}]({entry_url(entry)})"
+    if (entry.get("stats") or {}).get("archived"):
+        title += " (archived)"
+    facts = [entry["kind"]]
+    if with_language:
+        facts.append(", ".join(entry.get("languages", [])))
+    if entry["evidence"] != "none":
+        facts.append(f"evidence: {entry['evidence']}")
+    facts.append(f"license: {entry['license']}")
+    stars = stars_text(entry)
+    if stars != "n/a":
+        facts.append(f"{stars} stars")
+    return [f"### {title}", "", " · ".join(facts), "", entry["summary"], "",
+            f"Our verdict: {entry['verdict']}", ""]
+
+
 def render_area(domain: dict, entries: list[dict]) -> str:
     """The page for one area: index/<id>.md."""
     mine = [e for e in entries if e["domain"] == domain["id"]]
@@ -158,15 +156,21 @@ def render_area(domain: dict, entries: list[dict]) -> str:
     if tools:
         links.append("Skill and scorer rules: " + ", ".join(tools))
     out += [" · ".join(links), "",
-            f"{len(mine)} entries. Bold entries are the ones to read first. The verdict, in italics, "
-            f"is ours. Star counts last refreshed {last_checked(mine)}.", ""]
-    if english:
-        out += table(english) + [""]
+            f"{len(mine)} entries, star counts from {last_checked(mine)}. Each has a summary of what it "
+            "does and our verdict on it.", ""]
+    for tier, heading in TIER_HEADINGS.items():
+        group = by_reach([e for e in english if e["tier"] == tier])
+        if group:
+            out += [f"## {heading}", ""]
+            for e in group:
+                out += block(e)
     if other:
-        out += ["## Other languages", ""] + table(other, with_language=True) + [""]
+        out += ["## Other languages", ""]
+        for e in by_reach(other):
+            out += block(e, with_language=True)
     if domain.get("note"):
         out += [domain["note"], ""]
-    out += [f"Each entry is one file in [{domain['id']}/]({domain['id']}/). To add one, see "
+    out += ["---", "", f"Each entry is one file in [{domain['id']}/]({domain['id']}/). To add one, see "
             "[CONTRIBUTING.md](../CONTRIBUTING.md). If a verdict is wrong, "
             "[report it](https://github.com/Davmunrey/anti-slop-index/issues/new?template=dispute-verdict.yml).", ""]
     return "\n".join(out)

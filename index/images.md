@@ -6,18 +6,46 @@ Generated images with the familiar sheen, and field guides for spotting them.
 
 [All areas](README.md)
 
-4 entries. Bold entries are the ones to read first. The verdict, in italics, is ours. Star counts last refreshed 2026-12-08.
+4 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
 
-| Repository | What it does | Kind | Evidence | License | Stars |
-|---|---|---|---|---|---|
-| [Emily2040/nano-banana-image-skill](https://github.com/Emily2040/nano-banana-image-skill) | Modular prompt skill with a machine-readable list of prestige keywords, a rewrite for each and rules for styles that collide. _The only checkable list of prompt slop we found. Its validator checks the structure of the repository and never looks at an image._ | skill-pack |  | Apache-2.0 | 37 |
-| [AgriciDaniel/banana-claude](https://github.com/AgriciDaniel/banana-claude) | Claude Code plugin for image generation that includes a read-only critic agent. _Mostly a generation tool. Listed for the critic: required facts first, craft second, then a verdict, with the image treated as untrusted data._ | tool |  | MIT | 1.3k |
+## Worth knowing
+
+### [Emily2040/nano-banana-image-skill](https://github.com/Emily2040/nano-banana-image-skill)
+
+skill-pack · license: Apache-2.0 · 37 stars
+
+Modular prompt skill with a machine-readable list of prestige keywords, a rewrite for each and rules for styles that collide.
+
+Our verdict: The only checkable list of prompt slop we found. Its validator checks the structure of the repository and never looks at an image.
+
+## For a narrow case
+
+### [AgriciDaniel/banana-claude](https://github.com/AgriciDaniel/banana-claude)
+
+tool · license: MIT · 1.3k stars
+
+Claude Code plugin for image generation that includes a read-only critic agent.
+
+Our verdict: Mostly a generation tool. Listed for the critic: required facts first, craft second, then a verdict, with the image treated as untrusted data.
 
 ## Other languages
 
-| Repository | What it does | Language | Kind | Evidence | License | Stars |
-|---|---|---|---|---|---|---|
-| [threerocks/sweety-image-art-direction](https://github.com/threerocks/sweety-image-art-direction) | Chinese art-direction skill for image prompts that names the usual failures: fragmented detail, plastic surfaces, fake lighting, the template look. _The best art-direction source we found, and it keeps the user's named style above its own defaults. No tests._ | zh | skill |  | MIT | 102 |
-| [Jimmy-ai-studio/cinematic-image-prompt-skill](https://github.com/Jimmy-ai-studio/cinematic-image-prompt-skill) | Chinese prompt skill with a catalogue of default image failures and the practice of locking only the failures a given image risks. _Small, and a credited derivative of another prompt skill. The failure catalogue is the useful part._ | zh | skill |  | custom | 15 |
+### [threerocks/sweety-image-art-direction](https://github.com/threerocks/sweety-image-art-direction)
+
+skill · zh · license: MIT · 102 stars
+
+Chinese art-direction skill for image prompts that names the usual failures: fragmented detail, plastic surfaces, fake lighting, the template look.
+
+Our verdict: The best art-direction source we found, and it keeps the user's named style above its own defaults. No tests.
+
+### [Jimmy-ai-studio/cinematic-image-prompt-skill](https://github.com/Jimmy-ai-studio/cinematic-image-prompt-skill)
+
+skill · zh · license: custom · 15 stars
+
+Chinese prompt skill with a catalogue of default image failures and the practice of locking only the failures a given image risks.
+
+Our verdict: Small, and a credited derivative of another prompt skill. The failure catalogue is the useful part.
+
+---
 
 Each entry is one file in [images/](images/). To add one, see [CONTRIBUTING.md](../CONTRIBUTING.md). If a verdict is wrong, [report it](https://github.com/Davmunrey/anti-slop-index/issues/new?template=dispute-verdict.yml).
