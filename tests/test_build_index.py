@@ -41,6 +41,12 @@ class AreaPages(unittest.TestCase):
                          "To make it yours: Set --primary and --radius in your theme file.")
         self.assertFalse(any(line.startswith("To make it yours") for line in build_index.block(entry("b/plain", "code"))))
 
+    def test_best_known_leaves_out_the_kits(self):
+        entries = [entry("big/kit", "ui-kits", stars=9000), entry("a/tool", "code", stars=5)]
+        table = "\n".join(build_index.best_known(entries, load_config()))
+        self.assertIn("a/tool", table)
+        self.assertNotIn("big/kit", table)
+
     def test_core_entries_come_first_then_by_stars(self):
         entries = [entry("a/few", "code", stars=5), entry("b/many", "code", stars=900),
                    entry("c/core", "code", tier="core", stars=1)]
