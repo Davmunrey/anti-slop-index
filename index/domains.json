@@ -6,6 +6,11 @@
       "blurb": "Prose that reads as machine-written: stock vocabulary, formula sentences, inflated significance, chat filler."
     },
     {
+      "id": "docs",
+      "title": "Documentation",
+      "blurb": "READMEs and guides that read as generated: a wall of badges, emoji on every heading, a features list with no example, and pages that describe the code instead of the reader's task."
+    },
+    {
       "id": "code",
       "title": "Code",
       "blurb": "Agent-written code that is larger than the task: speculative abstractions, swallowed errors, comments that restate the line, tests that assert nothing."
@@ -14,6 +19,11 @@
       "id": "design",
       "title": "Interface design",
       "blurb": "Sites and apps with the default generated look: the same gradients, fonts, card grids and motion on every page."
+    },
+    {
+      "id": "ui-kits",
+      "title": "UI kits and design systems",
+      "blurb": "The component libraries, CSS frameworks, design systems, icon sets and typefaces agents build with. Most look generic only because nobody changes the defaults, so each verdict names the defaults to change."
     },
     {
       "id": "shipping",
@@ -59,7 +69,7 @@
   "kinds": [
     "skill", "skill-pack", "prompt", "rules-file", "linter", "scanner", "harness", "sampler",
     "benchmark", "github-action", "blocklist", "extension", "detector", "field-guide", "list",
-    "policy", "tool"
+    "policy", "tool", "ui-library", "css-framework", "design-system", "icon-set", "typeface"
   ],
   "evidence": ["none", "examples", "tests", "evals", "benchmark"],
   "tiers": ["core", "notable", "niche"]
