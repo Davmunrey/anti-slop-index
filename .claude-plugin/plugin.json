@@ -1,6 +1,6 @@
 {
   "name": "anti-slop",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Seven short skills that keep generic AI patterns out of writing, code, interface design, charts, slides, chat replies and app launches.",
   "author": { "name": "Davmunrey and the Anti-Slop Index contributors" },
   "homepage": "https://github.com/Davmunrey/anti-slop-index",

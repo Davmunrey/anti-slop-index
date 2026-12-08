@@ -2,7 +2,7 @@
 
 Changes a reader of the index or a user of the skills would notice. Dates are year, month, day.
 
-## Unreleased
+## 0.3.0 (2026-12-08)
 
 - 50 entries for the other thin areas. Images 4 to 9, video 4 to 12, charts 7 to 19, slides 9 to 15, reply style 9 to 16 and shipping 12 to 24. Shipping gets its first entry to read first: prodlint, a linter with a test for each of its 52 rules. TRAP, an audit prompt that counts unknown as not passed, is worth knowing. Reply style adds andykear/Peer, judged better 112 to 16 in its own blind evals. Notes on every repository read are in `research/thin-areas.md`.
 - Fixes from a full audit of the repository. A listed repository that was deleted from GitHub is removed. The contribution steps now rebuild the site before validating, which they missed, so following them left the validator failing. The site links to the evals, the gallery and the translations, and its design score is back to 0.0. Issue forms list every area, and the plugin manifests name seven skills.
