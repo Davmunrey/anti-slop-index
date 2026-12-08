@@ -1,0 +1,21 @@
+{
+  "repo": "picocss/pico",
+  "domain": "ui-kits",
+  "kind": "css-framework",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Minimal CSS framework that styles semantic HTML with few or no classes. 20 colour themes. Archived; v2.1.1 is the final release.",
+  "verdict": "Good for semantic, classless pages, with a small 0.25rem radius and an azure primary. The wide seven-layer card shadow and slate/zinc greys lean generic. Archived, so no fixes will come.",
+  "make_it_yours": "Set $theme-color to a less common option such as pumpkin, jade or sand, and override --pico-font-family and --pico-card-box-shadow. Fork it if you need fixes.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 16790,
+    "pushed": "2026-10-04",
+    "archived": true,
+    "checked": "2026-12-08"
+  }
+}

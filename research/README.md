@@ -11,6 +11,8 @@ These are the working notes behind the index, one file per batch of repositories
 | [extras.md](extras.md) | 22 large repositories that do not use the word "slop", and diagrams |
 | [extras2.md](extras2.md) | A second batch of 37 well-known repositories |
 | [shipping.md](shipping.md) | Shipping and launch: 12 checklists and audits, read for the shipping area and skill |
+| [ui-kits.md](ui-kits.md) | UI kits and design systems: the defaults of each library, file by file |
+| [docs.md](docs.md) | Documentation: 13 patterns of generated docs with their sources, and 20 repositories read |
 
 ## How they were made
 

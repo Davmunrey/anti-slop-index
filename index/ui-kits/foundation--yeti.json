@@ -1,0 +1,22 @@
+{
+  "repo": "foundation/yeti",
+  "domain": "ui-kits",
+  "kind": "css-framework",
+  "tier": "niche",
+  "license": "FSL-1.1-MIT",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Yeti, the alpha successor to Foundation for Sites: a zero-build CSS framework with one token scale, layout primitives and 29 components. Foundation 6 lives on the v6 branch.",
+  "verdict": "Careful tokens: one hue sets each colour role, greys are true grey, cards are bordered not shadowed. But it is alpha, licensed FSL, and the default primary (hue 250, chroma 0.15) is a stock-looking blue.",
+  "make_it_yours": "In a theme file, set --yeti-brand-primary (or --yeti-hue-primary and --yeti-chroma) and --yeti-font-heading. src/themes/sharp.css shows how far the radius and shadow tokens can move it.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 29829,
+    "pushed": "2026-12-01",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

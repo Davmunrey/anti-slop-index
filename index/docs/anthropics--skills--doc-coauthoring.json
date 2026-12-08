@@ -1,0 +1,21 @@
+{
+  "repo": "anthropics/skills",
+  "path": "skills/doc-coauthoring",
+  "domain": "docs",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "Anthropic's skill for co-writing specs, proposals and decision docs in three stages: gather context, draft section by section, then test with a fresh reader.",
+  "verdict": "The reader test is the part worth copying: a sub-agent with no context answers the questions readers will ask. It scaffolds every section with placeholders first and has no rules for READMEs or API docs.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 205845,
+    "pushed": "2026-12-04",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

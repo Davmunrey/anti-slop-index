@@ -1,0 +1,22 @@
+{
+  "repo": "htmlstreamofficial/preline",
+  "domain": "ui-kits",
+  "kind": "css-framework",
+  "tier": "notable",
+  "license": "MIT plus Preline fair-use terms",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Tailwind CSS component system: semantic colour tokens, nine theme files and 29 headless JS plugins. The component markup itself lives on preline.co.",
+  "verdict": "Clean semantic tokens and real keyboard and ARIA work in its plugins. The default theme is blue-600 on gray with the system font, so pages look stock until you pick a theme. The licence adds fair-use terms.",
+  "make_it_yours": "Copy css/themes/theme.css and move --primary-50..950 off the blue scale, then change --background, --foreground and --border. Set --font-custom-default to a chosen face.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 6561,
+    "pushed": "2026-11-11",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "repo": "jdan/98.css",
+  "domain": "ui-kits",
+  "kind": "css-framework",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A single CSS file that styles semantic HTML to look like Windows 98: bevelled buttons, title bars, tree views. No JavaScript.",
+  "verdict": "The opposite of generic: a Windows 98 skin with bevels, navy title bars and a pixel font. The risk is a borrowed look. Title-bar buttons drop their focus outline, and the font is CC BY-SA.",
+  "make_it_yours": "Use it for one playful surface rather than a whole product, and change the :root colours (--surface, --dialog-blue) so it is not a straight copy of Windows.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 11662,
+    "pushed": "2025-09-07",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "repo": "ant-design/ant-design",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "An enterprise design language and React component library, themed through CSS-in-JS seed tokens from which the rest of the token set is derived.",
+  "verdict": "Outside the AI look: system font stack, #1677ff blue, 6px radius, bordered cards with no shadow. The risk is the stock Ant admin look, dense and blue, which is just as recognisable.",
+  "make_it_yours": "Pass ConfigProvider a theme.token with your own colorPrimary, fontFamily and borderRadius; seed.ts shows the seeds the rest derive from. Use theme.components.Button and theme.components.Card to change one component.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 100525,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

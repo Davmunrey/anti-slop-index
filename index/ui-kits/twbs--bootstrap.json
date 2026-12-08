@@ -1,0 +1,21 @@
+{
+  "repo": "twbs/bootstrap",
+  "domain": "ui-kits",
+  "kind": "css-framework",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "HTML, CSS and JS framework with a grid, components and Sass variables. v5.3 is the current release; main is the v6 alpha.",
+  "verdict": "Plain and dated rather than AI-generic: #0d6efd blue, system fonts, 0.375rem radius, shadows and gradients off. The risk is the instantly familiar Bootstrap look, not purple glass.",
+  "make_it_yours": "Override $primary, $font-family-sans-serif and $headings-font-weight before importing the Sass (or the --bs-* variables at runtime), and change $border-radius so it stops reading as stock Bootstrap.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 175165,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

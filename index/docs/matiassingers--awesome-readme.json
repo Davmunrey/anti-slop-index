@@ -1,0 +1,21 @@
+{
+  "repo": "matiassingers/awesome-readme",
+  "domain": "docs",
+  "kind": "list",
+  "tier": "niche",
+  "license": "CC0-1.0",
+  "github_license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "A curated list of 111 READMEs judged good, plus articles, README tools and GIF recorders.",
+  "verdict": "Its praise follows decoration: 90 of 111 entries cite a logo, badge, GIF, banner or screenshot, and 60 cite badges. The Articles section points to better guidance than the list.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 21824,
+    "pushed": "2026-11-23",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

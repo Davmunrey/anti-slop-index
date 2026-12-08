@@ -1,0 +1,21 @@
+{
+  "repo": "palantir/blueprint",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "niche",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Palantir's React toolkit for dense, data-heavy desktop web apps, styled with Sass variables and --bp-* design tokens. Not mobile-first.",
+  "verdict": "Far from the AI look: system font, 4px radius, 1px border-shadows, a 10px grid and blue #2d72d2. The risk is the recognisable Palantir desktop look, and it is not built for mobile.",
+  "make_it_yours": "Override the --bp-* tokens, such as --bp-intent-primary-rest and --bp-surface-border-radius, or pass a custom theme object that customThemeToBlueprintTokens.ts maps onto them. Set $pt-font-family to your own face.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 22270,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

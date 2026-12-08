@@ -1,0 +1,21 @@
+{
+  "repo": "themesberg/flowbite",
+  "domain": "ui-kits",
+  "kind": "css-framework",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Tailwind CSS component library: HTML snippets with class strings, a Tailwind plugin, vanilla JS for interactive parts, and five token themes.",
+  "verdict": "Has real tokens and four alternate themes. The default is the generic look: Inter, a blue-700 brand, gray neutrals, a 12px base radius, and gradient button snippets that run purple-600 to blue-500.",
+  "make_it_yours": "Start from the minimal or enterprise theme file, or edit src/themes/default.css: replace --font-sans and the --color-brand* steps, and cut --radius-base from 12px. Skip the gradient button variants.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 9411,
+    "pushed": "2026-12-05",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

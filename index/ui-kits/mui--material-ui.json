@@ -1,0 +1,21 @@
+{
+  "repo": "mui/material-ui",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "React components that implement Google's Material Design, themed through createTheme with a palette, typography, a shape radius and 25 elevation shadows.",
+  "verdict": "Avoids most AI tells: Roboto, 4px radius, blue #1976d2. The risk is the stock Material look instead, with uppercase buttons, ripples and layered shadows, plus a purple #9c27b0 secondary colour.",
+  "make_it_yours": "In createTheme, set palette.primary and secondary, typography.fontFamily, shape.borderRadius, and typography.button.textTransform to 'none'. Outlined cards or new theme.shadows drop the layered elevation.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 99466,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

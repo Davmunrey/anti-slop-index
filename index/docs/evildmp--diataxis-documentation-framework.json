@@ -1,0 +1,21 @@
+{
+  "repo": "evildmp/diataxis-documentation-framework",
+  "domain": "docs",
+  "kind": "field-guide",
+  "tier": "core",
+  "license": "CC-BY-SA-4.0",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Daniele Procida's framework that sorts documentation into tutorials, how-to guides, reference and explanation, each serving a different reader need.",
+  "verdict": "The root source for docs built around the reader's task. It warns against empty four-part scaffolds and how-tos that narrate buttons. It says nothing about READMEs, badges or emoji.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 1293,
+    "pushed": "2026-10-14",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

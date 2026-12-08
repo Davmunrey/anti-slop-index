@@ -1,0 +1,21 @@
+{
+  "repo": "saadeghi/daisyui",
+  "domain": "ui-kits",
+  "kind": "css-framework",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Tailwind CSS plugin that adds semantic component classes (btn, card, input) and 35 colour themes driven by CSS variables.",
+  "verdict": "Theming is strong: every colour, radius and depth is a CSS variable. But the default light theme puts an indigo primary (hue 277, the Tailwind indigo-700 value) beside a pink secondary, so stock output looks generic.",
+  "make_it_yours": "Write your own theme block and replace --color-primary, --color-secondary and --color-base-100/200/300. Setting --depth: 0 and a smaller --radius-box removes the soft, raised feel.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 43139,
+    "pushed": "2026-11-26",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

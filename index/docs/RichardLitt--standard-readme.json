@@ -1,0 +1,20 @@
+{
+  "repo": "RichardLitt/standard-readme",
+  "domain": "docs",
+  "kind": "rules-file",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A specification for README files: named sections in a fixed order, each marked required or optional, plus a generator and a compliance badge.",
+  "verdict": "Useful hard rules: a one-line description under 120 characters and a code block for install and usage. The fixed section order is itself a template, and its linter is still listed as work in progress.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 6406,
+    "pushed": "2026-09-29",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "repo": "anivar/developer-docs-framework",
+  "domain": "docs",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "A Diataxis skill with 27 rule files, six house styles and a catalogue of 35 named documentation anti-patterns.",
+  "verdict": "Its anti-pattern list is the best part: Empty Scaffold, Feature Mirror, UI Narrator, Admonition Avalanche. Long at 2,389 words plus a 14,616-word AGENTS.md, and its evals test triggering only.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 20,
+    "pushed": "2026-11-22",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

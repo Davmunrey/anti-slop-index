@@ -128,7 +128,8 @@ TIER_HEADINGS = {"core": "Read first", "notable": "Worth knowing", "niche": "For
 
 
 def block(entry: dict, with_language: bool = False) -> list[str]:
-    """One entry on an area page: a heading with the link, a line of facts, the summary, the verdict."""
+    """One entry on an area page: a heading with the link, a line of facts, the summary, the verdict
+    and, for a kit whose defaults can be changed, what to change first."""
     title = f"[{entry_name(entry)}]({entry_url(entry)})"
     if (entry.get("stats") or {}).get("archived"):
         title += " (archived)"
@@ -141,8 +142,11 @@ def block(entry: dict, with_language: bool = False) -> list[str]:
     stars = stars_text(entry)
     if stars != "n/a":
         facts.append(f"{stars} stars")
-    return [f"### {title}", "", " · ".join(facts), "", entry["summary"], "",
-            f"Our verdict: {entry['verdict']}", ""]
+    lines = [f"### {title}", "", " · ".join(facts), "", entry["summary"], "",
+             f"Our verdict: {entry['verdict']}", ""]
+    if entry.get("make_it_yours"):
+        lines += [f"To make it yours: {entry['make_it_yours']}", ""]
+    return lines
 
 
 def render_area(domain: dict, entries: list[dict]) -> str:
