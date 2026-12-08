@@ -4,7 +4,7 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
-- Second sources for nine skill lines that had one, and a row for slides line 9, which had none. Charts line 17, a budget of about nine nodes, lost its number: its only other source copies the first. Its advice to split a crowded figure joins line 3, and the diagram lines move up by one. Notes in `research/second-sources.md`.
+- Every skill line now has two independent sources. Nine lines that had one got a second, and slides line 9, which had none, got three. Kami's diagram rules turned out to adapt diagram-design's, so for diagrams the two count once. Where no second source was found, the line changed: the node budget lost its number, a legend need only sit clear of the drawing, and the line on hover and totals is cut. The charts skill goes from 28 lines to 26. Notes in `research/second-sources.md`.
 - Badges at the top of the README: CI, the latest release, the licences, the Python version, no dependencies and the Claude Code plugin. A seventh badge is one other projects can add when their CI runs the scorer, and the scorer's page gives the snippet. The README's Contribute section now links to Discussions.
 
 ## 0.3.0 (2026-12-08)

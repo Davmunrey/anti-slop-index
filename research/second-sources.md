@@ -26,9 +26,25 @@ The chat style row for 16 to 19 is now four rows, and the slides row for 17 and 
 
 Charts line 17 set a budget of about nine nodes and twelve arrows for a diagram. Its one source is cathrynlavery/diagram-design. tw93/Kami gives the same budget, but its `references/diagrams.md` follows diagram-design's `SKILL.md` closely, section by section, so it is an adaptation and not a second source. archify rejects any node count as a target, and drawio-skill's limit of about fifteen hand-placed nodes is a layout rule. No eval draws a diagram.
 
-The number is gone. The advice to split a figure that carries more than one point has three independent sources: diagram-design line 255, karthik `dataviz-selector/claude/SKILL.md` line 18 and z3tt/dataviz-skills `dataviz-principles/SKILL.md` line 41. It joins line 3, and the diagram lines move up by one.
+The number is gone. The advice to split a figure that carries more than one point has three independent sources: diagram-design line 255, karthik `dataviz-selector/claude/SKILL.md` line 18 and z3tt/dataviz-skills `dataviz-principles/SKILL.md` line 41. It joins line 3.
 
 The same finding touches the notes in [extras.md](extras.md), section 3, which count diagram-design (DD) and Kami (K) as two sources. For diagrams they are one.
+
+## The diagram lines, checked again
+
+Counting diagram-design and Kami's diagram file as one source, the agent read drawio-skill, archify, excalidraw-diagram-skill, FigGenie, karthik, Chartability, misviz and anthropics/skills (frontend-design). None credits or shares wording with diagram-design or Kami. excalidraw and drawio are older than diagram-design. FigGenie's rules come from its own rated set of paper figures.
+
+| Line, new number | What changed | Sources and where |
+|---|---|---|
+| 17: draw what the source shows | "Draw planned parts dashed" is cut. Only Kami's diagram file says it, at line 553 | archify, drawio-skill |
+| 18: accent and node sizes | "Two or three widths" and "a width per node adds noise" were Kami's alone. The line now asks for a few sizes set by importance | diagram-design lines 43 and 164; FigGenie `SKILL.md` line 235; excalidraw `SKILL.md` lines 391 to 395 and 124 |
+| 19: connectors | Unchanged. Every clause has a source besides diagram-design | drawio `references/xml-authoring.md` lines 105, 129 and 209 to 225; archify `references/authoring-contract.md` lines 156 to 161 and 219 to 222 |
+| 20: short nodes | Unchanged. Credited to Kami, where the wording comes from | Kami `references/diagrams.md` line 105; archify `authoring-contract.md` line 13; FigGenie `references/ai/anti-patterns.md` lines 72 to 78 |
+| 21: legend | "A strip at the bottom" was diagram-design's alone, and FigGenie disagrees. Now "clear of the drawing" | drawio `xml-authoring.md` lines 163 to 181; archify `authoring-contract.md` line 42 |
+| 22: default layout and look | Cyan glow was diagram-design's alone. Now "a dark ground with one glowing accent, or one monospace face for every label" | karthik `dataviz-critique/claude/SKILL.md` line 57; frontend-design `SKILL.md` lines 38 to 45; FigGenie `references/ai/anti-patterns.md` lines 38 to 44 |
+| Old 24: nothing behind hover; totals add up | Cut. Each sentence had diagram-design alone. archify treats progressive disclosure as a goal, and holtzy accepts hover in interactive charts. Line 2 checks the data and line 24 checks the export for anything misleading | none found |
+
+The notes in extras.md, section 3, credited archify for the tell of an automatic layout shipped as it came. archify says to start from automatic layout, so that credit is corrected.
 
 ## Not used, and why
 

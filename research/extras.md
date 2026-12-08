@@ -285,7 +285,7 @@ Structure:
 
 | Tell | Source | Checkable? |
 |---|---|---|
-| An auto-layout (Mermaid) result shipped as is | DD, AR | JUDGEMENT |
+| An auto-layout (Mermaid) result shipped as is | DD. Corrected 2026-12-08: AR starts from automatic layout and does not list this | JUDGEMENT |
 | A diagram where a sentence or a table would do | DD | JUDGEMENT |
 | A three-box overview presented as an architecture diagram | K | Partly CHECKABLE (node count) |
 | A paragraph inside a node; every fact as its own card | K | CHECKABLE (text length per node) |

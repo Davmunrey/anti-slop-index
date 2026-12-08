@@ -31,20 +31,19 @@ A generated chart usually renders and usually says little: library colours, a ti
 
 ## Diagrams
 
-17. Draw only relationships you read in the source, and mark anything inferred. Draw planned parts dashed so they do not carry the weight of shipped ones.
-18. Spend the accent on one or two focal elements. Use two or three node widths. One size for every node hides structure, and a width per node adds noise.
+17. Draw only relationships you read in the source, and mark anything inferred.
+18. Spend the accent on one or two focal elements. Use a few node sizes, set by importance: one size for every node hides structure.
 19. Connectors run at right angles, never cross a box they do not belong to, never share an attachment point, and touch the node they point at. Labels sit in a masked gap and say what flows or under what condition.
 20. A node holds a title and two or three short lines. Paragraphs go outside the boxes.
-21. Add a legend only for three or more meanings, as a strip at the bottom, listing only roles that appear.
-22. An automatic layout shipped untouched, or the tool's default skin, is a choice to justify. So is a dark ground with cyan glow and one monospace font throughout.
-23. Nothing is hidden behind hover or click. Numbers shown must add up.
+21. Add a legend only for three or more meanings, clear of the drawing, listing only roles that appear.
+22. An automatic layout shipped untouched, or the tool's default skin, is a choice to justify. So is a dark ground with one glowing accent, or one monospace face for every label.
 
 ## Before delivering
 
-24. Export at final size and open the file. Check for clipped text, overlaps, unreadable labels and anything that misleads. Fix in that order of harm: misleading first, then hard to read, then polish.
-25. If a validator exists, run it first, then look. Stop automatic repair after two rounds and report what remains.
-26. Say what you could not check. "Automated checks only" is an acceptable report. An unopened export presented as checked is a false one.
-27. In a review, offer fixes. Apply them only when asked.
+23. Export at final size and open the file. Check for clipped text, overlaps, unreadable labels and anything that misleads. Fix in that order of harm: misleading first, then hard to read, then polish.
+24. If a validator exists, run it first, then look. Stop automatic repair after two rounds and report what remains.
+25. Say what you could not check. "Automated checks only" is an acceptable report. An unopened export presented as checked is a false one.
+26. In a review, offer fixes. Apply them only when asked.
 
 ## Do not over-correct
 
