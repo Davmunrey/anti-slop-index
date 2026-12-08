@@ -12,7 +12,7 @@ Every rule already passed its own examples. That shows a rule matches the cases 
 
 These are the copies installed on one Mac. Most of the text was written before 2022. Some npm READMEs and changelogs are newer. The reply-style rules ran on the documentation, because we had no set of answers written by people.
 
-Charts and slides had no human-written files on the machine, so their 22 rules were not run. Their own examples are the only test they have had, and an [issue](https://github.com/Davmunrey/anti-slop-index/issues/18) asks for a set of human-written charts and decks.
+Charts and slides had no human-written files on the machine, so their 22 rules were not run. Their own examples are the only test they have had, and an [issue](https://github.com/Davmunrey/anti-slop-index/issues/18) asks for a set of human-written charts and decks. A [later run](../2026-12-08-human-charts-decks/README.md) covers them.
 
 ## Sixteen rules matched the wrong thing
 

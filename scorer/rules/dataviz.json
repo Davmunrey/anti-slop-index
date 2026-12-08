@@ -176,7 +176,7 @@
       "id": "V008",
       "title": "Chart decoration",
       "why": "Shadows, exploded slices, heavy borders and smoothed lines add ink and remove accuracy.",
-      "regex": "\\bshadow\\s*=\\s*True|\\bexplode\\s*=|edgecolor\\s*=\\s*[\\\"'](?:black|k)[\\\"']|borderWidth:\\s*[3-9]\\b|tension:\\s*0\\.[3-9]|line_shape\\s*=\\s*[\\\"']spline[\\\"']|\\bfancybox\\s*=\\s*True",
+      "regex": "\\bshadow\\s*=\\s*True|\\bexplode\\s*=|\\.(?:bar|barh|hist|histplot|barplot|countplot|plot)\\((?:[^()]|\\([^()]*\\))*?\\bedgecolor\\s*=\\s*[\\\"'](?:black|k)[\\\"']|borderWidth:\\s*[3-9]\\b|tension:\\s*0\\.[3-9]|line_shape\\s*=\\s*[\\\"']spline[\\\"']|\\bfancybox\\s*=\\s*True",
       "weight": 1,
       "sources": [
         "holtzy/dataviz-skills",
@@ -192,11 +192,15 @@
         "ax.bar(x, y, edgecolor='black')",
         "datasets: [{ data: a, borderWidth: 4 }]",
         "fig.add_scatter(x=x, y=y, line_shape='spline')",
-        "ax.legend(fancybox=True)"
+        "ax.legend(fancybox=True)",
+        "plt.hist(values, bins=20,\n         edgecolor='k')"
       ],
       "should_not_match": [
         "ax.bar(x, y, color='#4a6fa5')",
-        "tension: 0,"
+        "tension: 0,",
+        "ax.plot(x, y, 'o', markeredgecolor='k')",
+        "ax.indicate_inset_zoom(inset, edgecolor='black')",
+        "Rectangle((0, 0), 1, 1, facecolor='none', edgecolor='black')"
       ],
       "support": "5 to 6 of 8 sources"
     },
@@ -204,7 +208,7 @@
       "id": "V009",
       "title": "Rotated tick labels",
       "why": "If the labels need rotating, the chart wants to be horizontal.",
-      "regex": "rotation\\s*=\\s*(?:45|60|90)\\b|tickangle\\s*=\\s*-?(?:45|60|90)\\b|maxRotation:\\s*(?:45|60|90)\\b",
+      "regex": "(?:[xy]ticks|ticklabels|tick_params|autofmt_xdate)\\((?:[^()]|\\([^()]*\\))*?\\b(?:label)?rotation\\s*=\\s*(?:45|60|90)\\b|ticklabels\\(\\)\\s*,\\s*rotation\\s*=\\s*(?:45|60|90)\\b|tickangle\\s*=\\s*-?(?:45|60|90)\\b|maxRotation:\\s*(?:45|60|90)\\b",
       "weight": 1,
       "sources": [
         "holtzy/dataviz-skills",
@@ -214,12 +218,17 @@
       ],
       "should_match": [
         "plt.xticks(rotation=45)",
+        "plt.setp(ax.get_xticklabels(), rotation=45, ha='right')",
         "fig.update_xaxes(tickangle=-45)",
-        "ticks: { maxRotation: 45 }"
+        "ticks: { maxRotation: 45 }",
+        "ax.set_xticklabels(names, rotation=90)",
+        "ax.tick_params(axis='x', labelrotation=45)"
       ],
       "should_not_match": [
         "ax.barh(names, values)",
-        "plt.xticks(range(12), months)"
+        "plt.xticks(range(12), months)",
+        "ax.text(0.2, 0.8, 'a note', rotation=45)",
+        "sankey.add(flows=[1, -1], rotation=90)"
       ],
       "support": "5 of 8 sources"
     },
@@ -251,7 +260,7 @@
       "id": "V011",
       "title": "Heavy grid",
       "why": "A full grid competes with the data. Light horizontal guides, or none, are usually enough.",
-      "regex": "\\.grid\\(\\s*(?:True)?\\s*\\)|\\.grid\\(\\s*True\\s*,\\s*(?:which\\s*=\\s*[\\\"']both[\\\"']|linestyle\\s*=\\s*[\\\"']--[\\\"'])",
+      "regex": "(?<!axis)\\.grid\\(\\s*(?:True)?\\s*\\)|(?<!axis)\\.grid\\(\\s*True\\s*,\\s*(?:which\\s*=\\s*[\\\"']both[\\\"']|linestyle\\s*=\\s*[\\\"']--[\\\"'])",
       "weight": 1,
       "sources": [
         "holtzy/dataviz-skills",
@@ -267,7 +276,9 @@
       ],
       "should_not_match": [
         "ax.grid(axis='y', color='#eee', linewidth=0.6)",
-        "ax.spines[['top', 'right']].set_visible(False)"
+        "ax.spines[['top', 'right']].set_visible(False)",
+        "ax.yaxis.grid(True)",
+        "ax.xaxis.grid(True, linestyle='--')"
       ],
       "support": "6 of 8 sources"
     },
