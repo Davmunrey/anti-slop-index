@@ -65,7 +65,7 @@ A skill is text that an agent will obey, so read one before you install it, ours
 python3 scorer/slop_score.py draft.md
 ```
 
-The scorer needs Python 3.9 or newer and nothing else. It counts surface patterns only: a low score does not mean the work is good, and no score says who wrote a text. It has rules for English and a first set for Spanish. Prose in any other language gets only the checks that hold in every language, such as emoji used as headings. Rules for a new language need two sources written in that language, and you can help with them in [this issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
+The scorer needs Python 3.9 or newer and nothing else. It counts surface patterns only: a low score does not mean the work is good, and no score says who wrote a text. It has wording rules for English, Spanish and 30 other languages. Prose in any other language gets only the checks that hold in every language, such as emoji used as headings. Rules for a new language need two sources written in that language, and you can help with them in [this issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Does it work
 

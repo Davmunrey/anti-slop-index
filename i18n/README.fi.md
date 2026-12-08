@@ -64,7 +64,7 @@ Taito on tekstiä, jota agentti tottelee, joten lue jokainen taito ennen asentam
 python3 scorer/slop_score.py draft.md
 ```
 
-Pisteytystyökalu tarvitsee Python 3.9:n tai uudemman eikä mitään muuta. Se laskee vain pinnalta näkyviä kaavoja: matala pistemäärä ei tarkoita, että työ on hyvä, eikä mikään pistemäärä kerro, kuka tekstin on kirjoittanut. Siinä on säännöt englannille ja ensimmäiset säännöt espanjalle. Muunkielinen teksti saa vain ne tarkistukset, jotka pätevät kaikilla kielillä, kuten otsikkoina käytetyt emojit. Uuden kielen säännöt edellyttävät kahta kyseisellä kielellä kirjoitettua lähdettä, ja voit auttaa niissä [tässä tiketissä](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Pisteytystyökalu tarvitsee Python 3.9:n tai uudemman eikä mitään muuta. Se laskee vain pinnalta näkyviä kaavoja: matala pistemäärä ei tarkoita, että työ on hyvä, eikä mikään pistemäärä kerro, kuka tekstin on kirjoittanut. Siinä on sanavalintoja ja ilmauksia koskevat säännöt englannille, espanjalle ja 30 muulle kielelle. Muunkielinen teksti saa vain ne tarkistukset, jotka pätevät kaikilla kielillä, kuten otsikkoina käytetyt emojit. Uuden kielen säännöt edellyttävät kahta kyseisellä kielellä kirjoitettua lähdettä, ja voit auttaa niissä [tässä tiketissä](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Toimiiko se?
 

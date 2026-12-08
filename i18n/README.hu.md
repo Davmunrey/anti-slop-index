@@ -64,7 +64,7 @@ A készség olyan szöveg, amelynek az ügynök engedelmeskedni fog, ezért tele
 python3 scorer/slop_score.py draft.md
 ```
 
-A pontozó szkripthez csak Python 3.9 vagy újabb kell, semmi más. Kizárólag felszíni mintákat számol: az alacsony pontszám nem jelenti, hogy a munka jó, és egyetlen pontszámból sem derül ki, ki írta a szöveget. Angol nyelvre vannak szabályai, spanyolra pedig egy első készlet. Más nyelvű szövegre csak azok az ellenőrzések vonatkoznak, amelyek minden nyelvben érvényesek, például a címsorként használt emojik. Egy új nyelv szabályaihoz két, az adott nyelven írt forrás kell, és a kidolgozásukban [ebben a jegyben](https://github.com/Davmunrey/anti-slop-index/issues/11) segíthetsz.
+A pontozó szkripthez csak Python 3.9 vagy újabb kell, semmi más. Kizárólag felszíni mintákat számol: az alacsony pontszám nem jelenti, hogy a munka jó, és egyetlen pontszámból sem derül ki, ki írta a szöveget. Angol, spanyol és további 30 nyelvre vannak szóhasználati szabályai. Más nyelvű szövegre csak azok az ellenőrzések vonatkoznak, amelyek minden nyelvben érvényesek, például a címsorként használt emojik. Egy új nyelv szabályaihoz két, az adott nyelven írt forrás kell, és a kidolgozásukban [ebben a jegyben](https://github.com/Davmunrey/anti-slop-index/issues/11) segíthetsz.
 
 ## Működik?
 

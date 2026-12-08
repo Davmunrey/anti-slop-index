@@ -64,7 +64,7 @@ Ang skill ay tekstong susundin ng isang agent, kaya basahin muna ito bago i-inst
 python3 scorer/slop_score.py draft.md
 ```
 
-Python 3.9 o mas bago lang ang kailangan ng panukat. Binibilang lamang nito ang mga pattern sa ibabaw: hindi ibig sabihin ng mababang iskor na mahusay ang gawa, at walang iskor na nagsasabi kung sino ang sumulat ng isang teksto. May mga patakaran ito para sa Ingles at isang paunang hanay para sa Espanyol. Ang prosa sa ibang wika ay dumaraan lamang sa mga pagsusuring may bisa sa lahat ng wika, gaya ng emoji na ginagamit bilang heading. Ang mga patakaran para sa isang bagong wika ay nangangailangan ng dalawang pinagkunang nakasulat sa wikang iyon, at maaari kang tumulong sa mga ito sa [isyung ito](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Python 3.9 o mas bago lang ang kailangan ng panukat. Binibilang lamang nito ang mga pattern sa ibabaw: hindi ibig sabihin ng mababang iskor na mahusay ang gawa, at walang iskor na nagsasabi kung sino ang sumulat ng isang teksto. May mga patakaran ito sa pagpili ng salita at pagpapahayag para sa Ingles, Espanyol at 30 iba pang wika. Ang prosa sa ibang wika ay dumaraan lamang sa mga pagsusuring may bisa sa lahat ng wika, gaya ng emoji na ginagamit bilang heading. Ang mga patakaran para sa isang bagong wika ay nangangailangan ng dalawang pinagkunang nakasulat sa wikang iyon, at maaari kang tumulong sa mga ito sa [isyung ito](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Gumagana ba ito
 

@@ -64,7 +64,7 @@ Skill ialah teks yang akan dipatuhi oleh ejen, jadi bacalah sesebuah skill sebel
 python3 scorer/slop_score.py draft.md
 ```
 
-Alat pemarkah hanya memerlukan Python 3.9 atau versi yang lebih baharu. Alat ini sekadar mengira corak di permukaan: markah yang rendah tidak bermakna hasil kerja itu bagus, dan tiada markah yang menunjukkan siapa yang menulis sesuatu teks. Alat ini mempunyai peraturan untuk bahasa Inggeris dan set awal untuk bahasa Sepanyol. Prosa dalam bahasa lain hanya melalui semakan yang terpakai bagi semua bahasa, seperti emoji yang digunakan sebagai tajuk. Peraturan untuk bahasa baharu memerlukan dua sumber yang ditulis dalam bahasa itu, dan anda boleh membantu dalam [isu ini](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Alat pemarkah hanya memerlukan Python 3.9 atau versi yang lebih baharu. Alat ini sekadar mengira corak di permukaan: markah yang rendah tidak bermakna hasil kerja itu bagus, dan tiada markah yang menunjukkan siapa yang menulis sesuatu teks. Alat ini mempunyai peraturan pemilihan kata dan ungkapan untuk bahasa Inggeris, bahasa Sepanyol dan 30 bahasa lain. Prosa dalam bahasa lain hanya melalui semakan yang terpakai bagi semua bahasa, seperti emoji yang digunakan sebagai tajuk. Peraturan untuk bahasa baharu memerlukan dua sumber yang ditulis dalam bahasa itu, dan anda boleh membantu dalam [isu ini](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Adakah ia berkesan
 

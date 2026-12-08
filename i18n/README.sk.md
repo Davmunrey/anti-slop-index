@@ -64,7 +64,7 @@ Zručnosť je text, ktorý bude agent poslúchať, takže si každú pred inšta
 python3 scorer/slop_score.py draft.md
 ```
 
-Hodnotiaci skript potrebuje iba Python 3.9 alebo novší, nič iné. Počíta len povrchové vzory: nízke skóre neznamená, že je práca dobrá, a žiadne skóre nehovorí, kto text napísal. Má pravidlá pre angličtinu a prvú sadu pre španielčinu. Texty v ostatných jazykoch prejdú len kontrolami, ktoré platia vo všetkých jazykoch, napríklad emoji použité ako nadpisy. Pravidlá pre nový jazyk vyžadujú dva zdroje napísané v tom jazyku a pomôcť s nimi môžete v [tomto issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Hodnotiaci skript potrebuje iba Python 3.9 alebo novší, nič iné. Počíta len povrchové vzory: nízke skóre neznamená, že je práca dobrá, a žiadne skóre nehovorí, kto text napísal. Má pravidlá pre formulácie v angličtine, španielčine a 30 ďalších jazykoch. Texty v ostatných jazykoch prejdú len kontrolami, ktoré platia vo všetkých jazykoch, napríklad emoji použité ako nadpisy. Pravidlá pre nový jazyk vyžadujú dva zdroje napísané v tom jazyku a pomôcť s nimi môžete v [tomto issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Funguje to?
 

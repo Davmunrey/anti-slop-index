@@ -64,7 +64,7 @@ Bet kuriame kitame agente įklijuokite `SKILL.md` turinį į taisyklių failą, 
 python3 scorer/slop_score.py draft.md
 ```
 
-Vertinimo įrankiui reikia tik Python 3.9 ar naujesnės versijos. Jis skaičiuoja tik paviršinius šablonus: mažas balas nereiškia, kad darbas geras, ir joks balas nepasako, kas parašė tekstą. Įrankis turi taisykles anglų kalbai ir pirmąjį taisyklių rinkinį ispanų kalbai. Tekstams kitomis kalbomis taikomi tik visoms kalboms tinkantys patikrinimai, pavyzdžiui, jaustukai vietoje antraščių. Naujos kalbos taisyklėms reikia dviejų ta kalba parašytų šaltinių. Prie jų galite prisidėti [šioje temoje](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Vertinimo įrankiui reikia tik Python 3.9 ar naujesnės versijos. Jis skaičiuoja tik paviršinius šablonus: mažas balas nereiškia, kad darbas geras, ir joks balas nepasako, kas parašė tekstą. Įrankis turi formuluočių taisykles anglų, ispanų ir dar 30 kalbų tekstams. Tekstams kitomis kalbomis taikomi tik visoms kalboms tinkantys patikrinimai, pavyzdžiui, jaustukai vietoje antraščių. Naujos kalbos taisyklėms reikia dviejų ta kalba parašytų šaltinių. Prie jų galite prisidėti [šioje temoje](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Ar tai veikia
 

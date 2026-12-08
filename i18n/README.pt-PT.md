@@ -64,7 +64,7 @@ Um agente vai obedecer ao texto de uma skill, por isso leia cada uma antes de a 
 python3 scorer/slop_score.py draft.md
 ```
 
-A ferramenta de pontuação precisa do Python 3.9 ou mais recente e de nada mais. Conta apenas padrões superficiais: uma pontuação baixa não significa que o trabalho seja bom, e nenhuma pontuação diz quem escreveu um texto. Tem regras para inglês e um primeiro conjunto para espanhol. Os textos em qualquer outra língua passam só pelas verificações que valem em todas as línguas, como emojis usados como títulos. As regras para uma língua nova precisam de duas fontes escritas nessa língua, e pode ajudar com elas [nesta issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
+A ferramenta de pontuação precisa do Python 3.9 ou mais recente e de nada mais. Conta apenas padrões superficiais: uma pontuação baixa não significa que o trabalho seja bom, e nenhuma pontuação diz quem escreveu um texto. Tem regras de redação para inglês, espanhol e outras 30 línguas. Os textos em qualquer outra língua passam só pelas verificações que valem em todas as línguas, como emojis usados como títulos. As regras para uma língua nova precisam de duas fontes escritas nessa língua, e pode ajudar com elas [nesta issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Funciona?
 

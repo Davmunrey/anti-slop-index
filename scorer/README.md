@@ -78,9 +78,9 @@ If your CI runs the scorer, this badge says so and links here. It claims only th
 
 ## What it checks
 
-It has rules for seven areas: writing, code, interface markup, chart scripts, slides, chat replies, and gaps that leave a shipped app exposed, such as a key in the browser bundle. Writing also has a first set of rules for Spanish, `writing-es`. The area is guessed from the file type, and the language from the text. Prose in Spanish gets the Spanish rules. Prose in any other language gets `writing-any`, which holds only the two checks that look the same in every language: emoji used as headings or list markers, and a bold label on every list item. A language gets rules about wording only when two sources written in it name the same tells. Code files get the code rules and the shipping rules together.
+It has rules for seven areas: writing, code, interface markup, chart scripts, slides, chat replies, and gaps that leave a shipped app exposed, such as a key in the browser bundle. Writing also has rules for 31 other languages, one file each, such as `writing-es` for Spanish and `writing-ja` for Japanese. The area is guessed from the file type, and the language from the text: from the script for Russian, Greek, Arabic, Chinese and the others not written in the Latin alphabet, and from common short words for the rest. Prose in a language with its own file gets those rules. Prose in any other language gets `writing-any`, which holds only the two checks that look the same in every language: emoji used as headings or list markers, and a bold label on every list item. A language gets rules about wording only when two sources written in it name the same tells. Code files get the code rules and the shipping rules together.
 
-Chinese and Japanese have no spaces between words, so each character counts as one word, as word processors count them. The rules are in [rules/](rules/), one file per area.
+Chinese, Japanese and Thai have no spaces between words, so each character counts as one word, as word processors count Chinese and Japanese. Scores in these languages run lower than in English for the same number of tells. The rules are in [rules/](rules/), one file per area.
 
 The score is weighted hits per 1,000 words for prose and per 100 lines for code, markup and chart scripts. It sees surface patterns only. A low score does not mean the work is good, and a page can avoid every rule and still say nothing. A high score means a reader will probably notice.
 
@@ -94,12 +94,13 @@ The score is weighted hits per 1,000 words for prose and per 100 lines for code,
 
 Every rule carries its sources and at least two test cases each way, with one for every alternative in its pattern. CI rejects a rule without them.
 
-We also ran every rule except the two in `writing-any` over work that people wrote before 2022: 1.3 million words of manuals and 449,000 lines of library code, the example gallery of matplotlib and 21 slide decks. The Spanish rules ran over 890,000 words of licences and help pages and 60 Wikipedia articles. Each run found rules that matched things their titles do not describe, and the notes list each one and its fix:
+We also ran every rule except the two in `writing-any` over work that people wrote before 2022: 1.3 million words of manuals and 449,000 lines of library code, the example gallery of matplotlib and 21 slide decks. The Spanish rules ran over 890,000 words of licences and help pages and 60 Wikipedia articles, and the rules for the 30 other languages over 635 Wikipedia articles. Each run found rules that matched things their titles do not describe, and the notes list each one and its fix:
 
 - [Manuals and code](../evals/results/2026-12-08-human-text/README.md)
 - [Charts and decks](../evals/results/2026-12-08-human-charts-decks/README.md)
 - [Spanish help text](../evals/results/2026-12-08-human-text-es/README.md)
 - [Spanish Wikipedia](../evals/results/2026-12-08-wikipedia-es/README.md)
+- [30 more languages on Wikipedia](../evals/results/2026-12-09-wikipedia-languages/README.md)
 
 The shipping rules have only been run over library code so far, which says little about them. `scripts/false_positives.py` repeats the check on any folder.
 

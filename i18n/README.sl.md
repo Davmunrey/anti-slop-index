@@ -64,7 +64,7 @@ Veščina je besedilo, ki ga bo agent ubogal, zato jo pred namestitvijo preberit
 python3 scorer/slop_score.py draft.md
 ```
 
-Ocenjevalnik potrebuje samo Python 3.9 ali novejši, nič drugega. Šteje le površinske vzorce: nizka ocena ne pomeni, da je delo dobro, in nobena ocena ne pove, kdo je besedilo napisal. Ima pravila za angleščino in prvi nabor za španščino. Za besedila v drugih jezikih veljajo le preverjanja, ki delujejo v vseh jezikih, na primer emodžiji, uporabljeni kot naslovi. Pravila za nov jezik potrebujejo dva vira, napisana v tem jeziku, pri njih pa lahko pomagate v [tem zahtevku](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Ocenjevalnik potrebuje samo Python 3.9 ali novejši, nič drugega. Šteje le površinske vzorce: nizka ocena ne pomeni, da je delo dobro, in nobena ocena ne pove, kdo je besedilo napisal. Ima pravila o izbiri besed in izrazov za angleščino, španščino in še 30 drugih jezikov. Za besedila v drugih jezikih veljajo le preverjanja, ki delujejo v vseh jezikih, na primer emodžiji, uporabljeni kot naslovi. Pravila za nov jezik potrebujejo dva vira, napisana v tem jeziku, pri njih pa lahko pomagate v [tem zahtevku](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Ali deluje?
 

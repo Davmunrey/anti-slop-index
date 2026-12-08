@@ -64,7 +64,7 @@ Un agent obeirà el text d'una skill, així que llegiu cada skill abans d'instal
 python3 scorer/slop_score.py draft.md
 ```
 
-L'eina de puntuació necessita Python 3.9 o posterior, i res més. Només compta patrons superficials: una puntuació baixa no vol dir que la feina sigui bona, i cap puntuació no diu qui ha escrit un text. Té regles per a l'anglès i un primer conjunt per al castellà. Els textos en qualsevol altra llengua passen únicament les comprovacions que valen per a totes les llengües, com ara els emojis fets servir com a títols. Les regles per a una llengua nova necessiten dues fonts escrites en aquesta llengua, i hi podeu ajudar en [aquesta incidència](https://github.com/Davmunrey/anti-slop-index/issues/11).
+L'eina de puntuació necessita Python 3.9 o posterior, i res més. Només compta patrons superficials: una puntuació baixa no vol dir que la feina sigui bona, i cap puntuació no diu qui ha escrit un text. Té regles de redacció per a l'anglès, el castellà i 30 llengües més. Els textos en qualsevol altra llengua passen únicament les comprovacions que valen per a totes les llengües, com ara els emojis fets servir com a títols. Les regles per a una llengua nova necessiten dues fonts escrites en aquesta llengua, i hi podeu ajudar en [aquesta incidència](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Funciona?
 

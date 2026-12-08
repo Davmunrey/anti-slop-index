@@ -64,7 +64,7 @@ En skill er tekst som en agent kommer til å adlyde, så les hver skill før du 
 python3 scorer/slop_score.py draft.md
 ```
 
-Poengtelleren trenger Python 3.9 eller nyere og ingenting annet. Den teller bare mønstre på overflaten: en lav poengsum betyr ikke at arbeidet er godt, og ingen poengsum sier hvem som har skrevet en tekst. Den har regler for engelsk og et første sett for spansk. Tekst på andre språk får bare de kontrollene som gjelder på alle språk, for eksempel emoji brukt som overskrifter. Regler for et nytt språk krever to kilder skrevet på det språket, og du kan hjelpe til med dem i [denne saken](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Poengtelleren trenger Python 3.9 eller nyere og ingenting annet. Den teller bare mønstre på overflaten: en lav poengsum betyr ikke at arbeidet er godt, og ingen poengsum sier hvem som har skrevet en tekst. Den har regler for ordvalg og formuleringer på engelsk, spansk og 30 andre språk. Tekst på andre språk får bare de kontrollene som gjelder på alle språk, for eksempel emoji brukt som overskrifter. Regler for et nytt språk krever to kilder skrevet på det språket, og du kan hjelpe til med dem i [denne saken](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Virker det?
 

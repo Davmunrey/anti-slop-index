@@ -64,7 +64,7 @@ Stadi ni maandishi ambayo wakala atayatii, kwa hiyo soma stadi yoyote kabla ya k
 python3 scorer/slop_score.py draft.md
 ```
 
-Zana ya kutoa alama haihitaji kitu kingine isipokuwa Python 3.9 au toleo jipya zaidi. Inahesabu mitindo ya juu juu pekee: alama ya chini haimaanishi kwamba kazi ni nzuri, na hakuna alama inayoonyesha nani aliandika maandishi. Ina kanuni za Kiingereza na seti ya kwanza ya Kihispania. Maandishi ya lugha nyingine yoyote hupitia tu ukaguzi unaofaa katika kila lugha, kama vile emoji zinazotumika kama vichwa. Kanuni za lugha mpya zinahitaji vyanzo viwili vilivyoandikwa kwa lugha hiyo, na unaweza kusaidia kuziandaa katika [suala hili](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Zana ya kutoa alama haihitaji kitu kingine isipokuwa Python 3.9 au toleo jipya zaidi. Inahesabu mitindo ya juu juu pekee: alama ya chini haimaanishi kwamba kazi ni nzuri, na hakuna alama inayoonyesha nani aliandika maandishi. Ina kanuni za uchaguzi na mpangilio wa maneno kwa Kiingereza, Kihispania na lugha nyingine 30. Maandishi ya lugha nyingine yoyote hupitia tu ukaguzi unaofaa katika kila lugha, kama vile emoji zinazotumika kama vichwa. Kanuni za lugha mpya zinahitaji vyanzo viwili vilivyoandikwa kwa lugha hiyo, na unaweza kusaidia kuziandaa katika [suala hili](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Je, inafanya kazi
 

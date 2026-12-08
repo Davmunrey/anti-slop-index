@@ -64,7 +64,7 @@ Beceri, bir ajanın uyacağı bir metindir. Bu yüzden, bizimkiler de dâhil, he
 python3 scorer/slop_score.py draft.md
 ```
 
-Puanlama aracının Python 3.9 veya daha yeni bir sürümden başka bir gereksinimi yoktur. Yalnızca yüzeydeki kalıpları sayar: Düşük puan, işin iyi olduğu anlamına gelmez ve hiçbir puan bir metni kimin yazdığını söylemez. Aracın İngilizce için kuralları, İspanyolca için de ilk kural seti var. Başka dillerdeki metinlere yalnızca, başlık olarak emoji kullanımı gibi her dilde geçerli olan denetimler uygulanır. Yeni bir dilin kuralları, o dilde yazılmış iki kaynak gerektirir; bu kurallar için [bu kayıtta](https://github.com/Davmunrey/anti-slop-index/issues/11) yardım edebilirsiniz.
+Puanlama aracının Python 3.9 veya daha yeni bir sürümden başka bir gereksinimi yoktur. Yalnızca yüzeydeki kalıpları sayar: Düşük puan, işin iyi olduğu anlamına gelmez ve hiçbir puan bir metni kimin yazdığını söylemez. Aracın İngilizce, İspanyolca ve 30 dil daha için kelime seçimi ve anlatım kuralları var. Başka dillerdeki metinlere yalnızca, başlık olarak emoji kullanımı gibi her dilde geçerli olan denetimler uygulanır. Yeni bir dilin kuralları, o dilde yazılmış iki kaynak gerektirir; bu kurallar için [bu kayıtta](https://github.com/Davmunrey/anti-slop-index/issues/11) yardım edebilirsiniz.
 
 ## İşe yarıyor mu
 

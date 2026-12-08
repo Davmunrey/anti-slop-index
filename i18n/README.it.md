@@ -64,7 +64,7 @@ Un agente obbedirà al testo di una skill, quindi leggi ogni skill prima di inst
 python3 scorer/slop_score.py draft.md
 ```
 
-Lo strumento di punteggio richiede Python 3.9 o successivo e nient'altro. Conta solo schemi superficiali: un punteggio basso non significa che il lavoro sia buono, e nessun punteggio dice chi ha scritto un testo. Ha regole per l'inglese e un primo insieme per lo spagnolo. I testi in qualsiasi altra lingua ricevono soltanto i controlli validi in tutte le lingue, come le emoji usate come titoli. Le regole per una nuova lingua richiedono due fonti scritte in quella lingua, e puoi dare una mano in [questa issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Lo strumento di punteggio richiede Python 3.9 o successivo e nient'altro. Conta solo schemi superficiali: un punteggio basso non significa che il lavoro sia buono, e nessun punteggio dice chi ha scritto un testo. Ha regole di formulazione per l'inglese, lo spagnolo e altre 30 lingue. I testi in qualsiasi altra lingua ricevono soltanto i controlli validi in tutte le lingue, come le emoji usate come titoli. Le regole per una nuova lingua richiedono due fonti scritte in quella lingua, e puoi dare una mano in [questa issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Funziona?
 
