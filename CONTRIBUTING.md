@@ -99,6 +99,7 @@ Rules live in `scorer/rules/<area>.json`. A rule looks like this:
 - `weight` is 1 for a mild tell, 2 for one most readers notice, 3 for one that is close to proof.
 - `allowance` is how many hits per 1,000 words (or per 100 lines) are free. Use it for things that are fine in moderation, such as dashes.
 - `ignore` is an optional regex. A hit that starts inside one of its matches does not count. Use it when the pattern is right and one context is not, such as the dash between a term and its description in a list. Each alternative in it needs a `should_not_match` example that it clears.
+- Rules for another language go in a file of their own, named after the area and the language code, such as `writing-es.json`, with `"language": "es"`. Write the rules for that language from sources in it. Do not translate the English list. The scorer picks `writing-es` for prose in Spanish; another language needs its own word list in `guess_language` in `scorer/slop_score.py`.
 - `"scored": false` makes the rule a notice. Its hits are listed under the score and never count. Use it for something a writer should check before publishing that is not a tell, such as a gap left on purpose.
 - `sources` needs two independent sources that list the pattern, or a link to data.
 - `should_match` and `should_not_match` are the rule's tests. The validator runs them. Give at least two of each, and one `should_match` for every alternative in a `regex`: the validator names any alternative that no example reaches. Include a human-written near miss in `should_not_match`.

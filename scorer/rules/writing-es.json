@@ -1,0 +1,347 @@
+{
+  "domain": "writing-es",
+  "language": "es",
+  "unit": "words",
+  "about": "Spanish prose. Patterns from the Spanish layers of four skills written separately, each pattern named by at least two of them or by one of them and the Wikipedia guide. Calques that many writers use as normal Spanish, such as de acuerdo a and en base a, are left out, and so is the dash, which Spanish uses for dialogue and asides. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "E001",
+      "title": "No es X, es Y",
+      "why": "A claim set up by rejecting an alternative nobody proposed, in its Spanish forms. All four Spanish sources list it, and so does the English taxonomy they start from. One real contrast is fine, so the first hit per 1,000 words is free.",
+      "regex": "\\bno (?:es|son|era|eran|fue|será) (?:solo|sólo|solamente|simplemente|únicamente|meramente) [^.!?\\n]{1,80}?(?:\\bsino\\b|[,;:—–] ?(?:es|son|era|eran|fue|será)\\b(?! decir)|\\. (?:es|son|era|eran|fue|será)\\b)|\\bno se trata (?:solo |sólo |solamente |simplemente |únicamente )?de [^.!?\\n]{1,80}?(?:\\bsino\\b|[.;:—–] ?se trata\\b)|(?<!\\bsi )(?<!\\bque )(?<!\\bcuando )(?<!\\bporque )(?<!\\baunque )\\bno (?:es|son) (?:un|una|el|la|los|las) [^.!?\\n,;:]{1,50}[,;.—–] ?(?:es|son)\\b(?! decir)",
+      "weight": 3,
+      "allowance": 1,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "alvaromieres9/humanizer-es",
+        "Milevan/humanizer-es",
+        "madebydiego/humanizador",
+        "omelyanchuk2593/humanizer-es",
+        "AIwithDiego/humanizer-es"
+      ],
+      "should_match": [
+        "El cambio no es solo técnico, es cultural.",
+        "La herramienta no es solamente rápida sino también fiable.",
+        "El problema no era simplemente el precio. Era la confianza.",
+        "No se trata de vender más, sino de vender mejor.",
+        "No se trata solo de dinero. Se trata de tiempo.",
+        "Esto no es un error, es una decisión de diseño."
+      ],
+      "should_not_match": [
+        "El informe no es solo para el equipo de ventas.",
+        "Si no es un número, es un texto y se rechaza.",
+        "No es la versión final, es decir, todavía puede cambiar.",
+        "No solo bajó el precio, también mejoró el soporte.",
+        "Los datos no son el problema."
+      ]
+    },
+    {
+      "id": "E002",
+      "title": "Inflated significance",
+      "why": "A fact dressed as a milestone: a key role, a before and after, a lasting mark. The Spanish sources list these set phrases, and the Wikipedia guide describes the habit in English.",
+      "regex": "\\b(?:juega|juegan|jugó|jugaron|jugará|desempeña|desempeñan|desempeñó|desempeñaron|desempeñará) (?:un|el) papel (?:clave|crucial|fundamental|esencial|vital|decisivo|determinante|central|primordial)\\b|\\b(?:pone|ponen|puso|pusieron|ponía|poniendo) de (?:manifiesto|relieve) la importancia\\b|\\bsubraya(?:n|ba|ndo)? la importancia\\b|\\bdej(?:a|an|ó|aron|ará|ando) (?:una|su) huella (?:imborrable|indeleble|profunda|duradera)\\b|\\b(?:marca|marcan|marcó|marcaron|marcará|marcando|supone|supuso|representa|representó) un antes y un después\\b|\\b(?:sienta|sientan|sentó|sentaron|sentará|sentando) las bases\\b",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "alvaromieres9/humanizer-es",
+        "Milevan/humanizer-es",
+        "madebydiego/humanizador",
+        "omelyanchuk2593/humanizer-es",
+        "AIwithDiego/humanizer-es"
+      ],
+      "should_match": [
+        "La caché juega un papel fundamental en el rendimiento.",
+        "El estudio pone de manifiesto la importancia de medir.",
+        "El informe subraya la importancia de la formación.",
+        "Su obra dejó una huella imborrable en la ciudad.",
+        "La versión 2 marcó un antes y un después en el proyecto.",
+        "El acuerdo sienta las bases de una colaboración larga."
+      ],
+      "should_not_match": [
+        "La caché reduce el tiempo de respuesta a la mitad.",
+        "Pon de manifiesto tus dudas en la reunión del lunes.",
+        "El papel clave del acuerdo está en la cláusula tercera, que fija el precio.",
+        "Las huellas del perro llegaban hasta la puerta."
+      ]
+    },
+    {
+      "id": "E003",
+      "title": "Stock opener about the times we live in",
+      "why": "An opening that places the text in a fast-moving world or a digital era before saying anything. All four Spanish sources list such openers; the English lists name the same move as \"in today's fast-paced world\".",
+      "regex": "\\ben (?:el|este) (?:vertiginoso|cambiante|acelerado|dinámico|competitivo|interconectado|frenético) (?:mundo|panorama|entorno|escenario)\\b|\\ben (?:el|un) mundo (?:actual|de hoy|moderno|globalizado|cada vez más|en constante (?:cambio|evolución))\\b|\\ben (?:la|esta) (?:era|época) (?:digital|moderna|de la información|de la inteligencia artificial|de la IA|tecnológica)\\b|\\ben el panorama (?:actual|digital|tecnológico|empresarial)\\b|\\bhoy (?:en día )?más que nunca\\b|\\bsin más (?:preámbulos|dilación|dilaciones)\\b",
+      "weight": 2,
+      "sources": [
+        "alvaromieres9/humanizer-es",
+        "Milevan/humanizer-es",
+        "madebydiego/humanizador",
+        "omelyanchuk2593/humanizer-es",
+        "AIwithDiego/humanizer-es"
+      ],
+      "should_match": [
+        "En el vertiginoso mundo del comercio en línea, todo cambia.",
+        "En un mundo cada vez más conectado, la privacidad importa.",
+        "En la era digital, las empresas publican más que nunca.",
+        "En el panorama actual, pocas tiendas sobreviven sin web.",
+        "Hoy más que nunca necesitamos datos fiables.",
+        "Sin más preámbulos, veamos el primer paso."
+      ],
+      "should_not_match": [
+        "En el mundo hay unos 7.000 idiomas.",
+        "La era de los dinosaurios terminó hace 66 millones de años.",
+        "El panorama desde la terraza es precioso.",
+        "Hoy he comido más que ayer."
+      ]
+    },
+    {
+      "id": "E004",
+      "title": "Announcing in place of saying",
+      "why": "A hinge that says something deserves mention, then mentions it. All four Spanish sources list these, and Spanish model output uses them far more than its readers expect.",
+      "regex": "\\bcabe (?:destacar|señalar|mencionar|resaltar|subrayar|recordar|añadir|apuntar|aclarar)\\b|\\bes (?:importante|fundamental|crucial|esencial|interesante) (?:de )?(?:destacar|señalar|mencionar|resaltar|subrayar|recordar|notar)\\b|\\bvale la pena (?:destacar|señalar|mencionar|resaltar|subrayar|recordar|aclarar)\\b",
+      "weight": 2,
+      "sources": [
+        "blader/humanizer",
+        "alvaromieres9/humanizer-es",
+        "Milevan/humanizer-es",
+        "madebydiego/humanizador",
+        "omelyanchuk2593/humanizer-es",
+        "AIwithDiego/humanizer-es"
+      ],
+      "should_match": [
+        "Cabe destacar que el plugin es gratuito.",
+        "Es importante señalar que la API cambió en marzo.",
+        "Es importante de mencionar que hay dos versiones.",
+        "Vale la pena mencionar que el curso dura seis semanas."
+      ],
+      "should_not_match": [
+        "El plugin es gratuito.",
+        "Es importante que firmes antes del viernes.",
+        "No vale la pena discutirlo.",
+        "Cabe en la maleta pequeña."
+      ]
+    },
+    {
+      "id": "E005",
+      "title": "Assistant residue",
+      "why": "Lines from a chat with an assistant that were left in the text: a cheerful opener, a hand-over line, a hope that it helps, an offer of more, a note about the model itself. Any one of them shows the text was pasted from a chat.",
+      "regex": "^[ \\t]*¡(?:claro|por supuesto|desde luego|excelente pregunta|buena pregunta|gran pregunta|qué buena pregunta)\\b|^[ \\t]*aquí (?:tienes|te dejo|va|está) (?:el|la|los|las|un|una|tu|unas|unos) [^\\n:]{1,80}:[ \\t]*$|\\bespero que (?:esto|este|esta|estos|estas|te|le|les|os) (?:\\w+ )?(?:te |le |les |os )?(?:sirva|sirvan|ayude|ayuden|haya ayudado|haya servido|resulte útil|resulten útiles|sea útil|sean útiles|sea de ayuda|sea de utilidad)\\b|\\bno dudes en (?:preguntarme|contactarme|escribirme|consultarme|decírmelo|avisarme|pedírmelo|pedirme)\\b|¿(?:quieres|te gustaría|deseas|prefieres) que (?:te )?(?:prepare|haga|escriba|amplíe|redacte|ajuste|cree|genere|resuma|traduzca|convierta|añada|elabore|desarrolle)\\b|\\bcomo (?:un )?(?:modelo de lenguaje|modelo de IA|asistente de IA|IA),? no (?:puedo|tengo)\\b|\\bmi (?:fecha de corte|corte de conocimiento|última actualización de conocimientos|último entrenamiento)\\b",
+      "weight": 3,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "alvaromieres9/humanizer-es",
+        "omelyanchuk2593/humanizer-es",
+        "AIwithDiego/humanizer-es"
+      ],
+      "should_match": [
+        "¡Claro! Te explico cómo funciona.",
+        "Aquí tienes el texto revisado:",
+        "Espero que esto te sirva para la reunión.",
+        "Si algo no queda claro, no dudes en preguntarme.",
+        "¿Quieres que te prepare una versión más corta?",
+        "Como modelo de lenguaje, no puedo ver la página.",
+        "Según mi fecha de corte, la versión estable es la 3."
+      ],
+      "should_not_match": [
+        "Claro que sí, nos vemos el jueves.",
+        "Aquí tienes que girar a la izquierda.",
+        "Espero que llegue a tiempo el pedido.",
+        "No dudes en contactarnos si el paquete llega dañado.",
+        "¿Quieres que vayamos al cine?"
+      ]
+    },
+    {
+      "id": "E006",
+      "title": "Calque from English",
+      "why": "Phrases built word by word from English: hacer sentido from make sense, aplicar a un puesto from apply for a job. The sources list them as a sign of text thought in English and written in Spanish. Some human writers use them too, mainly in the Americas, so each counts for little.",
+      "regex": "\\bhac(?:e|en|er|ía|ían|iendo|ga|gan) (?:mucho |más |poco |ningún |algún )?sentido\\b|\\baplic(?:ar|o|as|amos|é|aste|ó|aron|ando|ado|ada|aré|ará|arán) (?:a|para) (?:(?:un|una|el|la|este|esta|ese|esa|nuestro|nuestra|tu|su|mi|otro|otra|cualquier) )?(?:puesto|empleo|trabajo|vacante|beca|visa|visado|máster|maestría|universidad)\\b",
+      "weight": 1,
+      "sources": [
+        "alvaromieres9/humanizer-es",
+        "Milevan/humanizer-es",
+        "omelyanchuk2593/humanizer-es",
+        "AIwithDiego/humanizer-es"
+      ],
+      "should_match": [
+        "Ese plan no hace sentido para un equipo pequeño.",
+        "Ana aplicó a un puesto de diseño en marzo.",
+        "Quiero aplicar para la beca del año que viene."
+      ],
+      "should_not_match": [
+        "Ese plan no tiene sentido para un equipo pequeño.",
+        "Ana solicitó un puesto de diseño en marzo.",
+        "La norma se aplica a todo el personal.",
+        "Aplicó la crema dos veces al día."
+      ]
+    },
+    {
+      "id": "E007",
+      "title": "Trailing gerund that comments on the fact",
+      "why": "A sentence that states a fact, then adds a comma and a gerund to tell the reader what it means: destacando, reflejando, consolidándose como. The Spanish sources call it decorative or false depth, and Spanish style guides reject the gerund that narrates what came after.",
+      "regex": ",\\s+(?:destacando|subrayando|resaltando|reflejando|demostrando|evidenciando|consolidando|consolidándose|reforzando|simbolizando|poniendo de (?:manifiesto|relieve)|sentando las bases|allanando el camino|contribuyendo a|posicionándose|convirtiéndose en)\\b",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "alvaromieres9/humanizer-es",
+        "Milevan/humanizer-es",
+        "madebydiego/humanizador",
+        "omelyanchuk2593/humanizer-es",
+        "AIwithDiego/humanizer-es"
+      ],
+      "should_match": [
+        "La tienda abrió en 2019, consolidándose como referente del barrio.",
+        "El equipo publicó el código, demostrando su compromiso con la comunidad.",
+        "El club ganó la liga en 1998, convirtiéndose en el primero de la región."
+      ],
+      "should_not_match": [
+        "La tienda abrió en 2019 y hoy tiene tres empleados.",
+        "Resolvió el problema cambiando el orden de las columnas.",
+        "Siguió reflejando la luz durante horas."
+      ]
+    },
+    {
+      "id": "E008",
+      "title": "Title Case heading",
+      "why": "Spanish capitalises only the first word of a heading and proper names. A heading with every word capitalised copies English style. Three of the sources list it; a heading made of a proper name will also match, so each counts for little.",
+      "regex": "^#{1,6}[ \\t]+(?=(?:[^\\n]*?\\b[A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]){3})[¿¡]?[A-ZÁÉÍÓÚÑÜ][\\w'-]*(?:[ \\t]+(?:de|del|la|las|el|los|y|e|o|u|a|al|en|con|por|para|sin|un|una|que|su|sus|tu|tus|mi|mis|vs\\.?|&))*[ \\t]+[A-ZÁÉÍÓÚÑÜ][\\w'-]*(?:[ \\t]+(?:(?:de|del|la|las|el|los|y|e|o|u|a|al|en|con|por|para|sin|un|una|que|su|sus|tu|tus|mi|mis|vs\\.?|&)[ \\t]+)*[A-ZÁÉÍÓÚÑÜ][\\w'-]*)+[?!:.]?[ \\t]*$",
+      "flags": "",
+      "weight": 1,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "alvaromieres9/humanizer-es",
+        "Milevan/humanizer-es",
+        "omelyanchuk2593/humanizer-es",
+        "AIwithDiego/humanizer-es"
+      ],
+      "should_match": [
+        "## Cómo Mejorar Tu Productividad en Casa",
+        "### ¿Qué Es Un Calco Del Inglés?"
+      ],
+      "should_not_match": [
+        "## Cómo mejorar tu productividad en casa",
+        "### ¿Qué es un calco del inglés?",
+        "## Instalación en macOS"
+      ]
+    },
+    {
+      "id": "E009",
+      "title": "Question or exclamation without its opening mark",
+      "why": "Spanish opens a question with ¿ and an exclamation with ¡. Text translated from English, or written by a model thinking in English, often drops them. Informal chat drops them too, so this counts for little.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*[^\\s¿¡?!\\-*#>|\\d][^\\n¿?!.#]{1,150}?[\\wáéíóúüñ)»\\\"]\\?(?![\\w=/&])|(?:^|(?<=[.!?…]\\s))[ \\t]*[^\\s¿¡?!\\-*#>|\\d][^\\n¡?!.#]{1,150}?[\\wáéíóúüñ)»\\\"]!(?![\\w=\\[])",
+      "weight": 1,
+      "sources": [
+        "alvaromieres9/humanizer-es",
+        "Milevan/humanizer-es",
+        "omelyanchuk2593/humanizer-es",
+        "AIwithDiego/humanizer-es"
+      ],
+      "should_match": [
+        "Ya lo has probado? Funciona mejor de lo que parece.",
+        "Ha llegado la versión nueva! Descárgala hoy."
+      ],
+      "should_not_match": [
+        "¿Ya lo has probado? Funciona mejor de lo que parece.",
+        "Si vienes, ¿me avisas?",
+        "¡Ha llegado la versión nueva! Descárgala hoy.",
+        "El resultado fue 3. Nada más.",
+        "La fórmula devuelve un error #NAME?"
+      ]
+    },
+    {
+      "id": "E010",
+      "title": "Emoji as a heading or list marker",
+      "why": "Emoji placed at the start of headings and list items to decorate them. The Spanish sources reject them outside informal writing, as the English ones do.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "alvaromieres9/humanizer-es",
+        "omelyanchuk2593/humanizer-es",
+        "AIwithDiego/humanizer-es"
+      ],
+      "should_match": [
+        "## 🚀 Primeros pasos",
+        "- ✅ Copia de seguridad diaria"
+      ],
+      "should_not_match": [
+        "## Primeros pasos",
+        "Gracias por venir 🙂"
+      ]
+    },
+    {
+      "id": "E011",
+      "title": "Bold label on every list item",
+      "why": "List items that each open with a bold label and a colon. Two such items per 1,000 words are free, since a reference list can use them on purpose.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "alvaromieres9/humanizer-es",
+        "omelyanchuk2593/humanizer-es",
+        "AIwithDiego/humanizer-es"
+      ],
+      "should_match": [
+        "- **Velocidad**: carga en menos de un segundo.",
+        "- **Soporte:** responde en menos de un día.",
+        "1. **Precio.** Cuesta lo mismo que la versión anterior."
+      ],
+      "should_not_match": [
+        "- Carga en menos de un segundo.",
+        "- La opción **rápida** carga en menos de un segundo."
+      ]
+    },
+    {
+      "id": "E012",
+      "title": "AI vocabulary, as a cluster",
+      "why": "Words and set phrases that the sources find again and again in Spanish model output: sumergirse en, un sinfín de, piedra angular. Each one is normal Spanish, so two per 1,000 words are free and only a cluster counts.",
+      "phrases": [
+        "sumergirse en",
+        "sumérgete en",
+        "adentrarse en",
+        "adéntrate en",
+        "un abanico de",
+        "un sinfín de",
+        "una amplia gama de",
+        "piedra angular",
+        "punto de inflexión",
+        "hoja de ruta",
+        "sin lugar a dudas",
+        "potenciar*",
+        "revolucionar*",
+        "fascinante",
+        "apasionante"
+      ],
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "alvaromieres9/humanizer-es",
+        "Milevan/humanizer-es",
+        "madebydiego/humanizador",
+        "omelyanchuk2593/humanizer-es",
+        "AIwithDiego/humanizer-es"
+      ],
+      "should_match": [
+        "Antes de sumergirse en el código, conviene leer la guía.",
+        "Sumérgete en un abanico de opciones.",
+        "Para adentrarse en el tema hay un sinfín de recursos.",
+        "Adéntrate en una amplia gama de cursos.",
+        "La caché es la piedra angular del sistema.",
+        "Aquel cambio fue un punto de inflexión.",
+        "Ya tenemos la hoja de ruta del trimestre.",
+        "Sin lugar a dudas, es la mejor opción.",
+        "Queremos potenciar las ventas y revolucionar el sector.",
+        "Es un libro fascinante y apasionante."
+      ],
+      "should_not_match": [
+        "El submarino tardó en sumergirse.",
+        "La potencia del motor es de 90 caballos.",
+        "Tengo dudas sobre la ruta."
+      ]
+    }
+  ]
+}
