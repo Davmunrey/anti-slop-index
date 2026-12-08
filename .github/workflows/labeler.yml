@@ -1,10 +1,12 @@
 name: Label pull requests
 
-# Runs on pull_request_target so it can label pull requests from forks. It
-# never checks out or runs code from the pull request.
+# GitHub blocks pull_request_target on public repositories unless an Actions
+# policy allows it, so this runs on pull_request. A pull request from a fork
+# gets a read-only token and cannot be labelled, so the job skips it; a
+# maintainer labels those by hand. The job never checks out the pull request.
 
 on:
-  pull_request_target:
+  pull_request:
 
 permissions:
   contents: read
@@ -12,6 +14,7 @@ permissions:
 
 jobs:
   label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/labeler@v7
