@@ -1,0 +1,21 @@
+{
+  "repo": "motiondivision/motion",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Animation library for React, plain JavaScript and Vue (formerly Framer Motion): springs, gestures, layout and scroll-linked animation. Magic UI, Cult UI and Animate UI build on it.",
+  "verdict": "A neutral engine with no look of its own. One default matters: reducedMotion is 'never' unless you set it in MotionConfig, so every kit built on it must opt in to the user's setting.",
+  "make_it_yours": "Wrap the app in MotionConfig with reducedMotion=\"user\" and a transition built from your own spring or duration tokens, so every motion element shares one tempo instead of the library defaults.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 36212,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

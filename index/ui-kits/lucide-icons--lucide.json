@@ -1,0 +1,22 @@
+{
+  "repo": "lucide-icons/lucide",
+  "domain": "ui-kits",
+  "kind": "icon-set",
+  "tier": "core",
+  "license": "ISC; icons from Feather MIT",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Community icon set forked from Feather: 2,181 SVGs in icons/ on a 24px grid with 2px round strokes, packaged for React, Vue, Svelte, Angular, Solid, Astro and more.",
+  "verdict": "Clean and consistent, and the default icon of the generic look: 2px round strokes, one outline style, often set in a tinted square. Lighten the stroke through LucideProvider or choose another set.",
+  "make_it_yours": "Set strokeWidth to 1.5 or 1.25 in LucideProvider and place icons bare at text size, not inside tinted rounded squares. If the page needs filled states, use a set that ships them.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 26375,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

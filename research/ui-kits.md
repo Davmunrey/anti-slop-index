@@ -654,3 +654,232 @@ Files read: README.md (about 570 lines, first part); LICENSE.md (about 85 lines)
 - Focus: blue-40v, solid, 0.5 units wide, no offset (_settings-general.scss).
 - uswds-site has per-component guidance pages, 44 accessibility-test files and a design principles page (uswds-site tree).
 
+
+## Effect kits, motion, icon sets, typefaces and colour
+
+The four effect kits were classed component by component from their names and default code. A direct tell is a component whose default output is one of the tells above: gradient text, a glowing or beam border, glass, a bento grid, a fade-up on scroll. Pattern and particle backgrounds are counted apart. Reduced-motion handling means the file checks the user's setting.
+
+| Kit | Direct tells | Backgrounds and marquees | Files that handle reduced motion |
+|---|---|---|---|
+| Magic UI | 16 of 80 | 14 backgrounds, 2 marquees | 10 of 80 |
+| React Bits | 16 of 223 | 68 backgrounds | at least 181 of 223 |
+| Cult UI | about 23 of 140, mostly the halo family | not counted apart | 28 of 140 |
+| Animate UI | 5 of 45 | not counted apart | 40 of 45 |
+
+origin-space/originui now redirects to cosscom/ui, which is Cal.com's component library rather than an effect kit. The old Origin UI set survives in `apps/origin`. Motion is filed as a UI library and Radix Colors as a design system, because neither fits the kinds list better. Tabler's icon design guide lives on tabler.io and was not read.
+
+### magicuidesign/magicui
+
+ui-library, notable. License: MIT. 24,096 stars, last push 2026-12-07.
+
+Files read: README.md (about 45 lines); LICENSE.md (21 lines); AGENTS.md (326 lines; first 60 read); apps/www/styles/globals.css (632 lines; token and keyframe lines); apps/www/registry/magicui/animated-gradient-text.tsx (about 38 lines); apps/www/registry/magicui/shimmer-button.tsx (about 95 lines); apps/www/registry/magicui/border-beam.tsx (about 110 lines); apps/www/registry/magicui/aurora-text.tsx (about 45 lines); apps/www/registry/magicui/magic-card.tsx (about 200 lines); apps/www/registry/magicui/bento-grid.tsx (about 105 lines); apps/www/registry/magicui/blur-fade.tsx (about 90 lines); apps/www/registry/magicui/neon-gradient-card.tsx (about 140 lines); apps/www/registry/magicui/animated-shiny-text.tsx, shine-border.tsx, rainbow-button.tsx, marquee.tsx, backlight.tsx (30 to 75 lines each); `grep of defaults in text-animate.tsx, text-reveal.tsx, sparkles-text.tsx, pulsating-button.tsx, shiny-button.tsx, light-rays.tsx, warp-background.tsx`; `scripted scan of all 80 apps/www/registry/magicui/*.tsx for purple hex values, backdrop blur, clipped text and reduced-motion handling`.
+
+- apps/www/registry/magicui holds 80 component files (plus one dither.type-test.tsx).
+- animated-gradient-text.tsx: defaults colorFrom #ffaa40 and colorTo #9c40ff, clipped to the text with bg-clip-text and animated.
+- border-beam.tsx: the same #ffaa40 to #9c40ff defaults; the beam loops forever (repeat Infinity, 6 s).
+- aurora-text.tsx: default colours #FF0080, #7928CA, #0070F3, #38bdf8 at 135deg; it keeps an sr-only copy of the text and hides the animated copy from screen readers.
+- magic-card.tsx: a border gradient that follows the pointer, defaults #9E7AFF to #FE8BBB; orb mode defaults #ee4f27 to #6b21ef with a 60px blur.
+- shimmer-button.tsx: default radius 100px (a pill), black fill, a white conic light spinning around the edge every 3 s.
+- neon-gradient-card.tsx: #ff00aa to #00FFF1 border with a blurred after-glow; the doc comment says borderSize defaults to 5 but the code uses 2.
+- rainbow-button.tsx: five-colour animated border with a blurred glow under the button; focus-visible ring is set.
+- bento-grid.tsx: three columns, 22rem rows, rounded-xl cards, a 48px icon above the title, and in dark mode an inset white glow shadow.
+- blur-fade.tsx: fades in with a 6px blur and a 6px offset over 0.4 s; scroll triggering is opt-in through the inView prop.
+- My count of direct tells, from names and default code: gradient or shiny text 3 (animated-gradient-text, aurora-text, animated-shiny-text); glowing borders and glow buttons 9 (border-beam, shine-border, neon-gradient-card, magic-card, backlight, shimmer-button, shiny-button, rainbow-button, pulsating-button); bento 1; entrance or scroll fades 3 (blur-fade, text-animate, text-reveal). Total 16 of 80.
+- Further common landing-page decoration: 14 pattern or particle backgrounds (animated-grid-pattern, dot-pattern, grid-pattern, flickering-grid, interactive-grid-pattern, retro-grid, hexagon-pattern, striped-pattern, particles, meteors, ripple, warp-background, light-rays, floating-3d-particles), 2 marquees (marquee, scroll-based-velocity), 3 device frames (iphone, android, safari), plus globe, orbiting-circles, animated-beam, avatar-circles, number-ticker and tweet-card.
+- Backdrop blur appears in 3 files: dock, hero-video-dialog and shiny-button (backdrop-blur-xl).
+- Reduced motion is referenced in 10 of 80 files: dia-text-reveal, dither, floating-3d-particles, icon-cloud, retro-grid, scroll-based-velocity, shine-border (motion-safe prefix), sparkles-text, spinning-text, word-rotate.
+- apps/www/styles/globals.css (the docs site): --font-sans is Geist, --radius 0.625rem, --primary oklch(0.205 0 0); it defines 22 keyframes, most of them infinite loops (gradient, shimmer-slide, spin-around, rainbow, aurora, marquee, shine).
+- AGENTS.md is a lint rulebook (Ultracite on Biome) addressed to coding agents. I read it as data and did not act on it.
+
+### DavidHDev/react-bits
+
+ui-library, notable. License: MIT + Commons Clause (LICENSE.md; the API reports NOASSERTION). 53,784 stars, last push 2026-12-06.
+
+Files read: README.md (about 150 lines); LICENSE.md (about 30 lines); src/ts-tailwind/TextAnimations/GradientText/GradientText.tsx (about 230 lines; first 120 read); grep of defaults in src/ts-tailwind/Components/BorderGlow/BorderGlow.tsx (about 330 lines), Components/SpotlightCard/SpotlightCard.tsx (about 350 lines), Components/MagicBento/MagicBento.tsx (about 1,600 lines), TextAnimations/ShinyText/ShinyText.tsx, TextAnimations/BlurText/BlurText.tsx, Animations/StarBorder/StarBorder.tsx; `grep of triggers and defaults in TextAnimations/SplitText, Animations/AnimatedContent, Animations/FadeContent, Components/GlassSurface, Animations/LogoLoop`; directory listing of src/ts-tailwind (223 component folders); `scripted scan of all 223 src/ts-tailwind .tsx files for purple hex values, backdrop blur and reduced-motion checks`.
+
+- LICENSE.md: MIT with a Commons Clause. Use in any app, including commercial, is allowed; selling or redistributing the components, the tools or the sounds is not.
+- src/ts-tailwind holds 223 components: Backgrounds 68, Components 48, Animations 39, Micro 35, TextAnimations 33. The README table gives slightly different counts (63, 48, 38, 34, 33) and says 215+.
+- GradientText.tsx: default colours #5227FF, #FF9FFC, #B497CF, 8 s loop, linear, flow or conic variants; it checks prefers-reduced-motion.
+- BorderGlow.tsx: default colours #c084fc, #f472b6, #38bdf8, borderRadius 28, background #120F17, and a six-layer shadow up to 0 32px 64px.
+- SpotlightCard.tsx: rounded-3xl with p-8, dark theme by default (#111111 surface, 8% white border, 0 24px 48px -24px shadow).
+- MagicBento.tsx: zinc-like CSS variables (--mb-ink #f4f4f5, --mb-secondary #a1a1aa, light ink #18181b) and wide soft shadows such as 0 24px 48px -28px.
+- AnimatedContent.tsx: GSAP ScrollTrigger, trigger 'scroll', distance 100, direction vertical by default, which is the fade-up-on-scroll pattern. FadeContent.tsx also defaults to trigger 'scroll'. SplitText.tsx defaults to trigger 'view'.
+- StarBorder.tsx and ShinyText.tsx default to neutral colours (white light on #0c0c0f; grey #b5b5b5 with a white shine).
+- Scan of 223 files: 28 contain one of nine purple or violet hex values I searched for, 14 of them #5227FF. BorderGlow's #c084fc was not in my list, so the true number is higher. 17 use backdrop-filter or backdrop-blur. At least 181 reference prefers-reduced-motion.
+- My count of direct tells, from names and defaults: gradient or shiny text 2 (GradientText, ShinyText); glowing borders 4 (BorderGlow, StarBorder, ElectricBorder, SpotlightCard); glass 3 (GlassSurface, GlassIcons, FluidGlass); bento 1 (MagicBento); scroll or view entrances 6 (AnimatedContent, FadeContent, BlurText, SplitText, ScrollReveal, ScrollFloat). Total 16 of 223.
+- Further decoration: all 68 Backgrounds (Aurora, Particles, DotGrid, Galaxy, Beams, LightRays and others) and 3 loops (LogoLoop, ScrollVelocity, CurvedLoop).
+- The README sells a Pro tier and tells readers to connect the registry to agents through the shadcn MCP server.
+
+### nolly-studio/cult-ui
+
+ui-library, niche. License: MIT. 7,926 stars, last push 2026-10-29.
+
+Files read: README.md (about 120 lines); DESIGN.md (289 lines; first 80 read); apps/www/AGENTS.md (about 10 lines); .agents/skills/frontend-design/SKILL.md (first 12 lines); apps/www/registry/default/ui/gradient-heading.tsx (83 lines); apps/www/registry/default/ui/glow-button.tsx (106 lines; first 90 read); apps/www/registry/default/ui/halo-badge.tsx (499 lines; first 90 read); apps/www/registry/default/ui/neumorph-eyebrow.tsx (39 lines); `grep of radius and shadow in border-beam-card.tsx and texture-card.tsx`; `grep of defaults in halo-field, halo-tabs, halo-card, bg-animated-gradient, text-animate, logo-carousel, cosmic-button, grid-beam`; `scripted scan of all 140 apps/www/registry/default/ui files for purple values, backdrop blur, clipped text and reduced motion`.
+
+- apps/www/registry/default/ui holds 141 files; one is a stray duplicate named 'shader-shape-lens-blur copy.tsx', so 140 components. The README claims 150+.
+- halo-badge.tsx: default rim gradients #ff0080, #7928ca, #00d4ff, #0070f3; translucent fill mixed from --card; uses useReducedMotion; tabular-nums for counts.
+- Scan: 22 of 140 files contain purple, violet, indigo or the halo hex values, 13 of them halo-* files. 20 files use backdrop-blur, 14 of them halo-* files. 28 of 140 reference reduced motion.
+- border-beam-card.tsx: rounded-2xl outer shell with a 1px beam track and an inner rounded-[calc(1rem-1px)].
+- glow-button.tsx: rounded-full pill with a warm orange glow (#FFAA81) that follows the pointer; the file opens with a TODO saying it is not yet in the registry.
+- gradient-heading.tsx: gradient text whose default is neutral-700 to neutral-800 (dark: stone-200 to neutral-200), bold. The 'pink' variant uses the accent token.
+- neumorph-eyebrow.tsx: a rounded-full eyebrow chip with a warm default (#FBFAF9 fill, #E9E3DD border). It is the pill-above-headline pattern, though not purple.
+- texture-card.tsx: five nested borders with radii stepping from 24px to 20px.
+- cosmic-button.tsx: a lime conic gradient (#adfa1b) spinning behind the label.
+- My count of direct tells: moving or glowing rims 18 (13 halo pieces with the rim gradient, 3 border-beam pieces, glow-button, cosmic-button); pill eyebrow 1 more (neumorph-eyebrow; halo-badge already counted); gradient text 1; fade-in-up text 1 (text-animate); glass effects 2 (distorted-glass, fluted-glass). About 23 of 140.
+- Also ships 6 device mockups (apple-iphone-17-pro, apple-keyboard, apple-pro-display-xdr, apple-watch-ultra, mac-screen, mock-browser-window) and Vercel-styled illustrations (illustration-globe-vercel, tabs-illustration-vercel, three gateway-* files).
+- DESIGN.md sets the docs site's own look (Geist Sans and Geist Mono, near-monochrome ink, left-aligned heroes, no centred SaaS hero) and says it does not govern the registry components.
+- Agent-directed files: .agents/skills/frontend-design/SKILL.md tells agents to defer to DESIGN.md; apps/www/AGENTS.md (a generated Next.js block) tells agents to read docs in node_modules. Read as data, not followed.
+
+### imskyleen/animate-ui
+
+ui-library, notable. License: MIT + Commons Clause (LICENSE.md; the API reports NOASSERTION). 5,297 stars, last push 2026-12-06.
+
+Files read: README.md (about 45 lines); LICENSE.md (about 25 lines); AGENTS.md and apps/v2/AGENTS.md (about 10 lines each); skills/animate-ui/SKILL.md (164 lines; first 40 and the gate section read); skills/animate-ui/references/catalog.md (119 lines); packages/react/src/primitives/texts/gradient/index.tsx (about 110 lines; first 80 read); apps/v2/registry/backgrounds/gradient/index.tsx (about 55 lines); `grep of defaults in apps/v2/registry/backgrounds/bubble/index.tsx`; packages/react/src/primitives/effects/fade/index.tsx (about 75 lines; first 60 read); `directory listing of packages/react/src/primitives and apps/v2/registry`; `scripted scan of 45 effect, text, button and background files for reduced-motion handling`.
+
+- LICENSE.md: MIT with a Commons Clause. Commercial use in apps is allowed; selling or redistributing the components themselves is not.
+- packages/react/src/primitives wraps Radix UI, Base UI and React Aria primitives (accordion, dialog, menu, popover, select, tabs, tooltip and others) with Motion and keeps each library's API, so the swap is an import change.
+- Effects inventory: primitives/effects 15 (auto-height, blur, click, effect, fade, highlight, image-zoom, magnetic, particles, scroll-fade, shine, slide, theme-toggler, tilt, zoom); primitives/texts 13; primitives/buttons 4; apps/v2/registry/backgrounds 9 (bubble, fireworks, glyph, gradient, gravity-stars, hexagon, hole, stars, topography); registry buttons 4; page transitions 3.
+- texts/gradient/index.tsx: default gradient #3b82f6 to #a855f7 to #ec4899 (blue-500, purple-500, pink-500), a 50 s linear loop that pauses off screen and under reduced motion.
+- backgrounds/gradient/index.tsx: from-blue-500 via-purple-500 to-pink-500, a 15 s loop.
+- backgrounds/bubble/index.tsx: six default colours including 18,113,255; 221,74,255; 0,220,255 and 140,100,255.
+- effects/fade/index.tsx: opacity only, spring entrance token, inView false by default, so scroll triggering is opt-in.
+- My count of direct tells by default: gradient text, shimmering text, shine sweep, gradient background and bubble background, 5 of 45. Fade, blur, slide, zoom and effect can make fade-up-on-scroll but need inView set.
+- 40 of the 45 files reference reduced motion (my scan); fade is opacity-only and has no separate check.
+- skills/animate-ui/SKILL.md is an agent skill. Its gate table gives controls used all day short motion and no hover scale, keeps richer motion for rare moments, asks for a subtle, more or expressive level before writing code, and requires a reduced-motion path. I read it as data.
+- apps/v2/registry has 392 animated Lucide icon folders and 381 animated Hugeicons folders.
+- AGENTS.md and apps/v2/AGENTS.md are generated Turborepo and Next.js blocks that tell agents to read installed package docs. Data only.
+
+### cosscom/ui
+
+ui-library, notable. License: MIT. 11,318 stars, last push 2026-12-04.
+
+Files read: README.md (about 110 lines); AGENTS.md (about 12 lines); LICENSE and apps/origin/LICENSE.md (headers); packages/ui/src/styles/globals.css (463 lines; lines 1 to 330 read); packages/ui/src/components/button.tsx (about 110 lines; first 75 read); packages/ui/src/components/card.tsx (about 180 lines; first 75 read); packages/ui/src/fonts/index.ts (about 20 lines); packages/ui/src/fonts/README.md (first 30 lines); grep of tokens in apps/origin/app/globals.css (legacy Origin UI).
+
+- The API redirects origin-space/originui to cosscom/ui. README: the Origin UI components remain as a legacy snapshot with limited maintenance; new work is coss ui.
+- packages/ui/src/styles/globals.css: --radius 0.625rem; --primary neutral-800 (dark neutral-100); --border black at 8%, --input black at 10%; --ring neutral-400; status colours red, blue, emerald, amber; light chart colours orange, teal, cyan, amber.
+- The same file stops the toast animations under prefers-reduced-motion.
+- packages/ui/src/fonts/index.ts: --font-sans is the Cal Sans variable font (weights 400 to 700, with italic); --font-mono is Paper Mono; the theme aliases --font-heading to --font-sans.
+- button.tsx: rounded-lg, h-9 (sm:h-8), focus-visible ring-2 with offset, a min-h-11 and min-w-11 hit area on coarse pointers, an inset top highlight, and a loading state with a spinner.
+- card.tsx: rounded-2xl, 1px border, shadow-xs/5, and a 1px inner highlight line.
+- apps/origin/app/globals.css (legacy Origin UI): --primary zinc-900, --border zinc-200, --radius 0.625rem, which is the shadcn zinc default.
+- 56 files in packages/ui/src/components; 626 files in apps/origin/registry/default/components.
+- Root AGENTS.md gives agents Cal Sans typesetting rules (no added letter-spacing, font-optical-sizing auto, typeset punctuation). Read as data.
+
+### chakra-ui/park-ui
+
+ui-library, niche. License: MIT. 2,390 stars, last push 2026-04-10.
+
+Files read: README.md (about 15 lines); packages/preset/src/index.ts (about 70 lines); packages/preset/src/theme/global-css.ts (about 20 lines); packages/preset/src/theme/tokens/shadows.ts (about 50 lines); packages/preset/src/theme/text-styles.ts (about 20 lines); packages/preset/src/theme/colors/index.ts (about 70 lines); packages/preset/src/theme/colors/neutral.ts (first 30 lines); packages/preset/src/recipes/button.ts (about 120 lines); packages/preset/src/recipes/card.ts (about 75 lines); website/panda.config.ts (first 60 lines).
+
+- packages/preset/src/index.ts: semantic tokens fg, canvas and border map to grey steps (fg.default gray.12, border gray.4); gray aliases the neutral scale; radii l1, l2, l3 alias Panda's xs, sm, md; a plugin removes Panda's default colours.
+- theme/global-css.ts: html colorPalette is gray; the focus ring colour comes from colorPalette.solid.bg.
+- theme/colors/neutral.ts: 12 steps from #fcfcfc to #202020 (the Radix gray values) plus alpha steps; the solid background is black in light mode and white in dark.
+- theme/colors/index.ts: 31 scales, including the tinted greys mauve, slate, sage, olive and sand.
+- tokens/shadows.ts: xs to 2xl; light shadows pair a grey-alpha blur with a 1px hairline (lg is 0 8px 16px).
+- recipes/button.ts: radius l2, semibold, variants solid, surface, subtle, outline, plain; focusVisibleRing outside; sizes 2xs to 2xl.
+- recipes/card.ts: radius l3, default variant outline (1px border, no shadow); the elevated variant uses shadow lg.
+- theme/text-styles.ts: sizes xs to 7xl with -0.02em tracking from 4xl up. The preset sets no font family; website/panda.config.ts sets Outfit and Roboto Mono for the docs site only.
+- components/react/src and components/solid/src have about 469 files each; components/vue/src has 3.
+
+### motiondivision/motion
+
+ui-library, core. License: MIT. 36,212 stars, last push 2026-12-08.
+
+Files read: README.md (about 140 lines; first 70 read); LICENSE.md (header); AGENTS.md (first 30 lines); packages/motion-dom/src/animation/utils/default-transitions.ts (about 50 lines); packages/framer-motion/src/context/MotionConfigContext.tsx (about 75 lines); packages/framer-motion/src/utils/reduced-motion/use-reduced-motion-config.ts (about 20 lines).
+
+- MotionConfigContext.tsx: the default context sets reducedMotion to 'never'; the options are 'always', 'never' and 'user'.
+- use-reduced-motion-config.ts: only 'user' reads the operating-system preference.
+- default-transitions.ts: transforms such as x, y and rotate default to a spring (stiffness 500, damping 25); scale to a critically damped spring (stiffness 550); other values such as opacity and colour to a 0.3 s ease [0.25, 0.1, 0.35, 1]; three or more keyframes to 0.8 s.
+- README: 450+ examples; promotes an agent skill and an MCP server; a paid Motion+ tier adds more examples and tools.
+- Magic UI's border-beam.tsx, magic-card.tsx and blur-fade.tsx import from motion/react; blur-fade uses its useInView for scroll entrances.
+- AGENTS.md and CLAUDE.md are contributor notes for agents working on the repo. Data only.
+
+### lucide-icons/lucide
+
+icon-set, core. License: ISC (Feather-derived icons MIT; LICENSE; the API reports NOASSERTION). 26,373 stars, last push 2026-12-08.
+
+Files read: README.md (120 lines); LICENSE (about 50 lines; first 30 read); packages/lucide/src/defaultAttributes.ts (about 15 lines); packages/shared/src/build/defaultAttributes.ts (about 15 lines); packages/lucide-react/src/Icon.ts (about 90 lines; first 70 read); `grep of exports in packages/lucide-react/src/context.ts`; docs/contribute/icons/design-principles.md (about 250 lines; first 90 non-empty lines read); icons/house.svg and icons/sparkles.svg (about 15 lines each); `file count of icons/*.svg`.
+
+- icons/ holds 2,181 SVG files. The README says 1600+ and the repository description says 2000+.
+- defaultAttributes.ts: 24 by 24, fill none, stroke currentColor, stroke-width 2, round line caps and joins.
+- design-principles.md: 24px canvas, at least 1px padding, 2px strokes, round joins and caps, centred strokes, a 2px corner radius for shapes 8px or larger and 1px below that.
+- icons/house.svg: the roof peak and corners are drawn with small arcs, so even sharp shapes read soft.
+- The set has one style: every file in icons/ is an outline drawing.
+- lucide-react Icon.ts takes strokeWidth, absoluteStrokeWidth and nonScalingStroke props; context.ts exports LucideProvider, which sets size, strokeWidth and colour for a whole tree (defaults 24, 2, currentColor).
+- LICENSE: ISC for Lucide, with a list of icons derived from Feather that stay under MIT.
+
+### tailwindlabs/heroicons
+
+icon-set, notable. License: MIT. 23,934 stars, last push 2026-05-12.
+
+Files read: README.md (112 lines; first 50 read); optimized/24/outline/home.svg, optimized/24/solid/home.svg, optimized/20/solid/home.svg, optimized/16/solid/home.svg (3 to 5 lines each); optimized/24/outline/sparkles.svg (3 lines); `file counts of optimized/*/*`; last three commits (API).
+
+- optimized/ holds 24/outline 324, 24/solid 324, 20/solid 324 and 16/solid 316 files.
+- 24/outline/home.svg: stroke-width 1.5, round caps and joins, aria-hidden true and data-slot icon on every file.
+- 20/solid and 16/solid are separate drawings for each size (home.svg differs at 24, 20 and 16), not scaled copies.
+- The README's inline example uses stroke-width 2, while the shipped outline files use 1.5.
+- Commits: the 2026-05-12 push set up publishing (OIDC); the last icon change was 2025-09-18 (gift icon alignment).
+
+### phosphor-icons/core
+
+icon-set, notable. License: MIT. 420 stars, last push 2026-01-06.
+
+Files read: README.md (about 120 lines; first 60 read); LICENSE (header); raw/thin/house-thin.svg, raw/light/house-light.svg, raw/regular/house.svg, raw/bold/house-bold.svg, raw/fill/house-fill.svg, raw/duotone/house-duotone.svg (1 line each); `file counts of raw/* and assets/*`.
+
+- raw/ and assets/ each hold 1,512 SVGs per weight, in six weights.
+- house in raw/*: viewBox 0 0 256 256; stroke-width 8 (thin), 12 (light), 16 (regular), 24 (bold), which is 0.75, 1.125, 1.5 and 2.25px at 24px; round caps and joins.
+- The fill weight is a solid shape with no stroke; duotone puts the shape at opacity 0.2 under the regular 16-unit stroke.
+- README: the package exports an icons catalogue with tags, categories, codepoints and the versions each icon was published and updated in.
+
+### tabler/tabler-icons
+
+icon-set, notable. License: MIT. 22,985 stars, last push 2026-12-07.
+
+Files read: README.md (about 300 lines; grep of counts, grid and stroke lines); CONTRIBUTING.md (grep of drawing and file-format rules); icons/outline/home.svg (about 20 lines); icons/filled/home.svg (about 15 lines); `file counts of icons/outline and icons/filled`.
+
+- icons/outline has 5,543 files and icons/filled 1,373; the README counts match (6,916 in all).
+- icons/outline/home.svg: 24 by 24, stroke-width 2, round caps and joins. The roof is straight segments meeting at a round join with no arc; the body corners use 2px arcs.
+- Each file starts with a comment holding tags, category, version and a unicode codepoint.
+- icons/filled/home.svg: fill currentColor, no stroke.
+- CONTRIBUTING.md: stroke-width is set only on the root svg, never on a path; the full drawing guide is on tabler.io and I did not read it.
+
+### rsms/inter
+
+typeface, core. License: OFL-1.1. 20,161 stars, last push 2024-11-19.
+
+Files read: README.md (about 150 lines; first 70 read); version.txt (1 line); src/features/README.md (about 25 lines); file list of src/features (29 files); docs/_data/feature_samples.yml (tags and titles); docs/_data/fontinfo.json (first 60 lines); docs/inter.css (grep of font-face lines); docs/index.html (grep of optical-size lines).
+
+- version.txt: 4.2. Last push 2024-11-19.
+- docs/index.html: weights 100 to 900 from three masters (100, 400, 900); an opsz axis from 14 ('text') to 32 ('display'); a true italic. The text size has a tall x-height and ink traps; the display size has tighter, cleaner shapes.
+- src/features file names: cv01 to cv04 alternate 1, 4, 6 and 9; cv05 l with a tail; cv06 alternate u; cv07 and cv14 alternate German sharp s; cv08 I with serifs; cv09 alternate 3; cv10 G with a spur; cv11 single-storey a; cv12 compact f; cv13 compact t; cv15 tabular 1; cv16 a with a tail.
+- docs/_data/feature_samples.yml also lists tnum, frac, case, sups, subs, sinf, numr, dnom, zero (slashed zero), ss01 alternate digits, ss02 disambiguation, ss03 round quotes and comma, ss05 circled and ss06 squared characters, ss07 square punctuation, ss08 square quotes. calt is on by default; dlig is off.
+- README advises against the Google Fonts copy because it lags behind and lacks italics.
+- docs/inter.css serves InterVariable and InterVariable-Italic with font-weight 100 900.
+
+### vercel/geist-font
+
+typeface, notable. License: OFL-1.1. 3,825 stars, last push 2026-11-06.
+
+Files read: readme.md (about 60 lines); sources/config-Geist.yaml (about 120 lines); sources/Geist.glyphspackage/fontinfo.plist (about 3,000 lines; grep of feature tags and stylistic-set labels); `glyph file counts per source in sources/*.glyphspackage`.
+
+- sources/config-Geist.yaml: one wght axis from 100 to 900 with a separate italic source; no opsz axis.
+- fontinfo.plist features: aalt, ccmp, locl, subs, sinf, sups, numr, dnom, frac, ordn, pnum, tnum, case, dlig, liga and ss01 to ss11.
+- Stylistic set labels in fontinfo.plist: ss01 a without a tail, ss02 alternate a, ss03 alternate l, ss04 alternate R, ss05 alternate I, ss06 alternate G, ss07 alternate arrows, ss08 rounded dots, ss09 alternate figures, ss10 alternative enclosing shapes, ss11 contextual brand styles.
+- readme.md: Geist Sans is described as meant for display sizes such as headlines and posters; Geist Pixel has five stylistic variants on the ELSH axis; Geist Serif has Regular, Square, Triangle and Heart variants and is not on Google Fonts yet.
+- Glyph files per source: Geist 994, Geist Mono 1,167, Geist Serif 922, Geist Pixel 489.
+- Magic UI's apps/www/styles/globals.css and Cult UI's DESIGN.md both set Geist Sans and Geist Mono as the site fonts.
+
+### radix-ui/colors
+
+design-system, notable. License: MIT. 1,768 stars, last push 2025-12-17.
+
+Files read: README.md (about 35 lines); LICENSE (header); package.json (first 20 lines); src/light.ts (1,859 lines; export names plus the gray, slate and indigo scales); src/dark.ts (sandDark scale); scripts/build-css-modules.js (first 60 lines); context7.json (4 lines).
+
+- Kind: none of the listed kinds fits a colour-token package; design-system is the closest.
+- src/light.ts and src/dark.ts: 31 scales, the greys gray, mauve, slate, sage, olive, sand and the hues tomato, red, ruby, crimson, pink, plum, purple, violet, iris, indigo, blue, cyan, teal, jade, green, grass, brown, bronze, gold, sky, mint, lime, yellow, amber, orange; plus blackA and whiteA.
+- Each scale has 12 steps (gray1 #fcfcfc to gray12 #202020; slate12 #1c2024; indigo9 #3e63dd), an alpha version (for example grayA) and Display P3 versions (grayP3, grayP3A) written as color(display-p3 ...).
+- scripts/build-css-modules.js writes variables such as --gray-1, puts light values on :root, .light and .light-theme, dark values on .dark and .dark-theme, and P3 values inside @supports and @media (color-gamut: p3).
+- package.json: version 3.0.0. LICENSE names Modulz (2021 to 2022); the README names WorkOS.
+- Park UI's packages/preset/src/theme/colors/neutral.ts uses the same gray values.
+- context7.json is a docs-index config with a public key. Data only.
+

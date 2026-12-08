@@ -1,0 +1,22 @@
+{
+  "repo": "DavidHDev/react-bits",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT with Commons Clause",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Animated React components in four flavours (JS or TS, CSS or Tailwind): 223 in src/ts-tailwind across text animations, animations, components, micro-interactions and 68 backgrounds.",
+  "verdict": "Well built, and most files honour reduced motion, but it is a menu of tells: purple gradient text (#5227FF), border glows, glass, a bento, scroll fade-ups. The licence bars reselling the components.",
+  "make_it_yours": "Override the colors prop wherever it defaults to #5227FF or #c084fc, set the --mb-* variables to your own neutrals, and use one background per page, not one per section.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 53784,
+    "pushed": "2026-12-06",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

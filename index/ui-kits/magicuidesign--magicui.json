@@ -1,0 +1,21 @@
+{
+  "repo": "magicuidesign/magicui",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Copy-paste React effect components built on Tailwind and Motion: 80 files of animated text, glowing borders, shimmer buttons, pattern backgrounds, marquees and device mockups.",
+  "verdict": "A catalogue of the generic landing page: 16 of 80 components are direct tells, and the colour defaults lean purple (#9c40ff in border-beam and gradient text). Only 10 files handle reduced motion.",
+  "make_it_yours": "Pass your own colours to every colour prop (colorFrom and colorTo in border-beam and animated-gradient-text, gradientFrom and gradientTo in magic-card) and use one effect per page.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 24096,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

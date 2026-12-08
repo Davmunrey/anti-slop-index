@@ -1,0 +1,21 @@
+{
+  "repo": "tabler/tabler-icons",
+  "domain": "ui-kits",
+  "kind": "icon-set",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "6,916 MIT icons, 5,543 outline and 1,373 filled, on a 24px grid with a 2px stroke, with packages for React, Vue, Svelte, Solid, Astro, a sprite and a webfont.",
+  "verdict": "Huge range and real filled variants. The outline style is the same 2px round-stroke recipe as Lucide, so a straight swap changes little; the filled set is where it differs.",
+  "make_it_yours": "Use the filled set for active and selected states. For the outline set, override the root stroke-width (the only place the files set it) to 1.5.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 22985,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

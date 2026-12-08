@@ -6,7 +6,7 @@ The component libraries, CSS frameworks, design systems, icon sets and typefaces
 
 [All areas](README.md)
 
-41 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+55 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -60,6 +60,36 @@ Our verdict: Neutral by design: no brand colour, a system font, a flat reset. Th
 
 To make it yours: In your own @theme block, set --font-sans to a chosen face, add a brand scale (--color-brand-50 to 950), and lower --radius-xl/2xl and --shadow-lg/xl. --color-*: initial clears the stock palette.
 
+### [motiondivision/motion](https://github.com/motiondivision/motion)
+
+ui-library · license: MIT · 36.2k stars
+
+Animation library for React, plain JavaScript and Vue (formerly Framer Motion): springs, gestures, layout and scroll-linked animation. Magic UI, Cult UI and Animate UI build on it.
+
+Our verdict: A neutral engine with no look of its own. One default matters: reducedMotion is 'never' unless you set it in MotionConfig, so every kit built on it must opt in to the user's setting.
+
+To make it yours: Wrap the app in MotionConfig with reducedMotion="user" and a transition built from your own spring or duration tokens, so every motion element shares one tempo instead of the library defaults.
+
+### [lucide-icons/lucide](https://github.com/lucide-icons/lucide)
+
+icon-set · license: ISC; icons from Feather MIT · 26.4k stars
+
+Community icon set forked from Feather: 2,181 SVGs in icons/ on a 24px grid with 2px round strokes, packaged for React, Vue, Svelte, Angular, Solid, Astro and more.
+
+Our verdict: Clean and consistent, and the default icon of the generic look: 2px round strokes, one outline style, often set in a tinted square. Lighten the stroke through LucideProvider or choose another set.
+
+To make it yours: Set strokeWidth to 1.5 or 1.25 in LucideProvider and place icons bare at text size, not inside tinted rounded squares. If the page needs filled states, use a set that ships them.
+
+### [rsms/inter](https://github.com/rsms/inter)
+
+typeface · license: OFL-1.1 · 20.2k stars
+
+Inter, a variable sans for screens: weights 100 to 900, an optical-size axis from 14 (text) to 32 (display), true italics and a large set of OpenType features.
+
+Our verdict: An excellent typeface, and the most common tell when set at one weight with defaults. Its character variants (cv01 to cv16), stylistic sets, tnum and the display optical size mostly go unused.
+
+To make it yours: Turn on a few alternates in CSS (font-feature-settings 'cv11', 'ss03', or 'cv05' for a tailed l), use 'tnum' in tables, and let headings use the display optical size at a weight clearly apart from body text.
+
 ### [adobe/react-spectrum](https://github.com/adobe/react-spectrum)
 
 ui-library · license: Apache-2.0 · 16.1k stars
@@ -91,6 +121,16 @@ Our verdict: The opposite of the AI look: square corners, yellow focus, green bu
 To make it yours: Outside UK government, set $govuk-font-family away from GDS Transport and change the brand entry in $govuk-functional-colours. Keep the square, high-contrast patterns and the research-backed guidance.
 
 ## Worth knowing
+
+### [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits)
+
+ui-library · license: MIT with Commons Clause · 53.8k stars
+
+Animated React components in four flavours (JS or TS, CSS or Tailwind): 223 in src/ts-tailwind across text animations, animations, components, micro-interactions and 68 backgrounds.
+
+Our verdict: Well built, and most files honour reduced motion, but it is a menu of tells: purple gradient text (#5227FF), border glows, glass, a bento, scroll fade-ups. The licence bars reselling the components.
+
+To make it yours: Override the colors prop wherever it defaults to #5227FF or #c084fc, set the --mb-* variables to your own neutrals, and use one background per page, not one per section.
 
 ### [ionic-team/ionic-framework](https://github.com/ionic-team/ionic-framework)
 
@@ -182,6 +222,36 @@ Our verdict: Plain and dated rather than AI-looking: blue #409eff, a Helvetica N
 
 To make it yours: Override --el-color-primary (or the 'primary' entry of $colors in common/var.scss) and set --el-font-family to your own typeface. Set card shadow to 'never' and rely on the border for a flatter look.
 
+### [magicuidesign/magicui](https://github.com/magicuidesign/magicui)
+
+ui-library · license: MIT · 24.1k stars
+
+Copy-paste React effect components built on Tailwind and Motion: 80 files of animated text, glowing borders, shimmer buttons, pattern backgrounds, marquees and device mockups.
+
+Our verdict: A catalogue of the generic landing page: 16 of 80 components are direct tells, and the colour defaults lean purple (#9c40ff in border-beam and gradient text). Only 10 files handle reduced motion.
+
+To make it yours: Pass your own colours to every colour prop (colorFrom and colorTo in border-beam and animated-gradient-text, gradientFrom and gradientTo in magic-card) and use one effect per page.
+
+### [tailwindlabs/heroicons](https://github.com/tailwindlabs/heroicons)
+
+icon-set · license: MIT · 23.9k stars
+
+Tailwind Labs icon set: 324 icons each in 24px outline, 24px solid and 20px solid, and 316 in 16px solid, with React and Vue packages.
+
+Our verdict: Lighter than Lucide at a 1.5px stroke, with solid shapes drawn for 20px and 16px, so it reads less like the default. Small set (324) and slow: the last icon change was September 2025.
+
+To make it yours: Use the 20px and 16px solid sets at their native sizes for buttons and menus and keep outline for larger spots. Colour icons with the text colour, not a tinted tile.
+
+### [tabler/tabler-icons](https://github.com/tabler/tabler-icons)
+
+icon-set · license: MIT · 23.0k stars
+
+6,916 MIT icons, 5,543 outline and 1,373 filled, on a 24px grid with a 2px stroke, with packages for React, Vue, Svelte, Solid, Astro, a sprite and a webfont.
+
+Our verdict: Huge range and real filled variants. The outline style is the same 2px round-stroke recipe as Lucide, so a straight swap changes little; the filled set is where it differs.
+
+To make it yours: Use the filled set for active and selected states. For the outline set, override the root stroke-width (the only place the files set it) to 1.5.
+
 ### [microsoft/fluentui](https://github.com/microsoft/fluentui)
 
 design-system · license: MIT; fonts and icons under a Microsoft assets licence · 20.5k stars
@@ -231,6 +301,16 @@ Unstyled, accessible React components by people behind Radix, Floating UI and Ma
 Our verdict: Ships no CSS, so it adds none of the tells. Its own docs demos use square corners, 1px black borders and a hard offset shadow, far from the generic look. shadcn/ui now uses it as its default base.
 
 To make it yours: Style it from your own tokens through className, which also accepts a function of state, and through the data attributes it sets, such as data-disabled. If you use it through shadcn/ui, change that theme instead.
+
+### [cosscom/ui](https://github.com/cosscom/ui)
+
+ui-library · license: MIT · 11.3k stars
+
+coss ui, Cal.com's component library on Base UI and Tailwind v4 (the repository was origin-space/originui), with the older Radix-based Origin UI kept as a legacy snapshot in apps/origin.
+
+Our verdict: Not an effect kit. Neutral-800 primary, black-alpha borders, rounded-lg buttons, rounded-2xl cards, 44px touch targets. It ships Cal Sans, so the risk is a borrowed Cal.com look rather than a generic one.
+
+To make it yours: Set --primary in packages/ui/src/styles/globals.css to your brand colour and point --font-heading at a face other than Cal Sans. If you use the legacy Origin UI set, replace its zinc tokens first.
 
 ### [unovue/shadcn-vue](https://github.com/unovue/shadcn-vue)
 
@@ -332,6 +412,16 @@ Our verdict: Useful against the generic look: named font stacks by style, drawn 
 
 To make it yours: Use the props without extra/normalize. Pick a non-system stack such as --font-transitional or --font-industrial for headings, and set --shadow-color to a tint from your own palette.
 
+### [imskyleen/animate-ui](https://github.com/imskyleen/animate-ui)
+
+ui-library · license: MIT with Commons Clause · 5.3k stars
+
+Motion-powered drop-in versions of Radix UI, Base UI and React Aria primitives, plus text and entrance effects, nine backgrounds and about 770 animated Lucide and Hugeicons icons.
+
+Our verdict: Mostly animates what is already there (menus, dialogs, tabs), and its skill gates motion by how often a control is used. The tells are in defaults: gradient text and a gradient background, both blue to purple to pink.
+
+To make it yours: Pass a gradient prop built from your palette to GradientText and a className with your colours to GradientBackground. Keep the skill's subtle level as the default and save the expressive text effects for one moment.
+
 ### [primer/react](https://github.com/primer/react)
 
 design-system · license: MIT · 3.9k stars
@@ -342,6 +432,26 @@ Our verdict: Looks like GitHub: Mona Sans then system fonts, green primary butto
 
 To make it yours: Override the Primer CSS variables, starting with --button-primary-bgColor-rest and the font stack, and change --borderRadius-medium. Without that, the result reads as a GitHub page.
 
+### [vercel/geist-font](https://github.com/vercel/geist-font)
+
+typeface · license: OFL-1.1 · 3.8k stars
+
+Vercel's Geist family: Geist Sans, Geist Mono, Geist Pixel (five shapes on an ELSH axis) and Geist Serif, as variable fonts with weights 100 to 900 and italics.
+
+Our verdict: Well made, but Geist Sans with Geist Mono is now a stock pairing (Magic UI's and Cult UI's sites both use it). Its 11 stylistic sets and tnum are rarely switched on, and it has no optical-size axis.
+
+To make it yours: Switch on ss01 to ss03 or ss08 for headings and tnum for figures, and set display type in Geist Serif or Pixel rather than the stock Sans and Mono pair. Do not ship it as the only face at one weight.
+
+### [radix-ui/colors](https://github.com/radix-ui/colors)
+
+design-system · license: MIT · 1.8k stars
+
+Radix Colors: 31 twelve-step colour scales (six greys, 25 hues), each with light, dark, alpha and Display P3 versions, published as JS objects and CSS variables.
+
+Our verdict: A careful palette with warm and tinted greys (sand, olive, sage, mauve). Neutral by itself; it turns generic only when you take slate with indigo or violet, as most generated pages do.
+
+To make it yours: Pair a tinted grey with your accent (sand or olive with a warm hue, sage with green) instead of slate, and use step 9 of a less common hue (jade, tomato, amber) as the primary.
+
 ### [shoelace-style/webawesome](https://github.com/shoelace-style/webawesome)
 
 ui-library · license: MIT · 1.4k stars
@@ -351,6 +461,16 @@ Framework-agnostic web components built with Lit by the Font Awesome team; the s
 Our verdict: Good accessibility (3px focus ring) and a scale-based theme. Defaults are safe: system sans, blue #0071ec, gray neutrals, 12px card radius with a small shadow. Change the brand colour and heading font.
 
 To make it yours: Put a different .wa-brand-* class on the root (or set the --wa-color-brand-* scale) and give --wa-font-family-heading its own face. Adjust --wa-border-radius-scale to move all radii at once.
+
+### [phosphor-icons/core](https://github.com/phosphor-icons/core)
+
+icon-set · license: MIT · 420 stars
+
+Source SVGs and catalogue data for Phosphor Icons: 1,512 icons in six weights (thin, light, regular, bold, fill, duotone) on a 256-unit grid.
+
+Our verdict: The easiest way off the Lucide look: the same icons in six weights, so thin (0.75px at 24px) or duotone reads distinct. This repo holds assets and metadata; the React and web packages live elsewhere.
+
+To make it yours: Pick one non-default weight for the whole product (light or thin for an editorial feel, bold or fill for a dense app) and keep duotone for a few illustrative spots.
 
 ## For a narrow case
 
@@ -414,6 +534,16 @@ Our verdict: The opposite of generic: a Windows 98 skin with bevels, navy title 
 
 To make it yours: Use it for one playful surface rather than a whole product, and change the :root colours (--surface, --dialog-blue) so it is not a straight copy of Windows.
 
+### [nolly-studio/cult-ui](https://github.com/nolly-studio/cult-ui)
+
+ui-library · license: MIT · 7.9k stars
+
+shadcn registry of about 140 animated React components (Tailwind v4, Motion): halo-rimmed inputs and cards, beam borders, device mockups, shader heroes, textured and neumorphic buttons.
+
+Our verdict: Wider range than most kits (texture, neumorph, dither), but its halo family wraps controls in a moving pink-purple-blue rim (#ff0080, #7928ca, #0070f3) over frosted blur. The plain pieces are safer.
+
+To make it yours: Replace RIM_BLOB_GRADIENTS in halo-badge.tsx and its halo siblings with two brand hues, and drop backdrop-blur on opaque surfaces. Start with texture-card, the neumorph pieces and minimal-card.
+
 ### [tremorlabs/tremor](https://github.com/tremorlabs/tremor)
 
 ui-library · license: Apache-2.0 · 3.8k stars
@@ -423,6 +553,16 @@ Copy-and-paste React components for dashboards and charts, built on Radix UI, Re
 Our verdict: Restrained dashboard defaults: blue-500, gray, rounded-md, shadow-xs, no gradients. There are no tokens, so blue and gray are hard-coded in every file. Last push was October 2025.
 
 To make it yours: Change the blue classes in utils/focusRing.ts, utils/focusInput.ts and each component's primary variant to your brand scale, and reorder utils/chartColors.ts so your brand colour is the first series.
+
+### [chakra-ui/park-ui](https://github.com/chakra-ui/park-ui)
+
+ui-library · license: MIT · 2.4k stars
+
+Styled components for React, Solid and Vue built on Ark UI and Panda CSS, shipped as a Panda preset with recipes and 31 Radix-style 12-step colour scales.
+
+Our verdict: Plain, well-structured defaults: grey palette, small radii (l1 to l3 map to xs, sm, md), solid black buttons, no font set. Little push toward the AI look. Tied to Panda CSS; last push April 2026.
+
+To make it yours: Set colorPalette on html in globalCss to one of the 31 scales (not violet or indigo) and define fonts.body in your panda.config. Change radii.l1 to l3 to set the corner style.
 
 ---
 

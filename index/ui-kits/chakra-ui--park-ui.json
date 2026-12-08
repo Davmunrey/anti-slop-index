@@ -1,0 +1,21 @@
+{
+  "repo": "chakra-ui/park-ui",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Styled components for React, Solid and Vue built on Ark UI and Panda CSS, shipped as a Panda preset with recipes and 31 Radix-style 12-step colour scales.",
+  "verdict": "Plain, well-structured defaults: grey palette, small radii (l1 to l3 map to xs, sm, md), solid black buttons, no font set. Little push toward the AI look. Tied to Panda CSS; last push April 2026.",
+  "make_it_yours": "Set colorPalette on html in globalCss to one of the 31 scales (not violet or indigo) and define fonts.body in your panda.config. Change radii.l1 to l3 to set the corner style.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 2390,
+    "pushed": "2026-04-10",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

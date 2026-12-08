@@ -1,0 +1,21 @@
+{
+  "repo": "tailwindlabs/heroicons",
+  "domain": "ui-kits",
+  "kind": "icon-set",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Tailwind Labs icon set: 324 icons each in 24px outline, 24px solid and 20px solid, and 316 in 16px solid, with React and Vue packages.",
+  "verdict": "Lighter than Lucide at a 1.5px stroke, with solid shapes drawn for 20px and 16px, so it reads less like the default. Small set (324) and slow: the last icon change was September 2025.",
+  "make_it_yours": "Use the 20px and 16px solid sets at their native sizes for buttons and menus and keep outline for larger spots. Colour icons with the text colour, not a tinted tile.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 23934,
+    "pushed": "2026-05-12",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}
