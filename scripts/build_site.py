@@ -438,7 +438,8 @@ def build() -> str:
 <div class="top">
 <div>
 <p class="lead">The repositories that help you avoid generic AI output, short skills distilled from them, and a scorer that tells you whether any of it works.</p>
-<p class="sub">It covers writing, code, interface design, charts, slides, images, video, agent reply style, and tools that measure slop or defend against it.</p>
+<p class="sub">It covers writing, documentation, code, interface design, the UI kits agents build with, shipping an app, charts, slides, images, video, agent reply style, and tools that measure slop or defend against it.</p>
+<p class="sub">The README is also in <a href="{REPO_URL}/blob/HEAD/i18n/README.md">{len(list((ROOT / "i18n").glob("README.*.md")))} languages</a>.</p>
 <p class="sub">The index holds <b>{facts["entries"]}</b> entries in <b>{facts["areas"]}</b> areas, each read before it was listed. The scorer has <b>{rule_count}</b> rules, and every rule carries its own tests and sources.</p>
 </div>
 <figure class="proof">
@@ -471,7 +472,7 @@ def build() -> str:
 </section>
 <section id="scorer">
 <h2>Score your work</h2>
-<p>The scorer needs Python 3.9 or newer and nothing else. It reads prose, code, markup and chart scripts.</p>
+<p>The scorer needs Python 3.9 or newer and nothing else. It reads prose, chat replies, code, markup, chart scripts and slide decks, and checks code for the shipping gaps one file can show.</p>
 <pre><code>python3 scorer/slop_score.py draft.md
 python3 scorer/slop_score.py docs/ --max-score 8</code></pre>
 <p>The second form exits with an error when any file scores above 8, so it can gate a CI job. This is its report for the marked paragraph above:</p>
@@ -479,6 +480,8 @@ python3 scorer/slop_score.py docs/ --max-score 8</code></pre>
 <pre><code>{report_html(result)}</code></pre>
 <!-- slop-ignore-end -->
 <p>The score is weighted hits per 1,000 words for prose and per 100 lines for everything else. It sees surface patterns only. A low score does not mean the work is good, and it says nothing about who wrote a text.</p>
+<p>It also runs as a GitHub Action, a pre-commit hook or a command installed with pip. The <a href="{REPO_URL}/blob/HEAD/scorer/README.md">scorer's page</a> has the setup for each.</p>
+<p>Does it work? The <a href="{REPO_URL}/blob/HEAD/evals/README.md">evals</a> give the same model the same prompts with and without each skill. A lower score shows that the model followed the skill, not that readers prefer the result, and no blind comparison by people has been run. The <a href="{REPO_URL}/blob/HEAD/evals/GALLERY.md">gallery</a> sets twelve pairs of replies side by side.</p>
 </section>
 </div>
 
@@ -496,7 +499,9 @@ python3 scorer/slop_score.py docs/ --max-score 8</code></pre>
 <ul class="areas">
 {facts["nav"]}
 </ul>
+<!-- slop-ignore-start: verdicts name the tells they describe -->
 {sections}
+<!-- slop-ignore-end -->
 </section>
 
 <div class="pair">

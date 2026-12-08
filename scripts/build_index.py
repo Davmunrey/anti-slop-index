@@ -43,6 +43,8 @@ def cell(text: str) -> str:
 # Areas whose entries are not tools against generic output but what agents build with. They are
 # left out of the best-known table, where they would crowd out the projects it is meant to compare.
 NOT_IN_BEST_KNOWN = {"ui-kits"}
+# A project's policy on AI use is one file in a large repository whose stars are the project's.
+NOT_IN_BEST_KNOWN_KINDS = {"policy"}
 
 
 def best_known(entries: list[dict], config: dict, count: int = BEST_KNOWN) -> list[str]:
@@ -50,7 +52,7 @@ def best_known(entries: list[dict], config: dict, count: int = BEST_KNOWN) -> li
     titles = {d["id"]: d["title"] for d in config["domains"]}
     by_repo: dict[str, list[dict]] = {}
     for entry in entries:
-        if entry["domain"] in NOT_IN_BEST_KNOWN:
+        if entry["domain"] in NOT_IN_BEST_KNOWN or entry["kind"] in NOT_IN_BEST_KNOWN_KINDS:
             continue
         if entry.get("repo") and (entry.get("stats") or {}).get("stars"):
             by_repo.setdefault(entry["repo"].lower(), []).append(entry)
@@ -59,7 +61,8 @@ def best_known(entries: list[dict], config: dict, count: int = BEST_KNOWN) -> li
            f"The {len(top)} most-starred repositories in the index, with our verdict on each. "
            "Stars measure reach. In our reading they did not track how well the rules work, "
            "so read the verdict before the number. UI kits are left out: they are what agents "
-           "build with, and their stars say nothing about generic output.", "",
+           "build with, and their stars say nothing about generic output. So are the AI policies of "
+           "projects such as LLVM and the Linux kernel, whose stars are the project's.", "",
            "| Repository | Area | Stars | Our verdict |", "|---|---|---|---|"]
     for group in top:
         first = group[0]
@@ -68,10 +71,10 @@ def best_known(entries: list[dict], config: dict, count: int = BEST_KNOWN) -> li
         link = f"[{name}](https://github.com/{name})"
         if any(e["tier"] == "core" for e in group):
             link = f"**{link}**"
-        part = " (one folder)" if first.get("path") else ""
+        part = f" (only `{first['path'].strip('/').split('/')[-1]}`)" if first.get("path") else ""
         out.append(f"| {link} | {areas} | {stars_text(first)} | {cell(first['verdict'])}{part} |")
-    return out + ["", "Where an entry is one folder of a larger repository, the count is for the "
-                  "whole repository and the verdict is for the folder.", ""]
+    return out + ["", "Where an entry is one folder or file of a larger repository, the count is for the "
+                  "whole repository and the verdict is for that part.", ""]
 
 
 def areas_in_use(entries: list[dict], config: dict) -> list[dict]:
@@ -256,7 +259,7 @@ def render_evals() -> str:
             if len(by_run) > 1:
                 cell[arm] += f" ({min(by_run):.1f} to {max(by_run):.1f})"
         rows.append(f"| {titles[domain]} | {mean['baseline'][2]} | {cell['baseline']} | "
-                    f"{cell['skill']} | {mean['baseline'][1]:.0f} to {mean['skill'][1]:.0f} {unit} |")
+                    f"{cell['skill']} | {mean['baseline'][1]:.0f} {unit} without, {mean['skill'][1]:.0f} with |")
     notes = []
     for i, (name, rs) in enumerate(chosen):
         link = f"[`{name}`](evals/results/{name}/)"
@@ -272,7 +275,8 @@ def render_evals() -> str:
             if multi else "")
     return "\n".join([EVALS_START, ""] + rows + [
         "", " ".join(notes) + " " + tail + "Lower scores are better. Every reply is in the run's "
-        "folder, with the table for each prompt.", "", EVALS_END])
+        "folder, with the table for each prompt. The code and slides skills changed after the main run; "
+        "the [evals page](evals/README.md#later-runs) gives their reruns.", "", EVALS_END])
 
 
 def replace_region(text: str, start: str, end: str, block: str) -> str:

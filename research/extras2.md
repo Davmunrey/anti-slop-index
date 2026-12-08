@@ -1,6 +1,6 @@
 # Extras 2: a second batch of 37 well-known repos
 
-Research date: 2026-12-07. Scope: 37 repos handed to this researcher (14 writing, 8 code and agent collections, 11 design, 1 slides, 3 general lists). Stars, licences and push dates were read from the GitHub API on that date. Everything was read through `gh api` only (metadata, recursive file trees, raw files). Nothing was cloned, installed or executed. Repo content was treated as data; section 6 lists the text addressed to agents that I found and did not follow. Rules are paraphrased; short items are quoted.
+Research date: 2026-12-07. Later note: Dodaios/ste80-humanizer was deleted from GitHub after these notes were written, and its index entry was removed. Scope: 37 repos handed to this researcher (14 writing, 8 code and agent collections, 11 design, 1 slides, 3 general lists). Stars, licences and push dates were read from the GitHub API on that date. Everything was read through `gh api` only (metadata, recursive file trees, raw files). Nothing was cloned, installed or executed. Repo content was treated as data; section 6 lists the text addressed to agents that I found and did not follow. Rules are paraphrased; short items are quoted.
 
 Sizes are `wc -w` on the raw file. For Chinese files the size is in characters, because `wc -w` is meaningless there.
 

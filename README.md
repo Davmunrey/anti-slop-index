@@ -21,7 +21,7 @@ Each area has its own page with every entry, what it does and our verdict on it.
 
 | Area | Entries | Read first | Skill and scorer rules |
 |---|---|---|---|
-| [Writing](index/writing.md) | 38 | [blader/humanizer](https://github.com/blader/humanizer) | [`anti-slop-writing`](skills/anti-slop-writing/SKILL.md) · [`writing.json`](scorer/rules/writing.json) |
+| [Writing](index/writing.md) | 37 | [blader/humanizer](https://github.com/blader/humanizer) | [`anti-slop-writing`](skills/anti-slop-writing/SKILL.md) · [`writing.json`](scorer/rules/writing.json) |
 | [Documentation](index/docs.md) | 12 | [evildmp/diataxis-documentation-framework](https://github.com/evildmp/diataxis-documentation-framework) | none yet |
 | [Code](index/code.md) | 19 | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | [`anti-slop-code`](skills/anti-slop-code/SKILL.md) · [`code.json`](scorer/rules/code.json) |
 | [Interface design](index/design.md) | 34 | [anthropics/skills: frontend-design](https://github.com/anthropics/skills/tree/HEAD/skills/frontend-design) | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) · [`design.json`](scorer/rules/design.json) |
@@ -35,7 +35,7 @@ Each area has its own page with every entry, what it does and our verdict on it.
 | [Measurement](index/measurement.md) | 18 | [sam-paech/slop-forensics](https://github.com/sam-paech/slop-forensics) | none yet |
 | [Defences](index/defences.md) | 21 | [llvm/llvm-project: AIToolPolicy.md](https://github.com/llvm/llvm-project/tree/HEAD/llvm/docs/AIToolPolicy.md) | none yet |
 
-242 entries in 13 areas, star counts from 2026-12-08. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
+241 entries in 13 areas, star counts from 2026-12-08. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
 
 <!-- index:end -->
 
@@ -95,15 +95,15 @@ It needs Python 3.9 or newer and nothing else, and it also runs as a GitHub Acti
 
 | Area | Prompts | Score without the skill | Score with it | Size of the replies |
 |---|---|---|---|---|
-| Writing | 6 | 10.2 (4.8 to 13.4) | 0.0 (0.0 to 0.0) | 282 to 290 words |
-| Code | 6 | 1.7 (1.7 to 1.7) | 0.0 (0.0 to 0.0) | 27 to 12 lines |
-| Interface design | 6 | 6.5 (5.2 to 7.5) | 0.1 (0.0 to 0.2) | 133 to 147 lines |
-| Shipping and launch | 6 | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | 119 to 135 lines |
-| Charts and diagrams | 6 | 7.0 (6.4 to 7.4) | 0.1 (0.0 to 0.1) | 34 to 72 lines |
-| Slides | 4 | 1.6 (1.2 to 2.4) | 0.0 (0.0 to 0.0) | 45 to 65 lines |
-| Agent reply style | 6 | 0.4 (0.0 to 1.3) | 0.0 (0.0 to 0.0) | 149 to 82 words |
+| Writing | 6 | 10.2 (4.8 to 13.4) | 0.0 (0.0 to 0.0) | 282 words without, 290 with |
+| Code | 6 | 1.7 (1.7 to 1.7) | 0.0 (0.0 to 0.0) | 27 lines without, 12 with |
+| Interface design | 6 | 6.5 (5.2 to 7.5) | 0.1 (0.0 to 0.2) | 133 lines without, 147 with |
+| Shipping and launch | 6 | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | 119 lines without, 135 with |
+| Charts and diagrams | 6 | 7.0 (6.4 to 7.4) | 0.1 (0.0 to 0.1) | 34 lines without, 72 with |
+| Slides | 4 | 1.6 (1.2 to 2.4) | 0.0 (0.0 to 0.0) | 45 lines without, 65 with |
+| Agent reply style | 6 | 0.4 (0.0 to 1.3) | 0.0 (0.0 to 0.0) | 149 words without, 82 with |
 
-Run [`2026-12-08-sonnet-3runs`](evals/results/2026-12-08-sonnet-3runs/), 3 runs per prompt. Shipping and launch: run [`2026-12-08-shipping`](evals/results/2026-12-08-shipping/), 3 runs per prompt. Each score is the mean of the runs, and the bracket gives the lowest and highest run. Lower scores are better. Every reply is in the run's folder, with the table for each prompt.
+Run [`2026-12-08-sonnet-3runs`](evals/results/2026-12-08-sonnet-3runs/), 3 runs per prompt. Shipping and launch: run [`2026-12-08-shipping`](evals/results/2026-12-08-shipping/), 3 runs per prompt. Each score is the mean of the runs, and the bracket gives the lowest and highest run. Lower scores are better. Every reply is in the run's folder, with the table for each prompt. The code and slides skills changed after the main run; the [evals page](evals/README.md#later-runs) gives their reruns.
 
 <!-- evals:end -->
 

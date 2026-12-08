@@ -6,7 +6,7 @@ Prose that reads as machine-written: stock vocabulary, formula sentences, inflat
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md), [`writing.json`](../scorer/rules/writing.json)
 
-38 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+37 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -83,14 +83,6 @@ skill · evidence: tests · license: MIT · 1.4k stars
 A 915-word editing skill with a five-point regex score and a second pass by a different model family.
 
 Our verdict: Forbids added personality and invented evidence. The second pass sends your draft to another vendor's command line tool.
-
-### [Dodaios/ste80-humanizer](https://github.com/Dodaios/ste80-humanizer)
-
-skill · evidence: evals · license: MIT · 1.4k stars
-
-Two passes for technical prose: a tell list, then controlled technical English, with a checker.
-
-Our verdict: Strong rules on keeping facts intact. The output is a recognisable short-sentence register, and the evidence is four small eval cases.
 
 ### [theclaymethod/unslop](https://github.com/theclaymethod/unslop)
 

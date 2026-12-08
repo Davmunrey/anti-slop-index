@@ -6,19 +6,19 @@ Repositories that help an agent avoid generic output, grouped by area. Each one 
 
 ## How to read an entry
 
-- **Bold** entries are the ones to read first in their area. The others are worth knowing, and the last ones in a table serve a narrow case.
+- Each area page groups its entries under **Read first**, **Worth knowing** and **For a narrow case**. Entries written for another language come last.
 - **Kind** says what you get: a skill, a pack of skills, a rules file, a linter, a scanner, a list and so on.
-- **Evidence** is the strongest proof we found that it works. `evals` means a comparison with and without it, `benchmark` a published test set, `tests` tests of its own scripts, and `examples` sample output. A blank cell means we found none.
+- **Evidence** is the strongest proof we found that it works. `evals` means a comparison with and without it, `benchmark` a published test set, `tests` tests of its own scripts, and `examples` sample output. An entry with no evidence line has none that we found.
 - **Stars** measure reach, not quality. Read the verdict first.
 - **To make it yours**, on UI kits and design systems, names the tokens or files to change first, so the kit stops looking like its defaults.
 
 <!-- areas:start -->
 
-242 entries in 13 areas. Star counts last refreshed 2026-12-08.
+241 entries in 13 areas. Star counts last refreshed 2026-12-08.
 
 | Area | Entries | What it covers |
 |---|---|---|
-| [Writing](writing.md) | 38 | Prose that reads as machine-written: stock vocabulary, formula sentences, inflated significance, chat filler. |
+| [Writing](writing.md) | 37 | Prose that reads as machine-written: stock vocabulary, formula sentences, inflated significance, chat filler. |
 | [Documentation](docs.md) | 12 | READMEs and guides that read as generated: a wall of badges, emoji on every heading, a features list with no example, and pages that describe the code instead of the reader's task. |
 | [Code](code.md) | 19 | Agent-written code that is larger than the task: speculative abstractions, swallowed errors, comments that restate the line, tests that assert nothing. |
 | [Interface design](design.md) | 34 | Sites and apps with the default generated look: the same gradients, fonts, card grids and motion on every page. |
@@ -34,32 +34,32 @@ Repositories that help an agent avoid generic output, grouped by area. Each one 
 
 ## Best known
 
-The 20 most-starred repositories in the index, with our verdict on each. Stars measure reach. In our reading they did not track how well the rules work, so read the verdict before the number. UI kits are left out: they are what agents build with, and their stars say nothing about generic output.
+The 20 most-starred repositories in the index, with our verdict on each. Stars measure reach. In our reading they did not track how well the rules work, so read the verdict before the number. UI kits are left out: they are what agents build with, and their stars say nothing about generic output. So are the AI policies of projects such as LLVM and the Linux kernel, whose stars are the project's.
 
 | Repository | Area | Stars | Our verdict |
 |---|---|---|---|
 | [obra/superpowers](https://github.com/obra/superpowers) | [Code](code.md) | 334.6k | Not an anti-slop project as a whole. Listed for that one 580-word skill, the clearest statement of the rule. |
-| [torvalds/linux](https://github.com/torvalds/linux) | [Defences](defences.md) | 257.8k | Clear on accountability: only a human can sign the DCO. On low-effort patches it is mild, leaving each maintainer to accept, deprioritise or reject, with no thresholds. (one folder) |
 | **[multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)** | [Code](code.md) | 239.3k | The most copied text in this area. Unmeasured, has no license file, and its error-handling line has no exception for trust boundaries. |
 | **[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)** | [Code](code.md) | 206.8k | Short, and the only rules file here with an A/B benchmark: about half the code at the same correctness, by the author's own runs. |
-| **[anthropics/skills](https://github.com/anthropics/skills)** | [Interface design](design.md), [Documentation](docs.md), [Slides](slides.md) | 205.6k | The leanest baseline. Names five default looks to avoid, its own vendor's cream and terracotta among them. No detector and no evals. (one folder) |
+| **[anthropics/skills](https://github.com/anthropics/skills)** | [Interface design](design.md), [Documentation](docs.md), [Slides](slides.md) | 205.6k | The leanest baseline. Names five default looks to avoid, its own vendor's cream and terracotta among them. No detector and no evals. (only `frontend-design`) |
 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | [Interface design](design.md) | 160.7k | Good accessibility checklist. As an anti-slop source it works against the goal: it picks a look by category, and its data returns glass for SaaS and purple for AI products. |
-| [garrytan/gstack](https://github.com/garrytan/gstack) | [Code](code.md) | 142.9k | Huge and opinionated as a whole. The gate-integrity file is the best catalogue of its kind we read, and its notes warn against gaming the scanner's score. (one folder) |
+| [garrytan/gstack](https://github.com/garrytan/gstack) | [Code](code.md) | 142.9k | Huge and opinionated as a whole. The gate-integrity file is the best catalogue of its kind we read, and its notes warn against gaming the scanner's score. (only `review`) |
 | **[Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill)** | [Interface design](design.md) | 126.9k | Best mechanism for variety and the best file on copy tells. Also the heaviest load here, with about 65,000 words of references and house rules that form their own template. |
 | **[JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman)** | [Agent reply style](chat-style.md) | 125.5k | Good core rules and candid numbers: 3% less output than a plain request to be concise, and about no change in total cost. Only the 740-word skill matters here. |
 | **[pbakaus/impeccable](https://github.com/pbakaus/impeccable)** | [Interface design](design.md) | 123.7k | The most engineered source, and the only one that enforces a size budget on its own context. Its launcher fetches a binary on first run. |
-| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | [Code](code.md), [Shipping and launch](shipping.md) | 123.4k | Listed for this file and two siblings that target agent shortcuts directly. Behavioural eval cases are defined, with no published results. (one folder) |
-| [nexu-io/open-design](https://github.com/nexu-io/open-design) | [Interface design](design.md) | 111.5k | A product first. This one file is relevant, and it is adapted from referodesign/refero_skill. Several bundled skills come from repositories listed elsewhere here. (one folder) |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | [Code](code.md), [Shipping and launch](shipping.md) | 123.4k | Listed for this file and two siblings that target agent shortcuts directly. Behavioural eval cases are defined, with no published results. (only `constraint-driven-development`) |
+| [nexu-io/open-design](https://github.com/nexu-io/open-design) | [Interface design](design.md) | 111.5k | A product first. This one file is relevant, and it is adapted from referodesign/refero_skill. Several bundled skills come from repositories listed elsewhere here. (only `craft`) |
 | [tt-a1i/archify](https://github.com/tt-a1i/archify) | [Charts and diagrams](dataviz.md) | 105.7k | Strong validation. Its default look, dark with cyan and one monospace font throughout, is what two other entries list as the main tell of a generated diagram. |
-| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | [Video and motion](video.md) | 97.2k | A generator first. Sharp on two points others miss: a ban only moves the model to its next default, and a score out of 10 finds nothing to fix. (one folder) |
+| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | [Video and motion](video.md) | 97.2k | A generator first. Sharp on two points others miss: a ban only moves the model to its next default, and a score out of 10 finds nothing to fix. (only `hyperframes`) |
 | **[cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design)** | [Charts and diagrams](dataviz.md) | 80.5k | The only source we read that names the tells of generated diagrams and checks connectors by script. No blind evals. |
 | **[blader/humanizer](https://github.com/blader/humanizer)** | [Writing](writing.md) | 78.1k | The reference list, at about 5,400 words. No evals of its own, and in two third-party tests it changed facts more often than rivals built to preserve them. |
 | [thedaviddias/Front-End-Checklist](https://github.com/thedaviddias/Front-End-Checklist) | [Shipping and launch](shipping.md) | 75.0k | Broad and ranked by priority, from security headers to privacy notices and share images. Some rules overlap, such as four on compressing images, and the MCP server is hosted by the author. |
 | **[Nutlope/hallmark](https://github.com/Nutlope/hallmark)** | [Interface design](design.md) | 68.4k | The best-evidenced design skill. Its own eval shows a ban list alone doing far worse than bans plus process. Made by Together AI, which it promotes. |
 | **[ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd)** | [Agent reply style](chat-style.md) | 65.3k | Clear, short and widely adopted. Its results file is honest: a blind eval gain of about 0.4 points, a release gate that failed, and one rule that caused a regression. |
-| [ghostty-org/ghostty](https://github.com/ghostty-org/ghostty) | [Defences](defences.md) | 65.1k | Short, blunt and enforced: first-time contributors need a maintainer's vouch or their PRs are closed. Maintainers are exempt, which the file states openly. (one folder) |
+| [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | [Writing](writing.md) | 65.1k | Among the most careful tell lists we read. Evals are defined, one requiring that clean copy be left alone, with no published results for the copy skills. (only `copywriting`) |
+| **[emilkowalski/skills](https://github.com/emilkowalski/skills)** | [Interface design](design.md) | 63.6k | The best motion source: a frequency test before any animation, and a skill that only removes motion and knows what breaks. Each skill opens with a canned first reply. |
 
-Where an entry is one folder of a larger repository, the count is for the whole repository and the verdict is for the folder.
+Where an entry is one folder or file of a larger repository, the count is for the whole repository and the verdict is for that part.
 
 <!-- areas:end -->
 

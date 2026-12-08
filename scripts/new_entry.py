@@ -56,7 +56,7 @@ def main() -> int:
         return 1
     write_entry(path, entry)
     print(f"wrote {path}\nFill in summary, verdict and evidence, then run:\n"
-          "  python3 scripts/build_index.py && python3 scripts/validate.py")
+          "  python3 scripts/build_index.py && python3 scripts/build_site.py && python3 scripts/validate.py")
     return 0
 
 

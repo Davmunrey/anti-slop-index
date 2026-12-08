@@ -84,7 +84,7 @@ The score is weighted hits per 1,000 words for prose and per 100 lines for code,
 
 Every rule carries its sources and at least two test cases each way, with one for every alternative in its pattern. CI rejects a rule without them.
 
-We also ran every rule over work that people wrote before 2022: 1.3 million words of manuals and 449,000 lines of library code, the example gallery of matplotlib and 21 slide decks. The Spanish rules ran over 890,000 words of licences and help pages and over 60 Wikipedia articles. Each run found rules that matched things their titles do not describe, and the notes list each one and its fix:
+We also ran every rule except the two in `writing-any` over work that people wrote before 2022: 1.3 million words of manuals and 449,000 lines of library code, the example gallery of matplotlib and 21 slide decks. The Spanish rules ran over 890,000 words of licences and help pages and 60 Wikipedia articles. Each run found rules that matched things their titles do not describe, and the notes list each one and its fix:
 
 - [Manuals and code](../evals/results/2026-12-08-human-text/README.md)
 - [Charts and decks](../evals/results/2026-12-08-human-charts-decks/README.md)
