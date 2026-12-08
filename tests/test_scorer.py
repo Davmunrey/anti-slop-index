@@ -129,6 +129,14 @@ OTHER_LANGUAGES = {
            "Zmiany są niewielkie, ale poprawiają dwa błędy, które zgłosili użytkownicy, i nie jest to duża praca. "),
     "ca": ("L'equip va llegir la proposta al matí i va decidir que la versió nova sortirà al març. "
            "Els canvis són petits, però corregeixen dos errors que els usuaris havien assenyalat. "),
+    "cs": ("Tým si návrh přečetl ráno a rozhodl, že nová verze vyjde v březnu. "
+           "Změny jsou malé, ale opravují dvě chyby, které nahlásili uživatelé, a není to velká práce. "),
+    "sl": ("Ekipa je predlog prebrala zjutraj in se odločila, da bo nova različica izšla marca. "
+           "Spremembe so majhne, vendar odpravljajo dve napaki, ki so jih prijavili uporabniki. "),
+    "ms": ("Pasukan itu membaca cadangan pada waktu pagi dan memutuskan bahawa versi baharu akan dikeluarkan "
+           "pada bulan Mac. Perubahan ini kecil, tetapi ia membaiki dua ralat kerana ia boleh mengganggu kerja. "),
+    "lt": ("Komanda ryte perskaitė pasiūlymą ir nusprendė, kad nauja versija bus išleista kovo mėnesį. "
+           "Pakeitimai nedideli, bet jie ištaiso dvi klaidas, apie kurias pranešė naudotojai. "),
     "ru": ("Команда прочитала предложение утром и решила, что новая версия выйдет в марте. "
            "Изменения небольшие, но они исправляют две ошибки, о которых сообщили пользователи. "),
     "zh": "团队在上午读完了提案，决定新版本在三月发布。改动不大，但修复了用户报告的两个错误。",
@@ -212,6 +220,11 @@ class OtherLanguages(unittest.TestCase):
                 expected = "other" if code in ("ru", "zh", "ja") else code
                 self.assertEqual(slop_score.guess_language(text * repeats), expected)
                 self.assertEqual(slop_score.detect_domains(Path("a.md"), text * repeats), ["writing-any"])
+
+    def test_english_full_of_words_other_languages_share_stays_english(self):
+        text = ("I want to do it today and then go to the shop, so I need to leave now. Do you want to "
+                "come too? I think it is a good idea to go in the morning, and I can do the rest on Monday. ") * 3
+        self.assertEqual(slop_score.guess_language(text), "en")
 
     def test_terse_english_stays_english(self):
         self.assertEqual(slop_score.guess_language(SLIDE_BULLETS), "en")

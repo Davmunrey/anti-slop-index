@@ -4,6 +4,7 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+- The language guess now compares only the words a language does not share with English, so Slovenian *in* or Polish *to* no longer count as English. Czech, Slovenian and Lithuanian prose were guessed as English and Malay as Indonesian. Each README translation is now guessed as its own language, and no English file in the repository changed its guess.
 - New area, Documentation: 12 entries on READMEs and developer docs, with three critical verdicts on templates that produce the generic README. The reading notes in `research/docs.md` list 13 patterns of generated docs, each named by at least two sources.
 - New area, UI kits and design systems: the libraries agents build with, each judged on how far its defaults lead to the generic look. Entries there carry a new field, `make_it_yours`: the tokens or files to change first.
 - Prose in a language other than English or Spanish now gets `writing-any`: only the checks that look the same in every language. Before, it got the English rules, and French prose was guessed as Spanish. The guess now compares the function words of English, Spanish and 24 other languages written in the Latin script. Chinese and Japanese text counts one word per character.
