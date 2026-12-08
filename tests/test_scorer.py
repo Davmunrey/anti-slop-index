@@ -141,6 +141,49 @@ OTHER_LANGUAGES = {
            "Изменения небольшие, но они исправляют две ошибки, о которых сообщили пользователи. "),
     "zh": "团队在上午读完了提案，决定新版本在三月发布。改动不大，但修复了用户报告的两个错误。",
     "ja": "チームは午前中に提案を読み、新しいバージョンを三月に出すと決めた。変更は小さいが、利用者が報告した二つの不具合を直す。",
+    "uk": ("Команда прочитала пропозицію вранці й вирішила, що нова версія вийде в березні. "
+           "Зміни невеликі, але вони виправляють дві помилки, про які повідомили користувачі. "),
+    "bg": ("Екипът прочете предложението сутринта и реши, че новата версия ще излезе през март. "
+           "Промените са малки, но поправят две грешки, за които съобщиха потребителите. "),
+    "el": ("Η ομάδα διάβασε την πρόταση το πρωί και αποφάσισε ότι η νέα έκδοση θα κυκλοφορήσει τον Μάρτιο. "
+           "Οι αλλαγές είναι μικρές, αλλά διορθώνουν δύο σφάλματα που ανέφεραν οι χρήστες. "),
+    "he": "הצוות קרא את ההצעה בבוקר והחליט שהגרסה החדשה תצא במרץ. השינויים קטנים, אבל הם מתקנים שתי שגיאות שהמשתמשים דיווחו עליהן. ",
+    "ar": "قرأ الفريق الاقتراح في الصباح وقرر أن الإصدار الجديد سيصدر في مارس. التغييرات صغيرة، لكنها تصلح خطأين أبلغ عنهما المستخدمون. ",
+    "fa": "تیم پیشنهاد را صبح خواند و تصمیم گرفت که نسخه جدید در ماه مارس منتشر شود. تغییرات کوچک است، اما دو خطایی را که کاربران گزارش کرده بودند برطرف می‌کند. ",
+    "ko": "팀은 오전에 제안서를 읽고 새 버전을 3월에 내기로 했다. 변경은 작지만 사용자가 보고한 두 가지 오류를 고친다. ",
+    "th": "ทีมอ่านข้อเสนอในตอนเช้าและตัดสินใจว่าเวอร์ชันใหม่จะออกในเดือนมีนาคม การเปลี่ยนแปลงมีไม่มาก แต่แก้ข้อผิดพลาดสองข้อที่ผู้ใช้แจ้งมา ",
+    "nb": ("Teamet leste forslaget om morgenen og bestemte at den nye versjonen kommer i mars. Endringene er "
+           "små, men de retter to feil som brukerne meldte inn. Det blir ikke mye arbeid, og vi har gått "
+           "gjennom det meste allerede. "),
+    "da": ("Holdet læste forslaget om morgenen og besluttede, at den nye version kommer i marts. Ændringerne "
+           "er små, men de retter to fejl, som brugerne havde meldt. Det bliver ikke meget arbejde, og vi har "
+           "set på det meste allerede. "),
+    "sv": ("Teamet läste förslaget på morgonen och bestämde att den nya versionen kommer ut i mars. Ändringarna "
+           "är små, men de rättar två fel som användarna har rapporterat, och det är inte mycket arbete. "),
+    "fi": ("Tiimi luki ehdotuksen aamulla ja päätti, että uusi versio julkaistaan maaliskuussa. Muutokset ovat "
+           "pieniä, mutta ne korjaavat kaksi virhettä, jotka käyttäjät ilmoittivat, ja se on myös helppo testata. "),
+    "hu": ("A csapat reggel elolvasta a javaslatot, és úgy döntött, hogy az új verzió márciusban jelenik meg. "
+           "A változások kicsik, de két hibát is kijavítanak, amelyet a felhasználók jelentettek, és ez nem sok munka. "),
+    "ro": ("Echipa a citit propunerea dimineața și a hotărât că noua versiune va apărea în martie. Modificările "
+           "sunt mici, dar corectează două erori pe care le-au semnalat utilizatorii, și nu este multă muncă. "),
+    "sk": ("Tím si návrh prečítal ráno a rozhodol, že nová verzia vyjde v marci. Zmeny sú malé, ale opravujú "
+           "dve chyby, ktoré nahlásili používatelia, a nie je to veľká práca. "),
+    "hr": ("Tim je ujutro pročitao prijedlog i odlučio da nova verzija izlazi u ožujku. Promjene su male, ali "
+           "ispravljaju dvije pogreške koje su prijavili korisnici, i to nije velik posao. "),
+    "tr": ("Ekip öneriyi sabah okudu ve yeni sürümün mart ayında çıkmasına karar verdi. Değişiklikler küçük, "
+           "ancak kullanıcıların bildirdiği iki hatayı düzeltiyor ve bu çok fazla iş değil. "),
+    "id": ("Tim membaca usulan itu pada pagi hari dan memutuskan bahwa versi baru akan dirilis pada bulan Maret. "
+           "Perubahannya kecil, tetapi memperbaiki dua kesalahan yang dilaporkan oleh pengguna, dan ini tidak sulit. "),
+    "vi": ("Nhóm đã đọc đề xuất vào buổi sáng và quyết định rằng phiên bản mới sẽ ra mắt vào tháng Ba. Các thay "
+           "đổi không lớn, nhưng chúng sửa hai lỗi mà người dùng đã báo cáo, và đây là việc không khó. "),
+}
+# Languages that share a script with a language the guesser names, and must not get its rules.
+UNNAMED_LANGUAGES = {
+    "be": ("Каманда прачытала прапанову раніцай і вырашыла, што новая версія выйдзе ў сакавіку. "
+           "Змены невялікія, але яны выпраўляюць дзве памылкі, пра якія паведамілі карыстальнікі. "),
+    "sr": ("Тим је ујутру прочитао предлог и одлучио да нова верзија изађе у марту. "
+           "Измене су мале, али исправљају две грешке које су пријавили корисници. "),
+    "ur": "ٹیم نے صبح تجویز پڑھی اور فیصلہ کیا کہ نیا ورژن مارچ میں جاری ہوگا۔ تبدیلیاں چھوٹی ہیں، لیکن یہ صارفین کی بتائی ہوئی دو غلطیاں ٹھیک کرتی ہیں۔ ",
 }
 SLIDE_BULLETS = "\n".join(["- Revenue up 12% in Q3", "- Churn down to 2.1%", "- Two new regions live",
                             "- Hiring plan on track", "- Next: pricing review", "- Risks: supplier delay"] * 4)
@@ -213,13 +256,34 @@ if __name__ == "__main__":
 
 
 class OtherLanguages(unittest.TestCase):
-    def test_prose_in_another_language_gets_only_the_checks_that_hold_everywhere(self):
+    def test_prose_in_another_language_gets_its_own_rules_or_the_checks_that_hold_everywhere(self):
+        have = set(slop_score.available_domains())
         for code, text in OTHER_LANGUAGES.items():
             with self.subTest(language=code):
                 repeats = 3 if code not in ("zh", "ja") else 4
-                expected = "other" if code in ("ru", "zh", "ja") else code
-                self.assertEqual(slop_score.guess_language(text * repeats), expected)
-                self.assertEqual(slop_score.detect_domains(Path("a.md"), text * repeats), ["writing-any"])
+                self.assertEqual(slop_score.guess_language(text * repeats), code)
+                domain = f"writing-{code}" if f"writing-{code}" in have else "writing-any"
+                self.assertEqual(slop_score.detect_domains(Path("a.md"), text * repeats), [domain])
+
+    def test_a_language_that_shares_a_script_does_not_get_its_neighbours_rules(self):
+        for code, text in UNNAMED_LANGUAGES.items():
+            with self.subTest(language=code):
+                self.assertEqual(slop_score.guess_language(text * 3), "other")
+                self.assertEqual(slop_score.detect_domains(Path("a.md"), text * 3), ["writing-any"])
+
+    def test_text_in_decomposed_form_matches_the_same_rules(self):
+        import unicodedata
+        for domain in slop_score.available_domains():
+            rules = slop_score.load_rules(domain)
+            for rule in rules["rules"]:
+                for example in rule.get("should_match", []):
+                    decomposed = unicodedata.normalize("NFD", example)
+                    if decomposed == example:
+                        continue
+                    with self.subTest(rule=rule["id"], example=example):
+                        found = {f["id"] for f in slop_score.score_text(decomposed, domain, rules)["findings"]}
+                        found |= {n["id"] for n in slop_score.score_text(decomposed, domain, rules)["notices"]}
+                        self.assertIn(rule["id"], found)
 
     def test_english_full_of_words_other_languages_share_stays_english(self):
         text = ("I want to do it today and then go to the shop, so I need to leave now. Do you want to "
@@ -237,6 +301,15 @@ class OtherLanguages(unittest.TestCase):
         self.assertEqual(slop_score.count_words("团队在上午"), 5)
         self.assertEqual(slop_score.count_words("新しいバージョン v2 release"), 8 + 2)
         self.assertEqual(slop_score.count_words("plain English words"), 3)
+
+    def test_marks_inside_a_word_do_not_split_it(self):
+        self.assertEqual(slop_score.count_words("שָׁלוֹם עוֹלָם"), 2)
+        self.assertEqual(slop_score.count_words("café"), slop_score.count_words("cafe\u0301"))
+
+    def test_each_thai_letter_counts_as_a_word_and_its_marks_do_not(self):
+        # ที่ is a consonant with two marks above it; น้ำ a consonant, a mark and a vowel.
+        self.assertEqual(slop_score.count_words("ที่"), 1)
+        self.assertEqual(slop_score.count_words("น้ำ"), 2)
 
     def test_a_bold_label_list_in_chinese_is_counted(self):
         text = "\n".join(f"- **要点{i}**：说明内容。" for i in range(8)) + "\n" + OTHER_LANGUAGES["zh"] * 4

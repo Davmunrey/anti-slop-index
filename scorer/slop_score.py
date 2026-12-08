@@ -10,9 +10,10 @@
 The score is weighted hits per 1,000 words for prose and per 100 non-blank
 lines for everything else. It only sees surface patterns: a low score does not
 mean the work is good, and a high score means a reader will probably notice.
-Rules live in scorer/rules/<domain>.json. When the area is guessed, prose in Spanish is
-scored with writing-es, and prose in another language with writing-any, the checks that
-hold in every language. Standard library only.
+Rules live in scorer/rules/<domain>.json. When the area is guessed, prose in a language with
+its own rules, such as Spanish, is scored with writing-<code>, such as writing-es, and prose
+in any other language with writing-any, the checks that hold in every language. Standard
+library only.
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 RULES_DIR = Path(__file__).resolve().parent / "rules"
@@ -68,21 +70,29 @@ FUNCTION_WORDS = {code: frozenset(words.split()) for code, words in {
           "nog door ze er als om aan",
     "pl": "się nie jest że jak ale przez być są oraz który która które w z na do i to co od",
     "sv": "och att det som är för på med inte av till en ett den de har jag om",
-    "da": "og at det som er for på med ikke af til en et den de har jeg om",
-    "nb": "og at det som er for på med ikke av til en et den de har jeg om",
-    "fi": "ja ei että joka mutta kun ovat myös tämä se on oli",
-    "cs": "se je že na v s z jsou není ale také který to jako pro",
-    "sk": "sa je že na v s z sú nie ale aj ktorý to ako pre",
-    "hu": "az és hogy nem egy van meg csak már vagy de is",
+    # Danish and Bokmål share most short words. The words after "om" are spelt differently in the two.
+    "da": "og at det som er for på med ikke af til en et den de har jeg om "
+          "noget meget hvad gennem bliver efter",
+    "nb": "og at det som er for på med ikke av til en et den de har jeg om "
+          "noe mye hva gjennom blir ble etter seg meg deg",
+    "fi": "ja ei että joka mutta kun ovat myös tämä se on oli hän hänen sen niin kuin sekä jos mukaan vuonna "
+          "jonka olivat ollut jälkeen kanssa aikana",
+    "cs": "se je že na v s z jsou není ale také který to jako pro od po za byl byla bylo které která nebo ze při",
+    "sk": "sa je že na v s z sú nie ale aj ktorý to ako pre od po za bol bola bolo ktoré ktorá alebo pri",
+    "hu": "az és hogy nem egy van meg csak már vagy de is volt mint pedig még majd ez azt amely aki után "
+          "között szerint által valamint lett ami",
     "ro": "și în de la cu nu pe care este mai din sunt o un",
     "ca": "el la els les de i que amb és això però aquest aquesta per un una",
-    "tr": "ve bir bu için ile da de olarak çok değil ne",
-    "id": "dan yang di ini itu dengan untuk tidak adalah dari ke akan bisa karena saja yaitu sudah",
-    "ms": "dan yang di ini itu dengan untuk tidak dari ke akan ialah boleh kerana sahaja iaitu daripada",
-    "vi": "và của có là không được cho này những các một với",
+    "tr": "ve bir bu için ile da de olarak çok değil ne olan gibi daha sonra kadar ise ancak fakat veya "
+          "göre arasında tarafından",
+    "id": "dan yang di ini itu dengan untuk tidak adalah dari ke akan bisa karena saja yaitu sudah bahwa",
+    "ms": "dan yang di ini itu dengan untuk tidak dari ke akan boleh kerana sahaja iaitu bahawa selepas",
+    "vi": "và của có là không được cho này những các một với đã sẽ trong cũng khi từ đến về theo nhưng như "
+          "thì để ở bởi tại nhiều người",
     "sw": "na ya wa kwa ni katika hii za",
     "fil": "ang ng mga sa na ay ito",
-    "lt": "ir kad yra su į ne tai kaip bet ar iš o per apie taip dėl nuo prie už jei",
+    "lt": "ir kad yra su į ne tai kaip bet ar iš o per apie taip dėl nuo prie už jei buvo kuris kuri "
+          "kurie kurių jų dar kai nes arba tarp iki savo",
     "lv": "un ir ka ar no uz kas par arī bet vai tas šo kā lai pie",
     "et": "ja ei on et ning see kui ka mis aga oma või nagu ole",
     "hr": "je i u na da se za od su kao ali ne",
@@ -93,9 +103,24 @@ MIN_GUESS_WORDS = 50
 # tuned with. Every other language needs 8%: Slavic and Baltic ones inflect where others use short words.
 GUESS_FLOOR = {"es": 0.15}
 MIN_GUESS_LETTERS = 100
-# Han characters, hiragana and katakana. Text in these scripts has no spaces between words, so each
-# character counts as one word, as word processors count them.
-_CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+# Han characters, hiragana, katakana and Thai letters. Text in these scripts has no spaces between
+# words, so each character counts as one word, as word processors count Chinese and Japanese.
+_CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u0e01-\u0e30\u0e32\u0e33\u0e3f-\u0e46\u0e4f-\u0e5b]")
+# Combining marks: vowel and tone marks in Thai, vowel points in Hebrew and Arabic, accents typed as a
+# separate character. They sit inside a word, so they are removed before words are counted.
+_MARKS = {cp: None for cp in range(0x300, 0x10000) if unicodedata.category(chr(cp)).startswith("M")}
+_KANA = re.compile(r"[\u3040-\u30ff]")
+# Scripts other than Latin, each with the language it names. Arabic and Cyrillic are each written by
+# several languages, so letters only one of them uses decide between them (see _script_language).
+_SCRIPTS = {
+    "cjk": re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]"),
+    "ko": re.compile(r"[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]"),
+    "th": re.compile(r"[\u0e00-\u0e7f]"),
+    "el": re.compile(r"[\u0370-\u03ff\u1f00-\u1fff]"),
+    "he": re.compile(r"[\u0590-\u05ff\ufb1d-\ufb4f]"),
+    "arabic": re.compile(r"[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]"),
+    "cyrillic": re.compile(r"[\u0400-\u052f]"),
+}
 _LATIN_LETTER = re.compile(r"[A-Za-z\u00c0-\u024f]")
 _LETTER = re.compile(r"[^\W\d_]")
 
@@ -164,6 +189,8 @@ def find_hits(text: str, rule: dict, unit: str) -> list[re.Match]:
 
 
 def score_text(text: str, domain: str, rules: dict | None = None) -> dict:
+    # Composed accents, so a pattern with é also matches an e followed by a combining accent.
+    text = unicodedata.normalize("NFC", text)
     rules = rules or load_rules(domain)
     unit = rules.get("unit", "lines")
     if unit == "words":
@@ -209,22 +236,60 @@ def score_text(text: str, domain: str, rules: dict | None = None) -> dict:
 
 
 def count_words(prose: str) -> int:
-    """Words in prose. Each Han, hiragana or katakana character counts as one word."""
+    """Words in prose. Each Han, hiragana, katakana or Thai character counts as one word."""
+    prose = prose.translate(_MARKS)
     return len(_WORD.findall(_CJK.sub(" ", prose))) + len(_CJK.findall(prose))
 
 
+def _share(letters: str, chars: str) -> int:
+    return sum(letters.count(c) for c in chars)
+
+
+def _script_language(letters: str) -> str:
+    """The language of text written mostly in a script other than Latin, or "other"."""
+    counts = {name: len(pattern.findall(letters)) for name, pattern in _SCRIPTS.items()}
+    script = max(counts, key=lambda name: counts[name])
+    n = counts[script]
+    if n < 0.5 * len(letters):
+        return "other"
+    if script == "cjk":
+        # Japanese mixes kana with Han characters; Chinese uses no kana.
+        return "ja" if len(_KANA.findall(letters)) >= 0.1 * n else "zh"
+    if script == "he":
+        return "other" if _share(letters, "\u05f0\u05f1\u05f2") else "he"  # Yiddish digraphs
+    if script == "arabic":
+        if _share(letters, "ٹڈڑںےۓہټډړږښګڼېۍڕڵۆێەۇۈۋ") >= 0.01 * n:
+            return "other"  # Urdu, Pashto, Kurdish, Uyghur
+        persian = _share(letters, "پچژگ")
+        if persian >= 0.01 * n or _share(letters, "یک") > _share(letters, "يكة"):
+            return "fa"
+        return "ar"
+    if script == "cyrillic":
+        if _share(letters, "ўђћјљњџѓќѕәғқңөұүһҳҷӣӯҗ") >= 0.01 * n:
+            return "other"  # Belarusian, Serbian, Macedonian, Kazakh, Mongolian and others
+        uk, ru, bg = _share(letters, "іїєґ"), _share(letters, "ыэё"), _share(letters, "ъ")
+        if uk and not letters.count("и"):
+            return "other"  # Belarusian, which writes і where Ukrainian writes и
+        if uk > ru + bg:
+            return "uk"
+        if bg > ru:
+            return "bg"
+        return "ru" if ru else "other"
+    return script
+
+
 def guess_language(text: str) -> str:
-    """Return the language of prose as a code: "en", "es", another code such as "fr", or "other"
-    for a script other than Latin. Short texts count as English.
+    """Return the language of prose as a code: "en", "es", another code such as "fr" or "ru", or
+    "other" for a language the guesser cannot name. Short texts count as English.
 
     Another language needs positive evidence: most letters in a script other than Latin, or that
     language's function words. Few English words alone is not enough, because terse English, such
     as slide bullets, has few of them.
     """
-    prose = prose_view(text)
-    letters = len(_LETTER.findall(prose))
-    if letters >= MIN_GUESS_LETTERS and len(_LATIN_LETTER.findall(prose)) < 0.5 * letters:
-        return "other"
+    prose = prose_view(unicodedata.normalize("NFC", text))
+    letters = "".join(_LETTER.findall(prose))
+    if len(letters) >= MIN_GUESS_LETTERS and len(_LATIN_LETTER.findall(letters)) < 0.5 * len(letters):
+        return _script_language(letters)
     words = [w.lower() for w in _WORD.findall(prose)]
     if len(words) < MIN_GUESS_WORDS:
         return "en"
@@ -243,7 +308,8 @@ def guess_language(text: str) -> str:
 
 def localise(domains: list[str], text: str) -> list[str]:
     """Swap an area for its rules in the text's language: writing becomes writing-es for Spanish,
-    and writing-any, the checks that hold in every language, for a language with no rules."""
+    writing-ru for Russian and so on, and writing-any, the checks that hold in every language, for
+    a language with no rules of its own."""
     language = guess_language(text) if "writing" in domains else "en"
     if language == "en":
         return domains
