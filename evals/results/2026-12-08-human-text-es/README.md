@@ -45,5 +45,5 @@ When the scorer guesses the area of a prose file, it now also guesses whether th
 ## Limits
 
 - The text is licences, help and interface strings. Six rules never fired on it, so this run says nothing about how often they fire on ordinary Spanish prose. The patterns most likely to appear in such prose are in E002 (*juega un papel clave* is common in the press), E003, E004 (*cabe señalar* in academic writing), E006 and E007.
-- The next step is a run over Spanish prose written before 2022, such as press articles and essays. There was none on the machine. [Issue 11](https://github.com/Davmunrey/anti-slop-index/issues/11) tracks the Spanish rules.
+- The next step is a run over Spanish prose written before 2022, such as press articles and essays. There was none on the machine. A [later run](../2026-12-08-wikipedia-es/README.md) used 60 Wikipedia articles. [Issue 11](https://github.com/Davmunrey/anti-slop-index/issues/11) tracks the Spanish rules.
 - Each Spanish source we read is small and new, with a handful of stars. Their authors write Spanish natively, as far as we can tell, but none publishes a measurement of how often a pattern appears in model output against human text.
