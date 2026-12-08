@@ -14,6 +14,7 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 - The validator now asks each rule for two sources, two examples each way, and an example for every alternative in its pattern. 114 alternatives had none and now have one. W018 gained its second source.
 - The weekly refresh rebuilds the site as well as the README tables, and its pull request now shows the checks that `main` requires.
 - A scorer rule can name an `ignore` pattern. W021, dash density, uses one to skip the dash that separates a term from its description in a list, a numbered section title or an empty table cell. Human files above 6 on writing fell from 44 to 11, and no eval score changed. `scripts/false_positives.py` now drops page navigation from HTML and reads a line break in the source as a space.
+- `evals/blind_sheet.py` builds a blind comparison sheet from an eval run: each prompt with its two replies as A and B in a random order, one question, and a CSV of answers. A second command counts the answers against a key that raters never see. No comparison has been run yet.
 
 ## 0.1.0 (2026-12-07)
 

@@ -122,7 +122,7 @@ We answered each eval prompt six times with Claude Sonnet 5.5, three times with 
 
 Read the table with five cautions:
 
-- The scorer counts some of the same patterns the skills warn about. A lower score shows that the model followed the skill. It does not show that readers prefer the result, and we have not run a blind comparison by people.
+- The scorer counts some of the same patterns the skills warn about. A lower score shows that the model followed the skill. It does not show that readers prefer the result, and we have not run a blind comparison by people. `evals/blind_sheet.py` builds the sheet for one, and an [issue](https://github.com/Davmunrey/anti-slop-index/issues/9) asks for raters.
 - It is one model, and runs differ. Without the skill the writing score was 12.2 and 13.4 in two runs and 4.8 in the third, and one prompt explains most of the gap.
 - We fixed four rules after reading the replies and scored them again. The fixes took six hits from replies with the skill and four from replies without it. The notes give both scorings.
 - The scorer cannot see an invented fact or a missing error handler. On two prompts that supplied no facts, the model without the skill made them up every time, and the invented product descriptions score zero. In one code prompt, two of the three shorter scripts written with the skill crash at the first unreadable file, and they score zero too.

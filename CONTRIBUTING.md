@@ -126,6 +126,15 @@ The runner calls the `claude` command line tool, so it uses your own account. To
 
 A change that does not move the numbers, or moves them the wrong way, will not be merged, however sensible it sounds. The scorer counts some of the same patterns the skills warn about, so a better score shows that the skill is followed. It does not show that readers prefer the result. Say so if you have evidence of the second kind.
 
+To gather that evidence, build a blind sheet from a run and give it to people who did not write the skill:
+
+```bash
+python3 evals/blind_sheet.py evals/results/2026-12-08-sonnet-3runs --out blind/
+python3 evals/blind_sheet.py --tally blind/key.json answers/*.csv
+```
+
+The sheet shows each prompt with its two replies as A and B in a random order. Raters pick one or no preference, write one line on why, and save their answers as a CSV file. The key stays with you. The tally lists every answer with its reason, then the totals for each area. Chart scripts in Python are left out until someone renders them.
+
 ## Tooling and docs
 
 Scripts use the standard library only. Add a test in `tests/` for any change to `scorer/slop_score.py`. Documentation has to pass the project's own writing rules, which the validator checks.
