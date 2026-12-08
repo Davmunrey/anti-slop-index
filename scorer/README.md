@@ -66,6 +66,16 @@ slop-score draft.md
 
 All three run the same scorer, with the same options as `scorer/slop_score.py`.
 
+### A badge for your README
+
+If your CI runs the scorer, this badge says so and links here. It claims only that the scorer runs on your text, not that the text is good or that a person wrote it.
+
+[![Scored with Anti-Slop Index](https://img.shields.io/badge/anti--slop-scored-474C54?style=flat-square&labelColor=6B7078)](https://github.com/Davmunrey/anti-slop-index)
+
+```markdown
+[![Scored with Anti-Slop Index](https://img.shields.io/badge/anti--slop-scored-474C54?style=flat-square&labelColor=6B7078)](https://github.com/Davmunrey/anti-slop-index)
+```
+
 ## What it checks
 
 It has rules for seven areas: writing, code, interface markup, chart scripts, slides, chat replies, and gaps that leave a shipped app exposed, such as a key in the browser bundle. Writing also has a first set of rules for Spanish, `writing-es`. The area is guessed from the file type, and the language from the text. Prose in Spanish gets the Spanish rules. Prose in any other language gets `writing-any`, which holds only the two checks that look the same in every language: emoji used as headings or list markers, and a bold label on every list item. A language gets rules about wording only when two sources written in it name the same tells. Code files get the code rules and the shipping rules together.

@@ -5,6 +5,14 @@
 
 # Anti-Slop Index
 
+[![CI](https://img.shields.io/github/actions/workflow/status/Davmunrey/anti-slop-index/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Davmunrey/anti-slop-index/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/Davmunrey/anti-slop-index?style=flat-square&label=release&labelColor=6B7078&color=474C54)](https://github.com/Davmunrey/anti-slop-index/releases/latest)
+[![License: CC BY 4.0 for the content, Apache 2.0 for the code](https://img.shields.io/badge/license-CC%20BY%204.0%20%2B%20Apache%202.0-474C54?style=flat-square&labelColor=6B7078)](#license-and-credit)
+[![Python 3.9 or newer](https://img.shields.io/badge/python-3.9%2B-474C54?style=flat-square&labelColor=6B7078)](scorer/README.md#run-it)
+[![No dependencies outside the Python standard library](https://img.shields.io/badge/dependencies-none-474C54?style=flat-square&labelColor=6B7078)](pyproject.toml)
+[![Installs as a Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-474C54?style=flat-square&labelColor=6B7078)](#use-the-skills)
+[![Scored with Anti-Slop Index](https://img.shields.io/badge/anti--slop-scored-474C54?style=flat-square&labelColor=6B7078)](scorer/README.md#a-badge-for-your-readme)
+
 A curated index of the repositories that help you avoid generic AI output, a set of short skills distilled from them, and a scorer that tells you whether any of it works.
 
 It covers writing, documentation, code, interface design, the UI kits agents build with, shipping an app, charts, slides, images, video, agent reply style, and tools that measure slop or defend against it.
@@ -87,7 +95,7 @@ draft.md  [writing]  99 words  score 135.0 per 1,000 words
   W001  x1   Not X, but Y: L3 "It's not just about flexibility, it's"
 ```
 
-It needs Python 3.9 or newer and nothing else, and it also runs as a GitHub Action, a pre-commit hook or a command installed with pip. It sees surface patterns only: a low score does not mean the work is good, and no score says who wrote a text. The [scorer's page](scorer/README.md) has the setup for each, the limits, and how every rule was tested on work people wrote.
+It needs Python 3.9 or newer and nothing else, and it also runs as a GitHub Action, a pre-commit hook or a command installed with pip. It sees surface patterns only: a low score does not mean the work is good, and no score says who wrote a text. The [scorer's page](scorer/README.md) has the setup for each, the limits, and how every rule was tested on work people wrote. If your CI runs it, a [badge](scorer/README.md#a-badge-for-your-readme) can say so.
 
 ## Does it work
 
@@ -122,6 +130,8 @@ Claude agents did the reading, directed by the maintainer, and cloned and ran no
 ## Contribute
 
 Add a repository, propose a scorer rule, or improve a skill. Each has a template and an automated check, and [CONTRIBUTING.md](CONTRIBUTING.md) walks through all three. Skill changes need eval numbers, and rule changes need examples that should and should not match.
+
+Questions and ideas that are not yet an issue go to [Discussions](https://github.com/Davmunrey/anti-slop-index/discussions).
 
 If the index saved you time, a star helps other people find it.
 
