@@ -11,6 +11,8 @@ It covers writing, documentation, code, interface design, the UI kits agents bui
 
 [The index](#the-index) · [Use the skills](#use-the-skills) · [Score your work](#score-your-work) · [Does it work](#does-it-work) · [Why an index](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
 
+Translations: [Español](i18n/README.es.md) · [Português](i18n/README.pt-BR.md) · [Français](i18n/README.fr.md) · [Deutsch](i18n/README.de.md) · [日本語](i18n/README.ja.md) · [简体中文](i18n/README.zh-CN.md) · [한국어](i18n/README.ko.md) · [Русский](i18n/README.ru.md) · [all 47 languages](i18n/README.md)
+
 ## The index
 
 Each area has its own page with every entry, what it does and our verdict on it.

@@ -35,6 +35,10 @@ DOGFOOD_DOCS = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.
                 "REVIEW.md", "CHANGELOG.md", "BRAND.md", "index/README.md", "scorer/README.md",
                 "evals/README.md"]
 
+I18N_DIR = ROOT / "i18n"
+TRANSLATION_RE = re.compile(r"^README\.[a-z]{2,3}(?:-[A-Z]{2})?\.md$")
+_LINK = re.compile(r"\]\(([^)\s]+)\)|\b(?:src|srcset)=\"([^\"]+)\"")
+_CODE_BLOCK = re.compile(r"^```.*?^```", re.S | re.M)
 REPO_RE = re.compile(r"^[\w.-]+/[\w.-]+$")
 RULE_ID_RE = re.compile(r"^[A-Z]{1,2}\d{3}$")
 EVASION_RE = re.compile(r"bypass(es|ing)?\s+(ai\s+)?detect|undetectab|turnitin|watermark\s+remov", re.I)
@@ -303,12 +307,56 @@ def check_generated() -> None:
         fail(rel(path), "out of date: run python3 scripts/build_site.py")
 
 
+def check_translations() -> None:
+    """Each translated README keeps the links, code blocks and credit line of i18n/SOURCE.md,
+    and i18n/README.md lists exactly the translations that exist."""
+    source = I18N_DIR / "SOURCE.md"
+    if not source.exists():
+        return
+    src = source.read_text(encoding="utf-8")
+    links, code = link_targets(src), _CODE_BLOCK.findall(src)
+    credit = next((line for line in src.splitlines() if line.startswith("> Based on Anti-Slop Index")), None)
+    for target in links:
+        if not re.match(r"[a-z]+:|#", target) and not (I18N_DIR / target.split("#")[0]).exists():
+            fail("i18n/SOURCE.md", f"link to {target}, which does not exist")
+    listing_path = I18N_DIR / "README.md"
+    listing = listing_path.read_text(encoding="utf-8") if listing_path.exists() else ""
+    listed = set(re.findall(r"\]\((README\.[\w-]+\.md)\)", listing))
+    for path in sorted(I18N_DIR.glob("README.*.md")):
+        where = rel(path)
+        if not TRANSLATION_RE.match(path.name):
+            fail(where, "name a translation README.<language code>.md, such as README.pt-BR.md")
+            continue
+        text = path.read_text(encoding="utf-8")
+        if link_targets(text) != links:
+            fail(where, "its links differ from i18n/SOURCE.md: keep every link target, in the same order")
+        if _CODE_BLOCK.findall(text) != code:
+            fail(where, "its code blocks differ from i18n/SOURCE.md: copy them unchanged")
+        if credit and credit not in text:
+            fail(where, "keep the credit line in English, word for word")
+        if path.name not in listed:
+            fail(where, "not listed in i18n/README.md")
+    for name in sorted(listed):
+        if not (I18N_DIR / name).exists():
+            fail("i18n/README.md", f"lists {name}, which does not exist")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for name in re.findall(r"\]\(i18n/([^)#\s]+)\)", readme):
+        if not (I18N_DIR / name).exists():
+            fail("README.md", f"links to i18n/{name}, which does not exist")
+
+
+def link_targets(text: str) -> list[str]:
+    """Targets of Markdown links and images, and of src and srcset attributes, in order."""
+    return [a or b for a, b in _LINK.findall(text)]
+
+
 def check_own_writing() -> None:
     rules = writing_rules()
     if not rules:
         return
     files = ([ROOT / name for name in DOGFOOD_DOCS] + sorted(SKILLS_DIR.glob("*/*.md"))
-             + sorted((ROOT / "evals" / "results").glob("*/README.md")))
+             + sorted((ROOT / "evals" / "results").glob("*/README.md")) + sorted(I18N_DIR.glob("*.md")))
+    loaded = {"writing": rules}
     for path in files:
         if not path.exists():
             continue
@@ -316,7 +364,10 @@ def check_own_writing() -> None:
         for start, end in build_index.QUOTED_REGIONS:  # generated tables quote other projects
             if start in text and end in text:
                 text = text.split(start, 1)[0] + text.split(end, 1)[1]
-        result = slop_score.score_text(text, "writing", rules)
+        domain = slop_score.localise(["writing"], text)[0]  # a translation gets its language's rules
+        if domain not in loaded:
+            loaded[domain] = slop_score.load_rules(domain)
+        result = slop_score.score_text(text, domain, loaded[domain])
         if result["score"] > DOC_MAX_SCORE:
             top = ", ".join(f"{f['id']} x{f['hits']}" for f in result["findings"][:4])
             fail(rel(path), f"scores {result['score']} on our own writing rules "
@@ -324,7 +375,8 @@ def check_own_writing() -> None:
 
 
 def main() -> int:
-    for check in (check_rules, check_index, check_skills, check_generated, check_own_writing):
+    for check in (check_rules, check_index, check_skills, check_generated, check_translations,
+                  check_own_writing):
         check()
     if errors:
         print(f"{len(errors)} problem(s):\n", file=sys.stderr)

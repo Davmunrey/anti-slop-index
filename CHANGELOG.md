@@ -4,6 +4,7 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+- The README in 47 languages, in `i18n/`. Claude translated each one from `i18n/SOURCE.md`, an English text with no counts or generated tables, so a translation does not go stale when an entry is added. No native speaker has checked one yet, and each says so at the top. The validator checks that every translation keeps the source's links, code blocks and credit line, and a new issue form takes corrections.
 - The language guess now compares only the words a language does not share with English, so Slovenian *in* or Polish *to* no longer count as English. Czech, Slovenian and Lithuanian prose were guessed as English and Malay as Indonesian. Each README translation is now guessed as its own language, and no English file in the repository changed its guess.
 - New area, Documentation: 12 entries on READMEs and developer docs, with three critical verdicts on templates that produce the generic README. The reading notes in `research/docs.md` list 13 patterns of generated docs, each named by at least two sources.
 - New area, UI kits and design systems: the libraries agents build with, each judged on how far its defaults lead to the generic look. Entries there carry a new field, `make_it_yours`: the tokens or files to change first.
