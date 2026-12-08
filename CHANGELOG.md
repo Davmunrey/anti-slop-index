@@ -4,6 +4,7 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+- Prose in a language other than English or Spanish now gets `writing-any`: only the checks that look the same in every language. Before, it got the English rules, and French prose was guessed as Spanish. The guess now compares the function words of English, Spanish and 24 other languages written in the Latin script. Chinese and Japanese text counts one word per character.
 - The README is a quarter of its old length. Each area has its own page in `index/`, generated from the entries, and the scorer and the evals each have a page of their own for the details the README used to carry.
 - A new area, Shipping and launch, with 12 entries: launch and production-readiness checklists for people and for agents.
 - A seventh skill, `anti-slop-shipping`, distilled from them. It asks for access checks on the server, keys kept out of the browser, every state of every screen and the account flows past sign-up, lists apart the steps only the owner can take, and reports readiness as verified, missing or not checked.
