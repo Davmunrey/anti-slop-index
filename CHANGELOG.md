@@ -2,7 +2,7 @@
 
 Changes a reader of the index or a user of the skills would notice. Dates are year, month, day.
 
-## Unreleased
+## 0.4.0 (2026-12-09)
 
 - Writing rules for 30 more languages: French, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Czech, Slovak, Hungarian, Romanian, Russian, Ukrainian, Bulgarian, Croatian, Greek, Turkish, Arabic, Hebrew, Persian, Lithuanian, Chinese, Japanese, Korean, Vietnamese, Thai and Indonesian. That is 362 rules, from 3 to 21 per language, each named by at least two sources written separately in that language. The sources are in `research/languages.md`. Every set ran over Wikipedia articles from before 2022: 13 rules were cut and 30 narrowed because they matched ordinary writing, and no article scored above 3 after the changes. Results in `evals/results/2026-12-09-wikipedia-languages/`. No native speaker has checked them yet.
 - The language guess names text in other scripts. Before, any text mostly outside the Latin alphabet came back as "other" and got `writing-any`. Now Hangul, kana, Han, Thai, Greek and Hebrew each name a language, and letters only one language uses decide between Russian, Ukrainian and Bulgarian and between Arabic and Persian. Belarusian, Serbian Cyrillic, Urdu and Yiddish still get `writing-any`, not a neighbour's rules. Of the Wikipedia articles above, all but three get their own language's rules.
