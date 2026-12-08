@@ -71,6 +71,8 @@ def compile_rule(rule: dict) -> re.Pattern:
     flags = re.M
     for ch in rule.get("flags", "i"):
         flags |= {"i": re.I, "s": re.S, "x": re.X}[ch]
+    if "ignore" in rule:
+        re.compile(rule["ignore"], flags)  # fail early, like the main pattern
     if "phrases" in rule:
         alternatives = []
         for phrase in rule["phrases"]:
@@ -95,7 +97,12 @@ def load_rules(domain: str) -> dict:
 def find_hits(text: str, rule: dict, unit: str) -> list[re.Match]:
     scope = rule.get("scope") or ("prose" if unit == "words" else "raw")
     view = prose_view(text) if scope == "prose" else raw_view(text)
-    return list(rule["_re"].finditer(view))
+    hits = list(rule["_re"].finditer(view))
+    if hits and rule.get("ignore"):
+        # A hit that starts inside a match of the rule's ignore pattern does not count.
+        spans = [m.span() for m in re.compile(rule["ignore"], rule["_re"].flags).finditer(view)]
+        hits = [h for h in hits if not any(a <= h.start() < b for a, b in spans)]
+    return hits
 
 
 def score_text(text: str, domain: str, rules: dict | None = None) -> dict:

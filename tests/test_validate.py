@@ -34,5 +34,21 @@ class Branches(unittest.TestCase):
         self.assertEqual(validate.untested_branches(rule, "lines"), [])
 
 
+class IgnoreBranches(unittest.TestCase):
+    def test_every_ignore_alternative_needs_a_should_not_match_example(self):
+        rule = regex_rule("\u2014", "It works \u2014 mostly.")
+        rule["ignore"] = r"^Term\b[^\n]*|\|[ \t]*\u2014[ \t]*\|"
+        rule["should_not_match"] = ["Term \u2014 what it means"]
+        self.assertEqual(validate.unused_ignore_branches(rule, "words"), [r"\|[ \t]*\u2014[ \t]*\|"])
+        rule["should_not_match"].append("| a | \u2014 |")
+        self.assertEqual(validate.unused_ignore_branches(rule, "words"), [])
+
+    def test_an_example_the_bare_pattern_misses_does_not_count(self):
+        rule = regex_rule("\u2014", "It works \u2014 mostly.")
+        rule["ignore"] = r"^Term\b[^\n]*"
+        rule["should_not_match"] = ["Term: what it means", "No dash here."]
+        self.assertEqual(validate.unused_ignore_branches(rule, "words"), [r"^Term\b[^\n]*"])
+
+
 if __name__ == "__main__":
     unittest.main()

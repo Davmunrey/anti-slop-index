@@ -56,7 +56,7 @@ Files of at least 200 words or 20 lines, each scored as a whole. A score of 6 is
 
 These rules match the pattern they describe, and people write that pattern too. We kept them as they are.
 
-- W021, dash density, puts 34 of the 44 writing files above 6. Most are PostgreSQL index pages that list `COMMAND — purpose` on every line, so the rule counts a separator as if it were a dash inside a sentence. One pattern cannot tell the two apart. This has its own [issue](https://github.com/Davmunrey/anti-slop-index/issues/17).
+- W021, dash density, put 34 of the 44 writing files above 6. Most were PostgreSQL index pages that list `COMMAND — purpose` on every line, so the rule counted a separator as if it were a dash inside a sentence. It was fixed after this check: see [the section below](#w021-and-the-html-conversion-fixed-afterwards).
 - W013 counts the bold parameter names that API references put at the start of each list item.
 - C001, C004, C008 and C010 find comments that start with "Get the", banner comments, empty handlers and `except ImportError: pass` in the standard library. People wrote all of them, and each rule's allowance forgives a few per file.
 - D009, D011 and D013 find "John Doe" in examples, a pulse on loading placeholders, and a left border on quotes and highlighted code lines.
@@ -66,6 +66,25 @@ These rules match the pattern they describe, and people write that pattern too. 
 Before this check, 114 alternatives inside regex rules had no should-match example that reached them, so nothing had shown that they match at all. Each now has one. Writing them turned up one narrow branch: `the future of X is here` does not match when X has a hyphen. The words in phrase lists are compiled in one way, so they are not tested one by one.
 
 Every rule now has at least two should-match and two should-not-match examples, and at least two sources. W018 had one source. It now names [unslop](https://github.com/theclaymethod/unslop), whose scanner has a pattern for "whether you're X or Y", and [no_ai_slop_writing_rules](https://github.com/realrossmanngroup/no_ai_slop_writing_rules), which lists the phrase. The validator now enforces all three, so a new rule cannot arrive with an untested alternative.
+
+## W021 and the HTML conversion, fixed afterwards
+
+Two changes followed the [issue on W021](https://github.com/Davmunrey/anti-slop-index/issues/17).
+
+- `false_positives.py` read HTML badly in three ways. It kept the navigation bar at the top and bottom of each page. It kept the line breaks of the HTML source, so one sentence could end up on two lines. And it ran table cells together. It now drops the navigation, reads a line break in the source as a space, and puts a `|` between cells.
+- A rule can now name an `ignore` pattern, and a hit that starts inside a match of it does not count. W021 uses one to skip a dash that only separates a term from its description. That covers three or more lines in a row that each give a short label and one dash, a numbered section title such as `F.1. name — purpose`, and a dash alone in a table cell. The validator asks for a should-not-match example for every alternative of an ignore pattern.
+
+| | W021 hits | Writing files above 6 |
+|---|---|---|
+| Before either change | 1,934 | 44 of 1,092 |
+| The new HTML conversion | 1,664 | 27 of 1,051 |
+| The new conversion and the new W021 | 743 | 11 of 1,051 |
+
+The new conversion leaves 41 fewer files with 200 words or more, because their navigation bars no longer count. With whole sentences on one line, W001 finds 39 hits in the two HTML manuals where it found 13. They are the same kind: "not only" with "but", which the rule counts on purpose, and two cases of "This is not a bug; it is". W021 now puts no human file above 6. The 11 files left are above 6 for other rules: W013 in four API pages, W001 in three short pages where one "not only" with "but" is enough, W014 in two and W006 in two.
+
+Three limits stay. A list of two items still counts, and so does one numbered item such as `1. It works — mostly.` A run of three short sentences that each hold one dash is skipped like a list. In replies the common form of that run is a list item with a bold label, `**Speed** — fast`, and W013 still counts the bold label.
+
+No eval score changed. We scored the writing replies of both full eval runs with the old and the new rule, and each one kept its score.
 
 ## Limits
 

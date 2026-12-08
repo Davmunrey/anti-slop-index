@@ -6,7 +6,8 @@
     python3 scripts/validate.py
 
 Checks index entries, scorer rules (each rule is tested against its own
-examples, and every alternative in a pattern needs an example), skills (size budget, credit line, no commands or outside links),
+examples, and every alternative in a pattern or in its ignore pattern needs an
+example), skills (size budget, credit line, no commands or outside links),
 that the README tables and the site in docs/ are current, and that our own
 docs pass our own scorer.
 """
@@ -153,6 +154,23 @@ def untested_branches(rule: dict, unit: str) -> list[str]:
     return missing
 
 
+def unused_ignore_branches(rule: dict, unit: str) -> list[str]:
+    """Alternatives of a rule's ignore pattern that remove no hit from any should_not_match example."""
+    if not rule.get("ignore"):
+        return []
+    bare = {k: v for k, v in rule.items() if k != "ignore"}
+    branches = regex_branches(rule["ignore"])
+    flags = rule["_re"].flags
+    unused = []
+    for n, branch in enumerate(branches):
+        before = re.compile("|".join(branches[:n]), flags).groups if n else 0
+        probe = dict(rule, ignore="()" * before + branch)
+        if not any(len(slop_score.find_hits(s, probe, unit)) < len(slop_score.find_hits(s, bare, unit))
+                   for s in rule.get("should_not_match", [])):
+            unused.append(branch)
+    return unused
+
+
 def check_rules() -> None:
     seen: dict[str, str] = {}
     for path in sorted(RULES_DIR.glob("*.json")):
@@ -204,6 +222,8 @@ def check_rules() -> None:
             if "regex" in rule:
                 for branch in untested_branches(rule, unit):
                     fail(tag, f"no should_match example reaches the alternative {branch!r}")
+            for branch in unused_ignore_branches(rule, unit):
+                fail(tag, f"no should_not_match example shows the ignore alternative {branch!r} at work")
 
 
 def split_skill(text: str):
