@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The weekly refresh starts this on its own branch: see refresh.yml.
+  workflow_dispatch:
 
 permissions:
   contents: read

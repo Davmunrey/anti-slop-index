@@ -3,8 +3,9 @@ name: Refresh index stats
 # Weekly: update stars, last push, archived flag and license for every entry,
 # then open a pull request. Needs "Allow GitHub Actions to create and approve
 # pull requests" switched on under Settings > Actions > General.
-# Pull requests opened with GITHUB_TOKEN do not start the CI workflow, so this
-# workflow runs the same checks itself before it opens one.
+# A pull request opened with GITHUB_TOKEN does not start the CI workflow by
+# itself. This workflow runs the same checks before it opens one, and then
+# starts CI on the branch so the pull request shows the checks main requires.
 
 on:
   schedule:
@@ -14,6 +15,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
   refresh:
@@ -36,6 +38,7 @@ jobs:
           python3 scripts/validate.py
           python3 -m unittest discover -s tests
       - uses: peter-evans/create-pull-request@v8
+        id: pr
         with:
           branch: bot/refresh-stats
           delete-branch: true
@@ -43,3 +46,8 @@ jobs:
           commit-message: Refresh index stats
           body-path: ${{ runner.temp }}/notes.txt
           labels: index
+      - name: Start CI on the pull request branch
+        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run ci.yml --ref bot/refresh-stats
