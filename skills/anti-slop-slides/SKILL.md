@@ -31,7 +31,7 @@ A generated deck is recognisable from the thumbnails: the same layout on every s
 
 ## Look
 
-14. Choose fonts and colours on purpose: two families at most, one accent, and something other than the tool's defaults. The default blue, the purple gradient and the cream page each need a reason.
+14. Take fonts and colours from what you were given: the organisation's brand, a style guide, a template the deck must fit. If none is given, keep the tool's plain theme and change only what the content needs. Do not invent a look for an unbranded deck: an invented look becomes the model's next default and repeats across unrelated decks. Either way, two font families at most and one accent.
 15. Fit the occasion. A stage keynote can carry atmosphere. A business review wants a plain ground and the numbers.
 16. Dark title and closing slides around light content is a known template. Use it when it helps this deck.
 17. Keep text as editable text. Do not deliver a slide as a flat image.
@@ -47,7 +47,7 @@ A generated deck is recognisable from the thumbnails: the same layout on every s
 ## Do not over-correct
 
 - An instruction to put a punchy takeaway on every slide produces slogan titles. A plain statement or an honest question is fine.
-- The sources disagree on which fonts are safe. What they share is that you choose, and stop at two.
+- The sources disagree on which fonts are safe. They agree on two families at most.
 - Generous space and a full slide are both defensible. Padding with ornament is neither.
 
 ---

@@ -39,7 +39,7 @@ So the project does three things:
 | [`anti-slop-code`](skills/anti-slop-code/SKILL.md) | writing, editing or reviewing code | 660 |
 | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) | making or reviewing a chart, plot, dashboard figure or diagram | 797 |
 | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) | designing or building a web page, app screen or component | 798 |
-| [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) | writing or building a slide deck or presentation in any format | 664 |
+| [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) | writing or building a slide deck or presentation in any format | 696 |
 | [`anti-slop-writing`](skills/anti-slop-writing/SKILL.md) | writing or editing prose that people will read, such as documents, emails, posts, READMEs and reports | 793 |
 
 <!-- skills:end -->
