@@ -4,7 +4,7 @@ This file is for an AI agent working in this repository. People should read [CON
 
 ## What the project is
 
-A curated index of anti-slop repositories (`index/`), six short skills distilled from them (`skills/`), a scorer that counts detectable tells (`scorer/`), and an eval runner that compares output with and without a skill (`evals/`). The README tables and the site in `docs/` are generated.
+A curated index of anti-slop repositories (`index/`), seven short skills distilled from them (`skills/`), a scorer that counts detectable tells (`scorer/`), and an eval runner that compares output with and without a skill (`evals/`). The README tables and the site in `docs/` are generated.
 
 ## Commands
 

@@ -130,7 +130,7 @@ slop-score draft.md
 
 All three run the same scorer, with the same options as `scorer/slop_score.py`.
 
-It has rules for six areas: writing, code, interface markup, chart scripts, slides and chat replies. Writing also has a first set of rules for Spanish, `writing-es`. The area is guessed from the file type, prose in Spanish gets the Spanish rules, and `--domain` sets the area by hand.
+It has rules for seven areas: writing, code, interface markup, chart scripts, slides, chat replies, and gaps that leave a shipped app exposed, such as a key in the browser bundle. Writing also has a first set of rules for Spanish, `writing-es`. The area is guessed from the file type, prose in Spanish gets the Spanish rules, and `--domain` sets the area by hand.
 
 The score is weighted hits per 1,000 words for prose and per 100 lines for code, markup and chart scripts. It sees surface patterns only. A low score does not mean the work is good, and a page can avoid every rule and still say nothing. A high score means a reader will probably notice.
 
