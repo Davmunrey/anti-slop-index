@@ -14,7 +14,8 @@ The skill is written in our own words. These are the projects whose ideas it dra
 | 10 | Shape and colour need a meaning | carnot-tech/jinba-consulting-pptx-skill, skthewimp/karthik-data-visualization-skill |
 | 11, 13 | No interface furniture, no workflow residue | carnot-tech/jinba-consulting-pptx-skill, op7418/guizang-ppt-skill, tw93/Kami |
 | 12 | No emoji icons or icon rows | carnot-tech/jinba-consulting-pptx-skill, felipebasurto/unslop-ui |
-| 14 to 16 | Chosen fonts and colours, fitted to the occasion | zarazhangrui/frontend-slides, skthewimp/karthik-data-visualization-skill, anthropics/skills (pptx), op7418/guizang-ppt-skill |
+| 14 | Fonts and colours from the brief; with none, the tool's plain theme | eduardo-de-bastiani/slideshow-skill, skthewimp/karthik-data-visualization-skill, anthropics/skills (pptx) |
+| 15, 16 | A look fitted to the occasion | zarazhangrui/frontend-slides, skthewimp/karthik-data-visualization-skill, op7418/guizang-ppt-skill |
 | 17, 22 | Editable text; surgical edits | eduardo-de-bastiani/slideshow-skill |
 | 18, 21 | Render and inspect; cap the repair rounds | anthropics/skills (pptx), LearnPrompt/humanize-ppt, op7418/guizang-ppt-skill |
 
@@ -22,7 +23,7 @@ The skill is written in our own words. These are the projects whose ideas it dra
 
 | Topic | What the sources say, and what we chose |
 |---|---|
-| Fonts | One skill bans system fonts, one requires them so the file works offline, one prefers Aptos or Arial, and one says never default to Aptos. Rule 14 keeps what they share: choose, and stop at two families. |
+| Fonts | One skill bans system fonts, one requires them so the file works offline, one prefers Aptos or Arial, and one says never default to Aptos. Rule 14 keeps what they share, two families at most. With no brand or template in the brief it keeps the tool's plain theme, close to slideshow-skill, which keeps system fonts so a deck works offline. |
 | Icons | The pptx skill wants a visual on every slide and suggests icons in coloured circles. karthik bans icons and ornament, and two other sources list icon rows as a tell. Rule 12 asks for visuals that carry information. |
 | Titles | Academic and consulting sources want full-sentence action titles. karthik rejects crafted aphorisms and allows a plain label or a question. Rule 5 asks for the message in plain words. |
 | Whitespace | One consulting linter requires the body to be mostly full. Others want generous space. Rule 7 states the shared point. |
@@ -30,7 +31,7 @@ The skill is written in our own words. These are the projects whose ideas it dra
 
 ## Evidence worth knowing
 
-- frontend-slides notes that once the usual fonts are banned, models converge on a new one. Our [eval run of 2026-12-08](../../evals/results/2026-12-08-sonnet-3runs/README.md) saw the same: asked to choose on purpose, the model named Georgia in 10 of 12 decks and used a rust accent in 8. A [rerun](../../evals/results/2026-12-08-skill-rerun/README.md) with rule 14 asking for a reason tied to the deck moved the titles to Helvetica Neue in 7 decks and kept the rust accent in 7, so rule 14 is unchanged until a wording does better.
+- frontend-slides notes that once the usual fonts are banned, models converge on a new one. Our [eval run of 2026-12-08](../../evals/results/2026-12-08-sonnet-3runs/README.md) saw the same: asked to choose on purpose, the model named Georgia in 10 of 12 decks and used a rust accent in 8. A [rerun](../../evals/results/2026-12-08-skill-rerun/README.md) with rule 14 asking for a reason tied to the deck moved the titles to Helvetica Neue in 7 decks and kept the rust accent in 7, A [second attempt](../../evals/results/2026-12-08-slides-plain/README.md) took the look from the brief and kept the plain theme when the brief gave none: no deck used the rust accent or a chosen title font, and the change was adopted. genjutsu and motionmaxxing make the same point in other areas: a named replacement, or a house style, becomes the next default.
 - Only one source ships a tested linter for decks (jinba), and its licence forbids commercial use. We restated ideas and reused no text or code.
 - tw93/Kami has eval cases with score gates for documents and decks. The other sources offer examples or render checks.
 - None of the sources measures whether an audience follows the deck better. The rules are practice from people who build decks.
