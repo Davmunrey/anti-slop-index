@@ -1,0 +1,39 @@
+# The evals
+
+An eval gives the same model the same prompts with and without a skill, and compares the replies. The prompts are in [prompts/](prompts/), one file per area, and every published run is in [results/](results/), with each reply as it came back.
+
+[Back to the project](../README.md)
+
+## The main run
+
+We answered each eval prompt six times with Claude Sonnet 5.5, three times with a neutral instruction and three times with the skill added, and scored all 204 replies with the [scorer](../scorer/README.md). Averaged over the three runs, the score with the skill was lower for 21 of the 34 prompts and equal for 13. No prompt scored higher. In all 13 ties every reply scored zero. The table is in the [README](../README.md#does-it-work), and the [notes on the run](results/2026-12-08-sonnet-3runs/README.md) give the score of every run, what we saw when we read the replies, and the four rules we fixed.
+
+Read it with five cautions:
+
+- The scorer counts some of the same patterns the skills warn about. A lower score shows that the model followed the skill. It does not show that readers prefer the result, and we have not run a blind comparison by people. `blind_sheet.py` builds the sheet for one, and an [issue](https://github.com/Davmunrey/anti-slop-index/issues/9) asks for raters.
+- It is one model, and runs differ. Without the skill the writing score was 12.2 and 13.4 in two runs and 4.8 in the third, and one prompt explains most of the gap.
+- We fixed four rules after reading the replies and scored them again. The fixes took six hits from replies with the skill and four from replies without it. The notes give both scorings.
+- The scorer cannot see an invented fact or a missing error handler. On two prompts that supplied no facts, the model without the skill made them up every time, and the invented product descriptions score zero. In one code prompt, two of the three shorter scripts written with the skill crash at the first unreadable file, and they score zero too.
+- A skill can swap one default for another. With the slides skill, 10 of 12 decks chose the same serif face and 8 the same kind of rust accent. Without it, none did. The slides skill has changed since, and the table shows the version before the change.
+
+## Later runs
+
+- [Code skill rerun](results/2026-12-08-skill-rerun/README.md). After the main run we changed one item in the code skill. All three word-count scripts then reported the unreadable file and exited with a failure status.
+- [Slides without a house look](results/2026-12-08-slides-plain/README.md). A first change to the slides skill moved its default look without removing it, so we did not adopt it. A second change takes fonts and colours from the brief, and keeps the tool's plain theme when the brief gives none. In three runs no deck used the serif face or the rust accent. One criterion set before that run failed, a slogan title in one deck, and the change was adopted anyway. The notes give the reasons.
+- [Reply-style habits](results/2026-12-08-chat-style-habits/README.md). The reply-style prompts in the main run invited no opener or offer, and both arms scored close to zero. This run added six prompts that invite them: a user who is upset, one who is wrong and sure of it, and a follow-up after a wrong answer, among others. Without the skill, all three replies to the wrong answer opened with an apology and all three replies to a first SQL query opened with praise. With the skill, none did.
+- [Shipping](results/2026-12-08-shipping/README.md). Every reply scored zero in both arms, so the scorer shows no difference. A rubric written in advance and graded blind did. With the skill, all three summary routes capped the model's tokens and set a timeout, against none without it, and all 18 replies kept what was verified apart from what was missing or not checked, against none without it. Without the skill the model already checked ownership on every query and kept keys out of the browser. The replies with the skill were 41% longer.
+- The [first run](results/2026-12-07-sonnet/README.md), with one run per prompt, is kept for comparison.
+
+Every problem named here has an [issue](https://github.com/Davmunrey/anti-slop-index/issues).
+
+## Run it yourself
+
+On your own account and model:
+
+```bash
+python3 evals/run_evals.py --domain writing --runs 3
+```
+
+To test another model or agent, export the prompts with `--dump-jobs`, save the replies, and score them with `--score`. Details are in [run_evals.py](run_evals.py).
+
+A change to a skill needs a run like this before it is merged. [CONTRIBUTING.md](../CONTRIBUTING.md) says what the pull request should show.

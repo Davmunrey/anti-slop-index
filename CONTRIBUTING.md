@@ -42,7 +42,7 @@ The entry then links to that folder, and one repository can have an entry in mor
 
 When GitHub cannot name a license (it reports `custom` or `none`), or the entry points at a folder, the weekly refresh asks a maintainer to read the license file. After you read it, set `license` to what the file says and `github_license` to what GitHub reports. The refresh stays quiet about that entry until GitHub's answer changes.
 
-Then rebuild the README tables and validate:
+Then rebuild the README tables and the area pages, and validate:
 
 ```bash
 python3 scripts/build_index.py
