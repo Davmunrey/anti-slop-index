@@ -33,3 +33,4 @@ The skill is written in our own words. These are the projects whose ideas it dra
 - Ponytail reports about half the code at unchanged correctness across 39 tasks, by its author's own benchmark.
 - deslop-GPT's published evals show that deletion-first rules over-delete: recall of simplifications rose while preservation of behaviour fell. That is why the cleanup section defaults to preserving.
 - No source shows that a comment rule or a banned-word rule improves correctness. They improve reading.
+- A flat ban on log-and-continue went too far in our [eval run of 2026-12-08](../../evals/results/2026-12-08-sonnet-3runs/README.md): two of three word-count scripts written with the skill dropped their error handling. Rule 11 now bans the failure the caller never hears about, which is what the sources object to. In the [rerun](../../evals/results/2026-12-08-skill-rerun/README.md), all three scripts reported each unreadable file and exited with a failure status.

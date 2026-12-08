@@ -36,7 +36,7 @@ So the project does three things:
 | Skill | Use it when you are | Words |
 |---|---|---|
 | [`anti-slop-chat-style`](skills/anti-slop-chat-style/SKILL.md) | replying in a chat or agent session | 547 |
-| [`anti-slop-code`](skills/anti-slop-code/SKILL.md) | writing, editing or reviewing code | 631 |
+| [`anti-slop-code`](skills/anti-slop-code/SKILL.md) | writing, editing or reviewing code | 660 |
 | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) | making or reviewing a chart, plot, dashboard figure or diagram | 797 |
 | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) | designing or building a web page, app screen or component | 798 |
 | [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) | writing or building a slide deck or presentation in any format | 664 |
@@ -128,7 +128,7 @@ Read the table with five cautions:
 - The scorer cannot see an invented fact or a missing error handler. On two prompts that supplied no facts, the model without the skill made them up every time, and the invented product descriptions score zero. In one code prompt, two of the three shorter scripts written with the skill crash at the first unreadable file, and they score zero too.
 - A skill can swap one default for another. With the slides skill, 10 of 12 decks chose the same serif face and 8 the same kind of rust accent. Without it, none did.
 
-The [notes on the run](evals/results/2026-12-08-sonnet-3runs/README.md) give the score of every run, what we saw when we read the replies, and the four rules we fixed. The [first run](evals/results/2026-12-07-sonnet/README.md), with one run per prompt, is kept for comparison. Every problem named here has an [issue](https://github.com/Davmunrey/anti-slop-index/issues).
+The [notes on the run](evals/results/2026-12-08-sonnet-3runs/README.md) give the score of every run, what we saw when we read the replies, and the four rules we fixed. The [first run](evals/results/2026-12-07-sonnet/README.md), with one run per prompt, is kept for comparison. After this run we changed one item in the code skill, and a [rerun](evals/results/2026-12-08-skill-rerun/README.md) shows all three word-count scripts reporting the unreadable file and exiting with a failure status. A change to the slides skill moved its default look without removing it, so we did not adopt it. Every problem named here has an [issue](https://github.com/Davmunrey/anti-slop-index/issues).
 
 Run it yourself, on your own account and model:
 

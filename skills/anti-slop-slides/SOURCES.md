@@ -30,6 +30,7 @@ The skill is written in our own words. These are the projects whose ideas it dra
 
 ## Evidence worth knowing
 
+- frontend-slides notes that once the usual fonts are banned, models converge on a new one. Our [eval run of 2026-12-08](../../evals/results/2026-12-08-sonnet-3runs/README.md) saw the same: asked to choose on purpose, the model named Georgia in 10 of 12 decks and used a rust accent in 8. A [rerun](../../evals/results/2026-12-08-skill-rerun/README.md) with rule 14 asking for a reason tied to the deck moved the titles to Helvetica Neue in 7 decks and kept the rust accent in 7, so rule 14 is unchanged until a wording does better.
 - Only one source ships a tested linter for decks (jinba), and its licence forbids commercial use. We restated ideas and reused no text or code.
 - tw93/Kami has eval cases with score gates for documents and decks. The other sources offer examples or render checks.
 - None of the sources measures whether an audience follows the deck better. The rules are practice from people who build decks.
