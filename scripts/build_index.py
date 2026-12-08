@@ -40,18 +40,26 @@ def cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
+# Areas whose entries are not tools against generic output but what agents build with. They are
+# left out of the best-known table, where they would crowd out the projects it is meant to compare.
+NOT_IN_BEST_KNOWN = {"ui-kits"}
+
+
 def best_known(entries: list[dict], config: dict, count: int = BEST_KNOWN) -> list[str]:
-    """The most-starred repositories across every area, one row per repository."""
+    """The most-starred repositories across every area but the kits, one row per repository."""
     titles = {d["id"]: d["title"] for d in config["domains"]}
     by_repo: dict[str, list[dict]] = {}
     for entry in entries:
+        if entry["domain"] in NOT_IN_BEST_KNOWN:
+            continue
         if entry.get("repo") and (entry.get("stats") or {}).get("stars"):
             by_repo.setdefault(entry["repo"].lower(), []).append(entry)
     top = sorted(by_repo.values(), key=lambda group: -group[0]["stats"]["stars"])[:count]
     out = ["## Best known", "",
            f"The {len(top)} most-starred repositories in the index, with our verdict on each. "
            "Stars measure reach. In our reading they did not track how well the rules work, "
-           "so read the verdict before the number.", "",
+           "so read the verdict before the number. UI kits are left out: they are what agents "
+           "build with, and their stars say nothing about generic output.", "",
            "| Repository | Area | Stars | Our verdict |", "|---|---|---|---|"]
     for group in top:
         first = group[0]
