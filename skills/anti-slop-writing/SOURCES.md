@@ -1,6 +1,6 @@
 # Sources for anti-slop-writing
 
-The skill is written in our own words. These are the projects whose ideas it draws on, read on 2026-12-07. The full notes, with how many of the 19 rule sources back each pattern, are in [research/writing.md](../../research/writing.md).
+The skill is written in our own words. These are the projects whose ideas it draws on, read on 2026-12-07. Second sources for lines that had one were read on 2026-12-08 and are listed in [research/second-sources.md](../../research/second-sources.md). The full notes, with how many of the 19 rule sources back each pattern, are in [research/writing.md](../../research/writing.md).
 
 | Rules | Idea | Sources |
 |---|---|---|
@@ -10,7 +10,7 @@ The skill is written in our own words. These are the projects whose ideas it dra
 | 4 | State the claim without rejecting an alternative first | Listed by all 19 sources, first by Wikipedia: Signs of AI writing |
 | 5 | The specific fact, and the test of moving a sentence elsewhere | petergyang/no-ai-slop, FeedHive/ai-slop-detector |
 | 6, 7 | No stated importance, no trailing clause of commentary | Wikipedia: Signs of AI writing, blader/humanizer, etodanik/deslop |
-| 8 | Lead with the answer | hexiecs/talk-normal |
+| 8 | Lead with the answer | hexiecs/talk-normal, etodanik/deslop, alexgreensh/attention-span |
 | 9, 10 | Stop when the content stops; no chat residue | Wikipedia: Signs of AI writing, blader/humanizer, hexiecs/talk-normal, conorbronsdon/avoid-ai-writing |
 | 11 to 15 | Real counts, named sources, one hedge, one word per thing, literal statements | Wikipedia: Signs of AI writing, blader/humanizer, theclaymethod/unslop, petergyang/no-ai-slop |
 | 16 | Format follows content | Wikipedia: Signs of AI writing, hexiecs/talk-normal, blader/humanizer |

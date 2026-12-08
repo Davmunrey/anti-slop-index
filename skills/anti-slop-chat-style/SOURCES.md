@@ -1,12 +1,12 @@
 # Sources for anti-slop-chat-style
 
-The skill is written in our own words. These are the projects whose ideas it draws on, read on 2026-12-07. The full notes are in [research/other-media.md](../../research/other-media.md) (section F) and [research/extras.md](../../research/extras.md) (section 4).
+The skill is written in our own words. These are the projects whose ideas it draws on, read on 2026-12-07. Second sources for lines that had one were read on 2026-12-08 and are listed in [research/second-sources.md](../../research/second-sources.md). The full notes are in [research/other-media.md](../../research/other-media.md) (section F) and [research/extras.md](../../research/extras.md) (section 4).
 
 | Rules | Idea | Sources |
 |---|---|---|
 | 1, 2 | Answer first; no opener, closer or recap; the first-line and last-line test | ayghri/i-have-adhd, alexgreensh/attention-span, JuliusBrussee/caveman, NB-Corp/gpt-with-taste, hexiecs/talk-normal |
 | 3 | A requested deliverable is output bare | alexgreensh/attention-span, NB-Corp/gpt-with-taste |
-| 4 | Do the work you own | aaddrick/attention-control |
+| 4 | Do the work you own | aaddrick/attention-control, alexgreensh/attention-span, NB-Corp/gpt-with-taste |
 | 5 | A request for depth lifts the brevity rules | alexgreensh/attention-span, ayghri/i-have-adhd |
 | 6 | Never trim a warning, number, negation or condition | alexgreensh/attention-span, JuliusBrussee/caveman |
 | 7, 8 | No narration; only gaps that change what the reader does | NB-Corp/gpt-with-taste, alexgreensh/attention-span |
@@ -14,8 +14,11 @@ The skill is written in our own words. These are the projects whose ideas it dra
 | 11 | No praise; change position on evidence only | talhapythoneer/anti-sycophancy-prompt, NB-Corp/gpt-with-taste |
 | 12 | One plain statement of real uncertainty | ayghri/i-have-adhd, JuliusBrussee/caveman |
 | 13, 14 | Never invent a specific; the cause only if known | aaddrick/attention-control, ayghri/i-have-adhd (its results file) |
-| 15 | "Done" means checked | garrytan/gstack |
-| 16 to 19 | State, time, one issue, one question, stop after three failed fixes | ayghri/i-have-adhd |
+| 15 | "Done" means checked | garrytan/gstack, obra/superpowers (verification-before-completion), ehmo/slopkit (slopgent) |
+| 16 | Say where things stand; time in concrete units | ayghri/i-have-adhd, alexgreensh/attention-span (state), ehmo/slopkit (slopgent, time) |
+| 17 | Finish one issue; offer the next as a question | ayghri/i-have-adhd, alexgreensh/attention-span |
+| 18 | One question, only when it changes the result, asked last | ayghri/i-have-adhd, alexgreensh/attention-span, NB-Corp/gpt-with-taste |
+| 19 | Stop after three failed fixes and question the assumption | ayghri/i-have-adhd, obra/superpowers (systematic-debugging) |
 | 20 to 22 | Plain words, one term per thing, verbatim code | JuliusBrussee/caveman, smixs/awesome-claude-output-styles, aaddrick/attention-control |
 | Limits | The task wins; keep the style out of saved files | ayghri/i-have-adhd, JuliusBrussee/caveman |
 

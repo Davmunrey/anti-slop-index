@@ -265,7 +265,7 @@ Link: `references/aesthetic-rules.md`. Read at heading level plus selected rules
 
 ## 3. Diagrams: tells of AI-made diagrams and the positive rules
 
-Sources: diagram-design (DD), Kami `references/diagrams.md` section 7 (K), drawio-skill (DR), archify (AR). No source gives blind-test evidence that readers actually identify these as AI-made. They are practitioners' lists.
+Sources: diagram-design (DD), Kami `references/diagrams.md` section 7 (K), drawio-skill (DR), archify (AR). No source gives blind-test evidence that readers actually identify these as AI-made. They are practitioners' lists. Later note, 2026-12-08: K follows DD's skill closely, section by section, so for diagrams the two count as one source. See [second-sources.md](second-sources.md).
 
 ### Tells
 
@@ -285,7 +285,7 @@ Structure:
 
 | Tell | Source | Checkable? |
 |---|---|---|
-| An auto-layout (Mermaid) result shipped as is | DD, AR | JUDGEMENT |
+| An auto-layout (Mermaid) result shipped as is | DD. Corrected 2026-12-08: AR starts from automatic layout and does not list this | JUDGEMENT |
 | A diagram where a sentence or a table would do | DD | JUDGEMENT |
 | A three-box overview presented as an architecture diagram | K | Partly CHECKABLE (node count) |
 | A paragraph inside a node; every fact as its own card | K | CHECKABLE (text length per node) |
