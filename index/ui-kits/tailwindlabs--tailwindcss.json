@@ -1,0 +1,21 @@
+{
+  "repo": "tailwindlabs/tailwindcss",
+  "domain": "ui-kits",
+  "kind": "css-framework",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Utility-first CSS framework. Version 4 defines its whole default theme as CSS variables in one file and generates classes from them.",
+  "verdict": "Neutral by design: no brand colour, a system font, a flat reset. The generic look is a choice made from its palette: indigo or violet, slate or zinc, rounded-2xl, shadow-xl and backdrop-blur.",
+  "make_it_yours": "In your own @theme block, set --font-sans to a chosen face, add a brand scale (--color-brand-50 to 950), and lower --radius-xl/2xl and --shadow-lg/xl. --color-*: initial clears the stock palette.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 99224,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

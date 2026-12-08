@@ -1,0 +1,21 @@
+{
+  "repo": "primefaces/primevue",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Vue UI suite with styled presets (Aura, Lara, Nora, Material) or unstyled mode; this repository now receives security fixes only.",
+  "verdict": "Aura, the default preset, is Tailwind's palette: emerald primary, slate and zinc surfaces, 12px card radius. The repo is security-fixes only and new work moved to PrimeUI, so check the licence of new versions.",
+  "make_it_yours": "Override the Aura semantic primary (emerald) and colorScheme.light.surface (slate) with your own palettes, and lower the card borderRadius from {border.radius.xl}. Set a font on the page, since the preset sets none.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 14454,
+    "pushed": "2026-12-03",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

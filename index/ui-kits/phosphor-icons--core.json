@@ -1,0 +1,21 @@
+{
+  "repo": "phosphor-icons/core",
+  "domain": "ui-kits",
+  "kind": "icon-set",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Source SVGs and catalogue data for Phosphor Icons: 1,512 icons in six weights (thin, light, regular, bold, fill, duotone) on a 256-unit grid.",
+  "verdict": "The easiest way off the Lucide look: the same icons in six weights, so thin (0.75px at 24px) or duotone reads distinct. This repo holds assets and metadata; the React and web packages live elsewhere.",
+  "make_it_yours": "Pick one non-default weight for the whole product (light or thin for an editorial feel, bold or fill for a dense app) and keep duotone for a few illustrative spots.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 420,
+    "pushed": "2026-01-06",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "repo": "primer/react",
+  "domain": "ui-kits",
+  "kind": "design-system",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "React implementation of GitHub's Primer design system; colour, size and type tokens come from the separate primer/primitives package.",
+  "verdict": "Looks like GitHub: Mona Sans then system fonts, green primary button, 6px radius, focus outlines on every button. Outside developer tools it borrows GitHub's look; its design-guidance repo is archived.",
+  "make_it_yours": "Override the Primer CSS variables, starting with --button-primary-bgColor-rest and the font stack, and change --borderRadius-medium. Without that, the result reads as a GitHub page.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 3949,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

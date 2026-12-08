@@ -1,0 +1,21 @@
+{
+  "repo": "tailwindlabs/headlessui",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Unstyled, accessible React and Vue components from Tailwind Labs, made to be styled with Tailwind utility classes.",
+  "verdict": "Ships no CSS, so it adds none of the tells. Its dialog traps focus and makes the page behind inert. The look comes from the Tailwind theme you pair it with. Last push April 2026.",
+  "make_it_yours": "Style the data-hover, data-focus, data-active and data-open attributes with your own Tailwind @theme (font, colours, radius) instead of Tailwind's default palette.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 28851,
+    "pushed": "2026-04-13",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

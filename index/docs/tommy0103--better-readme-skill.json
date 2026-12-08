@@ -1,0 +1,21 @@
+{
+  "repo": "tommy0103/better-readme-skill",
+  "domain": "docs",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "summary": "A skill that audits and rewrites a README in reader-funnel order, from noffle's Art of README, with checks for tests that pin README wording.",
+  "verdict": "Good on audience mixing, duplication and stale links. It keeps badges and star charts unless the author agrees to cut them, and ships a verbatim Art of README copy with no licence stated for it.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 33,
+    "pushed": "2026-10-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

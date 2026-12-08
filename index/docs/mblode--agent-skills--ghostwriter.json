@@ -1,0 +1,21 @@
+{
+  "repo": "mblode/agent-skills",
+  "path": "skills/ghostwriter",
+  "domain": "docs",
+  "kind": "skill",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A ghostwriting skill for messages, docs and READMEs. Its README and docs references set a reader-first outline, a two-badge limit and Diataxis page types.",
+  "verdict": "The most direct counter to the template README: badges only for registry packages, no Tech Stack or Contributing sections, no emoji. Has README evals. Docs are one part of a broad skill.",
+  "evidence": "evals",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 242,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "repo": "ariakit/ariakit",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "github_license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "Unstyled, accessible React components, with experimental Solid support and an experimental Tailwind plugin that builds colour layers from your theme tokens.",
+  "verdict": "Unstyled core with careful focus handling, so it adds none of the tells. The Tailwind plugin reads your own @theme tokens. Licences differ: packages are MIT, the site app and Plus examples are not.",
+  "make_it_yours": "Style the core with your own CSS against data-focus-visible and ARIA attributes. With @ariakit/tailwind, set --color-*, --radius-* and --hue-* in your @theme. Plus examples need their own licence.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 8670,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

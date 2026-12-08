@@ -30,7 +30,7 @@ This fetches the stars, license and last push, then writes `index/writing/owner-
 | `verdict` | One sentence saying why it earns a place, or the caveat a reader should know. It can be critical. |
 | `evidence` | The strongest proof you found that it works: `none`, `examples`, `tests`, `evals` or `benchmark`. |
 
-Optional fields: `languages` (for example `["zh"]` for a Chinese-only skill), `context_words` (the size of the file an agent loads), `title` and `github_license` (see below).
+Optional fields: `languages` (for example `["zh"]` for a Chinese-only skill), `context_words` (the size of the file an agent loads), `title` and `github_license` (see below). Entries in UI kits and design systems also take `make_it_yours`: the one or two changes, named by token, variable or file, that move the kit's output furthest from its stock look. Same length limits as the verdict.
 
 When only one folder of a large repository is relevant, list the folder:
 

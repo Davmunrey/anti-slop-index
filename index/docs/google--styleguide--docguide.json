@@ -1,0 +1,22 @@
+{
+  "repo": "google/styleguide",
+  "path": "docguide",
+  "domain": "docs",
+  "kind": "field-guide",
+  "tier": "notable",
+  "license": "CC-BY-3.0",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Google's public documentation guide: README rules, documentation best practices, a short philosophy and a Markdown style guide, in five files.",
+  "verdict": "Short and plain: a README says what the package is for, who owns it and where the docs are; keep fewer, fresher docs; use Markdown over HTML. Written for internal code, so silent on badges.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 39921,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

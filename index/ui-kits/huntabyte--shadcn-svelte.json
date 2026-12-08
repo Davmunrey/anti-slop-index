@@ -1,0 +1,21 @@
+{
+  "repo": "huntabyte/shadcn-svelte",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Community Svelte port of shadcn/ui: components you copy into your app, styled with Tailwind, with a CLI and eight style presets.",
+  "verdict": "Default config is Inter, Lucide, neutral theme, 0.625rem radius; the Vega style gives rounded-xl cards with a ring and shadow-xs. A clean base that reads as generic until you set colour, font and radius.",
+  "make_it_yours": "Change --primary and --radius in your app.css theme, and pick a font other than Inter. Switch iconLibrary from lucide, or use the Hugeicons preset.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 9274,
+    "pushed": "2026-11-30",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

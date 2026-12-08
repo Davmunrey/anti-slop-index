@@ -1,0 +1,22 @@
+{
+  "repo": "tusen-ai/naive-ui",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "summary": "Vue 3 component library with 90+ components and a typed theme system: you pass a theme-overrides object in JavaScript, no CSS build step.",
+  "verdict": "Avoids most tells: green #18a058, 3px radius, bordered cards with shadow only on hover. The font is a system stack and the green marks it as Naive UI, so set fontFamily and primaryColor.",
+  "make_it_yours": "Pass themeOverrides.common with your own primaryColor (and its Hover and Pressed values) and a fontFamily that is not the system stack. Set borderRadius there too if 3px does not fit.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 18636,
+    "pushed": "2026-11-14",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

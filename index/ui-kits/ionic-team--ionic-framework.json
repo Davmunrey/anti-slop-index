@@ -1,0 +1,21 @@
+{
+  "repo": "ionic-team/ionic-framework",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Cross-platform UI toolkit of web components for iOS, Android and web apps, with Angular, React and Vue packages and per-platform styles.",
+  "verdict": "Looks like a native app, not an AI page: iOS mode uses the Apple system font and 14px buttons, Material mode uses Roboto and uppercase buttons. Primary is blue #0054e9; tertiary is violet #6030ff.",
+  "make_it_yours": "Override --ion-color-primary with its -rgb, -contrast, -shade and -tint partners, and set --ion-font-family. Choose the mode on purpose; the iOS card shadow is soft and wide.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 52796,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

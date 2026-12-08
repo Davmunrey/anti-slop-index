@@ -1,0 +1,21 @@
+{
+  "repo": "shadcn-ui/ui",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Copy-in React components on Tailwind, with Radix, Base UI or React Aria underneath. A CLI writes the theme as CSS variables into your globals.css.",
+  "verdict": "Its defaults are much of the generic look: Inter or Geist, a grey theme with a near-black primary, Lucide icons, rounded-xl cards. The default theme has no purple and no gradients.",
+  "make_it_yours": "In globals.css, replace --primary and the grey ramp in :root and .dark with your own hues, and set --font-sans and --font-heading to faces other than Inter or Geist. Lower --radius, or pick the lyra style.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 130254,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

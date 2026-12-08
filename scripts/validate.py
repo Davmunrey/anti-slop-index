@@ -107,7 +107,10 @@ def check_index() -> None:
                 fail(where, "\"github_license\" equals \"license\"; remove it")
         if "languages" in entry and not (isinstance(entry["languages"], list) and entry["languages"]):
             fail(where, "\"languages\" must be a non-empty list such as [\"en\"]")
-        for key in ("summary", "verdict"):
+        if "make_it_yours" in entry and not isinstance(entry["make_it_yours"], str):
+            fail(where, "\"make_it_yours\" must be a sentence")
+            continue
+        for key in [k for k in ("summary", "verdict", "make_it_yours") if k in entry]:
             text = entry[key]
             if not TEXT_LIMITS[0] <= len(text) <= TEXT_LIMITS[1]:
                 fail(where, f"\"{key}\" is {len(text)} characters; keep it between "

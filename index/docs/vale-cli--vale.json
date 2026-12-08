@@ -1,0 +1,20 @@
+{
+  "repo": "vale-cli/vale",
+  "domain": "docs",
+  "kind": "linter",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A command-line prose linter that turns a style guide into YAML rules and runs them in editors and CI, offline.",
+  "verdict": "The engine for enforcing docs rules in CI. It ships no opinions, and the big packages check words and punctuation; structure checks such as a badge or callout limit are rules you write.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 6489,
+    "pushed": "2026-12-05",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

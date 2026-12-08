@@ -1,0 +1,21 @@
+{
+  "repo": "NateBJones-Projects/developer-documentation-skill",
+  "domain": "docs",
+  "kind": "skill",
+  "tier": "core",
+  "license": "CC-BY-4.0 and MIT",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "A 986-word skill for READMEs, quickstarts, reference, runbooks and migration guides, with a stdlib Markdown validator and its tests.",
+  "verdict": "Strongest on truth: read the code first, never document a proposal as shipped, report what was not tested. Its validator checks structure only, and nothing covers badges or emoji.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 88,
+    "pushed": "2026-08-19",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

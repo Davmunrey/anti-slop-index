@@ -1,0 +1,21 @@
+{
+  "repo": "argyleink/open-props",
+  "domain": "ui-kits",
+  "kind": "css-framework",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A library of CSS custom properties (colours, font stacks, sizes, shadows, radii, easings, animations) with an optional normalize and button styles.",
+  "verdict": "Useful against the generic look: named font stacks by style, drawn and blob radii, tunable shadow colour. Its optional normalize is opinionated (900-weight headings, indigo-7 links) and easy to skip.",
+  "make_it_yours": "Use the props without extra/normalize. Pick a non-system stack such as --font-transitional or --font-industrial for headings, and set --shadow-color to a tint from your own palette.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 5597,
+    "pushed": "2026-10-11",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

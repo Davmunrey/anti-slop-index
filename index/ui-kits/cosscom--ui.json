@@ -1,0 +1,21 @@
+{
+  "repo": "cosscom/ui",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "coss ui, Cal.com's component library on Base UI and Tailwind v4 (the repository was origin-space/originui), with the older Radix-based Origin UI kept as a legacy snapshot in apps/origin.",
+  "verdict": "Not an effect kit. Neutral-800 primary, black-alpha borders, rounded-lg buttons, rounded-2xl cards, 44px touch targets. It ships Cal Sans, so the risk is a borrowed Cal.com look rather than a generic one.",
+  "make_it_yours": "Set --primary in packages/ui/src/styles/globals.css to your brand colour and point --font-heading at a face other than Cal Sans. If you use the legacy Origin UI set, replace its zinc tokens first.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 11318,
+    "pushed": "2026-12-04",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

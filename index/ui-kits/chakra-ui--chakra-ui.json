@@ -1,0 +1,21 @@
+{
+  "repo": "chakra-ui/chakra-ui",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "React component system, now v3, built on Ark UI and styled through recipes and design tokens that you extend in your own system config.",
+  "verdict": "Matches two tells by default: Inter for headings and body, and a zinc grey scale with near-black solid buttons. Radius stays small (4px buttons, 6px cards) and cards are outlined, not shadowed.",
+  "make_it_yours": "Override tokens.fonts.heading and tokens.fonts.body, replace the gray scale in tokens.colors, and set the globalCss html colorPalette to your brand palette so solid buttons stop being near-black.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 40787,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

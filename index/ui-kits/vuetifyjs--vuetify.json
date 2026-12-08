@@ -1,0 +1,22 @@
+{
+  "repo": "vuetifyjs/vuetify",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Vue 3 component framework built on Material Design, themed through a JavaScript theme object and Sass settings variables.",
+  "verdict": "Defaults read as Material, not generic AI: Roboto, blue #1867C0, 4px radius, elevated buttons. Display and headline roles are all weight 400, so set heading weights and a heading font.",
+  "make_it_yours": "Set --v-font-body and --v-font-heading to a chosen pair and raise the heading weights in $typography. Replace primary and secondary in the theme colours; Material blue is the first thing people recognise.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 41058,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

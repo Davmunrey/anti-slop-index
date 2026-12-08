@@ -1,0 +1,21 @@
+{
+  "repo": "nolly-studio/cult-ui",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "shadcn registry of about 140 animated React components (Tailwind v4, Motion): halo-rimmed inputs and cards, beam borders, device mockups, shader heroes, textured and neumorphic buttons.",
+  "verdict": "Wider range than most kits (texture, neumorph, dither), but its halo family wraps controls in a moving pink-purple-blue rim (#ff0080, #7928ca, #0070f3) over frosted blur. The plain pieces are safer.",
+  "make_it_yours": "Replace RIM_BLOB_GRADIENTS in halo-badge.tsx and its halo siblings with two brand hues, and drop backdrop-blur on opaque surfaces. Start with texture-card, the neumorph pieces and minimal-card.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 7926,
+    "pushed": "2026-10-29",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

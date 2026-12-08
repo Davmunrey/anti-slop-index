@@ -1,0 +1,21 @@
+{
+  "repo": "mui/base-ui",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Unstyled, accessible React components by people behind Radix, Floating UI and Material UI. You supply all CSS through className, render props and data attributes.",
+  "verdict": "Ships no CSS, so it adds none of the tells. Its own docs demos use square corners, 1px black borders and a hard offset shadow, far from the generic look. shadcn/ui now uses it as its default base.",
+  "make_it_yours": "Style it from your own tokens through className, which also accepts a function of state, and through the data attributes it sets, such as data-disabled. If you use it through shadcn/ui, change that theme instead.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 11593,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "repo": "adobe/react-spectrum",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "core",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Adobe's monorepo for React Spectrum (its Spectrum 2 design system), React Aria (unstyled accessible components and hooks), React Stately and i18n packages.",
+  "verdict": "React Aria gives tested keyboard, screen reader and RTL support with no styles. Spectrum 2 is Adobe's own look: Adobe Clean from Typekit, pill buttons, and genai variants with a fuchsia-to-indigo gradient.",
+  "make_it_yours": "For your own look, build on React Aria Components with your own CSS rather than Spectrum 2. If you start from starters/tailwind, replace bg-blue-600 and the neutral classes in its components with your tokens.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 16118,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

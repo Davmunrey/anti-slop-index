@@ -1,0 +1,21 @@
+{
+  "repo": "heroui-inc/heroui",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "React components, formerly NextUI, built on React Aria and Tailwind CSS v4 and themed with CSS variables. v3 is the default branch.",
+  "verdict": "Built on React Aria for keyboard and focus. The defaults lean generic: pill buttons (rounded-3xl), 24px cards, greys on the zinc hue and one blue accent.",
+  "make_it_yours": "Lower --radius in themes/default/variables.css (buttons use rounded-3xl, three times --radius), replace --accent and the hue-286 greys, and set your own font, since the package sets none.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 31383,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "othneildrew/Best-README-Template",
+  "domain": "docs",
+  "kind": "rules-file",
+  "tier": "notable",
+  "license": "Unlicense",
+  "languages": [
+    "en"
+  ],
+  "summary": "A widely copied README template: centred logo header, social badges, table of contents, Built With badges, roadmap, contributors image and back-to-top links.",
+  "verdict": "A reference for the generic shape, not a guide. BLANK_README.md ships 14 shields.io badges, 10 back-to-top links and a 'Feature 1-3' roadmap for any project.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 16508,
+    "pushed": "2026-04-18",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

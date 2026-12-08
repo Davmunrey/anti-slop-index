@@ -1,0 +1,21 @@
+{
+  "repo": "mantinedev/mantine",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "React library with 100+ components and 80+ hooks, themed through a theme object given to MantineProvider and exposed as --mantine-* CSS variables.",
+  "verdict": "Mostly clear of the AI tells: system font, Open Color blue #228be6, 8px radius, flat cards. The gradient variant defaults to blue-to-cyan, and the unchanged blue is a common look of its own.",
+  "make_it_yours": "In the theme object for MantineProvider, set primaryColor to your own 10-shade palette, set fontFamily and headings.fontFamily, and change defaultRadius. Change defaultGradient too if you use gradient variants.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 32088,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

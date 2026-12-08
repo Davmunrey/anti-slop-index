@@ -1,0 +1,21 @@
+{
+  "repo": "tremorlabs/tremor",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "niche",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Copy-and-paste React components for dashboards and charts, built on Radix UI, Recharts and Tailwind CSS. 39 components.",
+  "verdict": "Restrained dashboard defaults: blue-500, gray, rounded-md, shadow-xs, no gradients. There are no tokens, so blue and gray are hard-coded in every file. Last push was October 2025.",
+  "make_it_yours": "Change the blue classes in utils/focusRing.ts, utils/focusInput.ts and each component's primary variant to your brand scale, and reorder utils/chartColors.ts so your brand colour is the first series.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 3775,
+    "pushed": "2025-10-10",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

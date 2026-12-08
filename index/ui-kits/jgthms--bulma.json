@@ -1,0 +1,21 @@
+{
+  "repo": "jgthms/bulma",
+  "domain": "ui-kits",
+  "kind": "css-framework",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Sass and CSS-only framework built on Flexbox. Version 1 exposes its colours and sizes as CSS variables with light and dark themes.",
+  "verdict": "Has its own face: a turquoise primary and 800-weight titles. But it defaults to Inter, cool slate-like greys and 0.75rem cards with a soft drop shadow, which drift toward the generic look.",
+  "make_it_yours": "Pass your own $family-sans-serif, $primary and $card-radius when you @use the Sass, and soften or remove the shared shadow in themes/setup.scss.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 50023,
+    "pushed": "2026-11-24",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

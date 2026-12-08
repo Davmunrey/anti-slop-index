@@ -1,0 +1,21 @@
+{
+  "repo": "rsms/inter",
+  "domain": "ui-kits",
+  "kind": "typeface",
+  "tier": "core",
+  "license": "OFL-1.1",
+  "languages": [
+    "en"
+  ],
+  "summary": "Inter, a variable sans for screens: weights 100 to 900, an optical-size axis from 14 (text) to 32 (display), true italics and a large set of OpenType features.",
+  "verdict": "An excellent typeface, and the most common tell when set at one weight with defaults. Its character variants (cv01 to cv16), stylistic sets, tnum and the display optical size mostly go unused.",
+  "make_it_yours": "Turn on a few alternates in CSS (font-feature-settings 'cv11', 'ss03', or 'cv05' for a tailed l), use 'tnum' in tables, and let headings use the display optical size at a weight clearly apart from body text.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 20161,
+    "pushed": "2024-11-19",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

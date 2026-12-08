@@ -34,6 +34,13 @@ class AreaPages(unittest.TestCase):
         self.assertLess(page.index("## Read first"), page.index("a/one"))
         self.assertIn("Our verdict: Verdict on a/one.", page)
 
+    def test_make_it_yours_follows_the_verdict_only_when_given(self):
+        kit = dict(entry("a/kit", "ui-kits"), make_it_yours="Set --primary and --radius in your theme file.")
+        lines = build_index.block(kit)
+        self.assertEqual(lines[lines.index("Our verdict: Verdict on a/kit.") + 2],
+                         "To make it yours: Set --primary and --radius in your theme file.")
+        self.assertFalse(any(line.startswith("To make it yours") for line in build_index.block(entry("b/plain", "code"))))
+
     def test_core_entries_come_first_then_by_stars(self):
         entries = [entry("a/few", "code", stars=5), entry("b/many", "code", stars=900),
                    entry("c/core", "code", tier="core", stars=1)]

@@ -1,0 +1,21 @@
+{
+  "repo": "uikit/uikit",
+  "domain": "ui-kits",
+  "kind": "css-framework",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Modular front-end framework from YOOtheme with Less and Sass sources, JS components and a separate theme layer over the base styles.",
+  "verdict": "A distinct older look, not the AI one: square buttons with uppercase labels, #1e87f0 blue, mid greys, regular-weight headings. Cards still default to soft shadows that grow on hover.",
+  "make_it_yours": "Override @global-primary-background, @global-link-color and @global-font-family, and replace @global-medium-box-shadow and @global-large-box-shadow to drop the card lift.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 18539,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

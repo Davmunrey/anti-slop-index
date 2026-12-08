@@ -1,0 +1,21 @@
+{
+  "repo": "radix-ui/themes",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Styled React component library from the Radix team, set up through a Theme component with accent, grey, radius, scaling and panel props.",
+  "verdict": "Its defaults hit three tells: an indigo accent, slate greys chosen to match, and translucent cards with a 64px backdrop blur. Radius is modest (4px buttons, 8px cards). Last push April 2026.",
+  "make_it_yours": "On Theme, set accentColor away from indigo, violet and iris, choose grayColor yourself, and set panelBackground to solid to remove the blur. Override --default-font-family and --heading-font-family.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 8906,
+    "pushed": "2026-04-11",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

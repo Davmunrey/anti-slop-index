@@ -1,0 +1,21 @@
+{
+  "repo": "unovue/shadcn-vue",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Vue port of shadcn/ui: components copied into your app, built on Reka UI and Tailwind, with a CLI, eight style presets and a theme registry.",
+  "verdict": "Default config is the generic look: Inter, headings inherit the body font, Lucide, near-black neutral primary, 0.625rem radius. It ships 8 styles and 24 fonts; nothing changes until you choose.",
+  "make_it_yours": "Change --primary off near-black and set --radius in your CSS. Choose a font other than Inter and a separate fontHeading, and switch iconLibrary from lucide.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 10890,
+    "pushed": "2026-12-06",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "repo": "imskyleen/animate-ui",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT with Commons Clause",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Motion-powered drop-in versions of Radix UI, Base UI and React Aria primitives, plus text and entrance effects, nine backgrounds and about 770 animated Lucide and Hugeicons icons.",
+  "verdict": "Mostly animates what is already there (menus, dialogs, tabs), and its skill gates motion by how often a control is used. The tells are in defaults: gradient text and a gradient background, both blue to purple to pink.",
+  "make_it_yours": "Pass a gradient prop built from your palette to GradientText and a className with your colours to GradientBackground. Keep the skill's subtle level as the default and save the expressive text effects for one moment.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 5297,
+    "pushed": "2026-12-06",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

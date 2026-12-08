@@ -7,7 +7,7 @@
 
 A curated index of the repositories that help you avoid generic AI output, a set of short skills distilled from them, and a scorer that tells you whether any of it works.
 
-It covers writing, code, interface design, shipping an app, charts, slides, images, video, agent reply style, and tools that measure slop or defend against it.
+It covers writing, documentation, code, interface design, the UI kits agents build with, shipping an app, charts, slides, images, video, agent reply style, and tools that measure slop or defend against it.
 
 [The index](#the-index) · [Use the skills](#use-the-skills) · [Score your work](#score-your-work) · [Does it work](#does-it-work) · [Why an index](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
 
@@ -20,8 +20,10 @@ Each area has its own page with every entry, what it does and our verdict on it.
 | Area | Entries | Read first | Skill and scorer rules |
 |---|---|---|---|
 | [Writing](index/writing.md) | 38 | [blader/humanizer](https://github.com/blader/humanizer) | [`anti-slop-writing`](skills/anti-slop-writing/SKILL.md) · [`writing.json`](scorer/rules/writing.json) |
+| [Documentation](index/docs.md) | 12 | [evildmp/diataxis-documentation-framework](https://github.com/evildmp/diataxis-documentation-framework) | none yet |
 | [Code](index/code.md) | 19 | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | [`anti-slop-code`](skills/anti-slop-code/SKILL.md) · [`code.json`](scorer/rules/code.json) |
 | [Interface design](index/design.md) | 34 | [anthropics/skills: frontend-design](https://github.com/anthropics/skills/tree/HEAD/skills/frontend-design) | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) · [`design.json`](scorer/rules/design.json) |
+| [UI kits and design systems](index/ui-kits.md) | 55 | [twbs/bootstrap](https://github.com/twbs/bootstrap) | none yet |
 | [Shipping and launch](index/shipping.md) | 12 | [addyosmani/agent-skills: shipping-and-launch](https://github.com/addyosmani/agent-skills/tree/HEAD/skills/shipping-and-launch) | [`anti-slop-shipping`](skills/anti-slop-shipping/SKILL.md) · [`shipping.json`](scorer/rules/shipping.json) |
 | [Charts and diagrams](index/dataviz.md) | 7 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) · [`dataviz.json`](scorer/rules/dataviz.json) |
 | [Slides](index/slides.md) | 9 | [anthropics/skills: pptx](https://github.com/anthropics/skills/tree/HEAD/skills/pptx) | [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) · [`slides.json`](scorer/rules/slides.json) |
@@ -31,7 +33,7 @@ Each area has its own page with every entry, what it does and our verdict on it.
 | [Measurement](index/measurement.md) | 7 | [sam-paech/slop-forensics](https://github.com/sam-paech/slop-forensics) | none yet |
 | [Defences](index/defences.md) | 10 | [peakoss/anti-slop](https://github.com/peakoss/anti-slop) | none yet |
 
-153 entries in 11 areas, star counts from 2026-12-08. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
+220 entries in 13 areas, star counts from 2026-12-08. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
 
 <!-- index:end -->
 

@@ -1,0 +1,21 @@
+{
+  "repo": "vercel/geist-font",
+  "domain": "ui-kits",
+  "kind": "typeface",
+  "tier": "notable",
+  "license": "OFL-1.1",
+  "languages": [
+    "en"
+  ],
+  "summary": "Vercel's Geist family: Geist Sans, Geist Mono, Geist Pixel (five shapes on an ELSH axis) and Geist Serif, as variable fonts with weights 100 to 900 and italics.",
+  "verdict": "Well made, but Geist Sans with Geist Mono is now a stock pairing (Magic UI's and Cult UI's sites both use it). Its 11 stylistic sets and tnum are rarely switched on, and it has no optical-size axis.",
+  "make_it_yours": "Switch on ss01 to ss03 or ss08 for headings and tnum for figures, and set display type in Geist Serif or Pixel rather than the stock Sans and Mono pair. Do not ship it as the only face at one weight.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 3825,
+    "pushed": "2026-11-06",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "repo": "nostalgic-css/NES.css",
+  "domain": "ui-kits",
+  "kind": "css-framework",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en",
+    "ja",
+    "zh",
+    "es",
+    "pt",
+    "fr",
+    "ru"
+  ],
+  "summary": "CSS framework in the style of 8-bit NES games: pixel-cornered buttons, containers, dialogs, form controls and icons.",
+  "verdict": "A strong 8-bit identity, never generic, but it is a costume: pixel font, 4px borders, custom cursor. No release since 2019, and the Press Start 2P font covers English only.",
+  "make_it_yours": "Override $font-family, $primary-colors and $border-size before import, and drop the custom cursor ($cursor-url) for anything beyond a game or event page.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 21876,
+    "pushed": "2024-01-17",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

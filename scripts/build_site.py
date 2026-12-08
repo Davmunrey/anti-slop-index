@@ -336,7 +336,8 @@ def entry_item(entry: dict, order: int, area_title: str) -> str:
     if stats.get("archived"):
         meta.append("archived")
     name = entry_name(entry)
-    text = " ".join([name, entry["summary"], entry["verdict"], entry["license"], area_title] + meta).lower()
+    mine = entry.get("make_it_yours", "")
+    text = " ".join([name, entry["summary"], entry["verdict"], mine, entry["license"], area_title] + meta).lower()
     stars = stars_text(entry)
     count = (f'<span class="dots"></span><span class="stars" title="{stats["stars"]:,} stars on GitHub">'
              f'{stars}</span>') if stars else ""
@@ -345,7 +346,9 @@ def entry_item(entry: dict, order: int, area_title: str) -> str:
             f'data-stars="{stats.get("stars") or 0}" data-i="{order}" data-text="{esc(text)}">'
             f'<div class="head"><a class="name" href="{esc(entry_url(entry))}">{esc(name)}</a>{count}</div>'
             f'<details{" open" if entry["tier"] == "core" else ""}><summary>{esc(", ".join(meta))}</summary>'
-            f'<p>{esc(entry["summary"])}</p><p class="verdict">{esc(entry["verdict"])}</p></details></li>')
+            f'<p>{esc(entry["summary"])}</p><p class="verdict">{esc(entry["verdict"])}</p>'
+            + (f'<p class="mine"><b>To make it yours:</b> {esc(mine)}</p>' if mine else "")
+            + '</details></li>')
 
 
 def index_html() -> tuple[str, dict]:

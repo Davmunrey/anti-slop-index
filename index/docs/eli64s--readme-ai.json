@@ -1,0 +1,20 @@
+{
+  "repo": "eli64s/readme-ai",
+  "domain": "docs",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A Python CLI that sends a repository to an LLM and assembles a README from fixed templates, badge sets, emoji themes and generated logos.",
+  "verdict": "A clear record of the generated README, not a guide. Its prompts ask for a 10-row emoji features table, a 'Why X?' list of 4-6 emoji bullets and a tagline in a '10x Tech Leader' tone.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 3018,
+    "pushed": "2026-11-11",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

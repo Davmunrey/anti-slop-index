@@ -1,0 +1,21 @@
+{
+  "repo": "radix-ui/primitives",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Unstyled, accessible React primitives in 59 packages, such as Dialog, Checkbox and Dropdown Menu. One of the bases that shadcn/ui can install on.",
+  "verdict": "Ships no CSS, so it adds none of the tells. Its dialog traps focus and hides the rest of the page from screen readers. Agents usually meet it through shadcn/ui, whose theme sets the look.",
+  "make_it_yours": "Style the parts from your own tokens, using data-state for open and checked states. If you use it through shadcn/ui, change that theme rather than the primitive.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 19824,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

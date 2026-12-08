@@ -1,0 +1,22 @@
+{
+  "repo": "element-plus/element-plus",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "summary": "Vue 3 component library, the successor to Element UI, themed through SCSS maps in theme-chalk and --el- CSS variables.",
+  "verdict": "Plain and dated rather than AI-looking: blue #409eff, a Helvetica Neue and PingFang stack, 4px radius, cards with a border and a light 12px shadow. Untouched, it looks like every Element admin panel.",
+  "make_it_yours": "Override --el-color-primary (or the 'primary' entry of $colors in common/var.scss) and set --el-font-family to your own typeface. Set card shadow to 'never' and rely on the border for a flatter look.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 27899,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}
