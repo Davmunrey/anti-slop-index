@@ -17,6 +17,7 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 - A scorer rule can name an `ignore` pattern. W021, dash density, uses one to skip the dash that separates a term from its description in a list, a numbered section title or an empty table cell. Human files above 6 on writing fell from 44 to 11, and no eval score changed. `scripts/false_positives.py` now drops page navigation from HTML and reads a line break in the source as a space.
 - `evals/blind_sheet.py` builds a blind comparison sheet from an eval run: each prompt with its two replies as A and B in a random order, one question, and a CSV of answers. A second command counts the answers against a key that raters never see. No comparison has been run yet.
 - Six reply-style prompts now invite the habits the skill removes, and the reply-style area uses a neutral instruction that no longer forbids them. A three-run eval with them found apologies and praise at the start of every reply without the skill to two of the prompts, and none with it. R001 and R008 were widened to count those two openers.
+- A first set of 12 writing rules for Spanish, `writing-es`, built from the Spanish layers of four skills written separately. The scorer uses them for prose in Spanish when it guesses the area, and `--domain writing-es` picks them by hand. They ran over 890,000 words of Spanish licences, help pages and interface text. Six rules never fired, so that text says little about them, and the notes list what the others matched.
 
 ## 0.1.0 (2026-12-07)
 

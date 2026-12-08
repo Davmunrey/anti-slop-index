@@ -89,7 +89,7 @@ draft.md  [writing]  99 words  score 135.0 per 1,000 words
   W003  x1   Trailing clause that comments on the fact: L5 ", highlighting"
 ```
 
-It has rules for six areas: writing, code, interface markup, chart scripts, slides and chat replies. The area is guessed from the file type, and `--domain` sets it by hand.
+It has rules for six areas: writing, code, interface markup, chart scripts, slides and chat replies. Writing also has a first set of rules for Spanish, `writing-es`. The area is guessed from the file type, prose in Spanish gets the Spanish rules, and `--domain` sets the area by hand.
 
 The score is weighted hits per 1,000 words for prose and per 100 lines for code, markup and chart scripts. It sees surface patterns only. A low score does not mean the work is good, and a page can avoid every rule and still say nothing. A high score means a reader will probably notice.
 
@@ -99,7 +99,7 @@ Three limits are worth stating plainly:
 - Rules for things that are fine in moderation, such as dashes and fashionable words, have an allowance and count only the excess. One maintainer measured a zero-findings gate on human documents and it rejected about a quarter of them.
 - It cannot see an invented fact, a generic paragraph or a layout nobody chose. Those need a reader, and the skills cover them.
 
-Every rule carries its sources and at least two test cases each way, with one for every alternative in its pattern. We also ran every rule over 1.3 million words of manuals and 449,000 lines of library code written by people. Sixteen rules matched things their titles do not describe, and the [notes](evals/results/2026-12-08-human-text/README.md) list each one and its fix. Run `python3 scorer/slop_score.py --list-rules` to see the rules, and report a [false positive](../../issues/new?template=false-positive.yml) when one flags ordinary human work.
+Every rule carries its sources and at least two test cases each way, with one for every alternative in its pattern. We also ran every rule over 1.3 million words of manuals and 449,000 lines of library code written by people. Sixteen rules matched things their titles do not describe, and the [notes](evals/results/2026-12-08-human-text/README.md) list each one and its fix. The Spanish rules ran over 890,000 words of licences, help pages and interface text in Spanish, and their [notes](evals/results/2026-12-08-human-text-es/README.md) say what that text cannot test. Run `python3 scorer/slop_score.py --list-rules` to see the rules, and report a [false positive](../../issues/new?template=false-positive.yml) when one flags ordinary human work.
 
 ## Does it work
 

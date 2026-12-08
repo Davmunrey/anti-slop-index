@@ -10,7 +10,8 @@
 The score is weighted hits per 1,000 words for prose and per 100 non-blank
 lines for everything else. It only sees surface patterns: a low score does not
 mean the work is good, and a high score means a reader will probably notice.
-Rules live in scorer/rules/<domain>.json. Standard library only.
+Rules live in scorer/rules/<domain>.json. Prose in Spanish is scored with
+writing-es when the area is guessed. Standard library only.
 """
 from __future__ import annotations
 
@@ -40,6 +41,16 @@ CHART_HINT = re.compile(
 SLIDE_HINT = re.compile(r"reveal\.js|class=\"slide\"|<section[^>]*data-|python-pptx|pptxgenjs|^marp:", re.I | re.M)
 SKIP_DIRS = {".git", "node_modules", "dist", "build", ".venv", "venv", "__pycache__", ".next"}
 MIN_UNITS = 0.2  # 200 words or 20 lines: keeps tiny inputs from producing huge scores
+# Common function words, used to guess whether a prose file is in Spanish. Words that are
+# also common in the other language (a, no, me, he, has) are left out of both lists.
+SPANISH_WORDS = frozenset("""de la que el en y los del se las por un para con una su al lo como más pero
+    sus le ya o este porque esta entre cuando muy sin sobre también hasta hay donde desde todo nos
+    durante todos uno les ni contra otros ese eso ante ellos esto antes algunos qué unos otro otras
+    otra él tanto esa estos mucho quienes nada muchos cual poco ella estar estas algunas algo es son
+    está fue""".split())
+ENGLISH_WORDS = frozenset("""the of and to in is that it for was on are with as be this by at or from
+    have an not but which you they we his her their had were been will would can""".split())
+MIN_GUESS_WORDS = 50
 
 _FENCE = re.compile(r"^(```|~~~).*?^\1[^\n]*$", re.M | re.S)
 _FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.S)
@@ -150,6 +161,25 @@ def score_text(text: str, domain: str, rules: dict | None = None) -> dict:
     }
 
 
+def guess_language(text: str) -> str:
+    """Return "es" for prose that is clearly Spanish, else "en". Short texts count as English."""
+    words = [w.lower() for w in _WORD.findall(prose_view(text))]
+    if len(words) < MIN_GUESS_WORDS:
+        return "en"
+    spanish = sum(w in SPANISH_WORDS for w in words)
+    english = sum(w in ENGLISH_WORDS for w in words)
+    return "es" if spanish >= 0.15 * len(words) and spanish > 3 * english else "en"
+
+
+def localise(domains: list[str], text: str) -> list[str]:
+    """Swap an area for its rules in the text's language, such as writing for writing-es."""
+    language = guess_language(text) if "writing" in domains else "en"
+    if language == "en":
+        return domains
+    have = set(available_domains())
+    return [f"{d}-{language}" if f"{d}-{language}" in have else d for d in domains]
+
+
 def detect_domains(path: Path, text: str) -> list[str]:
     domains = list(EXT_DOMAINS.get(path.suffix.lower(), []))
     have = set(available_domains())
@@ -160,7 +190,7 @@ def detect_domains(path: Path, text: str) -> list[str]:
             domains.append("slides")
     elif SLIDE_HINT.search(text):
         domains.append("slides")
-    return [d for d in dict.fromkeys(domains) if d in have]
+    return localise([d for d in dict.fromkeys(domains) if d in have], text)
 
 
 def iter_files(paths: list[str]):
@@ -194,7 +224,8 @@ def format_report(name: str, result: dict, top: int) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("paths", nargs="*", help="files or folders; '-' reads stdin")
-    parser.add_argument("--domain", help="comma-separated; default: guessed from each file")
+    parser.add_argument("--domain", help="comma-separated; default: guessed from each file, "
+                        "with writing-es for prose in Spanish")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--max-score", type=float, help="exit 1 if any file scores above this")
     parser.add_argument("--top", type=int, default=12, help="rules to show per file")
@@ -205,7 +236,7 @@ def main(argv: list[str] | None = None) -> int:
         for domain in available_domains():
             for rule in load_rules(domain)["rules"]:
                 weight = "-" if rule.get("scored", True) is False else rule.get("weight", 1)
-                print(f"{rule['id']:<6} {domain:<8} w={weight:<4} {rule['title']}")
+                print(f"{rule['id']:<6} {domain:<10} w={weight:<4} {rule['title']}")
         return 0
     if not args.paths:
         parser.error("give at least one path, or '-' for stdin")
@@ -220,7 +251,7 @@ def main(argv: list[str] | None = None) -> int:
     for path in iter_files(args.paths):
         if str(path) == "-":
             name, text = "<stdin>", sys.stdin.read()
-            domains = forced or ["writing"]
+            domains = forced or localise(["writing"], text)
         else:
             try:
                 text = path.read_text(encoding="utf-8")

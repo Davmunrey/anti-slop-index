@@ -25,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scorer"))
 import slop_score  # noqa: E402
 
-PROSE_DOMAINS = {"writing", "chat-style"}
+PROSE_DOMAINS = {"writing", "writing-es", "chat-style"}
 MINIFIED_LINE = 500  # characters; in code, a line this long was made by a build step
 
 

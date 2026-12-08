@@ -100,6 +100,46 @@ class CommandLine(unittest.TestCase):
 
 
 
+SPANISH = ("El equipo revisó la propuesta durante la mañana y decidió que la versión nueva saldrá en marzo. "
+           "Los cambios son pequeños, pero corrigen dos errores que los usuarios habían señalado. ")
+ENGLISH = ("The team read the proposal in the morning and decided that the new version will ship in March. "
+           "The changes are small, but they fix two bugs that users had reported. ")
+
+
+class LanguageGuess(unittest.TestCase):
+    def setUp(self):
+        if "writing-es" not in slop_score.available_domains():
+            self.skipTest("no Spanish writing rules")
+
+    def test_spanish_prose_gets_the_spanish_rules(self):
+        self.assertEqual(slop_score.guess_language(SPANISH * 3), "es")
+        self.assertEqual(slop_score.detect_domains(Path("a.md"), SPANISH * 3), ["writing-es"])
+
+    def test_english_prose_and_short_texts_keep_the_english_rules(self):
+        self.assertEqual(slop_score.detect_domains(Path("a.md"), ENGLISH * 3), ["writing"])
+        self.assertEqual(slop_score.detect_domains(Path("a.md"), SPANISH[:120]), ["writing"])
+
+    def test_a_spanish_page_with_english_code_is_still_spanish(self):
+        text = SPANISH * 3 + "\n```\n" + "the value of the key is in the table and it is not set\n" * 10 + "```\n"
+        self.assertEqual(slop_score.guess_language(text), "es")
+
+    def test_areas_without_a_spanish_file_are_left_alone(self):
+        self.assertEqual(slop_score.detect_domains(Path("a.py"), SPANISH * 3), ["code"])
+
+    def test_an_explicit_domain_wins(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "nota.md")
+            path.write_text(SPANISH * 3)
+            buffer = io.StringIO()
+            with redirect_stdout(buffer):
+                slop_score.main([str(path), "--domain", "writing"])
+            self.assertIn("[writing]", buffer.getvalue())
+            buffer = io.StringIO()
+            with redirect_stdout(buffer):
+                slop_score.main([str(path)])
+            self.assertIn("[writing-es]", buffer.getvalue())
+
+
 class Notices(unittest.TestCase):
     def test_an_unscored_rule_is_listed_and_does_not_count(self):
         rules = ruleset("words",
