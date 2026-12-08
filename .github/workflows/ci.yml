@@ -48,3 +48,37 @@ jobs:
           -f context="validate (Python ${{ matrix.python }})"
           -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           -f description="Run started by the weekly refresh"
+
+  tools:
+    name: action, hook and package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - name: The action passes on our own documents
+        uses: ./
+        with:
+          paths: README.md CONTRIBUTING.md CHANGELOG.md
+          domain: writing
+          max-score: "6"
+      - name: The action fails on a file above the limit
+        id: over
+        continue-on-error: true
+        uses: ./
+        with:
+          paths: evals/results/2026-12-08-sonnet-3runs/dataviz/revenue-two-years.baseline.1.py
+          max-score: "1"
+      - name: Check that the step above failed
+        if: steps.over.outcome != 'failure'
+        run: |
+          echo "The action passed a file that scores 19 against a limit of 1."
+          exit 1
+      - name: The pre-commit entry runs as a script
+        run: ./scorer/slop_score.py --max-score 6 --domain writing README.md
+      - name: The package installs and runs
+        run: |
+          python3 -m pip install .
+          slop-score --list-rules | head -3
+          slop-score --domain writing --max-score 6 README.md
