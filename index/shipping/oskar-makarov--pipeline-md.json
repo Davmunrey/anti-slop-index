@@ -1,0 +1,21 @@
+{
+  "repo": "oskar-makarov/pipeline-md",
+  "domain": "shipping",
+  "kind": "rules-file",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en",
+    "ru"
+  ],
+  "summary": "A file an agent keeps in the repository as the release checklist of a vibe-coded app, in 16 stages, with blocking stages it must refuse to skip.",
+  "verdict": "No stage closes without a check you can repeat, and every screen needs loading, empty and error states. In English and Russian. The README sells a Pro version.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 14,
+    "pushed": "2026-07-22",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

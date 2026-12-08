@@ -1,0 +1,20 @@
+{
+  "repo": "mercari/production-readiness-checklist",
+  "domain": "shipping",
+  "kind": "list",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "The production readiness checklist Mercari used for its Go microservices on Kubernetes, with the checks each service level must pass.",
+  "verdict": "Made for services with an on-call team, not a first app. Worth reading for one standard: a backup counts only once a restore has been defined and tested. Last changed in 2021.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 948,
+    "pushed": "2021-11-22",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

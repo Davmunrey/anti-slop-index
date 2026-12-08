@@ -1,0 +1,22 @@
+{
+  "repo": "addyosmani/agent-skills",
+  "path": "skills/shipping-and-launch",
+  "domain": "shipping",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "From a general engineering pack: a launch checklist, a staged rollout with thresholds for rolling back, and a rollback plan written before the deploy.",
+  "verdict": "Written for teams with dashboards and feature flags, so heavy for a small app. Eval cases test a go decision under pressure from a sponsor, with no published results.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 123521,
+    "pushed": "2026-12-03",
+    "archived": false,
+    "checked": "2026-12-08"
+  },
+  "context_words": 1832
+}

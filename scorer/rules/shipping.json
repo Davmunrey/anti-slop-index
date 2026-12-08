@@ -1,0 +1,158 @@
+{
+  "domain": "shipping",
+  "unit": "lines",
+  "about": "Regex checks for gaps that leave an app exposed once it ships. They read one file at a time, so they cannot tell whether a route checks who is asking, whether a backup restores or whether anyone ran the app. Run a secret scanner and your package manager's dependency audit as well.",
+  "rules": [
+    {
+      "id": "P001",
+      "title": "CORS open to every origin",
+      "why": "Any site can call the API from a visitor's browser. List the origins the app serves. A public, read-only API may want this; most apps with accounts do not.",
+      "regex": "\\bcors\\(\\s*\\)|\\borigin\\s*:\\s*(?:[\\\"']\\*[\\\"']|true\\b)|Access-Control-Allow-Origin[\\\"']?\\]?\\s*[,:=]\\s*[\\\"']\\*[\\\"']|\\ballow_origins\\s*=\\s*\\[\\s*[\\\"']\\*[\\\"']\\s*\\]|\\bCORS_(?:ORIGIN_)?ALLOW_ALL(?:_ORIGINS)?\\s*=\\s*True\\b|\\bCORS\\(\\s*app\\s*\\)",
+      "flags": "",
+      "weight": 2,
+      "sources": [
+        "addyosmani/agent-skills",
+        "PinoyFreeCoder/deployment-checklist",
+        "boxed-dev/vibe-coding-security"
+      ],
+      "should_match": [
+        "app.use(cors());",
+        "app.use(cors({ origin: '*' }));",
+        "app.use(cors({ origin: true, credentials: true }));",
+        "res.setHeader('Access-Control-Allow-Origin', '*');",
+        "headers: { \"Access-Control-Allow-Origin\": \"*\" }",
+        "app.add_middleware(CORSMiddleware, allow_origins=[\"*\"])",
+        "CORS_ALLOW_ALL_ORIGINS = True",
+        "CORS(app)"
+      ],
+      "should_not_match": [
+        "app.use(cors({ origin: ['https://app.example.com'] }));",
+        "res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);",
+        "app.add_middleware(CORSMiddleware, allow_origins=settings.origins)",
+        "CORS(app, origins=[\"https://app.example.com\"])"
+      ]
+    },
+    {
+      "id": "P002",
+      "title": "Secret in a variable the browser can read",
+      "why": "Build tools copy variables with these prefixes into the JavaScript every visitor downloads. A service key, a model provider key or a database URL there is public. Call the service from the server.",
+      "regex": "\\b(?:NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC|NUXT_PUBLIC|GATSBY|PUBLIC)_[A-Z0-9_]*?(?:SECRET|SERVICE_ROLE|PRIVATE_KEY|PASSWORD|OPENAI|ANTHROPIC|DATABASE_URL|DB_URL)[A-Z0-9_]*",
+      "flags": "",
+      "weight": 3,
+      "sources": [
+        "boxed-dev/vibe-coding-security",
+        "oskar-makarov/pipeline-md",
+        "thedaviddias/Front-End-Checklist",
+        "PinoyFreeCoder/deployment-checklist"
+      ],
+      "should_match": [
+        "const openai = new OpenAI({ apiKey: process.env.NEXT_PUBLIC_OPENAI_API_KEY });",
+        "VITE_SUPABASE_SERVICE_ROLE_KEY=replace-me",
+        "const stripe = Stripe(process.env.REACT_APP_STRIPE_SECRET_KEY);"
+      ],
+      "should_not_match": [
+        "const supabase = createClient(url, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);",
+        "const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });",
+        "loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)"
+      ]
+    },
+    {
+      "id": "P003",
+      "title": "Live key written into the code",
+      "why": "Anyone who can read the repository or the bundle can use the key, and it stays in the history after it is deleted. Read keys from the environment and rotate any key that was committed. A secret scanner covers far more formats than this rule.",
+      "regex": "\\bsk-(?:proj-|ant-)?(?=[A-Za-z0-9_-]*\\d)[A-Za-z0-9_-]{20,}|\\b[rs]k_live_[A-Za-z0-9]{10,}|\\bAKIA[0-9A-Z]{16}\\b|-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----",
+      "flags": "",
+      "weight": 3,
+      "sources": [
+        "shieldfy/API-Security-Checklist",
+        "PinoyFreeCoder/deployment-checklist",
+        "boxed-dev/vibe-coding-security",
+        "addyosmani/agent-skills"
+      ],
+      "should_match": [
+        "const client = new OpenAI({ apiKey: \"sk-abc123def456ghi789jkl012\" });",
+        "stripe.api_key = \"sk_live_abc123def456\"",
+        "aws_access_key_id = AKIAIOSFODNN7EXAMPLE",
+        "const key = `-----BEGIN RSA PRIVATE KEY-----"
+      ],
+      "should_not_match": [
+        "const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });",
+        "stripe.api_key = os.environ[\"STRIPE_SECRET_KEY\"]",
+        "<div class=\"sk-folding-cube\"></div>",
+        "# Set OPENAI_API_KEY to a key that starts with sk-"
+      ]
+    },
+    {
+      "id": "P004",
+      "title": "Debug mode left on",
+      "why": "Debug mode shows stack traces, settings and sometimes a console to anyone who triggers an error. A settings file for local work may turn it on; production should read it from the environment and default to off.",
+      "regex": "\\bapp\\.run\\([^)\\n]*\\bdebug\\s*=\\s*True\\b|^[ \\t]*DEBUG\\s*=\\s*True\\b|\\bFLASK_DEBUG\\s*=\\s*(?:1|True|true)\\b",
+      "flags": "",
+      "weight": 1,
+      "sources": [
+        "shieldfy/API-Security-Checklist",
+        "PinoyFreeCoder/deployment-checklist"
+      ],
+      "should_match": [
+        "    app.run(host=\"0.0.0.0\", port=5000, debug=True)",
+        "DEBUG = True",
+        "FLASK_DEBUG=1"
+      ],
+      "should_not_match": [
+        "DEBUG = os.environ.get(\"DEBUG\") == \"1\"",
+        "app.run(host=\"0.0.0.0\", port=5000)",
+        "const DEBUG = true;",
+        "if settings.DEBUG:"
+      ]
+    },
+    {
+      "id": "P005",
+      "title": "Internal error details sent to the client",
+      "why": "A stack trace or a raw server error tells an attacker the stack, the paths and sometimes the query. Log the detail on the server and send a short message with an id the user can quote.",
+      "regex": "\\.(?:json|send)\\([^\\n]*\\b(?:err|error|e|ex|exc|exception)\\.stack\\b|\\b(?:return|jsonify|JSONResponse|Response)\\b[^\\n]*traceback\\.format_exc\\(\\)|\\bstatus\\(\\s*5\\d\\d\\s*\\)\\.(?:json|send)\\([^\\n]*\\b(?:err|error|e)\\.message\\b|HTTPException\\(\\s*status_code\\s*=\\s*5\\d\\d\\s*,\\s*detail\\s*=\\s*(?:str|repr)\\(\\s*\\w+\\s*\\)",
+      "flags": "",
+      "weight": 2,
+      "sources": [
+        "shieldfy/API-Security-Checklist",
+        "thedaviddias/Front-End-Checklist",
+        "addyosmani/agent-skills",
+        "boxed-dev/vibe-coding-security"
+      ],
+      "should_match": [
+        "res.status(500).json({ error: err.message, stack: err.stack });",
+        "    return jsonify({\"error\": traceback.format_exc()}), 500",
+        "  res.status(500).send(error.message);",
+        "raise HTTPException(status_code=500, detail=str(e))"
+      ],
+      "should_not_match": [
+        "res.status(400).json({ error: err.message });",
+        "logger.error(err.stack); res.status(500).json({ error: 'Something went wrong', id: requestId });",
+        "raise HTTPException(status_code=404, detail=\"Note not found\")",
+        "log.exception(\"failed\"); traceback.print_exc()"
+      ]
+    },
+    {
+      "id": "P006",
+      "title": "Auth token kept in localStorage",
+      "why": "Any script that runs on the page can read localStorage, so one injected script takes the session. Keep the session in a cookie marked HttpOnly, Secure and SameSite.",
+      "regex": "\\b(?:localStorage|sessionStorage)\\.setItem\\(\\s*[\\\"'`][^\\\"'`\\n]*(?:token|jwt|session|auth)|\\b(?:localStorage|sessionStorage)\\s*(?:\\.\\s*|\\[\\s*[\\\"'`])\\w*(?:token|jwt)\\w*[\\\"'`]?\\s*\\]?\\s*=(?!=)",
+      "weight": 2,
+      "sources": [
+        "thedaviddias/Front-End-Checklist",
+        "addyosmani/agent-skills",
+        "Taimoorkhan1122/prod-readiness"
+      ],
+      "should_match": [
+        "localStorage.setItem(\"token\", data.token);",
+        "localStorage.setItem('authToken', jwt);",
+        "localStorage.accessToken = res.token;",
+        "sessionStorage['jwt'] = token;"
+      ],
+      "should_not_match": [
+        "localStorage.setItem(\"theme\", \"dark\");",
+        "const token = localStorage.getItem(\"token\");",
+        "if (localStorage.token === undefined) redirect();"
+      ]
+    }
+  ]
+}

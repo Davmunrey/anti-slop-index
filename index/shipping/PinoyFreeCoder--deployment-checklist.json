@@ -1,0 +1,20 @@
+{
+  "repo": "PinoyFreeCoder/deployment-checklist",
+  "domain": "shipping",
+  "kind": "list",
+  "tier": "notable",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "A pre-deployment checklist for web and mobile apps, graded blocker, should or nice, with a prompt that has an agent audit a repository against it.",
+  "verdict": "Short and practical. An item passes only with a file and line, a config value or command output, and not applicable needs a reason. That rule makes an agent's audit worth reading.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 50,
+    "pushed": "2026-12-03",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

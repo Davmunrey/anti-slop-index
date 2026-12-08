@@ -98,6 +98,14 @@ class CommandLine(unittest.TestCase):
     def test_domain_is_guessed_from_extension(self):
         self.assertEqual(slop_score.detect_domains(Path("a.md"), "hello"), ["writing"])
 
+    def test_code_files_also_get_the_shipping_checks(self):
+        if "shipping" not in slop_score.available_domains():
+            self.skipTest("no shipping rules")
+        self.assertEqual(slop_score.detect_domains(Path("server.js"), "x"), ["code", "shipping"])
+        self.assertEqual(slop_score.detect_domains(Path("Page.tsx"), "x"), ["code", "design", "shipping"])
+        result = slop_score.score_text("app.use(cors());\n" + "const a = 1;\n" * 30, "shipping")
+        self.assertEqual([f["id"] for f in result["findings"]], ["P001"])
+
 
 
 SPANISH = ("El equipo revisó la propuesta durante la mañana y decidió que la versión nueva saldrá en marzo. "
@@ -124,7 +132,7 @@ class LanguageGuess(unittest.TestCase):
         self.assertEqual(slop_score.guess_language(text), "es")
 
     def test_areas_without_a_spanish_file_are_left_alone(self):
-        self.assertEqual(slop_score.detect_domains(Path("a.py"), SPANISH * 3), ["code"])
+        self.assertEqual(slop_score.detect_domains(Path("a.py"), SPANISH * 3), ["code", "shipping"])
 
     def test_an_explicit_domain_wins(self):
         with tempfile.TemporaryDirectory() as folder:

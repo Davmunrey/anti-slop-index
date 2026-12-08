@@ -1,0 +1,20 @@
+{
+  "repo": "kgoralski/microservice-production-readiness-checklist",
+  "domain": "shipping",
+  "kind": "list",
+  "tier": "niche",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "One engineer's readiness checklist for microservices: documentation, tests, observability, resilience, databases, security and cost.",
+  "verdict": "Sound, and written for teams that run many services on cloud infrastructure. It credits the Mercari list among its sources.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 218,
+    "pushed": "2024-10-23",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

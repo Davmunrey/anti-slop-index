@@ -1,0 +1,21 @@
+{
+  "repo": "Taimoorkhan1122/prod-readiness",
+  "domain": "shipping",
+  "kind": "harness",
+  "tier": "notable",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "A Claude Code plugin that audits a whole repository before launch: one evidence pass, eight read-only reviewer agents, and a verdict of ship, fix then ship, or hold.",
+  "verdict": "The best handling of evidence we read: each control is confirmed, searched for and not found, or out of sight from the code. Heavy to run, and it starts a local dashboard.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 33,
+    "pushed": "2026-09-22",
+    "archived": false,
+    "checked": "2026-12-08"
+  },
+  "context_words": 2123
+}

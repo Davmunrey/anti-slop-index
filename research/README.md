@@ -10,6 +10,7 @@ These are the working notes behind the index, one file per batch of repositories
 | [other-media.md](other-media.md) | Charts, slides, images, video, defences and reply style |
 | [extras.md](extras.md) | 22 large repositories that do not use the word "slop", and diagrams |
 | [extras2.md](extras2.md) | A second batch of 37 well-known repositories |
+| [shipping.md](shipping.md) | Shipping and launch: 12 checklists and audits, read for the shipping area and skill |
 
 ## How they were made
 

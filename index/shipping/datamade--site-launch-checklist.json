@@ -1,0 +1,20 @@
+{
+  "repo": "datamade/site-launch-checklist",
+  "domain": "shipping",
+  "kind": "list",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A launch checklist for public websites from a civic tech studio: load testing, DNS, search indexing, analytics, accessibility, share cards and error pages.",
+  "verdict": "Plain and practical for a content site. It says nothing about accounts, payments or secrets, so an app needs more than this.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 127,
+    "pushed": "2026-10-16",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "shieldfy/API-Security-Checklist",
+  "domain": "shipping",
+  "kind": "list",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A one-page checklist of API security measures: authentication, throttling, input and output handling, CI and monitoring.",
+  "verdict": "Widely translated and still maintained. Each item is one line with no reason and no test, so an agent can tick it without checking anything.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 23383,
+    "pushed": "2026-12-06",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}
