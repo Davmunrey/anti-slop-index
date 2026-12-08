@@ -13,6 +13,7 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 - Every scorer rule was run over text written by people: 1.3 million words of manuals and 449,000 lines of library code. Sixteen rules that matched the wrong thing were narrowed, among them W004 and R003, which counted "Here is an example:" in manuals. No eval score changed. `scripts/false_positives.py` repeats the check on any folder.
 - The validator now asks each rule for two sources, two examples each way, and an example for every alternative in its pattern. 114 alternatives had none and now have one. W018 gained its second source.
 - The weekly refresh rebuilds the site as well as the README tables, and its pull request now shows the checks that `main` requires.
+- An entry can record in `github_license` what GitHub reported when a maintainer read its license file. The weekly refresh no longer repeats the note for the 14 entries whose licenses were read by hand, and it raises the note again if GitHub's answer changes.
 
 ## 0.1.0 (2026-12-07)
 

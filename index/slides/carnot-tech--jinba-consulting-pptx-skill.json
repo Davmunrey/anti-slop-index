@@ -4,6 +4,7 @@
   "kind": "skill",
   "tier": "notable",
   "license": "PolyForm-Noncommercial-1.0.0",
+  "github_license": "custom",
   "languages": [
     "ja"
   ],
