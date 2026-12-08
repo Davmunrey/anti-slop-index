@@ -2,7 +2,7 @@
 
 Changes a reader of the index or a user of the skills would notice. Dates are year, month, day.
 
-## Unreleased
+## 0.2.0 (2026-12-08)
 
 - The evals were repeated with three runs per prompt, 204 replies in all. The README table now gives the mean of the runs with the lowest and highest run, and `evals/run_evals.py` prints the same range.
 - Four scorer rules that misfired on the eval replies were fixed: C009, W005, S004 and W004. Each gained should-not-match cases built from those replies, and the run was scored again. The notes on the run give both scorings.

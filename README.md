@@ -100,20 +100,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: Davmunrey/anti-slop-index@main
+      - uses: Davmunrey/anti-slop-index@v0.2.0
         with:
           paths: docs/ README.md
           max-score: "8"
 ```
 
-The report goes to the job summary. Leave out `max-score` to report without failing. Pin `@main` to a commit SHA, so that a new rule cannot fail your build overnight.
+The report goes to the job summary. Leave out `max-score` to report without failing. Pin a release tag or a commit SHA, as here, so that a new rule cannot fail your build overnight.
 
 As a [pre-commit](https://pre-commit.com) hook, in `.pre-commit-config.yaml`:
 
 ```yaml
 repos:
   - repo: https://github.com/Davmunrey/anti-slop-index
-    rev: 0000000  # a commit SHA from this repository
+    rev: v0.2.0
     hooks:
       - id: slop-score
         files: ^docs/
@@ -123,7 +123,7 @@ repos:
 As a command, installed with pip:
 
 ```bash
-pip install git+https://github.com/Davmunrey/anti-slop-index
+pip install git+https://github.com/Davmunrey/anti-slop-index@v0.2.0
 slop-score draft.md
 ```
 
