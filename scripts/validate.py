@@ -32,7 +32,8 @@ DESCRIPTION_LIMIT = 1024     # Agent Skills limit for the description field
 TEXT_LIMITS = (30, 220)      # characters allowed in an entry's summary and verdict
 DOC_MAX_SCORE = 6.0          # our docs must stay under this on the writing rules
 DOGFOOD_DOCS = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "AGENTS.md",
-                "REVIEW.md", "CHANGELOG.md", "BRAND.md"]
+                "REVIEW.md", "CHANGELOG.md", "BRAND.md", "index/README.md", "scorer/README.md",
+                "evals/README.md"]
 
 REPO_RE = re.compile(r"^[\w.-]+/[\w.-]+$")
 RULE_ID_RE = re.compile(r"^[A-Z]{1,2}\d{3}$")
@@ -287,10 +288,14 @@ def check_skills() -> None:
 
 def check_generated() -> None:
     text = README.read_text(encoding="utf-8")
+    overview = build_index.OVERVIEW
     if build_index.START not in text:
         fail("README.md", "index markers are missing")
-    elif build_index.apply(text) != text:
-        fail("README.md", "generated tables are out of date: run python3 scripts/build_index.py")
+    elif not overview.exists() or build_index.AREAS_START not in overview.read_text(encoding="utf-8"):
+        fail(rel(overview), "the areas markers are missing")
+    else:
+        for path in build_index.outdated():
+            fail(rel(path), "out of date: run python3 scripts/build_index.py")
     for path in build_site.stale_files():
         fail(rel(path), "out of date: run python3 scripts/build_site.py")
 
@@ -305,8 +310,9 @@ def check_own_writing() -> None:
         if not path.exists():
             continue
         text = path.read_text(encoding="utf-8")
-        if path.name == "README.md" and build_index.START in text:  # generated tables quote other projects
-            text = text.split(build_index.START, 1)[0] + text.split(build_index.END, 1)[1]
+        for start, end in build_index.QUOTED_REGIONS:  # generated tables quote other projects
+            if start in text and end in text:
+                text = text.split(start, 1)[0] + text.split(end, 1)[1]
         result = slop_score.score_text(text, "writing", rules)
         if result["score"] > DOC_MAX_SCORE:
             top = ", ".join(f"{f['id']} x{f['hits']}" for f in result["findings"][:4])
