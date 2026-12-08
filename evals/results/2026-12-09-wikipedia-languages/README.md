@@ -109,4 +109,5 @@ On these articles, 632 of 635 get their own language's rules. The rest are the F
 - No native speaker has checked any of these sets. The sources were written by speakers, and the rules restate them. Corrections are welcome through the [false positive](https://github.com/Davmunrey/anti-slop-index/issues/new?template=false-positive.yml) form.
 - Bulgarian, Lithuanian, Slovak and Thai rest on two sources each, the minimum. Finnish has one wording rule.
 - Serbian in the Latin script is guessed as Croatian and gets the Croatian rules.
+- European Portuguese is guessed as Portuguese and gets the Portuguese rules, which come from Brazilian sources. No European Portuguese source had a list of its own that a second one confirmed.
 - A score is an editing aid. It says nothing about who wrote a text, and every hit above was written by a person.
