@@ -70,7 +70,7 @@
       "id": "E003",
       "title": "Stock opener about the times we live in",
       "why": "An opening that places the text in a fast-moving world or a digital era before saying anything. All four Spanish sources list such openers; the English lists name the same move as \"in today's fast-paced world\".",
-      "regex": "\\ben (?:el|este) (?:vertiginoso|cambiante|acelerado|dinámico|competitivo|interconectado|frenético) (?:mundo|panorama|entorno|escenario)\\b|\\ben (?:el|un) mundo (?:actual|de hoy|moderno|globalizado|cada vez más|en constante (?:cambio|evolución))\\b|\\ben (?:la|esta) (?:era|época) (?:digital|moderna|de la información|de la inteligencia artificial|de la IA|tecnológica)\\b|\\ben el panorama (?:actual|digital|tecnológico|empresarial)\\b|\\bhoy (?:en día )?más que nunca\\b|\\bsin más (?:preámbulos|dilación|dilaciones)\\b",
+      "regex": "\\ben (?:el|este) (?:vertiginoso|cambiante|acelerado|dinámico|competitivo|interconectado|frenético) (?:mundo|panorama|entorno|escenario)\\b|\\ben (?:el|un) mundo (?:actual|de hoy|globalizado|cada vez más|en constante (?:cambio|evolución))\\b|\\ben (?:la|esta) (?:era|época) (?:digital|de la información|de la inteligencia artificial|de la IA|tecnológica)\\b|\\ben el panorama (?:actual|digital|tecnológico|empresarial)\\b|\\bhoy (?:en día )?más que nunca\\b|\\bsin más (?:preámbulos|dilación|dilaciones)\\b|(?:^|(?<=[.!?…]\\s))[ \\t]*en (?:el|un) mundo moderno\\b|(?:^|(?<=[.!?…]\\s))[ \\t]*en (?:la|esta) (?:era|época) moderna\\b",
       "weight": 2,
       "sources": [
         "alvaromieres9/humanizer-es",
@@ -85,13 +85,17 @@
         "En la era digital, las empresas publican más que nunca.",
         "En el panorama actual, pocas tiendas sobreviven sin web.",
         "Hoy más que nunca necesitamos datos fiables.",
-        "Sin más preámbulos, veamos el primer paso."
+        "Sin más preámbulos, veamos el primer paso.",
+        "En el mundo moderno, nadie escribe cartas.",
+        "Todo cambia. En la era moderna, todo pasa por una pantalla."
       ],
       "should_not_match": [
         "En el mundo hay unos 7.000 idiomas.",
         "La era de los dinosaurios terminó hace 66 millones de años.",
         "El panorama desde la terraza es precioso.",
-        "Hoy he comido más que ayer."
+        "Hoy he comido más que ayer.",
+        "Fue el primer tetracampeón olímpico en la era moderna.",
+        "Su fama creció en el mundo moderno."
       ]
     },
     {
@@ -228,8 +232,8 @@
     {
       "id": "E009",
       "title": "Question or exclamation without its opening mark",
-      "why": "Spanish opens a question with ¿ and an exclamation with ¡. Text translated from English, or written by a model thinking in English, often drops them. Informal chat drops them too, so this counts for little.",
-      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*[^\\s¿¡?!\\-*#>|\\d][^\\n¿?!.#]{1,150}?[\\wáéíóúüñ)»\\\"]\\?(?![\\w=/&])|(?:^|(?<=[.!?…]\\s))[ \\t]*[^\\s¿¡?!\\-*#>|\\d][^\\n¡?!.#]{1,150}?[\\wáéíóúüñ)»\\\"]!(?![\\w=\\[])",
+      "why": "Spanish opens a question with ¿ and an exclamation with ¡. Text translated from English, or written by a model thinking in English, often drops them. Informal chat drops them too, so this counts for little. A mark that closes a name or a title, such as Yahoo!, does not count, nor one inside a quotation.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:[A-ZÁÉÍÓÚÑÜ][\\w'’-]*|[^\\s¿¡?!\\-*#>|\\da-záéíóúüñ«“][^\\n¿?!.#«“]{0,150}?(?<![\\w'’-])[a-záéíóúüñ][\\w'’-]*)[)»\\\"]?\\?(?![\\w=/&])|(?:^|(?<=[.!?…]\\s))[ \\t]*(?:[A-ZÁÉÍÓÚÑÜ][\\w'’-]*|[^\\s¿¡?!\\-*#>|\\da-záéíóúüñ«“][^\\n¡?!.#«“]{0,150}?(?<![\\w'’-])[a-záéíóúüñ][\\w'’-]*)[)»\\\"]?!(?![\\w=\\[])",
       "weight": 1,
       "sources": [
         "alvaromieres9/humanizer-es",
@@ -239,15 +243,22 @@
       ],
       "should_match": [
         "Ya lo has probado? Funciona mejor de lo que parece.",
-        "Ha llegado la versión nueva! Descárgala hoy."
+        "Ha llegado la versión nueva! Descárgala hoy.",
+        "Gracias! Nos vemos pronto.",
+        "Te ha servido? Cuéntanos."
       ],
       "should_not_match": [
         "¿Ya lo has probado? Funciona mejor de lo que parece.",
         "Si vienes, ¿me avisas?",
         "¡Ha llegado la versión nueva! Descárgala hoy.",
         "El resultado fue 3. Nada más.",
-        "La fórmula devuelve un error #NAME?"
-      ]
+        "La fórmula devuelve un error #NAME?",
+        "La reseña salió en Yahoo! Music en 2007.",
+        "Grabó el disco «Hola, qué tal?» en 1990.",
+        "¿Quién vendrá\na buscarnos esta noche?",
+        "Lo citó en Who's That Girl? Who's That Boy? en 1998."
+      ],
+      "flags": ""
     },
     {
       "id": "E010",
@@ -312,7 +323,15 @@
         "hoja de ruta",
         "sin lugar a dudas",
         "potenciar*",
-        "revolucionar*",
+        "revolucionar",
+        "revoluciona",
+        "revolucionan",
+        "revolucionó",
+        "revolucionaron",
+        "revolucionará*",
+        "revolucionaría*",
+        "revolucionando",
+        "revolucionad*",
         "fascinante",
         "apasionante"
       ],
@@ -335,12 +354,16 @@
         "Ya tenemos la hoja de ruta del trimestre.",
         "Sin lugar a dudas, es la mejor opción.",
         "Queremos potenciar las ventas y revolucionar el sector.",
-        "Es un libro fascinante y apasionante."
+        "Es un libro fascinante y apasionante.",
+        "Esta app revoluciona el trabajo y revolucionará la oficina.",
+        "La empresa revolucionó el mercado y ha revolucionado el sector."
       ],
       "should_not_match": [
         "El submarino tardó en sumergirse.",
         "La potencia del motor es de 90 caballos.",
-        "Tengo dudas sobre la ruta."
+        "Tengo dudas sobre la ruta.",
+        "Los revolucionarios tomaron el palacio en 1917.",
+        "El Partido Revolucionario ganó las elecciones."
       ]
     }
   ]
