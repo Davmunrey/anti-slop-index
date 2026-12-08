@@ -1,0 +1,83 @@
+{
+  "domain": "writing-fi",
+  "language": "fi",
+  "unit": "words",
+  "about": "Finnish prose. Only two Finnish sources were found written separately (Hakku/finnish-humanizer and akunikkola/suomi-finnish-skill), and they share three broad tells. Only one, translation structures, has forms a pattern can see. The other two, overuse of the passive and overlong sentences, need case endings, density measured on human text, or a reader, and are left out. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "FI001",
+      "title": "Calque of an English structure",
+      "why": "Structures carried over from English: the cleft se on juuri X, joka; let's dive deeper, sukella syvemmälle; and adressoida with a problem as object. Both Finnish sources list translation structures of this kind. Only the forms that address the reader count, so a diver who sukelsi syvemmälle does not, nor memory addressing in computing.",
+      "regex": "\\bse on juuri \\w+(?: \\w+)?, (?:joka|jota|mikä|mitä)\\b|\\bsukel(?:la|letaan|letaanpa|lamme)\\b(?: \\w+)? syvemmälle\\b|\\badressoi\\w* (?:\\w+ )?(?:ongelm|haaste|kysymy|tarpe|tarve)\\w*",
+      "weight": 1,
+      "sources": [
+        "Hakku/finnish-humanizer",
+        "akunikkola/suomi-finnish-skill"
+      ],
+      "should_match": [
+        "Se on juuri tämä seikka, joka ratkaisee asian.",
+        "Sukelletaan syvemmälle aiheeseen.",
+        "Meidän täytyy adressoida tämä ongelma."
+      ],
+      "should_not_match": [
+        "Sukeltaja sukelsi syvemmälle järveen.",
+        "Ohjelma adressoi muistia suoraan.",
+        "Tämä seikka ratkaisee asian."
+      ]
+    },
+    {
+      "id": "FI002",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Aloitus",
+        "- ✅ Nopeampi käännös"
+      ],
+      "should_not_match": [
+        "## Aloitus",
+        "Julkaisimme version 🎉"
+      ]
+    },
+    {
+      "id": "FI003",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Nopeus:** käännös valmistuu nopeammin.",
+        "1. **Hinta** – vähemmän palvelimia."
+      ],
+      "should_not_match": [
+        "- Käännös valmistuu nopeammin.",
+        "**Huom**: tämä on lihavointi lauseessa."
+      ]
+    }
+  ]
+}

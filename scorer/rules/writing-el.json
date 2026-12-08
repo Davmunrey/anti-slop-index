@@ -1,0 +1,220 @@
+{
+  "domain": "writing-el",
+  "language": "el",
+  "unit": "words",
+  "about": "Greek prose. Patterns named by at least two of three Greek sources written separately (SotirisMavrommatis/greek-humanizer, ZafeiroBarda/academic-ai-detector, DanielPierre2023/cyprus-lifestyle). Each accented vowel also matches without its tonos. Bureaucratic forms such as όσον αφορά and στο πλαίσιο are normal formal Greek and named by one source only, so they are left out. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "EL001",
+      "title": "Announcing in place of saying",
+      "why": "A phrase that says something is worth noting, then notes it: αξίζει να σημειωθεί, είναι σημαντικό να σημειωθεί. Two Greek sources list them. A missing tonos is allowed.",
+      "regex": "\\b(?:αξ[ίι]ζει|ε[ίι]ναι σημαντικ[όο]) να (?:σημειωθε[ίι]|τονιστε[ίι]|επισημανθε[ίι]|αναφερθε[ίι])\\b",
+      "weight": 2,
+      "sources": [
+        "SotirisMavrommatis/greek-humanizer",
+        "ZafeiroBarda/academic-ai-detector"
+      ],
+      "should_match": [
+        "Αξίζει να σημειωθεί ότι το API άλλαξε τον Μάρτιο.",
+        "Είναι σημαντικό να τονιστεί ότι η έκδοση είναι δωρεάν.",
+        "Αξιζει να σημειωθει οτι η εκδοση ειναι δωρεαν."
+      ],
+      "should_not_match": [
+        "Είναι σημαντικό να υπογράψεις έως την Παρασκευή.",
+        "Σημείωσε ότι το API άλλαξε."
+      ]
+    },
+    {
+      "id": "EL002",
+      "title": "Stock opener about the present day",
+      "why": "An opening that sets the text in the present era or today's digital world before saying anything: στη σημερινή εποχή, στον σημερινό ψηφιακό κόσμο. Two sources list them.",
+      "regex": "\\bστη(?:ν)? σημεριν[ήη] εποχ[ήη]\\b|\\bστο(?:ν)? σημεριν[όο] (?:[\\w-]+ ){0,2}κ[όο]σμο\\b",
+      "weight": 2,
+      "sources": [
+        "SotirisMavrommatis/greek-humanizer",
+        "ZafeiroBarda/academic-ai-detector"
+      ],
+      "should_match": [
+        "Στη σημερινή εποχή όλοι έχουν κινητό.",
+        "Στον σημερινό ψηφιακό κόσμο τα δεδομένα έχουν αξία."
+      ],
+      "should_not_match": [
+        "Ο κόσμος άλλαξε μετά τον πόλεμο.",
+        "Η εποχή των δεινοσαύρων τελείωσε."
+      ]
+    },
+    {
+      "id": "EL003",
+      "title": "Plays a decisive role",
+      "why": "A fact dressed up as a decisive role in place of saying what the thing does: διαδραματίζει καθοριστικό ρόλο. Two sources list it. The verb is matched in its usual forms.",
+      "regex": "\\b(?:διαδραματ[ίι]ζ\\w*|διαδραμ[άα]τισ\\w*) (?:[\\w-]+ )?(?:καθοριστικ[όο]|κρ[ίι]σιμο|κεντρικ[όο]|πρωταγωνιστικ[όο]|ζωτικ[όο]) ρ[όο]λο\\b",
+      "weight": 2,
+      "sources": [
+        "SotirisMavrommatis/greek-humanizer",
+        "ZafeiroBarda/academic-ai-detector"
+      ],
+      "should_match": [
+        "Η προσωρινή μνήμη διαδραματίζει καθοριστικό ρόλο στην ταχύτητα.",
+        "Η ομάδα διαδραμάτισε κρίσιμο ρόλο στην κυκλοφορία.",
+        "Τα δεδομένα διαδραματίζουν κεντρικό ρόλο."
+      ],
+      "should_not_match": [
+        "Ο ηθοποιός παίζει καθοριστικό ρόλο στην ταινία.",
+        "Καθοριστικό ρόλο στη συμφωνία έχει η τιμή."
+      ]
+    },
+    {
+      "id": "EL004",
+      "title": "Cornerstone and integral part",
+      "why": "Two set phrases that inflate a plain link between things: ακρογωνιαίος λίθος (cornerstone) and αναπόσπαστο κομμάτι (integral part). Two sources list each. Gender and case forms are matched.",
+      "regex": "\\bακρογωνια[ίι]\\w* λ[ίι]θ\\w*|\\bαναπ[όο]σπαστ\\w* (?:κομμ[άα]τι|κομμ[άα]τια|μ[έε]ρος|τμ[ήη]μα|στοιχε[ίι]ο)\\b",
+      "weight": 2,
+      "sources": [
+        "SotirisMavrommatis/greek-humanizer",
+        "ZafeiroBarda/academic-ai-detector"
+      ],
+      "should_match": [
+        "Η εμπιστοσύνη είναι ο ακρογωνιαίος λίθος κάθε συνεργασίας.",
+        "Οι δοκιμές είναι αναπόσπαστο κομμάτι της ανάπτυξης."
+      ],
+      "should_not_match": [
+        "Η πέτρα έπεσε από τη γωνία.",
+        "Οι δοκιμές είναι μέρος της ανάπτυξης."
+      ]
+    },
+    {
+      "id": "EL005",
+      "title": "Formal conclusion opener",
+      "why": "εν κατακλείδι and συμπερασματικά, school-essay formulas that open the last paragraph and restate what came before. Two sources list them.",
+      "regex": "\\bεν κατακλε[ίι]δι\\b|\\bσυμπερασματικ[άα]\\b",
+      "weight": 2,
+      "sources": [
+        "SotirisMavrommatis/greek-humanizer",
+        "ZafeiroBarda/academic-ai-detector"
+      ],
+      "should_match": [
+        "Εν κατακλείδι, το έργο αποσβέστηκε σε έναν χρόνο.",
+        "Συμπερασματικά, η λύση δουλεύει."
+      ],
+      "should_not_match": [
+        "Το συμπέρασμα της μελέτης είναι σαφές.",
+        "Στο τέλος το έργο αποσβέστηκε."
+      ]
+    },
+    {
+      "id": "EL006",
+      "title": "Inflated abstract vocabulary, as a cluster",
+      "why": "πολύπλευρος, ολιστική προσέγγιση, πληθώρα and ραγδαία ανάπτυξη, words the two sources find again and again in Greek model output. Each is normal Greek, so two per 1,000 words are free.",
+      "regex": "\\bπολ[ύυ]πλευρ\\w*|\\bολιστικ\\w*|\\bπληθ[ώω]ρα\\b|\\bραγδα[ίι]\\w* (?:αν[άα]πτυξη|αν[άα]πτυξης|εξ[έε]λιξη|εξ[έε]λιξης)\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "SotirisMavrommatis/greek-humanizer",
+        "ZafeiroBarda/academic-ai-detector"
+      ],
+      "should_match": [
+        "Πρόκειται για ένα πολύπλευρο ζήτημα.",
+        "Χρειάζεται μια ολιστική προσέγγιση.",
+        "Υπάρχει πληθώρα επιλογών.",
+        "Η ραγδαία ανάπτυξη της τεχνολογίας αλλάζει τα πάντα."
+      ],
+      "should_not_match": [
+        "Πρόκειται για ένα σύνθετο ζήτημα.",
+        "Η ανάπτυξη ήταν αργή."
+      ]
+    },
+    {
+      "id": "EL007",
+      "title": "Additive connector opening sentence after sentence",
+      "why": "Επιπλέον and Επιπροσθέτως opening sentence after sentence. Two sources list them. They are normal connectors, so three per 1,000 words are free and only a run of them counts.",
+      "regex": "(?:^|(?<=[.!;…]\\s))[ \\t]*(?:επιπλ[έε]ον|επιπροσθ[έε]τως|επιπρ[όο]σθετα)\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "SotirisMavrommatis/greek-humanizer",
+        "ZafeiroBarda/academic-ai-detector"
+      ],
+      "should_match": [
+        "Επιπλέον, η εφαρμογή δουλεύει χωρίς δίκτυο.",
+        "Όλα δουλεύουν. Επιπροσθέτως, η ενημέρωση είναι δωρεάν."
+      ],
+      "should_not_match": [
+        "Η εφαρμογή δουλεύει επιπλέον χωρίς δίκτυο.",
+        "Πλήρωσε επιπλέον δέκα ευρώ."
+      ]
+    },
+    {
+      "id": "EL008",
+      "title": "Assistant residue: don't hesitate",
+      "why": "A closing line from a chat or a sales page left in the text: μη διστάσεις, μη διστάσετε να ρωτήσετε. Two sources list it.",
+      "regex": "\\bμη(?:ν)? διστ[άα]σ(?:εις|ετε)\\b",
+      "weight": 3,
+      "sources": [
+        "SotirisMavrommatis/greek-humanizer",
+        "DanielPierre2023/cyprus-lifestyle"
+      ],
+      "should_match": [
+        "Αν έχεις απορίες, μη διστάσεις να ρωτήσεις.",
+        "Μη διστάσετε να επικοινωνήσετε μαζί μας."
+      ],
+      "should_not_match": [
+        "Δίστασε για λίγο πριν απαντήσει.",
+        "Χωρίς δισταγμό υπέγραψε."
+      ]
+    },
+    {
+      "id": "EL009",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Γρήγορη εκκίνηση",
+        "- ✅ Ταχύτερη μεταγλώττιση"
+      ],
+      "should_not_match": [
+        "## Γρήγορη εκκίνηση",
+        "Κυκλοφορήσαμε την έκδοση 🎉"
+      ]
+    },
+    {
+      "id": "EL010",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Ταχύτητα:** η μεταγλώττιση είναι ταχύτερη.",
+        "1. **Κόστος** — λιγότεροι διακομιστές."
+      ],
+      "should_not_match": [
+        "- Η μεταγλώττιση είναι ταχύτερη.",
+        "**Σημείωση**: αυτό είναι έντονο κείμενο σε πρόταση."
+      ]
+    }
+  ]
+}

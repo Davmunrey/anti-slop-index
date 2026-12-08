@@ -1,0 +1,120 @@
+{
+  "domain": "writing-bg",
+  "language": "bg",
+  "unit": "words",
+  "about": "Bulgarian prose. Only the three patterns named by both Bulgarian sources found (Krumqnkata/ai-text-detector, chetrafilovphd/bgalternativa). Both are thin, so this set is borderline. Their other phrases are named by one source only, and several are everyday Bulgarian. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "BG001",
+      "title": "Announcing in place of saying",
+      "why": "A phrase that says something is important to note, then notes it: важно е да се отбележи. Both Bulgarian sources list it. Only the forms with a verb of noting count, since важно е да on its own is everyday Bulgarian.",
+      "regex": "\\bважно е да (?:се )?(?:отбележи|отбележим|подчертае|подчертаем|спомене|споменем|посочи|посочим)\\b",
+      "weight": 2,
+      "sources": [
+        "Krumqnkata/ai-text-detector",
+        "chetrafilovphd/bgalternativa"
+      ],
+      "should_match": [
+        "Важно е да се отбележи, че API се промени през март.",
+        "Важно е да подчертаем, че версията е безплатна."
+      ],
+      "should_not_match": [
+        "Важно е да подпишеш договора до петък.",
+        "Той отбеляза, че API се промени."
+      ]
+    },
+    {
+      "id": "BG002",
+      "title": "Stock opener about the present day",
+      "why": "An opening that sets the text in the present day or the modern world before saying anything: в днешно време, в съвременния свят. Both sources call these clichés. Only the form that opens a sentence counts.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:в днешно време|в (?:съвременния|съвременният|днешния|днешният)(?: [\\w-]+){0,3} свят)\\b",
+      "weight": 2,
+      "sources": [
+        "Krumqnkata/ai-text-detector",
+        "chetrafilovphd/bgalternativa"
+      ],
+      "should_match": [
+        "В днешно време всеки има смартфон.",
+        "В съвременния свят данните струват пари.",
+        "В днешния бързо развиващ се свят всичко се променя."
+      ],
+      "should_not_match": [
+        "Светът се промени след войната.",
+        "Хората в днешно време четат по-малко."
+      ]
+    },
+    {
+      "id": "BG003",
+      "title": "In conclusion",
+      "why": "A school-essay formula that opens the last paragraph and restates what came before. Both sources list в заключение. Only the form that opens a sentence counts.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*в заключение\\b",
+      "weight": 2,
+      "sources": [
+        "Krumqnkata/ai-text-detector",
+        "chetrafilovphd/bgalternativa"
+      ],
+      "should_match": [
+        "В заключение, проектът се изплати за година.",
+        "Всичко е готово. В заключение искам да благодаря на екипа."
+      ],
+      "should_not_match": [
+        "Лекарят даде своето заключение.",
+        "Концертът свърши и в заключение прозвуча химнът."
+      ]
+    },
+    {
+      "id": "BG004",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Бърз старт",
+        "- ✅ По-бърза компилация"
+      ],
+      "should_not_match": [
+        "## Бърз старт",
+        "Пуснахме версията 🎉"
+      ]
+    },
+    {
+      "id": "BG005",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Скорост:** компилацията е по-бърза.",
+        "1. **Цена** — по-малко сървъри."
+      ],
+      "should_not_match": [
+        "- Компилацията е по-бърза.",
+        "**Важно**: това е удебелен текст в изречение."
+      ]
+    }
+  ]
+}

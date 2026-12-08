@@ -74,7 +74,7 @@ def main(argv=None) -> int:
             text = html_to_text(text)
         read += 1
         if unit == "words":
-            size += len(slop_score._WORD.findall(slop_score.prose_view(text)))
+            size += slop_score.count_words(slop_score.prose_view(text))
         else:
             size += sum(1 for line in text.splitlines() if line.strip())
         for rule in rules["rules"]:

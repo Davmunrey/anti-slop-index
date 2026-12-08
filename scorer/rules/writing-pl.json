@@ -1,0 +1,255 @@
+{
+  "domain": "writing-pl",
+  "language": "pl",
+  "unit": "words",
+  "about": "Polish prose. Patterns named by at least two of four Polish sources written separately (odwrotnie/humanizer-pl, wojtekwoz/polskagurom, norbertgrzenkowicz/naturalna-polszczyzna, and the Polish-only section of pielas-activy/humanizer-pl). Left out: genitive chains and redundant subject pronouns, which need a reader. Connectors, nominal style and stock adjectives that Polish uses daily count only past an allowance. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "PL001",
+      "title": "Stock opener about today's world",
+      "why": "An opening that places the text in today's fast-changing world or the digital era before saying anything: w dzisiejszym dynamicznie zmieniającym się świecie, w dzisiejszych czasach, w erze cyfrowej. Three Polish sources list them.",
+      "regex": "\\bw dzisiejszym (?:[\\w-]+ ){0,3}świecie\\b|\\bw dzisiejszych czasach\\b|\\bw erze (?:cyfrowej|cyfryzacji|sztucznej inteligencji|internetu|nowych technologii)\\b",
+      "weight": 2,
+      "sources": [
+        "odwrotnie/humanizer-pl",
+        "norbertgrzenkowicz/naturalna-polszczyzna",
+        "pielas-activy/humanizer-pl"
+      ],
+      "should_match": [
+        "W dzisiejszym dynamicznie zmieniającym się świecie liczy się szybkość.",
+        "W dzisiejszych czasach każdy ma telefon.",
+        "W erze cyfrowej firmy publikują więcej."
+      ],
+      "should_not_match": [
+        "Na świecie mówi się około 7000 językami.",
+        "Era dinozaurów skończyła się dawno temu."
+      ]
+    },
+    {
+      "id": "PL002",
+      "title": "Announcing in place of saying",
+      "why": "A phrase that says something is worth noting, then notes it: warto zauważyć, że; należy podkreślić, że; należy pamiętać. Three sources list them. Formal Polish uses them too, so the first per 1,000 words is free.",
+      "regex": "\\b(?:warto|należy) (?:zauważyć|podkreślić|wspomnieć|zaznaczyć|pamiętać|nadmienić|odnotować)\\b",
+      "weight": 2,
+      "allowance": 1,
+      "sources": [
+        "odwrotnie/humanizer-pl",
+        "wojtekwoz/polskagurom",
+        "norbertgrzenkowicz/naturalna-polszczyzna"
+      ],
+      "should_match": [
+        "Warto zauważyć, że API się zmieniło.",
+        "Należy podkreślić, że kurs trwa sześć tygodni.",
+        "Należy pamiętać o kopii zapasowej."
+      ],
+      "should_not_match": [
+        "Zauważył, że API się zmieniło.",
+        "Warto kupić bilety wcześniej."
+      ]
+    },
+    {
+      "id": "PL003",
+      "title": "Plays a key role",
+      "why": "A fact dressed up as a key role in place of saying what the thing does: odgrywa kluczową rolę. Three sources list it.",
+      "regex": "\\b(?:odegr|odgryw)\\w* (?:\\w+ )?(?:kluczową|istotną|znaczącą|decydującą|centralną|ważną) rolę\\b",
+      "weight": 2,
+      "sources": [
+        "odwrotnie/humanizer-pl",
+        "wojtekwoz/polskagurom",
+        "norbertgrzenkowicz/naturalna-polszczyzna"
+      ],
+      "should_match": [
+        "Pamięć podręczna odgrywa kluczową rolę w wydajności.",
+        "Zespół odegrał istotną rolę we wdrożeniu."
+      ],
+      "should_not_match": [
+        "Aktor gra główną rolę w filmie.",
+        "Kluczową rolę w umowie ma cena."
+      ]
+    },
+    {
+      "id": "PL004",
+      "title": "Stock evaluative adjective, as a cluster",
+      "why": "Adjectives that stand in for a fact: kluczowy aspekt, kompleksowe rozwiązanie, holistyczne podejście. Three sources list them. Each is normal Polish, so two per 1,000 words are free and only a cluster counts.",
+      "regex": "\\bkluczow\\w+|\\bkompleksow\\w+|\\bholistyczn\\w+",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "odwrotnie/humanizer-pl",
+        "wojtekwoz/polskagurom",
+        "norbertgrzenkowicz/naturalna-polszczyzna"
+      ],
+      "should_match": [
+        "To kluczowy aspekt projektu.",
+        "Oferujemy kompleksowe rozwiązanie.",
+        "Stawiamy na holistyczne podejście."
+      ],
+      "should_not_match": [
+        "To ważna część projektu.",
+        "Oferujemy pełną obsługę."
+      ]
+    },
+    {
+      "id": "PL005",
+      "title": "Calque of English business phrasing",
+      "why": "Phrases built from English: adresować problem, dedykowany dla, na koniec dnia. All four sources list them. w oparciu o, also on the lists, is left out: it is ordinary in Polish scholarly prose.",
+      "regex": "\\badres(?:ować|uje|ują|ował|owała|owali|owany|owana|owane|ujemy|ując) (?:\\w+ )?(?:problem\\w*|wyzwani\\w*|potrzeb\\w*|kwesti\\w*)|\\bdedykowan\\w* dla\\b|\\bna koniec dnia\\b",
+      "weight": 1,
+      "sources": [
+        "odwrotnie/humanizer-pl",
+        "wojtekwoz/polskagurom",
+        "norbertgrzenkowicz/naturalna-polszczyzna",
+        "pielas-activy/humanizer-pl"
+      ],
+      "should_match": [
+        "Nowa wersja adresuje problem opóźnień.",
+        "To narzędzie dedykowane dla małych firm.",
+        "Na koniec dnia liczy się wynik."
+      ],
+      "should_not_match": [
+        "List był adresowany do ministra.",
+        "Książka jest dedykowana matce.",
+        "Model działa w oparciu o dane historyczne."
+      ]
+    },
+    {
+      "id": "PL006",
+      "title": "Mechanical sentence-initial connector",
+      "why": "Ponadto, co więcej and w kontekście opening one sentence after another. Three sources list them. They are normal Polish, so three per 1,000 words are free.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:ponadto|co więcej|w kontekście)\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "odwrotnie/humanizer-pl",
+        "wojtekwoz/polskagurom",
+        "norbertgrzenkowicz/naturalna-polszczyzna"
+      ],
+      "should_match": [
+        "Ponadto usługa jest darmowa.",
+        "Strona jest szybka. Co więcej, jest dostępna.",
+        "W kontekście bezpieczeństwa nic się nie zmienia."
+      ],
+      "should_not_match": [
+        "Usługa jest ponadto darmowa.",
+        "Chcę co więcej zobaczyć."
+      ]
+    },
+    {
+      "id": "PL007",
+      "title": "Nominal and agentless passive style",
+      "why": "A verbal noun with an empty verb, or a passive that hides who acted: dokonać analizy, zostało przeprowadzone. Three sources list them. Legal and official Polish use them, so two per 1,000 words are free.",
+      "regex": "\\bdokon(?:ać|ano|ał|ała|ali|uje|ują|amy|ywać|ywany)\\w* (?:analiz\\w*|weryfikacj\\w*|oceny|przeglądu|wyboru|zmian\\w*)|\\bzosta(?:ł|ła|ło|ły|li|nie)\\w* przeprowadzon\\w*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "odwrotnie/humanizer-pl",
+        "wojtekwoz/polskagurom",
+        "norbertgrzenkowicz/naturalna-polszczyzna"
+      ],
+      "should_match": [
+        "Należy dokonać analizy danych.",
+        "Badanie zostało przeprowadzone w marcu."
+      ],
+      "should_not_match": [
+        "Przeanalizowaliśmy dane.",
+        "Przeprowadziliśmy badanie w marcu."
+      ]
+    },
+    {
+      "id": "PL008",
+      "title": "English quotation marks",
+      "why": "English curly quotes, opened with “, where Polish uses „…”. Two sources list it. Checked on the raw text, because the correct Polish closing quote looks like an English one once quotes are straightened. Straight quotes do not count: Polish Wikipedia articles use them for titles. The first per 1,000 words is free.",
+      "regex": "(?<![„\\w=])“[^“”\"„\\n]{1,120}[”\"]",
+      "scope": "raw",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "odwrotnie/humanizer-pl",
+        "wojtekwoz/polskagurom"
+      ],
+      "should_match": [
+        "Nazwał to „projektem”, a potem “porażką”.",
+        "Słowo “slop” pochodzi z angielskiego."
+      ],
+      "should_not_match": [
+        "Nazwał to „projektem”.",
+        "Nazwał to »projektem«.",
+        "Słowo \"slop\" pochodzi z angielskiego."
+      ]
+    },
+    {
+      "id": "PL009",
+      "title": "Em dash",
+      "why": "Polish puts a spaced en dash in asides. Two sources say model text reaches for the em dash, or a dash in almost every paragraph. The first em dash per 1,000 words is free.",
+      "regex": "—",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "odwrotnie/humanizer-pl",
+        "norbertgrzenkowicz/naturalna-polszczyzna"
+      ],
+      "should_match": [
+        "Projekt — rozpoczęty w marcu — idzie dobrze.",
+        "Jedna zasada—prostota."
+      ],
+      "should_not_match": [
+        "Projekt – rozpoczęty w marcu – idzie dobrze.",
+        "Strony 10–12 brakuje."
+      ]
+    },
+    {
+      "id": "PL010",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Pierwsze kroki",
+        "- ✅ Szybsze buildy"
+      ],
+      "should_not_match": [
+        "## Pierwsze kroki",
+        "Wypuściliśmy fakturowanie 🎉"
+      ]
+    },
+    {
+      "id": "PL011",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Koszt:** mniej serwerów.",
+        "1. **Szybkość** – szybsze buildy."
+      ],
+      "should_not_match": [
+        "- Buildy kończą się szybciej.",
+        "**Uwaga**: to pogrubienie w zdaniu."
+      ]
+    }
+  ]
+}

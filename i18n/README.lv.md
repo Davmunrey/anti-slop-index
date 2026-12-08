@@ -64,7 +64,7 @@ Prasme ir teksts, kam aģents paklausīs, tāpēc pirms instalēšanas izlasiet 
 python3 scorer/slop_score.py draft.md
 ```
 
-Vērtēšanas rīkam vajag tikai Python 3.9 vai jaunāku versiju. Tas skaita tikai virspusējas pazīmes: zems punktu skaits nenozīmē, ka darbs ir labs, un neviens punktu skaits nepasaka, kas tekstu uzrakstījis. Tajā ir noteikumi angļu valodai un pirmais noteikumu kopums spāņu valodai. Tekstam jebkurā citā valodā piemēro tikai pārbaudes, kas der visām valodām, piemēram, emocijzīmes virsrakstu vietā. Jaunas valodas noteikumiem vajag divus avotus, kas rakstīti šajā valodā, un ar tiem varat palīdzēt [šajā pieteikumā](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Vērtēšanas rīkam vajag tikai Python 3.9 vai jaunāku versiju. Tas skaita tikai virspusējas pazīmes: zems punktu skaits nenozīmē, ka darbs ir labs, un neviens punktu skaits nepasaka, kas tekstu uzrakstījis. Tajā ir vārdu izvēles un formulējumu noteikumi angļu, spāņu un vēl 30 valodām. Tekstam jebkurā citā valodā piemēro tikai pārbaudes, kas der visām valodām, piemēram, emocijzīmes virsrakstu vietā. Jaunas valodas noteikumiem vajag divus avotus, kas rakstīti šajā valodā, un ar tiem varat palīdzēt [šajā pieteikumā](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Vai tas darbojas
 

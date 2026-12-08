@@ -64,7 +64,7 @@ O abilitate este un text pe care agentul îl va asculta, așa că citiți-o îna
 python3 scorer/slop_score.py draft.md
 ```
 
-Scriptul de punctare are nevoie doar de Python 3.9 sau de o versiune mai nouă. Numără numai tipare de suprafață: un scor mic nu înseamnă că lucrarea e bună, iar niciun scor nu spune cine a scris un text. Are reguli pentru engleză și un prim set pentru spaniolă. Textele în orice altă limbă trec doar prin verificările valabile în toate limbile, cum ar fi emoji folosite ca titluri. Regulile pentru o limbă nouă au nevoie de două surse scrise în acea limbă, iar la ele puteți ajuta în [acest tichet](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Scriptul de punctare are nevoie doar de Python 3.9 sau de o versiune mai nouă. Numără numai tipare de suprafață: un scor mic nu înseamnă că lucrarea e bună, iar niciun scor nu spune cine a scris un text. Are reguli de formulare pentru engleză, spaniolă și alte 30 de limbi. Textele în orice altă limbă trec doar prin verificările valabile în toate limbile, cum ar fi emoji folosite ca titluri. Regulile pentru o limbă nouă au nevoie de două surse scrise în acea limbă, iar la ele puteți ajuta în [acest tichet](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Funcționează?
 

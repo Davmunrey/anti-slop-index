@@ -64,7 +64,7 @@ Una skill es un texto que un agente va a obedecer, así que lee cada una antes d
 python3 scorer/slop_score.py draft.md
 ```
 
-La herramienta de puntuación necesita Python 3.9 o posterior, y nada más. Cuenta únicamente patrones superficiales: una puntuación baja no significa que el trabajo sea bueno, y ninguna puntuación dice quién escribió un texto. Tiene reglas para el inglés y un primer conjunto para el español. Los textos en cualquier otro idioma reciben solo las comprobaciones que sirven para todos los idiomas, como los emojis usados como encabezados. Las reglas para un idioma nuevo necesitan dos fuentes escritas en ese idioma, y puedes ayudar con ellas en [esta incidencia](https://github.com/Davmunrey/anti-slop-index/issues/11).
+La herramienta de puntuación necesita Python 3.9 o posterior, y nada más. Cuenta únicamente patrones superficiales: una puntuación baja no significa que el trabajo sea bueno, y ninguna puntuación dice quién escribió un texto. Tiene reglas de redacción para el inglés, el español y otros 30 idiomas. Los textos en cualquier otro idioma reciben solo las comprobaciones que sirven para todos los idiomas, como los emojis usados como encabezados. Las reglas para un idioma nuevo necesitan dos fuentes escritas en ese idioma, y puedes ayudar con ellas en [esta incidencia](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## ¿Funciona?
 

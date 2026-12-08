@@ -64,7 +64,7 @@ Skill adalah teks yang akan dipatuhi agen, jadi bacalah skill sebelum memasangny
 python3 scorer/slop_score.py draft.md
 ```
 
-Alat pemberi skor hanya membutuhkan Python 3.9 atau versi yang lebih baru. Alat ini sebatas menghitung pola di permukaan: skor rendah tidak berarti hasil kerjanya bagus, dan tidak ada skor yang menunjukkan siapa penulis sebuah teks. Aturannya tersedia untuk bahasa Inggris, ditambah seperangkat aturan awal untuk bahasa Spanyol. Prosa dalam bahasa lain hanya melewati pemeriksaan yang berlaku di semua bahasa, misalnya emoji yang dipakai sebagai judul bagian. Aturan untuk bahasa baru memerlukan dua sumber yang ditulis dalam bahasa tersebut, dan Anda dapat membantu menyusunnya di [isu ini](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Alat pemberi skor hanya membutuhkan Python 3.9 atau versi yang lebih baru. Alat ini sebatas menghitung pola di permukaan: skor rendah tidak berarti hasil kerjanya bagus, dan tidak ada skor yang menunjukkan siapa penulis sebuah teks. Aturan diksinya tersedia untuk bahasa Inggris, bahasa Spanyol, dan 30 bahasa lain. Prosa dalam bahasa lain hanya melewati pemeriksaan yang berlaku di semua bahasa, misalnya emoji yang dipakai sebagai judul bagian. Aturan untuk bahasa baru memerlukan dua sumber yang ditulis dalam bahasa tersebut, dan Anda dapat membantu menyusunnya di [isu ini](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Apakah ini berhasil
 

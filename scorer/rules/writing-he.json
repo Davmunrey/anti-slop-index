@@ -1,0 +1,204 @@
+{
+  "domain": "writing-he",
+  "language": "he",
+  "unit": "words",
+  "about": "Hebrew prose. Patterns named by at least two of three Hebrew sources written separately (skills-il/localization, yodem/hebrew-linguistics-data, avisalmon/daily). A one-letter prefix such as ו is allowed where it is common. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "HE001",
+      "title": "Announcing in place of saying",
+      "why": "A phrase that says something is worth noting, then notes it: חשוב לציין, יש לציין, ראוי לציין. All three Hebrew sources list them. A prefix such as ו or ש is allowed.",
+      "regex": "\\b[ושכ]?(?:חשוב|יש|ראוי) (?:לציין|להדגיש)\\b",
+      "weight": 2,
+      "sources": [
+        "skills-il/localization",
+        "yodem/hebrew-linguistics-data",
+        "avisalmon/daily"
+      ],
+      "should_match": [
+        "חשוב לציין שהממשק השתנה במרץ.",
+        "יש לציין כי הגרסה חינמית.",
+        "וראוי להדגיש שהקורס נמשך שישה שבועות."
+      ],
+      "should_not_match": [
+        "הוא ציין שהממשק השתנה.",
+        "חשוב לחתום על החוזה עד יום שישי."
+      ]
+    },
+    {
+      "id": "HE002",
+      "title": "Stock opener about the present day",
+      "why": "An opening that sets the text in today's world or the digital era before saying anything: בעולם של היום, בעידן הדיגיטלי, בימינו אנו. All three sources list them.",
+      "regex": "\\b[ו]?בעולם של היום\\b|\\b[ו]?בעידן הדיגיטלי\\b|\\b[ו]?בימינו אנו\\b",
+      "weight": 2,
+      "sources": [
+        "skills-il/localization",
+        "yodem/hebrew-linguistics-data",
+        "avisalmon/daily"
+      ],
+      "should_match": [
+        "בעולם של היום לכולם יש טלפון חכם.",
+        "בעידן הדיגיטלי הנתונים שווים כסף.",
+        "בימינו אנו קשה למצוא עבודה בלי אנגלית."
+      ],
+      "should_not_match": [
+        "העולם השתנה אחרי המלחמה.",
+        "בימינו קשה למצוא דירה."
+      ]
+    },
+    {
+      "id": "HE003",
+      "title": "Not only X, but also Y",
+      "why": "לא רק... אלא גם: a claim set up by rejecting a smaller version. Two sources list it. One real contrast is fine, so the first per 1,000 words is free.",
+      "regex": "\\bלא רק\\b[^.!?\\n]{1,80}?\\bאלא גם\\b",
+      "weight": 3,
+      "allowance": 1,
+      "sources": [
+        "skills-il/localization",
+        "yodem/hebrew-linguistics-data"
+      ],
+      "should_match": [
+        "הכלי לא רק מהיר, אלא גם אמין.",
+        "זה לא רק עניין של כסף אלא גם של זמן."
+      ],
+      "should_not_match": [
+        "הכלי מהיר וגם אמין.",
+        "לא רק היום."
+      ]
+    },
+    {
+      "id": "HE004",
+      "title": "Stacked additive connectors",
+      "why": "יתרה מזאת and מעבר לכך opening sentence after sentence. Two sources list them. They are normal connectors, so two per 1,000 words are free and only a run of them counts. כמו כן is left out, because human Hebrew opens sentences with it all the time, and מעבר לכך counts only before a comma, since מעבר לכך ש means beyond the fact that.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*[ו]?(?:יתרה מזאת|יתרה מזו|מעבר לכך(?=,))",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "skills-il/localization",
+        "yodem/hebrew-linguistics-data"
+      ],
+      "should_match": [
+        "יתרה מזאת, האפליקציה עובדת בלי רשת.",
+        "הכול עובד. יתרה מזו, העדכון חינמי.",
+        "מעבר לכך, הצוות גדל."
+      ],
+      "should_not_match": [
+        "הכול עובד. כמו כן, העדכון חינמי.",
+        "מעבר לכך שהשיר קצר, הוא גם מהיר.",
+        "הוא עבר לכך אחרי שנה."
+      ]
+    },
+    {
+      "id": "HE005",
+      "title": "In summary",
+      "why": "לסיכום, a school-essay formula that opens the last paragraph and restates what came before. Two sources list it. Only the form that opens a sentence counts.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*[ו]?לסיכום\\b",
+      "weight": 2,
+      "sources": [
+        "yodem/hebrew-linguistics-data",
+        "avisalmon/daily"
+      ],
+      "should_match": [
+        "לסיכום, הפרויקט החזיר את עצמו תוך שנה.",
+        "הכול מוכן. ולסיכום, תודה לצוות."
+      ],
+      "should_not_match": [
+        "הוועדה הגיעה לסיכום ביניים.",
+        "הסיכום נשלח לכולם."
+      ]
+    },
+    {
+      "id": "HE006",
+      "title": "There is no doubt that",
+      "why": "אין ספק ש, a phrase that asserts certainty instead of giving the reason for it. Two sources list it.",
+      "regex": "\\b[ו]?אין (?:כל )?ספק(?: כי\\b|,? ש)",
+      "weight": 2,
+      "sources": [
+        "yodem/hebrew-linguistics-data",
+        "avisalmon/daily"
+      ],
+      "should_match": [
+        "אין ספק שהכלי חוסך זמן.",
+        "ואין כל ספק כי המחיר ירד."
+      ],
+      "should_not_match": [
+        "יש לו ספקות לגבי המחיר.",
+        "הספק שלח את הסחורה."
+      ]
+    },
+    {
+      "id": "HE007",
+      "title": "Em dash",
+      "why": "The em dash used for asides. Two sources name it as a tell in Hebrew text. The first two per 1,000 words are free.",
+      "regex": "—",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "skills-il/localization",
+        "avisalmon/daily"
+      ],
+      "should_match": [
+        "הפרויקט — כצפוי — התעכב.",
+        "התוצאה ברורה—הכלי עובד."
+      ],
+      "should_not_match": [
+        "הפרויקט התעכב כצפוי.",
+        "בשנים 1990–1995."
+      ]
+    },
+    {
+      "id": "HE008",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 התחלה מהירה",
+        "- ✅ בנייה מהירה יותר"
+      ],
+      "should_not_match": [
+        "## התחלה מהירה",
+        "שחררנו את הגרסה 🎉"
+      ]
+    },
+    {
+      "id": "HE009",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **מהירות:** הבנייה מהירה יותר.",
+        "1. **עלות** — פחות שרתים."
+      ],
+      "should_not_match": [
+        "- הבנייה מהירה יותר.",
+        "**הערה**: זה טקסט מודגש בתוך משפט."
+      ]
+    }
+  ]
+}

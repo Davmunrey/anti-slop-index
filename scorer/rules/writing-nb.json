@@ -1,0 +1,368 @@
+{
+  "domain": "writing-nb",
+  "language": "nb",
+  "unit": "words",
+  "about": "Norwegian prose, written for Bokmål. Patterns named by at least two of five Norwegian sources written separately (the Norwegian Wikipedia page on signs of AI-made articles, avalyset/norsk-ki-preg, sivert-io/sprakvask, navikt/copilot, Floka-as/floka-marketplace). Only the English em dash counts, since the spaced tankestrek is standard Norwegian. Left out because a pattern cannot judge them: mixed Bokmål forms, Bokmål mixed with Nynorsk, and English-style possessives. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "NB001",
+      "title": "Ikke bare X, men også Y",
+      "why": "A claim set up by rejecting a smaller one nobody made: ikke bare X, men også Y, or det handler ikke om X, men om Y. Four sources list it, the Norwegian Wikipedia page among them. One real contrast is fine, so the first per 1,000 words is free.",
+      "regex": "\\bikke bare\\b[^.!?\\n]{1,80}?\\bmen (?:også|òg)\\b|\\bdet handler ikke (?:bare |lenger )?om\\b[^.!?\\n]{1,80}?\\bmen om\\b",
+      "weight": 3,
+      "allowance": 1,
+      "sources": [
+        "no.wikipedia:Wikipedia:Kunstig_intelligens/Kjennetegn_på_en_KI-produsert_artikkel",
+        "avalyset/norsk-ki-preg",
+        "sivert-io/sprakvask",
+        "navikt/copilot"
+      ],
+      "should_match": [
+        "Verktøyet er ikke bare raskt, men også billig.",
+        "Det handler ikke om penger, men om tid."
+      ],
+      "should_not_match": [
+        "Det handler ikke om penger.",
+        "Vi har ikke bare én bil."
+      ]
+    },
+    {
+      "id": "NB002",
+      "title": "Empty opener",
+      "why": "An opening that says the next point is worth noting, or places the text in today's digital landscape or a world where something happens. Two sources list these.",
+      "regex": "\\bdet er verdt å merke seg\\b|\\bi dagens (?:\\w+ )?landskap\\b|\\bi en verden (?:der|hvor)\\b",
+      "weight": 2,
+      "sources": [
+        "sivert-io/sprakvask",
+        "navikt/copilot"
+      ],
+      "should_match": [
+        "Det er verdt å merke seg at prisen gjelder per måned.",
+        "I dagens digitale landskap er alle bedrifter på nett.",
+        "I en verden der alt går fortere, trenger vi pauser."
+      ],
+      "should_not_match": [
+        "Verden har endret seg siden krigen.",
+        "Landskapet i Telemark er kupert."
+      ]
+    },
+    {
+      "id": "NB003",
+      "title": "Summary closer",
+      "why": "A formula that opens the last paragraph and restates what came before: alt i alt, samlet sett, avslutningsvis, kort oppsummert. Three sources list them. Only the form that opens a sentence counts, and reports use it, so each counts for little.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:alt i alt|samlet sett|avslutningsvis|kort oppsummert)\\b",
+      "weight": 1,
+      "sources": [
+        "avalyset/norsk-ki-preg",
+        "sivert-io/sprakvask",
+        "navikt/copilot"
+      ],
+      "should_match": [
+        "Alt i alt fungerer verktøyet godt.",
+        "Alt er klart. Avslutningsvis vil vi takke teamet.",
+        "Samlet sett gikk året bra.",
+        "Kort oppsummert: alt virker."
+      ],
+      "should_not_match": [
+        "Det ble alt i alt et godt år.",
+        "Vi takket teamet avslutningsvis."
+      ]
+    },
+    {
+      "id": "NB004",
+      "title": "Calque of an English idiom",
+      "why": "Phrases built word by word from English: gjøre en forskjell, i person, adressere problemet, på slutten av dagen. Four sources list them. På slutten av dagen can also be meant literally, and adressere a letter is fine, so each counts for little.",
+      "regex": "\\bgj(?:øre|ør|orde|ort) en (?:\\w+ )?forskjell\\b|\\bi person\\b|\\badresser(?:e|er|te|t)\\b (?:\\w+ ){0,2}(?:problem\\w*|utfordring\\w*|spørsmål\\w*|behov\\w*)|\\bpå slutten av dagen\\b",
+      "weight": 1,
+      "sources": [
+        "avalyset/norsk-ki-preg",
+        "sivert-io/sprakvask",
+        "navikt/copilot",
+        "Floka-as/floka-marketplace"
+      ],
+      "should_match": [
+        "Du kan gjøre en forskjell for barna.",
+        "Vi møtes i person neste uke.",
+        "Vi må adressere problemet nå.",
+        "På slutten av dagen handler det om tillit."
+      ],
+      "should_not_match": [
+        "Det er stor forskjell på dem.",
+        "Hun adresserte brevet til kommunen.",
+        "Vi møtes personlig neste uke."
+      ]
+    },
+    {
+      "id": "NB005",
+      "title": "Plays a decisive role",
+      "why": "A fact dressed up as a decisive role in place of saying what the thing does. Four sources list spiller en avgjørende rolle among the inflated stock phrases.",
+      "regex": "\\bspil(?:ler|te|t|le) (?:en )?(?:\\w+ )?(?:avgjørende|sentral|nøkkel) ?rolle\\b",
+      "weight": 2,
+      "sources": [
+        "avalyset/norsk-ki-preg",
+        "sivert-io/sprakvask",
+        "navikt/copilot",
+        "Floka-as/floka-marketplace"
+      ],
+      "should_match": [
+        "Hurtigbufferen spiller en avgjørende rolle for ytelsen.",
+        "Hun spilte en nøkkelrolle i prosjektet."
+      ],
+      "should_not_match": [
+        "Hun spilte hovedrollen i filmen.",
+        "Barna spiller fotball."
+      ]
+    },
+    {
+      "id": "NB006",
+      "title": "AI vocabulary, as a cluster",
+      "why": "Words the sources find again and again in Norwegian model output: banebrytende, sømløs, skreddersydd. Four sources list them. Each one is normal Norwegian, so two per 1,000 words are free and only a cluster counts.",
+      "phrases": [
+        "banebrytende",
+        "sømløs*",
+        "skreddersy*"
+      ],
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "avalyset/norsk-ki-preg",
+        "sivert-io/sprakvask",
+        "navikt/copilot",
+        "Floka-as/floka-marketplace"
+      ],
+      "should_match": [
+        "En banebrytende og sømløs løsning.",
+        "Tilbudet er skreddersydd for deg."
+      ],
+      "should_not_match": [
+        "Vi syr klær på bestilling.",
+        "Løsningen er ny."
+      ]
+    },
+    {
+      "id": "NB007",
+      "title": "Vennligst",
+      "why": "vennligst, the translated please, in front of request after request. Two sources list its overuse. Notices use it now and then, so the first per 1,000 words is free.",
+      "regex": "\\bvennligst\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "sivert-io/sprakvask",
+        "Floka-as/floka-marketplace"
+      ],
+      "should_match": [
+        "Vennligst fyll ut skjemaet.",
+        "Send rapporten, vennligst, før fredag."
+      ],
+      "should_not_match": [
+        "Fyll ut skjemaet.",
+        "Han var vennlig og hjelpsom."
+      ]
+    },
+    {
+      "id": "NB008",
+      "title": "Assistant residue",
+      "why": "Sign-offs from a chat with an assistant left in the text: a hope that this was useful, an invitation not to hesitate to get in touch. Three sources list them.",
+      "regex": "\\bhåper (?:at )?(?:dette|det) (?:var|er|kan være) (?:nyttig|til hjelp)\\b|\\bikke nøl med å\\b",
+      "weight": 3,
+      "sources": [
+        "sivert-io/sprakvask",
+        "navikt/copilot",
+        "Floka-as/floka-marketplace"
+      ],
+      "should_match": [
+        "Håper dette var nyttig!",
+        "Ikke nøl med å ta kontakt."
+      ],
+      "should_not_match": [
+        "Jeg håper du kommer.",
+        "Han nølte med å svare."
+      ]
+    },
+    {
+      "id": "NB009",
+      "title": "Em dash between words",
+      "why": "Norwegian uses the spaced tankestrek (–); the English em dash (—) between words comes from English text. Three sources list it. A dash that opens a quoted line does not count. Some editors put in em dashes on their own, so the first per 1,000 words is free.",
+      "regex": "(?:(?<=[^\\s—])|(?<=[^\\s—][ \\t]))—",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "avalyset/norsk-ki-preg",
+        "sivert-io/sprakvask",
+        "navikt/copilot"
+      ],
+      "should_match": [
+        "Prisen—som vi senket i mai—gjelder nå.",
+        "Prisen — som vi senket i mai — gjelder nå."
+      ],
+      "should_not_match": [
+        "Prisen – som vi senket i mai – gjelder nå.",
+        "— Kommer du i morgen? spurte hun."
+      ]
+    },
+    {
+      "id": "NB010",
+      "title": "English quotation marks",
+      "why": "Quotation marks in the English shape, “like this”, where Norwegian uses «like this». Four sources list it, the Norwegian Wikipedia page among them. The check reads the raw text, because the prose view straightens curly quotes. Straight quotes are left out, since people type them. Not yet checked on human text.",
+      "regex": "“[^“”\\n]{1,200}”",
+      "scope": "raw",
+      "weight": 1,
+      "sources": [
+        "no.wikipedia:Wikipedia:Kunstig_intelligens/Kjennetegn_på_en_KI-produsert_artikkel",
+        "sivert-io/sprakvask",
+        "navikt/copilot",
+        "Floka-as/floka-marketplace"
+      ],
+      "should_match": [
+        "Hun kalte det “en enkel løsning”.",
+        "Overskriften var “Slik gjør du det” i fjor."
+      ],
+      "should_not_match": [
+        "Hun kalte det «en enkel løsning».",
+        "Hun kalte det \"en enkel løsning\"."
+      ]
+    },
+    {
+      "id": "NB011",
+      "title": "US number, date or time format",
+      "why": "A comma as thousands separator (1,000), a US date where the day comes second (10/16/2026) and the twelve-hour clock (2:30 PM). Norwegian writes 1000 or 1 000, 16.10.2026 and 14.30. Three sources list these formats. A leading zero is a Norwegian decimal (0,125) and does not count. Not yet checked on human text.",
+      "regex": "\\b[1-9]\\d{0,2}(?:,\\d{3})+\\b(?![,.]\\d)|\\b(?:0?[1-9]|1[0-2])/(?:1[3-9]|2\\d|3[01])/\\d{4}\\b|\\b\\d{1,2}(?::\\d{2})? ?[AP]M\\b",
+      "flags": "",
+      "weight": 1,
+      "sources": [
+        "sivert-io/sprakvask",
+        "navikt/copilot",
+        "Floka-as/floka-marketplace"
+      ],
+      "should_match": [
+        "Over 10,000 kunder bruker tjenesten.",
+        "Fristen er 10/16/2026.",
+        "Vi ses 2:30 PM ved inngangen."
+      ],
+      "should_not_match": [
+        "Over 10 000 kunder bruker tjenesten.",
+        "Fristen er 16.10.2026.",
+        "Verdien er 0,125 mm."
+      ]
+    },
+    {
+      "id": "NB012",
+      "title": "English capital on a month or on du",
+      "why": "A month or du and deg written with a capital inside a sentence, as English does: 8. Mai, ring Deg. Norwegian writes them in small letters. Two sources list it. Nationality words are left out because proper names such as Det Norske Teatret are capitalised. Not yet checked on human text.",
+      "regex": "(?:(?<=[a-zæøå,] )|(?<=\\d\\. ))(?:Januar|Februar|Mars|April|Mai|Juni|Juli|August|September|Oktober|November|Desember)\\b|(?<=[a-zæøå,] )(?:Du|Deg|Din|Ditt|Dine)\\b",
+      "flags": "",
+      "weight": 1,
+      "sources": [
+        "sivert-io/sprakvask",
+        "Floka-as/floka-marketplace"
+      ],
+      "should_match": [
+        "Møtet er 8. Mai i Bergen.",
+        "Vi sender Deg en kopi."
+      ],
+      "should_not_match": [
+        "Møtet er 8. mai i Bergen.",
+        "Du får en kopi i morgen.",
+        "Mai var en varm måned."
+      ]
+    },
+    {
+      "id": "NB013",
+      "title": "Apostrophe genitive",
+      "why": "An English apostrophe before the genitive s: Ola's bil, NRK's nyheter. Norwegian writes Olas bil and NRKs. Two sources list it. Only a genitive followed by a lower-case word counts, so English titles and names such as Christ's College do not. Brand names such as McDonald's can still match, so the first per 1,000 words is free.",
+      "regex": "\\b[A-ZÆØÅ]\\w*'s(?= [a-zæøå])",
+      "flags": "",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "sivert-io/sprakvask",
+        "Floka-as/floka-marketplace"
+      ],
+      "should_match": [
+        "Vi lånte Ola's bil.",
+        "Les NRK's nyheter i dag."
+      ],
+      "should_not_match": [
+        "Vi lånte Olas bil.",
+        "Les NRKs nyheter i dag.",
+        "Han studerte ved Christ's College."
+      ]
+    },
+    {
+      "id": "NB014",
+      "title": "Title Case heading",
+      "why": "Norwegian capitalises only the first word of a heading and proper names. A heading with every word capitalised copies English style. Four sources list it. A heading made of a proper name can match, so each counts for little. Not yet checked on human text.",
+      "regex": "^#{1,6}[ \\t]+(?=(?:[^\\n]*?(?<![\\w'-])[A-ZÆØÅÉ][a-zæøåéèêóòôü]){3})[A-ZÆØÅÉ][\\w'-]*(?:[ \\t]+(?:[A-ZÆØÅÉ][\\w'-]*|\\d[\\w.,-]*|&|[-–]))+[ \\t]*[?!:.]?[ \\t]*$",
+      "flags": "",
+      "weight": 1,
+      "sources": [
+        "avalyset/norsk-ki-preg",
+        "sivert-io/sprakvask",
+        "navikt/copilot",
+        "Floka-as/floka-marketplace"
+      ],
+      "should_match": [
+        "## En Ny Tid For Norge",
+        "# Meld Deg På Kurset"
+      ],
+      "should_not_match": [
+        "## En ny tid for Norge",
+        "## Oslo og Bergen"
+      ]
+    },
+    {
+      "id": "NB015",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Kom i gang",
+        "- ✅ Raskere bygg"
+      ],
+      "should_not_match": [
+        "## Kom i gang",
+        "Vi har sluppet versjonen 🎉"
+      ]
+    },
+    {
+      "id": "NB016",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Hastighet:** byggene går raskere.",
+        "1. **Pris** – færre servere."
+      ],
+      "should_not_match": [
+        "- Byggene går raskere.",
+        "**Merk**: dette er fet skrift i en setning."
+      ]
+    }
+  ]
+}

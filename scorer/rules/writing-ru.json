@@ -1,0 +1,305 @@
+{
+  "domain": "writing-ru",
+  "language": "ru",
+  "unit": "words",
+  "about": "Russian prose. Patterns named by at least two of three Russian sources written separately (ilyautov/humanizer-ru, smixs/humanizer-ru, ormeilu/avoid-ai-writing-russian). The dash is left out, because Russian grammar uses it between subject and predicate. Stock bureaucratic forms that human Russian uses daily count only past an allowance. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "RU001",
+      "title": "Stock opener about the present day",
+      "why": "An opening that sets the text in the modern world, or says something is no secret, before saying anything. All three Russian sources list these openers.",
+      "regex": "\\bв современном (?:[\\w-]+ ){0,2}мире\\b|\\bни для кого не секрет\\b|\\bне секрет,? что\\b",
+      "weight": 2,
+      "sources": [
+        "ilyautov/humanizer-ru",
+        "smixs/humanizer-ru",
+        "ormeilu/avoid-ai-writing-russian"
+      ],
+      "should_match": [
+        "В современном мире без цифровых навыков трудно найти работу.",
+        "В современном быстро меняющемся мире всё решает скорость.",
+        "Ни для кого не секрет, что спрос упал.",
+        "Не секрет, что многие компании переходят на облако."
+      ],
+      "should_not_match": [
+        "Секрет рецепта хранится в семье.",
+        "Это не секрет фирмы, а общеизвестный факт.",
+        "Мир изменился после войны.",
+        "На сегодняшний день сервис работает в пяти странах."
+      ]
+    },
+    {
+      "id": "RU002",
+      "title": "Plays a key role",
+      "why": "A fact dressed up as a key role in place of saying what the thing does. All three Russian sources list the phrase. The verb is matched in its usual forms. важную роль and решающую роль are left out: encyclopedic text uses them plainly.",
+      "regex": "\\b(?:игра(?:ет|ют|л|ла|ло|ли|ть|ющ\\w*|вш\\w*)|сыгра(?:л|ла|ло|ли|ет|ют|ть|вш\\w*)) (?:\\w+ )?(?:ключевую|важнейшую|центральную|определяющую) роль\\b",
+      "weight": 2,
+      "sources": [
+        "ilyautov/humanizer-ru",
+        "smixs/humanizer-ru",
+        "ormeilu/avoid-ai-writing-russian"
+      ],
+      "should_match": [
+        "Кэширование играет ключевую роль в производительности.",
+        "Команда сыграла важнейшую роль в запуске.",
+        "Данные играют здесь центральную роль."
+      ],
+      "should_not_match": [
+        "Актёр играет главную роль в фильме.",
+        "Ключевую роль в договоре отводят цене.",
+        "Дети играют во дворе.",
+        "Механизмы играют важную роль в процессе."
+      ]
+    },
+    {
+      "id": "RU003",
+      "title": "Announcing in place of saying",
+      "why": "A phrase that says something deserves mention, then mentions it: важно отметить, стоит отметить, следует подчеркнуть. All three sources call these calques and fillers. Academic Russian uses them too, so the first one per 1,000 words is free.",
+      "regex": "\\b(?:важно|стоит|следует|необходимо|нужно|хочется|хотелось бы) (?:отметить|подчеркнуть|заметить|упомянуть)\\b",
+      "weight": 2,
+      "allowance": 1,
+      "sources": [
+        "ilyautov/humanizer-ru",
+        "smixs/humanizer-ru",
+        "ormeilu/avoid-ai-writing-russian"
+      ],
+      "should_match": [
+        "Важно отметить, что API изменился в марте.",
+        "Стоит отметить, что курс длится шесть недель.",
+        "Следует подчеркнуть, что версия бесплатная."
+      ],
+      "should_not_match": [
+        "Он отметил, что API изменился.",
+        "Важно подписать договор до пятницы.",
+        "Стоит купить билеты заранее."
+      ]
+    },
+    {
+      "id": "RU004",
+      "title": "Не просто X, а Y",
+      "why": "A claim set up by rejecting a smaller version nobody proposed. All three Russian sources list it. One real contrast is fine, so the first per 1,000 words is free.",
+      "regex": "\\bне просто [^.!?\\n]{1,80}?(?:,|—|–) ?(?:а|но и|это)\\b",
+      "weight": 3,
+      "allowance": 1,
+      "sources": [
+        "ilyautov/humanizer-ru",
+        "smixs/humanizer-ru",
+        "ormeilu/avoid-ai-writing-russian"
+      ],
+      "should_match": [
+        "Это не просто инструмент, а целая платформа.",
+        "Перемены не просто технические — это культурный сдвиг.",
+        "Релиз не просто исправляет ошибки, но и ускоряет сборку."
+      ],
+      "should_not_match": [
+        "Это не просто сделать за один день.",
+        "Не только цена, но и качество выросло.",
+        "Задача оказалась не простой."
+      ]
+    },
+    {
+      "id": "RU005",
+      "title": "Assistant residue",
+      "why": "Lines from a chat with an assistant that were left in the text: praise for the question, a hope that it helps. All three sources list them.",
+      "regex": "^[ \\t]*(?:отличный|хороший|прекрасный|замечательный|интересный) вопрос\\b|\\bнадеюсь,? (?:это|эта информация|мой ответ|данная информация) (?:вам |тебе )?(?:поможет|помогла|помог|будет полезн\\w+|окажется полезн\\w+|была полезн\\w+)",
+      "weight": 3,
+      "sources": [
+        "ilyautov/humanizer-ru",
+        "smixs/humanizer-ru",
+        "ormeilu/avoid-ai-writing-russian"
+      ],
+      "should_match": [
+        "Отличный вопрос! Разберём по шагам.",
+        "Надеюсь, это поможет вам с отчётом.",
+        "Надеюсь, эта информация будет полезной."
+      ],
+      "should_not_match": [
+        "Вопрос о бюджете остался открытым.",
+        "Надеюсь, что поезд не опоздает.",
+        "Мы разберёмся с этим завтра."
+      ]
+    },
+    {
+      "id": "RU006",
+      "title": "Trailing participle that comments on the fact",
+      "why": "A sentence states a fact, then adds a comma and an adverbial participle that tells the reader what it means: подчёркивая, символизируя, отражая. All three sources list this dangling tail.",
+      "regex": ",\\s+(?:подч[её]ркивая|символизируя|отражая|демонстрируя|олицетворяя|свидетельствуя о|знаменуя|укрепляя (?:тем самым|свои|своё|свою))\\b",
+      "weight": 2,
+      "sources": [
+        "ilyautov/humanizer-ru",
+        "smixs/humanizer-ru",
+        "ormeilu/avoid-ai-writing-russian"
+      ],
+      "should_match": [
+        "Компания открыла офис в Казани, подчёркивая свой интерес к региону.",
+        "Город сменил герб, символизируя новый этап.",
+        "Продажи выросли, отражая спрос на товар."
+      ],
+      "should_not_match": [
+        "Он говорил медленно и подчёркивал каждое слово.",
+        "Отражая атаку, защитник упал.",
+        "Свет, отражаясь от воды, слепил глаза."
+      ]
+    },
+    {
+      "id": "RU007",
+      "title": "Данный for этот",
+      "why": "The bureaucratic данный used where этот would do: данный метод, в данном случае. Two sources list it. Plural forms are left out because данные also means data. Official Russian uses it, so two per 1,000 words are free.",
+      "regex": "\\bданн(?:ый|ая|ое|ого|ой|ому|ую|ом)\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "ilyautov/humanizer-ru",
+        "ormeilu/avoid-ai-writing-russian"
+      ],
+      "should_match": [
+        "Данный метод работает быстрее.",
+        "В данном случае ошибка в настройках.",
+        "Мы используем данную библиотеку."
+      ],
+      "should_not_match": [
+        "Данные хранятся на сервере.",
+        "По данным опроса, спрос вырос.",
+        "Этот метод работает быстрее."
+      ]
+    },
+    {
+      "id": "RU008",
+      "title": "Summary closer",
+      "why": "A school-essay formula that opens the last paragraph and restates what came before: в заключение, подводя итог. Two sources list them. Only the form that opens a sentence counts.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:в заключение|подводя (?:итоги?|черту))\\b",
+      "weight": 2,
+      "sources": [
+        "ilyautov/humanizer-ru",
+        "smixs/humanizer-ru"
+      ],
+      "should_match": [
+        "В заключение, стоит сказать пару слов о цене.",
+        "Подводя итог, проект окупился за год.",
+        "Всё готово. Подводя итоги, можно сказать спасибо команде."
+      ],
+      "should_not_match": [
+        "Он провёл в заключении пять лет.",
+        "Концерт закончился, и в заключение прозвучал гимн.",
+        "Комиссия подвела итоги конкурса."
+      ]
+    },
+    {
+      "id": "RU009",
+      "title": "Let's figure it out",
+      "why": "A guide's line that announces the explanation before giving it. All three sources list давайте разберёмся, spelled with ё or е.",
+      "regex": "\\bдавайте (?:разбер[её]мся|разбираться|разбер[её]м)\\b",
+      "weight": 2,
+      "sources": [
+        "ilyautov/humanizer-ru",
+        "smixs/humanizer-ru",
+        "ormeilu/avoid-ai-writing-russian"
+      ],
+      "should_match": [
+        "Давайте разберёмся, как это работает.",
+        "Давайте разберемся с настройками."
+      ],
+      "should_not_match": [
+        "Мы разберёмся с этим завтра.",
+        "Давайте начнём с настроек."
+      ]
+    },
+    {
+      "id": "RU010",
+      "title": "Осуществлять for a plain verb",
+      "why": "осуществлять, the officialese verb that stands in for a plain one: осуществлять доставку for доставлять. All three sources list it as kantselyarit. Official Russian uses it daily, so three per 1,000 words are free. The reflexive form, which means come true, does not count. принимать участие and в рамках, also on the lists, were left out: on Wikipedia they are the ordinary phrasing.",
+      "regex": "\\bосуществ(?:ля|и)(?!\\w*(?:ся|сь)\\b)\\w*",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "ilyautov/humanizer-ru",
+        "smixs/humanizer-ru",
+        "ormeilu/avoid-ai-writing-russian"
+      ],
+      "should_match": [
+        "Компания осуществляет доставку по всей стране.",
+        "Банк осуществил перевод за один день."
+      ],
+      "should_not_match": [
+        "Компания доставляет заказы по всей стране.",
+        "Мы приняли участие в конференции.",
+        "Мечта осуществилась не сразу."
+      ]
+    },
+    {
+      "id": "RU011",
+      "title": "Не только X, но и Y",
+      "why": "The not-only-but-also frame, which the three sources list with negative parallelism. It is normal Russian, so the notes ask for density: two per 1,000 words are free.",
+      "regex": "\\bне только\\b[^.!?\\n]{1,80}?,\\s*но и\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "ilyautov/humanizer-ru",
+        "smixs/humanizer-ru",
+        "ormeilu/avoid-ai-writing-russian"
+      ],
+      "should_match": [
+        "Обновление не только ускоряет сборку, но и экономит память.",
+        "Не только цена, но и качество выросло."
+      ],
+      "should_not_match": [
+        "Это касается не только нас.",
+        "Цена выросла, но и только."
+      ]
+    },
+    {
+      "id": "RU012",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Быстрый старт",
+        "- ✅ Сборка быстрее"
+      ],
+      "should_not_match": [
+        "## Быстрый старт",
+        "Мы выпустили релиз 🎉"
+      ]
+    },
+    {
+      "id": "RU013",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Скорость:** сборка быстрее.",
+        "1. **Цена** — меньше серверов."
+      ],
+      "should_not_match": [
+        "- Сборка быстрее.",
+        "**Важно**: это жирный текст в предложении."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "domain": "writing-lt",
+  "language": "lt",
+  "unit": "words",
+  "about": "Lithuanian prose. Only the two patterns named by both Lithuanian sources found (jusqwo/lithuanian-humanizer, simonsbirka-rgb/natur-lt). The second source is thin, so this set is borderline. The dash is left out: both sources keep its correct uses. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "LT001",
+      "title": "Ne X, o Y",
+      "why": "A claim set up by rejecting an alternative nobody proposed: ne X, o Y. Both Lithuanian sources name it, and both say the signal is a habit of it, since the construction is normal Lithuanian. Only the form that opens a sentence counts, and the first per 1,000 words is free.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*ne [^.!?\\n,]{1,60}, o\\b",
+      "weight": 2,
+      "allowance": 1,
+      "sources": [
+        "jusqwo/lithuanian-humanizer",
+        "simonsbirka-rgb/natur-lt"
+      ],
+      "should_match": [
+        "Ne kaina, o kokybė lėmė sprendimą.",
+        "Viskas veikia. Ne įrankis, o įprotis yra svarbiausia."
+      ],
+      "should_not_match": [
+        "Sprendimą lėmė ne kaina, o kokybė.",
+        "Ne visi atėjo laiku."
+      ]
+    },
+    {
+      "id": "LT002",
+      "title": "Announcing in place of saying",
+      "why": "svarbu paminėti, kad: a phrase that says something is worth mentioning, then mentions it. Both sources list it. The verbs of noting are matched in their usual forms.",
+      "regex": "\\bsvarbu (?:paminėti|pažymėti|pabrėžti)\\b",
+      "weight": 2,
+      "sources": [
+        "jusqwo/lithuanian-humanizer",
+        "simonsbirka-rgb/natur-lt"
+      ],
+      "should_match": [
+        "Svarbu paminėti, kad API pasikeitė kovą.",
+        "Taip pat svarbu pabrėžti, kad versija nemokama."
+      ],
+      "should_not_match": [
+        "Svarbu pasirašyti sutartį iki penktadienio.",
+        "Jis paminėjo, kad API pasikeitė."
+      ]
+    },
+    {
+      "id": "LT003",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Greita pradžia",
+        "- ✅ Greitesnis kūrimas"
+      ],
+      "should_not_match": [
+        "## Greita pradžia",
+        "Išleidome versiją 🎉"
+      ]
+    },
+    {
+      "id": "LT004",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Greitis:** kūrimas greitesnis.",
+        "1. **Kaina** — mažiau serverių."
+      ],
+      "should_not_match": [
+        "- Kūrimas greitesnis.",
+        "**Pastaba**: tai paryškintas tekstas sakinyje."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "domain": "writing-cs",
+  "language": "cs",
+  "unit": "words",
+  "about": "Czech prose. Patterns named by at least two Czech sources written separately (bejek/humanizer-czech and katerina-svi/katerinas-humanizer-cz, with PetrHula/unslop-cs as support and as the second source for title case). Left out because a pattern cannot judge them: English word order and possessive pronouns Czech would drop. Sentences opened by Tento or Tato are left out too: human Czech opens them that way in almost every article. Nominal style and bookish words are normal in official Czech, so they count only past an allowance. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "CS001",
+      "title": "Nominal or periphrastic passive",
+      "why": "An event told as a noun with an empty verb: došlo k realizaci, dochází k, bylo dosaženo, ze strany for the one who acts. All three sources list this style. News and official Czech use it daily, so three per 1,000 words are free.",
+      "regex": "\\bdo(?:chází|cházelo|cházet|šlo|jde|jít)\\s+ke?\\b|\\bbylo dosaženo\\b|\\bze strany\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "bejek/humanizer-czech",
+        "katerina-svi/katerinas-humanizer-cz",
+        "PetrHula/unslop-cs"
+      ],
+      "should_match": [
+        "Došlo k realizaci projektu.",
+        "Bylo dosaženo dohody.",
+        "Ze strany vedení nepřišla odpověď."
+      ],
+      "should_not_match": [
+        "Projekt jsme dokončili.",
+        "Vedení neodpovědělo."
+      ]
+    },
+    {
+      "id": "CS002",
+      "title": "Calque of an English phrase",
+      "why": "Phrases built word by word from English: adresovat problém, na denní bázi, pojďme se ponořit do. All three sources list them. Na konci dne is on the lists too but is left out, because Czech uses it literally for the end of a day.",
+      "regex": "\\badres(?:ovat|uj\\w*|oval\\w*)\\b (?:\\w+ ){0,2}(?:problém|otázk|výzv|potřeb)\\w*|\\bna (?:denní|týdenní|měsíční|pravidelné) bázi\\b|\\bpojďme se ponořit\\b|\\bponořme se do\\b",
+      "weight": 1,
+      "sources": [
+        "bejek/humanizer-czech",
+        "katerina-svi/katerinas-humanizer-cz",
+        "PetrHula/unslop-cs"
+      ],
+      "should_match": [
+        "Musíme adresovat tento problém.",
+        "Tým se schází na denní bázi.",
+        "Pojďme se ponořit do detailů.",
+        "Ponořme se do historie firmy."
+      ],
+      "should_not_match": [
+        "Dopis adresoval na úřad.",
+        "Tým se schází každý den.",
+        "Potápěč se ponořil do hloubky."
+      ]
+    },
+    {
+      "id": "CS003",
+      "title": "Bookish announcing formula",
+      "why": "A bookish phrase that announces the next point instead of making it: je nutno podotknout, lze konstatovat. Two sources list them as official register in ordinary text. Academic Czech uses them, so the first per 1,000 words is free.",
+      "regex": "\\bje (?:nutno|nutné|třeba) (?:podotknout|poznamenat|zdůraznit|konstatovat)\\b|\\blze konstatovat\\b",
+      "weight": 2,
+      "allowance": 1,
+      "sources": [
+        "bejek/humanizer-czech",
+        "katerina-svi/katerinas-humanizer-cz"
+      ],
+      "should_match": [
+        "Je nutno podotknout, že kurz je zdarma.",
+        "Lze konstatovat, že poptávka roste."
+      ],
+      "should_not_match": [
+        "Je nutné podepsat smlouvu do pátku.",
+        "Poptávka roste."
+      ]
+    },
+    {
+      "id": "CS004",
+      "title": "Taktéž and veškerý",
+      "why": "The bookish taktéž for také and veškerý for všechen in ordinary text. Two sources list them. Official Czech uses them, so two per 1,000 words are free.",
+      "regex": "\\btaktéž\\b|\\bvešker(?:ý|á|é|ého|ému|ém|ým|ou|ých|ými)\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "bejek/humanizer-czech",
+        "katerina-svi/katerinas-humanizer-cz"
+      ],
+      "should_match": [
+        "Taktéž jsme změnili ceník.",
+        "Veškeré dotazy posílejte e-mailem."
+      ],
+      "should_not_match": [
+        "Také jsme změnili ceník.",
+        "Všechny dotazy posílejte e-mailem."
+      ]
+    },
+    {
+      "id": "CS005",
+      "title": "Stock opener about the present day",
+      "why": "V dnešní době, the opener that sets the text in our time before saying anything. Two sources list it. School essays use it too, so the first per 1,000 words is free. V současné době is on the same lists but is left out, because Czech uses it plainly for currently.",
+      "regex": "\\bv dnešní době\\b|\\bv dnešním (?:\\w+ )?světě\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "bejek/humanizer-czech",
+        "katerina-svi/katerinas-humanizer-cz"
+      ],
+      "should_match": [
+        "V dnešní době má každý chytrý telefon.",
+        "V dnešním rychlém světě nikdo nečeká."
+      ],
+      "should_not_match": [
+        "V současné době má firma deset zaměstnanců.",
+        "Dnes má každý chytrý telefon."
+      ]
+    },
+    {
+      "id": "CS006",
+      "title": "Connectives and inflated adjectives, as a cluster",
+      "why": "Words that cluster in Czech model output: nicméně, v neposlední řadě, klíčový, zásadní, komplexní. All three sources list them. Each one is normal Czech, so three per 1,000 words are free and only a cluster counts.",
+      "phrases": [
+        "nicméně",
+        "v neposlední řadě",
+        "klíčov*",
+        "zásadní*",
+        "komplexní*"
+      ],
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "bejek/humanizer-czech",
+        "katerina-svi/katerinas-humanizer-cz",
+        "PetrHula/unslop-cs"
+      ],
+      "should_match": [
+        "Nicméně je to klíčový krok.",
+        "V neposlední řadě jde o zásadní a komplexní změnu."
+      ],
+      "should_not_match": [
+        "Je to důležitý krok.",
+        "Ale jde o velkou změnu."
+      ]
+    },
+    {
+      "id": "CS007",
+      "title": "Em dash",
+      "why": "Czech typography uses a spaced en dash (–) or hyphen, not the English em dash (—). All three sources list it. A dash that opens a line of dialogue does not count. Some editors put in em dashes on their own, so the first per 1,000 words is free.",
+      "regex": "(?:(?<=[^\\s—])|(?<=[^\\s—][ \\t]))—",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "bejek/humanizer-czech",
+        "katerina-svi/katerinas-humanizer-cz",
+        "PetrHula/unslop-cs"
+      ],
+      "should_match": [
+        "Cena—kterou jsme v květnu snížili—platí dál.",
+        "Cena — kterou jsme v květnu snížili — platí dál."
+      ],
+      "should_not_match": [
+        "Cena – kterou jsme v květnu snížili – platí dál.",
+        "— Přijdeš zítra? zeptala se."
+      ]
+    },
+    {
+      "id": "CS008",
+      "title": "Title Case heading",
+      "why": "Czech capitalises only the first word of a heading and proper names. A heading with every word capitalised copies English style. Two sources list it. A heading made of a proper name can match, so each counts for little. Not yet checked on human text.",
+      "regex": "^#{1,6}[ \\t]+(?=(?:[^\\n]*?(?<![\\w'-])[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][a-záčďéěíňóřšťúůýž]){3})[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][\\w'-]*(?:[ \\t]+(?:[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][\\w'-]*|\\d[\\w.,-]*|&|[-–]))+[ \\t]*[?!:.]?[ \\t]*$",
+      "flags": "",
+      "weight": 1,
+      "sources": [
+        "katerina-svi/katerinas-humanizer-cz",
+        "PetrHula/unslop-cs"
+      ],
+      "should_match": [
+        "## Strategické Priority Pro Rok 2027",
+        "# Strategická Partnerství A Nové Příležitosti"
+      ],
+      "should_not_match": [
+        "## Strategické priority pro rok 2027",
+        "## Praha a Brno"
+      ]
+    },
+    {
+      "id": "CS009",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Začínáme",
+        "- ✅ Rychlejší sestavení"
+      ],
+      "should_not_match": [
+        "## Začínáme",
+        "Vydali jsme novou verzi 🎉"
+      ]
+    },
+    {
+      "id": "CS010",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Rychlost:** sestavení je rychlejší.",
+        "1. **Cena** – méně serverů."
+      ],
+      "should_not_match": [
+        "- Sestavení je rychlejší.",
+        "**Pozor**: toto je tučné písmo ve větě."
+      ]
+    }
+  ]
+}

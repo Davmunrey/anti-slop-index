@@ -1,0 +1,275 @@
+{
+  "domain": "writing-ko",
+  "language": "ko",
+  "unit": "words",
+  "about": "Korean prose. Patterns named by at least two of three Korean sources written separately (epoko77-ai/im-not-ai, hjongc/humanizer-kr, leeandev/stop-slop-ko). Sentence endings are left alone, since 합니다, 해요 and 한다 are the writer's choice. The not-X-but-Y frame is left out, because the sources disagree about it. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "KO001",
+      "title": "~에 있어(서), as a cluster",
+      "why": "~에 있어서, a postposition copied from Japanese and English frames (in regard to). All three Korean sources list it. Formal Korean uses it, so two per 1,000 words are free.",
+      "regex": "에 있어(?:서)?(?:는|도)?(?=[\\s,.])",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "epoko77-ai/im-not-ai",
+        "hjongc/humanizer-kr",
+        "leeandev/stop-slop-ko"
+      ],
+      "should_match": [
+        "교육에 있어서 가장 중요한 것은 습관이다.",
+        "개발에 있어 속도는 중요하다."
+      ],
+      "should_not_match": [
+        "교육에서 가장 중요한 것은 습관이다.",
+        "회사에 있었다."
+      ]
+    },
+    {
+      "id": "KO002",
+      "title": "Double passive",
+      "why": "되어지다 and 쓰여지다, a passive stacked on a passive. All three sources list it. People make this slip too, so each counts for little.",
+      "regex": "되어(?:지|진|져)|쓰여(?:지|진|져)",
+      "weight": 1,
+      "sources": [
+        "epoko77-ai/im-not-ai",
+        "hjongc/humanizer-kr",
+        "leeandev/stop-slop-ko"
+      ],
+      "should_match": [
+        "타당하다고 판단되어진다.",
+        "그 책은 영어로 쓰여진 것이다."
+      ],
+      "should_not_match": [
+        "타당하다고 판단된다.",
+        "그 책은 영어로 쓰였다."
+      ]
+    },
+    {
+      "id": "KO003",
+      "title": "Agent passive with ~에 의해, as a cluster",
+      "why": "~에 의해 with a passive verb (AI에 의해 생성되었다) where an active sentence would do. Two sources list it. Encyclopedic Korean uses it, so two per 1,000 words are free.",
+      "regex": "에 의해(?:서)? ",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "epoko77-ai/im-not-ai",
+        "hjongc/humanizer-kr"
+      ],
+      "should_match": [
+        "이 글은 AI에 의해 생성되었다.",
+        "건물은 화재에 의해서 무너졌다."
+      ],
+      "should_not_match": [
+        "AI가 이 글을 만들었다.",
+        "의해라는 말."
+      ]
+    },
+    {
+      "id": "KO004",
+      "title": "Signpost connector opening sentence after sentence",
+      "why": "이를 통해 and 결론적으로 opening sentence after sentence. All three sources list them. They are normal connectors, so three per 1,000 words are free and only a run counts. 또한 (also) is left out, because human Korean opens sentences with it all the time.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:이를 통해|결론적으로)[,\\s]",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "epoko77-ai/im-not-ai",
+        "hjongc/humanizer-kr",
+        "leeandev/stop-slop-ko"
+      ],
+      "should_match": [
+        "이를 통해 비용을 줄였다.",
+        "작업이 끝났다. 결론적으로, 계획은 성공했다."
+      ],
+      "should_not_match": [
+        "또한 업데이트는 무료다.",
+        "그는 이를 통해서만 알았다고 했다.",
+        "결론적인 판단은 없다."
+      ]
+    },
+    {
+      "id": "KO005",
+      "title": "Sino-Korean jargon nouns, as a cluster",
+      "why": "제고, 도출 and 함의, Sino-Korean nouns that make a sentence sound like a report (생산성 제고, 시사점 도출, 전략적 함의). All three sources list this style. Each is normal in reports, so one per 1,000 words is free. Only the noun standing on its own counts, not the same syllables inside a longer word such as 감제고지 or 포함의.",
+      "regex": "(?<![가-힣])(?:제고|도출|함의)",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "epoko77-ai/im-not-ai",
+        "hjongc/humanizer-kr",
+        "leeandev/stop-slop-ko"
+      ],
+      "should_match": [
+        "생산성 제고가 목표다.",
+        "시사점을 도출했다.",
+        "전략적 함의가 크다."
+      ],
+      "should_not_match": [
+        "생산성을 높이는 것이 목표다.",
+        "시사점을 찾았다.",
+        "포함의 원리를 설명한다.",
+        "부대가 감제고지를 점령했다."
+      ]
+    },
+    {
+      "id": "KO006",
+      "title": "Stacked hedge",
+      "why": "Two hedges on one claim: ~할 가능성이 있을 수 있다, ~할 수 있을 것으로 보입니다. All three sources list them.",
+      "regex": "가능성이 있을 수 있|수 있을 것으로 (?:보|예상|판단|예측)",
+      "weight": 2,
+      "sources": [
+        "epoko77-ai/im-not-ai",
+        "hjongc/humanizer-kr",
+        "leeandev/stop-slop-ko"
+      ],
+      "should_match": [
+        "오류가 생길 가능성이 있을 수 있다.",
+        "비용이 줄어들 수 있을 것으로 보입니다."
+      ],
+      "should_not_match": [
+        "오류가 생길 수 있다.",
+        "비용이 줄어들 것으로 보인다."
+      ]
+    },
+    {
+      "id": "KO007",
+      "title": "Announcing structure before the content",
+      "why": "살펴보겠습니다, 크게 세 가지로 나눌 수 있다: the text announces its plan instead of giving the content. Two sources list them.",
+      "regex": "살펴보겠습니다|알아보겠습니다|(?:두|세|네|다섯) 가지로 나눌 수 있",
+      "weight": 2,
+      "sources": [
+        "epoko77-ai/im-not-ai",
+        "hjongc/humanizer-kr"
+      ],
+      "should_match": [
+        "먼저 설치 방법을 살펴보겠습니다.",
+        "장단점을 알아보겠습니다.",
+        "크게 세 가지로 나눌 수 있다."
+      ],
+      "should_not_match": [
+        "설치 방법은 다음과 같다.",
+        "세 가지를 골랐다."
+      ]
+    },
+    {
+      "id": "KO008",
+      "title": "Unsourced authority",
+      "why": "많은 전문가들은, 업계에서는, ~다는 분석이다: a claim credited to experts or analysts nobody names. Two sources list them.",
+      "regex": "\\b(?:많은|여러|일부|대다수의) 전문가들?(?:은|이|에 따르면)|\\b업계에서는|다는 분석이다",
+      "weight": 2,
+      "sources": [
+        "hjongc/humanizer-kr",
+        "epoko77-ai/im-not-ai"
+      ],
+      "should_match": [
+        "많은 전문가들은 가격이 내릴 것이라고 본다.",
+        "업계에서는 수요가 늘 것으로 본다.",
+        "수요가 늘었다는 분석이다."
+      ],
+      "should_not_match": [
+        "한국은행 김철수 연구원은 가격이 내릴 것이라고 말했다.",
+        "전문가 회의가 열렸다."
+      ]
+    },
+    {
+      "id": "KO009",
+      "title": "English buzzword where Korean fits",
+      "why": "인사이트, 니즈 and the English seamless in Korean text, where a Korean word would do. Two sources list them. One per 1,000 words is free.",
+      "regex": "인사이트|니즈|\\bseamless",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "epoko77-ai/im-not-ai",
+        "hjongc/humanizer-kr"
+      ],
+      "should_match": [
+        "고객 인사이트를 얻었다.",
+        "사용자 니즈를 반영했다.",
+        "seamless한 경험을 제공한다."
+      ],
+      "should_not_match": [
+        "고객의 생각을 알았다.",
+        "사용자 요구를 반영했다."
+      ]
+    },
+    {
+      "id": "KO010",
+      "title": "Em dash",
+      "why": "The em dash used for asides. Two sources name it as a tell in Korean text. The first two per 1,000 words are free.",
+      "regex": "—",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "epoko77-ai/im-not-ai",
+        "leeandev/stop-slop-ko"
+      ],
+      "should_match": [
+        "결과는 분명하다—도구가 효과가 있다.",
+        "프로젝트는 — 예상대로 — 늦어졌다."
+      ],
+      "should_not_match": [
+        "프로젝트는 예상대로 늦어졌다.",
+        "1990-1995년."
+      ]
+    },
+    {
+      "id": "KO011",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "epoko77-ai/im-not-ai",
+        "leeandev/stop-slop-ko",
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 빠른 시작",
+        "- ✅ 더 빠른 빌드",
+        "★ 핵심 기능"
+      ],
+      "should_not_match": [
+        "## 빠른 시작",
+        "새 버전을 출시했습니다 🎉"
+      ]
+    },
+    {
+      "id": "KO012",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "epoko77-ai/im-not-ai",
+        "hjongc/humanizer-kr",
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **속도:** 빌드가 빠르다.",
+        "1. **비용** — 서버가 적다."
+      ],
+      "should_not_match": [
+        "- 빌드가 빠르다.",
+        "**참고**: 문장 안의 굵은 글씨다."
+      ]
+    }
+  ]
+}

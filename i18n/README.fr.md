@@ -64,7 +64,7 @@ Une compétence est un texte auquel un agent va obéir : lisez donc chacune ava
 python3 scorer/slop_score.py draft.md
 ```
 
-L'outil de notation requiert Python 3.9 ou une version plus récente, et rien d'autre. Il ne compte que des motifs de surface : une note basse ne veut pas dire que le travail soit bon, et aucune note ne dit qui a écrit un texte. Il comporte des règles pour l'anglais et un premier jeu pour l'espagnol. Un texte dans toute autre langue ne passe que les vérifications valables dans toutes les langues, comme les émojis utilisés en guise de titres. Les règles d'une nouvelle langue exigent deux sources écrites dans cette langue, et vous pouvez y contribuer dans [ce ticket](https://github.com/Davmunrey/anti-slop-index/issues/11).
+L'outil de notation requiert Python 3.9 ou une version plus récente, et rien d'autre. Il ne compte que des motifs de surface : une note basse ne veut pas dire que le travail soit bon, et aucune note ne dit qui a écrit un texte. Il comporte des règles de formulation pour l'anglais, l'espagnol et 30 autres langues. Un texte dans toute autre langue ne passe que les vérifications valables dans toutes les langues, comme les émojis utilisés en guise de titres. Les règles d'une nouvelle langue exigent deux sources écrites dans cette langue, et vous pouvez y contribuer dans [ce ticket](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Est-ce que cela fonctionne ?
 

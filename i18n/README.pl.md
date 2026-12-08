@@ -64,7 +64,7 @@ Umiejętność to tekst, którego agent posłucha, więc przeczytaj każdą prze
 python3 scorer/slop_score.py draft.md
 ```
 
-Skryptowi oceniającemu wystarczy Python 3.9 lub nowszy, bez żadnych dodatków. Liczy wyłącznie wzorce powierzchniowe: niski wynik nie oznacza, że praca jest dobra, a żaden wynik nie mówi, kto napisał tekst. Ma reguły dla angielskiego i pierwszy zestaw dla hiszpańskiego. Tekst w każdym innym języku przechodzi tylko te kontrole, które działają we wszystkich językach, na przykład wykrywanie emoji użytych jako nagłówki. Reguły dla nowego języka wymagają dwóch źródeł napisanych w tym języku, a pomóc w ich przygotowaniu możesz w [tym zgłoszeniu](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Skryptowi oceniającemu wystarczy Python 3.9 lub nowszy, bez żadnych dodatków. Liczy wyłącznie wzorce powierzchniowe: niski wynik nie oznacza, że praca jest dobra, a żaden wynik nie mówi, kto napisał tekst. Ma reguły doboru słów i sformułowań dla angielskiego, hiszpańskiego i 30 innych języków. Tekst w każdym innym języku przechodzi tylko te kontrole, które działają we wszystkich językach, na przykład wykrywanie emoji użytych jako nagłówki. Reguły dla nowego języka wymagają dwóch źródeł napisanych w tym języku, a pomóc w ich przygotowaniu możesz w [tym zgłoszeniu](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Czy to działa?
 

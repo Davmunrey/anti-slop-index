@@ -64,7 +64,7 @@ Vještina je tekst koji će agent poslušati, zato je pročitajte prije instalac
 python3 scorer/slop_score.py draft.md
 ```
 
-Skripti za ocjenjivanje potreban je Python 3.9 ili noviji i ništa drugo. Broji samo površinske obrasce: niska ocjena ne znači da je rad dobar, a nijedna ocjena ne govori tko je napisao tekst. Ima pravila za engleski i prvi skup za španjolski. Tekst na bilo kojem drugom jeziku prolazi samo provjere koje vrijede za sve jezike, poput provjere emojija u ulozi naslova. Za pravila novog jezika potrebna su dva izvora napisana na tom jeziku, a pomoći oko njih možete u [ovoj raspravi](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Skripti za ocjenjivanje potreban je Python 3.9 ili noviji i ništa drugo. Broji samo površinske obrasce: niska ocjena ne znači da je rad dobar, a nijedna ocjena ne govori tko je napisao tekst. Ima pravila o odabiru riječi i izraza za engleski, španjolski i još 30 jezika. Tekst na bilo kojem drugom jeziku prolazi samo provjere koje vrijede za sve jezike, poput provjere emojija u ulozi naslova. Za pravila novog jezika potrebna su dva izvora napisana na tom jeziku, a pomoći oko njih možete u [ovoj raspravi](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Radi li?
 

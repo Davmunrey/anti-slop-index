@@ -1,0 +1,183 @@
+{
+  "domain": "writing-hr",
+  "language": "hr",
+  "unit": "words",
+  "about": "Croatian prose, in its ijekavian standard. Patterns named by at least two of three Croatian sources written separately (Frane-Suman/oridjidji, KxHartl/AgentBrain, danielrisavi77-create/katedra-pkg). They are not meant for Serbian, which is ekavian and also written in Cyrillic. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "HR001",
+      "title": "Announcing in place of saying",
+      "why": "A phrase that says something is important to note, then notes it: važno je napomenuti, valja istaknuti. Two Croatian sources list these.",
+      "regex": "\\bvažno je (?:napomenuti|istaknuti|naglasiti|spomenuti)\\b|\\bvalja (?:istaknuti|napomenuti|naglasiti|spomenuti)\\b",
+      "weight": 2,
+      "sources": [
+        "Frane-Suman/oridjidji",
+        "KxHartl/AgentBrain"
+      ],
+      "should_match": [
+        "Važno je napomenuti da se API promijenio u ožujku.",
+        "Valja istaknuti da je verzija besplatna."
+      ],
+      "should_not_match": [
+        "Važno je potpisati ugovor do petka.",
+        "On je napomenuo da se API promijenio."
+      ]
+    },
+    {
+      "id": "HR002",
+      "title": "Plays a key role",
+      "why": "A fact dressed up as a key role in place of saying what the thing does: igra ključnu ulogu. All three sources list it. The verb is matched in its usual forms, with the clitic je or su in between.",
+      "regex": "\\b(?:igra|igraju|igrao|igrala|igralo|igrali|igrati|odigra|odigraju|odigrao|odigrala|odigralo|odigrali|odigrati)(?: (?:je|su|će|bi))? (?:ključnu|presudnu|središnju) ulogu\\b",
+      "weight": 2,
+      "sources": [
+        "Frane-Suman/oridjidji",
+        "KxHartl/AgentBrain",
+        "danielrisavi77-create/katedra-pkg"
+      ],
+      "should_match": [
+        "Predmemorija igra ključnu ulogu u brzini.",
+        "Tim je odigrao presudnu ulogu u pokretanju.",
+        "Podaci su igrali središnju ulogu."
+      ],
+      "should_not_match": [
+        "Glumac igra glavnu ulogu u filmu.",
+        "Ključnu ulogu u ugovoru ima cijena."
+      ]
+    },
+    {
+      "id": "HR003",
+      "title": "Stock opener about the present day",
+      "why": "An opening that sets the text in the present day or the modern world before saying anything: u današnje vrijeme, u današnjem svijetu, u suvremenom svijetu. All three sources list them. Only the form that opens a sentence counts.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*u (?:današnje vrijeme|(?:današnjem|suvremenom|modernom)(?: [\\w-]+){0,2} svijetu)\\b",
+      "weight": 2,
+      "sources": [
+        "Frane-Suman/oridjidji",
+        "KxHartl/AgentBrain",
+        "danielrisavi77-create/katedra-pkg"
+      ],
+      "should_match": [
+        "U današnje vrijeme svatko ima pametni telefon.",
+        "U današnjem brzom svijetu sve se mijenja.",
+        "U suvremenom svijetu podaci vrijede novca."
+      ],
+      "should_not_match": [
+        "Svijet se promijenio nakon rata.",
+        "Ljudi u današnje vrijeme manje čitaju."
+      ]
+    },
+    {
+      "id": "HR004",
+      "title": "Ultimately, as a wrap-up",
+      "why": "U konačnici, a stock phrase that announces a conclusion instead of stating it. Two sources list it. Only the form that opens a sentence and is set off by a comma counts: inside a sentence it is the ordinary word for eventually.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*u konačnici,",
+      "weight": 2,
+      "sources": [
+        "Frane-Suman/oridjidji",
+        "KxHartl/AgentBrain"
+      ],
+      "should_match": [
+        "U konačnici, projekt se isplatio.",
+        "Sve je gotovo. U konačnici, to je odluka tima."
+      ],
+      "should_not_match": [
+        "Konačni rezultat je 3:1.",
+        "Budžet je u konačnici iznosio 7,5 milijuna dolara.",
+        "U konačnici film je zaradio 54 milijuna dolara."
+      ]
+    },
+    {
+      "id": "HR005",
+      "title": "Of exceptional importance",
+      "why": "A fact dressed up as being of exceptional or key importance: od iznimne je važnosti. Two sources list it. Plain od velike važnosti is left out.",
+      "regex": "\\bod (?:iznimne|izuzetne|ključne|presudne|krucijalne)(?: je)? važnosti\\b",
+      "weight": 2,
+      "sources": [
+        "KxHartl/AgentBrain",
+        "danielrisavi77-create/katedra-pkg"
+      ],
+      "should_match": [
+        "Sigurnost je od iznimne važnosti.",
+        "Od ključne je važnosti testirati kod."
+      ],
+      "should_not_match": [
+        "Sigurnost je od velike važnosti.",
+        "Važnost sigurnosti raste."
+      ]
+    },
+    {
+      "id": "HR006",
+      "title": "Additive connector opening sentence after sentence",
+      "why": "Nadalje, Također and Osim toga opening sentence after sentence. Two sources list them. They are normal connectors, so three per 1,000 words are free and only a run of them counts.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:nadalje|također|osim toga)\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "Frane-Suman/oridjidji",
+        "danielrisavi77-create/katedra-pkg"
+      ],
+      "should_match": [
+        "Nadalje, aplikacija radi bez mreže.",
+        "Sve radi. Također, ažuriranje je besplatno.",
+        "Osim toga, tim je narastao."
+      ],
+      "should_not_match": [
+        "Aplikacija također radi bez mreže.",
+        "Tim je osim toga narastao."
+      ]
+    },
+    {
+      "id": "HR007",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Brzi početak",
+        "- ✅ Brža izgradnja"
+      ],
+      "should_not_match": [
+        "## Brzi početak",
+        "Objavili smo verziju 🎉"
+      ]
+    },
+    {
+      "id": "HR008",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Brzina:** izgradnja je brža.",
+        "1. **Cijena** — manje poslužitelja."
+      ],
+      "should_not_match": [
+        "- Izgradnja je brža.",
+        "**Važno**: ovo je podebljani tekst u rečenici."
+      ]
+    }
+  ]
+}

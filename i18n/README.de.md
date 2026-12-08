@@ -64,7 +64,7 @@ Ein Skill ist Text, dem ein Agent gehorcht. Lesen Sie deshalb jeden Skill, bevor
 python3 scorer/slop_score.py draft.md
 ```
 
-Das Bewertungsskript braucht Python 3.9 oder neuer und sonst nichts. Es zählt nur Muster an der Oberfläche: Eine niedrige Punktzahl heißt nicht, dass die Arbeit gut ist, und keine Punktzahl verrät, wer einen Text geschrieben hat. Es kennt Regeln für Englisch und einen ersten Regelsatz für Spanisch. Texte in anderen Sprachen durchlaufen nur die Prüfungen, die in jeder Sprache gelten, etwa Emojis als Überschriften. Regeln für eine neue Sprache brauchen zwei Quellen, die in dieser Sprache geschrieben sind, und Sie können in [diesem Issue](https://github.com/Davmunrey/anti-slop-index/issues/11) dabei helfen.
+Das Bewertungsskript braucht Python 3.9 oder neuer und sonst nichts. Es zählt nur Muster an der Oberfläche: Eine niedrige Punktzahl heißt nicht, dass die Arbeit gut ist, und keine Punktzahl verrät, wer einen Text geschrieben hat. Es kennt Formulierungsregeln für Englisch, Spanisch und 30 weitere Sprachen. Texte in anderen Sprachen durchlaufen nur die Prüfungen, die in jeder Sprache gelten, etwa Emojis als Überschriften. Regeln für eine neue Sprache brauchen zwei Quellen, die in dieser Sprache geschrieben sind, und Sie können in [diesem Issue](https://github.com/Davmunrey/anti-slop-index/issues/11) dabei helfen.
 
 ## Wirkt es?
 

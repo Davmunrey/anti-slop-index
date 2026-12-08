@@ -64,7 +64,7 @@ Kỹ năng là văn bản mà agent sẽ làm theo, vì vậy hãy đọc trư�
 python3 scorer/slop_score.py draft.md
 ```
 
-Công cụ chấm điểm chỉ cần Python 3.9 trở lên, ngoài ra không cần gì khác. Nó chỉ đếm các mẫu hình bề mặt: điểm thấp không có nghĩa là sản phẩm tốt, và không điểm số nào cho biết ai đã viết một văn bản. Nó có bộ quy tắc cho tiếng Anh và bộ đầu tiên cho tiếng Tây Ban Nha. Văn bản bằng ngôn ngữ khác chỉ được áp dụng những kiểm tra đúng với mọi ngôn ngữ, chẳng hạn emoji dùng làm tiêu đề. Quy tắc cho một ngôn ngữ mới cần hai nguồn viết bằng chính ngôn ngữ đó, và bạn có thể giúp tại [issue này](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Công cụ chấm điểm chỉ cần Python 3.9 trở lên, ngoài ra không cần gì khác. Nó chỉ đếm các mẫu hình bề mặt: điểm thấp không có nghĩa là sản phẩm tốt, và không điểm số nào cho biết ai đã viết một văn bản. Nó có quy tắc về cách dùng từ và diễn đạt cho tiếng Anh, tiếng Tây Ban Nha và 30 ngôn ngữ khác. Văn bản bằng ngôn ngữ khác chỉ được áp dụng những kiểm tra đúng với mọi ngôn ngữ, chẳng hạn emoji dùng làm tiêu đề. Quy tắc cho một ngôn ngữ mới cần hai nguồn viết bằng chính ngôn ngữ đó, và bạn có thể giúp tại [issue này](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Có hiệu quả không
 

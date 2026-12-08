@@ -1,0 +1,414 @@
+{
+  "domain": "writing-zh",
+  "language": "zh",
+  "unit": "words",
+  "about": "Chinese prose, Simplified and Traditional. Patterns named by at least two separate Chinese sources: lieflat-less-ai-tone, shuorenhua, ai-flavor-remover, qu-ai-wei, human-writing, the Chinese Wikipedia guide and, for Traditional script, speak-human-tw. Each character counts as a word. Forms that one corpus study found humans use as often, such as ordinal subheadings and 这意味着, are left out. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "ZH001",
+      "title": "Corrective contrast",
+      "why": "A claim set up by overturning one nobody made: 不是……而是……, 与其说……不如说……, 看似……实则……, 不只是……更是……. Three sources list it, and the Traditional-script guide adds the 更是 form. Human Chinese uses 不是……而是 too, so the first per 1,000 characters is free.",
+      "regex": "不是[^。！？!?\\n]{1,30}?[，,]\\s*而是|[与與]其[说說][^。！？!?\\n]{1,30}?不如[说說]|看似[^。！？!?\\n]{1,30}?[，,]\\s*(?:实则|實則|实际上|實際上)|不(?:只|仅|僅)是[^。！？!?\\n]{1,30}?[，,]\\s*更是",
+      "weight": 2,
+      "allowance": 1,
+      "sources": [
+        "larashero3-dotcom/lieflat-less-ai-tone",
+        "LifelongLazyLearner/qu-ai-wei",
+        "zh.wikipedia:AI生成文的特徵",
+        "Raymondhou0917/speak-human-tw"
+      ],
+      "should_match": [
+        "这次改版不是技术问题，而是文化问题。",
+        "与其说是工具，不如说是习惯。",
+        "看似简单，实则很难。",
+        "這不只是一款工具，更是一種生活方式。"
+      ],
+      "should_not_match": [
+        "这不是我的书。",
+        "他不只是来过一次。",
+        "看似要下雨了。"
+      ]
+    },
+    {
+      "id": "ZH002",
+      "title": "Signal phrase that announces an insight",
+      "why": "值得注意的是, 不难发现, 需要指出的是: phrases that say the next point matters instead of making it matter. Three sources list them.",
+      "regex": "值得注意的是|不[难難]发现|不[难難]發現|需要指出的是",
+      "weight": 2,
+      "sources": [
+        "hylarucoder/ai-flavor-remover",
+        "LifelongLazyLearner/qu-ai-wei",
+        "KKKKhazix/human-writing"
+      ],
+      "should_match": [
+        "值得注意的是，接口在三月变了。",
+        "不难发现，用户更喜欢短视频。",
+        "需要指出的是，这个版本免费。",
+        "不難發現，使用者更喜歡短影片。"
+      ],
+      "should_not_match": [
+        "接口在三月变了。",
+        "他发现了一个问题。"
+      ]
+    },
+    {
+      "id": "ZH003",
+      "title": "Summary closer",
+      "why": "总之, 总而言之, 综上所述 opening a sentence to restate what came before. Three sources list them. Official and academic writing uses them, so only the form that opens a sentence counts.",
+      "regex": "(?:^|(?<=[。！？!?；;\\n]))[ \\t]*(?:总之|總之|总而言之|總而言之|综上所述|綜上所述)",
+      "weight": 2,
+      "sources": [
+        "hylarucoder/ai-flavor-remover",
+        "LifelongLazyLearner/qu-ai-wei",
+        "KKKKhazix/human-writing"
+      ],
+      "should_match": [
+        "总之，这个方案可行。",
+        "實驗完成了。綜上所述，方法有效。",
+        "总而言之，大家辛苦了。"
+      ],
+      "should_not_match": [
+        "他总之前就到了。",
+        "这些内容综上所述的部分很短。"
+      ]
+    },
+    {
+      "id": "ZH004",
+      "title": "Connector opening sentence after sentence",
+      "why": "此外， 然而， 首先， 其次， opening sentence after sentence. Four sources list them. They are normal in formal Chinese, so three per 1,000 characters are free and only a run counts.",
+      "regex": "(?:^|(?<=[。！？!?；;\\n]))[ \\t]*(?:此外|然而|首先|其次)[，,]",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "hylarucoder/ai-flavor-remover",
+        "larashero3-dotcom/lieflat-less-ai-tone",
+        "LifelongLazyLearner/qu-ai-wei",
+        "zh.wikipedia:AI生成文的特徵"
+      ],
+      "should_match": [
+        "此外，应用可以离线使用。",
+        "一切正常。然而，更新需要重启。",
+        "首先，安装依赖。"
+      ],
+      "should_not_match": [
+        "应用此外还能离线使用。",
+        "然而他没来"
+      ]
+    },
+    {
+      "id": "ZH005",
+      "title": "Unsourced attribution",
+      "why": "研究表明, 专家认为, 业内人士, 有观点指出: a claim credited to studies or experts nobody names. Three sources list them. Only the form that opens a clause counts, since a named study before it is fine.",
+      "regex": "(?:^|(?<=[。！？!?；;，,：:\\n]))[ \\t]*(?:有|许多|許多|大量|不少)?(?:研究(?:表明|显示|顯示)|(?:专家|專家)(?:们|們)?(?:普遍)?(?:认为|認為)|(?:业内|業內|业界|業界)人士|有(?:观点|觀點)(?:指出|认为|認為))",
+      "weight": 2,
+      "sources": [
+        "MrGeDiao/shuorenhua",
+        "LifelongLazyLearner/qu-ai-wei",
+        "zh.wikipedia:AI生成文的特徵",
+        "Raymondhou0917/speak-human-tw"
+      ],
+      "should_match": [
+        "研究表明，睡眠很重要。",
+        "价格会下降，专家认为。",
+        "業界人士普遍認為價格會下降。",
+        "有观点指出，市场已经饱和。"
+      ],
+      "should_not_match": [
+        "2019年北京大学的一项研究表明睡眠很重要。",
+        "专家组明天开会。"
+      ]
+    },
+    {
+      "id": "ZH006",
+      "title": "Promotional hype",
+      "why": "革命性, 前所未有, 关键时刻, 令人期待, 全新高峰: praise and drama with nothing to back them. Three sources list such words, and the Traditional-script guide lists the promotional ones. Each is normal Chinese, so one per 1,000 characters is free.",
+      "regex": "革命性|前所未有|[关關][键鍵][时時]刻|令人期待|全新高峰|[极極]致追求",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "MrGeDiao/shuorenhua",
+        "LifelongLazyLearner/qu-ai-wei",
+        "zh.wikipedia:AI生成文的特徵",
+        "Raymondhou0917/speak-human-tw"
+      ],
+      "should_match": [
+        "这是一项革命性创新。",
+        "速度前所未有。",
+        "现在是关键时刻。",
+        "新版本令人期待。",
+        "邁向全新高峰。",
+        "對品質的極致追求。"
+      ],
+      "should_not_match": [
+        "这是一项新功能。",
+        "速度提高了两倍。"
+      ]
+    },
+    {
+      "id": "ZH007",
+      "title": "Nominalisation with a weak verb",
+      "why": "实现了效率的提升, 完成了对流程的优化: a weak verb carrying a noun of improvement where one verb would do. Three sources list it.",
+      "regex": "(?:实现|實現|完成)了?(?:对|對)?[^。！？!?，,、\\n]{1,12}?的(?:提升|优化|優化|改进|改進|提高)",
+      "weight": 2,
+      "sources": [
+        "LifelongLazyLearner/qu-ai-wei",
+        "MrGeDiao/shuorenhua",
+        "KKKKhazix/human-writing"
+      ],
+      "should_match": [
+        "新系统实现了效率的提升。",
+        "团队完成了对流程的优化。",
+        "團隊完成了對流程的改進。"
+      ],
+      "should_not_match": [
+        "新系统让效率提高了两成。",
+        "团队优化了流程。"
+      ]
+    },
+    {
+      "id": "ZH008",
+      "title": "Copied three-part skeleton",
+      "why": "既是……也是……更是……: three clauses on one frame, rising to a climax. Three sources list it, and two of them say ordinary parallel phrasing is not a tell, so only this exact skeleton counts.",
+      "regex": "既是[^。！？!?\\n]{1,30}?也是[^。！？!?\\n]{1,30}?更是",
+      "weight": 2,
+      "sources": [
+        "LifelongLazyLearner/qu-ai-wei",
+        "larashero3-dotcom/lieflat-less-ai-tone",
+        "zh.wikipedia:AI生成文的特徵"
+      ],
+      "should_match": [
+        "它既是工具，也是平台，更是社区。",
+        "這既是挑戰，也是機會，更是責任。"
+      ],
+      "should_not_match": [
+        "它既是工具，也是平台。",
+        "他更是高兴。"
+      ]
+    },
+    {
+      "id": "ZH009",
+      "title": "Abstract action verb",
+      "why": "稳稳地, 接住, 托住 used for feelings and people, not objects: 稳稳地接住你的情绪. Two sources list them.",
+      "regex": "[稳穩][稳穩]地|(?:接住|托住)了?(?:你|您|他|她|我|对方|對方|情绪|情緒|大家)",
+      "weight": 2,
+      "sources": [
+        "LifelongLazyLearner/qu-ai-wei",
+        "zh.wikipedia:AI生成文的特徵"
+      ],
+      "should_match": [
+        "我们会稳稳地陪着你。",
+        "好的产品能接住你的情绪。",
+        "這段話托住了對方。"
+      ],
+      "should_not_match": [
+        "他接住了球。",
+        "桌子很稳。"
+      ]
+    },
+    {
+      "id": "ZH010",
+      "title": "Assistant residue",
+      "why": "Lines from a chat with an assistant that were left in the text: a hope that it helps, a cheerful yes, an offer to do more, a hand-over line. Three sources list them.",
+      "regex": "希望(?:这|這|以上|这些|這些)?(?:些)?(?:内容|內容|回答|信息|資訊)?(?:对|對)(?:你|您)有(?:所)?(?:帮助|幫助)|希望有(?:帮助|幫助)|^[ \\t]*(?:当然可以|當然可以)|如果你(?:愿意|願意|需要)[，,]\\s*我可以|以下是(?:修改|修訂|改写|改寫)(?:后|後)的(?:版本|内容|內容|文本)",
+      "weight": 3,
+      "sources": [
+        "LifelongLazyLearner/qu-ai-wei",
+        "zh.wikipedia:AI生成文的特徵",
+        "MrGeDiao/shuorenhua",
+        "Raymondhou0917/speak-human-tw"
+      ],
+      "should_match": [
+        "希望这对你有帮助。",
+        "希望有帮助！",
+        "当然可以！下面是步骤。",
+        "如果你愿意，我可以再写一版。",
+        "以下是修改後的版本："
+      ],
+      "should_not_match": [
+        "这本书对你有帮助。",
+        "他当然可以来。"
+      ]
+    },
+    {
+      "id": "ZH011",
+      "title": "Formulaic outlook",
+      "why": "A closing line that names a challenge, then promises a bright future: 尽管面临挑战，但前景值得期待, 未来充满无限可能. Two sources list it.",
+      "regex": "(?:未来|未來)(?:仍然|依然)?(?:充满|充滿)(?:无限|無限)(?:可能|希望)|(?:尽管|儘管)[^。！？!?\\n]{0,30}?(?:挑战|挑戰)[^。！？!?\\n]{0,30}?(?:值得期待|充满希望|充滿希望|前景光明)",
+      "weight": 2,
+      "sources": [
+        "LifelongLazyLearner/qu-ai-wei",
+        "zh.wikipedia:AI生成文的特徵",
+        "Raymondhou0917/speak-human-tw"
+      ],
+      "should_match": [
+        "未来充满无限可能。",
+        "尽管面临挑战，但前景依然值得期待。"
+      ],
+      "should_not_match": [
+        "未来三年计划扩张。",
+        "尽管下雨，比赛照常进行。"
+      ]
+    },
+    {
+      "id": "ZH012",
+      "title": "Era-setting opener",
+      "why": "An opening that sets the text in the present era before saying anything: 在当今……时代, 在这个……的时代. Two sources list it, one in each script.",
+      "regex": "在(?:当今|當今|这个|這個|如今)[^。！？!?，,\\n]{0,12}?(?:时代|時代)",
+      "weight": 2,
+      "sources": [
+        "KKKKhazix/human-writing",
+        "Raymondhou0917/speak-human-tw"
+      ],
+      "should_match": [
+        "在当今信息爆炸的时代，注意力很宝贵。",
+        "在當今瞬息萬變的時代，一切都在變。",
+        "在这个快节奏的时代，大家都很忙。"
+      ],
+      "should_not_match": [
+        "唐代是一个繁荣的时代。",
+        "这个时代的音乐很好听。"
+      ]
+    },
+    {
+      "id": "ZH013",
+      "title": "Preview lead-in",
+      "why": "废话不多说, 让我们一起来看看, 先说结论: a line that announces the content instead of giving it. Three sources list them.",
+      "regex": "[废廢][话話]不多[说說]|[让讓]我[们們]一起来看看|[让讓]我[们們]一起來看看|先[说說][结結][论論]",
+      "weight": 2,
+      "sources": [
+        "Raymondhou0917/speak-human-tw",
+        "larashero3-dotcom/lieflat-less-ai-tone",
+        "LifelongLazyLearner/qu-ai-wei"
+      ],
+      "should_match": [
+        "废话不多说，直接开始。",
+        "讓我們一起來看看。",
+        "先说结论：可以用。",
+        "让我们一起来看看。"
+      ],
+      "should_not_match": [
+        "他说了很多话。",
+        "我们一起去看电影。"
+      ]
+    },
+    {
+      "id": "ZH014",
+      "title": "Fake depth and fake candour",
+      "why": "说到底, 真正的问题在于 (pretending to reach the core) and 说真的, 老实说 (pretending to confide). Two sources list each.",
+      "regex": "[说說]到底|真正的[问問][题題]在[于於]|(?:^|(?<=[。！？!?；;，,：:\\n]))[ \\t]*(?:[说說]真的|老[实實][说說])[，,]",
+      "weight": 2,
+      "sources": [
+        "Raymondhou0917/speak-human-tw",
+        "LifelongLazyLearner/qu-ai-wei"
+      ],
+      "should_match": [
+        "说到底，还是钱的问题。",
+        "真正的問題在於時間。",
+        "老实说，这个方案不错。"
+      ],
+      "should_not_match": [
+        "他说的都是真的。",
+        "这个问题在于时间安排。"
+      ]
+    },
+    {
+      "id": "ZH015",
+      "title": "Stacked hedges",
+      "why": "Two hedges on one claim: 可能 or 或许 with 一定程度上 in the same sentence. Two sources list it.",
+      "regex": "(?:可能|或许|或許|也许|也許)[^。！？!?\\n]{0,15}?(?:一定程度上|某种程度上|某種程度上)",
+      "weight": 2,
+      "sources": [
+        "Raymondhou0917/speak-human-tw",
+        "LifelongLazyLearner/qu-ai-wei"
+      ],
+      "should_match": [
+        "这可能在一定程度上影响结果。",
+        "這或許在某種程度上說明了問題。"
+      ],
+      "should_not_match": [
+        "这可能影响结果。",
+        "一定程度上，结果受到了影响。"
+      ]
+    },
+    {
+      "id": "ZH016",
+      "title": "Translationese frame",
+      "why": "在……背景下 and 对于……来说, frames put in front of the sentence as in English. Two sources list them. Human Chinese uses both, so two per 1,000 characters are free.",
+      "regex": "在[^。！？!?，,\\n]{1,15}?背景下|[对對]于[^。！？!?，,\\n]{1,15}?[来來][说說]|[对對]於[^。！？!?，,\\n]{1,15}?[来來][说說]",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "larashero3-dotcom/lieflat-less-ai-tone",
+        "LifelongLazyLearner/qu-ai-wei"
+      ],
+      "should_match": [
+        "在数字化转型的背景下，企业都在改。",
+        "对于新手来说，这很难。",
+        "對於新手來說，這很難。"
+      ],
+      "should_not_match": [
+        "企业都在改。",
+        "背景音乐很好听。"
+      ]
+    },
+    {
+      "id": "ZH017",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "LifelongLazyLearner/qu-ai-wei",
+        "zh.wikipedia:AI生成文的特徵",
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 快速开始",
+        "- ✅ 构建更快"
+      ],
+      "should_not_match": [
+        "## 快速开始",
+        "我们发布了新版本 🎉"
+      ]
+    },
+    {
+      "id": "ZH018",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "LifelongLazyLearner/qu-ai-wei",
+        "zh.wikipedia:AI生成文的特徵",
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **速度**：构建更快。",
+        "1. **成本** — 服务器更少。",
+        "- **速度：**构建更快。"
+      ],
+      "should_not_match": [
+        "- 构建更快。",
+        "**注意**：这是句中的粗体。"
+      ]
+    }
+  ]
+}

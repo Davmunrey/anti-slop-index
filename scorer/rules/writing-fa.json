@@ -1,0 +1,220 @@
+{
+  "domain": "writing-fa",
+  "language": "fa",
+  "unit": "words",
+  "about": "Persian prose. Patterns named by at least two of three Persian sources written separately (mohandex/farsi-humanizer, mrzroot/neveshtar, Navidaitoolbox1/open-humanizer-fa). Arabic yeh and kaf are accepted for ی and ک, and a compound may be joined by a zero-width non-joiner, a space or nothing. Formal verbs that administrative Persian uses daily count only past an allowance. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "FA001",
+      "title": "Announcing in place of saying",
+      "why": "A phrase that says something is worth mentioning, then mentions it: شایان ذکر است, لازم به ذکر است. Two Persian sources list them.",
+      "regex": "\\bشا[یي]ان ذ[کك]ر است\\b|\\bلازم به ذ[کك]ر است\\b",
+      "weight": 2,
+      "sources": [
+        "mohandex/farsi-humanizer",
+        "mrzroot/neveshtar"
+      ],
+      "should_match": [
+        "شایان ذکر است که رابط در ماه مارس تغییر کرد.",
+        "لازم به ذکر است که دوره شش هفته طول می‌کشد."
+      ],
+      "should_not_match": [
+        "او گفت که رابط تغییر کرد.",
+        "ذکر نام او لازم نیست."
+      ]
+    },
+    {
+      "id": "FA002",
+      "title": "Stock opener about the present day",
+      "why": "An opening that sets the text in today's world or the present age before saying anything: در دنیای امروز, در عصر حاضر. All three sources list them. Only the form that opens a sentence counts.",
+      "regex": "(?:^|(?<=[.!?؟…]\\s))[ \\t]*(?:در دن[یي]ا[یي] امروز|در عصر حاضر)\\b",
+      "weight": 2,
+      "sources": [
+        "mohandex/farsi-humanizer",
+        "mrzroot/neveshtar",
+        "Navidaitoolbox1/open-humanizer-fa"
+      ],
+      "should_match": [
+        "در دنیای امروز همه گوشی هوشمند دارند.",
+        "همه چیز تغییر کرد. در عصر حاضر داده ارزش دارد."
+      ],
+      "should_not_match": [
+        "دنیای امروز با دیروز فرق دارد.",
+        "کتاب در عصر صفوی نوشته شد."
+      ]
+    },
+    {
+      "id": "FA003",
+      "title": "Plays a key role",
+      "why": "A fact dressed up as a key role in place of saying what the thing does: نقش کلیدی ایفا می‌کند, نقش بسزایی دارد. All three sources list it. Plain نقش مهمی is left out.",
+      "regex": "\\bنقش (?:[کك]ل[یي]د[یي]|بسزا[یي][یي]|بسزائ[یي]|محور[یي]|ح[یي]ات[یي])\\b",
+      "weight": 2,
+      "sources": [
+        "mohandex/farsi-humanizer",
+        "mrzroot/neveshtar",
+        "Navidaitoolbox1/open-humanizer-fa"
+      ],
+      "should_match": [
+        "حافظه نهان نقش کلیدی در سرعت ایفا می‌کند.",
+        "این تیم نقش بسزایی در راه‌اندازی داشت."
+      ],
+      "should_not_match": [
+        "بازیگر نقش اصلی فیلم را بازی کرد.",
+        "این تیم در راه‌اندازی مؤثر بود."
+      ]
+    },
+    {
+      "id": "FA004",
+      "title": "Not only X, but also Y",
+      "why": "نه تنها... بلکه: a claim set up by rejecting a smaller version. Two sources list it. One is normal, so the first per 1,000 words is free.",
+      "regex": "\\bنه[‌ ]?تنها\\b[^.!?؟\\n]{1,80}?\\bبلکه\\b",
+      "weight": 3,
+      "allowance": 1,
+      "sources": [
+        "mohandex/farsi-humanizer",
+        "Navidaitoolbox1/open-humanizer-fa"
+      ],
+      "should_match": [
+        "این ابزار نه تنها سریع است، بلکه قابل اعتماد هم هست.",
+        "مسئله نه‌تنها پول است بلکه زمان هم هست."
+      ],
+      "should_not_match": [
+        "این ابزار سریع و قابل اعتماد است.",
+        "نه، تنها نیامد."
+      ]
+    },
+    {
+      "id": "FA005",
+      "title": "Stacked additive connectors",
+      "why": "همچنین and علاوه بر این opening sentence after sentence. Two sources list them. They are normal connectors, so three per 1,000 words are free and only a run counts.",
+      "regex": "(?:^|(?<=[.!?؟…]\\s))[ \\t]*(?:همچن[یي]ن|هم[‌ ]?چن[یي]ن|علاوه بر ا[یي]ن)\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "mohandex/farsi-humanizer",
+        "mrzroot/neveshtar"
+      ],
+      "should_match": [
+        "همچنین، برنامه بدون اینترنت کار می‌کند.",
+        "همه چیز کار می‌کند. علاوه بر این، به‌روزرسانی رایگان است."
+      ],
+      "should_not_match": [
+        "برنامه همچنین بدون اینترنت کار می‌کند.",
+        "علاوه بر قیمت، کیفیت هم مهم است."
+      ]
+    },
+    {
+      "id": "FA006",
+      "title": "Vague expert attribution",
+      "why": "کارشناسان معتقدند: an opinion credited to unnamed experts. Two sources list it.",
+      "regex": "\\b[کك]ارشناسان (?:معتقدند|بر ا[یي]ن باورند|بر ا[یي]ن عق[یي]ده[‌ ]?اند)",
+      "weight": 2,
+      "sources": [
+        "mohandex/farsi-humanizer",
+        "Navidaitoolbox1/open-humanizer-fa"
+      ],
+      "should_match": [
+        "کارشناسان معتقدند بازار رشد می‌کند.",
+        "بسیاری از کارشناسان بر این باورند که قیمت پایین می‌آید."
+      ],
+      "should_not_match": [
+        "کارشناس بانک مرکزی، علی رضایی، گفت قیمت پایین می‌آید.",
+        "کارشناسان جلسه را ترک کردند."
+      ]
+    },
+    {
+      "id": "FA007",
+      "title": "Stiff formal verbs, as a cluster",
+      "why": "می‌باشد for است, گردید for شد, and مورد بررسی قرار گرفت for بررسی شد. Two sources list them. Administrative Persian uses them daily, so three per 1,000 words are free.",
+      "regex": "\\bم[یي][‌ ]?باش(?:د|ند)\\b|\\bگرد[یي]د(?:ه|ند)?\\b|\\bمورد [^\\s.،]+ قرار (?:گرفت|گ[یي]رد|م[یي][‌ ]?گ[یي]رد|گرفته)",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "mohandex/farsi-humanizer",
+        "mrzroot/neveshtar"
+      ],
+      "should_match": [
+        "این ابزار رایگان می‌باشد.",
+        "جلسه در ساعت ده برگزار گردید.",
+        "طرح مورد بررسی قرار گرفت."
+      ],
+      "should_not_match": [
+        "این ابزار رایگان است.",
+        "طرح بررسی شد."
+      ]
+    },
+    {
+      "id": "FA008",
+      "title": "Assistant residue",
+      "why": "A hope that the text was useful, left from a chat with an assistant: امیدوارم این مطلب مفید بوده باشد. Two sources list it.",
+      "regex": "\\bام[یي]دوارم (?:[کك]ه )?(?:ا[یي]ن|ا[یي]ن مطلب|ا[یي]ن پاسخ|ا[یي]ن راهنما|ا[یي]ن توض[یي]حات)[^.!?؟\\n]{0,25}?مف[یي]د",
+      "weight": 3,
+      "sources": [
+        "mohandex/farsi-humanizer",
+        "Navidaitoolbox1/open-humanizer-fa"
+      ],
+      "should_match": [
+        "امیدوارم این مطلب مفید بوده باشد.",
+        "امیدوارم که این پاسخ برایتان مفید باشد."
+      ],
+      "should_not_match": [
+        "امیدوارم فردا باران نبارد.",
+        "این مطلب مفید است."
+      ]
+    },
+    {
+      "id": "FA009",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 شروع سریع",
+        "- ✅ ساخت سریع‌تر"
+      ],
+      "should_not_match": [
+        "## شروع سریع",
+        "نسخه را منتشر کردیم 🎉"
+      ]
+    },
+    {
+      "id": "FA010",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **سرعت:** ساخت سریع‌تر است.",
+        "1. **هزینه** — سرور کمتر."
+      ],
+      "should_not_match": [
+        "- ساخت سریع‌تر است.",
+        "**نکته**: این متن پررنگ درون جمله است."
+      ]
+    }
+  ]
+}

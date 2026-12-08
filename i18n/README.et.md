@@ -64,7 +64,7 @@ Oskus on tekst, mida agent täidab, seega lugege iga oskus enne paigaldamist lä
 python3 scorer/slop_score.py draft.md
 ```
 
-Hindamistööriist vajab ainult Python 3.9 või uuemat versiooni. See loendab ainult pinnamustreid: madal skoor ei tähenda, et töö on hea, ja ükski skoor ei ütle, kes teksti kirjutas. Tööriistal on reeglid inglise keele jaoks ja esimene reeglistik hispaania keele jaoks. Mis tahes muus keeles tekstile rakenduvad ainult kontrollid, mis kehtivad kõigis keeltes, näiteks emoji kasutamine pealkirjadena. Uue keele reeglite jaoks on vaja kaht samas keeles kirjutatud allikat ning nendega saate aidata [selles teemas](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Hindamistööriist vajab ainult Python 3.9 või uuemat versiooni. See loendab ainult pinnamustreid: madal skoor ei tähenda, et töö on hea, ja ükski skoor ei ütle, kes teksti kirjutas. Tööriistal on sõnastusreeglid inglise, hispaania ja veel 30 keele jaoks. Mis tahes muus keeles tekstile rakenduvad ainult kontrollid, mis kehtivad kõigis keeltes, näiteks emoji kasutamine pealkirjadena. Uue keele reeglite jaoks on vaja kaht samas keeles kirjutatud allikat ning nendega saate aidata [selles teemas](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Kas see toimib
 

@@ -1,0 +1,288 @@
+{
+  "domain": "writing-ro",
+  "language": "ro",
+  "unit": "words",
+  "about": "Romanian prose. Patterns named by both Romanian sources written separately (danutmitrut/ro-humanizer and dany547/scrie-romaneste), with the Romanian Wikipedia essay for the dash and emoji. Every pattern accepts ș and ț with a comma or a cedilla, and text without diacritics. The plain nu…, ci correction is left out, since it is normal Romanian. Left out because a pattern cannot judge it: mixing tu and dumneavoastră. The en dash is left out too: human Romanian articles use it for ranges and dates in nearly every article. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "RO001",
+      "title": "Stock opener about today's world",
+      "why": "An opening that sets the text in today's world or an age of change before saying anything: în lumea de astăzi, trăim într-o epocă în care, într-o lume în continuă schimbare. Both Romanian sources list these. Spellings with and without diacritics count.",
+      "regex": "\\b[îi]n lumea (?:de )?(?:ast[ăa]zi|azi)\\b|\\btr[ăa]im [îi]ntr-o (?:epoc[ăa]|er[ăa]|lume) [îi]n care\\b|\\b[îi]ntr-o lume [îi]n (?:continu[ăa]|permanent[ăa]) (?:schimbare|transformare|evolu[țţt]ie)\\b",
+      "weight": 2,
+      "sources": [
+        "danutmitrut/ro-humanizer",
+        "dany547/scrie-romaneste"
+      ],
+      "should_match": [
+        "În lumea de astăzi, totul se mișcă repede.",
+        "Trăim într-o epocă în care datele valorează mult.",
+        "Intr-o lume in continua schimbare, adaptarea conteaza."
+      ],
+      "should_not_match": [
+        "Lumea s-a schimbat după război.",
+        "Astăzi mergem la Cluj."
+      ]
+    },
+    {
+      "id": "RO002",
+      "title": "Announcing in place of saying",
+      "why": "A formula that says a point is worth noting, then notes it: este important de menționat că, este de remarcat că, merită subliniat. Both sources list these.",
+      "regex": "\\beste (?:important|esen[țţt]ial|interesant) (?:de |s[ăa] )?(?:men[țţt]ionat|subliniat|remarcat|notat|men[țţt]ion[ăa]m|subliniem|remarc[ăa]m)\\b|\\beste de remarcat\\b|\\bmerit[ăa] (?:s[ăa] (?:subliniem|men[țţt]ion[ăa]m|remarc[ăa]m)|subliniat|men[țţt]ionat|remarcat)\\b",
+      "weight": 2,
+      "sources": [
+        "danutmitrut/ro-humanizer",
+        "dany547/scrie-romaneste"
+      ],
+      "should_match": [
+        "Este important de menționat că oferta e gratuită.",
+        "Este de remarcat că cererea a crescut.",
+        "Merită subliniat că avem două versiuni."
+      ],
+      "should_not_match": [
+        "Este important să semnezi până vineri.",
+        "A menționat că prețul a crescut."
+      ]
+    },
+    {
+      "id": "RO003",
+      "title": "Joacă un rol crucial",
+      "why": "A fact dressed up as a crucial or significant role in place of saying what the thing does. Both sources list joacă un rol with an intensifier. A plain rol important is left out as ordinary Romanian.",
+      "regex": "\\b(?:joac[ăa]|joace|jucat|juca|jucau|juc[âa]nd) (?:\\w+ )?un rol(?:-cheie| (?:semnificativ|crucial|esen[țţt]ial|cheie|vital|fundamental|central|determinant|decisiv))\\b",
+      "weight": 2,
+      "sources": [
+        "danutmitrut/ro-humanizer",
+        "dany547/scrie-romaneste"
+      ],
+      "should_match": [
+        "Memoria cache joacă un rol crucial în performanță.",
+        "Echipa a jucat un rol-cheie în lansare."
+      ],
+      "should_not_match": [
+        "Actorul joacă un rol principal în film.",
+        "Copiii se joacă în curte."
+      ]
+    },
+    {
+      "id": "RO004",
+      "title": "Stock connector or filler",
+      "why": "în concluzie, în esență, mai mult decât atât, nu în ultimul rând: connectors that both sources list. Administrative Romanian uses them, and both sources say one is not a tell, so two per 1,000 words are free and only a cluster counts.",
+      "regex": "\\b[îi]n concluzie\\b|\\b[îi]n esen[țţt][ăa]\\b|\\bmai mult dec[âa]t at[âa]t\\b|\\bnu [îi]n ultimul r[âa]nd\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "danutmitrut/ro-humanizer",
+        "dany547/scrie-romaneste"
+      ],
+      "should_match": [
+        "În concluzie, proiectul a reușit.",
+        "În esență, e vorba de bani.",
+        "Mai mult decât atât, costul a scăzut.",
+        "Nu în ultimul rând, mulțumim echipei."
+      ],
+      "should_not_match": [
+        "Proiectul a reușit.",
+        "Concluzia raportului e în anexă."
+      ]
+    },
+    {
+      "id": "RO005",
+      "title": "Nu doar X, ci și Y",
+      "why": "A claim set up by rejecting a smaller one nobody made: nu doar X, ci și Y; nu e vorba doar de X, ci de Y. Both sources list it. Romanian uses nu…, ci as its normal correction, so the plain form is left out, and the first hit per 1,000 words is free.",
+      "regex": "\\bnu (?:numai|doar)\\b[^.!?\\n]{1,80}?\\bci (?:[șşs]i|de)\\b|\\bnu (?:e|este) vorba (?:doar |numai )?de(?:spre)?\\b[^.!?\\n]{1,80}?\\bci de(?:spre)?\\b",
+      "weight": 3,
+      "allowance": 1,
+      "sources": [
+        "danutmitrut/ro-humanizer",
+        "dany547/scrie-romaneste"
+      ],
+      "should_match": [
+        "Instrumentul nu doar e rapid, ci și ieftin.",
+        "Nu e vorba doar de bani, ci de timp."
+      ],
+      "should_not_match": [
+        "Nu am mers la Cluj, ci la Iași.",
+        "Nu e vorba de bani."
+      ]
+    },
+    {
+      "id": "RO006",
+      "title": "Calque of an English phrase",
+      "why": "Phrases built word by word from English: a adresa o problemă, face sens, a naviga provocările. Both sources list them. Addressing a letter does not count.",
+      "regex": "\\badres(?:a|eaz[ăa]|ez|[ăa]m|at|[âa]nd|eze)\\s+(?:o |aceast[ăa] |acest |aceste |acestor )?(?:problem|provoc[ăa]r|nevoi|chestiun)\\w*|\\b(?:face|fac|f[ăa]cea|f[ăa]cut) sens\\b|\\bnavig(?:a|[ăa]m|a[țţt]i|eaz[ăa]|at|[âa]nd|heze|hezi)\\s+(?:prin )?(?:provoc[ăa]r|complexit[ăa][țţt]|incertitudin|dificult[ăa][țţt])\\w*",
+      "weight": 1,
+      "sources": [
+        "danutmitrut/ro-humanizer",
+        "dany547/scrie-romaneste"
+      ],
+      "should_match": [
+        "Trebuie să adresăm această problemă.",
+        "Asta nu face sens.",
+        "Vă ajutăm să navigați provocările pieței."
+      ],
+      "should_not_match": [
+        "A adresat scrisoarea primăriei.",
+        "Asta are sens."
+      ]
+    },
+    {
+      "id": "RO007",
+      "title": "Hedge in paragraph after paragraph",
+      "why": "s-ar putea să, poate că, este posibil ca, repeated through the text. Both sources list the habit. Each one is normal Romanian, so two per 1,000 words are free and only a cluster counts.",
+      "regex": "\\bs-ar putea s[ăa]\\b|\\bpoate c[ăa]\\b|\\beste posibil ca\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "danutmitrut/ro-humanizer",
+        "dany547/scrie-romaneste"
+      ],
+      "should_match": [
+        "S-ar putea să plouă mâine.",
+        "Poate că are dreptate.",
+        "Este posibil ca prețul să crească."
+      ],
+      "should_not_match": [
+        "Poate să vină mâine.",
+        "Prețul va crește."
+      ]
+    },
+    {
+      "id": "RO008",
+      "title": "Fie că ești X sau Y",
+      "why": "A line addressed to every kind of reader at once: fie că ești începător sau profesionist. Both sources list it.",
+      "regex": "\\bfie c[ăa] (?:e[șşs]ti|sunte[țţt]i)\\b[^.!?\\n]{1,60}?\\bsau\\b",
+      "weight": 2,
+      "sources": [
+        "danutmitrut/ro-humanizer",
+        "dany547/scrie-romaneste"
+      ],
+      "should_match": [
+        "Fie că ești începător sau profesionist, ghidul te ajută.",
+        "Fie că sunteți student sau pensionar, aveți reducere."
+      ],
+      "should_not_match": [
+        "Fie că plouă, fie că ninge, mergem.",
+        "Ești începător sau profesionist?"
+      ]
+    },
+    {
+      "id": "RO009",
+      "title": "Abstract corporate verb",
+      "why": "Verbs that hide the action: a valorifica, a facilita, a implementa, a contribui la. Both sources list them. Business and administrative Romanian use them, so three per 1,000 words are free.",
+      "regex": "\\bvalorific\\w*|\\bfacilit(?:a|eaz[ăa]|eze|at|at[ăa]|[âa]nd|[ăa]m)\\b|\\bimplement(?:a|eaz[ăa]|eze|at|at[ăa]|[ăa]m|[âa]nd|are|area|[ăa]rii)\\b|\\bcontribu(?:i|ie|ind|ia|it|ise|im|i[țţt]i)\\s+la\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "danutmitrut/ro-humanizer",
+        "dany547/scrie-romaneste"
+      ],
+      "should_match": [
+        "Firma valorifică datele clienților.",
+        "Aplicația facilitează comunicarea.",
+        "Am implementat o soluție nouă.",
+        "Asta contribuie la succesul echipei."
+      ],
+      "should_not_match": [
+        "Hotelul are facilități moderne.",
+        "Aplicația ușurează comunicarea."
+      ]
+    },
+    {
+      "id": "RO010",
+      "title": "Dash in sentence after sentence",
+      "why": "The long dash used as a crutch in almost every sentence. Both sources and the Romanian Wikipedia essay name it. Romanian uses the dash correctly for dialogue and asides, so a dash that opens a line does not count, three per 1,000 words are free and only a cluster counts.",
+      "regex": "(?:(?<=[^\\s—])|(?<=[^\\s—][ \\t]))—",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "danutmitrut/ro-humanizer",
+        "dany547/scrie-romaneste",
+        "ro.wikipedia:Wikipedia:Folosirea_inteligenței_artificiale"
+      ],
+      "should_match": [
+        "Prețul—pe care l-am redus în mai—rămâne valabil.",
+        "Prețul — pe care l-am redus în mai — rămâne valabil."
+      ],
+      "should_not_match": [
+        "— Vii mâine? a întrebat ea.",
+        "Prețul, pe care l-am redus în mai, rămâne valabil."
+      ]
+    },
+    {
+      "id": "RO011",
+      "title": "Title Case heading",
+      "why": "Romanian capitalises only the first word of a heading and proper names. A heading with every word capitalised copies English style. Both sources list it. A heading made of a proper name can match, so each counts for little. Not yet checked on human text.",
+      "regex": "^#{1,6}[ \\t]+(?=(?:[^\\n]*?(?<![\\w'-])[A-ZĂÂÎȘȚŞŢ][a-zăâîșțşţ]){3})[A-ZĂÂÎȘȚŞŢ][\\w'-]*(?:[ \\t]+(?:[A-ZĂÂÎȘȚŞŢ][\\w'-]*|\\d[\\w.,-]*|&|[-–]))+[ \\t]*[?!:.]?[ \\t]*$",
+      "flags": "",
+      "weight": 1,
+      "sources": [
+        "danutmitrut/ro-humanizer",
+        "dany547/scrie-romaneste"
+      ],
+      "should_match": [
+        "## Ghid Complet Pentru Scrierea Autentică",
+        "# Cum Să Scrii Mai Bine"
+      ],
+      "should_not_match": [
+        "## Ghid complet pentru scrierea autentică",
+        "## București și Cluj"
+      ]
+    },
+    {
+      "id": "RO012",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "dany547/scrie-romaneste",
+        "ro.wikipedia:Wikipedia:Folosirea_inteligenței_artificiale",
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Lansăm produsul",
+        "- ✅ Compilare mai rapidă"
+      ],
+      "should_not_match": [
+        "## Lansăm produsul",
+        "Am lansat versiunea nouă 🎉"
+      ]
+    },
+    {
+      "id": "RO013",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Viteză:** compilarea e mai rapidă.",
+        "1. **Preț** - mai puține servere."
+      ],
+      "should_not_match": [
+        "- Compilarea e mai rapidă.",
+        "**Atenție**: acesta e text îngroșat într-o propoziție."
+      ]
+    }
+  ]
+}

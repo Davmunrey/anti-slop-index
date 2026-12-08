@@ -1,0 +1,222 @@
+{
+  "domain": "writing-tr",
+  "language": "tr",
+  "unit": "words",
+  "about": "Turkish prose. Patterns named by at least two of three Turkish sources written separately (yucezerey/turkish-anti-ai-skill, bushrabeg/turkce-humanizer, DevVettel/turkish-humanizer). The formal -mAktAdIr ending is left out: human encyclopedic Turkish uses it in nearly every paragraph. The referential connectors are normal in official Turkish, so they count only past an allowance. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "TR001",
+      "title": "Plays a critical role",
+      "why": "A fact dressed up as a critical role in place of saying what the thing does: kritik bir rol oynamaktadır. All three sources list it. Plain önemli rol is left out, since encyclopedic text uses it.",
+      "regex": "\\b(?:kritik|kilit|hayati|belirleyici|merkezi|anahtar) (?:bir )?rol (?:oyna|üstlen)\\w*",
+      "weight": 2,
+      "sources": [
+        "yucezerey/turkish-anti-ai-skill",
+        "bushrabeg/turkce-humanizer",
+        "DevVettel/turkish-humanizer"
+      ],
+      "should_match": [
+        "Önbellek performansta kritik bir rol oynamaktadır.",
+        "Ekip lansmanda kilit rol oynadı.",
+        "Veri burada merkezi bir rol üstlenir."
+      ],
+      "should_not_match": [
+        "Oyuncu filmde başrol oynadı.",
+        "Veri burada önemli bir rol oynar."
+      ]
+    },
+    {
+      "id": "TR002",
+      "title": "Stock referential connectors, as a cluster",
+      "why": "bu bağlamda, bu doğrultuda and söz konusu used to tie each sentence to the last. All three sources list them. Formal Turkish uses them daily, so three per 1,000 words are free.",
+      "regex": "\\bbu (?:bağlamda|doğrultuda)\\b|\\bsöz konusu\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "yucezerey/turkish-anti-ai-skill",
+        "bushrabeg/turkce-humanizer",
+        "DevVettel/turkish-humanizer"
+      ],
+      "should_match": [
+        "Bu bağlamda ekip yeni bir plan yaptı.",
+        "Söz konusu güncelleme mart ayında çıktı."
+      ],
+      "should_not_match": [
+        "Ekip yeni bir plan yaptı.",
+        "Konuşma uzun sürdü."
+      ]
+    },
+    {
+      "id": "TR003",
+      "title": "Not only X but also Y",
+      "why": "sadece X değil, aynı zamanda Y: a claim set up by rejecting a smaller version. All three sources list it. One real contrast is fine, so the first per 1,000 words is free.",
+      "regex": "\\b(?:sadece|yalnızca|yalnız|salt|sırf) [^.!?\\n]{1,80}? değil,? (?:aynı zamanda|bilakis)\\b",
+      "weight": 3,
+      "allowance": 1,
+      "sources": [
+        "yucezerey/turkish-anti-ai-skill",
+        "bushrabeg/turkce-humanizer",
+        "DevVettel/turkish-humanizer"
+      ],
+      "should_match": [
+        "Bu araç sadece hızlı değil, aynı zamanda güvenilir.",
+        "Mesele yalnızca para değil, aynı zamanda zaman."
+      ],
+      "should_not_match": [
+        "Bu araç hızlı değil.",
+        "Sadece pazartesi açık."
+      ]
+    },
+    {
+      "id": "TR004",
+      "title": "Stock opener about the present day",
+      "why": "An opening that sets the text in today's fast-changing world before saying anything: günümüzün hızla değişen dünyasında. Two sources list it. A bare günümüzde is left out: encyclopedic Turkish uses it plainly.",
+      "regex": "\\bgünümüz(?:ün)? (?:[\\w-]+ ){0,2}dünyasında\\b",
+      "weight": 2,
+      "sources": [
+        "yucezerey/turkish-anti-ai-skill",
+        "DevVettel/turkish-humanizer"
+      ],
+      "should_match": [
+        "Günümüzün hızla değişen dünyasında her şey bir ekrandan geçiyor.",
+        "Günümüz dünyasında veri para eder."
+      ],
+      "should_not_match": [
+        "Günümüzde bina müze olarak kullanılıyor.",
+        "Dünyada 7.000 dil var."
+      ]
+    },
+    {
+      "id": "TR005",
+      "title": "Delve in depth",
+      "why": "derinlemesine incelemek or dalmak, the Turkish form of the English delve into. Two sources list it.",
+      "regex": "\\bderinlemesine (?:incele|dal|keşfe|bak)\\w*",
+      "weight": 2,
+      "sources": [
+        "yucezerey/turkish-anti-ai-skill",
+        "DevVettel/turkish-humanizer"
+      ],
+      "should_match": [
+        "Bu yazıda konuyu derinlemesine inceleyeceğiz.",
+        "Gelin derinlemesine dalalım."
+      ],
+      "should_not_match": [
+        "Konuyu ayrıntılı inceledik.",
+        "Derin bir göle daldı."
+      ]
+    },
+    {
+      "id": "TR006",
+      "title": "Adeta as a hedge",
+      "why": "adeta (virtually, as if) used to soften or dramatise a claim. Two sources list it. It is a normal word, so the first per 1,000 words is free.",
+      "regex": "\\b[aâ]deta\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "yucezerey/turkish-anti-ai-skill",
+        "bushrabeg/turkce-humanizer"
+      ],
+      "should_match": [
+        "Şehir adeta bir açık hava müzesi.",
+        "Salon âdeta boşalmıştı."
+      ],
+      "should_not_match": [
+        "Şehir bir açık hava müzesi.",
+        "Adet olarak üç tane aldı."
+      ]
+    },
+    {
+      "id": "TR007",
+      "title": "Summary closer",
+      "why": "A school-essay formula that opens the last paragraph and restates what came before: sonuç olarak, özetlemek gerekirse. Two sources list them. Only the forms that open a sentence count.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:sonuç olarak|özetlemek gerekirse),",
+      "weight": 2,
+      "sources": [
+        "yucezerey/turkish-anti-ai-skill",
+        "DevVettel/turkish-humanizer"
+      ],
+      "should_match": [
+        "Sonuç olarak, proje bir yılda kendini amorti etti.",
+        "Her şey hazır. Özetlemek gerekirse, ekip iyi çalıştı."
+      ],
+      "should_not_match": [
+        "Seçimin sonuç olarak ilan edilmesi gecikti.",
+        "Sonuçlar mart ayında açıklandı."
+      ]
+    },
+    {
+      "id": "TR008",
+      "title": "Em dash",
+      "why": "The em dash used for asides. Two sources name it, and ordinary Turkish prose rarely uses it. The first two per 1,000 words are free.",
+      "regex": "—",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "bushrabeg/turkce-humanizer",
+        "DevVettel/turkish-humanizer"
+      ],
+      "should_match": [
+        "Proje — beklendiği gibi — gecikti.",
+        "Sonuç açık—araç işe yarıyor."
+      ],
+      "should_not_match": [
+        "Proje beklendiği gibi gecikti.",
+        "1990-1995 yılları arasında."
+      ]
+    },
+    {
+      "id": "TR009",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Hızlı başlangıç",
+        "- ✅ Daha hızlı derleme"
+      ],
+      "should_not_match": [
+        "## Hızlı başlangıç",
+        "Sürümü yayınladık 🎉"
+      ]
+    },
+    {
+      "id": "TR010",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Hız:** derleme daha hızlı.",
+        "1. **Maliyet** — daha az sunucu."
+      ],
+      "should_not_match": [
+        "- Derleme daha hızlı.",
+        "**Not**: bu cümle içinde kalın bir metin."
+      ]
+    }
+  ]
+}

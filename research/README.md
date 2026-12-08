@@ -16,6 +16,7 @@ These are the working notes behind the index, one file per batch of repositories
 | [second-sources.md](second-sources.md) | Second sources for nine skill lines that had one, and why the diagram budget lost its number |
 | [thin-areas.md](thin-areas.md) | Images, video, charts, slides, reply style and shipping: the second batch of entries, with every repository read and the reason for each left out |
 | [measurement-defences.md](measurement-defences.md) | A second batch for Measurement and Defences: slop benchmarks, eval harnesses, project AI policies, blocklists and skill scanners |
+| [languages.md](languages.md) | Writing rules for 30 more languages: every source read in each language, why each counts as separate or not, and the 15 languages searched that fell short of two sources |
 
 ## How they were made
 

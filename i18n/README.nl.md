@@ -64,7 +64,7 @@ Een skill is tekst die een agent zal opvolgen, dus lees een skill voordat je hem
 python3 scorer/slop_score.py draft.md
 ```
 
-Het scoringsscript heeft Python 3.9 of nieuwer nodig en verder niets. Het telt alleen patronen aan de oppervlakte: een lage score betekent niet dat het werk goed is, en geen enkele score zegt wie een tekst heeft geschreven. Het heeft regels voor het Engels en een eerste set voor het Spaans. Tekst in een andere taal krijgt alleen de controles die in elke taal opgaan, zoals emoji als kopjes. Regels voor een nieuwe taal vereisen twee bronnen die in die taal zijn geschreven, en je kunt daarbij helpen in [dit issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Het scoringsscript heeft Python 3.9 of nieuwer nodig en verder niets. Het telt alleen patronen aan de oppervlakte: een lage score betekent niet dat het werk goed is, en geen enkele score zegt wie een tekst heeft geschreven. Het heeft formuleringsregels voor het Engels, het Spaans en 30 andere talen. Tekst in een andere taal krijgt alleen de controles die in elke taal opgaan, zoals emoji als kopjes. Regels voor een nieuwe taal vereisen twee bronnen die in die taal zijn geschreven, en je kunt daarbij helpen in [dit issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Werkt het?
 

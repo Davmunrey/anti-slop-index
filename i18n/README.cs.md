@@ -64,7 +64,7 @@ Dovednost je text, který bude agent poslouchat, takže si každou před instala
 python3 scorer/slop_score.py draft.md
 ```
 
-Hodnoticí skript potřebuje jen Python 3.9 nebo novější, nic dalšího. Počítá pouze povrchové vzorce: nízké skóre neznamená, že je práce dobrá, a žádné skóre neříká, kdo text napsal. Má pravidla pro angličtinu a první sadu pro španělštinu. Texty v ostatních jazycích projdou jen kontrolami, které platí pro všechny jazyky, například emoji použité jako nadpisy. Pravidla pro nový jazyk vyžadují dva zdroje napsané v tomto jazyce a pomoci s nimi můžete v [tomto issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Hodnoticí skript potřebuje jen Python 3.9 nebo novější, nic dalšího. Počítá pouze povrchové vzorce: nízké skóre neznamená, že je práce dobrá, a žádné skóre neříká, kdo text napsal. Má pravidla pro formulace v angličtině, španělštině a 30 dalších jazycích. Texty v ostatních jazycích projdou jen kontrolami, které platí pro všechny jazyky, například emoji použité jako nadpisy. Pravidla pro nový jazyk vyžadují dva zdroje napsané v tomto jazyce a pomoci s nimi můžete v [tomto issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Funguje to?
 

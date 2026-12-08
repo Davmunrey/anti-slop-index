@@ -1,0 +1,264 @@
+{
+  "domain": "writing-th",
+  "language": "th",
+  "unit": "words",
+  "about": "Thai prose. Patterns named by both Thai sources written separately (citelogics-th/thai-humanizer, continued as 0xrutabaga/manud, and owh-hwo/thai-humanizer). Connectors and passives are normal in formal Thai, so they count only past an allowance. The word count is rough, because Thai has no spaces between words. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "TH001",
+      "title": "Era opener",
+      "why": "An opening that sets the text in the present age or a fast-changing world before saying anything: ในยุคปัจจุบัน, ในโลกที่เปลี่ยนแปลงอย่างรวดเร็ว, ในโลกยุคดิจิทัล. Both Thai sources list them.",
+      "regex": "ในยุคปัจจุบัน|ในโลกที่เปลี่ยนแปลง(?:ไป)?อย่างรวดเร็ว|ในโลกยุคดิจิทัล",
+      "weight": 2,
+      "sources": [
+        "citelogics-th/thai-humanizer",
+        "owh-hwo/thai-humanizer"
+      ],
+      "should_match": [
+        "ในยุคปัจจุบัน ทุกคนมีโทรศัพท์",
+        "ในโลกที่เปลี่ยนแปลงอย่างรวดเร็ว ข้อมูลมีค่า",
+        "ในโลกยุคดิจิทัล ร้านค้าต้องมีเว็บไซต์"
+      ],
+      "should_not_match": [
+        "ยุคหินสิ้นสุดเมื่อนานมาแล้ว",
+        "โลกหมุนรอบดวงอาทิตย์"
+      ]
+    },
+    {
+      "id": "TH002",
+      "title": "Not only X but also Y, not X but Y",
+      "why": "ไม่เพียงแต่...แต่ยัง and มิใช่...หากแต่: a claim set up by rejecting a smaller version. Both sources list them. One real contrast is fine, so the first per 1,000 words is free.",
+      "regex": "ไม่เพียง(?:แต่)?[^\\n]{1,60}?แต่ยัง|มิใช่[^\\n]{1,60}?หากแต่",
+      "weight": 2,
+      "allowance": 1,
+      "sources": [
+        "citelogics-th/thai-humanizer",
+        "owh-hwo/thai-humanizer"
+      ],
+      "should_match": [
+        "เครื่องมือนี้ไม่เพียงแต่เร็ว แต่ยังเชื่อถือได้",
+        "นี่มิใช่เครื่องมือ หากแต่เป็นแพลตฟอร์ม"
+      ],
+      "should_not_match": [
+        "เครื่องมือนี้เร็วและเชื่อถือได้",
+        "เขาไม่ได้มา"
+      ]
+    },
+    {
+      "id": "TH003",
+      "title": "Connector opening sentence after sentence",
+      "why": "นอกจากนี้, อย่างไรก็ตาม and ทั้งนี้ opening clause after clause. Both sources list them, and both say they are normal in formal Thai, so three per 1,000 words are free and only a run counts.",
+      "regex": "(?:^|(?<=\\s))(?:นอกจากนี้|อย่างไรก็ตาม|ทั้งนี้)",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "citelogics-th/thai-humanizer",
+        "owh-hwo/thai-humanizer"
+      ],
+      "should_match": [
+        "นอกจากนี้ แอปยังใช้งานแบบออฟไลน์ได้",
+        "ทุกอย่างทำงาน อย่างไรก็ตาม ต้องรีสตาร์ต",
+        "ทั้งนี้ ขึ้นอยู่กับงบประมาณ"
+      ],
+      "should_not_match": [
+        "แอปยังใช้งานแบบออฟไลน์ได้",
+        "เขาทำทั้งนี้และทั้งนั้น"
+      ]
+    },
+    {
+      "id": "TH004",
+      "title": "Empty intensifier, as a cluster",
+      "why": "อย่างมีนัยสำคัญ and อย่างยิ่ง used to make a claim sound stronger. Both sources list them. อย่างมีนัยสำคัญ is correct in statistics, so two per 1,000 words are free, and โดยเฉพาะอย่างยิ่ง (especially) does not count.",
+      "regex": "อย่างมีนัยสำคัญ|(?<!โดยเฉพาะ)อย่างยิ่ง",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "citelogics-th/thai-humanizer",
+        "owh-hwo/thai-humanizer"
+      ],
+      "should_match": [
+        "ยอดขายเพิ่มขึ้นอย่างมีนัยสำคัญ",
+        "เรื่องนี้สำคัญอย่างยิ่ง"
+      ],
+      "should_not_match": [
+        "ยอดขายเพิ่มขึ้นร้อยละ 20",
+        "เรื่องนี้สำคัญ",
+        "ฝนตกมาก โดยเฉพาะอย่างยิ่งในภาคใต้"
+      ]
+    },
+    {
+      "id": "TH005",
+      "title": "Summary-reflection phrase",
+      "why": "สะท้อนให้เห็นถึง: a fact dressed up as something that reveals a larger truth. Both sources list it. มีบทบาทสำคัญ (has an important role), which they also list, is left out: human Thai biography uses it as a plain statement.",
+      "regex": "สะท้อนให้เห็นถึง",
+      "weight": 2,
+      "sources": [
+        "citelogics-th/thai-humanizer",
+        "owh-hwo/thai-humanizer"
+      ],
+      "should_match": [
+        "ตัวเลขนี้สะท้อนให้เห็นถึงความต้องการ",
+        "ผลการสำรวจสะท้อนให้เห็นถึงปัญหาการจราจร"
+      ],
+      "should_not_match": [
+        "แคชมีบทบาทสำคัญต่อความเร็ว",
+        "กระจกสะท้อนแสง"
+      ]
+    },
+    {
+      "id": "TH006",
+      "title": "Translationese phrase",
+      "why": "ทำให้มั่นใจว่า (ensure that), เมื่อพูดถึง (when it comes to), ทำหน้าที่เป็น (serves as): phrases built on English models. Both sources list them.",
+      "regex": "ทำให้มั่นใจว่า|เมื่อพูดถึง|ทำหน้าที่เป็น",
+      "weight": 2,
+      "sources": [
+        "citelogics-th/thai-humanizer",
+        "owh-hwo/thai-humanizer"
+      ],
+      "should_match": [
+        "ระบบทำให้มั่นใจว่าข้อมูลปลอดภัย",
+        "เมื่อพูดถึงความเร็ว แอปนี้ดีที่สุด",
+        "ห้องนี้ทำหน้าที่เป็นสำนักงาน"
+      ],
+      "should_not_match": [
+        "ระบบช่วยให้ข้อมูลปลอดภัย",
+        "เขาพูดถึงความเร็ว"
+      ]
+    },
+    {
+      "id": "TH007",
+      "title": "Assistant residue",
+      "why": "Lines from a chat with an assistant left in the text: หวังว่าจะเป็นประโยชน์, หากคุณต้องการ ฉันสามารถ. Both sources list them.",
+      "regex": "หวังว่า(?:บทความนี้|ข้อมูลนี้|คำตอบนี้)?จะ(?:เป็นประโยชน์|มีประโยชน์)|หากคุณต้องการ\\s*(?:ฉัน|ผม)สามารถ",
+      "weight": 3,
+      "sources": [
+        "citelogics-th/thai-humanizer",
+        "owh-hwo/thai-humanizer"
+      ],
+      "should_match": [
+        "หวังว่าจะเป็นประโยชน์นะครับ",
+        "หากคุณต้องการ ฉันสามารถเขียนใหม่ได้"
+      ],
+      "should_not_match": [
+        "บทความนี้เป็นประโยชน์",
+        "คุณต้องการอะไร"
+      ]
+    },
+    {
+      "id": "TH008",
+      "title": "Stacked hedge",
+      "why": "Two hedges on one claim: อาจจะเป็นไปได้ว่า, อาจจะมีแนวโน้มที่จะ. Both sources list them.",
+      "regex": "อาจ(?:จะ)?เป็นไปได้ว่า|อาจ(?:จะ)?มีแนวโน้มที่จะ",
+      "weight": 2,
+      "sources": [
+        "citelogics-th/thai-humanizer",
+        "owh-hwo/thai-humanizer"
+      ],
+      "should_match": [
+        "อาจจะเป็นไปได้ว่าราคาจะลดลง",
+        "ราคาอาจมีแนวโน้มที่จะลดลง"
+      ],
+      "should_not_match": [
+        "ราคาอาจลดลง",
+        "เป็นไปได้ว่าราคาจะลดลง"
+      ]
+    },
+    {
+      "id": "TH009",
+      "title": "Nominalised verb",
+      "why": "ทำการ plus a verb (ทำการตรวจสอบ for ตรวจสอบ) and การดำเนินการในการ, which wrap an action in a noun. Two sources list them. Official Thai uses ทำการ, so one per 1,000 words is free.",
+      "regex": "ทำการ(?:ตรวจสอบ|ศึกษา|วิเคราะห์|ทดสอบ|พัฒนา|ปรับปรุง)|การดำเนินการในการ",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "0xrutabaga/manud",
+        "owh-hwo/thai-humanizer"
+      ],
+      "should_match": [
+        "ทีมทำการตรวจสอบทุกวัน",
+        "การดำเนินการในการพัฒนาระบบใช้เวลานาน"
+      ],
+      "should_not_match": [
+        "ทีมตรวจสอบทุกวัน",
+        "การดำเนินการเสร็จแล้ว"
+      ]
+    },
+    {
+      "id": "TH010",
+      "title": "English-style passive, as a cluster",
+      "why": "ได้รับการ...โดย, ถูกรายงานว่า, ถูกออกแบบมาเพื่อ: passives copied from English. Both sources list them. ถูก is ordinary in many verbs, so only these forms count, and two per 1,000 words are free.",
+      "regex": "ได้รับการ\\S{1,20}?โดย|ถูกรายงานว่า|ถูกออกแบบมาเพื่อ",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "0xrutabaga/manud",
+        "owh-hwo/thai-humanizer"
+      ],
+      "should_match": [
+        "ระบบได้รับการพัฒนาโดยทีมไทย",
+        "มีผู้ป่วยถูกรายงานว่าหายดี",
+        "แอปนี้ถูกออกแบบมาเพื่อเด็ก"
+      ],
+      "should_not_match": [
+        "ทีมไทยพัฒนาระบบ",
+        "เขาถูกต้องแล้ว"
+      ]
+    },
+    {
+      "id": "TH011",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 เริ่มต้นใช้งาน",
+        "- ✅ สร้างเร็วขึ้น"
+      ],
+      "should_not_match": [
+        "## เริ่มต้นใช้งาน",
+        "เราเปิดตัวรุ่นใหม่แล้ว 🎉"
+      ]
+    },
+    {
+      "id": "TH012",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "citelogics-th/thai-humanizer",
+        "owh-hwo/thai-humanizer",
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **ความคุ้มค่า:** ใช้เซิร์ฟเวอร์น้อยลง",
+        "1. **ความเร็ว** — สร้างเร็วขึ้น"
+      ],
+      "should_not_match": [
+        "- สร้างเร็วขึ้น",
+        "**หมายเหตุ**: นี่คือข้อความตัวหนาในประโยค"
+      ]
+    }
+  ]
+}

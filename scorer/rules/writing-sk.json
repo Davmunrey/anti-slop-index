@@ -1,0 +1,180 @@
+{
+  "domain": "writing-sk",
+  "language": "sk",
+  "unit": "words",
+  "about": "Slovak prose. Patterns named by both of two small Slovak sources written separately (kuzmany/slovak-humanizer and rastislavnovak/ai-humanizer), so the evidence is thin, and four of the five tells mirror English ones. Czech lists are not Slovak sources and were not used. Bohemisms, the most Slovak tell, have only one native source and are left out. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "SK001",
+      "title": "Announcing in place of saying",
+      "why": "A phrase that says the next point deserves mention, then mentions it: je dôležité poznamenať, stojí za zmienku. Both Slovak sources list these.",
+      "regex": "\\bje dôležité (?:poznamenať|zdôrazniť|spomenúť|pripomenúť)\\b|\\bstojí za zmienku\\b",
+      "weight": 2,
+      "sources": [
+        "kuzmany/slovak-humanizer",
+        "rastislavnovak/ai-humanizer"
+      ],
+      "should_match": [
+        "Je dôležité poznamenať, že kurz je zadarmo.",
+        "Stojí za zmienku, že máme dve verzie."
+      ],
+      "should_not_match": [
+        "Je dôležité podpísať zmluvu do piatku.",
+        "Poznamenal, že cena stúpla."
+      ]
+    },
+    {
+      "id": "SK002",
+      "title": "Stock opener and connective",
+      "why": "v dnešnej dobe, the opener that sets the text in our time, and v neposlednom rade, the stock link to a last point. Both sources list them. People use them too, so the first per 1,000 words is free.",
+      "regex": "\\bv dnešnej dobe\\b|\\bv neposlednom rade\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "kuzmany/slovak-humanizer",
+        "rastislavnovak/ai-humanizer"
+      ],
+      "should_match": [
+        "V dnešnej dobe má každý smartfón.",
+        "V neposlednom rade ide o cenu."
+      ],
+      "should_not_match": [
+        "Dnes má každý smartfón.",
+        "Napokon ide o cenu."
+      ]
+    },
+    {
+      "id": "SK003",
+      "title": "Plays a key role, an integral part",
+      "why": "A fact dressed up as a key role or an inseparable part in place of saying what the thing does: zohráva kľúčovú úlohu, neoddeliteľná súčasť. Both sources list these.",
+      "regex": "\\b(?:zohráva|zohrávajú|zohral|zohrala|zohralo|zohrali|zohrať|zohrávať|hrá|hrajú|hral|hrala|hrali) (?:\\w+ )?(?:kľúčovú|zásadnú|rozhodujúcu|ústrednú|centrálnu) úlohu\\b|\\bneoddeliteľn\\w+ súčas\\w*",
+      "weight": 2,
+      "sources": [
+        "kuzmany/slovak-humanizer",
+        "rastislavnovak/ai-humanizer"
+      ],
+      "should_match": [
+        "Vyrovnávacia pamäť zohráva kľúčovú úlohu vo výkone.",
+        "Šport je neoddeliteľnou súčasťou jeho života."
+      ],
+      "should_not_match": [
+        "Herec hrá hlavnú úlohu vo filme.",
+        "Šport je dôležitou časťou jeho života."
+      ]
+    },
+    {
+      "id": "SK004",
+      "title": "Za účelom",
+      "why": "za účelom, a stiff frame where aby or na would do. Both sources list it among calques, with v rámci. v rámci is left out, because human Slovak uses it in ordinary sentences all the time. Official Slovak uses za účelom too, so three per 1,000 words are free. Na konci dňa is on the same lists but is left out, because Slovak uses it literally for the end of a day.",
+      "regex": "\\bza účelom\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "kuzmany/slovak-humanizer",
+        "rastislavnovak/ai-humanizer"
+      ],
+      "should_match": [
+        "Stretli sme sa za účelom dohody.",
+        "Firma vznikla za účelom predaja áut."
+      ],
+      "should_not_match": [
+        "Stretli sme sa, aby sme sa dohodli.",
+        "V rámci projektu sme obnovili web.",
+        "Na konci dňa sme išli domov."
+      ]
+    },
+    {
+      "id": "SK005",
+      "title": "Hedging formula",
+      "why": "vo všeobecnosti and možno povedať, formulas that soften a claim before making it. Both sources list them. People use them too, so the first per 1,000 words is free.",
+      "regex": "\\bvo všeobecnosti\\b|\\bmožno povedať\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "kuzmany/slovak-humanizer",
+        "rastislavnovak/ai-humanizer"
+      ],
+      "should_match": [
+        "Vo všeobecnosti platí, že menej je viac.",
+        "Možno povedať, že projekt uspel."
+      ],
+      "should_not_match": [
+        "Projekt uspel.",
+        "Možno prídem zajtra."
+      ]
+    },
+    {
+      "id": "SK006",
+      "title": "Summary closer",
+      "why": "A formula that opens the last paragraph and restates what came before: Na záver, Záverom možno povedať. Both sources list them. Only the form that opens a sentence counts.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:na záver|záverom)\\b",
+      "weight": 1,
+      "sources": [
+        "kuzmany/slovak-humanizer",
+        "rastislavnovak/ai-humanizer"
+      ],
+      "should_match": [
+        "Na záver ďakujeme celému tímu.",
+        "Všetko je hotové. Záverom možno povedať, že sa to oplatilo."
+      ],
+      "should_not_match": [
+        "Ďakujeme celému tímu na záver sezóny.",
+        "Záver správy je v prílohe."
+      ]
+    },
+    {
+      "id": "SK007",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Začíname",
+        "- ✅ Rýchlejšie zostavenie"
+      ],
+      "should_not_match": [
+        "## Začíname",
+        "Vydali sme novú verziu 🎉"
+      ]
+    },
+    {
+      "id": "SK008",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Rýchlosť:** zostavenie je rýchlejšie.",
+        "1. **Cena** – menej serverov."
+      ],
+      "should_not_match": [
+        "- Zostavenie je rýchlejšie.",
+        "**Pozor**: toto je tučné písmo vo vete."
+      ]
+    }
+  ]
+}

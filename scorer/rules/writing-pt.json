@@ -1,0 +1,442 @@
+{
+  "domain": "writing-pt",
+  "language": "pt",
+  "unit": "words",
+  "about": "Portuguese prose, from Brazilian sources: patterns named by at least two of seven pt-BR sources written separately, counting only their native parts. No European Portuguese source had two native lists, so no rule comes from pt-PT usage. Left out: false friends and pronoun habits, which need a reader, and the em dash, which Portuguese articles use for asides. Connectors, passives and jargon that people use daily count only past an allowance. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "PT001",
+      "title": "Announcing in place of saying",
+      "why": "A frame that says something deserves notice, then gives it: vale ressaltar que, é importante ressaltar que, cabe destacar. Six Brazilian sources list them. Academic Portuguese uses them too, so the first per 1,000 words is free.",
+      "regex": "\\bvale (?:a pena )?(?:ressaltar|destacar|lembrar|mencionar|salientar|notar)\\b|\\bé (?:importante|fundamental|essencial|interessante|válido) (?:ressaltar|destacar|lembrar|mencionar|salientar|notar|observar)\\b|\\bcabe (?:ressaltar|destacar|lembrar|mencionar|salientar|observar)\\b",
+      "weight": 2,
+      "allowance": 1,
+      "sources": [
+        "renanburn/gororoba",
+        "dpnascimento/escrita-anti-slop-ptbr",
+        "profdorly/humanizador",
+        "opaulomarcondes/humanizador-pt",
+        "sparks-gamesstudio/cara-de-ia",
+        "everpaula/marcas-de-ia"
+      ],
+      "should_match": [
+        "Vale ressaltar que a API mudou em março.",
+        "É importante destacar que o curso dura seis semanas.",
+        "Cabe destacar que a versão é gratuita."
+      ],
+      "should_not_match": [
+        "É importante que você assine até sexta.",
+        "Ele destacou que a API mudou."
+      ]
+    },
+    {
+      "id": "PT002",
+      "title": "Generic scene-setting opener",
+      "why": "An opening that places the text in today's world before saying anything: nos dias de hoje, em um mundo cada vez mais, no cenário atual. Five sources list them.",
+      "regex": "(?<!\\baté )\\bnos dias (?:de hoje|atuais)\\b|\\b(?:em um|num) mundo (?:cada vez mais|em constante (?:mudança|evolução|transformação)|globalizado)\\b|\\bno (?:cenário|mundo) (?:atual|digital|contemporâneo)\\b",
+      "weight": 2,
+      "sources": [
+        "renanburn/gororoba",
+        "dpnascimento/escrita-anti-slop-ptbr",
+        "profdorly/humanizador",
+        "sparks-gamesstudio/cara-de-ia",
+        "everpaula/marcas-de-ia"
+      ],
+      "should_match": [
+        "Nos dias de hoje, tudo acontece rápido.",
+        "Em um mundo cada vez mais conectado, a privacidade importa.",
+        "No cenário atual, poucas lojas sobrevivem sem site."
+      ],
+      "should_not_match": [
+        "O costume se mantém até os dias de hoje.",
+        "O cenário da peça é uma cozinha."
+      ]
+    },
+    {
+      "id": "PT003",
+      "title": "School-essay closing formula",
+      "why": "A last paragraph that opens with em suma, em resumo or para concluir and restates the text. Five sources list them. Only the form that opens a sentence counts.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:em suma|em resumo|para concluir)\\b",
+      "weight": 2,
+      "sources": [
+        "dpnascimento/escrita-anti-slop-ptbr",
+        "profdorly/humanizador",
+        "opaulomarcondes/humanizador-pt",
+        "sparks-gamesstudio/cara-de-ia",
+        "everpaula/marcas-de-ia"
+      ],
+      "should_match": [
+        "Em suma, o projeto cumpriu o prazo.",
+        "Tudo pronto. Em resumo, o saldo é positivo.",
+        "Para concluir, seguem três dicas."
+      ],
+      "should_not_match": [
+        "O texto traz um resumo claro.",
+        "Falta pouco para concluir a obra."
+      ]
+    },
+    {
+      "id": "PT004",
+      "title": "Formal connective at the start of a sentence",
+      "why": "além disso, nesse sentido and dessa forma opening one sentence after another. Five sources list them. A single one is normal, so three per 1,000 words are free.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:além disso|n[ae]ss[ea] sentido|n[ae]st[ea] sentido|d[ae]ss[ea] forma|d[ae]st[ea] forma)\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "renanburn/gororoba",
+        "dpnascimento/escrita-anti-slop-ptbr",
+        "profdorly/humanizador",
+        "opaulomarcondes/humanizador-pt",
+        "JoaoAreias/escrita-natural"
+      ],
+      "should_match": [
+        "Além disso, o serviço é gratuito.",
+        "O site é rápido. Nesse sentido, atende bem.",
+        "Dessa forma, a regra vale para todos."
+      ],
+      "should_not_match": [
+        "O serviço é, além disso, gratuito.",
+        "Não faz sentido dessa forma."
+      ]
+    },
+    {
+      "id": "PT005",
+      "title": "Gerundismo",
+      "why": "The future built from estar plus a gerund: vou estar enviando, estaremos retornando. Four sources list it. It is a call-centre habit that models only sometimes copy, so each counts for little.",
+      "regex": "\\b(?:vou|vai|vamos|vão|irei|iremos|irá|irão) estar \\w+ndo\\b|\\b(?:estarei|estaremos|estará|estarão) \\w+ndo\\b",
+      "weight": 1,
+      "sources": [
+        "renanburn/gororoba",
+        "dpnascimento/escrita-anti-slop-ptbr",
+        "profdorly/humanizador",
+        "JoaoAreias/escrita-natural"
+      ],
+      "should_match": [
+        "Vou estar enviando o relatório amanhã.",
+        "Estaremos retornando sua ligação."
+      ],
+      "should_not_match": [
+        "Vou enviar o relatório amanhã.",
+        "Ele estava enviando o relatório."
+      ]
+    },
+    {
+      "id": "PT006",
+      "title": "Agentless passive formula",
+      "why": "foi observado que, pode-se notar and foi decidido que, which hide who observed or decided. Four sources list them. Academic writing uses them, so the first per 1,000 words is free.",
+      "regex": "\\bfoi (?:observado|decidido|constatado|verificado|notado|percebido) que\\b|\\bpode-se (?:notar|observar|perceber|afirmar|dizer|concluir|verificar)\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "renanburn/gororoba",
+        "dpnascimento/escrita-anti-slop-ptbr",
+        "opaulomarcondes/humanizador-pt",
+        "JoaoAreias/escrita-natural"
+      ],
+      "should_match": [
+        "Foi observado que os pedidos caíram.",
+        "Pode-se notar uma queda nas vendas."
+      ],
+      "should_not_match": [
+        "Notamos que os pedidos caíram.",
+        "Pode ser que chova."
+      ]
+    },
+    {
+      "id": "PT007",
+      "title": "Calque of an English idiom",
+      "why": "Phrases built word by word from English: dito isso, posto isso, endereçar um problema. The sources list them; some writers use them too, so each counts for little. no final do dia, also on the lists, is left out: it is mostly literal in human text.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:dito isso|posto isso)\\b|\\bendereç(?:ar|a|am|ou|ando|ado|ada|amos) (?:o|os|a|as|um|uma|esse|essa|este|esta|esses|essas) (?:problemas?|questões|questão|desafios?|necessidades?)\\b",
+      "weight": 1,
+      "sources": [
+        "renanburn/gororoba",
+        "dpnascimento/escrita-anti-slop-ptbr",
+        "profdorly/humanizador",
+        "JoaoAreias/escrita-natural"
+      ],
+      "should_match": [
+        "Dito isso, vamos aos números.",
+        "Posto isso, seguimos.",
+        "A versão nova endereça o problema de lentidão."
+      ],
+      "should_not_match": [
+        "Ele chegou no final da tarde.",
+        "No final do dia, as tropas recuaram.",
+        "A carta foi endereçada ao ministro."
+      ]
+    },
+    {
+      "id": "PT008",
+      "title": "Não é X, é Y",
+      "why": "A claim set up by rejecting an idea nobody proposed: não é X, é Y, or não se trata de X, mas de Y. Five sources list it. One real contrast is fine, so the first per 1,000 words is free.",
+      "regex": "(?<!\\bse )(?<!\\bque )\\bnão é (?:só |apenas |somente |simplesmente )?(?:um|uma|o|a|os|as) [^.!?\\n,;:]{1,50}[,;.—–] ?é\\b|\\bnão se trata (?:só |apenas |somente |simplesmente )?de [^.!?\\n]{1,60}?[,;—–] ?mas (?:de|do|da)\\b",
+      "weight": 3,
+      "allowance": 1,
+      "sources": [
+        "renanburn/gororoba",
+        "dpnascimento/escrita-anti-slop-ptbr",
+        "profdorly/humanizador",
+        "sparks-gamesstudio/cara-de-ia",
+        "everpaula/marcas-de-ia"
+      ],
+      "should_match": [
+        "Não é um bug, é uma escolha de design.",
+        "Não é só uma moda. É uma mudança.",
+        "Não se trata de vender mais, mas de vender melhor."
+      ],
+      "should_not_match": [
+        "Se não é um número, é um texto.",
+        "Não é a versão final."
+      ]
+    },
+    {
+      "id": "PT009",
+      "title": "Não só ... mas também",
+      "why": "The not-only-but-also frame, listed by five sources with the contrast formula. It is normal Portuguese, so two per 1,000 words are free.",
+      "regex": "\\bnão (?:só|apenas|somente)\\b[^.!?\\n]{1,80}?\\bmas (?:também|ainda)\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "renanburn/gororoba",
+        "dpnascimento/escrita-anti-slop-ptbr",
+        "profdorly/humanizador",
+        "sparks-gamesstudio/cara-de-ia",
+        "everpaula/marcas-de-ia"
+      ],
+      "should_match": [
+        "A versão é não só mais rápida, mas também mais estável.",
+        "Não apenas o preço caiu, mas também o prazo."
+      ],
+      "should_not_match": [
+        "A versão é mais rápida e mais estável.",
+        "Não só hoje."
+      ]
+    },
+    {
+      "id": "PT010",
+      "title": "Assistant residue",
+      "why": "Lines from a chat with an assistant left in the text: praise for the question, a hope that it helped, an offer to stay available. Four sources list them. Brazilian business email also ends with fico à disposição, so this weighs less than residue in other languages.",
+      "regex": "^[ \\t]*(?:ótima|excelente|boa) pergunta\\b|\\bespero ter ajudado\\b|\\bfico à (?:sua |inteira )?disposição\\b",
+      "weight": 2,
+      "sources": [
+        "renanburn/gororoba",
+        "sparks-gamesstudio/cara-de-ia",
+        "opaulomarcondes/humanizador-pt",
+        "dpnascimento/escrita-anti-slop-ptbr"
+      ],
+      "should_match": [
+        "Ótima pergunta! Vamos por partes.",
+        "Espero ter ajudado com a reunião.",
+        "Fico à disposição para dúvidas."
+      ],
+      "should_not_match": [
+        "A pergunta ficou sem resposta.",
+        "Espero que o trem chegue na hora."
+      ]
+    },
+    {
+      "id": "PT011",
+      "title": "Unnamed authority",
+      "why": "A claim credited to studies or specialists that are never named: estudos mostram, especialistas afirmam, segundo especialistas. Three sources list it.",
+      "regex": "\\b(?:(?:muitos|diversos|vários|alguns) )?estudos (?:mostram|apontam|indicam|comprovam|demonstram)\\b|\\b(?:os )?especialistas (?:afirmam|apontam|dizem|garantem|concordam)\\b|\\bsegundo (?:os )?especialistas\\b",
+      "weight": 2,
+      "sources": [
+        "renanburn/gororoba",
+        "dpnascimento/escrita-anti-slop-ptbr",
+        "opaulomarcondes/humanizador-pt"
+      ],
+      "should_match": [
+        "Estudos mostram que o sono importa.",
+        "Especialistas afirmam que o mercado vai crescer.",
+        "Segundo especialistas, a tendência vai durar."
+      ],
+      "should_not_match": [
+        "Um estudo da Fiocruz de 2019 mostra que o sono importa.",
+        "Os especialistas do Inpe publicaram o parecer."
+      ]
+    },
+    {
+      "id": "PT012",
+      "title": "Consultancy jargon, as a cluster",
+      "why": "Startup and consultancy verbs where a plain one fits: alavancar, potencializar, entregar valor. Five sources list them. Business writing uses them, so the first per 1,000 words is free.",
+      "regex": "\\balavanc(?:ar|am|ou|ando|ado|ada|ados|adas|aram|amos|ará|arão)\\b|\\bpotencializ\\w+|\\bentreg(?:ar|a|am|ou|ando|amos|ará) (?:mais |muito )?valor\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "dpnascimento/escrita-anti-slop-ptbr",
+        "profdorly/humanizador",
+        "opaulomarcondes/humanizador-pt",
+        "sparks-gamesstudio/cara-de-ia",
+        "everpaula/marcas-de-ia"
+      ],
+      "should_match": [
+        "Vamos alavancar as vendas.",
+        "A ferramenta potencializa o time.",
+        "Nossa missão é entregar valor ao cliente."
+      ],
+      "should_not_match": [
+        "Ele puxou a alavanca do freio.",
+        "Vamos aumentar as vendas."
+      ]
+    },
+    {
+      "id": "PT013",
+      "title": "Announcing what the text will do",
+      "why": "A line that announces the dive instead of diving: vamos mergulhar, sem mais delongas. Four sources list it.",
+      "regex": "\\bvamos mergulhar\\b|\\bsem mais delongas\\b",
+      "weight": 2,
+      "sources": [
+        "renanburn/gororoba",
+        "dpnascimento/escrita-anti-slop-ptbr",
+        "sparks-gamesstudio/cara-de-ia",
+        "everpaula/marcas-de-ia"
+      ],
+      "should_match": [
+        "Vamos mergulhar nos detalhes.",
+        "Sem mais delongas, veja o primeiro passo."
+      ],
+      "should_not_match": [
+        "Vamos nadar no lago.",
+        "Ele mergulhou no mar."
+      ]
+    },
+    {
+      "id": "PT014",
+      "title": "Stock hype phrase",
+      "why": "A phrase that declares importance without showing it: divisor de águas, faz toda a diferença, isso muda tudo. Four sources list them.",
+      "regex": "\\bdivisor(?:es)? de águas\\b|\\bfaz(?:em)? toda a diferença\\b|\\bisso muda tudo\\b",
+      "weight": 2,
+      "sources": [
+        "renanburn/gororoba",
+        "dpnascimento/escrita-anti-slop-ptbr",
+        "sparks-gamesstudio/cara-de-ia",
+        "everpaula/marcas-de-ia"
+      ],
+      "should_match": [
+        "Essa versão foi um divisor de águas.",
+        "O suporte faz toda a diferença.",
+        "Isso muda tudo para as lojas."
+      ],
+      "should_not_match": [
+        "A diferença de preço é pequena.",
+        "A água divide o terreno."
+      ]
+    },
+    {
+      "id": "PT015",
+      "title": "Light verb plus action noun",
+      "why": "fazer or realizar with an action noun where one verb would do: fazer uma análise de, realizar a avaliação de. Two sources list it. Reports use it, so the first per 1,000 words is free.",
+      "regex": "\\b(?:faz|fazer|fez|fazem|fizeram|fazendo|realiz\\w+) (?:uma|a|o|um|as|os) (?:análises?|avaliaç(?:ão|ões)|verificaç(?:ão|ões)|revis(?:ão|ões)) (?:de|do|da|dos|das)\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "profdorly/humanizador",
+        "opaulomarcondes/humanizador-pt"
+      ],
+      "should_match": [
+        "Vamos fazer uma análise dos dados.",
+        "A equipe realizou a avaliação do sistema."
+      ],
+      "should_not_match": [
+        "Vamos analisar os dados.",
+        "A análise dos dados levou um mês."
+      ]
+    },
+    {
+      "id": "PT016",
+      "title": "Bookish school-essay connective",
+      "why": "no que tange a and outrossim, which two sources list as school-essay padding. Formal texts use them, so the first per 1,000 words is free. com o intuito de, also on the lists, is left out: it is ordinary in formal human text.",
+      "regex": "\\bno que tange (?:a|ao|à|aos|às)\\b|\\boutrossim\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "profdorly/humanizador",
+        "dpnascimento/escrita-anti-slop-ptbr"
+      ],
+      "should_match": [
+        "No que tange ao prazo, está tudo certo.",
+        "Outrossim, o valor foi pago."
+      ],
+      "should_not_match": [
+        "Quanto ao prazo, está tudo certo.",
+        "Mudamos o fluxo para ganhar tempo.",
+        "Mudamos o fluxo com o intuito de ganhar tempo."
+      ]
+    },
+    {
+      "id": "PT017",
+      "title": "Avoidable anglicism",
+      "why": "English nouns where Portuguese has a common word: insights, stakeholders, acionável. Two sources list them. Business writing uses them, so the first per 1,000 words is free.",
+      "regex": "\\binsights?\\b|\\bstakeholders?\\b|\\bacionáve(?:l|is)\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "opaulomarcondes/humanizador-pt",
+        "dpnascimento/escrita-anti-slop-ptbr"
+      ],
+      "should_match": [
+        "O relatório traz insights valiosos.",
+        "Falamos com os stakeholders.",
+        "Um plano acionável."
+      ],
+      "should_not_match": [
+        "O relatório traz ideias valiosas.",
+        "Falamos com os envolvidos."
+      ]
+    },
+    {
+      "id": "PT018",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Primeiros passos",
+        "- ✅ Builds mais rápidos"
+      ],
+      "should_not_match": [
+        "## Primeiros passos",
+        "Lançamos o faturamento 🎉"
+      ]
+    },
+    {
+      "id": "PT019",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Custo:** menos servidores.",
+        "1. **Velocidade** – builds mais rápidos."
+      ],
+      "should_not_match": [
+        "- Os builds terminam antes.",
+        "**Nota**: isto é negrito numa frase."
+      ]
+    }
+  ]
+}
