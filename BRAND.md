@@ -57,6 +57,10 @@ Proof red is one colour on both grounds so the mark never changes. Where the str
 - Where the proof has room it is set line for line, 44 characters to a line, with each rule ID in the margin level with the strike it names. On a narrow screen the same text runs on and the IDs sit beside their strikes.
 - One motion: the strikes draw once on load, in 400 ms, and each loop follows. The text is visible from the start, and readers who ask for reduced motion get the finished marks.
 
+## Badges
+
+The README badges are flat-square, so their corners stay within 2 px. The label is margin grey `#6B7078` and the value is `#474C54`, a grey between ink and margin grey. Ink alone vanished on GitHub's dark ground, at 1.07 to 1; this grey measures 2.19 there and 8.64 on white, with white text on it. The CI badge keeps green and red, which mean passing and failing. No badge carries the mark: at a badge's 14 px it falls below its minimum size.
+
 ## What the identity leaves out
 
 - The developer-tool look: dark ground, neon accent, monospace body text.
