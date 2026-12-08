@@ -127,6 +127,8 @@ OTHER_LANGUAGES = {
            "De wijzigingen zijn klein, maar ze lossen twee fouten op die door gebruikers zijn gemeld. "),
     "pl": ("Zespół przeczytał propozycję rano i zdecydował, że nowa wersja ukaże się w marcu. "
            "Zmiany są niewielkie, ale poprawiają dwa błędy, które zgłosili użytkownicy, i nie jest to duża praca. "),
+    "ca": ("L'equip va llegir la proposta al matí i va decidir que la versió nova sortirà al març. "
+           "Els canvis són petits, però corregeixen dos errors que els usuaris havien assenyalat. "),
     "ru": ("Команда прочитала предложение утром и решила, что новая версия выйдет в марте. "
            "Изменения небольшие, но они исправляют две ошибки, о которых сообщили пользователи. "),
     "zh": "团队在上午读完了提案，决定新版本在三月发布。改动不大，但修复了用户报告的两个错误。",
