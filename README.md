@@ -99,7 +99,7 @@ Three limits are worth stating plainly:
 - Rules for things that are fine in moderation, such as dashes and fashionable words, have an allowance and count only the excess. One maintainer measured a zero-findings gate on human documents and it rejected about a quarter of them.
 - It cannot see an invented fact, a generic paragraph or a layout nobody chose. Those need a reader, and the skills cover them.
 
-Every rule carries its own test cases and its sources. Run `python3 scorer/slop_score.py --list-rules` to see them, and report a [false positive](../../issues/new?template=false-positive.yml) when a rule flags ordinary human work.
+Every rule carries its sources and at least two test cases each way, with one for every alternative in its pattern. We also ran every rule over 1.3 million words of manuals and 449,000 lines of library code written by people. Sixteen rules matched things their titles do not describe, and the [notes](evals/results/2026-12-08-human-text/README.md) list each one and its fix. Run `python3 scorer/slop_score.py --list-rules` to see the rules, and report a [false positive](../../issues/new?template=false-positive.yml) when one flags ordinary human work.
 
 ## Does it work
 

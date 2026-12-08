@@ -86,8 +86,10 @@ Rules live in `scorer/rules/<area>.json`. A rule looks like this:
   "regex": ", (highlighting|underscoring|reflecting) (its|their|the) \\w+",
   "weight": 2,
   "sources": ["wikipedia:Signs_of_AI_writing", "blader/humanizer"],
-  "should_match": ["The bridge opened in 1932, highlighting its role in the region."],
-  "should_not_match": ["She spent the afternoon highlighting the report in yellow."]
+  "should_match": ["The bridge opened in 1932, highlighting its role in the region.",
+                   "Sales rose, underscoring the need for more staff."],
+  "should_not_match": ["She spent the afternoon highlighting the report in yellow.",
+                       "Reflecting the light, the lake looked white."]
 }
 ```
 
@@ -96,7 +98,8 @@ Rules live in `scorer/rules/<area>.json`. A rule looks like this:
 - `allowance` is how many hits per 1,000 words (or per 100 lines) are free. Use it for things that are fine in moderation, such as dashes.
 - `"scored": false` makes the rule a notice. Its hits are listed under the score and never count. Use it for something a writer should check before publishing that is not a tell, such as a gap left on purpose.
 - `sources` needs two independent sources that list the pattern, or a link to data.
-- `should_match` and `should_not_match` are the rule's tests. The validator runs them. Include a human-written near miss in `should_not_match`.
+- `should_match` and `should_not_match` are the rule's tests. The validator runs them. Give at least two of each, and one `should_match` for every alternative in a `regex`: the validator names any alternative that no example reaches. Include a human-written near miss in `should_not_match`.
+- Before you send a rule, run it over text you know a person wrote, such as a manual or code from before 2022: `python3 scripts/false_positives.py FOLDER --domain writing`. Read the hits. A rule that fires on ordinary human text needs a narrower pattern or an allowance.
 
 If the scorer flags ordinary human work, open a [false positive](../../issues/new?template=false-positive.yml) issue, or send a pull request that adds the passage to `should_not_match` and narrows the pattern until it passes.
 

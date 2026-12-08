@@ -6,7 +6,7 @@
     python3 scripts/validate.py
 
 Checks index entries, scorer rules (each rule is tested against its own
-examples), skills (size budget, credit line, no commands or outside links),
+examples, and every alternative in a pattern needs an example), skills (size budget, credit line, no commands or outside links),
 that the README tables and the site in docs/ are current, and that our own
 docs pass our own scorer.
 """
@@ -114,6 +114,45 @@ def check_index() -> None:
                         fail(where, f"\"{key}\" trips writing rule {rule['id']} ({rule['title']})")
 
 
+def regex_branches(pattern: str) -> list[str]:
+    """Split a pattern at each "|" that is outside every group and character class."""
+    branches, start, depth, in_class, i = [], 0, 0, False, 0
+    while i < len(pattern):
+        ch = pattern[i]
+        if ch == "\\":
+            i += 2
+            continue
+        if in_class:
+            in_class = ch != "]"
+        elif ch == "[":
+            in_class = True
+            i += 1 if pattern[i + 1:i + 2] == "^" else 0
+            i += 1 if pattern[i + 1:i + 2] == "]" else 0  # "]" first in a class is a literal
+        elif ch in "()":
+            depth += 1 if ch == "(" else -1
+        elif ch == "|" and depth == 0:
+            branches.append(pattern[start:i])
+            start = i + 1
+        i += 1
+    return branches + [pattern[start:]]
+
+
+def untested_branches(rule: dict, unit: str) -> list[str]:
+    """Alternatives of a regex rule that none of the rule's should_match examples reaches."""
+    branches = regex_branches(rule["regex"])
+    if len(branches) < 2:
+        return []
+    flags = rule["_re"].flags
+    missing = []
+    for n, branch in enumerate(branches):
+        # Empty groups in front keep the numbers of any back-reference inside the branch.
+        before = re.compile("|".join(branches[:n]), flags).groups if n else 0
+        probe = dict(rule, _re=re.compile("()" * before + branch, flags))
+        if not any(slop_score.find_hits(s, probe, unit) for s in rule.get("should_match", [])):
+            missing.append(branch)
+    return missing
+
+
 def check_rules() -> None:
     seen: dict[str, str] = {}
     for path in sorted(RULES_DIR.glob("*.json")):
@@ -140,6 +179,12 @@ def check_rules() -> None:
             for key in ("title", "why", "sources", "should_match", "should_not_match"):
                 if not rule.get(key):
                     fail(tag, f"missing \"{key}\"")
+            sources = rule.get("sources") or []
+            if len(sources) == 1 and not str(sources[0]).startswith(("http://", "https://")):
+                fail(tag, "\"sources\" needs two independent sources, or a link to data")
+            for key in ("should_match", "should_not_match"):
+                if len(rule.get(key) or []) == 1:
+                    fail(tag, f"\"{key}\" needs at least two examples")
             if ("phrases" in rule) == ("regex" in rule):
                 fail(tag, "give exactly one of \"phrases\" or \"regex\"")
                 continue
@@ -156,6 +201,9 @@ def check_rules() -> None:
             for sample in rule.get("should_not_match", []):
                 if slop_score.find_hits(sample, rule, unit):
                     fail(tag, f"should not match but does: {sample!r}")
+            if "regex" in rule:
+                for branch in untested_branches(rule, unit):
+                    fail(tag, f"no should_match example reaches the alternative {branch!r}")
 
 
 def split_skill(text: str):

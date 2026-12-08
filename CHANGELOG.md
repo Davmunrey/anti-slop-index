@@ -10,6 +10,8 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 - The notes name two skill problems that the scorer cannot see: the slides skill swaps one default look for another, and the code skill drops error handling that one prompt needs. Each has an open issue.
 - The code skill no longer bans logging and carrying on in every case. It bans the failure the caller never learns of. In a rerun, all three word-count scripts reported each unreadable file and exited with a failure status. A change to the slides skill was tried and not adopted, and the rerun notes give both results.
 - `evals/run_evals.py` saves each reply's path relative to the run folder, and the notices for each reply.
+- Every scorer rule was run over text written by people: 1.3 million words of manuals and 449,000 lines of library code. Sixteen rules that matched the wrong thing were narrowed, among them W004 and R003, which counted "Here is an example:" in manuals. No eval score changed. `scripts/false_positives.py` repeats the check on any folder.
+- The validator now asks each rule for two sources, two examples each way, and an example for every alternative in its pattern. 114 alternatives had none and now have one. W018 gained its second source.
 - The weekly refresh rebuilds the site as well as the README tables, and its pull request now shows the checks that `main` requires.
 
 ## 0.1.0 (2026-12-07)
