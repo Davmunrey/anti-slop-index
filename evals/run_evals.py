@@ -10,7 +10,8 @@
     python3 evals/run_evals.py --score evals/runs/my-run   # score replies you saved
 
 Each prompt runs through the `claude` command line tool twice: once with a
-neutral system prompt (baseline) and once with the skill appended. Tools,
+neutral system prompt (baseline) and once with the skill appended. A prompts
+file can set its own neutral system prompt in "system". Tools,
 user settings, memory and installed skills are switched off so the skill text
 is the only difference. Replies are saved under evals/runs/ and scored with
 scorer/slop_score.py. This spends tokens on your own account: one model call
@@ -95,12 +96,13 @@ def build_jobs(domains: list[str], args) -> list[dict]:
     jobs = []
     for domain in domains:
         spec = json.loads((PROMPTS_DIR / f"{domain}.json").read_text(encoding="utf-8"))
-        with_skill = BASE_SYSTEM + "\n\n" + skill_body(domain)
+        base = spec.get("system", BASE_SYSTEM)  # an area can set its own neutral instruction
+        with_skill = base + "\n\n" + skill_body(domain)
         for item in spec["prompts"]:
             if args.only and item["id"] not in args.only:
                 continue
             for run in range(1, args.runs + 1):
-                for arm, system in (("baseline", BASE_SYSTEM), ("skill", with_skill)):
+                for arm, system in (("baseline", base), ("skill", with_skill)):
                     jobs.append({"domain": domain, "id": item["id"], "ext": item.get("ext", "md"),
                                  "prompt": item["prompt"], "arm": arm, "run": run, "system": system})
     return jobs

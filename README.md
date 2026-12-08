@@ -130,6 +130,8 @@ Read the table with five cautions:
 
 The [notes on the run](evals/results/2026-12-08-sonnet-3runs/README.md) give the score of every run, what we saw when we read the replies, and the four rules we fixed. The [first run](evals/results/2026-12-07-sonnet/README.md), with one run per prompt, is kept for comparison. After this run we changed one item in the code skill, and a [rerun](evals/results/2026-12-08-skill-rerun/README.md) shows all three word-count scripts reporting the unreadable file and exiting with a failure status. A change to the slides skill moved its default look without removing it, so we did not adopt it. Every problem named here has an [issue](https://github.com/Davmunrey/anti-slop-index/issues).
 
+The reply-style prompts in that run invited no opener or offer, and both arms scored close to zero. A [second reply-style run](evals/results/2026-12-08-chat-style-habits/README.md) added six prompts that invite them: a user who is upset, one who is wrong and sure of it, and a follow-up after a wrong answer, among others. Without the skill, all three replies to the wrong answer opened with an apology and all three replies to a first SQL query opened with praise. With the skill, none did.
+
 Run it yourself, on your own account and model:
 
 ```bash
