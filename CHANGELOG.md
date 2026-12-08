@@ -22,6 +22,7 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 - A first set of 12 writing rules for Spanish, `writing-es`, built from the Spanish layers of four skills written separately. The scorer uses them for prose in Spanish when it guesses the area, and `--domain writing-es` picks them by hand. They ran over 890,000 words of Spanish licences, help pages and interface text. Six rules never fired, so that text says little about them, and the notes list what the others matched.
 - The chart and slide rules ran over human work: the matplotlib 3.4 example gallery and 21 decks from before 2022. Four rules that matched the wrong thing were narrowed. V009 counted rotated text as rotated tick labels, V008 counted marker edges and outlines as heavy borders, V011 counted a grid on one axis, and S003 counted a TODO inside an HTML comment. No eval score changed.
 - The Spanish rules ran over 60 featured articles from the Spanish Wikipedia, as they stood before 2022. Three rules were narrowed: E012 counted *revolucionario* in its political sense, E009 counted titles such as Yahoo! as exclamations, and E003 counted *la era moderna* in the middle of a sentence. No article scored above 3.
+- The scorer runs as a GitHub Action, as a pre-commit hook and as the `slop-score` command after `pip install`. The README shows all three, and CI tests the action and the package on every pull request.
 
 ## 0.1.0 (2026-12-07)
 

@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+# Files the scorer has no rules for are read and skipped.
+- id: slop-score
+  name: slop score
+  description: Count surface tells of generic AI output, and fail above a score.
+  entry: scorer/slop_score.py
+  args: [--max-score, "8"]
+  language: script
+  types: [text]

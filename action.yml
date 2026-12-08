@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+name: Anti-Slop Index scorer
+description: Count surface tells of generic AI output in prose, code, UI markup, charts and slides, and fail above a score.
+author: Davmunrey and the Anti-Slop Index contributors
+branding:
+  icon: check-square
+  color: gray-dark
+
+inputs:
+  paths:
+    description: Files or folders to score, separated by spaces or new lines. Wildcards are not expanded.
+    required: false
+    default: "."
+  domain:
+    description: Areas to score, comma-separated, such as writing or writing-es. Empty guesses the area from each file.
+    required: false
+    default: ""
+  max-score:
+    description: Fail when any file scores above this. Empty reports the scores and never fails.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Score
+      shell: bash
+      # Inputs reach the script as environment variables, never as part of its text.
+      env:
+        SLOP_PATHS: ${{ inputs.paths }}
+        SLOP_DOMAIN: ${{ inputs.domain }}
+        SLOP_MAX: ${{ inputs.max-score }}
+      run: |
+        set -f
+        args=()
+        if [ -n "$SLOP_DOMAIN" ]; then args+=(--domain "$SLOP_DOMAIN"); fi
+        if [ -n "$SLOP_MAX" ]; then args+=(--max-score "$SLOP_MAX"); fi
+        report="$(mktemp)"
+        status=0
+        # shellcheck disable=SC2086  # the paths are split on purpose
+        python3 "$GITHUB_ACTION_PATH/scorer/slop_score.py" "${args[@]}" $SLOP_PATHS >"$report" 2>&1 || status=$?
+        cat "$report"
+        {
+          echo "### Slop score"
+          echo
+          echo '```text'
+          cat "$report"
+          echo '```'
+        } >>"$GITHUB_STEP_SUMMARY"
+        exit "$status"

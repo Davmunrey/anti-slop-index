@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+#
+# Installs the scorer as the `slop-score` command. It needs nothing outside
+# the standard library to run; pip fetches setuptools only to build it.
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anti-slop-index"
+version = "0.2.0.dev0"
+description = "Count surface tells of generic AI output in prose, code, UI markup, charts and slides."
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Davmunrey and the Anti-Slop Index contributors" }]
+dependencies = []
+
+[project.urls]
+Homepage = "https://davmunrey.github.io/anti-slop-index/"
+Source = "https://github.com/Davmunrey/anti-slop-index"
+
+[project.scripts]
+slop-score = "anti_slop.slop_score:main"
+
+# Installed as anti_slop, so the import name does not clash with other packages.
+[tool.setuptools]
+packages = ["anti_slop"]
+package-dir = { anti_slop = "scorer" }
+
+[tool.setuptools.package-data]
+anti_slop = ["rules/*.json"]

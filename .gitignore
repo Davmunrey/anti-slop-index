@@ -3,3 +3,5 @@ __pycache__/
 .DS_Store
 evals/runs/
 .venv/
+build/
+*.egg-info/
