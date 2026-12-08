@@ -1,0 +1,20 @@
+{
+  "repo": "cyesuta/Code-Guardian-Aegis",
+  "domain": "shipping",
+  "kind": "prompt",
+  "tier": "notable",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "A security audit prompt for vibe-coded projects, in 15 languages, that asks a model for an OWASP review and an attacker's story for each serious flaw.",
+  "verdict": "Good on the leaks beginners make. It casts the model as an expert with 30 years of experience and asks for file and line, but gives no way to report a check it could not make.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 210,
+    "pushed": "2025-08-03",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "boxed-dev/vibe-coding-security",
+  "domain": "shipping",
+  "kind": "list",
+  "tier": "niche",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "69 pre-launch checks for apps made with AI app builders, strongest on Supabase row-level security, leaked keys and model features.",
+  "verdict": "Specific, and many items say how to test them. The README sells a paid kit, and its incident figures come from third parties we did not verify.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 17,
+    "pushed": "2026-08-09",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

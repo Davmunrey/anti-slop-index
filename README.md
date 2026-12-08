@@ -39,6 +39,7 @@ So the project does three things:
 | [`anti-slop-code`](skills/anti-slop-code/SKILL.md) | writing, editing or reviewing code | 660 |
 | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) | making or reviewing a chart, plot, dashboard figure or diagram | 797 |
 | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) | designing or building a web page, app screen or component | 798 |
+| [`anti-slop-shipping`](skills/anti-slop-shipping/SKILL.md) | building an app or feature that real users will reach, or when asked whether one is ready to launch | 752 |
 | [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) | writing or building a slide deck or presentation in any format | 696 |
 | [`anti-slop-writing`](skills/anti-slop-writing/SKILL.md) | writing or editing prose that people will read, such as documents, emails, posts, READMEs and reports | 793 |
 
@@ -129,7 +130,7 @@ slop-score draft.md
 
 All three run the same scorer, with the same options as `scorer/slop_score.py`.
 
-It has rules for six areas: writing, code, interface markup, chart scripts, slides and chat replies. Writing also has a first set of rules for Spanish, `writing-es`. The area is guessed from the file type, prose in Spanish gets the Spanish rules, and `--domain` sets the area by hand.
+It has rules for seven areas: writing, code, interface markup, chart scripts, slides, chat replies, and gaps that leave a shipped app exposed, such as a key in the browser bundle. Writing also has a first set of rules for Spanish, `writing-es`. The area is guessed from the file type, prose in Spanish gets the Spanish rules, and `--domain` sets the area by hand.
 
 The score is weighted hits per 1,000 words for prose and per 100 lines for code, markup and chart scripts. It sees surface patterns only. A low score does not mean the work is good, and a page can avoid every rule and still say nothing. A high score means a reader will probably notice.
 
@@ -150,11 +151,12 @@ Every rule carries its sources and at least two test cases each way, with one fo
 | Writing | 6 | 10.2 (4.8 to 13.4) | 0.0 (0.0 to 0.0) | 282 to 290 words |
 | Code | 6 | 1.7 (1.7 to 1.7) | 0.0 (0.0 to 0.0) | 27 to 12 lines |
 | Interface design | 6 | 6.5 (5.2 to 7.5) | 0.1 (0.0 to 0.2) | 133 to 147 lines |
+| Shipping and launch | 6 | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | 119 to 135 lines |
 | Charts and diagrams | 6 | 7.0 (6.4 to 7.4) | 0.1 (0.0 to 0.1) | 34 to 72 lines |
 | Slides | 4 | 1.6 (1.2 to 2.4) | 0.0 (0.0 to 0.0) | 45 to 65 lines |
 | Agent reply style | 6 | 0.4 (0.0 to 1.3) | 0.0 (0.0 to 0.0) | 149 to 82 words |
 
-Run `2026-12-08-sonnet-3runs`, 3 runs per prompt. Each score is the mean of the runs, and the bracket gives the lowest and highest run. Lower scores are better. Every reply and the table for each prompt are in [evals/results/2026-12-08-sonnet-3runs](evals/results/2026-12-08-sonnet-3runs/).
+Run [`2026-12-08-sonnet-3runs`](evals/results/2026-12-08-sonnet-3runs/), 3 runs per prompt. Shipping and launch: run [`2026-12-08-shipping`](evals/results/2026-12-08-shipping/), 3 runs per prompt. Each score is the mean of the runs, and the bracket gives the lowest and highest run. Lower scores are better. Every reply is in the run's folder, with the table for each prompt.
 
 <!-- evals:end -->
 
@@ -172,6 +174,8 @@ The [notes on the run](evals/results/2026-12-08-sonnet-3runs/README.md) give the
 
 The reply-style prompts in that run invited no opener or offer, and both arms scored close to zero. A [second reply-style run](evals/results/2026-12-08-chat-style-habits/README.md) added six prompts that invite them: a user who is upset, one who is wrong and sure of it, and a follow-up after a wrong answer, among others. Without the skill, all three replies to the wrong answer opened with an apology and all three replies to a first SQL query opened with praise. With the skill, none did.
 
+The shipping skill had its [own run](evals/results/2026-12-08-shipping/README.md). Every reply scored zero in both arms, so the table shows no difference there. A rubric written in advance and graded blind did. With the skill, all three summary routes capped the model's tokens and set a timeout, against none without it, and all 18 replies kept what was verified apart from what was missing or not checked, against none without it. Without the skill the model already checked ownership on every query and kept keys out of the browser. The replies with the skill were 41% longer.
+
 Run it yourself, on your own account and model:
 
 ```bash
@@ -186,9 +190,9 @@ Each entry was read before it was listed. The verdicts are ours and can be blunt
 
 <!-- index:start -->
 
-141 entries in 10 areas. Star counts last refreshed 2026-12-08. Bold entries are the ones to read first.
+153 entries in 11 areas. Star counts last refreshed 2026-12-08. Bold entries are the ones to read first.
 
-[Writing](#writing) (38) · [Code](#code) (19) · [Interface design](#interface-design) (34) · [Charts and diagrams](#charts-and-diagrams) (7) · [Slides](#slides) (9) · [Images](#images) (4) · [Video and motion](#video-and-motion) (4) · [Agent reply style](#agent-reply-style) (9) · [Measurement](#measurement) (7) · [Defences](#defences) (10)
+[Writing](#writing) (38) · [Code](#code) (19) · [Interface design](#interface-design) (34) · [Shipping and launch](#shipping-and-launch) (12) · [Charts and diagrams](#charts-and-diagrams) (7) · [Slides](#slides) (9) · [Images](#images) (4) · [Video and motion](#video-and-motion) (4) · [Agent reply style](#agent-reply-style) (9) · [Measurement](#measurement) (7) · [Defences](#defences) (10)
 
 ### Best known
 
@@ -205,17 +209,17 @@ The 20 most-starred repositories in the index, with our verdict on each. Stars m
 | **[Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill)** | Interface design | 126.9k | Best mechanism for variety and the best file on copy tells. Also the heaviest load here, with about 65,000 words of references and house rules that form their own template. |
 | **[JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman)** | Agent reply style | 125.5k | Good core rules and candid numbers: 3% less output than a plain request to be concise, and about no change in total cost. Only the 740-word skill matters here. |
 | **[pbakaus/impeccable](https://github.com/pbakaus/impeccable)** | Interface design | 123.7k | The most engineered source, and the only one that enforces a size budget on its own context. Its launcher fetches a binary on first run. |
-| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Code | 123.4k | Listed for this file and two siblings that target agent shortcuts directly. Behavioural eval cases are defined, with no published results. (one folder) |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Code, Shipping and launch | 123.4k | Listed for this file and two siblings that target agent shortcuts directly. Behavioural eval cases are defined, with no published results. (one folder) |
 | [nexu-io/open-design](https://github.com/nexu-io/open-design) | Interface design | 111.5k | A product first. This one file is relevant, and it is adapted from referodesign/refero_skill. Several bundled skills come from repositories listed elsewhere here. (one folder) |
 | [tt-a1i/archify](https://github.com/tt-a1i/archify) | Charts and diagrams | 105.7k | Strong validation. Its default look, dark with cyan and one monospace font throughout, is what two other entries list as the main tell of a generated diagram. |
 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Video and motion | 97.2k | A generator first. Sharp on two points others miss: a ban only moves the model to its next default, and a score out of 10 finds nothing to fix. (one folder) |
 | **[cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design)** | Charts and diagrams | 80.5k | The only source we read that names the tells of generated diagrams and checks connectors by script. No blind evals. |
 | **[blader/humanizer](https://github.com/blader/humanizer)** | Writing | 78.1k | The reference list, at about 5,400 words. No evals of its own, and in two third-party tests it changed facts more often than rivals built to preserve them. |
+| [thedaviddias/Front-End-Checklist](https://github.com/thedaviddias/Front-End-Checklist) | Shipping and launch | 75.0k | Broad and ranked by priority, from security headers to privacy notices and share images. Some rules overlap, such as four on compressing images, and the MCP server is hosted by the author. |
 | **[Nutlope/hallmark](https://github.com/Nutlope/hallmark)** | Interface design | 68.4k | The best-evidenced design skill. Its own eval shows a ban list alone doing far worse than bans plus process. Made by Together AI, which it promotes. |
 | **[ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd)** | Agent reply style | 65.3k | Clear, short and widely adopted. Its results file is honest: a blind eval gain of about 0.4 points, a release gate that failed, and one rule that caused a regression. |
 | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Writing | 65.1k | Among the most careful tell lists we read. Evals are defined, one requiring that clean copy be left alone, with no published results for the copy skills. (one folder) |
 | **[emilkowalski/skills](https://github.com/emilkowalski/skills)** | Interface design | 63.6k | The best motion source: a frequency test before any animation, and a skill that only removes motion and knows what breaks. Each skill opens with a canned first reply. |
-| [hesreallyhim/awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code) | Interface design | 59.6k | The most selective of the general lists we checked, with 19 entries on these two topics. Its licence forbids derivatives, so we link to it and copy nothing. |
 
 Where an entry is one folder of a larger repository, the count is for the whole repository and the verdict is for the folder.
 
@@ -346,6 +350,27 @@ Other languages:
 |---|---|---|---|---|---|---|
 | [alchaincyf/huashu-design](https://github.com/alchaincyf/huashu-design) | Chinese design skill with a lint script and a ledger of past looks that manages repetition without bans. _Names the model's own cream, serif and terracotta look as a tell, and argues for adding options over banning them. No evals found._ | zh | skill | tests | MIT | 31.9k |
 | [oil-oil/oil-ui](https://github.com/oil-oil/oil-ui) | Mostly Chinese design skill centred on review: an isolated reviewer, a thumbnail test and score caps that force a redo. _Worth reading for the review loop. Its tests cover the screenshot scripts only._ | zh | skill |  | MIT | 4.4k |
+
+### Shipping and launch
+
+Apps an agent calls finished before they are: routes that never check who is asking, keys in the browser bundle, screens with no error state, backups nobody restored, and readiness claimed without proof.
+
+Distilled skill: [`anti-slop-shipping`](skills/anti-slop-shipping/SKILL.md) · Scorer rules: [`shipping.json`](scorer/rules/shipping.json)
+
+| Repository | What it does | Kind | Evidence | License | Stars |
+|---|---|---|---|---|---|
+| [addyosmani/agent-skills: shipping-and-launch](https://github.com/addyosmani/agent-skills/tree/HEAD/skills/shipping-and-launch) | From a general engineering pack: a launch checklist, a staged rollout with thresholds for rolling back, and a rollback plan written before the deploy. _Written for teams with dashboards and feature flags, so heavy for a small app. Eval cases test a go decision under pressure from a sponsor, with no published results._ | skill | tests | MIT | 123.5k |
+| [thedaviddias/Front-End-Checklist](https://github.com/thedaviddias/Front-End-Checklist) | A long-running checklist for web front ends, now 386 rules in 11 areas, with an MCP server and skills so an agent can review code or a live page against it. _Broad and ranked by priority, from security headers to privacy notices and share images. Some rules overlap, such as four on compressing images, and the MCP server is hosted by the author._ | list |  | MIT | 75.0k |
+| [shieldfy/API-Security-Checklist](https://github.com/shieldfy/API-Security-Checklist) | A one-page checklist of API security measures: authentication, throttling, input and output handling, CI and monitoring. _Widely translated and still maintained. Each item is one line with no reason and no test, so an agent can tick it without checking anything._ | list |  | MIT | 23.4k |
+| [mercari/production-readiness-checklist](https://github.com/mercari/production-readiness-checklist) | The production readiness checklist Mercari used for its Go microservices on Kubernetes, with the checks each service level must pass. _Made for services with an on-call team, not a first app. Worth reading for one standard: a backup counts only once a restore has been defined and tested. Last changed in 2021._ | list |  | MIT | 948 |
+| [cyesuta/Code-Guardian-Aegis](https://github.com/cyesuta/Code-Guardian-Aegis) | A security audit prompt for vibe-coded projects, in 15 languages, that asks a model for an OWASP review and an attacker's story for each serious flaw. _Good on the leaks beginners make. It casts the model as an expert with 30 years of experience and asks for file and line, but gives no way to report a check it could not make._ | prompt |  | none | 210 |
+| [PinoyFreeCoder/deployment-checklist](https://github.com/PinoyFreeCoder/deployment-checklist) | A pre-deployment checklist for web and mobile apps, graded blocker, should or nice, with a prompt that has an agent audit a repository against it. _Short and practical. An item passes only with a file and line, a config value or command output, and not applicable needs a reason. That rule makes an agent's audit worth reading._ | list |  | none | 50 |
+| [Taimoorkhan1122/prod-readiness](https://github.com/Taimoorkhan1122/prod-readiness) | A Claude Code plugin that audits a whole repository before launch: one evidence pass, eight read-only reviewer agents, and a verdict of ship, fix then ship, or hold. _The best handling of evidence we read: each control is confirmed, searched for and not found, or out of sight from the code. Heavy to run, and it starts a local dashboard._ | harness | tests | none | 33 |
+| [oskar-makarov/pipeline-md](https://github.com/oskar-makarov/pipeline-md) | A file an agent keeps in the repository as the release checklist of a vibe-coded app, in 16 stages, with blocking stages it must refuse to skip. _No stage closes without a check you can repeat, and every screen needs loading, empty and error states. In English and Russian. The README sells a Pro version._ | rules-file |  | MIT | 14 |
+| [fractal-nyc/software-engineering-go-launch-checklist](https://github.com/fractal-nyc/software-engineering-go-launch-checklist) | A launch review written for an agent: 62 numbered checks from data and identity to billing and AI features, each marked pass, fail, unknown or not applicable. _The most complete of the agent checklists. A test file, a comment or a vendor's claim does not count as evidence, and nothing gets built just to tick a box. New, with few users._ | prompt |  | none | 6 |
+| [kgoralski/microservice-production-readiness-checklist](https://github.com/kgoralski/microservice-production-readiness-checklist) | One engineer's readiness checklist for microservices: documentation, tests, observability, resilience, databases, security and cost. _Sound, and written for teams that run many services on cloud infrastructure. It credits the Mercari list among its sources._ | list |  | Apache-2.0 | 218 |
+| [datamade/site-launch-checklist](https://github.com/datamade/site-launch-checklist) | A launch checklist for public websites from a civic tech studio: load testing, DNS, search indexing, analytics, accessibility, share cards and error pages. _Plain and practical for a content site. It says nothing about accounts, payments or secrets, so an app needs more than this._ | list |  | MIT | 127 |
+| [boxed-dev/vibe-coding-security](https://github.com/boxed-dev/vibe-coding-security) | 69 pre-launch checks for apps made with AI app builders, strongest on Supabase row-level security, leaked keys and model features. _Specific, and many items say how to test them. The README sells a paid kit, and its incident figures come from third parties we did not verify._ | list |  | none | 17 |
 
 ### Charts and diagrams
 

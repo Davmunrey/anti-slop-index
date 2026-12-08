@@ -1,0 +1,20 @@
+{
+  "repo": "thedaviddias/Front-End-Checklist",
+  "domain": "shipping",
+  "kind": "list",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A long-running checklist for web front ends, now 386 rules in 11 areas, with an MCP server and skills so an agent can review code or a live page against it.",
+  "verdict": "Broad and ranked by priority, from security headers to privacy notices and share images. Some rules overlap, such as four on compressing images, and the MCP server is hosted by the author.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 74959,
+    "pushed": "2026-12-06",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -2,6 +2,15 @@
 
 Changes a reader of the index or a user of the skills would notice. Dates are year, month, day.
 
+## Unreleased
+
+- A new area, Shipping and launch, with 12 entries: launch and production-readiness checklists for people and for agents.
+- A seventh skill, `anti-slop-shipping`, distilled from them. It asks for access checks on the server, keys kept out of the browser, every state of every screen and the account flows past sign-up, lists apart the steps only the owner can take, and reports readiness as verified, missing or not checked.
+- Six scorer rules for gaps one file can show: CORS open to every origin, a secret in a variable the browser can read, a live key in the code, debug mode on, internal errors sent to the client and an auth token in localStorage. Code files get them beside the code rules.
+- A first run of the shipping skill, graded blind against a rubric written in advance. With the skill, every model call had a token cap and a timeout and every report kept verified apart from missing. Without it, none did. The replies were 41% longer.
+- The README eval table adds a new area's first run beside the main run, where it used to drop the table.
+- alibaba/open-code-review joined the code area, with a verdict that says it is a general reviewer.
+
 ## 0.2.0 (2026-12-08)
 
 - The evals were repeated with three runs per prompt, 204 replies in all. The README table now gives the mean of the runs with the lowest and highest run, and `evals/run_evals.py` prints the same range.

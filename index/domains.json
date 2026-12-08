@@ -16,6 +16,11 @@
       "blurb": "Sites and apps with the default generated look: the same gradients, fonts, card grids and motion on every page."
     },
     {
+      "id": "shipping",
+      "title": "Shipping and launch",
+      "blurb": "Apps an agent calls finished before they are: routes that never check who is asking, keys in the browser bundle, screens with no error state, backups nobody restored, and readiness claimed without proof."
+    },
+    {
       "id": "dataviz",
       "title": "Charts and diagrams",
       "blurb": "Charts left on library defaults or crowded with decoration, and diagrams that are identical boxes joined by glowing arrows."

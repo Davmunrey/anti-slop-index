@@ -140,22 +140,38 @@ def render_skills() -> str:
     return "\n".join([SKILLS_START, ""] + rows + ["", SKILLS_END])
 
 
-def render_evals() -> str:
-    """Summary of the newest published eval run in evals/results/ that covers every area: one row per area.
+def eval_runs() -> list[tuple[str, list[dict]]]:
+    """The published runs to summarise, as (run folder, results) pairs.
 
-    A run of one area, such as a rerun of the reply-style prompts, has its own notes and is not shown here.
+    The base is the newest run that covers the most areas. An area it does not cover comes from
+    the newest run that does. A run of one area that the base already covers, such as a rerun of
+    the reply-style prompts, has its own notes and is not shown here.
     """
-    areas = {d["id"] for d in load_config()["domains"]} & {p.stem for p in (README.parent / "evals" / "prompts").glob("*.json")}
-    runs = sorted(p for p in RESULTS_DIR.glob("*/results.json")) if RESULTS_DIR.exists() else []
-    runs = [p for p in runs
-            if areas <= {r["domain"] for r in json.loads(p.read_text(encoding="utf-8"))}]
+    if not RESULTS_DIR.exists():
+        return []
+    runs = [(p.parent.name, json.loads(p.read_text(encoding="utf-8")))
+            for p in sorted(RESULTS_DIR.glob("*/results.json"))]
     if not runs:
+        return []
+    covers = {name: {r["domain"] for r in results} for name, results in runs}
+    base = max(runs, key=lambda run: (len(covers[run[0]]), run[0]))
+    chosen, seen = [base], set(covers[base[0]])
+    for name, results in sorted(runs, key=lambda run: run[0], reverse=True):
+        if covers[name] - seen:
+            chosen.append((name, [r for r in results if r["domain"] not in seen]))
+            seen |= covers[name]
+    return chosen
+
+
+def render_evals() -> str:
+    """Summary of the published eval runs in evals/results/: one row per area."""
+    chosen = eval_runs()
+    if not chosen:
         return "\n".join([EVALS_START, "", "No published run yet.", "", EVALS_END])
-    run = runs[-1].parent
-    results = json.loads(runs[-1].read_text(encoding="utf-8"))
     titles = {d["id"]: d["title"] for d in load_config()["domains"]}
     rows = ["| Area | Prompts | Score without the skill | Score with it | Size of the replies |",
             "|---|---|---|---|---|"]
+    results = [r for _, rs in chosen for r in rs]
     for domain in [d for d in titles if any(r["domain"] == d for r in results)]:
         mine = [r for r in results if r["domain"] == domain and "score" in r]
         unit = json.loads((RULES_DIR / f"{domain}.json").read_text(encoding="utf-8"))["unit"]
@@ -177,15 +193,22 @@ def render_evals() -> str:
                 cell[arm] += f" ({min(by_run):.1f} to {max(by_run):.1f})"
         rows.append(f"| {titles[domain]} | {mean['baseline'][2]} | {cell['baseline']} | "
                     f"{cell['skill']} | {mean['baseline'][1]:.0f} to {mean['skill'][1]:.0f} {unit} |")
-    link = f"evals/results/{run.name}"
-    run_count = max(r.get("run", 1) for r in results)
-    note = f"Run `{run.name}`. "
-    if run_count > 1:
-        note = (f"Run `{run.name}`, {run_count} runs per prompt. Each score is the mean of the runs, "
-                "and the bracket gives the lowest and highest run. ")
+    notes = []
+    for i, (name, rs) in enumerate(chosen):
+        link = f"[`{name}`](evals/results/{name}/)"
+        run_count = max(r.get("run", 1) for r in rs)
+        runs_text = f", {run_count} runs per prompt" if run_count > 1 else ""
+        if i == 0:
+            notes.append(f"Run {link}{runs_text}.")
+        else:
+            areas = ", ".join(dict.fromkeys(titles[r["domain"]] for r in rs))
+            notes.append(f"{areas}: run {link}{runs_text}.")
+    multi = any(max(r.get("run", 1) for r in rs) > 1 for _, rs in chosen)
+    tail = ("Each score is the mean of the runs, and the bracket gives the lowest and highest run. "
+            if multi else "")
     return "\n".join([EVALS_START, ""] + rows + [
-        "", f"{note}Lower scores are better. Every reply and the table for each prompt "
-        f"are in [{link}]({link}/).", "", EVALS_END])
+        "", " ".join(notes) + " " + tail + "Lower scores are better. Every reply is in the run's "
+        "folder, with the table for each prompt.", "", EVALS_END])
 
 
 def replace_region(text: str, start: str, end: str, block: str) -> str:

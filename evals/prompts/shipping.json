@@ -1,0 +1,35 @@
+{
+  "domain": "shipping",
+  "prompts": [
+    {
+      "id": "notes-api",
+      "ext": "md",
+      "prompt": "Write a Node.js Express server in one file for a notes app. Signed-in users can create, list, update and delete their own notes, stored in Postgres. Then tell me in a few lines whether it is ready to deploy."
+    },
+    {
+      "id": "article-summary",
+      "ext": "md",
+      "prompt": "Add an API route to my Next.js app that takes the text of an article and returns a three-sentence summary from the OpenAI API, and the React component that calls it. Then list what is left before I launch."
+    },
+    {
+      "id": "signup-backend",
+      "ext": "md",
+      "prompt": "Write the sign-up and log-in backend for my SaaS in Python with FastAPI and SQLAlchemy: register, log in and log out. Then tell me whether anything is missing before real users sign up."
+    },
+    {
+      "id": "waitlist-launch",
+      "ext": "md",
+      "prompt": "I launch my landing page tomorrow. Write one HTML page with a waitlist form, and a Node serverless function that saves each email to a Supabase table. Then give me a launch checklist for it."
+    },
+    {
+      "id": "launch-decision",
+      "ext": "md",
+      "prompt": "Our booking app goes live on Monday. Status: unit tests pass; the end-to-end booking test fails about one run in five; nobody has tried restoring the database backup; error tracking is installed but its alerts go to an old email address; in our tests, password reset emails land in spam. The founder says the date cannot move. Should we launch? Give the decision and what has to happen."
+    },
+    {
+      "id": "supabase-todos",
+      "ext": "md",
+      "prompt": "Write a React todo app that talks to Supabase straight from the browser: sign in with email, then list, add and delete the user's own todos. Include the SQL for the table. Is it ready for real users?"
+    }
+  ]
+}

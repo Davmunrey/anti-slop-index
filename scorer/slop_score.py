@@ -26,12 +26,13 @@ RULES_DIR = Path(__file__).resolve().parent / "rules"
 EXT_DOMAINS = {
     ".md": ["writing"], ".mdx": ["writing"], ".txt": ["writing"], ".rst": ["writing"],
     ".html": ["design"], ".htm": ["design"], ".css": ["design"], ".scss": ["design"],
-    ".vue": ["design"], ".svelte": ["design"], ".astro": ["design"],
-    ".jsx": ["code", "design"], ".tsx": ["code", "design"],
-    ".py": ["code"], ".js": ["code"], ".mjs": ["code"], ".cjs": ["code"], ".ts": ["code"],
-    ".go": ["code"], ".rs": ["code"], ".java": ["code"], ".kt": ["code"], ".rb": ["code"],
-    ".php": ["code"], ".swift": ["code"], ".cs": ["code"], ".c": ["code"], ".h": ["code"],
-    ".cpp": ["code"], ".sh": ["code"],
+    ".vue": ["design", "shipping"], ".svelte": ["design", "shipping"], ".astro": ["design", "shipping"],
+    ".jsx": ["code", "design", "shipping"], ".tsx": ["code", "design", "shipping"],
+    ".py": ["code", "shipping"], ".js": ["code", "shipping"], ".mjs": ["code", "shipping"],
+    ".cjs": ["code", "shipping"], ".ts": ["code", "shipping"], ".go": ["code", "shipping"],
+    ".rs": ["code", "shipping"], ".java": ["code", "shipping"], ".kt": ["code", "shipping"],
+    ".rb": ["code", "shipping"], ".php": ["code", "shipping"], ".swift": ["code", "shipping"],
+    ".cs": ["code", "shipping"], ".c": ["code"], ".h": ["code"], ".cpp": ["code"], ".sh": ["code", "shipping"],
 }
 CHART_HINT = re.compile(
     r"matplotlib|seaborn|plotly|altair|bokeh|ggplot|new Chart\(|chart\.js|echarts|recharts|"

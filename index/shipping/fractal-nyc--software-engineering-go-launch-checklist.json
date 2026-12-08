@@ -1,0 +1,20 @@
+{
+  "repo": "fractal-nyc/software-engineering-go-launch-checklist",
+  "domain": "shipping",
+  "kind": "prompt",
+  "tier": "notable",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "A launch review written for an agent: 62 numbered checks from data and identity to billing and AI features, each marked pass, fail, unknown or not applicable.",
+  "verdict": "The most complete of the agent checklists. A test file, a comment or a vendor's claim does not count as evidence, and nothing gets built just to tick a box. New, with few users.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 6,
+    "pushed": "2026-10-16",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}
