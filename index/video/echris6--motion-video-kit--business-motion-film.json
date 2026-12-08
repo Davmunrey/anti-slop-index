@@ -1,0 +1,21 @@
+{
+  "repo": "echris6/motion-video-kit",
+  "path": "business-motion-film",
+  "domain": "video",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Business motion-film skill where a fresh critic judges only the render against a numeric bar for frozen time, loudness, text contrast and subject size.",
+  "verdict": "Splitting builder from critic and setting a measurable bar make it hard to ship a film on the builder's say-so. A few rules, such as one whoosh per transition, are stock habits.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 1505,
+    "pushed": "2026-10-14",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "cxli233/FriendsDontLetFriends",
+  "domain": "dataviz",
+  "kind": "field-guide",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A researcher's illustrated list of 14 chart mistakes plus 2 bonus ones, each shown wrong and fixed, with R scripts that redraw every figure.",
+  "verdict": "Specific and checkable: bar plots of means, violins at small n, rainbow and red-green scales, unsorted stacked bars. Written for science figures, not agents, so it needs restating as rules.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 7227,
+    "pushed": "2025-09-03",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

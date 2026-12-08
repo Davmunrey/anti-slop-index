@@ -1,0 +1,20 @@
+{
+  "repo": "leppardwang/pptx-lint",
+  "domain": "slides",
+  "kind": "linter",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A small Python linter for .pptx files with five checks: text overflow, overlapping shapes, fake tables built from text boxes, small fonts and empty slides.",
+  "verdict": "Catches layout faults common in generated decks and has tests and CI. Very new, one star, and nothing on titles, bullet walls or repeated layouts.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 1,
+    "pushed": "2026-06-27",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

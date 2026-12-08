@@ -1,0 +1,20 @@
+{
+  "repo": "drona23/claude-token-efficient",
+  "domain": "chat-style",
+  "kind": "rules-file",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A short CLAUDE.md that bans sycophantic openers, closing filler, emojis and em-dashes and asks the agent to check APIs before claiming them, plus longer profiles and a benchmark.",
+  "verdict": "Honest about its numbers: its own N=5 rerun says the headline 63% cut does not reproduce, and the small file trims output 1 to 18%. The README still leads with 63%.",
+  "evidence": "benchmark",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 6261,
+    "pushed": "2026-06-16",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

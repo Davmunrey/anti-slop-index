@@ -1,0 +1,20 @@
+{
+  "repo": "preflightsh/preflight",
+  "domain": "shipping",
+  "kind": "scanner",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A Go CLI that scans a project before launch: env parity, health endpoint, secrets, debug statements, security headers, SSL, error and legal pages, SEO tags and 72 service checks.",
+  "verdict": "Treats skipped and inconclusive checks as not passed, which is right. Many checks are launch polish such as favicon and OG tags, and it does not check route auth or ownership.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 112,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

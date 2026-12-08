@@ -1,0 +1,20 @@
+{
+  "repo": "hanlulong/econ-slides-skill",
+  "domain": "slides",
+  "kind": "skill",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Turns an economics paper into a Beamer seminar talk with a timed script, then checks the compiled PDF for wrapped titles, overfull and dense slides, and pause chains.",
+  "verdict": "Measures tells on the rendered PDF, not the source: wrapped titles, 6+ bullets, figures left unread. Bans delve-style words. Built for economics Beamer talks only.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 37,
+    "pushed": "2026-11-07",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

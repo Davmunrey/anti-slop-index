@@ -1,0 +1,20 @@
+{
+  "repo": "yanliudesign/mono-color-skill",
+  "domain": "images",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Art-direction skill for one- or two-ink editorial print images, with hard avoids, an originality firewall and a final gate on empty paper, type scale and a single focal point.",
+  "verdict": "Strong on concrete bans and on checking the image at thumbnail size. It is a house style, and its default cobalt and terracotta pair is itself a sign other guides flag; pick your own inks.",
+  "evidence": "evals",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 3803,
+    "pushed": "2026-09-02",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

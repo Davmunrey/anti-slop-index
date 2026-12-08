@@ -1,0 +1,20 @@
+{
+  "repo": "nagisanzenin/less",
+  "domain": "chat-style",
+  "kind": "prompt",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A Claude Code plugin whose hook re-sends a 320-word quiet-reply protocol on every prompt: answer first, keep load-bearing facts, use a picker for choices. Modes on, off, zen.",
+  "verdict": "Re-sent each turn, so it does not rely on the model choosing to load a skill. It keeps numbers, paths and risks and never trims other skills' reports. No examples or evals.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 9,
+    "pushed": "2026-07-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

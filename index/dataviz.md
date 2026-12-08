@@ -6,7 +6,7 @@ Charts left on library defaults or crowded with decoration, and diagrams that ar
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md), [`dataviz.json`](../scorer/rules/dataviz.json)
 
-7 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+19 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -18,6 +18,22 @@ Diagram skill with hard budgets for nodes, arrows and accents, connector rules, 
 
 Our verdict: The only source we read that names the tells of generated diagrams and checks connectors by script. No blind evals.
 
+### [cxli233/FriendsDontLetFriends](https://github.com/cxli233/FriendsDontLetFriends)
+
+field-guide · evidence: examples · license: MIT · 7.2k stars
+
+A researcher's illustrated list of 14 chart mistakes plus 2 bonus ones, each shown wrong and fixed, with R scripts that redraw every figure.
+
+Our verdict: Specific and checkable: bar plots of means, violins at small n, rainbow and red-green scales, unsorted stacked bars. Written for science figures, not agents, so it needs restating as rules.
+
+### [coleam00/excalidraw-diagram-skill](https://github.com/coleam00/excalidraw-diagram-skill)
+
+skill · evidence: examples · license: none · 5.4k stars
+
+A skill for Excalidraw diagrams that make an argument, with a Playwright render-and-inspect loop and a checklist for arrows, overlap and spacing.
+
+Our verdict: Aims straight at the identical-box diagram: bans rows of equal boxes and card grids and keeps most text out of containers. A new pattern per concept can over-correct. No licence.
+
 ### [holtzy/dataviz-skills](https://github.com/holtzy/dataviz-skills)
 
 skill-pack · license: MIT · 214 stars
@@ -25,6 +41,14 @@ skill-pack · license: MIT · 214 stars
 Skills for d3, ggplot2 and matplotlib, plus a chart review built on 61 caveats, each with what to look for, why, a fix and when it is fine.
 
 Our verdict: The best chart source, written by known practitioners. The caveat list alone is non-commercial (CC BY-NC) inside an MIT repository.
+
+### [royal-statistical-society/datavisguide](https://github.com/royal-statistical-society/datavisguide)
+
+field-guide · evidence: examples · license: CC-BY-4.0 · 166 stars
+
+The Royal Statistical Society's guide to charts for statistics, as Quarto pages with R and Python code, covering layout, colour, axes, legends and fonts.
+
+Our verdict: Opens with a default plot beside a styled one and gives checklists with numbers: fonts at least 12 pt, at most two fonts, colour to pick out one element. Not written for agents.
 
 ### [skthewimp/karthik-data-visualization-skill](https://github.com/skthewimp/karthik-data-visualization-skill)
 
@@ -44,6 +68,54 @@ Skill and command line tool that turns a plan or a codebase into a diagram, with
 
 Our verdict: Strong validation. Its default look, dark with cyan and one monospace font throughout, is what two other entries list as the main tell of a generated diagram.
 
+### [anthropics/knowledge-work-plugins: data-visualization](https://github.com/anthropics/knowledge-work-plugins/tree/HEAD/data/skills/data-visualization)
+
+skill · license: Apache-2.0 · 37.7k stars
+
+Anthropic's data-visualization skill in its data plugin: chart choice by relationship, design rules, an accessibility section and matplotlib, seaborn and Plotly code.
+
+Our verdict: Sound rules on titles, sorting and zero baselines, but it calls seaborn's default red-and-green palette colour-blind friendly, and the sibling create-viz skill suggests dual axes.
+
+### [clauswilke/dataviz](https://github.com/clauswilke/dataviz)
+
+field-guide · evidence: examples · license: CC-BY-NC-ND-3.0 · 3.6k stars
+
+Source of the book Fundamentals of Data Visualization: about 48 R Markdown chapters on chart choice, colour use, proportional ink and common pitfalls.
+
+Our verdict: Marks example figures ugly, bad or wrong, a clear severity scale. Non-commercial, no-derivatives licence and a finished book: link to it, do not adapt it.
+
+### [Financial-Times/chart-doctor: visual-vocabulary](https://github.com/Financial-Times/chart-doctor/tree/HEAD/visual-vocabulary)
+
+field-guide · evidence: examples · license: MIT · 3.4k stars
+
+The FT's Visual Vocabulary: a chart chooser that groups chart types by the relationship they show, such as deviation, ranking or change over time, with reading links.
+
+Our verdict: A good check against reaching for the library's default bar or pie. It is a chooser, not a list of tells, and says nothing on styling defaults.
+
+### [Sleepy-Avacado/FigGenie-paper-diagram-skill: figgenie-paper-diagram](https://github.com/Sleepy-Avacado/FigGenie-paper-diagram-skill/tree/HEAD/skills/figgenie-paper-diagram)
+
+skill · evidence: examples · license: MIT · 521 stars
+
+A skill for research-paper architecture and mechanism figures drawn as SVG in points, with numbers measured from published figures and a geometry and style linter.
+
+Our verdict: Bans gradients, 3D, drop shadows, rainbow fills and a new shape per box, and its rated corpus finds loud and empty figures score worst. Narrow: paper figures only.
+
+### [aref-vc/tufte-claude-skill](https://github.com/aref-vc/tufte-claude-skill)
+
+skill · evidence: examples · license: MIT · 355 stars
+
+A Tufte-based chart and dashboard skill with a kill list, a 20-item checklist, prose rules for surrounding text and six before-and-after pairs in one HTML page.
+
+Our verdict: Its kill list reaches dashboards: bare KPI tiles, gauges, traffic lights. It also names the over-correction of an all-grey chart whose accent colour is never applied.
+
+### [caylent/tufte-data-viz](https://github.com/caylent/tufte-data-viz)
+
+skill · evidence: examples · license: MIT · 250 stars
+
+A Tufte-style chart skill with 22 universal rules and per-library code patterns for finding defaults in Recharts, ECharts, Chart.js, matplotlib, Plotly and D3.
+
+Our verdict: Code patterns such as <Legend /> and <CartesianGrid /> make defaults easy to find. It swaps one default for a fixed house look and cites an unsourced 40% figure.
+
 ### [z3tt/dataviz-skills](https://github.com/z3tt/dataviz-skills)
 
 skill-pack · license: MIT · 19 stars
@@ -53,6 +125,30 @@ Compact chart principles, a review skill, typography and ggplot2 guidance from a
 Our verdict: Short and sound. Its caveat list is a credited condensation of holtzy's, and the pack ships its author's own palette and fonts.
 
 ## For a narrow case
+
+### [Chartability/POUR-CAF](https://github.com/Chartability/POUR-CAF)
+
+field-guide · license: none · 120 stars
+
+Chartability: accessibility heuristics for charts and data interfaces in 7 groups, the 4 POUR principles plus compromising, assistive and flexible.
+
+Our verdict: Tests are phrased as failures to look for, some marked critical, which suits a review. It covers access, not generic look, and the repository has no licence.
+
+### [cmudig/draco2](https://github.com/cmudig/draco2)
+
+tool · evidence: tests · license: MIT · 119 stars
+
+Chart design knowledge written as Answer Set Programming constraints that reject or rank Vega-Lite-style chart specs, with hard rules and weighted soft rules.
+
+Our verdict: Hard rules such as bars without a zero baseline or log scales on bars are precise and tested. It reads chart specs, not rendered output, and needs the Clingo solver.
+
+### [UKPLab/acl2026-misviz](https://github.com/UKPLab/acl2026-misviz)
+
+benchmark · evidence: benchmark · license: Apache-2.0 AND CC-BY-SA-4.0 · 6 stars
+
+Misviz: 2,604 real charts labelled with 12 kinds of misleading design, a synthetic matplotlib set, and a rule-based linter for axis problems.
+
+Our verdict: A tested list of chart misleaders and a small linter for truncated, inverted and dual axes. Its two READMEs disagree on the synthetic set's size.
 
 ### [SNL-UCSB/data-visualization-skill](https://github.com/SNL-UCSB/data-visualization-skill)
 

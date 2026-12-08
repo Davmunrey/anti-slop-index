@@ -1,0 +1,21 @@
+{
+  "repo": "kiana-liang/universal-video-prompt-skill",
+  "domain": "video",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "summary": "Model-agnostic video prompt skill: write one spec, compile it per model, swap mood words for two to four observable cues, and mark each rule by its evidence.",
+  "verdict": "Rare honesty for a prompt skill: rules carry an evidence mark and small A/B runs are recorded, null results included. Three stars and tiny samples, so treat its findings as leads.",
+  "evidence": "evals",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 3,
+    "pushed": "2026-08-12",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

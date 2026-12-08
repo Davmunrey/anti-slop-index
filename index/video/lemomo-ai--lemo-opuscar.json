@@ -1,0 +1,21 @@
+{
+  "repo": "lemomo-ai/lemo-opuscar",
+  "domain": "video",
+  "kind": "skill-pack",
+  "tier": "notable",
+  "license": "CC-BY-NC-4.0 AND MIT AND CC-BY-4.0",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Film-making skill pack with 99 styles that makes the agent pick a reference work, write three structures and a treatment, and differ from the style's demo on four of six features.",
+  "verdict": "Its rule against remaking the demo, checked on a contact sheet, targets the main risk of a style pack: every film looks like its sample. The docs are CC BY-NC, which limits reuse of the text.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 27092,
+    "pushed": "2026-11-26",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

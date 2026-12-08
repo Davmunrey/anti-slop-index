@@ -1,0 +1,20 @@
+{
+  "repo": "Perufitlife/supabase-security-skill",
+  "domain": "shipping",
+  "kind": "scanner",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A Node scanner and skill for Supabase projects: RLS off with anon grants, SECURITY DEFINER functions open to anon, default grants, public buckets and auto-confirmed signups.",
+  "verdict": "Proves a leak by probing with the anon key, and its migrations linter has 28 tests. The repo doubles as a funnel: marketing posts, landing-page generators, a done-for-you offer on install.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 23,
+    "pushed": "2026-09-26",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "siril9/presentation-skill",
+  "domain": "slides",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "An editable PPTX deck skill with 8 composition grammars, layout invariants, accessibility QA and a contact-sheet review that flags repeated layouts.",
+  "verdict": "Names template tells well: a motif seen only on slide 1, one card grid on every slide, prose forced into a giant KPI. Needs a pinned runtime and its own toolchain.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 113,
+    "pushed": "2026-10-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

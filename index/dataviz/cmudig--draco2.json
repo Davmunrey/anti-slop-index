@@ -1,0 +1,20 @@
+{
+  "repo": "cmudig/draco2",
+  "domain": "dataviz",
+  "kind": "tool",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Chart design knowledge written as Answer Set Programming constraints that reject or rank Vega-Lite-style chart specs, with hard rules and weighted soft rules.",
+  "verdict": "Hard rules such as bars without a zero baseline or log scales on bars are precise and tested. It reads chart specs, not rendered output, and needs the Clingo solver.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 119,
+    "pushed": "2026-12-01",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "vladmesh/ready-for-traffic",
+  "domain": "shipping",
+  "kind": "list",
+  "tier": "notable",
+  "license": "CC0-1.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "A one-file launch checklist for new and vibe-coded products in eight sections, from server and repo to agent pipelines and cost caps, with a starred before-launch minimum.",
+  "verdict": "Short items with the risk named, and it matches the consensus: a backup counts once restored, per-user limits on AI features, hard spend caps. README only, with no tests or worked example.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 8,
+    "pushed": "2026-07-11",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

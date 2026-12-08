@@ -1,0 +1,21 @@
+{
+  "repo": "minorun365/minorun-marp-skill",
+  "path": "skills/minorun-marp",
+  "domain": "slides",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "ja"
+  ],
+  "summary": "A Japanese Marp slide skill with strict density rules and 13 checker scripts, including a regex scan for machine-sounding Japanese in changed slides.",
+  "verdict": "A rare Japanese tells list plus layout measured from the PDF, and it bans the repeated icon-heading-line card trio. Its own house theme is a pale turquoise glass look.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 435,
+    "pushed": "2026-11-29",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

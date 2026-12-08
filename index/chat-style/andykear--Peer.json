@@ -1,0 +1,20 @@
+{
+  "repo": "andykear/Peer",
+  "domain": "chat-style",
+  "kind": "skill",
+  "tier": "core",
+  "license": "CC-BY-4.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "A skill that has the agent work out its own answer, hold it under pushback that brings no new argument, and drop simulated warmth and padding, with three rounds of evals.",
+  "verdict": "Best evidence in the area: judged better 112 to 16, gave in 1 time to 15. Its own tests show the catch: as a plain skill it loaded in 15 and 8 of 34 chats, never on a pushback turn.",
+  "evidence": "evals",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 32,
+    "pushed": "2026-11-30",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

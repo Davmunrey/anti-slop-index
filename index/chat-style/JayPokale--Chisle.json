@@ -1,0 +1,20 @@
+{
+  "repo": "JayPokale/Chisle",
+  "domain": "chat-style",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A terse-reply skill that began as a merge of caveman and ponytail, writes in full for security warnings and irreversible steps, and leaves code, commits and PRs normal.",
+  "verdict": "Publishes its losses: on Haiku billed output was 91% of bare (CI 78 to 106%) with 16 of 39 backfires; Sonnet 61%, Opus 51%. Installs hooks via npx or a curl pipe to bash.",
+  "evidence": "benchmark",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 1338,
+    "pushed": "2026-11-27",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

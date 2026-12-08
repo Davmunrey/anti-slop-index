@@ -1,0 +1,21 @@
+{
+  "repo": "trailofbits/skills",
+  "path": "plugins/insecure-defaults",
+  "domain": "shipping",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "CC-BY-SA-4.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "A Trail of Bits audit plugin for fail-open defaults: fallback secrets, default credentials, auth or debug switches that default on, CORS *, weak crypto and permissive access.",
+  "verdict": "Maps closely to the scorer's shipping rules, and its verifiers start from refuted. Its offline tests once found 8 of 18 documented examples matched no seed; live-model quality is untested.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 8716,
+    "pushed": "2026-12-02",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "caylent/tufte-data-viz",
+  "domain": "dataviz",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A Tufte-style chart skill with 22 universal rules and per-library code patterns for finding defaults in Recharts, ECharts, Chart.js, matplotlib, Plotly and D3.",
+  "verdict": "Code patterns such as <Legend /> and <CartesianGrid /> make defaults easy to find. It swaps one default for a fixed house look and cites an unsourced 40% figure.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 250,
+    "pushed": "2026-11-19",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

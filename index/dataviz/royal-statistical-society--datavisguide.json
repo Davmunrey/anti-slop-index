@@ -1,0 +1,21 @@
+{
+  "repo": "royal-statistical-society/datavisguide",
+  "domain": "dataviz",
+  "kind": "field-guide",
+  "tier": "core",
+  "license": "CC-BY-4.0",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "The Royal Statistical Society's guide to charts for statistics, as Quarto pages with R and Python code, covering layout, colour, axes, legends and fonts.",
+  "verdict": "Opens with a default plot beside a styled one and gives checklists with numbers: fonts at least 12 pt, at most two fonts, colour to pick out one element. Not written for agents.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 166,
+    "pushed": "2024-11-16",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

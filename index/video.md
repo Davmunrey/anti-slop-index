@@ -6,7 +6,7 @@ Generated video and motion graphics, and skills that give them direction.
 
 [All areas](README.md)
 
-4 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+12 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -28,6 +28,38 @@ From an HTML-to-video tool: short look and review rules against default looks, b
 
 Our verdict: A generator first. Sharp on two points others miss: a ban only moves the model to its next default, and a score out of 10 finds nothing to fix.
 
+### [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar)
+
+skill-pack · evidence: examples · license: CC-BY-NC-4.0 AND MIT AND CC-BY-4.0 · 27.1k stars
+
+Film-making skill pack with 99 styles that makes the agent pick a reference work, write three structures and a treatment, and differ from the style's demo on four of six features.
+
+Our verdict: Its rule against remaking the demo, checked on a contact sheet, targets the main risk of a style pack: every film looks like its sample. The docs are CC BY-NC, which limits reuse of the text.
+
+### [feitangyuan/onetake](https://github.com/feitangyuan/onetake)
+
+skill · evidence: evals · license: PolyForm-Noncommercial-1.0.0 · 5.0k stars
+
+Promo-film skill whose hard rules ban template stories, carried-over looks, metronome cutting, confetti and stock motion icons, with a scoring oracle for continuity.
+
+Our verdict: The sharpest video rules we found, each concrete enough to check, and its oracle scored rejected cuts below accepted ones. PolyForm Noncommercial, so learn from it rather than copy it.
+
+### [zhuyansen/awesome-claude-video-skills](https://github.com/zhuyansen/awesome-claude-video-skills)
+
+list · evidence: evals · license: CC0-1.0 · 3.6k stars
+
+A list of 641 video and motion skill repositories, with a head-to-head test of 16 skills and a no-skill baseline making the same 15-second promo.
+
+Our verdict: The head-to-head test is the useful part: 6 of 16 skills gave a film close to the no-skill default. A model reading READMEs decides inclusion, and grades come from an outside hub site.
+
+### [echris6/motion-video-kit: business-motion-film](https://github.com/echris6/motion-video-kit/tree/HEAD/business-motion-film)
+
+skill · evidence: examples · license: MIT · 1.5k stars
+
+Business motion-film skill where a fresh critic judges only the render against a numeric bar for frozen time, loudness, text contrast and subject size.
+
+Our verdict: Splitting builder from critic and setting a measurable bar make it hard to ship a film on the builder's say-so. A few rules, such as one whoosh per transition, are stock habits.
+
 ## For a narrow case
 
 ### [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill)
@@ -38,6 +70,30 @@ Motion fundamentals for agents: timing, easing and choreography, with a severity
 
 Our verdict: Sound basics with no anti-slop aim. Some of its advice, such as always building an ambient layer, is what other entries flag.
 
+### [OSideMedia/higgsfield-ai-prompt-skill](https://github.com/OSideMedia/higgsfield-ai-prompt-skill) (archived)
+
+skill-pack · evidence: evals · license: MIT · 971 stars
+
+Archived prompt skill pack for Higgsfield and Seedance video, with an anti-bombast rule, a linter that flags hype words in English and Chinese, and golden-case evals.
+
+Our verdict: Its linter and evals make the word bans checkable, but word bans are all they check, and its own golden prompt uses the neon, wet-street, teal look. Archived; upstream of a listed entry.
+
+### [kiana-liang/universal-video-prompt-skill](https://github.com/kiana-liang/universal-video-prompt-skill)
+
+skill · evidence: evals · license: MIT · 3 stars
+
+Model-agnostic video prompt skill: write one spec, compile it per model, swap mood words for two to four observable cues, and mark each rule by its evidence.
+
+Our verdict: Rare honesty for a prompt skill: rules carry an evidence mark and small A/B runs are recorded, null results included. Three stars and tiny samples, so treat its findings as leads.
+
+### [dev-bello/motion-director: motion-director](https://github.com/dev-bello/motion-director/tree/HEAD/skills/motion-director)
+
+skill · evidence: examples · license: MIT · 1 stars
+
+Motion-design skill built from 23 reference videos, with 44 principles tagged by how many independent sources support them and a quality ladder calibrated on the set.
+
+Our verdict: Honest about thin evidence: most principles are marked single-source and one studio counts once. The strip test and the list of corpus cliches are useful; one star, small corpus.
+
 ## Other languages
 
 ### [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)
@@ -47,6 +103,14 @@ skill · zh · license: Apache-2.0 · 25.7k stars
 Chinese skill that generates product promos, with a long rule file on rhythm, camera, sound and on-screen copy.
 
 Our verdict: A generator, but its rule file reads like case law and defines an independent review step. No tests or evals found.
+
+### [CyberJ0605/cinematic-video-prompt-engineer-skill: cinematic-video-prompt-engineer](https://github.com/CyberJ0605/cinematic-video-prompt-engineer-skill/tree/HEAD/cinematic-video-prompt-engineer)
+
+skill · zh · evidence: evals · license: MIT · 160 stars
+
+Chinese skill for cinematic video prompts that swaps vague labels such as cinematic feel for concrete action, light, sound and timing, scored by a 100-point rubric.
+
+Our verdict: Good on swapping mood labels for physical detail and on short negatives fitted to the scene. Very large, Chinese only, and it tells the agent to update itself from upstream.
 
 ---
 

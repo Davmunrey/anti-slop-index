@@ -1,0 +1,21 @@
+{
+  "repo": "feitangyuan/onetake",
+  "domain": "video",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Promo-film skill whose hard rules ban template stories, carried-over looks, metronome cutting, confetti and stock motion icons, with a scoring oracle for continuity.",
+  "verdict": "The sharpest video rules we found, each concrete enough to check, and its oracle scored rejected cuts below accepted ones. PolyForm Noncommercial, so learn from it rather than copy it.",
+  "evidence": "evals",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 5028,
+    "pushed": "2026-12-03",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

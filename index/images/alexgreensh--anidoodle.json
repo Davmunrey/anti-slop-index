@@ -1,0 +1,20 @@
+{
+  "repo": "alexgreensh/anidoodle",
+  "domain": "images",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Skill for code-drawn illustration and animation in 32 styles, with a craft bar that lists the tells of mechanical shape-assembly and what passes instead.",
+  "verdict": "Its craft bar is the clearest list we found of what makes agent-drawn pictures look machine-made, each tell paired with a fix. Large, and most checks need its own render engine.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 2957,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

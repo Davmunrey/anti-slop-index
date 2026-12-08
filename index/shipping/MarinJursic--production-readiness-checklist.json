@@ -1,0 +1,20 @@
+{
+  "repo": "MarinJursic/production-readiness-checklist",
+  "domain": "shipping",
+  "kind": "list",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A catalogue of 10,042 production-readiness controls merged from 215 documents, with a local prc scanner that runs 40 checks and an optional AI advice mode.",
+  "verdict": "Rigorous where it is deterministic: Pass, Fail, Blocked and NA, with AI off by default. But 9,356 controls need judgment, and the local checks favour repo and infra hygiene over app auth.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 42,
+    "pushed": "2026-11-04",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "myracheng/elephant",
+  "domain": "chat-style",
+  "kind": "benchmark",
+  "tier": "niche",
+  "license": "CC0-1.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Code for ELEPHANT, a benchmark of social sycophancy that scores validation, indirectness and framing, plus moral sycophancy on flipped AITA posts, against human answers.",
+  "verdict": "Tests the soft side of sycophancy that pushback tests miss. Needs an OpenAI judge key, the full data sits on OSF, and the README names an elephant.py that is not in the tree.",
+  "evidence": "benchmark",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 53,
+    "pushed": "2025-09-28",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

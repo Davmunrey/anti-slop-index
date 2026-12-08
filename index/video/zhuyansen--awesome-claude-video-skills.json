@@ -1,0 +1,21 @@
+{
+  "repo": "zhuyansen/awesome-claude-video-skills",
+  "domain": "video",
+  "kind": "list",
+  "tier": "notable",
+  "license": "CC0-1.0",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "A list of 641 video and motion skill repositories, with a head-to-head test of 16 skills and a no-skill baseline making the same 15-second promo.",
+  "verdict": "The head-to-head test is the useful part: 6 of 16 skills gave a film close to the no-skill default. A model reading READMEs decides inclusion, and grades come from an outside hub site.",
+  "evidence": "evals",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 3587,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

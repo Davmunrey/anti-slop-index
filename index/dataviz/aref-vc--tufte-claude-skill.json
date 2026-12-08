@@ -1,0 +1,20 @@
+{
+  "repo": "aref-vc/tufte-claude-skill",
+  "domain": "dataviz",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A Tufte-based chart and dashboard skill with a kill list, a 20-item checklist, prose rules for surrounding text and six before-and-after pairs in one HTML page.",
+  "verdict": "Its kill list reaches dashboards: bare KPI tiles, gauges, traffic lights. It also names the over-correction of an all-grey chart whose accent colour is never applied.",
+  "evidence": "examples",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 355,
+    "pushed": "2026-06-15",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

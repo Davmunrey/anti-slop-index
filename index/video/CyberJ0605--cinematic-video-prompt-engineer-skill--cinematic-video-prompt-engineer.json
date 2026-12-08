@@ -1,0 +1,21 @@
+{
+  "repo": "CyberJ0605/cinematic-video-prompt-engineer-skill",
+  "path": "cinematic-video-prompt-engineer",
+  "domain": "video",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "zh"
+  ],
+  "summary": "Chinese skill for cinematic video prompts that swaps vague labels such as cinematic feel for concrete action, light, sound and timing, scored by a 100-point rubric.",
+  "verdict": "Good on swapping mood labels for physical detail and on short negatives fitted to the scene. Very large, Chinese only, and it tells the agent to update itself from upstream.",
+  "evidence": "evals",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 160,
+    "pushed": "2026-12-03",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}
