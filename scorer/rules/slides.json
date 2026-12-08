@@ -78,8 +78,10 @@
       ],
       "should_not_match": [
         "## Revenue grew 12%",
-        "We chose the second option."
-      ]
+        "We chose the second option.",
+        "<!-- TODO: add the chart -->"
+      ],
+      "ignore": "<!--[\\s\\S]*?-->"
     },
     {
       "id": "S004",
