@@ -186,9 +186,9 @@ Each entry was read before it was listed. The verdicts are ours and can be blunt
 
 <!-- index:start -->
 
-140 entries in 10 areas. Star counts last refreshed 2026-12-08. Bold entries are the ones to read first.
+141 entries in 10 areas. Star counts last refreshed 2026-12-08. Bold entries are the ones to read first.
 
-[Writing](#writing) (38) · [Code](#code) (18) · [Interface design](#interface-design) (34) · [Charts and diagrams](#charts-and-diagrams) (7) · [Slides](#slides) (9) · [Images](#images) (4) · [Video and motion](#video-and-motion) (4) · [Agent reply style](#agent-reply-style) (9) · [Measurement](#measurement) (7) · [Defences](#defences) (10)
+[Writing](#writing) (38) · [Code](#code) (19) · [Interface design](#interface-design) (34) · [Charts and diagrams](#charts-and-diagrams) (7) · [Slides](#slides) (9) · [Images](#images) (4) · [Video and motion](#video-and-motion) (4) · [Agent reply style](#agent-reply-style) (9) · [Measurement](#measurement) (7) · [Defences](#defences) (10)
 
 ### Best known
 
@@ -284,6 +284,7 @@ Distilled skill: [`anti-slop-code`](skills/anti-slop-code/SKILL.md) · Scorer ru
 | **[MrZoyo/deslop-GPT](https://github.com/MrZoyo/deslop-GPT)** | Deletion-first cleanup skill for test bloat, verification theatre and speculative fallbacks, with paired delete and preserve eval cases. _Small audience, highest rigour. Its published results also show the risk: behaviour preservation fell as deletion recall rose._ | skill | evals | MIT | 145 |
 | [garrytan/gstack: review](https://github.com/garrytan/gstack/tree/HEAD/review) | From a very large skill pack: a tagged catalogue of the ways a change can fake progress, from disabled tests to relaxed thresholds. _Huge and opinionated as a whole. The gate-integrity file is the best catalogue of its kind we read, and its notes warn against gaming the scanner's score._ | skill | tests | MIT | 142.9k |
 | [addyosmani/agent-skills: constraint-driven-development](https://github.com/addyosmani/agent-skills/tree/HEAD/skills/constraint-driven-development) | From a general engineering pack of about 26 skills: a fixed floor for every change, and five moves an agent makes to reach green cheaply. _Listed for this file and two siblings that target agent shortcuts directly. Behavioural eval cases are defined, with no published results._ | skill | tests | MIT | 123.4k |
+| [alibaba/open-code-review](https://github.com/alibaba/open-code-review) | A code review command from Alibaba that runs an agent over each changed file, then drops the comments that the diff proves wrong. _A general reviewer, not aimed at AI-written code. Its prompts make the agent review every file and stay quiet when unsure. Its benchmark is its own, with results shown only as a picture._ | tool | benchmark | Apache-2.0 | 58.9k |
 | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | Anthropic's plugin collection, including a code simplifier and review agents for comments, silent failures, tests and type design. _Useful as checklists. Two of the agents assume one project's style preferences and logging helpers, so adapt before use._ | skill-pack |  | Apache-2.0 | 49.4k |
 | [dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop) | Eighteen Oxlint rules for TypeScript and JavaScript that reject escape hatches such as double casts, module mocks and loose signatures. _Well tested and deliberately strict. Its own README points readers to cloudflare/oxlint-config as the maintained option._ | linter | tests | MIT | 6.7k |
 | [lennney/stop-that-shit](https://github.com/lennney/stop-that-shit) | Skill plus enforcing hooks against unrequested hardening, scope creep and editing during a read-only review. _The only source with task modes (review, answer, change) that hooks can enforce. The guard machinery around it is large._ | skill | tests | MIT | 4.2k |
