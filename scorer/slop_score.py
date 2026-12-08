@@ -77,16 +77,21 @@ FUNCTION_WORDS = {code: frozenset(words.split()) for code, words in {
     "ro": "și în de la cu nu pe care este mai din sunt o un",
     "ca": "el la els les de i que amb és això però aquest aquesta per un una",
     "tr": "ve bir bu için ile da de olarak çok değil ne",
-    "id": "dan yang di ini itu dengan untuk tidak adalah dari ke akan",
+    "id": "dan yang di ini itu dengan untuk tidak adalah dari ke akan bisa karena saja yaitu sudah",
+    "ms": "dan yang di ini itu dengan untuk tidak dari ke akan ialah boleh kerana sahaja iaitu daripada",
     "vi": "và của có là không được cho này những các một với",
     "sw": "na ya wa kwa ni katika hii za",
     "fil": "ang ng mga sa na ay ito",
-    "lt": "ir kad yra su į ne",
-    "lv": "un ir ka ar no uz",
-    "et": "ja ei on et ning see",
+    "lt": "ir kad yra su į ne tai kaip bet ar iš o per apie taip dėl nuo prie už jei",
+    "lv": "un ir ka ar no uz kas par arī bet vai tas šo kā lai pie",
+    "et": "ja ei on et ning see kui ka mis aga oma või nagu ole",
     "hr": "je i u na da se za od su kao ali ne",
+    "sl": "in je se na da za so v z ki pa ne to tudi kot od ali po pri",
 }.items()}
 MIN_GUESS_WORDS = 50
+# Share of words that must be the guessed language's function words. Spanish keeps the floor it was
+# tuned with. Slavic and Baltic languages inflect where others use short words, so they have fewer.
+GUESS_FLOOR = {"es": 0.15}
 MIN_GUESS_LETTERS = 100
 # Han characters, hiragana and katakana. Text in these scripts has no spaces between words, so each
 # character counts as one word, as word processors count them.
@@ -223,12 +228,15 @@ def guess_language(text: str) -> str:
     words = [w.lower() for w in _WORD.findall(prose)]
     if len(words) < MIN_GUESS_WORDS:
         return "en"
-    english = sum(w in ENGLISH_WORDS for w in words)
     counts = {"es": sum(w in SPANISH_WORDS for w in words)}
     counts.update({code: sum(w in group for w in words) for code, group in FUNCTION_WORDS.items()})
     best = max(counts, key=lambda code: counts[code])
-    floor = 0.15 if best == "es" else 0.10
-    if counts[best] >= floor * len(words) and counts[best] > 3 * english:
+    group = SPANISH_WORDS if best == "es" else FUNCTION_WORDS[best]
+    # Words both languages use, such as Slovenian "in" or Polish "to", are evidence of neither, so
+    # the deciding comparison counts only the words that belong to one side.
+    theirs = sum(w in group and w not in ENGLISH_WORDS for w in words)
+    english = sum(w in ENGLISH_WORDS and w not in group for w in words)
+    if counts[best] >= GUESS_FLOOR.get(best, 0.08) * len(words) and theirs > 3 * english:
         return best
     return "en"
 
