@@ -14,6 +14,9 @@ jobs:
   validate:
     name: validate (Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      statuses: write
     strategy:
       fail-fast: false
       matrix:
@@ -32,3 +35,16 @@ jobs:
         run: python3 scripts/validate.py
       - name: Unit tests
         run: python3 -m unittest discover -s tests -v
+      # GitHub does not list a run started by hand among a pull request's checks,
+      # so the weekly refresh could never meet the checks main requires.
+      # A commit status is listed. Runs from forks skip this step.
+      - name: Report the result as a commit status when started by hand
+        if: always() && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh api "repos/${{ github.repository }}/statuses/${{ github.sha }}"
+          -f state="${{ job.status == 'success' && 'success' || 'failure' }}"
+          -f context="validate (Python ${{ matrix.python }})"
+          -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          -f description="Run started by the weekly refresh"
