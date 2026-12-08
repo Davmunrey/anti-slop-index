@@ -785,8 +785,9 @@
     {
       "id": "W021",
       "title": "Em dash density",
-      "why": "People use them too: about three per 1,000 words on average, by one source's count. Some models use far more and others none, so only the excess above four counts, and a text with none proves nothing.",
+      "why": "People use them too: about three per 1,000 words on average, by one source's count. Some models use far more and others none, so only the excess above four counts, and a text with none proves nothing. A dash that only separates a term from its description is not counted: in three or more lines in a row that each give a short label and one dash, in a numbered section title such as \"B.2. loader — reads the config\", or alone in a table cell.",
       "regex": "—",
+      "ignore": "^[ \\t]*(?:[-*+][ \\t]+|\\d+[.)][ \\t]+)?(?:[^\\s—]+(?:[ \\t]+[^\\s—]+){0,5}[ \\t]+)?—(?:[ \\t]+[^\\n—]*)?$(?:(?:\\n[ \\t|:*+-]*)*\\n[ \\t]*(?:[-*+][ \\t]+|\\d+[.)][ \\t]+)?(?:[^\\s—]+(?:[ \\t]+[^\\s—]+){0,5}[ \\t]+)?—(?:[ \\t]+[^\\n—]*)?$){2,}|^[ \\t]*(?:#{1,6}[ \\t]+)?(?:[A-Z]\\.\\d+|\\d+\\.\\d+)(?:\\.\\d+)*\\.?[ \\t]+[^\\s—]+(?:[ \\t]+[^\\s—]+){0,5}[ \\t]+—|\\|[ \\t]*—[ \\t]*(?=\\||$)",
       "weight": 1,
       "allowance": 4,
       "support": "16 of 19 sources mention it; they disagree on what to do",
@@ -799,11 +800,17 @@
       ],
       "should_match": [
         "It works — mostly.",
-        "The plan — if it holds — ships in May."
+        "The plan — if it holds — ships in May.",
+        "Fast — mostly.\nCheap — for now.",
+        "1. It works — mostly."
       ],
       "should_not_match": [
         "It works - mostly.",
-        "Pages 4-9."
+        "Pages 4-9.",
+        "- `--dry-run` — print the plan and stop\n- `--force` — skip the checks\n- `--quiet` — print errors only",
+        "Draft — written, not yet reviewed\n\nReview — read by a second person\n\nPublished — live on the site",
+        "## B.2. loader — reads the config files",
+        "| Option | Default |\n|---|---|\n| retries | — |\n| timeout | — |"
       ]
     }
   ]

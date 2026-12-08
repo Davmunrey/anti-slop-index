@@ -114,5 +114,19 @@ class Notices(unittest.TestCase):
         self.assertIn("(not scored)", slop_score.format_report("x.md", alone, 12))
 
 
+class IgnorePattern(unittest.TestCase):
+    def test_a_hit_inside_an_ignore_match_does_not_count(self):
+        rule = {"id": "T1", "regex": "\u2014", "ignore": "^Term[^\\n]*$"}
+        rules = ruleset("words", rule)
+        text = "Term \u2014 what it means\nIt works \u2014 mostly."
+        hits = slop_score.find_hits(text, rule, "words")
+        self.assertEqual([text.count("\n", 0, h.start()) for h in hits], [1])
+        self.assertEqual(slop_score.score_text(text, "test", rules)["findings"][0]["hits"], 1)
+
+    def test_a_bad_ignore_pattern_fails_when_the_rule_is_compiled(self):
+        with self.assertRaises(Exception):
+            slop_score.compile_rule({"id": "T1", "regex": "x", "ignore": "("})
+
+
 if __name__ == "__main__":
     unittest.main()

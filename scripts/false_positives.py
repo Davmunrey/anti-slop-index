@@ -30,9 +30,12 @@ MINIFIED_LINE = 500  # characters; in code, a line this long was made by a build
 
 
 def html_to_text(source: str) -> str:
-    """The prose a reader sees, with code blocks dropped and headings kept as Markdown."""
-    text = re.sub(r"(?is)<(script|style|pre|code|kbd|samp|var)\b.*?</\1>", " ", source)
+    """The prose a reader sees, with code and page navigation dropped, and headings and table cells kept as Markdown."""
+    text = re.sub(r"(?is)<(script|style|pre|code|kbd|samp|var|nav|header|footer)\b.*?</\1>", " ", source)
+    text = re.sub(r"(?is)<div class=\"nav(?:header|footer)\">.*?</div>", " ", text)  # DocBook page navigation
+    text = re.sub(r"\s+", " ", text)  # a line break in the source is a space on the page
     text = re.sub(r"(?i)<(br|/p|/div|/h\d|/li|/tr|/dt|/dd)\b[^>]*>", "\n", text)
+    text = re.sub(r"(?i)<t[dh]\b[^>]*>", " | ", text)  # cells keep a separator, as in a Markdown table
     text = re.sub(r"(?i)<h(\d)\b[^>]*>", lambda m: "\n" + "#" * int(m.group(1)) + " ", text)
     text = re.sub(r"(?i)<li\b[^>]*>", "\n- ", text)
     text = html.unescape(re.sub(r"<[^>]+>", " ", text))
