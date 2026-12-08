@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
-"""Tests for the eval summary table. Run with: python3 -m unittest discover -s tests"""
+"""Tests for the eval runner. Run with: python3 -m unittest discover -s tests"""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -36,6 +37,20 @@ class SummaryTable(unittest.TestCase):
     def test_a_prompt_with_a_missing_arm_is_reported_as_failed(self):
         table = run_evals.summarize([result("a", "baseline", 1, 4.0)])
         self.assertIn("| writing | a | failed | failed | | |", table)
+
+
+class SavedReplies(unittest.TestCase):
+    def test_paths_are_relative_and_notices_are_kept(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "writing").mkdir()
+            (folder / "writing" / "a.skill.1.md").write_text(
+                "Our [customer name] team grew the business last year.\n", encoding="utf-8")
+            (folder / "writing" / "notes.md").write_text("Not a reply.\n", encoding="utf-8")
+            [entry] = run_evals.score_saved(folder)
+        self.assertEqual(entry["file"], "writing/a.skill.1.md")
+        self.assertEqual(entry["score"], 0.0)
+        self.assertEqual(entry["notices"], ["W022 x1"])
 
 
 if __name__ == "__main__":

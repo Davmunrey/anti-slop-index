@@ -79,8 +79,8 @@
     {
       "id": "S004",
       "title": "Slogan as a slide title",
-      "why": "A crafted contrast, a count of reasons or a row of one-word claims reads like a social post and states no finding.",
-      "regex": "^#{1,3}[ \\t]+[^\\n]*(?:, not [^\\n]+|\\bnot just\\b[^\\n]*)$|^#{1,3}[ \\t]+\\d+ (?:reasons|ways|steps|tips|things|lessons|keys)\\b|^#{1,3}[ \\t]+\\w+\\. \\w+\\. \\w+\\.[ \\t]*$",
+      "why": "A crafted contrast, a count of reasons or a row of one-word claims reads like a social post and states no finding. A contrast counts only in a title of seven words or fewer: a longer title that contrasts two things usually states a finding or a recommendation.",
+      "regex": "^#{1,3}[ \\t]+(?=[^\\n]*, not )(?:\\S+[ \\t]+){0,6}\\S+[ \\t]*$|^#{1,3}[ \\t]+[^\\n]*\\bnot just\\b[^\\n]*$|^#{1,3}[ \\t]+\\d+ (?:reasons|ways|steps|tips|things|lessons|keys)\\b|^#{1,3}[ \\t]+\\w+\\. \\w+\\. \\w+\\.[ \\t]*$",
       "weight": 1,
       "support": "3 of 10 sources",
       "sources": [
@@ -91,11 +91,16 @@
       "should_match": [
         "## Speed, not size",
         "# 3 reasons to migrate",
-        "## Faster. Cheaper. Safer."
+        "## Faster. Cheaper. Safer.",
+        "## We sell trust, not software",
+        "## Outcomes, not output"
       ],
       "should_not_match": [
         "## Latency fell from 400 ms to 90 ms",
-        "## Why the migration slipped two weeks"
+        "## Why the migration slipped two weeks",
+        "## Treat speech, not volume, as the thing to reduce",
+        "# Treat the result as a reason to test quiet zones, not as proof they work",
+        "## Revenue grew because of renewals, not new customers"
       ]
     },
     {

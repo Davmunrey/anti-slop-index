@@ -183,8 +183,8 @@
     {
       "id": "C009",
       "title": "Handler that only logs and carries on",
-      "why": "Printing an error is not handling it. The caller still gets no signal that the work failed.",
-      "regex": "\\bcatch[ \\t]*\\(\\w+\\)[ \\t]*\\{\\s*console\\.(?:log|error|warn)\\([^\\n]*\\);?\\s*\\}|\\bexcept\\b[^\\n:]*:[ \\t]*\\n[ \\t]*(?:print|log(?:ger|ging)?\\.\\w+)\\([^\\n]*\\)[ \\t]*(?:\\n(?![ \\t]+(?:raise|return|sys\\.exit|exit|continue|break)\\b)|\\Z)",
+      "why": "Printing an error is not handling it. The caller still gets no signal that the work failed. A handler that also records the failure in a flag or a list, or leaves the block with raise, return, exit, continue or break, is not counted.",
+      "regex": "\\bcatch[ \\t]*\\(\\w+\\)[ \\t]*\\{\\s*console\\.(?:log|error|warn)\\([^\\n]*\\);?\\s*\\}|\\bexcept\\b[^\\n:]*:[ \\t]*\\n(?P<ind>[ \\t]+)(?:print|log(?:ger|ging)?\\.\\w+)\\([^\\n]*\\)[ \\t]*$(?!(?:\\n(?:(?P=ind)[^\\n]*|[ \\t]*))*?\\n(?P=ind)(?:(?:raise|return|sys\\.exit|exit|continue|break)\\b|[A-Za-z_][\\w.]*(?:\\[[^\\]\\n]*\\])?[ \\t]*(?:=[ \\t]*(?:True|False|[1-9]\\d*)\\b|\\+=[ \\t]*1\\b)|[A-Za-z_][\\w.]*\\.(?:append|add)\\())",
       "weight": 2,
       "sources": [
         "peteromallet/desloppify",
@@ -195,11 +195,16 @@
       ],
       "should_match": [
         "try { save() } catch (err) { console.error(err); }",
-        "try:\n    save()\nexcept Exception as e:\n    print(f\"Error: {e}\")\nnext_step()"
+        "try:\n    save()\nexcept Exception as e:\n    print(f\"Error: {e}\")\nnext_step()",
+        "try:\n    value = int(raw)\nexcept ValueError as e:\n    print(e)\n    value = None\nuse(value)",
+        "def save_all():\n    try:\n        save()\n    except OSError as e:\n        logger.warning(\"save failed: %s\", e)\n    return None"
       ],
       "should_not_match": [
         "except OSError as e:\n    logger.error(\"save failed: %s\", e)\n    raise",
-        "try { save() } catch (err) { console.error(err); throw err; }"
+        "try { save() } catch (err) { console.error(err); throw err; }",
+        "for path in paths:\n    try:\n        n = count(path)\n    except OSError as e:\n        print(f\"{path}: {e.strerror}\", file=sys.stderr)\n        status = 1\n        continue\n    print(n, path)\nreturn status",
+        "for path in paths:\n    try:\n        print(count(path), path)\n    except OSError as e:\n        print(f\"{path}: {e}\", file=sys.stderr)\n        failed = True\nsys.exit(1 if failed else 0)",
+        "except OSError as e:\n    log.error(\"skipped %s: %s\", path, e)\n\n    errors.append(path)"
       ]
     },
     {
