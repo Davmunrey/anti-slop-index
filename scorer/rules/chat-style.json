@@ -6,8 +6,8 @@
   {
    "id": "R001",
    "title": "Opener before the answer",
-   "why": "A greeting, a compliment or an announcement where the first line should be the answer.",
-   "regex": "^(?:Sure|Certainly|Absolutely|Of course|Definitely)[!,.]|^(?:Great|Good|Excellent|Fantastic|Interesting|Nice) (?:question|point|catch|idea|choice|call)\\b|^I(?:'d| would) be (?:happy|glad) to\\b|^Thanks for (?:asking|sharing|the (?:question|context|details))\\b",
+   "why": "A greeting, a compliment or an announcement where the first line should be the answer. \"Of course,\" later in an answer usually concedes a point, so that form counts only at the start.",
+   "regex": "\\A\\s*(?:Sure|Certainly|Absolutely|Of course|Definitely)[!,.]|^(?:Sure|Certainly|Absolutely|Of course|Definitely)!|^(?:Great|Good|Excellent|Fantastic|Interesting|Nice) (?:question|point|catch|idea|choice|call)\\b|^I(?:'d| would) be (?:happy|glad) to\\b|^Thanks for (?:asking|sharing|the (?:question|context|details))\\b",
    "weight": 3,
    "support": "6 of 7 sources",
    "sources": [
@@ -21,12 +21,15 @@
    "should_match": [
     "Sure! Here is how to do it.",
     "Great question. The short answer is yes.",
-    "I'd be happy to help with that."
+    "I'd be happy to help with that.",
+    "Of course, here's the fix.",
+    "Thanks for asking. The flag is off by default."
    ],
    "should_not_match": [
     "Yes. Delete the lockfile and reinstall.",
     "Use click.",
-    "The great majority of builds pass."
+    "The great majority of builds pass.",
+    "The cache makes reads fast.\n\nOf course, it also uses memory."
    ]
   },
   {
@@ -46,7 +49,11 @@
    "should_match": [
     "Let me know if you have any questions.",
     "Hope this helps!",
-    "If you'd like, I can also add tests."
+    "If you'd like, I can also add tests.",
+    "Feel free to adapt the script.",
+    "I'm happy to explain the rest.",
+    "Is there anything else you need?",
+    "Would you like me to show the tests?"
    ],
    "should_not_match": [
     "Run the tests and tell me the first failing line.",
@@ -57,8 +64,8 @@
   {
    "id": "R003",
    "title": "Wrapper around a requested deliverable",
-   "why": "Asked for a commit message or an email, the reply should be that text and nothing around it.",
-   "regex": "^Here(?:'s| is| are) (?:a|an|the|your|some|my)\\b[^.\\n]{0,80}:[ \\t]*$",
+   "why": "Asked for a commit message or an email, the reply should be that text and nothing around it. The wrapper opens the reply. A line like \"Here is an example:\" later in an explanation introduces an example and is not counted.",
+   "regex": "\\A\\s*(?:(?:Sure|Certainly|Absolutely|Of course|Definitely|Okay|OK|Got it)[!.,][^\\n]{0,60}\\n\\s*)?Here(?:'s| is| are) (?:a|an|the|your|some|my)\\b[^.\\n]{0,80}:[ \\t]*$",
    "weight": 2,
    "support": "4 of 7 sources",
    "sources": [
@@ -69,11 +76,13 @@
    ],
    "should_match": [
     "Here's a commit message for that change:",
-    "Here is the email you asked for:"
+    "Here is the email you asked for:",
+    "Sure!\n\nHere's the email:"
    ],
    "should_not_match": [
     "Here the config is read once.",
-    "The fix is one line: return the defaults."
+    "The fix is one line: return the defaults.",
+    "Paging works the same way.\n\nHere is an example:"
    ]
   },
   {
@@ -114,7 +123,8 @@
    "should_match": [
     "Let me break this down for you.",
     "I'll start by looking at the config.",
-    "Now I'll run the tests."
+    "Now I'll run the tests.",
+    "Let's dive into the logs."
    ],
    "should_not_match": [
     "I ran the tests: 41 pass, 2 fail.",
@@ -136,7 +146,9 @@
    ],
    "should_match": [
     "You're absolutely right, lists are faster.",
-    "That's a great question."
+    "That's a great question.",
+    "What a great question about caching.",
+    "Good instinct to check the logs first."
    ],
    "should_not_match": [
     "That is right for bars, and wrong for lines.",
@@ -147,7 +159,7 @@
    "id": "R007",
    "title": "Hedge that says nothing",
    "why": "A hedge should report real uncertainty once. Stacked or reflex hedges hide whether the writer knows.",
-   "regex": "\\b(?:might|may|could) (?:possibly|potentially|perhaps)\\b|\\bshould (?:probably |hopefully )?(?:work|be fine|do the trick)\\b|\\bit (?:really )?depends\\b(?! on\\b)|\\byou (?:may|might) want to consider\\b|\\bI think (?:maybe|perhaps)\\b|\\bgenerally speaking\\b",
+   "regex": "\\b(?:might|may|could) (?:possibly|potentially|perhaps)\\b|\\bshould (?:probably |hopefully )?(?:work|be fine|do the trick)\\b|\\bit (?:really )?depends\\b(?!\\s+(?:\\w+ly\\s+)?(?:on|upon)\\b)|\\byou (?:may|might) want to consider\\b|\\bI think (?:maybe|perhaps)\\b|\\bgenerally speaking\\b",
    "weight": 1,
    "allowance": 1,
    "support": "4 of 7 sources",
@@ -159,11 +171,13 @@
    ],
    "should_match": [
     "This should work. It could potentially fail on Windows. You might want to consider a retry.",
-    "Generally speaking, it depends. That should be fine, and it might possibly help."
+    "Generally speaking, it depends. That should be fine, and it might possibly help.",
+    "I think maybe the cache is stale."
    ],
    "should_not_match": [
     "I have not run this on Windows.",
-    "It depends on the size of the index."
+    "It depends on the size of the index.",
+    "It depends entirely on the certificate authority."
    ]
   },
   {
@@ -179,7 +193,11 @@
    ],
    "should_match": [
     "I apologize for the confusion.",
-    "Oops, that flag does not exist."
+    "Oops, that flag does not exist.",
+    "My apologies for the delay.",
+    "Sorry about the confusion earlier.",
+    "Uh-oh, the build failed.",
+    "Yikes, that query is slow."
    ],
    "should_not_match": [
     "The build failed at step 4: the disk is full.",
@@ -198,10 +216,12 @@
     "alexgreensh/attention-span"
    ],
    "should_match": [
-    "By the way, your linter config is also out of date."
+    "By the way, your linter config is also out of date.",
+    "As a side note, the docs moved last week."
    ],
    "should_not_match": [
-    "The way the cache is keyed causes this."
+    "The way the cache is keyed causes this.",
+    "A side door leads to the yard."
    ]
   },
   {
@@ -218,7 +238,8 @@
     "smixs/awesome-claude-output-styles"
    ],
    "should_match": [
-    "✅ Done! 🚀 Shipped! ✨ Clean! 🎉 Party!"
+    "✅ Done! 🚀 Shipped! ✨ Clean! 🎉 Party!",
+    "Deploy finished 🚀"
    ],
    "should_not_match": [
     "Done. Tests pass.",

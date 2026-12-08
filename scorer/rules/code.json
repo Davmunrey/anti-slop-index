@@ -51,7 +51,7 @@
       "id": "C003",
       "title": "Comment describes the change, not the code",
       "why": "History belongs in the commit message. In the file it is noise the next reader has to skip.",
-      "regex": "(?:#|//)[ \\t]*(?:(?:Added|Removed|Updated|Changed|Fixed|Modified|Refactored|Replaced)(?= (?:to|the|a|an|this|that|for|from|so|bug|issue|import|support|handling|check|validation|logic|error|missing)\\b)|Now (?:uses|handles|returns|supports)\\b|Previously[,: ]|No longer (?:needed|used|required)\\b|Phase \\d+\\b|As (?:requested|discussed)\\b|Per (?:the )?review\\b)",
+      "regex": "(?:#|//)[ \\t]*(?:(?:Added|Removed|Updated|Changed|Fixed|Modified|Refactored|Replaced)(?= (?:to|the|a|an|this|that|for|from|so|bug|issue|import|support|handling|check|validation|logic|error|missing)\\b)|Now (?:uses|handles|returns|supports)\\b|Previously[,: ]|No longer (?:needed|used|required)\\b|Phase \\d+[:.]?[ \\t]+(?:[Rr]efactor|[Aa]dd|[Ff]ix|[Cc]hang|[Uu]pdat|[Ii]mplement|[Mm]igrat|[Rr]emov|[Cc]lean)|As (?:requested|discussed)\\b|Per (?:the )?review\\b)",
       "weight": 2,
       "sources": [
         "scanaislop/aislop",
@@ -65,8 +65,12 @@
       ],
       "should_not_match": [
         "// Fixed-size buffer: the device rejects frames over 512 bytes.",
-        "# Updated timestamps are written by the trigger, not here."
-      ]
+        "# Updated timestamps are written by the trigger, not here.",
+        "// the tree is rebuilt, and the root is\n// updated to reflect the changes",
+        "# stop the timer if one is running and\n# previously had a deadline",
+        "// Phase 2: walk the references again from the end"
+      ],
+      "flags": ""
     },
     {
       "id": "C004",
@@ -116,7 +120,7 @@
       "id": "C006",
       "title": "Placeholder or stub language",
       "why": "It admits the code is not the real implementation.",
-      "regex": "\\bin a real (?:implementation|application|app|system|project|scenario)\\b|\\bin (?:a )?production,? (?:you|this|we) (?:would|should|might)\\b|\\bfor (?:demonstration|demo|simplicity|brevity)(?: purposes)?\\b|\\bsimplified (?:version|implementation)\\b|\\bmock implementation\\b|\\byour[_ -]?(?:api[_ -]?key|token|secret)(?:[_ -]?here)?\\b|(?:#|//)[ \\t]*\\.\\.\\.[ \\t]*(?:rest|existing|other|more)\\b|\\bplaceholder (?:value|implementation|logic|for now)\\b",
+      "regex": "\\bin a real (?:implementation|application|app|system|project|scenario)\\b|\\bin (?:a )?production,? (?:you|this|we) (?:would|should|might)\\b|\\bfor (?:demonstration|demo|simplicity|brevity)(?: purposes)?\\b|\\bsimplified (?:version|implementation)\\b|\\bmock implementation\\b|\\byour[_-](?:api[_-]?key|token|secret)\\b|\\byour[_ -]?(?:api[_ -]?key|token|secret)[_ -]?here\\b|<your[_ -]?(?:api[_ -]?key|token|secret)>|(?:#|//)[ \\t]*\\.\\.\\.[ \\t]*(?:rest|existing|other|more)\\b|\\bplaceholder (?:value|implementation|logic|for now)\\b",
       "weight": 2,
       "sources": [
         "scanaislop/aislop",
@@ -127,11 +131,16 @@
         "# In a real implementation, this would call the API",
         "API_KEY = \"your-api-key-here\"",
         "// ... rest of the code",
-        "# Simplified version for demonstration purposes"
+        "# Simplified version for demonstration purposes",
+        "TOKEN = \"<your token>\"",
+        "# In production, you would read this from the vault",
+        "def fetch():  # mock implementation",
+        "TIMEOUT = 30  # placeholder value"
       ],
       "should_not_match": [
         "<input placeholder=\"Search\">",
-        "# The demo account is read-only, so skip the write test."
+        "# The demo account is read-only, so skip the write test.",
+        "print(\"Your token can be copied from the settings page.\")"
       ]
     },
     {
@@ -235,7 +244,7 @@
       "id": "C011",
       "title": "Catch-everything handler",
       "why": "It also catches the bugs you did not expect, and hides them.",
-      "regex": "\\bexcept[ \\t]*:|\\bexcept[ \\t]+(?:Exception|BaseException)\\b|\\bcatch[ \\t]*\\([ \\t]*(?:Exception|Throwable)[ \\t]+\\w+[ \\t]*\\)",
+      "regex": "^[ \\t]*except[ \\t]*:|^[ \\t]*except[ \\t]+(?:Exception|BaseException)\\b|\\bcatch[ \\t]*\\([ \\t]*(?:Exception|Throwable)[ \\t]+\\w+[ \\t]*\\)",
       "flags": "",
       "weight": 1,
       "allowance": 1,
@@ -255,14 +264,16 @@
       "should_not_match": [
         "except (KeyError, ValueError) as e:",
         "} catch (IOException e) {",
-        "class ParseException(Exception):"
+        "class ParseException(Exception):",
+        "# a few catch-all except: clauses guard against bad input",
+        "// every letter in the block, except: the caron and the breve"
       ]
     },
     {
       "id": "C012",
       "title": "Handler that only re-raises",
-      "why": "It does nothing. Removing it changes no behaviour.",
-      "regex": "\\bcatch[ \\t]*\\((\\w+)\\)[ \\t]*\\{\\s*throw[ \\t]+\\1;?\\s*\\}|\\bexcept\\b[^\\n:]*:[ \\t]*\\n[ \\t]*raise[ \\t]*$",
+      "why": "It does nothing. Removing it changes no behaviour. A bare re-raise that lets some errors past a broader handler below it is deliberate and is not counted.",
+      "regex": "\\bcatch[ \\t]*\\((\\w+)\\)[ \\t]*\\{\\s*throw[ \\t]+\\1;?\\s*\\}|\\bexcept\\b[^\\n:]*:[ \\t]*\\n[ \\t]*raise[ \\t]*$(?!\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]*except\\b)",
       "weight": 1,
       "sources": [
         "scanaislop/aislop",
@@ -275,7 +286,8 @@
       ],
       "should_not_match": [
         "except ValueError:\n    cleanup()\n    raise",
-        "catch (e) { throw new AppError('run failed', { cause: e }) }"
+        "catch (e) { throw new AppError('run failed', { cause: e }) }",
+        "try:\n    run()\nexcept KeyboardInterrupt:\n    raise\nexcept Exception:\n    report()"
       ]
     },
     {
@@ -290,7 +302,8 @@
         "peteromallet/desloppify"
       ],
       "should_match": [
-        "except KeyError:\n    raise ApiError(\"lookup failed\")"
+        "except KeyError:\n    raise ApiError(\"lookup failed\")",
+        "except OSError:\n    raise RuntimeError(\"disk is full\")"
       ],
       "should_not_match": [
         "except KeyError as e:\n    raise ApiError(\"lookup failed\") from e",
@@ -301,7 +314,7 @@
       "id": "C014",
       "title": "Type-checker escape hatch",
       "why": "It silences the checker without fixing what the checker saw.",
-      "regex": "\\bas any\\b|:[ \\t]*any\\b(?![\\w-])|\\bas unknown as\\b|@ts-ignore\\b|@ts-nocheck\\b|#[ \\t]*type:[ \\t]*ignore\\b(?!\\[)|#[ \\t]*noqa[ \\t]*$|/\\*[ \\t]*eslint-disable[ \\t]*\\*/",
+      "regex": "\\bas any\\b(?![ \\t]+\\w)|(?<=[\\w)\\]?]):[ \\t]*any\\b(?![\\w-])(?![ \\t]+\\w)|\\bas unknown as\\b|@ts-ignore\\b|@ts-nocheck\\b|#[ \\t]*type:[ \\t]*ignore\\b(?!\\[)|#[ \\t]*noqa[ \\t]*$|/\\*[ \\t]*eslint-disable[ \\t]*\\*/",
       "flags": "",
       "weight": 1,
       "allowance": 1,
@@ -317,12 +330,17 @@
         "function f(x: any) {}",
         "const id = raw as unknown as UserId;",
         "// @ts-ignore",
-        "import yaml  # type: ignore"
+        "import yaml  # type: ignore",
+        "// @ts-nocheck",
+        "import os  # noqa",
+        "/* eslint-disable */"
       ],
       "should_not_match": [
         "import yaml  # type: ignore[import-untyped]",
         "// if any item fails, stop",
-        "x = compute()  # noqa: E501"
+        "x = compute()  # noqa: E501",
+        "    default : any",
+        "# the def file is passed as any other object file"
       ]
     },
     {
@@ -340,7 +358,9 @@
       "should_match": [
         "    assert True",
         "expect(true).toBe(true);",
-        "self.assertTrue(True)"
+        "self.assertTrue(True)",
+        "expect(true).toBeTruthy()",
+        "assert 1 == 1"
       ],
       "should_not_match": [
         "assert slugify(\"A b\") == \"a-b\"",
@@ -350,8 +370,8 @@
     {
       "id": "C016",
       "title": "Nested ternary",
-      "why": "Compact, and the reader has to unpick it. An if statement or a lookup table reads at a glance.",
-      "regex": "(?<!\\?)\\?(?![.?:])[^?;\\n]*(?<!\\?)\\?(?![.?:])[^;\\n]*:",
+      "why": "Compact, and the reader has to unpick it. An if statement or a lookup table reads at a glance. Only single-line chains with spaced operators count, so patterns in strings, paths and minified code do not.",
+      "regex": "[ \\t]\\?[ \\t][^?:;\\n()]*[ \\t]:[ \\t]+\\(?[^?:;\\n(){}]*[ \\t]\\?[ \\t][^?;\\n]*[ \\t]:[ \\t]|[ \\t]\\?[ \\t]+\\([^?:;\\n()]*[ \\t]\\?[ \\t][^?:;\\n()]*[ \\t]:[ \\t][^?:;\\n()]*\\)[ \\t]*:[ \\t]|[ \\t]\\?[ \\t][^?:;\\n()]*[ \\t]\\?[ \\t][^?:;\\n()]*[ \\t]:[ \\t][^?:;\\n()]*[ \\t]:[ \\t]",
       "weight": 1,
       "sources": [
         "anthropics/claude-plugins-official",
@@ -360,12 +380,19 @@
         "millionco/deslop-js"
       ],
       "should_match": [
-        "const tier = n > 100 ? 'big' : n > 10 ? 'mid' : 'small';"
+        "const tier = n > 100 ? 'big' : n > 10 ? 'mid' : 'small';",
+        "return a === b ? 0 : (a > b ? 1 : -1);",
+        "const n = ok ? (fast ? 1 : 2) : 3;",
+        "const n = a ? b ? 1 : 2 : 3;"
       ],
       "should_not_match": [
         "const label = count === 1 ? 'item' : 'items';",
         "const name = user?.profile?.name ?? 'anonymous';",
-        "interface A { b?: string; c?: number }"
+        "interface A { b?: string; c?: number }",
+        "const n = (a ? 2 : 0) | (b ? 1 : 0);",
+        "NAME = re.compile(r'(?P<pkg>\\w+)(?P<cln>:(?P<obj>\\w+)?)?$')",
+        "msg = `${a ? 'x' : ''}${b ? 'y' : ''}`",
+        "# '//?/c:/a' and '\\\\?\\c:\\a' are both long paths"
       ]
     },
     {

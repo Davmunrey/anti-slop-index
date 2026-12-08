@@ -7,7 +7,7 @@
       "id": "W001",
       "title": "Not X, but Y",
       "why": "A claim set up by rejecting an alternative nobody proposed. Every source we read lists it. One real contrast is fine, so the first hit per 1,000 words is free.",
-      "regex": "\\bnot (?:just|only|merely|simply) (?:about )?[^.!?\\n]{1,80}?(?:\\bbut\\b|[—–;,] ?(?:it|they|that|this|we|you)(?:'s|'re| is| are)\\b|\\. (?:It|They|That|This|We|You)(?:'s|'re| is| are)\\b)|\\b(?:is|are|was|were)n't (?:just |only |merely |simply |about |a |an |the ){1,3}[^.!?\\n]{1,60}?[.—–;:] ?(?:It|They|That|This)(?:'s|'re| is| are| was| were)\\b|\\b(?:it's|it is|this is|that's|they're|we're) not (?:about |a |an |the )?[^.!?\\n,]{1,50}[.,—–;] ?(?:it's|it is|this is|that's|they're|we're)\\b",
+      "regex": "\\bnot (?:just|only|merely|simply) (?:about )?[^.!?\\n]{1,80}?(?:\\bbut\\b|[—–;,] ?(?:it|they|that|this|we|you)(?:'s|'re| is| are)\\b|\\. (?:It|They|That|This|We|You)(?:'s|'re| is| are)\\b)|\\b(?:is|are|was|were)n't (?:just |only |merely |simply |about |a |an |the ){1,3}[^.!?\\n]{1,60}?[.—–;:] ?(?:It|They|That|This)(?:'s|'re| is| are| was| were)\\b|(?<!\\bif )(?<!\\bwhen )(?<!\\bwhether )(?<!\\bunless )(?<!\\bbecause )(?<!\\bsince )(?<!\\bthough )(?<!\\bwhile )(?<!\\bthat )\\b(?:it's|it is|this is|that's|they're|we're) not (?:about |a |an |the )?[^.!?\\n,]{1,50}[.,—–;] ?(?:it's|it is|this is|that's|they're|we're)\\b",
       "weight": 3,
       "allowance": 1,
       "support": "19 of 19 sources",
@@ -32,7 +32,9 @@
       ],
       "should_not_match": [
         "The parser is not only slower; the output is wrong too.",
-        "It is not ready. Ship it on Friday."
+        "It is not ready. Ship it on Friday.",
+        "If it is not aligned, it is aligned on the next call.",
+        "Rename the folder if it is not tied to one version. It is safer than deleting it."
       ]
     },
     {
@@ -59,7 +61,17 @@
         "This marks a pivotal moment for the city.",
         "Trees play a crucial role in cooling streets.",
         "It left a lasting impact on the field.",
-        "The result is a testament to the team."
+        "The result is a testament to the team.",
+        "Her work continues to inspire new writers.",
+        "The town has a rich history of shipbuilding.",
+        "The bridge stands as a testament to its builders.",
+        "The library serves as a cornerstone of the town.",
+        "The study underscores the importance of sleep.",
+        "The value of sleep cannot be overstated.",
+        "As technology continues to evolve, the roles change.",
+        "The future looks bright for the team.",
+        "It will matter in the years to come.",
+        "Only time will tell if it works."
       ],
       "should_not_match": [
         "The actor played a role in three films.",
@@ -97,8 +109,8 @@
     {
       "id": "W004",
       "title": "Assistant residue",
-      "why": "Chat pleasantries and offers of further help left in text meant for a reader. A word such as \"Of course\" or \"Sure\" opening a concession in an essay is ordinary prose, so those words count only before an exclamation mark or an offer such as \"here is\" or \"I can\".",
-      "regex": "^(?:Sure|Certainly|Absolutely|Of course)(?:!|[,.][ \\t]+(?:here\\b|I\\b|I'(?:d|ll)\\b|let\\b|happy\\b|glad\\b))|^(?:Great question|Good question|Excellent question)[!,.]|\\bI(?:'d| would) be happy to\\b|\\bI hope this (?:helps|email finds you well|message finds you well)\\b|\\b(?:let me know|feel free to (?:ask|reach out|let me know)) if you(?:'d| would)? (?:like|have|need|want)\\b|\\bas an AI\\b|\\bas a (?:large )?language model\\b|^Here(?:'s| is| are) (?:a|an|the|your|some|my)\\b[^.\\n]{0,80}:[ \\t]*$|\\bis there anything else\\b|\\bhappy to help\\b|\\byou(?:'re| are) absolutely right\\b",
+      "why": "Chat pleasantries and offers of further help left in text meant for a reader. A word such as \"Of course\" or \"Sure\" opening a concession in an essay is ordinary prose, so those words count only before an exclamation mark or an offer such as \"here is\" or \"I can\". A line like \"Here is an example:\" inside a document introduces an example, so that form counts only as the first line.",
+      "regex": "^(?:Sure|Certainly|Absolutely|Of course)(?:!|[,.][ \\t]+(?:here\\b|I\\b|I'(?:d|ll)\\b|let\\b|happy\\b|glad\\b))|^(?:Great question|Good question|Excellent question)[!,.]|\\bI(?:'d| would) be happy to\\b|\\bI hope this (?:helps|email finds you well|message finds you well)\\b|\\b(?:let me know|feel free to (?:ask|reach out|let me know)) if you(?:'d| would)? (?:like|have|need|want)\\b|\\bas an AI\\b|\\bas a (?:large )?language model\\b|\\A\\s*Here(?:'s| is| are) (?:a|an|the|your|some|my)\\b[^.\\n]{0,80}:[ \\t]*$|\\bis there anything else\\b|\\bhappy to help\\b|\\byou(?:'re| are) absolutely right\\b",
       "weight": 3,
       "support": "13 of 19 sources",
       "sources": [
@@ -117,13 +129,22 @@
         "Here's a revised version of your email:",
         "Let me know if you'd like any changes.",
         "Sure, here's the updated version.",
-        "Of course! Here is the summary."
+        "Of course! Here is the summary.",
+        "Great question! The answer is yes.",
+        "I would be happy to review the draft.",
+        "As an AI, I have no opinion on this.",
+        "As a large language model, I cannot browse.",
+        "Is there anything else you need?",
+        "Happy to help with the next part.",
+        "You're absolutely right about the dates."
       ],
       "should_not_match": [
         "Here is the report you asked for.",
         "The model answered with certainty.",
         "Of course, trees cost money to plant and maintain.",
-        "Sure, the bill is high, but it pays back in five years."
+        "Sure, the bill is high, but it pays back in five years.",
+        "Each step runs in its own transaction.\n\nHere is an example:",
+        "The client prints one line per request.\n\nHere is a sample session:"
       ]
     },
     {
@@ -146,7 +167,9 @@
       "should_match": [
         "As of my last update, the tool is free.",
         "The tower opened in 1889. :contentReference[oaicite:2]",
-        "Lorem ipsum dolor sit amet, consectetur."
+        "Lorem ipsum dolor sit amet, consectetur.",
+        "I don't have access to your calendar.",
+        "The figure comes from turn0search3."
       ],
       "should_not_match": [
         "See [Name resolution](docs/names.md) for details.",
@@ -158,7 +181,7 @@
       "id": "W022",
       "title": "Gap left for the writer to fill",
       "why": "A bracketed placeholder means a fact is still missing. In a draft that is the honest choice, and the writing skill asks for it when a fact was not given. Left in a published text it is a mistake. The scorer lists these gaps so they get filled, and keeps them out of the score: a model that marks a gap should not score worse than one that invents the fact.",
-      "regex": "(?<![\\[\\]\\w])\\[(?=[^\\[\\]\\n]*[A-Za-z]{2})[^\\[\\]\\n]{2,120}\\](?![(\\[:])|\\((?:example needed|add|insert|fill in|confirm|to be confirmed|tbd|todo|placeholder)\\b[^)\\n]{0,120}\\)|\\(link\\)|\\([^)\\n]{0,80}\\bto be confirmed\\b[^)\\n]{0,80}\\)",
+      "regex": "(?<![\\[\\]\\w])\\[(?=[^\\[\\]\\n]*[A-Za-z]{2})(?=[A-Za-z0-9$€£#%])[^\\[\\]\\n\\\"{}=<>|*]{2,120}(?<![ \\t])\\](?![(\\[\\]:\\w])|\\((?:example needed|add|insert|fill in|confirm|to be confirmed|tbd|todo|placeholder)\\b[^)\\n]{0,120}\\)|\\(link\\)|\\([^)\\n]{0,80}\\bto be confirmed\\b[^)\\n]{0,80}\\)",
       "scored": false,
       "support": "8 of 19 sources",
       "sources": [
@@ -176,14 +199,19 @@
         "Best regards, [Your Name]",
         "It holds [capacity] ml.",
         "It keeps drinks cold for hours (exact hours to be confirmed by testing).",
-        "(Example needed: one detail from the build.)"
+        "(Example needed: one detail from the build.)",
+        "Read the setup guide (link) before you start."
       ],
       "should_not_match": [
         "See [Name resolution](docs/names.md) for details.",
         "The array [0, 1] is sorted.",
         "- [x] Write the tests",
         "It repeats weekly (or monthly, if you prefer).",
-        "Read the [docs][1] first."
+        "Read the [docs][1] first.",
+        "Synopsis: pg_ctl start [ -D datadir ] [ -l filename ]",
+        "Both \\[un]lock commands now work.",
+        "It matches [^[:space:]] and nothing else.",
+        "The call returns [\"abc\", \"abd\"] in order."
       ]
     },
     {
@@ -276,7 +304,17 @@
       "should_match": [
         "In today's fast-paced world, time matters.",
         "Take your workflow to the next level.",
-        "Unlock the full potential of your team."
+        "Unlock the full potential of your team.",
+        "Look no further than this kettle.",
+        "Say goodbye to tangled cables.",
+        "Stay ahead of the curve with weekly tips.",
+        "With this kit the possibilities are endless.",
+        "The future of banking is here.",
+        "Without further ado, here is the list.",
+        "Harness the power of your data.",
+        "In the ever-evolving world of finance, rates move fast.",
+        "In this digital age, letters are rare.",
+        "It is more than just a bag."
       ],
       "should_not_match": [
         "The door unlocks from the inside.",
@@ -461,7 +499,7 @@
       "id": "W014",
       "title": "Title Case Heading",
       "why": "Sentence case is the norm in most documentation. Capitalising Every Word is a model default.",
-      "regex": "^#{1,6}[ \\t]+[A-Z][\\w'-]*(?:[ \\t]+(?:a|an|the|and|or|of|to|in|for|on|with|at|by|vs\\.?|&))*[ \\t]+[A-Z][\\w'-]*(?:[ \\t]+(?:(?:a|an|the|and|or|of|to|in|for|on|with|at|by|vs\\.?|&)[ \\t]+)*[A-Z][\\w'-]*)+[ \\t]*$",
+      "regex": "^#{1,6}[ \\t]+(?=(?:[^\\n]*?\\b[A-Z][a-z][\\w'-]*){2})[A-Z][\\w'-]*(?:[ \\t]+(?:a|an|the|and|or|of|to|in|for|on|with|at|by|vs\\.?|&))*[ \\t]+[A-Z][\\w'-]*(?:[ \\t]+(?:(?:a|an|the|and|or|of|to|in|for|on|with|at|by|vs\\.?|&)[ \\t]+)*[A-Z][\\w'-]*)+[ \\t]*$",
       "flags": "",
       "weight": 1,
       "support": "6 of 19 sources",
@@ -480,7 +518,9 @@
       "should_not_match": [
         "## Key benefits of remote work",
         "# Anti-Slop Index",
-        "## Why Python"
+        "## Why Python",
+        "## CREATE TEXT SEARCH CONFIGURATION",
+        "### ORDER BY Clause"
       ]
     },
     {
@@ -547,7 +587,11 @@
       ],
       "should_match": [
         "This could potentially improve results.",
-        "It could be argued that tests help."
+        "It could be argued that tests help.",
+        "Generally speaking, the tests pass.",
+        "The fix helps to some extent.",
+        "More often than not, the cache is warm.",
+        "The output tends to be fairly long."
       ],
       "should_not_match": [
         "This may improve results.",
@@ -573,7 +617,14 @@
       "should_match": [
         "I'll be honest: the docs are thin.",
         "And honestly? It works.",
-        "Here is what nobody tells you about caching."
+        "Here is what nobody tells you about caching.",
+        "To be honest, the plan is late.",
+        "If I'm being honest, it needs work.",
+        "I won't sugarcoat it: sales fell.",
+        "Here's the hard truth about budgets.",
+        "This is the part most people miss.",
+        "Here is what most people get wrong about sleep.",
+        "The secret nobody tells you about hiring."
       ],
       "should_not_match": [
         "Honestly, I forgot to run the tests.",
@@ -589,13 +640,17 @@
       "weight": 1,
       "support": "4 of 19 sources",
       "sources": [
-        "research/writing.md: phrase table"
+        "research/writing.md: phrase table",
+        "theclaymethod/unslop",
+        "realrossmanngroup/no_ai_slop_writing_rules"
       ],
       "should_match": [
-        "Whether you're a beginner or a seasoned pro, this guide helps."
+        "Whether you're a beginner or a seasoned pro, this guide helps.",
+        "Whether you are a student or a manager, the course has something for you."
       ],
       "should_not_match": [
-        "Tell us whether you are attending."
+        "Tell us whether you are attending.",
+        "She asked whether you are free on Monday or Tuesday."
       ]
     },
     {
@@ -645,7 +700,14 @@
         "groundbreaking",
         "cutting-edge",
         "meticulous*",
-        "underscor*",
+        "underscores the",
+        "underscored the",
+        "underscoring the",
+        "underscore the importance",
+        "underscores its",
+        "underscoring its",
+        "underscores how",
+        "underscoring how",
         "showcas*",
         "garner*",
         "bolster*",
@@ -679,12 +741,15 @@
       "should_match": [
         "Let's delve into the details.",
         "A robust and seamless integration.",
-        "We leverage data to empower teams."
+        "We leverage data to empower teams.",
+        "The outage underscores the need for backups."
       ],
       "should_not_match": [
         "The delta between the two builds was four milliseconds.",
         "The test harness runs every commit.",
-        "Rotate the phone to landscape."
+        "Rotate the phone to landscape.",
+        "Use underscores instead of dashes in the key.",
+        "Underscores in numeric literals are ignored."
       ]
     },
     {
@@ -733,7 +798,8 @@
         "theclaymethod/unslop"
       ],
       "should_match": [
-        "It works — mostly."
+        "It works — mostly.",
+        "The plan — if it holds — ships in May."
       ],
       "should_not_match": [
         "It works - mostly.",

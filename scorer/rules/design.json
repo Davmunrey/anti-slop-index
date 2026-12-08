@@ -50,7 +50,8 @@
       ],
       "should_match": [
         "<h1 class=\"bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent\">",
-        "-webkit-background-clip: text;"
+        "-webkit-background-clip: text;",
+        "<h1 class=\"text-transparent bg-gradient-to-r from-sky-500 to-pink-500 bg-clip-text\">"
       ],
       "should_not_match": [
         "background-clip: padding-box;",
@@ -135,7 +136,8 @@
       "should_match": [
         "<nav class=\"backdrop-blur-md bg-white/10\">",
         "backdrop-filter: blur(12px);",
-        "filter: blur(80px);"
+        "filter: blur(80px);",
+        "<div class=\"absolute blur-3xl bg-purple-500/30\"></div>"
       ],
       "should_not_match": [
         "filter: blur(2px);",
@@ -162,7 +164,8 @@
       ],
       "should_match": [
         "<div class=\"card hover:scale-105 transition\">",
-        ".card:hover { transform: translateY(-4px); }"
+        ".card:hover { transform: translateY(-4px); }",
+        "<div class=\"card transition hover:-translate-y-1\">"
       ],
       "should_not_match": [
         ".link:hover { color: #0a4; }",
@@ -199,7 +202,7 @@
       "id": "D008",
       "title": "Stock interface copy",
       "why": "Headlines and buttons that would fit any product say nothing about this one.",
-      "regex": "\\bWelcome to\\b|\\b(?:Elevate|Transform|Supercharge|Revolutionize|Streamline|Unlock|Unleash|Empower|Reimagine)\\s+(?:your|the)\\b|\\bseamless(?:ly)?\\b|\\beffortless(?:ly)?\\b|\\bnext[- ]generation\\b|\\ball[- ]in[- ]one\\b|\\bto the next level\\b|\\bBuilt for (?:the )?modern\\b|\\bThe future of\\b|\\bTrusted by\\b|\\bLoved by\\b|\\bJoin (?:thousands|over \\d|\\d)|\\bStart your journey\\b|>\\s*(?:Learn more|Get started|Click here|Submit)\\s*(?:→|&rarr;)?\\s*</(?:a|button)>",
+      "regex": "\\bWelcome to\\b|\\b(?:Elevate|Transform|Supercharge|Revolutionize|Streamline|Unlock|Unleash|Empower|Reimagine)\\s+(?:your\\b|the\\s+(?:way|power|potential|future|full)\\b)|\\bseamless(?:ly)?\\b|\\beffortless(?:ly)?\\b|\\bnext[- ]generation\\b|\\ball[- ]in[- ]one\\b|\\bto the next level\\b|\\bBuilt for (?:the )?modern\\b|\\bThe future of\\b|(?:^|>)[ \\t]*(?:Trusted|Loved) by\\b|\\bJoin (?:thousands|over \\d|\\d)|\\bStart your journey\\b|>\\s*(?:Learn more|Get started|Click here|Submit)\\s*(?:→|&rarr;)?\\s*</(?:a|button)>",
       "weight": 1,
       "sources": [
         "Leonxlnx/taste-skill",
@@ -215,11 +218,24 @@
         "<h1>Transform your workflow</h1>",
         "<p>Trusted by teams everywhere</p>",
         "<h1>Welcome to Notely</h1>",
-        "<a href=\"/docs\">Learn more</a>"
+        "<a href=\"/docs\">Learn more</a>",
+        "<h2>Unlock the power of your data</h2>",
+        "<p>Seamless sync across devices</p>",
+        "<p>Effortless invoicing</p>",
+        "<h2>The next-generation time tracker</h2>",
+        "<p>Your all-in-one workspace</p>",
+        "<p>Take your billing to the next level</p>",
+        "<h2>Built for the modern team</h2>",
+        "<h1>The future of invoicing</h1>",
+        "<p>Join thousands of freelancers</p>",
+        "<a href=\"/signup\">Start your journey</a>"
       ],
       "should_not_match": [
         "<h1>Track billable hours from your menu bar</h1>",
-        "<button>Start timer</button>"
+        "<button>Start timer</button>",
+        "<p>Lock and unlock the buffers before writing.</p>",
+        "<p>A certificate trusted by the system store is accepted.</p>",
+        "<p>Running dedupe will transform the tree to:</p>"
       ],
       "support": "5 to 7 of 19 sources"
     },
@@ -239,7 +255,14 @@
       "should_match": [
         "<p>Lorem ipsum dolor sit amet</p>",
         "<img src=\"https://via.placeholder.com/150\">",
-        "<cite>John Doe, CEO</cite>"
+        "<cite>John Doe, CEO</cite>",
+        "<p>Jane Doe, product lead</p>",
+        "<span>Acme Inc</span>",
+        "<a href=\"mailto:example@example.com\">Write to us</a>",
+        "<div class=\"logo\">Your Logo Here</div>",
+        "<img src=\"https://placehold.co/600x400\">",
+        "<img src=\"https://picsum.photos/200\">",
+        "<img src=\"https://placekitten.com/200/300\">"
       ],
       "should_not_match": [
         "<input placeholder=\"Email address\">",
@@ -251,7 +274,7 @@
       "id": "D010",
       "title": "Statistic strip and invented proof",
       "why": "Round figures with a plus sign, perfect ratings and uptime claims. The rule sees the form, not whether the number is real, so a sourced figure can be a false positive.",
-      "regex": "\\b\\d{1,3}(?:,\\d{3})+\\+|\\b\\d+[kKmM]\\+|\\b99\\.9+%|[\\u2605\\u2B50]{4,}|\\b(?:4\\.[89]|5\\.0)\\s*(?:/\\s*5|stars?\\b|rating\\b)",
+      "regex": "\\b\\d{1,3}(?:,\\d{3})+\\+|\\b\\d+[kKmM]\\+|\\b99\\.9+%(?![ \\t]*[\\d);,])|[\\u2605\\u2B50]{4,}|\\b(?:4\\.[89]|5\\.0)\\s*(?:/\\s*5|stars?\\b|rating\\b)",
       "weight": 1,
       "sources": [
         "Leonxlnx/taste-skill",
@@ -268,11 +291,14 @@
       "should_match": [
         "<strong>10,000+</strong> happy users",
         "<span>99.99% uptime</span>",
-        "<p>50k+ downloads</p>"
+        "<p>50k+ downloads</p>",
+        "<div class=\"stars\">★★★★★</div>",
+        "<span>4.9/5 from 2,000 reviews</span>"
       ],
       "should_not_match": [
         "<td>1,204 orders</td>",
-        "<p>Version 4.8 released</p>"
+        "<p>Version 4.8 released</p>",
+        ".visually-hidden { clip-path: inset(0 0 99.9% 99.9%); }"
       ],
       "support": "10 and 13 of 19 sources"
     },
@@ -324,7 +350,8 @@
         "kosta4a/tactile-design"
       ],
       "should_match": [
-        "<div class=\"bg-white rounded-2xl shadow-xl p-8\">"
+        "<div class=\"bg-white rounded-2xl shadow-xl p-8\">",
+        "<div class=\"shadow-xl p-8 rounded-3xl\">"
       ],
       "should_not_match": [
         "<div class=\"border border-stone-200 p-6\">",
@@ -373,7 +400,8 @@
         "febbhav/signs-of-ai-design"
       ],
       "should_match": [
-        "<button class=\"bg-blue-600 text-white\">"
+        "<button class=\"bg-blue-600 text-white\">",
+        "<a class=\"text-indigo-600 underline\" href=\"/docs\">Docs</a>"
       ],
       "should_not_match": [
         "<button class=\"bg-brand text-white\">",
@@ -401,7 +429,8 @@
       ],
       "should_match": [
         "box-shadow: 0 0 40px rgba(139, 92, 246, 0.5);",
-        "<div class=\"shadow-lg shadow-purple-500/50\">"
+        "<div class=\"shadow-lg shadow-purple-500/50\">",
+        "h1 { text-shadow: 0 0 20px #0ff; }"
       ],
       "should_not_match": [
         "box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);",
@@ -434,7 +463,9 @@
       "should_match": [
         "<p class=\"text-xs uppercase tracking-widest text-gray-500\">Features</p>",
         "<span class=\"eyebrow\">Pricing</span>",
-        ".label { text-transform: uppercase; letter-spacing: 0.12em; }"
+        ".label { text-transform: uppercase; letter-spacing: 0.12em; }",
+        "<p class=\"tracking-widest text-xs font-semibold uppercase\">Features</p>",
+        ".eyebrow { letter-spacing: 0.1em; font-size: 12px; text-transform: uppercase; }"
       ],
       "should_not_match": [
         "<abbr class=\"uppercase\">nasa</abbr>",
@@ -464,7 +495,8 @@
       "should_match": [
         "<section data-aos=\"fade-up\">",
         "<motion.div whileInView={{ opacity: 1, y: 0 }}>",
-        "@keyframes fadeInUp { from { opacity: 0; } }"
+        "@keyframes fadeInUp { from { opacity: 0; } }",
+        "<section class=\"animate-fade-in-up\">"
       ],
       "should_not_match": [
         "@keyframes menu-open { from { opacity: 0; } }",
@@ -490,7 +522,8 @@
       ],
       "should_match": [
         "<div class=\"w-12 h-12 rounded-xl bg-indigo-100 flex items-center justify-center\">",
-        "<div class=\"p-3 bg-emerald-500/10 rounded-lg\">"
+        "<div class=\"p-3 bg-emerald-500/10 rounded-lg\">",
+        "<div class=\"bg-indigo-50 p-3 rounded-xl\"><svg></svg></div>"
       ],
       "should_not_match": [
         "<div class=\"rounded border border-stone-300 p-4\">",

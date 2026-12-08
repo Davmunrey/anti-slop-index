@@ -18,7 +18,11 @@
       ],
       "should_match": [
         "ax = fig.add_subplot(projection='3d')",
-        "options: { is3D: true }"
+        "options: { is3D: true }",
+        "from mpl_toolkits import mplot3d",
+        "fig = go.Figure(go.Scatter3d(x=x, y=y, z=z))",
+        "fig = go.Figure(go.Surface(z=z))",
+        "const chart = { type: 'pie3d' };"
       ],
       "should_not_match": [
         "ax = fig.add_subplot(111)",
@@ -63,7 +67,10 @@
       ],
       "should_match": [
         "plt.pie(shares, labels=names)",
-        "type: 'doughnut',"
+        "type: 'doughnut',",
+        "fig = go.Figure(go.Pie(labels=names, values=counts))",
+        "fig = px.pie(df, names='team')",
+        "<PieChart width={400} height={400}>"
       ],
       "should_not_match": [
         "ax.barh(names, shares)",
@@ -84,10 +91,13 @@
       ],
       "should_match": [
         "ax2 = ax1.twinx()",
-        "fig = make_subplots(specs=[[{'secondary_y': True}]]); fig.add_trace(t, secondary_y=True)"
+        "fig = make_subplots(specs=[[{'secondary_y': True}]]); fig.add_trace(t, secondary_y=True)",
+        "fig.update_layout(yaxis2=dict(overlaying='y', side='right'))",
+        "datasets: [{ data: a, yAxisID: 'y1' }]"
       ],
       "should_not_match": [
-        "fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)"
+        "fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)",
+        "ax_right = fig.add_subplot(1, 2, 2)"
       ],
       "support": "3 of 8 sources; one ships it as a pattern"
     },
@@ -179,7 +189,10 @@
       "should_match": [
         "plt.pie(x, explode=(0.1, 0, 0), shadow=True)",
         "tension: 0.4,",
-        "ax.bar(x, y, edgecolor='black')"
+        "ax.bar(x, y, edgecolor='black')",
+        "datasets: [{ data: a, borderWidth: 4 }]",
+        "fig.add_scatter(x=x, y=y, line_shape='spline')",
+        "ax.legend(fancybox=True)"
       ],
       "should_not_match": [
         "ax.bar(x, y, color='#4a6fa5')",
@@ -201,7 +214,8 @@
       ],
       "should_match": [
         "plt.xticks(rotation=45)",
-        "fig.update_xaxes(tickangle=-45)"
+        "fig.update_xaxes(tickangle=-45)",
+        "ticks: { maxRotation: 45 }"
       ],
       "should_not_match": [
         "ax.barh(names, values)",
@@ -271,7 +285,8 @@
       ],
       "should_match": [
         "data: labels.map(() => Math.random() * 100)",
-        "y = np.random.randn(50).cumsum()"
+        "y = np.random.randn(50).cumsum()",
+        "values = [random.randint(1, 100) for _ in range(12)]"
       ],
       "should_not_match": [
         "y = df['revenue'].to_numpy()",
@@ -291,7 +306,8 @@
       ],
       "should_match": [
         "subtitle = 'This chart shows revenue by month'",
-        "caption: 'Each bar represents one region'"
+        "caption: 'Each bar represents one region'",
+        "<p>Hover over a bar to see the exact value.</p>"
       ],
       "should_not_match": [
         "caption = 'Source: Eurostat, 2025'",

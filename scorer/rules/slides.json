@@ -45,7 +45,8 @@
         "LearnPrompt/humanize-ppt"
       ],
       "should_match": [
-        "- a\n- b\n- c\n- d\n- e\n- f\n"
+        "- a\n- b\n- c\n- d\n- e\n- f\n",
+        "<li>One</li>\n<li>Two</li>\n<li>Three</li>\n<li>Four</li>\n<li>Five</li>\n<li>Six</li>\n"
       ],
       "should_not_match": [
         "- a\n- b\n- c\n",
@@ -69,7 +70,11 @@
       "should_match": [
         "## TODO: add chart",
         "Lorem ipsum dolor sit amet",
-        "Option A: raise prices"
+        "Option A: raise prices",
+        "<p>Launch date: TBD</p>",
+        "<p>[insert chart here]</p>",
+        "<p>As an AI, I cannot verify this figure.</p>",
+        "<h2>Situation: churn is rising</h2>"
       ],
       "should_not_match": [
         "## Revenue grew 12%",
@@ -93,7 +98,8 @@
         "# 3 reasons to migrate",
         "## Faster. Cheaper. Safer.",
         "## We sell trust, not software",
-        "## Outcomes, not output"
+        "## Outcomes, not output",
+        "## Not just a tool, a partner"
       ],
       "should_not_match": [
         "## Latency fell from 400 ms to 90 ms",
@@ -141,7 +147,9 @@
       ],
       "should_match": [
         "h1::after { content: ''; width: 60px; height: 4px; }",
-        "section { border-left: 8px solid #6c5ce7; }"
+        "section { border-left: 8px solid #6c5ce7; }",
+        "h2 { border-bottom: 4px solid #c2410c; }",
+        "<div class=\"border-l-4 border-amber-500 pl-4\">"
       ],
       "should_not_match": [
         "table { border-bottom: 1px solid #ccc; }",
@@ -161,7 +169,8 @@
         "carnot-tech/jinba-consulting-pptx-skill"
       ],
       "should_match": [
-        "background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"
+        "background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);",
+        "<section class=\"bg-gradient-to-br from-purple-600 to-indigo-600\">"
       ],
       "should_not_match": [
         "background: #ffffff;",
@@ -182,7 +191,8 @@
         "eduardo-de-bastiani/slideshow-skill"
       ],
       "should_match": [
-        "li { font-size: 11px; }"
+        "li { font-size: 11px; }",
+        "p { font-size: 12.5px; }"
       ],
       "should_not_match": [
         "section { font-size: 28px; }",
