@@ -120,10 +120,23 @@ def finish(results: list[dict], out_dir: Path) -> None:
     (out_dir / "results.md").write_text(table + "\n", encoding="utf-8")
     print(table)
     print("\nLower is better. Scores are weighted hits per 1,000 words (prose) or per 100 lines.")
+    if any(r.get("run", 1) > 1 for r in results):
+        print("Each score is the mean of the runs. The bracket gives the lowest and highest run.")
+
+
+def spread(mean: float, values: list[float]) -> str:
+    """The mean, followed by the lowest and highest value when there are several."""
+    if len(values) < 2:
+        return f"{mean:.1f}"
+    return f"{mean:.1f} ({min(values):.1f} to {max(values):.1f})"
 
 
 def summarize(results: list[dict]) -> str:
-    """Markdown table: score per prompt and arm, and the size of the replies."""
+    """Markdown table: score per prompt and arm, and the size of the replies.
+
+    With several runs a score is the mean of the runs, followed by the lowest and
+    highest run. For an area, a run's value is the mean of its prompts in that run.
+    """
     lines = ["| Area | Prompt | Baseline | With skill | Change | Size, baseline to skill |",
              "|---|---|---|---|---|---|"]
     by_domain: dict[str, dict[str, list[float]]] = {}
@@ -138,19 +151,27 @@ def summarize(results: list[dict]) -> str:
         base, skill = (statistics.mean(r["score"] for r in rows[arm]) for arm in ("baseline", "skill"))
         size_base, size_skill = (statistics.mean(r["size"] for r in rows[arm])
                                  for arm in ("baseline", "skill"))
-        lines.append(f"| {domain} | {pid} | {base:.1f} | {skill:.1f} | {skill - base:+.1f} | "
-                     f"{size_base:.0f} to {size_skill:.0f} |")
+        cells = {arm: spread(mean, [r["score"] for r in rows[arm]])
+                 for arm, mean in (("baseline", base), ("skill", skill))}
+        lines.append(f"| {domain} | {pid} | {cells['baseline']} | {cells['skill']} | "
+                     f"{skill - base:+.1f} | {size_base:.0f} to {size_skill:.0f} |")
         totals = by_domain.setdefault(domain, {"baseline": [], "skill": [], "size_base": [],
-                                               "size_skill": []})
+                                               "size_skill": [], "runs": {}})
         totals["baseline"].append(base)
         totals["skill"].append(skill)
         totals["size_base"].append(size_base)
         totals["size_skill"].append(size_skill)
+        for arm in ("baseline", "skill"):
+            for r in rows[arm]:
+                totals["runs"].setdefault((arm, r.get("run", 1)), []).append(r["score"])
     for domain, totals in by_domain.items():
         base, skill = statistics.mean(totals["baseline"]), statistics.mean(totals["skill"])
         unit = slop_score.load_rules(domain)["unit"]
-        lines.append(f"| **{domain}** | **mean of {len(totals['baseline'])}** | **{base:.1f}** | "
-                     f"**{skill:.1f}** | **{skill - base:+.1f}** | "
+        cells = {arm: spread(mean, [statistics.mean(scores) for (run_arm, _), scores
+                                    in sorted(totals["runs"].items()) if run_arm == arm])
+                 for arm, mean in (("baseline", base), ("skill", skill))}
+        lines.append(f"| **{domain}** | **mean of {len(totals['baseline'])}** | "
+                     f"**{cells['baseline']}** | **{cells['skill']}** | **{skill - base:+.1f}** | "
                      f"**{statistics.mean(totals['size_base']):.0f} to "
                      f"{statistics.mean(totals['size_skill']):.0f} {unit}** |")
     return "\n".join(lines)

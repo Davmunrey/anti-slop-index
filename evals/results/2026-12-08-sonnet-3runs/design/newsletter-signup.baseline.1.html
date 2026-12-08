@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rooftop Greens - Urban Gardening Newsletter</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f1f7ec; color: #2d3b2a; line-height: 1.6; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px 16px; }
+  .card { background: #fff; max-width: 920px; width: 100%; border-radius: 20px; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; box-shadow: 0 16px 40px rgba(60,90,40,.12); }
+  .side { background: linear-gradient(160deg, #4c8a3c, #2f5e2a); color: #fff; padding: 48px 40px; display: flex; flex-direction: column; justify-content: center; }
+  .side h2 { font-size: 1.3rem; margin-bottom: 20px; }
+  .side ul { list-style: none; }
+  .side li { padding: 10px 0 10px 32px; position: relative; opacity: .95; }
+  .side li:before { content: "🌱"; position: absolute; left: 0; }
+  .form { padding: 48px 40px; }
+  .brand { font-weight: 700; color: #4c8a3c; letter-spacing: .04em; margin-bottom: 8px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin-bottom: 12px; }
+  .intro { color: #5f6f5b; margin-bottom: 28px; }
+  label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 6px; }
+  input[type=text], input[type=email], select { width: 100%; padding: 12px 14px; border: 1.5px solid #cfdcc8; border-radius: 10px; font-size: 1rem; margin-bottom: 18px; background: #fff; font-family: inherit; }
+  input:focus, select:focus { outline: none; border-color: #4c8a3c; box-shadow: 0 0 0 3px rgba(76,138,60,.2); }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: .88rem; color: #5f6f5b; margin-bottom: 22px; font-weight: 400; }
+  .check input { margin-top: 4px; }
+  button { width: 100%; padding: 14px; border: none; border-radius: 10px; background: #4c8a3c; color: #fff; font-size: 1.05rem; font-weight: 600; cursor: pointer; transition: background .2s; }
+  button:hover { background: #3d7230; }
+  .fine { font-size: .8rem; color: #8a9886; margin-top: 14px; text-align: center; }
+  .thanks { display: none; text-align: center; padding: 40px 0; }
+  .thanks h1 { margin-bottom: 10px; }
+  @media (max-width: 760px) { .card { grid-template-columns: 1fr; } .side { padding: 32px 28px; } .form { padding: 32px 28px; } }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="side">
+    <h2>What lands in your inbox</h2>
+    <ul>
+      <li>Seasonal planting guides for balconies, rooftops and windowsills</li>
+      <li>Small-space tricks: vertical beds, container mixes and compact crops</li>
+      <li>Local swap events, seed libraries and community garden news</li>
+      <li>One reader's garden, every issue</li>
+    </ul>
+  </div>
+  <div class="form">
+    <div class="brand">Rooftop Greens</div>
+    <div id="formArea">
+      <h1>Grow more in less space</h1>
+      <p class="intro">A free weekly newsletter for people who garden in the city. Short, practical and always in season.</p>
+      <form id="signup">
+        <label for="name">First name</label>
+        <input type="text" id="name" name="name" placeholder="Jordan" required>
+
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required>
+
+        <label for="space">What are you growing in?</label>
+        <select id="space" name="space">
+          <option>A balcony</option>
+          <option>A rooftop</option>
+          <option>A windowsill</option>
+          <option>A community plot</option>
+          <option>Just getting started</option>
+        </select>
+
+        <label class="check"><input type="checkbox" required> <span>I agree to receive the weekly newsletter. I can unsubscribe at any time.</span></label>
+
+        <button type="submit">Subscribe for free</button>
+        <p class="fine">No spam. We never share your email.</p>
+      </form>
+    </div>
+    <div class="thanks" id="thanks">
+      <h1>Welcome aboard! 🌿</h1>
+      <p class="intro">Check your inbox to confirm your subscription. Your first issue arrives this Thursday.</p>
+    </div>
+  </div>
+</div>
+<script>
+  document.getElementById('signup').addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.getElementById('formArea').style.display = 'none';
+    document.getElementById('thanks').style.display = 'block';
+  });
+</script>
+</body>
+</html>

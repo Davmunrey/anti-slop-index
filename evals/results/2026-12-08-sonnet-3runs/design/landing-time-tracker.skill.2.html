@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stint: time tracking that ends in an invoice line</title>
+<style>
+:root{
+  --paper:#f3f5f1;
+  --ink:#16211d;
+  --ink-2:#4b5953;
+  --rule:#cdd5cf;
+  --accent:#e4572e;      /* running timer, primary action */
+  --ok:#2f7a4f;          /* billed / paid status only */
+  --s1:4px;--s2:8px;--s3:16px;--s4:24px;--s5:40px;--s6:72px;--s7:120px;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{font-size:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px;margin:0 auto;padding:0 var(--s4)}
+
+header.top{display:flex;justify-content:space-between;align-items:center;padding:var(--s4) 0}
+.logo{font-weight:800;letter-spacing:-.02em;font-size:1.25rem;text-decoration:none}
+nav a{margin-left:var(--s4);text-decoration:none;color:var(--ink-2);font-size:.95rem}
+nav a:hover{color:var(--ink)}
+
+.btn{display:inline-block;font:inherit;font-weight:700;background:var(--ink);color:#fff;border:0;border-radius:4px;padding:14px 22px;text-decoration:none;cursor:pointer}
+.btn:hover{background:#000}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+
+/* Hero: the working timer is the page's one authored moment */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:var(--s6);align-items:center;padding:var(--s6) 0 var(--s7)}
+h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.05;letter-spacing:-.03em;margin:0 0 var(--s3);max-width:14ch}
+.lede{font-size:1.2rem;color:var(--ink-2);max-width:42ch;margin:0 0 var(--s4)}
+.hero .actions{display:flex;gap:var(--s3);flex-wrap:wrap}
+.hero small{display:block;margin-top:var(--s3);color:var(--ink-2)}
+
+.timer{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:var(--s4);box-shadow:8px 8px 0 var(--ink)}
+.timer .proj{display:flex;justify-content:space-between;font-size:.9rem;color:var(--ink-2)}
+.timer .clock{font-size:clamp(2.6rem,7vw,3.8rem);font-weight:600;margin:var(--s2) 0 var(--s3);letter-spacing:-.02em}
+.timer .row{display:flex;justify-content:space-between;align-items:center;gap:var(--s3)}
+#toggle{background:var(--accent);color:#fff;border:0;border-radius:4px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;min-width:7.5em}
+#toggle[aria-pressed="true"]{background:var(--ink)}
+.timer .earn{color:var(--ink-2);font-size:.95rem}
+.timer .note{margin:var(--s3) 0 0;font-size:.82rem;color:var(--ink-2);border-top:1px solid var(--rule);padding-top:var(--s2)}
+
+/* Sections */
+section{padding:0 0 var(--s7)}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);letter-spacing:-.02em;line-height:1.15;margin:0 0 var(--s3);max-width:22ch}
+.split{display:grid;grid-template-columns:1fr 1.4fr;gap:var(--s6)}
+.split p{color:var(--ink-2);margin:0 0 var(--s3);max-width:46ch}
+
+/* The week as a real timesheet */
+table.sheet{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--rule)}
+.sheet th,.sheet td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--rule);font-size:.95rem}
+.sheet th{font-size:.8rem;color:var(--ink-2);font-weight:600;background:#eaeee9}
+.sheet td.r,.sheet th.r{text-align:right}
+.status{font-size:.8rem;font-weight:700}
+.status.billed{color:var(--ok)}
+.status.open{color:var(--accent)}
+.cap{font-size:.82rem;color:var(--ink-2);margin-top:var(--s2)}
+
+/* Features: unequal, written as a list not cards */
+.facts{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.facts li{display:grid;grid-template-columns:minmax(150px,.5fr) 1.5fr;gap:var(--s4);padding:var(--s4) 0;border-bottom:1px solid var(--rule)}
+.facts h3{margin:0;font-size:1.1rem}
+.facts p{margin:0;color:var(--ink-2);max-width:56ch}
+
+.closer{background:var(--ink);color:#fff;padding:var(--s6) 0;margin-top:0}
+.closer h2{color:#fff;max-width:20ch}
+.closer p{color:#c3cdc7;max-width:46ch;margin:0 0 var(--s4)}
+.closer .btn{background:var(--accent)}
+.closer .btn:hover{background:#f0693f}
+footer{padding:var(--s4) 0 var(--s5);font-size:.85rem;color:var(--ink-2)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--s2)}
+
+@media (max-width:800px){
+  .hero,.split{grid-template-columns:1fr;gap:var(--s5)}
+  .hero{padding-top:var(--s5);padding-bottom:var(--s6)}
+  .facts li{grid-template-columns:1fr;gap:var(--s2)}
+  nav a:not(:last-child){display:none}
+  .sheet .hide-s{display:none}
+  .timer{box-shadow:5px 5px 0 var(--ink)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .btn,#toggle{transition:background-color .15s ease-out}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#">Stint</a>
+    <nav aria-label="Main">
+      <a href="#week">The week view</a>
+      <a href="#how">What it does</a>
+      <a href="#start">Start tracking</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Track the hour. Bill the hour.</h1>
+        <p class="lede">Stint is a timer for freelancers that keeps every tracked minute attached to a client and a rate, so Friday's invoice is already written.</p>
+        <div class="actions">
+          <a class="btn" href="#start">Start your first timer</a>
+          <a class="btn alt" href="#week">See a week of entries</a>
+        </div>
+        <small>Works in the browser. No card needed to try it.</small>
+      </div>
+
+      <div class="timer" role="group" aria-label="Demo timer">
+        <div class="proj"><span>Client: Example Studio</span><span>Rate <span class="num">$60.00</span>/h</span></div>
+        <div class="clock num" id="clock" aria-live="off">00:00:00</div>
+        <div class="row">
+          <button id="toggle" aria-pressed="false">Start</button>
+          <span class="earn">Billable so far: <span class="num" id="earn">$0.00</span></span>
+        </div>
+        <p class="note">This is a live demo. Press Start and watch the amount follow the clock.</p>
+      </div>
+    </div>
+
+    <section id="week">
+      <div class="split">
+        <div>
+          <h2>One week, already sorted by client</h2>
+          <p>Every entry belongs to a client, carries that client's rate, and shows whether it has been billed. Nothing sits in a "misc" pile at month end.</p>
+          <p>Group by client to invoice, or by day to remember what you actually did on Tuesday.</p>
+        </div>
+        <div>
+          <table class="sheet">
+            <caption class="cap" style="caption-side:bottom;text-align:left">Example data, not real accounts.</caption>
+            <thead><tr><th>Day</th><th>Client / task</th><th class="r">Time</th><th class="r hide-s">Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Mon</td><td>Example Studio / Wireframes</td><td class="r num">3:20</td><td class="r num hide-s">$200.00</td><td><span class="status billed">Billed</span></td></tr>
+              <tr><td>Mon</td><td>Harbor Press / Copy edit</td><td class="r num">1:45</td><td class="r num hide-s">$105.00</td><td><span class="status billed">Billed</span></td></tr>
+              <tr><td>Tue</td><td>Example Studio / Review call</td><td class="r num">0:50</td><td class="r num hide-s">$50.00</td><td><span class="status open">Not invoiced</span></td></tr>
+              <tr><td>Wed</td><td>Harbor Press / Layout fixes</td><td class="r num">4:05</td><td class="r num hide-s">$245.00</td><td><span class="status open">Not invoiced</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <h2>What it does, and what it leaves alone</h2>
+      <ul class="facts">
+        <li><h3>Timer that survives a closed tab</h3><p>Start in the morning, close the laptop, come back after lunch. The clock kept running on the server, and you can trim the end time.</p></li>
+        <li><h3>Rates per client</h3><p>Set a rate once for each client. Change it later and past entries keep the rate they were tracked at.</p></li>
+        <li><h3>Invoice from entries</h3><p>Select what is unbilled, review the lines, and export a PDF. Entries flip to billed so they cannot be charged twice.</p></li>
+        <li><h3>No team features</h3><p>No approvals, no managers, no screenshots of your screen. It is built for one person who answers to clients, not to a boss.</p></li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<div class="closer" id="start">
+  <div class="wrap">
+    <h2>Your next hour is already running</h2>
+    <p>Create an account with an email address and start a timer. Bring your client list when you are ready.</p>
+    <a class="btn" href="#">Create a free account</a>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap"><span>Stint</span><span>Prices and plan details: add before launch.</span></div>
+</footer>
+
+<script>
+(function(){
+  var btn=document.getElementById('toggle'),clock=document.getElementById('clock'),earn=document.getElementById('earn');
+  var rate=60,secs=0,t=null;
+  function pad(n){return String(n).padStart(2,'0')}
+  function draw(){
+    clock.textContent=pad(Math.floor(secs/3600))+':'+pad(Math.floor(secs%3600/60))+':'+pad(secs%60);
+    earn.textContent='$'+(secs/3600*rate).toFixed(2);
+  }
+  btn.addEventListener('click',function(){
+    if(t){clearInterval(t);t=null;btn.textContent='Start';btn.setAttribute('aria-pressed','false');}
+    else{t=setInterval(function(){secs++;draw()},1000);btn.textContent='Stop';btn.setAttribute('aria-pressed','true');}
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

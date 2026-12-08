@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windowsill Almanac: a newsletter about growing food in small city spaces</title>
+<style>
+  /* Direction: a plant label pushed into a pot. The page is a pale concrete grey
+     (balcony floor), text is potting-soil brown-black, and one leaf green marks the
+     action. The form is a tall label stake: name at the top, fields below.
+     Type: a sturdy system sans for everything, plus a mono for the small "label" lines.
+     Signature: the sign-up form is shaped and ruled like a nursery plant label. */
+  :root {
+    --floor: #e9eae6; --soil: #231f1a; --soil-2: #5c5850; --label: #f7f6ef; --leaf: #2d6a3e; --leaf-ink: #ffffff; --rule: #c9cac3;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --floor: #171a16; --soil: #ecebe4; --soil-2: #a5a69c; --label: #22271f; --leaf: #7cc58d; --leaf-ink: #0e1a11; --rule: #3a3f36; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--floor); color: var(--soil); font-family: var(--sans); line-height: 1.6; font-size: 1.0625rem; }
+  :focus-visible { outline: 3px solid var(--leaf); outline-offset: 3px; }
+  .page { max-width: 1040px; margin: 0 auto; padding: 32px 24px 64px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 72px; align-items: start; }
+  .mast { grid-column: 1 / -1; font-weight: 700; letter-spacing: -0.01em; }
+  h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.04; letter-spacing: -0.03em; margin: 56px 0 24px; max-width: 13ch; }
+  .lede { font-size: 1.2rem; max-width: 40ch; margin: 0 0 40px; }
+  .about { border-top: 1px solid var(--rule); padding-top: 24px; max-width: 46ch; }
+  .about h2 { font-size: 1rem; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 1.1em; color: var(--soil-2); }
+  .about li { margin-bottom: 6px; }
+
+  .stake { background: var(--label); border: 1px solid var(--rule); border-radius: 4px 4px 0 0; margin-top: 56px; position: relative; padding: 28px 26px 32px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), 50% 100%, 0 calc(100% - 28px)); padding-bottom: 64px; }
+  .stake::before { content: ""; position: absolute; top: 10px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--floor); border: 1px solid var(--rule); }
+  .stake h2 { margin: 14px 0 4px; font-size: 1.35rem; letter-spacing: -0.01em; }
+  .tag { font-family: var(--mono); font-size: 0.8rem; color: var(--soil-2); margin: 0 0 20px; padding-bottom: 14px; border-bottom: 1px dashed var(--rule); }
+  label, legend { display: block; font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; padding: 0; }
+  .field { margin-bottom: 20px; }
+  input[type=email] { width: 100%; font: inherit; padding: 11px 12px; border: 1.5px solid var(--soil); border-radius: 3px; background: #fff; color: #231f1a; }
+  input[aria-invalid=true] { border-color: #b3261e; }
+  fieldset { border: 0; padding: 0; margin: 0 0 20px; }
+  .opt { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-weight: 400; margin: 0; cursor: pointer; }
+  .opt input { width: 18px; height: 18px; accent-color: var(--leaf); margin: 0; }
+  .hint { font-size: 0.85rem; color: var(--soil-2); font-weight: 400; }
+  button { width: 100%; font: inherit; font-weight: 700; padding: 13px; border: 0; border-radius: 3px; background: var(--leaf); color: var(--leaf-ink); cursor: pointer; }
+  button:hover { filter: brightness(1.1); }
+  .err { color: #b3261e; font-size: 0.9rem; min-height: 1.4em; margin: 6px 0 0; }
+  @media (prefers-color-scheme: dark) { .err { color: #ff9c92; } input[aria-invalid=true] { border-color: #ff9c92; } }
+  .fine { font-size: 0.82rem; color: var(--soil-2); margin: 12px 0 0; }
+  .done { display: none; }
+  .done h2 { margin-top: 14px; }
+  .stake.ok form { display: none; }
+  .stake.ok .done { display: block; }
+
+  @media (max-width: 860px) {
+    .page { grid-template-columns: 1fr; gap: 16px; }
+    h1 { margin-top: 32px; }
+    .stake { margin-top: 24px; max-width: 460px; }
+  }
+  @media (prefers-reduced-motion: no-preference) { button { transition: filter 120ms ease-out; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="mast">Windowsill Almanac</div>
+
+  <main>
+    <h1>Grow food where you actually live.</h1>
+    <p class="lede">A newsletter for people growing in balcony boxes, windowsill pots, rooftop beds and shared plots. It is about what works in thin soil, little light and a landlord's rules.</p>
+
+    <div class="about">
+      <h2>What you will get</h2>
+      <ul>
+        <li>What to sow or plant now, matched to the kind of space you have.</li>
+        <li>One fix for one problem: leggy seedlings, wilting containers, pests on a fourth-floor balcony.</li>
+        <li>Reader questions, answered.</li>
+      </ul>
+      <p class="fine" style="margin-top:14px">[Add how often it is sent, and who writes it.]</p>
+    </div>
+  </main>
+
+  <aside class="stake" id="stake" aria-labelledby="join">
+    <form id="form" novalidate>
+      <h2 id="join">Join the almanac</h2>
+      <p class="tag">FREE &middot; UNSUBSCRIBE ANY TIME</p>
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="err">
+        <p class="err" id="err" role="alert"></p>
+      </div>
+
+      <fieldset>
+        <legend>What are you growing on? <span class="hint">(optional)</span></legend>
+        <label class="opt"><input type="radio" name="space" value="windowsill"> A windowsill or indoor shelf</label>
+        <label class="opt"><input type="radio" name="space" value="balcony"> A balcony or terrace</label>
+        <label class="opt"><input type="radio" name="space" value="roof"> A rooftop</label>
+        <label class="opt"><input type="radio" name="space" value="plot"> A community plot</label>
+        <label class="opt"><input type="radio" name="space" value="none"> Nothing yet</label>
+      </fieldset>
+
+      <button type="submit">Send me the almanac</button>
+      <p class="fine">We use your email only to send this newsletter. Your answer above is used to choose what to write about.</p>
+    </form>
+
+    <div class="done" role="status" tabindex="-1" id="done">
+      <h2>You are on the list.</h2>
+      <p class="tag">CHECK YOUR INBOX</p>
+      <p>We will send a confirmation message. Click the link in it to finish signing up. If it has not arrived in a few minutes, look in your spam folder.</p>
+    </div>
+  </aside>
+</div>
+
+<script>
+  var form = document.getElementById('form'), email = document.getElementById('email'), err = document.getElementById('err');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = email.value.trim();
+    if (!v) { fail('Enter your email address.'); return; }
+    if (!email.checkValidity()) { fail('That does not look like an email address. Check for a missing @ or dot.'); return; }
+    email.removeAttribute('aria-invalid'); err.textContent = '';
+    // Connect this to your mailing provider.
+    document.getElementById('stake').classList.add('ok');
+    document.getElementById('done').focus();
+  });
+  function fail(m) { err.textContent = m; email.setAttribute('aria-invalid', 'true'); email.focus(); }
+</script>
+</body>
+</html>

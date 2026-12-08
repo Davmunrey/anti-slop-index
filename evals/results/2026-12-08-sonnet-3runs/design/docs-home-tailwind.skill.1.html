@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tollgate API documentation</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  // Direction: reference-first. Slate neutrals do the structure; teal marks the one
+  // thing to do (make the first request) and the current page. Method colours are
+  // the only other hues, because they carry meaning (read, create, delete).
+  // Type: system sans for prose, system mono for everything you would copy.
+  tailwind.config = {
+    theme: { extend: { fontFamily: {
+      sans: ['ui-sans-serif','system-ui','-apple-system','Segoe UI','Roboto','Helvetica','Arial','sans-serif'],
+      mono: ['ui-monospace','SF Mono','Menlo','Consolas','monospace'] } } }
+  }
+</script>
+<style>
+  :focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+  @media (prefers-color-scheme: dark) { :focus-visible { outline-color: #5eead4; } }
+  .tnum { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body class="bg-white text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200 font-sans leading-relaxed">
+
+<a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:bg-white focus:px-3 focus:py-2 dark:focus:bg-slate-900">Skip to content</a>
+
+<header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 dark:border-slate-800 dark:bg-slate-950/95">
+  <div class="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4 lg:px-6">
+    <a href="#" class="font-semibold tracking-tight text-slate-900 dark:text-white">Tollgate <span class="font-normal text-slate-500 dark:text-slate-400">API docs</span></a>
+    <form role="search" class="ml-auto hidden w-full max-w-sm sm:block">
+      <label for="q" class="sr-only">Search the documentation</label>
+      <input id="q" type="search" placeholder="Search endpoints and guides"
+        class="w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:placeholder:text-slate-400">
+    </form>
+    <nav aria-label="Top" class="ml-auto flex gap-5 text-sm sm:ml-0">
+      <a href="#" class="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">API reference</a>
+      <a href="#" class="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<div class="mx-auto flex max-w-7xl">
+  <aside class="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-64 shrink-0 overflow-y-auto border-r border-slate-200 px-4 py-8 text-sm lg:block dark:border-slate-800" aria-label="Documentation">
+    <p class="mb-2 font-semibold text-slate-900 dark:text-white">Get started</p>
+    <ul class="mb-6 space-y-1">
+      <li><a href="#" aria-current="page" class="block rounded px-2 py-1 font-medium text-teal-800 bg-teal-50 dark:bg-teal-950 dark:text-teal-300">Overview</a></li>
+      <li><a href="#quickstart" class="block rounded px-2 py-1 text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900">Make your first payment</a></li>
+      <li><a href="#" class="block rounded px-2 py-1 text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900">Test mode and live mode</a></li>
+    </ul>
+    <p class="mb-2 font-semibold text-slate-900 dark:text-white">Core concepts</p>
+    <ul class="mb-6 space-y-1">
+      <li><a href="#" class="block rounded px-2 py-1 text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900">Authentication</a></li>
+      <li><a href="#" class="block rounded px-2 py-1 text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900">Idempotency</a></li>
+      <li><a href="#" class="block rounded px-2 py-1 text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900">Errors</a></li>
+      <li><a href="#" class="block rounded px-2 py-1 text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900">Pagination</a></li>
+    </ul>
+    <p class="mb-2 font-semibold text-slate-900 dark:text-white">Guides</p>
+    <ul class="space-y-1">
+      <li><a href="#" class="block rounded px-2 py-1 text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900">Handle webhooks</a></li>
+      <li><a href="#" class="block rounded px-2 py-1 text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900">Refunds and disputes</a></li>
+      <li><a href="#" class="block rounded px-2 py-1 text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900">Go live checklist</a></li>
+    </ul>
+  </aside>
+
+  <main id="content" class="min-w-0 flex-1 px-4 py-10 lg:px-12 lg:py-14">
+    <div class="max-w-3xl">
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">Take a payment with one request.</h1>
+      <p class="mt-4 max-w-prose text-lg text-slate-600 dark:text-slate-400">The Tollgate API creates payments, captures or refunds them, and tells your server what happened through webhooks. Everything below works in test mode with no real money.</p>
+      <p class="mt-6 flex flex-wrap gap-3 text-sm">
+        <a href="#quickstart" class="rounded-md bg-teal-700 px-4 py-2 font-semibold text-white hover:bg-teal-800 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400">Make your first request</a>
+        <a href="#resources" class="rounded-md border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-900">Browse the resources</a>
+      </p>
+    </div>
+
+    <section id="quickstart" class="mt-14 max-w-3xl scroll-mt-20" aria-labelledby="qs">
+      <h2 id="qs" class="text-xl font-semibold text-slate-900 dark:text-white">Make your first payment</h2>
+      <ol class="mt-4 space-y-5">
+        <li>
+          <p><span class="font-semibold">Get a test key.</span> Open the dashboard, switch to test mode and copy the secret key. It starts with <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-sm dark:bg-slate-800">sk_test_</code>.</p>
+        </li>
+        <li>
+          <p class="mb-2"><span class="font-semibold">Create a payment.</span> Amounts are integers in the smallest currency unit, so 2000 is 20.00.</p>
+          <div class="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs dark:border-slate-800 dark:bg-slate-900">
+              <span class="font-mono text-slate-600 dark:text-slate-400"><span class="font-semibold text-emerald-700 dark:text-emerald-400">POST</span> /v1/payments</span>
+              <button type="button" id="copy" class="rounded border border-slate-300 px-2 py-0.5 font-medium hover:bg-white dark:border-slate-700 dark:hover:bg-slate-800">Copy</button>
+            </div>
+            <pre class="overflow-x-auto bg-slate-900 p-4 text-sm leading-relaxed text-slate-100"><code id="snippet" class="font-mono">curl https://api.tollgate.example/v1/payments \
+  -u sk_test_YOUR_KEY: \
+  -H "Idempotency-Key: order-1042" \
+  -d amount=2000 \
+  -d currency=eur \
+  -d source=tok_test_visa</code></pre>
+          </div>
+        </li>
+        <li>
+          <p class="mb-2"><span class="font-semibold">Read the response.</span> A successful call returns the payment with its status.</p>
+          <pre class="overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 p-4 font-mono text-sm leading-relaxed dark:border-slate-800 dark:bg-slate-900"><code>{
+  "id": "pay_test_1",
+  "object": "payment",
+  "amount": 2000,
+  "currency": "eur",
+  "status": "succeeded"
+}</code></pre>
+        </li>
+      </ol>
+      <p class="mt-5 text-sm text-slate-600 dark:text-slate-400">Reuse the same <code class="font-mono">Idempotency-Key</code> when you retry a request, so a network error never charges twice. The example host and key above are placeholders.</p>
+    </section>
+
+    <section id="resources" class="mt-14 max-w-4xl scroll-mt-20" aria-labelledby="rs">
+      <h2 id="rs" class="text-xl font-semibold text-slate-900 dark:text-white">Resources</h2>
+      <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+        <table class="w-full text-left text-sm">
+          <caption class="sr-only">API resources and their main endpoints</caption>
+          <thead class="bg-slate-50 text-slate-600 dark:bg-slate-900 dark:text-slate-400">
+            <tr><th scope="col" class="px-4 py-2 font-medium">Resource</th><th scope="col" class="px-4 py-2 font-medium">Main endpoints</th><th scope="col" class="hidden px-4 py-2 font-medium sm:table-cell">Use it to</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            <tr>
+              <th scope="row" class="px-4 py-3 align-top font-semibold"><a href="#" class="text-teal-800 underline-offset-2 hover:underline dark:text-teal-300">Payments</a></th>
+              <td class="px-4 py-3 font-mono text-xs leading-6"><span class="text-emerald-700 dark:text-emerald-400">POST</span> /v1/payments<br><span class="text-sky-700 dark:text-sky-400">GET</span> /v1/payments/{id}</td>
+              <td class="hidden px-4 py-3 sm:table-cell">Charge a customer and check the result</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-4 py-3 align-top font-semibold"><a href="#" class="text-teal-800 underline-offset-2 hover:underline dark:text-teal-300">Refunds</a></th>
+              <td class="px-4 py-3 font-mono text-xs leading-6"><span class="text-emerald-700 dark:text-emerald-400">POST</span> /v1/refunds<br><span class="text-sky-700 dark:text-sky-400">GET</span> /v1/refunds/{id}</td>
+              <td class="hidden px-4 py-3 sm:table-cell">Return all or part of a payment</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-4 py-3 align-top font-semibold"><a href="#" class="text-teal-800 underline-offset-2 hover:underline dark:text-teal-300">Customers</a></th>
+              <td class="px-4 py-3 font-mono text-xs leading-6"><span class="text-emerald-700 dark:text-emerald-400">POST</span> /v1/customers<br><span class="text-sky-700 dark:text-sky-400">GET</span> /v1/customers/{id}<br><span class="text-red-700 dark:text-red-400">DELETE</span> /v1/customers/{id}</td>
+              <td class="hidden px-4 py-3 sm:table-cell">Save payment details for later charges</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-4 py-3 align-top font-semibold"><a href="#" class="text-teal-800 underline-offset-2 hover:underline dark:text-teal-300">Webhook endpoints</a></th>
+              <td class="px-4 py-3 font-mono text-xs leading-6"><span class="text-emerald-700 dark:text-emerald-400">POST</span> /v1/webhook_endpoints<br><span class="text-sky-700 dark:text-sky-400">GET</span> /v1/events</td>
+              <td class="hidden px-4 py-3 sm:table-cell">Get told when a payment changes state</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mt-14 grid max-w-4xl gap-8 border-t border-slate-200 pt-8 sm:grid-cols-2 dark:border-slate-800" aria-label="Before you go live">
+      <div>
+        <h2 class="font-semibold text-slate-900 dark:text-white">Test cards</h2>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Use the test tokens in test mode to simulate success, a declined card and a card that needs extra authentication.</p>
+        <a href="#" class="mt-2 inline-block text-sm font-medium text-teal-800 hover:underline dark:text-teal-300">See the test tokens</a>
+      </div>
+      <div>
+        <h2 class="font-semibold text-slate-900 dark:text-white">Go live</h2>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Swap the test key for a live key, verify your webhook signatures, and walk through the checklist once.</p>
+        <a href="#" class="mt-2 inline-block text-sm font-medium text-teal-800 hover:underline dark:text-teal-300">Open the checklist</a>
+      </div>
+    </section>
+
+    <footer class="mt-16 max-w-4xl border-t border-slate-200 pt-6 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
+      Tollgate API documentation. Hostnames and keys shown here are examples.
+    </footer>
+  </main>
+</div>
+
+<script>
+  document.getElementById('copy').addEventListener('click', function () {
+    var b = this, t = document.getElementById('snippet').textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+      b.textContent = 'Copied';
+    }, function () { b.textContent = 'Select and copy'; });
+    setTimeout(function () { b.textContent = 'Copy'; }, 1800);
+  });
+</script>
+</body>
+</html>

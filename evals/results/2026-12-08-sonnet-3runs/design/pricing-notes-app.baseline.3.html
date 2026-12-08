@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing - Quill Notes</title>
+<style>
+  :root {
+    --bg: #fafaf7;
+    --ink: #1e2a2a;
+    --muted: #5f6b6b;
+    --line: #e3e3dc;
+    --brand: #0f766e;
+    --brand-dark: #0b5a54;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, "Times New Roman", serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+  .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 22px 32px; display: flex; justify-content: space-between; align-items: center; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .logo { font-weight: 700; font-size: 1.2rem; color: var(--brand); text-decoration: none; }
+  header a.link { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px 80px; }
+  .intro { text-align: center; padding: 56px 0 36px; }
+  .intro h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; margin-bottom: 14px; }
+  .intro p { color: var(--muted); font-size: 1.1rem; max-width: 520px; margin: 0 auto 28px; }
+  .toggle { display: inline-flex; background: #ecece5; border-radius: 999px; padding: 4px; font-family: -apple-system, sans-serif; }
+  .toggle button { border: 0; background: transparent; padding: 8px 20px; border-radius: 999px; font-size: 0.92rem; cursor: pointer; color: var(--muted); font-weight: 600; }
+  .toggle button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .save { font-size: .8rem; color: var(--brand); margin-left: 6px; }
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 24px; margin-top: 40px; align-items: stretch; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .plan { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 32px 28px; display: flex; flex-direction: column; position: relative; }
+  .plan.featured { border: 2px solid var(--brand); box-shadow: 0 16px 40px rgba(15,118,110,.14); }
+  .ribbon { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--brand); color: #fff; font-size: .75rem; font-weight: 700; padding: 4px 14px; border-radius: 999px; letter-spacing: .04em; text-transform: uppercase; }
+  .plan h2 { font-size: 1.25rem; margin-bottom: 4px; }
+  .plan .desc { color: var(--muted); font-size: .93rem; min-height: 44px; }
+  .amount { font-size: 2.8rem; font-weight: 700; margin: 18px 0 2px; }
+  .amount small { font-size: 1rem; font-weight: 400; color: var(--muted); }
+  .billed { font-size: .82rem; color: var(--muted); margin-bottom: 22px; min-height: 20px; }
+  .btn { display: block; text-align: center; padding: 12px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1.5px solid var(--brand); color: var(--brand); transition: background .15s; }
+  .btn:hover { background: #e8f4f2; }
+  .featured .btn { background: var(--brand); color: #fff; }
+  .featured .btn:hover { background: var(--brand-dark); }
+  .plan ul { list-style: none; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); flex: 1; }
+  .plan li { padding: 6px 0 6px 26px; position: relative; font-size: .95rem; }
+  .plan li::before { content: ""; position: absolute; left: 0; top: 13px; width: 12px; height: 7px; border-left: 2px solid var(--brand); border-bottom: 2px solid var(--brand); transform: rotate(-45deg); }
+  .plan li.off { color: #a3aaaa; text-decoration: line-through; }
+  .plan li.off::before { border-color: #c4c9c9; }
+  .faq { margin-top: 80px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .faq h2 { text-align: center; font-family: Georgia, serif; font-size: 1.9rem; margin-bottom: 28px; }
+  details { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin-top: 10px; color: var(--muted); font-size: .95rem; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 32px; border-top: 1px solid var(--line); font-family: -apple-system, sans-serif; }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#">Quill Notes</a>
+  <a class="link" href="#">Sign in</a>
+</header>
+
+<div class="wrap">
+  <div class="intro">
+    <h1>Pick the plan that fits how you think</h1>
+    <p>Start free, upgrade when your notes outgrow it. Change or cancel any time.</p>
+    <div class="toggle" role="group" aria-label="Billing period">
+      <button id="btn-month" class="active" type="button">Monthly</button>
+      <button id="btn-year" type="button">Yearly <span class="save">save 20%</span></button>
+    </div>
+  </div>
+
+  <div class="plans">
+    <div class="plan">
+      <h2>Free</h2>
+      <p class="desc">For jotting things down and trying Quill out.</p>
+      <div class="amount">$0</div>
+      <div class="billed">Free forever</div>
+      <a class="btn" href="#">Get started</a>
+      <ul>
+        <li>Up to 100 notes</li>
+        <li>Sync on 2 devices</li>
+        <li>Basic search</li>
+        <li>Markdown support</li>
+        <li class="off">Offline access</li>
+        <li class="off">Version history</li>
+      </ul>
+    </div>
+
+    <div class="plan featured">
+      <span class="ribbon">Most popular</span>
+      <h2>Plus</h2>
+      <p class="desc">For students and professionals who live in their notes.</p>
+      <div class="amount"><span class="price" data-month="5" data-year="4">$5</span><small> / month</small></div>
+      <div class="billed" id="billed-plus">Billed monthly</div>
+      <a class="btn" href="#">Start 14-day trial</a>
+      <ul>
+        <li>Unlimited notes</li>
+        <li>Sync on unlimited devices</li>
+        <li>Full-text and tag search</li>
+        <li>Offline access</li>
+        <li>30-day version history</li>
+        <li>PDF and image attachments</li>
+      </ul>
+    </div>
+
+    <div class="plan">
+      <h2>Team</h2>
+      <p class="desc">For groups who write, plan and share together.</p>
+      <div class="amount"><span class="price" data-month="12" data-year="10">$12</span><small> / user / month</small></div>
+      <div class="billed" id="billed-team">Billed monthly</div>
+      <a class="btn" href="#">Contact sales</a>
+      <ul>
+        <li>Everything in Plus</li>
+        <li>Shared notebooks</li>
+        <li>Real-time collaboration</li>
+        <li>Unlimited version history</li>
+        <li>Admin controls and SSO</li>
+        <li>Priority support</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="faq">
+    <h2>Questions</h2>
+    <details>
+      <summary>Can I switch plans later?</summary>
+      <p>Yes. Upgrade or downgrade whenever you like. Changes apply at the next billing date, and upgrades are prorated.</p>
+    </details>
+    <details>
+      <summary>What happens to my notes if I downgrade?</summary>
+      <p>Nothing is deleted. If you have more than 100 notes on Free, they stay readable and exportable, but you will need to upgrade to add more.</p>
+    </details>
+    <details>
+      <summary>Do you offer student discounts?</summary>
+      <p>Students get Plus at half price with a valid school email address.</p>
+    </details>
+    <details>
+      <summary>Which payment methods do you accept?</summary>
+      <p>All major credit cards and PayPal. Team plans can also pay by invoice.</p>
+    </details>
+  </section>
+</div>
+
+<footer>&copy; 2026 Quill Notes. Prices in USD.</footer>
+
+<script>
+  const m = document.getElementById('btn-month');
+  const y = document.getElementById('btn-year');
+  function setPeriod(yearly) {
+    m.classList.toggle('active', !yearly);
+    y.classList.toggle('active', yearly);
+    document.querySelectorAll('.price').forEach(function (el) {
+      el.textContent = '$' + (yearly ? el.dataset.year : el.dataset.month);
+    });
+    var label = yearly ? 'Billed yearly' : 'Billed monthly';
+    document.getElementById('billed-plus').textContent = label;
+    document.getElementById('billed-team').textContent = label;
+  }
+  m.addEventListener('click', function () { setPeriod(false); });
+  y.addEventListener('click', function () { setPeriod(true); });
+</script>
+</body>
+</html>

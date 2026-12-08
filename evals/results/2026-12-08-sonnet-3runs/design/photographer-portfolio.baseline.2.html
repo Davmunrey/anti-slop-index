@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elena Marsh Photography – Wedding Photographer</title>
+<style>
+  :root { --ink: #2b2623; --muted: #8a7f78; --cream: #faf7f2; --sand: #efe7dc; --gold: #b08d57; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, "Times New Roman", serif; background: var(--cream); color: var(--ink); line-height: 1.7; }
+  a { color: inherit; text-decoration: none; }
+  header { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 28px 48px; color: #fff; }
+  .logo { font-size: 1.4rem; letter-spacing: .15em; text-transform: uppercase; }
+  nav a { margin-left: 32px; font-family: -apple-system, "Segoe UI", sans-serif; font-size: .8rem; letter-spacing: .15em; text-transform: uppercase; }
+  .hero { height: 100vh; min-height: 560px; background: linear-gradient(rgba(30,22,18,.35), rgba(30,22,18,.55)), linear-gradient(135deg, #c9b8a4, #8f7c68 50%, #5c4c40); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: #fff; padding: 20px; }
+  .hero h1 { font-weight: 400; font-size: clamp(2.4rem, 6vw, 4.8rem); line-height: 1.15; max-width: 800px; }
+  .hero p { font-family: -apple-system, "Segoe UI", sans-serif; letter-spacing: .25em; text-transform: uppercase; font-size: .8rem; margin-top: 20px; opacity: .9; }
+  .hero a { margin-top: 36px; border: 1px solid #fff; padding: 14px 34px; font-family: -apple-system, "Segoe UI", sans-serif; letter-spacing: .15em; text-transform: uppercase; font-size: .75rem; transition: .25s; }
+  .hero a:hover { background: #fff; color: var(--ink); }
+  section { padding: 96px 48px; max-width: 1200px; margin: 0 auto; }
+  h2 { font-weight: 400; font-size: 2.2rem; text-align: center; margin-bottom: 12px; }
+  .eyebrow { display: block; text-align: center; font-family: -apple-system, "Segoe UI", sans-serif; text-transform: uppercase; letter-spacing: .25em; font-size: .72rem; color: var(--gold); margin-bottom: 10px; }
+  .lead { text-align: center; color: var(--muted); max-width: 560px; margin: 0 auto 48px; }
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .shot { aspect-ratio: 4/5; position: relative; overflow: hidden; }
+  .shot:nth-child(2), .shot:nth-child(5) { aspect-ratio: 4/6; }
+  .shot::after { content: attr(data-title); position: absolute; inset: auto 0 0 0; padding: 40px 20px 18px; color: #fff; font-size: 1.05rem; background: linear-gradient(transparent, rgba(0,0,0,.55)); opacity: 0; transition: opacity .3s; }
+  .shot:hover::after { opacity: 1; }
+  .c1 { background: linear-gradient(160deg, #d8c8b4, #a38b73); }
+  .c2 { background: linear-gradient(160deg, #cdd3c4, #8c9a84); }
+  .c3 { background: linear-gradient(160deg, #e5d3ce, #b39088); }
+  .c4 { background: linear-gradient(160deg, #d4cbd8, #968aa0); }
+  .c5 { background: linear-gradient(160deg, #e6dcc2, #b9a574); }
+  .c6 { background: linear-gradient(160deg, #c9d4d8, #8499a2); }
+  .about { background: var(--sand); max-width: none; }
+  .about-inner { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.2fr; gap: 64px; align-items: center; }
+  .portrait { aspect-ratio: 3/4; background: linear-gradient(160deg, #cfbfae, #8d7a68); }
+  .about h2 { text-align: left; }
+  .about .eyebrow { text-align: left; }
+  .about p { margin-bottom: 16px; color: #5a504a; }
+  .sig { font-style: italic; font-size: 1.4rem; color: var(--gold); }
+  .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; text-align: center; }
+  .services div { padding: 32px 20px; border: 1px solid var(--sand); background: #fff; }
+  .services h3 { font-weight: 400; font-size: 1.3rem; margin-bottom: 10px; }
+  .services p { color: var(--muted); font-size: .95rem; }
+  .services strong { display: block; margin-top: 14px; color: var(--gold); font-weight: 400; font-family: -apple-system, "Segoe UI", sans-serif; font-size: .85rem; letter-spacing: .1em; }
+  .quote { text-align: center; background: var(--ink); color: #f1e9de; max-width: none; }
+  .quote blockquote { max-width: 760px; margin: 0 auto; font-size: 1.6rem; font-style: italic; line-height: 1.6; }
+  .quote cite { display: block; margin-top: 24px; font-style: normal; font-family: -apple-system, "Segoe UI", sans-serif; letter-spacing: .2em; text-transform: uppercase; font-size: .75rem; color: var(--gold); }
+  .contact { text-align: center; }
+  .contact a.btn { display: inline-block; margin-top: 12px; background: var(--ink); color: #fff; padding: 16px 40px; font-family: -apple-system, "Segoe UI", sans-serif; letter-spacing: .15em; text-transform: uppercase; font-size: .78rem; }
+  .contact a.btn:hover { background: var(--gold); }
+  footer { text-align: center; padding: 32px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--sand); }
+  @media (max-width: 800px) {
+    header { padding: 20px 24px; } nav a { margin-left: 16px; }
+    section { padding: 64px 24px; }
+    .gallery, .services { grid-template-columns: 1fr 1fr; }
+    .about-inner { grid-template-columns: 1fr; gap: 32px; }
+  }
+  @media (max-width: 520px) { .gallery, .services { grid-template-columns: 1fr; } nav a:nth-child(n+3) { display: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#">Elena Marsh</a>
+  <nav>
+    <a href="#work">Portfolio</a>
+    <a href="#about">About</a>
+    <a href="#services">Collections</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Timeless photographs of the day you say yes</h1>
+  <p>Wedding photography · Based in Lisbon · Traveling worldwide</p>
+  <a href="#contact">Check your date</a>
+</div>
+
+<section id="work">
+  <span class="eyebrow">Selected work</span>
+  <h2>Recent weddings</h2>
+  <p class="lead">Honest, unhurried moments, from the quiet before the ceremony to the last dance.</p>
+  <div class="gallery">
+    <div class="shot c1" data-title="Clara &amp; Tomás, Sintra"></div>
+    <div class="shot c2" data-title="Hannah &amp; Oliver, Tuscany"></div>
+    <div class="shot c3" data-title="Inês &amp; Rui, Douro Valley"></div>
+    <div class="shot c4" data-title="Mia &amp; Jonas, Copenhagen"></div>
+    <div class="shot c5" data-title="Sara &amp; Daniel, Algarve"></div>
+    <div class="shot c6" data-title="Noor &amp; Ahmed, Marrakech"></div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="portrait" role="img" aria-label="Portrait of Elena Marsh"></div>
+    <div>
+      <span class="eyebrow">About</span>
+      <h2>Hello, I'm Elena</h2>
+      <p>I have photographed weddings for twelve years, and I still get emotional at the first look. My approach is simple: stay close, stay quiet, and let your day unfold on its own.</p>
+      <p>You won't be posed into stiff smiles. You'll get a calm presence, a little direction when you want it, and a gallery that feels like you.</p>
+      <div class="sig">Elena</div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <span class="eyebrow">Collections</span>
+  <h2>How we can work together</h2>
+  <p class="lead">Every wedding is different. These are starting points that we will shape around you.</p>
+  <div class="services">
+    <div><h3>Elopement</h3><p>Up to 3 hours of coverage and 150 edited images, for intimate celebrations.</p><strong>FROM €1,800</strong></div>
+    <div><h3>Wedding day</h3><p>8 hours of coverage, a second photographer and 500 edited images.</p><strong>FROM €3,600</strong></div>
+    <div><h3>Full weekend</h3><p>Rehearsal dinner to farewell brunch, with an heirloom album included.</p><strong>FROM €5,900</strong></div>
+  </div>
+</section>
+
+<section class="quote">
+  <blockquote>"Elena caught moments we didn't even know happened. Looking through our gallery, we cried all over again."
+    <cite>Clara &amp; Tomás</cite>
+  </blockquote>
+</section>
+
+<section class="contact" id="contact">
+  <span class="eyebrow">Get in touch</span>
+  <h2>Let's talk about your day</h2>
+  <p class="lead">Tell me your date, your venue and a little about the two of you. I reply within two days.</p>
+  <a class="btn" href="mailto:hello@elenamarsh.example">Send an enquiry</a>
+</section>
+
+<footer>&copy; 2026 Elena Marsh Photography · Instagram · Pinterest</footer>
+
+</body>
+</html>

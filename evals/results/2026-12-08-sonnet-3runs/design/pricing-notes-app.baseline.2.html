@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jotly Pricing</title>
+<style>
+  :root { --accent: #7c3aed; --accent-dark: #6d28d9; --dark: #1e1b4b; --gray: #6b7280; --border: #e5e7eb; --bg: #faf5ff; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--dark); line-height: 1.5; }
+  header { text-align: center; padding: 64px 20px 32px; }
+  header h1 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 12px; }
+  header p { color: var(--gray); font-size: 1.1rem; max-width: 520px; margin: 0 auto; }
+  .toggle { display: inline-flex; margin-top: 28px; background: #fff; border: 1px solid var(--border); border-radius: 99px; padding: 4px; }
+  .toggle input { display: none; }
+  .toggle label { padding: 8px 20px; border-radius: 99px; cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--gray); }
+  #monthly:checked ~ label[for="monthly"], #yearly:checked ~ label[for="yearly"] { background: var(--accent); color: #fff; }
+  .save { font-size: .75rem; opacity: .85; margin-left: 4px; }
+  .plans { max-width: 1040px; margin: 24px auto 0; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; align-items: stretch; }
+  .plan { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 32px 28px; display: flex; flex-direction: column; position: relative; }
+  .plan.featured { border: 2px solid var(--accent); box-shadow: 0 16px 40px rgba(124,58,237,.18); }
+  .badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: .75rem; font-weight: 700; padding: 4px 14px; border-radius: 99px; letter-spacing: .04em; }
+  .plan h2 { font-size: 1.3rem; }
+  .desc { color: var(--gray); font-size: .95rem; margin: 6px 0 20px; min-height: 44px; }
+  .price { font-size: 2.8rem; font-weight: 800; }
+  .price small { font-size: 1rem; font-weight: 500; color: var(--gray); }
+  .yearly-price { display: none; }
+  #yearly:checked ~ .plans .monthly-price { display: none; }
+  #yearly:checked ~ .plans .yearly-price { display: inline; }
+  .billing { color: var(--gray); font-size: .85rem; margin-bottom: 24px; }
+  .btn { display: block; text-align: center; padding: 12px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1px solid var(--accent); color: var(--accent); background: #fff; margin-bottom: 24px; }
+  .btn:hover { background: #f3e8ff; }
+  .featured .btn { background: var(--accent); color: #fff; }
+  .featured .btn:hover { background: var(--accent-dark); }
+  ul { list-style: none; }
+  li { padding: 7px 0 7px 26px; position: relative; font-size: .95rem; }
+  li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+  li.off { color: #9ca3af; }
+  li.off::before { content: "–"; color: #d1d5db; }
+  .faq { max-width: 720px; margin: 72px auto 0; padding: 0 20px 80px; }
+  .faq h2 { text-align: center; margin-bottom: 24px; }
+  details { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin-top: 10px; color: var(--gray); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Simple pricing for every thinker</h1>
+  <p>Start free. Upgrade when your notes outgrow it. Cancel any time.</p>
+</header>
+
+<div style="text-align:center">
+<div class="toggle">
+  <input type="radio" name="billing" id="monthly" checked>
+  <input type="radio" name="billing" id="yearly">
+  <label for="monthly">Monthly</label>
+  <label for="yearly">Yearly <span class="save">save 20%</span></label>
+</div>
+</div>
+
+<!-- radios are siblings of .plans so the CSS selectors work -->
+<div style="text-align:center;display:none"></div>
+
+<main>
+<div class="plans-wrap">
+</div>
+</main>
+
+<script>
+  // Move the radios so the sibling selectors reach the plans container
+  const t = document.querySelector('.toggle');
+  const m = document.getElementById('monthly');
+  const y = document.getElementById('yearly');
+  const wrap = document.createElement('div');
+  wrap.className = 'switch-host';
+  t.parentNode.insertBefore(wrap, t.parentNode.nextSibling);
+</script>
+
+<div style="display:none"></div>
+
+<section class="plans" id="plans">
+  <article class="plan">
+    <h2>Free</h2>
+    <p class="desc">For casual notes and getting started.</p>
+    <div class="price">$0<small> / forever</small></div>
+    <p class="billing">No card required</p>
+    <a class="btn" href="#">Get started</a>
+    <ul>
+      <li>Up to 100 notes</li>
+      <li>Sync across 2 devices</li>
+      <li>Basic formatting and tags</li>
+      <li>Search by title</li>
+      <li class="off">Full-text and image search</li>
+      <li class="off">Collaboration</li>
+    </ul>
+  </article>
+
+  <article class="plan featured">
+    <span class="badge">MOST POPULAR</span>
+    <h2>Pro</h2>
+    <p class="desc">For people who live in their notes.</p>
+    <div class="price"><span class="monthly-price">$8</span><span class="yearly-price">$6.40</span><small> / month</small></div>
+    <p class="billing"><span class="monthly-price">Billed monthly</span><span class="yearly-price">$76.80 billed yearly</span></p>
+    <a class="btn" href="#">Start 14-day trial</a>
+    <ul>
+      <li>Unlimited notes</li>
+      <li>Sync on unlimited devices</li>
+      <li>Full-text and image search</li>
+      <li>Offline mode</li>
+      <li>Version history (30 days)</li>
+      <li class="off">Team workspaces</li>
+    </ul>
+  </article>
+
+  <article class="plan">
+    <h2>Team</h2>
+    <p class="desc">For groups that think together.</p>
+    <div class="price"><span class="monthly-price">$14</span><span class="yearly-price">$11.20</span><small> / user / month</small></div>
+    <p class="billing"><span class="monthly-price">Billed monthly</span><span class="yearly-price">Billed yearly</span></p>
+    <a class="btn" href="#">Contact sales</a>
+    <ul>
+      <li>Everything in Pro</li>
+      <li>Shared workspaces</li>
+      <li>Real-time collaboration</li>
+      <li>Admin controls and SSO</li>
+      <li>Unlimited version history</li>
+      <li>Priority support</li>
+    </ul>
+  </article>
+</section>
+
+<section class="faq">
+  <h2>Questions</h2>
+  <details><summary>Can I change plans later?</summary><p>Yes. Upgrade or downgrade at any time and we'll prorate the difference.</p></details>
+  <details><summary>What happens to my notes if I downgrade?</summary><p>Nothing is deleted. Notes over the Free limit become read-only until you upgrade or remove some.</p></details>
+  <details><summary>Do you offer student discounts?</summary><p>Yes. Students get Pro for 50% off with a valid school email.</p></details>
+</section>
+
+<script>
+  // Toggle prices using a class on the body, simple and reliable
+  const plans = document.getElementById('plans');
+  function update() {
+    document.body.classList.toggle('yearly-on', y.checked);
+  }
+  m.addEventListener('change', update);
+  y.addEventListener('change', update);
+</script>
+<style>
+  body.yearly-on .monthly-price { display: none; }
+  body.yearly-on .yearly-price { display: inline; }
+  .toggle label { transition: background .2s; }
+  #monthly:checked ~ label[for="monthly"], #yearly:checked ~ label[for="yearly"] { background: var(--accent); color: #fff; }
+</style>
+</body>
+</html>

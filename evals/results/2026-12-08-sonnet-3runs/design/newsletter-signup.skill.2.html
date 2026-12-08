@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sill &amp; Stoop: a weekly email for people who garden without a garden</title>
+<style>
+:root{
+  --leaf:#1f4a2c;        /* text, form border */
+  --mist:#eaf0e3;        /* page ground */
+  --tomato:#cf3b26;      /* submit button and errors only */
+  --ink:#17231b;
+  --ink-2:#4d5e52;
+  --white:#fff;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mist);color:var(--ink);font-family:var(--sans);line-height:1.6}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:3px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+.mast{padding:24px 0;font-weight:800;letter-spacing:-.01em;color:var(--leaf);font-size:1.15rem}
+
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:72px;padding:48px 0 96px;align-items:start}
+h1{font-size:clamp(2.1rem,4.6vw,3.4rem);line-height:1.06;letter-spacing:-.03em;margin:0 0 20px;color:var(--leaf)}
+.lede{font-size:1.15rem;max-width:44ch;margin:0 0 32px;color:var(--ink-2)}
+
+form{background:var(--white);border:2px solid var(--leaf);padding:28px;border-radius:4px}
+form h2{font-size:1.15rem;margin:0 0 4px}
+form .hint{margin:0 0 20px;font-size:.9rem;color:var(--ink-2)}
+label{display:block;font-weight:650;font-size:.92rem;margin-bottom:6px}
+.field{margin-bottom:20px}
+input[type=email],select{width:100%;font:inherit;padding:12px 12px;border:1.5px solid #8a9a8e;border-radius:3px;background:#fff;color:var(--ink)}
+input[type=email]:focus,select:focus{outline:3px solid var(--leaf);outline-offset:1px;border-color:var(--leaf)}
+.opt{font-weight:400;color:var(--ink-2)}
+button{width:100%;font:inherit;font-weight:700;background:var(--tomato);color:#fff;border:0;border-radius:3px;padding:14px;cursor:pointer}
+button:hover{background:#b3301d}
+.fine{font-size:.82rem;color:var(--ink-2);margin:14px 0 0}
+.err{color:var(--tomato);font-size:.88rem;margin:6px 0 0;display:none}
+.err.show{display:block}
+.done{display:none}
+.done.show{display:block}
+.done h2{margin-top:0}
+
+.inside h2{font-size:1.2rem;margin:0 0 6px;color:var(--leaf)}
+.inside p.sm{margin:0 0 24px;color:var(--ink-2);font-size:.95rem}
+.inside ol{margin:0;padding:0;list-style:none;border-top:2px solid var(--leaf)}
+.inside li{padding:16px 0;border-bottom:1px solid #c3cfbf}
+.inside li b{display:block}
+.inside li span{color:var(--ink-2);font-size:.95rem}
+.inside .not{margin-top:28px;font-size:.95rem}
+
+@media (max-width:800px){
+  .grid{grid-template-columns:1fr;gap:40px;padding-top:24px;padding-bottom:64px}
+  form{padding:20px}
+}
+@media (prefers-reduced-motion:no-preference){
+  button{transition:background-color .15s ease-out}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mast">Sill &amp; Stoop</div>
+
+  <main class="grid">
+    <div>
+      <h1>Grow food on a windowsill, a stoop or a shared roof</h1>
+      <p class="lede">One email a week for people who garden in very little space: what to sow now, what to do with a north-facing balcony, and which containers are worth buying.</p>
+
+      <div class="inside">
+        <h2>What each issue has</h2>
+        <p class="sm">Short enough to read before the kettle boils.</p>
+        <ol>
+          <li><b>This week's job</b><span>One task for your space, tied to the season.</span></li>
+          <li><b>A small-space fix</b><span>Drainage, light, wind, a neighbour's shade: one problem and what to try.</span></li>
+          <li><b>Reader question</b><span>Answered in a paragraph, with what we would do ourselves.</span></li>
+        </ol>
+        <p class="not">No ads in the email, and your address is not shared with anyone.</p>
+      </div>
+    </div>
+
+    <div>
+      <form id="f" novalidate>
+        <div id="formbody">
+          <h2>Get the next issue</h2>
+          <p class="hint">Free. Leave any time with one click.</p>
+
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="emailerr">
+            <p class="err" id="emailerr" role="alert">Enter an email address like name@example.com.</p>
+          </div>
+
+          <div class="field">
+            <label for="space">Where do you grow? <span class="opt">(optional)</span></label>
+            <select id="space" name="space">
+              <option value="">Skip this</option>
+              <option>Windowsill or indoors</option>
+              <option>Balcony</option>
+              <option>Stoop, steps or front yard</option>
+              <option>Rooftop</option>
+              <option>Community plot</option>
+              <option>Not growing yet</option>
+            </select>
+          </div>
+
+          <button type="submit">Send me the weekly email</button>
+          <p class="fine">We will email you a link to confirm. Nothing is sent until you click it.</p>
+        </div>
+
+        <div class="done" id="done" role="status">
+          <h2>Check your inbox</h2>
+          <p>We sent a confirmation link to <b id="who"></b>. Click it and the first issue is on its way.</p>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  var f=document.getElementById('f'),email=document.getElementById('email'),err=document.getElementById('emailerr');
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+    err.classList.toggle('show',!ok);
+    email.setAttribute('aria-invalid',ok?'false':'true');
+    if(!ok){email.focus();return;}
+    /* Replace with a real request to your mailing provider. */
+    document.getElementById('who').textContent=email.value.trim();
+    document.getElementById('formbody').style.display='none';
+    document.getElementById('done').classList.add('show');
+  });
+})();
+</script>
+</body>
+</html>

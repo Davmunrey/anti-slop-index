@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paywise API Documentation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+      <div class="flex items-center gap-8">
+        <a href="#" class="text-lg font-bold text-indigo-600">Paywise <span class="font-medium text-slate-500">Docs</span></a>
+        <nav class="hidden gap-6 text-sm font-medium text-slate-600 md:flex">
+          <a href="#" class="hover:text-slate-900">Guides</a>
+          <a href="#" class="hover:text-slate-900">API reference</a>
+          <a href="#" class="hover:text-slate-900">SDKs</a>
+          <a href="#" class="hover:text-slate-900">Changelog</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-500 sm:flex">
+          <span>Search docs</span>
+          <kbd class="rounded border border-slate-300 bg-white px-1.5 text-xs">⌘K</kbd>
+        </div>
+        <a href="#" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="bg-gradient-to-b from-indigo-50 to-white">
+    <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+      <div>
+        <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-indigo-600">Payments API v2</p>
+        <h1 class="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">Accept payments with a few lines of code</h1>
+        <p class="mt-5 max-w-xl text-lg text-slate-600">Create charges, manage subscriptions, and send payouts with a predictable REST API. Test everything in sandbox before you go live.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="#" class="rounded-lg bg-indigo-600 px-5 py-3 font-semibold text-white shadow-sm hover:bg-indigo-700">Quickstart</a>
+          <a href="#" class="rounded-lg border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-700 hover:bg-slate-50">API reference</a>
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-xl bg-slate-900 shadow-xl">
+        <div class="flex items-center gap-2 border-b border-slate-700 px-4 py-3">
+          <span class="h-3 w-3 rounded-full bg-red-400"></span>
+          <span class="h-3 w-3 rounded-full bg-yellow-400"></span>
+          <span class="h-3 w-3 rounded-full bg-green-400"></span>
+          <span class="ml-3 text-xs text-slate-400">Create a charge</span>
+        </div>
+<pre class="overflow-x-auto p-5 text-sm leading-relaxed text-slate-200"><code>curl https://api.paywise.example/v2/charges \
+  -u sk_test_your_key: \
+  -d amount=2500 \
+  -d currency=usd \
+  -d source=tok_visa \
+  -d description="Order #1042"</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+    <h2 class="text-2xl font-bold text-slate-900">Start building</h2>
+    <p class="mt-2 text-slate-600">Pick a guide to get your first payment working.</p>
+    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-100 text-xl">⚡</div>
+        <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Quickstart</h3>
+        <p class="mt-2 text-sm text-slate-600">Get API keys and make your first test charge in five minutes.</p>
+      </a>
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-100 text-xl">💳</div>
+        <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Accept a payment</h3>
+        <p class="mt-2 text-sm text-slate-600">Cards, wallets and bank debits through one checkout flow.</p>
+      </a>
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-100 text-xl">🔁</div>
+        <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Subscriptions</h3>
+        <p class="mt-2 text-sm text-slate-600">Recurring billing, trials, proration and invoices.</p>
+      </a>
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-100 text-xl">🔔</div>
+        <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Webhooks</h3>
+        <p class="mt-2 text-sm text-slate-600">React to payment events and verify signatures securely.</p>
+      </a>
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-100 text-xl">↩️</div>
+        <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Refunds and disputes</h3>
+        <p class="mt-2 text-sm text-slate-600">Issue refunds and respond to chargebacks with evidence.</p>
+      </a>
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-100 text-xl">🧪</div>
+        <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Testing</h3>
+        <p class="mt-2 text-sm text-slate-600">Test cards, sandbox data and simulated failures.</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="border-y border-slate-200 bg-slate-50">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <h2 class="text-2xl font-bold text-slate-900">Official libraries</h2>
+      <p class="mt-2 text-slate-600">Use the language you already work in.</p>
+      <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <a href="#" class="rounded-lg border border-slate-200 bg-white px-4 py-4 text-center text-sm font-medium hover:border-indigo-300">Node.js</a>
+        <a href="#" class="rounded-lg border border-slate-200 bg-white px-4 py-4 text-center text-sm font-medium hover:border-indigo-300">Python</a>
+        <a href="#" class="rounded-lg border border-slate-200 bg-white px-4 py-4 text-center text-sm font-medium hover:border-indigo-300">Ruby</a>
+        <a href="#" class="rounded-lg border border-slate-200 bg-white px-4 py-4 text-center text-sm font-medium hover:border-indigo-300">PHP</a>
+        <a href="#" class="rounded-lg border border-slate-200 bg-white px-4 py-4 text-center text-sm font-medium hover:border-indigo-300">Go</a>
+        <a href="#" class="rounded-lg border border-slate-200 bg-white px-4 py-4 text-center text-sm font-medium hover:border-indigo-300">Java</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+    <div class="grid gap-8 md:grid-cols-3">
+      <div>
+        <h3 class="font-semibold text-slate-900">API status</h3>
+        <p class="mt-2 flex items-center gap-2 text-sm text-slate-600"><span class="h-2.5 w-2.5 rounded-full bg-green-500"></span> All systems operational</p>
+      </div>
+      <div>
+        <h3 class="font-semibold text-slate-900">Latest changelog</h3>
+        <p class="mt-2 text-sm text-slate-600">Added <code class="rounded bg-slate-100 px-1">payment_method_options</code> to the charges endpoint.</p>
+      </div>
+      <div>
+        <h3 class="font-semibold text-slate-900">Need help?</h3>
+        <p class="mt-2 text-sm text-slate-600">Talk to our developer support team, available 24/7.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t border-slate-200">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-slate-500 sm:flex-row sm:px-6">
+      <p>&copy; 2026 Paywise. All rights reserved.</p>
+      <div class="flex gap-5">
+        <a href="#" class="hover:text-slate-800">Status</a>
+        <a href="#" class="hover:text-slate-800">Terms</a>
+        <a href="#" class="hover:text-slate-800">Privacy</a>
+        <a href="#" class="hover:text-slate-800">Support</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

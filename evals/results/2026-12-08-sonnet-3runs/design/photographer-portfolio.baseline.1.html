@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elena Marsh Photography - Wedding Photographer</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #2b2622; background: #faf7f3; line-height: 1.7; }
+  a { color: inherit; text-decoration: none; }
+  header { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 28px 48px; color: #fff; }
+  .logo { font-size: 1.4rem; letter-spacing: .12em; text-transform: uppercase; }
+  nav a { margin-left: 28px; font-size: .85rem; letter-spacing: .15em; text-transform: uppercase; font-family: Helvetica, Arial, sans-serif; }
+  .hero { height: 100vh; min-height: 560px; background: linear-gradient(rgba(30,22,18,.35), rgba(30,22,18,.55)), linear-gradient(135deg, #c9a99a, #8a6f62 60%, #4d3b33); display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; }
+  .hero h1 { font-weight: 400; font-size: 3.6rem; letter-spacing: .04em; line-height: 1.2; }
+  .hero p { margin: 18px 0 34px; font-style: italic; font-size: 1.2rem; opacity: .9; }
+  .btn { display: inline-block; border: 1px solid #fff; padding: 14px 34px; letter-spacing: .18em; text-transform: uppercase; font-size: .8rem; font-family: Helvetica, Arial, sans-serif; transition: .25s; }
+  .btn:hover { background: #fff; color: #2b2622; }
+  section { padding: 96px 48px; max-width: 1200px; margin: 0 auto; }
+  h2 { font-weight: 400; font-size: 2.2rem; text-align: center; margin-bottom: 12px; }
+  .kicker { text-align: center; font-family: Helvetica, Arial, sans-serif; font-size: .75rem; letter-spacing: .25em; text-transform: uppercase; color: #a08373; margin-bottom: 10px; }
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; }
+  .shot { aspect-ratio: 4/5; position: relative; overflow: hidden; }
+  .shot:nth-child(2), .shot:nth-child(5) { aspect-ratio: 4/6; }
+  .shot div { position: absolute; inset: 0; transition: transform .6s; }
+  .shot:hover div { transform: scale(1.05); }
+  .shot span { position: absolute; left: 16px; bottom: 14px; color: #fff; font-size: .95rem; font-style: italic; text-shadow: 0 1px 6px rgba(0,0,0,.4); }
+  .g1 { background: linear-gradient(160deg, #e7d3c7, #b48c7a); }
+  .g2 { background: linear-gradient(160deg, #cfd8cc, #7f9582); }
+  .g3 { background: linear-gradient(160deg, #e9e0d2, #b9a384); }
+  .g4 { background: linear-gradient(160deg, #d6cdd6, #8c7a8e); }
+  .g5 { background: linear-gradient(160deg, #e5cfc0, #9c6f58); }
+  .g6 { background: linear-gradient(160deg, #cbd3dc, #75869a); }
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .portrait { aspect-ratio: 4/5; background: linear-gradient(160deg, #d9c0b0, #8a6a5a); }
+  .about h2 { text-align: left; }
+  .about p { margin-bottom: 16px; color: #5a504a; }
+  .about .kicker { text-align: left; }
+  .quotes { background: #efe7de; max-width: none; }
+  .quotes .inner { max-width: 760px; margin: 0 auto; text-align: center; }
+  blockquote { font-size: 1.4rem; font-style: italic; margin-bottom: 18px; }
+  cite { font-family: Helvetica, Arial, sans-serif; font-size: .8rem; letter-spacing: .15em; text-transform: uppercase; color: #a08373; font-style: normal; }
+  .contact { text-align: center; }
+  .contact p { max-width: 520px; margin: 0 auto 32px; color: #5a504a; }
+  .contact .btn { border-color: #2b2622; }
+  .contact .btn:hover { background: #2b2622; color: #fff; }
+  footer { text-align: center; padding: 32px; font-family: Helvetica, Arial, sans-serif; font-size: .8rem; color: #8b7f77; }
+  @media (max-width: 800px) {
+    header { padding: 20px; } nav { display: none; }
+    .hero h1 { font-size: 2.3rem; }
+    section { padding: 64px 20px; }
+    .gallery { grid-template-columns: 1fr 1fr; }
+    .about { grid-template-columns: 1fr; gap: 32px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#">Elena Marsh</a>
+  <nav><a href="#work">Portfolio</a><a href="#about">About</a><a href="#kind">Kind words</a><a href="#contact">Contact</a></nav>
+</header>
+
+<div class="hero">
+  <div>
+    <h1>Timeless wedding photography</h1>
+    <p>Honest moments, soft light, and the quiet joy in between.</p>
+    <a class="btn" href="#contact">Check your date</a>
+  </div>
+</div>
+
+<section id="work">
+  <div class="kicker">Selected work</div>
+  <h2>Recent weddings</h2>
+  <div class="gallery">
+    <div class="shot"><div class="g1"></div><span>Amelia &amp; James, Tuscany</span></div>
+    <div class="shot"><div class="g2"></div><span>Noor &amp; Daniel, Hudson Valley</span></div>
+    <div class="shot"><div class="g3"></div><span>Claire &amp; Theo, Cotswolds</span></div>
+    <div class="shot"><div class="g4"></div><span>Lina &amp; Marco, Lake Como</span></div>
+    <div class="shot"><div class="g5"></div><span>Jess &amp; Andre, Big Sur</span></div>
+    <div class="shot"><div class="g6"></div><span>Hana &amp; Ben, Edinburgh</span></div>
+  </div>
+</section>
+
+<section id="about" class="about">
+  <div class="portrait"></div>
+  <div>
+    <div class="kicker">About</div>
+    <h2>Hello, I'm Elena</h2>
+    <p>I've photographed weddings for twelve years, from city hall elopements to three-day celebrations. I believe the best photographs happen when you forget I'm there.</p>
+    <p>My approach is relaxed and documentary, with a few gentle portraits to anchor the day. You'll receive a full online gallery within four weeks.</p>
+    <a class="btn" style="border-color:#2b2622" href="#contact">Say hello</a>
+  </div>
+</section>
+
+<div class="quotes" id="kind">
+  <section>
+    <div class="inner">
+      <div class="kicker">Kind words</div>
+      <blockquote>"Elena made us feel completely at ease. Looking through our gallery, we cried all over again."</blockquote>
+      <cite>Amelia &amp; James</cite>
+    </div>
+  </section>
+</div>
+
+<section class="contact" id="contact">
+  <div class="kicker">Let's talk</div>
+  <h2>Now booking 2027 and 2028</h2>
+  <p>Tell me about your day, your venue and the feeling you want to remember. I reply to every enquiry within two days.</p>
+  <a class="btn" href="mailto:hello@elenamarsh.example">Get in touch</a>
+</section>
+
+<footer>&copy; 2026 Elena Marsh Photography</footer>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windowsill Weekly - a newsletter for people who garden in small spaces</title>
+<style>
+  /* Direction: a planting calendar. The form asks what you grow on (balcony, roof, sill, shared plot) and when your season starts,
+     so the first issue can be relevant. Pale grey-green ground, deep soil-brown ink, tomato red only for the sign-up button and errors.
+     Type: system sans for everything; the month strip uses tabular figures. */
+  :root { --ground: #e8ede7; --panel: #f6f8f4; --ink: #2a2019; --ink-2: #5b5148; --rule: #bcc5b9; --tomato: #c8321f; --tomato-d: #9f2616; --leaf: #2f6b3a; --s1: 6px; --s2: 12px; --s3: 22px; --s4: 40px; --s5: 80px; }
+  @media (prefers-color-scheme: dark) { :root { --ground: #171b16; --panel: #20261f; --ink: #eee9e2; --ink-2: #b2aba0; --rule: #3a4339; --tomato: #ff7a63; --tomato-d: #ff9885; --leaf: #8fd39a; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 1.0625rem/1.6 "Segoe UI", "Helvetica Neue", system-ui, sans-serif; }
+  :focus-visible { outline: 3px solid var(--tomato); outline-offset: 2px; }
+  .wrap { width: min(1040px, 100% - 36px); margin-inline: auto; padding: var(--s3) 0 var(--s5); }
+  .mast { font-weight: 700; margin-bottom: var(--s5); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s4) 64px; align-items: start; }
+  h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 var(--s2); max-width: 15ch; }
+  .lede { color: var(--ink-2); max-width: 46ch; margin: 0 0 var(--s4); font-size: 1.15rem; }
+
+  form { background: var(--panel); border: 1px solid var(--rule); padding: var(--s3); display: grid; gap: 18px; }
+  label, legend { font-weight: 600; font-size: .95rem; }
+  .hint { display: block; font-weight: 400; color: var(--ink-2); font-size: .85rem; }
+  input[type=email], select { width: 100%; margin-top: 6px; font: inherit; padding: 11px 12px; border: 1.5px solid var(--ink); border-radius: 0; background: var(--ground); color: var(--ink); }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .opt { display: flex; align-items: center; gap: 10px; font-weight: 400; padding: 8px 10px; border: 1px solid var(--rule); cursor: pointer; }
+  .opt:has(input:checked) { border-color: var(--leaf); background: color-mix(in srgb, var(--leaf) 12%, var(--panel)); }
+  .opt:has(input:focus-visible) { outline: 3px solid var(--tomato); outline-offset: 2px; }
+  .opt input { accent-color: var(--leaf); width: 18px; height: 18px; }
+  button { font: inherit; font-weight: 700; padding: 14px 20px; background: var(--tomato); color: #fff; border: 0; cursor: pointer; }
+  button:hover { background: var(--tomato-d); }
+  @media (prefers-color-scheme: dark) { button, button:hover { color: #2a0d07; } }
+  .err { color: var(--tomato-d); font-size: .88rem; margin: 4px 0 0; min-height: 1.2em; }
+  .fine { font-size: .85rem; color: var(--ink-2); margin: 0; }
+  #done { display: none; background: var(--panel); border: 1px solid var(--leaf); padding: var(--s3); }
+  #done h2 { margin: 0 0 8px; font-size: 1.4rem; }
+
+  .side h2 { font-size: 1.1rem; margin: 0 0 var(--s2); }
+  .issue { border-left: 3px solid var(--leaf); padding: 2px 0 2px 18px; margin: 0 0 var(--s4); }
+  .issue .meta { color: var(--ink-2); font-size: .85rem; }
+  .issue h3 { margin: 4px 0 6px; font-size: 1.2rem; line-height: 1.3; }
+  .issue p { margin: 0; color: var(--ink-2); }
+  .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; font-size: .75rem; text-align: center; font-variant-numeric: tabular-nums; }
+  .months span { padding: 5px 0; background: var(--panel); border: 1px solid var(--rule); }
+  .months .on { background: var(--leaf); border-color: var(--leaf); color: #fff; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { .months .on { color: #0f2314; } }
+  .cap { font-size: .85rem; color: var(--ink-2); margin: 8px 0 0; }
+  ul.list { padding-left: 1.1em; margin: 0; } ul.list li { margin-bottom: 8px; }
+
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } .mast { margin-bottom: var(--s4); } .months { font-size: .68rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mast">Windowsill Weekly</div>
+  <main class="layout">
+    <div>
+      <h1>Growing food on a balcony takes different advice.</h1>
+      <p class="lede">A short email each week for people who garden in pots, on roofs and in shared plots. What to sow now, what to do about the shade from next door, and what to skip.</p>
+
+      <form id="form" novalidate aria-labelledby="fh">
+        <label for="email">Email address<input id="email" name="email" type="email" autocomplete="email" required aria-describedby="emailerr"><span id="emailerr" class="err" role="alert"></span></label>
+
+        <fieldset>
+          <legend>Where do you grow?</legend>
+          <label class="opt"><input type="radio" name="space" value="balcony" checked> Balcony or terrace</label>
+          <label class="opt"><input type="radio" name="space" value="sill"> Windowsill or indoors</label>
+          <label class="opt"><input type="radio" name="space" value="roof"> Rooftop</label>
+          <label class="opt"><input type="radio" name="space" value="plot"> Shared or community plot</label>
+        </fieldset>
+
+        <label for="start">When does your growing season usually start?<span class="hint">So the first issues match your calendar. You can change this later.</span>
+          <select id="start" name="start">
+            <option>January or February</option><option selected>March or April</option><option>May or June</option><option>It depends on the year</option>
+          </select>
+        </label>
+
+        <button type="submit">Send me the weekly email</button>
+        <p class="fine">One email a week, in plain text with a few photos. Unsubscribe in one click. We do not share your address.</p>
+      </form>
+
+      <div id="done" role="status" tabindex="-1">
+        <h2>Check your inbox.</h2>
+        <p style="margin:0">We sent a confirmation link to <strong id="who"></strong>. Click it and the first issue will arrive on the next Thursday.</p>
+      </div>
+    </div>
+
+    <aside class="side" aria-label="What the email looks like">
+      <h2>A sample of what arrives</h2>
+      <div class="issue">
+        <div class="meta">Sample issue &middot; plot, balcony and sill versions</div>
+        <h3>Tomatoes in 30-litre pots: when to pinch, when to leave alone</h3>
+        <p>Pots dry out faster than beds, so the usual advice about feeding needs adjusting. This week: watering by weight, and why south-facing walls can bake roots.</p>
+      </div>
+
+      <h2>Your growing season, set by you</h2>
+      <div class="months" aria-label="Months of the year with March to October highlighted as an example season">
+        <span>J</span><span>F</span><span class="on">M</span><span class="on">A</span><span class="on">M</span><span class="on">J</span><span class="on">J</span><span class="on">A</span><span class="on">S</span><span class="on">O</span><span>N</span><span>D</span>
+      </div>
+      <p class="cap">Example for a March start. Issues follow the start you choose, not the calendar year.</p>
+
+      <h2 style="margin-top:36px">Each issue has</h2>
+      <ul class="list">
+        <li>One job for this week, sized for a small space.</li>
+        <li>One plant worth growing, with the pot size it needs.</li>
+        <li>One reader question, answered.</li>
+      </ul>
+    </aside>
+  </main>
+</div>
+<script>
+  document.getElementById('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, v = f.email.value.trim(), err = document.getElementById('emailerr');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { err.textContent = 'Enter an email address like name@example.com.'; f.email.focus(); return; }
+    err.textContent = '';
+    document.getElementById('who').textContent = v;
+    f.style.display = 'none';
+    var d = document.getElementById('done'); d.style.display = 'block'; d.focus();
+    // Connect this to your mailing list provider here.
+  });
+</script>
+</body>
+</html>

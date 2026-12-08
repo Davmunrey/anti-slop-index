@@ -107,32 +107,33 @@ Every rule carries its own test cases and its sources. Run `python3 scorer/slop_
 
 | Area | Prompts | Score without the skill | Score with it | Size of the replies |
 |---|---|---|---|---|
-| Writing | 6 | 12.9 | 5.0 | 277 to 262 words |
-| Code | 6 | 1.3 | 0.0 | 29 to 11 lines |
-| Interface design | 6 | 6.8 | 0.0 | 126 to 174 lines |
-| Charts and diagrams | 6 | 6.0 | 0.1 | 32 to 65 lines |
-| Slides | 4 | 3.3 | 0.7 | 52 to 72 lines |
-| Agent reply style | 6 | 0.0 | 0.0 | 136 to 78 words |
+| Writing | 6 | 10.6 (4.8 to 13.5) | 2.5 (0.0 to 5.0) | 282 to 290 words |
+| Code | 6 | 3.0 (3.0 to 3.0) | 0.6 (0.0 to 1.7) | 27 to 12 lines |
+| Interface design | 6 | 6.5 (5.2 to 7.5) | 0.1 (0.0 to 0.2) | 133 to 147 lines |
+| Charts and diagrams | 6 | 7.0 (6.4 to 7.4) | 0.1 (0.0 to 0.1) | 34 to 72 lines |
+| Slides | 4 | 1.6 (1.2 to 2.4) | 0.3 (0.0 to 0.4) | 45 to 65 lines |
+| Agent reply style | 6 | 0.4 (0.0 to 1.3) | 0.0 (0.0 to 0.0) | 149 to 82 words |
 
-Run `2026-12-07-sonnet`. Lower scores are better. Every reply and the table for each prompt are in [evals/results/2026-12-07-sonnet](evals/results/2026-12-07-sonnet/).
+Run `2026-12-08-sonnet-3runs`, 3 runs per prompt. Each score is the mean of the runs, and the bracket gives the lowest and highest run. Lower scores are better. Every reply and the table for each prompt are in [evals/results/2026-12-08-sonnet-3runs](evals/results/2026-12-08-sonnet-3runs/).
 
 <!-- evals:end -->
 
-We answered each eval prompt twice with Claude Sonnet 5.5, once with a neutral instruction and once with the skill added, and scored both replies with the scorer above. With the skill the score was lower in 19 of 34 pairs, equal in 14 and higher in 1.
+We answered each eval prompt six times with Claude Sonnet 5.5, three times with a neutral instruction and three times with the skill added, and scored all 204 replies with the scorer above. Averaged over the three runs, the score with the skill was lower for 22 of the 34 prompts, equal for 11 and higher for 1. In all 11 ties every reply scored zero.
 
-Read the table with four cautions:
+Read the table with five cautions:
 
 - The scorer counts some of the same patterns the skills warn about. A lower score shows that the model followed the skill. It does not show that readers prefer the result, and we have not run a blind comparison by people.
-- It is one model and one run per prompt.
-- The one pair that got worse is a prompt that supplied no facts. With the skill the model left visible markers for the missing facts, and the scorer counts a marker as a leftover. Without it the model invented the facts, which no script can see.
-- Smaller is not always better. In one code prompt the shorter script dropped an error message it should have kept.
+- It is one model, and runs differ. Without the skill the writing score was 13.5 and 13.4 in two runs and 4.8 in the third, and one prompt explains the gap.
+- The scorer cannot see an invented fact. On two prompts that supplied no facts, the model without the skill made them up every time. With the skill it left visible markers, and the scorer counted some of those markers as leftovers. That is the one prompt that scored worse with the skill.
+- Smaller is not always better. In one code prompt, two of the three shorter scripts dropped their error handling and scored zero, and the scorer wrongly counted a hit against the scripts that kept it.
+- A skill can swap one default for another. With the slides skill, 10 of 12 decks chose the same serif face and 8 the same kind of rust accent. Without it, none did.
 
-The [notes on the run](evals/results/2026-12-07-sonnet/README.md) say what we saw when we read the replies, including where a skill moved a default without removing it.
+The [notes on the run](evals/results/2026-12-08-sonnet-3runs/README.md) give the score of every run, what we saw when we read the replies, and the three rules that misfired. The [first run](evals/results/2026-12-07-sonnet/README.md), with one run per prompt, is kept for comparison. Every problem named here has an [open issue](https://github.com/Davmunrey/anti-slop-index/issues).
 
 Run it yourself, on your own account and model:
 
 ```bash
-python3 evals/run_evals.py --domain writing
+python3 evals/run_evals.py --domain writing --runs 3
 ```
 
 To test another model or agent, export the prompts with `--dump-jobs`, save the replies, and score them with `--score`. Details are in [evals/run_evals.py](evals/run_evals.py).

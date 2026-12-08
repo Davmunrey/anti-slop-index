@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payfold API Documentation</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-slate-800 antialiased">
+
+<header class="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
+    <div class="flex items-center gap-8">
+      <a href="#" class="text-lg font-bold text-indigo-600">Payfold <span class="font-normal text-slate-500">Docs</span></a>
+      <nav class="hidden gap-6 text-sm font-medium text-slate-600 md:flex">
+        <a href="#guides" class="hover:text-indigo-600">Guides</a>
+        <a href="#reference" class="hover:text-indigo-600">API reference</a>
+        <a href="#sdks" class="hover:text-indigo-600">SDKs</a>
+        <a href="#" class="hover:text-indigo-600">Changelog</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-3">
+      <input type="search" placeholder="Search docs" class="hidden w-56 rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 sm:block">
+      <a href="#" class="rounded-lg bg-indigo-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700">Dashboard</a>
+    </div>
+  </div>
+</header>
+
+<section class="bg-slate-50">
+  <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 lg:grid-cols-2">
+    <div>
+      <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-indigo-600">Payfold API</p>
+      <h1 class="text-4xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl">Accept payments with a few lines of code</h1>
+      <p class="mt-5 max-w-xl text-lg text-slate-600">Everything you need to take cards, bank transfers and wallets, manage subscriptions and pay out to your sellers.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#quickstart" class="rounded-lg bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700">Quickstart</a>
+        <a href="#reference" class="rounded-lg border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-700 hover:border-indigo-400">API reference</a>
+      </div>
+    </div>
+    <div id="quickstart" class="overflow-hidden rounded-xl bg-slate-900 shadow-xl">
+      <div class="flex items-center gap-2 border-b border-slate-700 px-4 py-3">
+        <span class="h-3 w-3 rounded-full bg-red-400"></span><span class="h-3 w-3 rounded-full bg-yellow-400"></span><span class="h-3 w-3 rounded-full bg-green-400"></span>
+        <span class="ml-3 text-xs text-slate-400">Create a payment</span>
+      </div>
+      <pre class="overflow-x-auto p-5 text-sm leading-relaxed text-slate-200"><code>curl https://api.payfold.example/v1/payments \
+  -u sk_test_your_key: \
+  -d amount=2500 \
+  -d currency=usd \
+  -d "description=Order #1042" \
+  -d "customer=cus_9sKd2"</code></pre>
+    </div>
+  </div>
+</section>
+
+<section id="guides" class="mx-auto max-w-7xl px-6 py-20">
+  <h2 class="text-2xl font-bold text-slate-900">Start building</h2>
+  <p class="mt-2 text-slate-600">Pick a guide to get going.</p>
+  <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-400 hover:shadow-md">
+      <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Accept a payment</h3>
+      <p class="mt-2 text-sm text-slate-600">Collect a one-time card payment with our hosted checkout or your own form.</p>
+    </a>
+    <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-400 hover:shadow-md">
+      <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Subscriptions</h3>
+      <p class="mt-2 text-sm text-slate-600">Create plans, bill customers on a schedule and handle upgrades and proration.</p>
+    </a>
+    <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-400 hover:shadow-md">
+      <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Payouts</h3>
+      <p class="mt-2 text-sm text-slate-600">Send funds to sellers and contractors by bank transfer in 30+ countries.</p>
+    </a>
+    <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-400 hover:shadow-md">
+      <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Webhooks</h3>
+      <p class="mt-2 text-sm text-slate-600">Listen for events like successful payments and verify signatures securely.</p>
+    </a>
+    <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-400 hover:shadow-md">
+      <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Refunds and disputes</h3>
+      <p class="mt-2 text-sm text-slate-600">Issue full or partial refunds and respond to chargebacks with evidence.</p>
+    </a>
+    <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-400 hover:shadow-md">
+      <h3 class="font-semibold text-slate-900 group-hover:text-indigo-600">Testing</h3>
+      <p class="mt-2 text-sm text-slate-600">Use test cards and sandbox keys to simulate every outcome before going live.</p>
+    </a>
+  </div>
+</section>
+
+<section id="reference" class="border-y border-slate-200 bg-slate-50">
+  <div class="mx-auto max-w-7xl px-6 py-16">
+    <h2 class="text-2xl font-bold text-slate-900">API reference</h2>
+    <div class="mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-100 text-slate-600">
+          <tr><th class="px-4 py-3 font-medium">Resource</th><th class="px-4 py-3 font-medium">Endpoint</th><th class="hidden px-4 py-3 font-medium sm:table-cell">Description</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr><td class="px-4 py-3 font-medium">Payments</td><td class="px-4 py-3"><code class="rounded bg-slate-100 px-1.5 py-0.5">POST /v1/payments</code></td><td class="hidden px-4 py-3 text-slate-600 sm:table-cell">Create and capture a payment</td></tr>
+          <tr><td class="px-4 py-3 font-medium">Customers</td><td class="px-4 py-3"><code class="rounded bg-slate-100 px-1.5 py-0.5">GET /v1/customers</code></td><td class="hidden px-4 py-3 text-slate-600 sm:table-cell">List and retrieve customers</td></tr>
+          <tr><td class="px-4 py-3 font-medium">Refunds</td><td class="px-4 py-3"><code class="rounded bg-slate-100 px-1.5 py-0.5">POST /v1/refunds</code></td><td class="hidden px-4 py-3 text-slate-600 sm:table-cell">Refund a payment in full or part</td></tr>
+          <tr><td class="px-4 py-3 font-medium">Subscriptions</td><td class="px-4 py-3"><code class="rounded bg-slate-100 px-1.5 py-0.5">POST /v1/subscriptions</code></td><td class="hidden px-4 py-3 text-slate-600 sm:table-cell">Start a recurring billing plan</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="sdks" class="mx-auto max-w-7xl px-6 py-20">
+  <h2 class="text-2xl font-bold text-slate-900">Official libraries</h2>
+  <p class="mt-2 text-slate-600">Install an SDK for your language.</p>
+  <div class="mt-8 flex flex-wrap gap-3">
+    <span class="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium">Node.js</span>
+    <span class="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium">Python</span>
+    <span class="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium">Ruby</span>
+    <span class="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium">PHP</span>
+    <span class="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium">Go</span>
+    <span class="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium">Java</span>
+  </div>
+</section>
+
+<footer class="border-t border-slate-200">
+  <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-8 text-sm text-slate-500 sm:flex-row">
+    <p>&copy; 2026 Payfold. All rights reserved.</p>
+    <div class="flex gap-6"><a href="#" class="hover:text-indigo-600">Status</a><a href="#" class="hover:text-indigo-600">Support</a><a href="#" class="hover:text-indigo-600">Terms</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

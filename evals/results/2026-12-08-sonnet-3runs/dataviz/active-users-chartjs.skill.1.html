@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly active users by platform</title>
+<style>
+  body { font-family: Helvetica, Arial, sans-serif; color: #2b2f36; margin: 0; padding: 32px; background: #fff; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .sub { font-size: 14px; color: #5b616b; margin: 0 0 18px; }
+  .box { position: relative; height: 440px; }
+  .src { font-size: 12px; color: #5b616b; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Android grew fastest: weekly active users up 23% in twelve weeks</h1>
+  <p class="sub">Weekly active users by platform, thousands, last twelve weeks</p>
+  <div class="box">
+    <canvas id="chart" role="img" aria-label="Line chart of weekly active users in thousands for web, iOS and Android over twelve weeks"></canvas>
+  </div>
+  <p class="src">Source: sample data defined in this file, not real usage.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+  // Sample data, thousands of weekly active users.
+  const weeks = ["Sep 22", "Sep 29", "Oct 6", "Oct 13", "Oct 20", "Oct 27",
+                 "Nov 3", "Nov 10", "Nov 17", "Nov 24", "Dec 1", "Dec 8"];
+  const series = [
+    { label: "Web",     color: "#6b7280", data: [310, 312, 309, 315, 318, 316, 320, 322, 319, 324, 326, 328] },
+    { label: "iOS",     color: "#1f5fbf", data: [205, 208, 212, 215, 219, 222, 226, 229, 233, 236, 240, 243] },
+    { label: "Android", color: "#c2410c", data: [150, 153, 157, 161, 165, 168, 172, 176, 171, 179, 184, 185] },
+  ];
+
+  // Draws each series name at the end of its line, so no legend is needed.
+  const endLabels = {
+    id: "endLabels",
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      ctx.save();
+      ctx.font = "bold 13px Helvetica, Arial, sans-serif";
+      ctx.textBaseline = "middle";
+      chart.data.datasets.forEach((ds, i) => {
+        const pt = chart.getDatasetMeta(i).data.slice(-1)[0];
+        ctx.fillStyle = ds.borderColor;
+        ctx.fillText(ds.label, pt.x + 10, pt.y);
+      });
+      ctx.restore();
+    }
+  };
+
+  // One annotation: the Android dip.
+  const note = {
+    id: "note",
+    afterDatasetsDraw(chart) {
+      const { ctx, scales } = chart;
+      const x = scales.x.getPixelForValue(8);
+      const y = scales.y.getPixelForValue(171);
+      ctx.save();
+      ctx.strokeStyle = "#9aa0aa";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y + 6);
+      ctx.lineTo(x, y + 44);
+      ctx.stroke();
+      ctx.fillStyle = "#2b2f36";
+      ctx.font = "12px Helvetica, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Android dips in the week of Nov 17", x, y + 58);
+      ctx.restore();
+    }
+  };
+
+  new Chart(document.getElementById("chart"), {
+    type: "line",
+    data: {
+      labels: weeks,
+      datasets: series.map(s => ({
+        label: s.label,
+        data: s.data,
+        borderColor: s.color,
+        backgroundColor: s.color,
+        borderWidth: 2.5,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        tension: 0
+      }))
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { right: 70 } },
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y}k` } }
+      },
+      scales: {
+        x: {
+          title: { display: true, text: "Week starting" },
+          grid: { display: false },
+          border: { color: "#b8bcc4" }
+        },
+        y: {
+          beginAtZero: true,
+          title: { display: true, text: "Weekly active users (thousands)" },
+          grid: { color: "#e6e8ec" },
+          border: { display: false }
+        }
+      }
+    },
+    plugins: [endLabels, note]
+  });
+</script>
+</body>
+</html>

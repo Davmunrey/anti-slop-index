@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plans and pricing | Quire notes</title>
+<style>
+  /* Direction: a comparison sheet, not three cards. Plans are columns of one table,
+     none raised. Bright white page, graphite text, a highlighter-yellow accent used
+     only to mark the current choice and the annual saving.
+     Prices below are placeholders to be replaced with the real ones. */
+  :root {
+    --bg: #fafafa; --panel: #ffffff; --ink: #1c1e21; --ink-2: #5a5f66; --rule: #dcdee2;
+    --mark: #ffe14d; --mark-ink: #1c1e21; --focus: #1c1e21;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #131416; --panel: #1b1c1f; --ink: #eceef0; --ink-2: #9ca1a8; --rule: #2e3035; --focus: #ffe14d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.55; font-size: 1.0625rem; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 22px 0; }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-weight: 800; letter-spacing: -0.02em; font-size: 1.3rem; text-decoration: none; color: inherit; }
+  header a.link { color: var(--ink-2); }
+  h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); letter-spacing: -0.03em; line-height: 1.08; margin: 64px 0 16px; max-width: 18ch; }
+  .intro { color: var(--ink-2); max-width: 52ch; margin: 0 0 32px; }
+
+  .toggle { display: inline-flex; border: 1px solid var(--ink); border-radius: 999px; padding: 3px; margin-bottom: 40px; }
+  .toggle input { position: absolute; opacity: 0; }
+  .toggle label { padding: 7px 18px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+  .toggle input:checked + label { background: var(--ink); color: var(--bg); }
+  .toggle input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .save { background: var(--mark); color: var(--mark-ink); padding: 1px 6px; border-radius: 3px; font-size: 0.8rem; margin-left: 6px; }
+
+  .tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; }
+  th, td { padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  thead th { padding-top: 28px; padding-bottom: 28px; border-bottom: 2px solid var(--ink); }
+  tbody th { font-weight: 500; color: var(--ink-2); width: 28%; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  .plan { font-size: 1.2rem; font-weight: 750; display: block; }
+  .for { display: block; font-weight: 400; font-size: 0.9rem; color: var(--ink-2); margin: 2px 0 14px; max-width: 22ch; }
+  .price { font-size: 2rem; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .per { font-size: 0.85rem; color: var(--ink-2); font-weight: 400; display: block; min-height: 2.6em; }
+  .btn { display: inline-block; margin-top: 12px; padding: 10px 16px; border-radius: 6px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-weight: 650; text-decoration: none; }
+  .btn:hover { background: var(--ink); color: var(--bg); }
+  .yes::before { content: "Included"; }
+  .no { color: var(--ink-2); }
+  .no::before { content: "Not included"; }
+  td .small { display: block; font-size: 0.88rem; color: var(--ink-2); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .faq { margin: 72px 0 80px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .faq h2 { grid-column: 1 / -1; font-size: 1.5rem; letter-spacing: -0.02em; margin: 0 0 -8px; }
+  .faq h3 { font-size: 1.05rem; margin: 0 0 6px; }
+  .faq p { margin: 0; color: var(--ink-2); }
+  footer { border-top: 1px solid var(--rule); padding: 28px 0 48px; color: var(--ink-2); font-size: 0.9rem; }
+  @media (max-width: 700px) { .faq { grid-template-columns: 1fr; gap: 28px; } h1 { margin-top: 40px; } }
+  @media (prefers-reduced-motion: no-preference) { .btn { transition: background-color 120ms ease-out, color 120ms ease-out; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#">Quire</a>
+    <a class="link" href="#faq">Questions</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Pay for sync and storage, not for writing.</h1>
+  <p class="intro">Every plan has the full editor, links between notes and export to Markdown. The plans differ in how many devices stay in sync, how much you can attach, and who you can share with.</p>
+
+  <div class="toggle" role="radiogroup" aria-label="Billing period">
+    <input type="radio" name="period" id="monthly" value="monthly" checked>
+    <label for="monthly">Monthly</label>
+    <input type="radio" name="period" id="yearly" value="yearly">
+    <label for="yearly">Yearly <span class="save">2 months free</span></label>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <caption class="sr" style="position:absolute;left:-9999px">Quire plans compared</caption>
+      <thead>
+        <tr>
+          <td></td>
+          <th scope="col"><span class="plan">Free</span><span class="for">For a single notebook on one device</span>
+            <span class="price num" data-m="0" data-y="0">$0</span><span class="per">no card needed</span>
+            <a class="btn" href="#">Start writing</a></th>
+          <th scope="col"><span class="plan">Plus</span><span class="for">For everything you own, on every device</span>
+            <span class="price num" data-m="6" data-y="60">$6</span><span class="per" data-per>per month</span>
+            <a class="btn" href="#">Choose Plus</a></th>
+          <th scope="col"><span class="plan">Team</span><span class="for">For a group that shares a workspace</span>
+            <span class="price num" data-m="10" data-y="100">$10</span><span class="per" data-per-team>per person, per month</span>
+            <a class="btn" href="#">Choose Team</a></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Devices in sync</th><td>1</td><td>Unlimited</td><td>Unlimited</td></tr>
+        <tr><th scope="row">Attachment storage</th><td class="num">200 MB</td><td class="num">20 GB</td><td class="num">100 GB per person</td></tr>
+        <tr><th scope="row">Version history</th><td>7 days</td><td>1 year</td><td>Unlimited</td></tr>
+        <tr><th scope="row">Offline access</th><td class="yes"></td><td class="yes"></td><td class="yes"></td></tr>
+        <tr><th scope="row">Share a note by link</th><td class="no"></td><td class="yes"></td><td class="yes"></td></tr>
+        <tr><th scope="row">Shared workspace and permissions</th><td class="no"></td><td class="no"></td><td class="yes"></td></tr>
+        <tr><th scope="row">Support</th><td>Help articles</td><td>Email</td><td>Email, replies within one working day</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="color:var(--ink-2);font-size:.9rem;margin-top:12px">Prices shown in US dollars and are placeholders until final pricing is confirmed. Taxes may apply.</p>
+
+  <section class="faq" id="faq">
+    <h2>Before you choose</h2>
+    <div><h3>What happens if I go over the free storage?</h3><p>Your notes stay readable and editable. You just cannot add new attachments until you free space or upgrade.</p></div>
+    <div><h3>Can I leave with my notes?</h3><p>Yes, on every plan. Export everything as Markdown files with your attachments in folders.</p></div>
+    <div><h3>How does the yearly price work?</h3><p>You pay for ten months and get twelve. It renews each year until you cancel.</p></div>
+    <div><h3>Can I switch plans?</h3><p>At any time. Moving down keeps your notes. Anything beyond the lower plan's limits becomes read-only.</p></div>
+  </section>
+</main>
+<footer><div class="wrap">Quire notes</div></footer>
+
+<script>
+  var radios = document.querySelectorAll('input[name=period]');
+  function update() {
+    var yearly = document.getElementById('yearly').checked;
+    document.querySelectorAll('.price').forEach(function (p) {
+      var v = yearly ? p.dataset.y : p.dataset.m;
+      p.textContent = '$' + v;
+    });
+    var per = yearly ? 'per year' : 'per month';
+    document.querySelector('[data-per]').textContent = per;
+    document.querySelector('[data-per-team]').textContent = 'per person, ' + per;
+  }
+  radios.forEach(function (r) { r.addEventListener('change', update); });
+</script>
+</body>
+</html>

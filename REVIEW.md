@@ -26,7 +26,7 @@ How maintainers review a pull request here. Contributors can use it to check the
 
 ## A skill change
 
-1. The pull request includes eval tables from before and after the edit, from the same model.
+1. The pull request includes eval tables from before and after the edit, from the same model, with three runs each.
 2. The body is still under the budget, and the pull request says what was cut to make room.
 3. The new line tells the model what to do. A bare prohibition needs a reason, because bans tend to trade one habit for the next.
 4. `SOURCES.md` credits where the line came from.

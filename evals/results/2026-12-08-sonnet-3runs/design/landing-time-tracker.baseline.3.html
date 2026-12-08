@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tempo - Time tracking for freelancers</title>
+<style>
+  :root {
+    --bg: #0f1020;
+    --bg-soft: #17182e;
+    --card: #1d1f3a;
+    --text: #f3f4ff;
+    --muted: #a5a8cc;
+    --accent: #7c5cff;
+    --accent-2: #22d3ee;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  a { color: inherit; text-decoration: none; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  header { position: sticky; top: 0; background: rgba(15,16,32,0.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); z-index: 10; }
+  nav { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .logo { font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; }
+  .logo span { color: var(--accent-2); }
+  nav ul { display: flex; gap: 28px; list-style: none; align-items: center; }
+  nav ul a { color: var(--muted); font-size: 0.95rem; }
+  nav ul a:hover { color: var(--text); }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 10px; font-weight: 600; background: linear-gradient(135deg, var(--accent), #5b8cff); color: #fff; border: none; cursor: pointer; font-size: 1rem; transition: transform .15s, box-shadow .15s; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(124,92,255,0.35); }
+  .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn.ghost:hover { box-shadow: none; border-color: var(--muted); }
+  .hero { padding: 96px 0 72px; text-align: center; }
+  .badge { display: inline-block; padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px; color: var(--accent-2); font-size: 0.85rem; margin-bottom: 24px; }
+  h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.08; letter-spacing: -0.03em; max-width: 800px; margin: 0 auto 20px; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p.lead { color: var(--muted); font-size: 1.2rem; max-width: 600px; margin: 0 auto 32px; }
+  .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .note { margin-top: 16px; font-size: 0.85rem; color: var(--muted); }
+  .mock { margin: 64px auto 0; max-width: 780px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 24px; text-align: left; box-shadow: 0 30px 80px rgba(0,0,0,0.45); }
+  .mock-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .timer { font-size: 2.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pulse { display: inline-block; width: 10px; height: 10px; background: #34d399; border-radius: 50%; margin-right: 8px; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+  .entry { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--border); font-size: 0.95rem; }
+  .entry small { color: var(--muted); display: block; }
+  .tag { font-size: 0.75rem; padding: 2px 10px; border-radius: 999px; background: rgba(124,92,255,0.2); color: #b9a8ff; }
+  section { padding: 80px 0; }
+  .section-head { text-align: center; margin-bottom: 48px; }
+  .section-head h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -0.02em; margin-bottom: 10px; }
+  .section-head p { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+  .card .icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(34,211,238,0.12); font-size: 1.3rem; margin-bottom: 16px; }
+  .card h3 { margin-bottom: 8px; font-size: 1.1rem; }
+  .card p { color: var(--muted); font-size: 0.95rem; }
+  .steps { counter-reset: s; }
+  .step { position: relative; padding-top: 12px; }
+  .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); font-weight: 700; margin-bottom: 14px; }
+  .alt { background: var(--bg-soft); }
+  .quote { font-size: 1.05rem; }
+  .quote footer { margin-top: 16px; color: var(--muted); font-size: 0.88rem; }
+  .price-card { max-width: 440px; margin: 0 auto; text-align: center; border-color: rgba(124,92,255,0.5); }
+  .price { font-size: 3.2rem; font-weight: 800; margin: 12px 0 4px; }
+  .price span { font-size: 1rem; color: var(--muted); font-weight: 400; }
+  .price-card ul { list-style: none; margin: 24px 0; text-align: left; }
+  .price-card li { padding: 8px 0; color: var(--muted); }
+  .price-card li::before { content: "✓"; color: #34d399; margin-right: 10px; font-weight: 700; }
+  .final { text-align: center; }
+  .final h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 16px; }
+  .final p { color: var(--muted); margin-bottom: 28px; }
+  footer.site { border-top: 1px solid var(--border); padding: 32px 0; color: var(--muted); font-size: 0.88rem; }
+  footer.site .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  @media (max-width: 700px) { nav ul li:not(:last-child) { display: none; } .hero { padding-top: 56px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <nav>
+      <a href="#" class="logo">Tempo<span>.</span></a>
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#start" class="btn" style="padding:9px 18px;font-size:.9rem">Start free</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero container">
+    <span class="badge">Built for solo professionals</span>
+    <h1>Track your time. <em>Get paid</em> for every hour.</h1>
+    <p class="lead">Tempo is the simple timer that turns your hours into clean timesheets and invoices, so you can spend less time on admin and more time on client work.</p>
+    <div class="cta-row">
+      <a href="#start" class="btn">Start your free trial</a>
+      <a href="#how" class="btn ghost">See how it works</a>
+    </div>
+    <p class="note">14 days free. No credit card required.</p>
+
+    <div class="mock" aria-label="App preview">
+      <div class="mock-top">
+        <div><span class="pulse"></span>Redesign homepage - Northwind Co.</div>
+        <div class="timer">02:14:38</div>
+      </div>
+      <div class="entry"><div>Brand workshop<small>Aster Studio</small></div><div><span class="tag">Billable</span> &nbsp; 1h 30m</div></div>
+      <div class="entry"><div>Wireframes review<small>Northwind Co.</small></div><div><span class="tag">Billable</span> &nbsp; 3h 05m</div></div>
+      <div class="entry"><div>Invoice follow-ups<small>Admin</small></div><div>0h 40m</div></div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="container">
+      <div class="section-head">
+        <h2>Everything a freelancer needs</h2>
+        <p>No team features you will never use. Just what gets you paid.</p>
+      </div>
+      <div class="grid">
+        <div class="card"><div class="icon">⏱</div><h3>One-click timer</h3><p>Start tracking from your browser, desktop, or phone. Tempo even reminds you when you forget.</p></div>
+        <div class="card"><div class="icon">📄</div><h3>Instant invoices</h3><p>Turn tracked hours into a professional invoice in seconds, with your own rates per client.</p></div>
+        <div class="card"><div class="icon">📊</div><h3>Clear reports</h3><p>See where your week goes and which clients are actually worth your time.</p></div>
+        <div class="card"><div class="icon">🎯</div><h3>Budgets and goals</h3><p>Set a project budget and get a heads-up before you go over.</p></div>
+        <div class="card"><div class="icon">🔌</div><h3>Works with your tools</h3><p>Connect Stripe, QuickBooks, Notion and your calendar.</p></div>
+        <div class="card"><div class="icon">🔒</div><h3>Your data, your call</h3><p>Export everything any time. We never sell your information.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>From timer to payment in three steps</h2>
+      </div>
+      <div class="grid steps">
+        <div class="step"><h3>Track</h3><p style="color:var(--muted)">Hit start when you begin. Tag the client and project once and Tempo remembers.</p></div>
+        <div class="step"><h3>Review</h3><p style="color:var(--muted)">Check your weekly timesheet and tweak entries before they go anywhere.</p></div>
+        <div class="step"><h3>Invoice</h3><p style="color:var(--muted)">Send a branded invoice and get paid by card or bank transfer.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="section-head"><h2>Freelancers like it</h2></div>
+      <div class="grid">
+        <div class="card quote">"I used to lose a few billable hours every week. Tempo paid for itself in the first month."<footer>Maya R., UX designer</footer></div>
+        <div class="card quote">"The invoices look great and clients pay faster. That is all I wanted."<footer>Daniel K., copywriter</footer></div>
+        <div class="card quote">"Finally a tracker that does not feel like a corporate tool."<footer>Priya S., developer</footer></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>One simple plan</h2>
+        <p>Everything included. Cancel any time.</p>
+      </div>
+      <div class="card price-card">
+        <strong>Tempo Pro</strong>
+        <div class="price">$9<span> / month</span></div>
+        <ul>
+          <li>Unlimited projects and clients</li>
+          <li>Unlimited invoices</li>
+          <li>Reports and CSV export</li>
+          <li>Desktop, web and mobile apps</li>
+        </ul>
+        <a href="#start" class="btn" style="width:100%">Start free trial</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="start" class="final">
+    <div class="container">
+      <h2>Ready to stop leaving money on the table?</h2>
+      <p>Join thousands of freelancers who track time with Tempo.</p>
+      <a href="#" class="btn">Create your free account</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="container">
+    <div>&copy; 2026 Tempo. All rights reserved.</div>
+    <div>Privacy &middot; Terms &middot; Contact</div>
+  </div>
+</footer>
+</body>
+</html>

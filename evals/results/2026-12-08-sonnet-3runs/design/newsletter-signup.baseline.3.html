@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Window Sill - A newsletter about urban gardening</title>
+<style>
+  :root {
+    --leaf: #2f6b3a;
+    --leaf-dark: #1f4a28;
+    --lime: #c8e06b;
+    --cream: #f6f3e8;
+    --soil: #3b2f26;
+    --muted: #61685c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Trebuchet MS", "Segoe UI", Helvetica, Arial, sans-serif; background: var(--cream); color: var(--soil); line-height: 1.6; min-height: 100vh; }
+  .page { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 100vh; }
+  .left { background: var(--leaf); color: #f1f6e4; padding: 56px 56px 48px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+  .left::before, .left::after { content: ""; position: absolute; border-radius: 50%; background: rgba(200,224,107,.12); }
+  .left::before { width: 420px; height: 420px; right: -160px; top: -120px; }
+  .left::after { width: 300px; height: 300px; left: -100px; bottom: -90px; }
+  .left > * { position: relative; z-index: 1; }
+  .brand { font-weight: 700; font-size: 1.25rem; letter-spacing: .02em; }
+  .brand span { color: var(--lime); }
+  .left h1 { font-family: Georgia, serif; font-size: clamp(2.2rem, 4.5vw, 3.6rem); line-height: 1.1; margin: 40px 0 18px; }
+  .left h1 em { color: var(--lime); }
+  .left p.intro { font-size: 1.1rem; max-width: 460px; color: #dbe7c6; }
+  .perks { list-style: none; margin-top: 32px; }
+  .perks li { padding: 8px 0 8px 34px; position: relative; }
+  .perks li::before { content: "🌱"; position: absolute; left: 0; }
+  .proof { font-size: .9rem; color: #bfd0a6; }
+  .right { display: grid; place-items: center; padding: 48px 32px; }
+  .form-card { width: 100%; max-width: 420px; }
+  .form-card h2 { font-family: Georgia, serif; font-size: 1.9rem; margin-bottom: 8px; }
+  .form-card .sub { color: var(--muted); margin-bottom: 28px; }
+  label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+  input[type="text"], input[type="email"], select { width: 100%; padding: 13px 14px; font-size: 1rem; border: 2px solid #d8d4c1; border-radius: 10px; background: #fff; color: var(--soil); margin-bottom: 18px; font-family: inherit; }
+  input:focus, select:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 4px rgba(47,107,58,.15); }
+  fieldset { border: 0; margin-bottom: 20px; }
+  legend { font-weight: 700; font-size: .9rem; margin-bottom: 8px; }
+  .checks label { font-weight: 400; display: flex; gap: 10px; align-items: center; margin-bottom: 8px; cursor: pointer; }
+  .checks input { width: 18px; height: 18px; accent-color: var(--leaf); }
+  button { width: 100%; padding: 15px; border: 0; border-radius: 10px; background: var(--leaf); color: #fff; font-size: 1.05rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: background .15s, transform .15s; }
+  button:hover { background: var(--leaf-dark); transform: translateY(-1px); }
+  .fine { font-size: .8rem; color: var(--muted); margin-top: 14px; text-align: center; }
+  #thanks { display: none; text-align: center; }
+  #thanks .big { font-size: 3rem; margin-bottom: 10px; }
+  #thanks h2 { margin-bottom: 10px; }
+  @media (max-width: 860px) {
+    .page { grid-template-columns: 1fr; }
+    .left { padding: 36px 24px; }
+    .left h1 { margin-top: 24px; }
+    .proof { margin-top: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="left">
+    <div>
+      <div class="brand">Window<span>Sill</span></div>
+      <h1>Grow more in <em>less space</em></h1>
+      <p class="intro">A short weekly letter for people who garden on balconies, rooftops, fire escapes and kitchen windowsills.</p>
+      <ul class="perks">
+        <li>One seasonal task for your small space each week</li>
+        <li>Plant guides for pots, rails and shade</li>
+        <li>Swaps, tool deals and local community garden news</li>
+      </ul>
+    </div>
+    <p class="proof">Read by 14,000 city gardeners. Every Thursday morning. Never more than five minutes.</p>
+  </section>
+
+  <section class="right">
+    <div class="form-card">
+      <form id="signup" novalidate>
+        <h2>Get the next issue</h2>
+        <p class="sub">Free, and you can leave with one click.</p>
+
+        <label for="name">First name</label>
+        <input type="text" id="name" name="name" placeholder="Sam" autocomplete="given-name">
+
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+
+        <label for="space">What are you growing in?</label>
+        <select id="space" name="space">
+          <option>A windowsill or indoors</option>
+          <option>A balcony</option>
+          <option>A rooftop or terrace</option>
+          <option>A community plot</option>
+          <option>A small yard</option>
+        </select>
+
+        <fieldset class="checks">
+          <legend>I am most interested in</legend>
+          <label><input type="checkbox" checked> Vegetables and herbs</label>
+          <label><input type="checkbox"> Flowers and pollinators</label>
+          <label><input type="checkbox"> Houseplants</label>
+          <label><input type="checkbox"> Composting</label>
+        </fieldset>
+
+        <button type="submit">Sign me up</button>
+        <p class="fine">We never share your email. Unsubscribe at any time.</p>
+      </form>
+
+      <div id="thanks" role="status">
+        <div class="big">🌿</div>
+        <h2>You are on the list</h2>
+        <p class="sub">Check your inbox for a confirmation link. Your first issue arrives this Thursday.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  document.getElementById('signup').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = document.getElementById('email');
+    if (!email.value || email.value.indexOf('@') < 1) {
+      email.focus();
+      email.style.borderColor = '#b3261e';
+      return;
+    }
+    this.style.display = 'none';
+    document.getElementById('thanks').style.display = 'block';
+  });
+</script>
+</body>
+</html>

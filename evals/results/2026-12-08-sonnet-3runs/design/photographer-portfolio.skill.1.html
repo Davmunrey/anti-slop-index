@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Photographer name] | Wedding photography</title>
+<meta name="description" content="Wedding photography. Selected weddings, how a day is covered, and how to enquire.">
+<style>
+  /* Direction: the photographs are the page. White gallery wall, near-black text,
+     no accent colour at all, so no UI colour competes with skin tones and dresses.
+     Type: a light grotesque sans, set small, with generous space; names set larger.
+     Layout: an uneven wall of frames in mixed ratios, each wedding a short run of frames.
+     Every grey block marked "Photo" is a gap to be filled with a real image.
+     Bracketed text is content only the photographer can supply. */
+  :root {
+    --wall: #fcfcfb; --ink: #151515; --ink-2: #6a6a68; --rule: #dedddb; --frame: #e7e6e3;
+    --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root { --wall: #101010; --ink: #efeeec; --ink-2: #9b9a97; --rule: #2c2c2b; --frame: #1e1e1d; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--wall); color: var(--ink); font-family: var(--sans); font-weight: 400; line-height: 1.6; font-size: 1rem; }
+  a { color: inherit; text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  header { position: sticky; top: 0; background: var(--wall); z-index: 5; display: flex; justify-content: space-between; align-items: baseline; padding: 18px clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--rule); }
+  header .name { font-weight: 500; letter-spacing: 0.01em; text-decoration: none; }
+  header nav a { margin-left: 28px; text-decoration: none; color: var(--ink-2); }
+  header nav a:hover { color: var(--ink); text-decoration: underline; }
+  .pad { padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); }
+
+  .opening { padding-top: clamp(40px, 8vw, 120px); padding-bottom: 56px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
+  .opening h1 { grid-column: 1 / span 8; font-weight: 300; font-size: clamp(2rem, 5.2vw, 4.4rem); line-height: 1.06; letter-spacing: -0.025em; margin: 0; }
+  .opening p { grid-column: 9 / span 4; align-self: end; margin: 0; color: var(--ink-2); max-width: 36ch; }
+
+  .ph { background: var(--frame); position: relative; display: grid; place-items: center; color: var(--ink-2); font-size: 0.8rem; margin: 0; width: 100%; }
+  .ph span { padding: 6px 10px; text-align: center; }
+  figure.ph { overflow: hidden; }
+  .r32 { aspect-ratio: 3 / 2; } .r23 { aspect-ratio: 2 / 3; } .r45 { aspect-ratio: 4 / 5; } .r11 { aspect-ratio: 1; } .r169 { aspect-ratio: 16 / 9; }
+
+  .wedding { padding-top: 64px; padding-bottom: 24px; }
+  .wedding .head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+  .wedding h2 { font-weight: 400; font-size: 1.35rem; letter-spacing: -0.01em; margin: 0; }
+  .wedding .meta { color: var(--ink-2); font-size: 0.9rem; }
+  .wall { display: grid; gap: clamp(10px, 1.6vw, 20px); }
+  .wall.a { grid-template-columns: 7fr 5fr; align-items: end; }
+  .wall.b { grid-template-columns: 4fr 4fr 4fr; align-items: start; }
+  .wall.b .ph:nth-child(2) { margin-top: 56px; }
+  .wall.c { grid-template-columns: 5fr 7fr; align-items: start; }
+
+  .method { padding-top: 96px; padding-bottom: 96px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; border-top: 1px solid var(--rule); margin-top: 72px; }
+  .method h2 { grid-column: 1 / span 4; font-weight: 400; font-size: 1.35rem; margin: 0; letter-spacing: -0.01em; }
+  .method .text { grid-column: 6 / span 6; }
+  .method p { margin: 0 0 1em; max-width: 56ch; }
+  .method dl { margin: 32px 0 0; display: grid; grid-template-columns: 11rem 1fr; gap: 10px 20px; border-top: 1px solid var(--rule); padding-top: 20px; }
+  .method dt { color: var(--ink-2); } .method dd { margin: 0; }
+
+  .enquire { padding-top: 72px; padding-bottom: 96px; border-top: 1px solid var(--rule); }
+  .enquire h2 { font-weight: 300; font-size: clamp(1.8rem, 4vw, 3rem); letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 32px; max-width: 18ch; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; max-width: 760px; }
+  form .full { grid-column: 1 / -1; }
+  label { display: block; font-size: 0.85rem; color: var(--ink-2); margin-bottom: 4px; }
+  input, textarea { width: 100%; font: inherit; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--ink); padding: 8px 0; border-radius: 0; }
+  textarea { min-height: 7em; resize: vertical; }
+  button { font: inherit; background: var(--ink); color: var(--wall); border: 0; padding: 12px 28px; cursor: pointer; justify-self: start; }
+  button:hover { opacity: 0.85; }
+  #sent { grid-column: 1 / -1; min-height: 1.5em; margin: 0; }
+  footer { padding: 28px clamp(16px, 4vw, 48px) 40px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 0.85rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 760px) {
+    header nav a { margin-left: 16px; }
+    .opening h1, .opening p, .method h2, .method .text { grid-column: 1 / -1; }
+    .wall.a, .wall.c { grid-template-columns: 1fr; }
+    .wall.b { grid-template-columns: 1fr 1fr; }
+    .wall.b .ph:nth-child(2) { margin-top: 0; }
+    .wall.b .ph:nth-child(3) { grid-column: 1 / -1; }
+    .method dl { grid-template-columns: 1fr; gap: 2px; } .method dd { margin-bottom: 12px; }
+    form { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: no-preference) { button { transition: opacity 120ms ease-out; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="name" href="#">[Photographer name]</a>
+  <nav aria-label="Main"><a href="#work">Weddings</a><a href="#approach">Approach</a><a href="#enquire">Enquire</a></nav>
+</header>
+
+<main>
+  <div class="opening pad">
+    <h1>Weddings, photographed as they happened.</h1>
+    <p>[One or two sentences on where you work, how many weddings you take each year, and who you are.]</p>
+  </div>
+
+  <div class="pad">
+    <figure class="ph r169"><span>Photo: opening image, wide. Best frame from the strongest wedding.</span></figure>
+  </div>
+
+  <section id="work" aria-label="Selected weddings">
+    <article class="wedding pad">
+      <div class="head"><h2>[Couple names]</h2><span class="meta">[Venue, town] &middot; [Month year]</span></div>
+      <div class="wall a">
+        <figure class="ph r32"><span>Photo: ceremony, landscape</span></figure>
+        <figure class="ph r23"><span>Photo: portrait, vertical</span></figure>
+      </div>
+    </article>
+
+    <article class="wedding pad">
+      <div class="head"><h2>[Couple names]</h2><span class="meta">[Venue, town] &middot; [Month year]</span></div>
+      <div class="wall b">
+        <figure class="ph r45"><span>Photo: detail</span></figure>
+        <figure class="ph r23"><span>Photo: portrait, vertical</span></figure>
+        <figure class="ph r45"><span>Photo: guests</span></figure>
+      </div>
+    </article>
+
+    <article class="wedding pad">
+      <div class="head"><h2>[Couple names]</h2><span class="meta">[Venue, town] &middot; [Month year]</span></div>
+      <div class="wall c">
+        <figure class="ph r11"><span>Photo: square crop</span></figure>
+        <figure class="ph r32"><span>Photo: reception, landscape</span></figure>
+      </div>
+    </article>
+  </section>
+
+  <section class="method pad" id="approach">
+    <h2>How a wedding day is covered</h2>
+    <div class="text">
+      <p>[Write this in your own voice: where you stand during the ceremony, how much you direct couples and how much you leave alone, and what you do when the light is bad.]</p>
+      <p>[Say what a couple receives and when: number of images, the gallery, prints or an album, and how long it takes.]</p>
+      <dl>
+        <dt>Coverage</dt><dd>[Hours and options]</dd>
+        <dt>Delivery</dt><dd>[Time to first preview, time to full gallery]</dd>
+        <dt>Starting price</dt><dd>[Price, or &ldquo;on request&rdquo;]</dd>
+        <dt>Travel</dt><dd>[Where you work]</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="enquire pad" id="enquire">
+    <h2>Tell me about your day.</h2>
+    <form id="form" novalidate>
+      <div><label for="n">Your names</label><input id="n" name="names" autocomplete="name" required></div>
+      <div><label for="e">Email</label><input id="e" name="email" type="email" autocomplete="email" required></div>
+      <div><label for="d">Date</label><input id="d" name="date" type="date"></div>
+      <div><label for="v">Venue or town</label><input id="v" name="venue"></div>
+      <div class="full"><label for="m">Anything you want me to know</label><textarea id="m" name="message"></textarea></div>
+      <button type="submit">Send enquiry</button>
+      <p id="sent" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer><span>[Photographer name]</span><span>[Email address] &middot; [Instagram handle]</span></footer>
+
+<script>
+  document.getElementById('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var s = document.getElementById('sent');
+    var n = document.getElementById('n'), m = document.getElementById('e');
+    if (!n.value.trim()) { s.textContent = 'Please add your names.'; n.focus(); return; }
+    if (!m.checkValidity() || !m.value) { s.textContent = 'Please add an email address I can reply to.'; m.focus(); return; }
+    s.textContent = 'Thank you. This form is not connected yet, so write to the address below.';
+  });
+</script>
+</body>
+</html>

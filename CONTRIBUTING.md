@@ -109,11 +109,13 @@ Skills are deliberately short. A long rule list costs context on every use and a
 - Skills contain no shell commands and no links outside this repository. See [SECURITY.md](SECURITY.md).
 - The credit line at the end of each skill stays.
 
-Show that the change helps. Run the evals before and after your edit and paste both tables in the pull request:
+Show that the change helps. Run the evals before and after your edit, three runs each, and paste both tables in the pull request:
 
 ```bash
-python3 evals/run_evals.py --domain writing
+python3 evals/run_evals.py --domain writing --runs 3
 ```
+
+One run is not enough. In [our own run](evals/results/2026-12-08-sonnet-3runs/README.md) the same model with the same instruction scored 13.5 in one run and 4.8 in another.
 
 The runner calls the `claude` command line tool, so it uses your own account. To use another model or agent, export the prompts with `--dump-jobs`, save the replies and score them with `--score`.
 

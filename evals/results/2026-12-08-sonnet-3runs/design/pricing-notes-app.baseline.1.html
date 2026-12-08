@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jotly Pricing</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.5; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 72px 24px; }
+  h1 { text-align: center; font-size: 2.6rem; margin-bottom: 12px; }
+  .lead { text-align: center; color: #64748b; font-size: 1.1rem; margin-bottom: 36px; }
+  .toggle { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 48px; color: #475569; }
+  .switch { position: relative; width: 48px; height: 26px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: #cbd5e1; border-radius: 26px; cursor: pointer; transition: .2s; }
+  .slider:before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+  input:checked + .slider { background: #0f766e; }
+  input:checked + .slider:before { transform: translateX(22px); }
+  .badge { background: #ccfbf1; color: #0f766e; font-size: .8rem; padding: 2px 10px; border-radius: 999px; font-weight: 600; }
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px; align-items: stretch; }
+  .plan { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; position: relative; }
+  .plan.featured { border: 2px solid #0f766e; box-shadow: 0 12px 32px rgba(15,118,110,.15); }
+  .ribbon { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: #0f766e; color: #fff; font-size: .8rem; font-weight: 600; padding: 4px 14px; border-radius: 999px; }
+  .plan h2 { font-size: 1.3rem; }
+  .plan .desc { color: #64748b; margin: 6px 0 20px; min-height: 48px; }
+  .price { font-size: 3rem; font-weight: 800; }
+  .price span { font-size: 1rem; font-weight: 500; color: #64748b; }
+  .billing { color: #94a3b8; font-size: .85rem; margin-bottom: 24px; min-height: 20px; }
+  ul { list-style: none; margin-bottom: 28px; flex: 1; }
+  li { padding: 8px 0 8px 28px; position: relative; }
+  li:before { content: "✓"; position: absolute; left: 0; color: #0f766e; font-weight: 700; }
+  .btn { display: block; text-align: center; padding: 13px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 2px solid #0f766e; color: #0f766e; transition: .2s; }
+  .btn:hover { background: #f0fdfa; }
+  .featured .btn { background: #0f766e; color: #fff; }
+  .featured .btn:hover { background: #115e59; }
+  .faq { margin-top: 72px; }
+  .faq h2 { text-align: center; margin-bottom: 28px; }
+  .faq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .faq h3 { font-size: 1.05rem; margin-bottom: 6px; }
+  .faq p { color: #64748b; }
+  footer { text-align: center; color: #94a3b8; font-size: .9rem; margin-top: 64px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Simple pricing for every thinker</h1>
+  <p class="lead">Start free. Upgrade when your notes outgrow it.</p>
+
+  <div class="toggle">
+    <span>Monthly</span>
+    <label class="switch"><input type="checkbox" id="billing" checked><span class="slider"></span></label>
+    <span>Yearly <span class="badge">Save 20%</span></span>
+  </div>
+
+  <div class="plans">
+    <div class="plan">
+      <h2>Free</h2>
+      <p class="desc">For casual note-takers getting started.</p>
+      <div class="price">$0<span> /month</span></div>
+      <div class="billing">Free forever</div>
+      <ul>
+        <li>Up to 100 notes</li>
+        <li>Sync on 2 devices</li>
+        <li>Basic search</li>
+        <li>Markdown support</li>
+      </ul>
+      <a class="btn" href="#">Get started</a>
+    </div>
+
+    <div class="plan featured">
+      <div class="ribbon">Most popular</div>
+      <h2>Pro</h2>
+      <p class="desc">For students and professionals who live in their notes.</p>
+      <div class="price"><span class="amt" data-m="8" data-y="6.40">$6.40</span><span> /month</span></div>
+      <div class="billing"><span class="bill" data-m="Billed monthly" data-y="Billed $76.80 yearly">Billed $76.80 yearly</span></div>
+      <ul>
+        <li>Unlimited notes</li>
+        <li>Unlimited devices</li>
+        <li>Full-text and file search</li>
+        <li>Offline access</li>
+        <li>Version history (30 days)</li>
+      </ul>
+      <a class="btn" href="#">Start 14-day trial</a>
+    </div>
+
+    <div class="plan">
+      <h2>Team</h2>
+      <p class="desc">For groups that share and edit together.</p>
+      <div class="price"><span class="amt" data-m="15" data-y="12">$12</span><span> /user/month</span></div>
+      <div class="billing"><span class="bill" data-m="Billed monthly" data-y="Billed yearly per user">Billed yearly per user</span></div>
+      <ul>
+        <li>Everything in Pro</li>
+        <li>Shared notebooks</li>
+        <li>Real-time collaboration</li>
+        <li>Admin controls and SSO</li>
+        <li>Priority support</li>
+      </ul>
+      <a class="btn" href="#">Contact sales</a>
+    </div>
+  </div>
+
+  <div class="faq">
+    <h2>Questions</h2>
+    <div class="faq-grid">
+      <div><h3>Can I change plans later?</h3><p>Yes. Upgrade or downgrade at any time and we'll prorate the difference.</p></div>
+      <div><h3>What happens to my notes if I downgrade?</h3><p>Nothing is deleted. Notes above the Free limit become read-only until you upgrade or remove some.</p></div>
+      <div><h3>Do you offer student discounts?</h3><p>Students get 50% off Pro with a valid school email address.</p></div>
+    </div>
+  </div>
+
+  <footer>&copy; 2026 Jotly. Prices in USD.</footer>
+</div>
+
+<script>
+  const toggle = document.getElementById('billing');
+  function update() {
+    const yearly = toggle.checked;
+    document.querySelectorAll('.amt').forEach(el => {
+      const v = yearly ? el.dataset.y : el.dataset.m;
+      el.textContent = '$' + v;
+    });
+    document.querySelectorAll('.bill').forEach(el => {
+      el.textContent = yearly ? el.dataset.y : el.dataset.m;
+    });
+  }
+  toggle.addEventListener('change', update);
+  update();
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weekly Active Users</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 24px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+      font-size: 20px;
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Weekly Active Users by Platform</h1>
+    <canvas id="chart"></canvas>
+  </div>
+
+  <script>
+    const labels = [
+      "Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6",
+      "Week 7", "Week 8", "Week 9", "Week 10", "Week 11", "Week 12"
+    ];
+
+    const web = [12400, 12800, 13100, 13500, 13300, 13900, 14200, 14600, 14800, 15200, 15500, 15900];
+    const ios = [8200, 8500, 8900, 9300, 9600, 10100, 10400, 10900, 11300, 11600, 12000, 12500];
+    const android = [9800, 10100, 10300, 10800, 11200, 11500, 11900, 12200, 12700, 13000, 13400, 13800];
+
+    new Chart(document.getElementById("chart"), {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: "Web",
+            data: web,
+            borderColor: "#3b82f6",
+            backgroundColor: "#3b82f6",
+            tension: 0.3
+          },
+          {
+            label: "iOS",
+            data: ios,
+            borderColor: "#10b981",
+            backgroundColor: "#10b981",
+            tension: 0.3
+          },
+          {
+            label: "Android",
+            data: android,
+            borderColor: "#f59e0b",
+            backgroundColor: "#f59e0b",
+            tension: 0.3
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { position: "top" },
+          title: { display: true, text: "Weekly Active Users, Last 12 Weeks" }
+        },
+        scales: {
+          x: { title: { display: true, text: "Week" } },
+          y: {
+            title: { display: true, text: "Active users" },
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

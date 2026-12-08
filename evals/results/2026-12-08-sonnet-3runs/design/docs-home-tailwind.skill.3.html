@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledgerpay API documentation</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  // Direction: reference-first. A reading page, so restraint: slate neutrals, one teal accent for links and focus,
+  // system sans for prose and system mono only inside code. Light and dark follow the OS.
+  tailwind.config = { theme: { extend: { colors: { accent: { DEFAULT: '#0f766e', dark: '#5eead4' } } } } };
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  pre, code { font-variant-ligatures: none; }
+</style>
+</head>
+<body class="bg-white text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200 font-sans">
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-slate-900 focus:px-3 focus:py-2 focus:text-white">Skip to content</a>
+
+<header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 dark:border-slate-800 dark:bg-slate-950/95">
+  <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
+    <a href="#" class="font-semibold tracking-tight">Ledgerpay <span class="font-normal text-slate-500 dark:text-slate-400">Docs</span></a>
+    <nav aria-label="Primary" class="ml-4 hidden gap-5 text-sm md:flex">
+      <a class="hover:underline" href="#start">Quickstart</a>
+      <a class="hover:underline" href="#guides">Guides</a>
+      <a class="hover:underline" href="#reference">API reference</a>
+      <a class="hover:underline" href="#changelog">Changelog</a>
+    </nav>
+    <form role="search" class="ml-auto w-full max-w-xs" onsubmit="return false">
+      <label for="q" class="sr-only">Search the documentation</label>
+      <input id="q" type="search" placeholder="Search docs" class="w-full rounded border border-slate-300 bg-white px-3 py-1.5 text-sm placeholder-slate-500 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent dark:border-slate-700 dark:bg-slate-900 dark:placeholder-slate-400 dark:focus:ring-accent-dark">
+    </form>
+  </div>
+</header>
+
+<div class="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
+  <aside class="hidden lg:block" aria-label="Sections">
+    <div class="sticky top-24 space-y-6 text-sm">
+      <div>
+        <p class="mb-2 font-semibold">Get started</p>
+        <ul class="space-y-1.5 text-slate-600 dark:text-slate-400">
+          <li><a class="hover:text-accent dark:hover:text-accent-dark" href="#start">Make a test payment</a></li>
+          <li><a class="hover:text-accent dark:hover:text-accent-dark" href="#keys">API keys</a></li>
+          <li><a class="hover:text-accent dark:hover:text-accent-dark" href="#errors">Errors</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="mb-2 font-semibold">Guides</p>
+        <ul class="space-y-1.5 text-slate-600 dark:text-slate-400">
+          <li><a class="hover:text-accent dark:hover:text-accent-dark" href="#guides">Accept a payment</a></li>
+          <li><a class="hover:text-accent dark:hover:text-accent-dark" href="#guides">Refunds</a></li>
+          <li><a class="hover:text-accent dark:hover:text-accent-dark" href="#guides">Webhooks</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="mb-2 font-semibold">Reference</p>
+        <ul class="space-y-1.5 text-slate-600 dark:text-slate-400">
+          <li><a class="hover:text-accent dark:hover:text-accent-dark" href="#reference">Endpoints</a></li>
+          <li><a class="hover:text-accent dark:hover:text-accent-dark" href="#changelog">Versioning</a></li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <main id="main" class="min-w-0">
+    <h1 class="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Take a payment from your server in four requests or fewer.</h1>
+    <p class="mt-4 max-w-prose text-lg text-slate-600 dark:text-slate-400">The Ledgerpay API is a REST API with JSON bodies and predictable resource URLs. Start in test mode: no real money moves until you switch keys.</p>
+
+    <section id="start" class="mt-12 scroll-mt-24" aria-labelledby="start-h">
+      <h2 id="start-h" class="text-xl font-semibold">Make a test payment</h2>
+      <ol class="mt-4 max-w-prose list-decimal space-y-2 pl-5 text-slate-700 dark:text-slate-300">
+        <li>Copy your test secret key from the dashboard. It starts with <code class="rounded bg-slate-100 px-1 py-0.5 text-sm dark:bg-slate-800">sk_test_</code>.</li>
+        <li>Create a payment with the request below.</li>
+        <li>Confirm it with a test card from the testing page, then read the status back.</li>
+      </ol>
+
+      <div class="mt-5 overflow-hidden rounded border border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+          <span>Create a payment</span>
+          <button type="button" id="copy" class="rounded px-2 py-1 font-medium hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-accent dark:hover:bg-slate-800 dark:focus:ring-accent-dark">Copy</button>
+        </div>
+        <pre class="overflow-x-auto bg-slate-900 p-4 text-sm leading-relaxed text-slate-100"><code id="snippet">curl https://api.ledgerpay.example/v1/payments \
+  -u sk_test_YOUR_KEY: \
+  -H "Idempotency-Key: order-1042" \
+  -d amount=2500 \
+  -d currency=eur \
+  -d description="Order 1042"</code></pre>
+      </div>
+      <p class="mt-3 max-w-prose text-sm text-slate-600 dark:text-slate-400">Amounts are integers in the smallest currency unit, so <code class="rounded bg-slate-100 px-1 text-sm dark:bg-slate-800">2500</code> is 25.00 euros. Send an <code class="rounded bg-slate-100 px-1 text-sm dark:bg-slate-800">Idempotency-Key</code> on every POST so a retry cannot charge twice.</p>
+    </section>
+
+    <section id="keys" class="mt-12 scroll-mt-24 max-w-prose" aria-labelledby="keys-h">
+      <h2 id="keys-h" class="text-xl font-semibold">API keys</h2>
+      <p class="mt-2 text-slate-700 dark:text-slate-300">Secret keys belong on your server only. Publishable keys can be used in browsers and apps. Test and live keys are separate; a test key can never move real money.</p>
+    </section>
+
+    <section id="guides" class="mt-12 scroll-mt-24" aria-labelledby="guides-h">
+      <h2 id="guides-h" class="text-xl font-semibold">Guides</h2>
+      <ul class="mt-4 divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+        <li class="py-3"><a href="#" class="font-medium text-accent hover:underline dark:text-accent-dark">Accept a payment</a><p class="text-sm text-slate-600 dark:text-slate-400">Collect card details on your page without them touching your server.</p></li>
+        <li class="py-3"><a href="#" class="font-medium text-accent hover:underline dark:text-accent-dark">Refund a payment</a><p class="text-sm text-slate-600 dark:text-slate-400">Full and partial refunds, and how long they take to reach the customer.</p></li>
+        <li class="py-3"><a href="#" class="font-medium text-accent hover:underline dark:text-accent-dark">Listen for webhooks</a><p class="text-sm text-slate-600 dark:text-slate-400">Verify signatures and handle events that arrive more than once or out of order.</p></li>
+        <li class="py-3"><a href="#" class="font-medium text-accent hover:underline dark:text-accent-dark">Go live</a><p class="text-sm text-slate-600 dark:text-slate-400">The checklist for switching from test keys to live keys.</p></li>
+      </ul>
+    </section>
+
+    <section id="reference" class="mt-12 scroll-mt-24" aria-labelledby="ref-h">
+      <h2 id="ref-h" class="text-xl font-semibold">API reference</h2>
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Base URL: <code class="rounded bg-slate-100 px-1 dark:bg-slate-800">https://api.ledgerpay.example/v1</code></p>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full min-w-[32rem] text-left text-sm">
+          <caption class="sr-only">Main endpoints</caption>
+          <thead class="border-b border-slate-300 text-slate-600 dark:border-slate-700 dark:text-slate-400">
+            <tr><th scope="col" class="py-2 pr-4 font-medium">Method</th><th scope="col" class="py-2 pr-4 font-medium">Path</th><th scope="col" class="py-2 font-medium">What it does</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            <tr><td class="py-2 pr-4 font-mono">POST</td><td class="py-2 pr-4 font-mono"><a class="text-accent hover:underline dark:text-accent-dark" href="#">/payments</a></td><td class="py-2">Create a payment</td></tr>
+            <tr><td class="py-2 pr-4 font-mono">GET</td><td class="py-2 pr-4 font-mono"><a class="text-accent hover:underline dark:text-accent-dark" href="#">/payments/{id}</a></td><td class="py-2">Retrieve a payment and its status</td></tr>
+            <tr><td class="py-2 pr-4 font-mono">POST</td><td class="py-2 pr-4 font-mono"><a class="text-accent hover:underline dark:text-accent-dark" href="#">/payments/{id}/refunds</a></td><td class="py-2">Refund all or part of a payment</td></tr>
+            <tr><td class="py-2 pr-4 font-mono">GET</td><td class="py-2 pr-4 font-mono"><a class="text-accent hover:underline dark:text-accent-dark" href="#">/customers</a></td><td class="py-2">List customers, newest first</td></tr>
+            <tr><td class="py-2 pr-4 font-mono">POST</td><td class="py-2 pr-4 font-mono"><a class="text-accent hover:underline dark:text-accent-dark" href="#">/webhook_endpoints</a></td><td class="py-2">Register a URL to receive events</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="errors" class="mt-12 scroll-mt-24 max-w-prose" aria-labelledby="err-h">
+      <h2 id="err-h" class="text-xl font-semibold">Errors</h2>
+      <p class="mt-2 text-slate-700 dark:text-slate-300">Failed requests return a non-2xx status and a JSON body with a stable <code class="rounded bg-slate-100 px-1 text-sm dark:bg-slate-800">code</code> you can branch on and a human-readable <code class="rounded bg-slate-100 px-1 text-sm dark:bg-slate-800">message</code> you should log but not show to customers.</p>
+    </section>
+
+    <section id="changelog" class="mt-12 scroll-mt-24 max-w-prose" aria-labelledby="chg-h">
+      <h2 id="chg-h" class="text-xl font-semibold">Changelog and versioning</h2>
+      <p class="mt-2 text-slate-700 dark:text-slate-300">Your account is pinned to the API version it was created on. Breaking changes ship only in a new dated version, and you opt in per request with a header. <a href="#" class="text-accent underline dark:text-accent-dark">Read the changelog</a>.</p>
+    </section>
+
+    <footer class="mt-16 border-t border-slate-200 py-6 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-400">
+      Questions the docs do not answer? Write to <a class="text-accent underline dark:text-accent-dark" href="mailto:developers@ledgerpay.example">developers@ledgerpay.example</a>.
+    </footer>
+  </main>
+</div>
+
+<script>
+  document.getElementById('copy').addEventListener('click', function () {
+    var b = this, t = document.getElementById('snippet').textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Select and copy'; });
+    setTimeout(function () { b.textContent = 'Copy'; }, 1800);
+  });
+</script>
+</body>
+</html>

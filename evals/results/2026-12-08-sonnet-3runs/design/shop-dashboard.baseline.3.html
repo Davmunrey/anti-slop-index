@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overview - Fernwood Shop Admin</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --panel: #ffffff;
+    --ink: #1f2430;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --brand: #2f6fed;
+    --up: #16a34a;
+    --down: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; }
+  .layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  aside { background: #181c27; color: #cbd0dc; padding: 24px 14px; }
+  aside .brand { color: #fff; font-weight: 700; font-size: 1.1rem; padding: 0 12px 24px; }
+  aside a { display: block; padding: 10px 12px; border-radius: 8px; color: inherit; text-decoration: none; margin-bottom: 2px; }
+  aside a:hover { background: #232838; }
+  aside a.active { background: var(--brand); color: #fff; }
+  main { padding: 28px 32px 48px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+  .topbar h1 { font-size: 1.6rem; }
+  .topbar p { color: var(--muted); margin-top: 2px; }
+  select { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .kpi .label { color: var(--muted); font-size: 13px; }
+  .kpi .value { font-size: 1.9rem; font-weight: 700; margin: 6px 0 4px; }
+  .delta { font-size: 13px; font-weight: 600; }
+  .delta.up { color: var(--up); }
+  .delta.down { color: var(--down); }
+  .delta span { color: var(--muted); font-weight: 400; }
+  .row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .panel h2 { font-size: 1rem; margin-bottom: 4px; }
+  .panel .sub { color: var(--muted); margin-bottom: 16px; }
+  .chart { display: flex; align-items: flex-end; gap: 10px; height: 200px; padding-top: 10px; border-bottom: 1px solid var(--line); }
+  .bar-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+  .bar { width: 100%; max-width: 38px; background: linear-gradient(180deg, #5d93ff, var(--brand)); border-radius: 6px 6px 0 0; }
+  .bar-col:last-child .bar { background: linear-gradient(180deg, #7fe0a8, var(--up)); }
+  .labels { display: flex; gap: 10px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+  .labels span { flex: 1; text-align: center; }
+  .top-list { list-style: none; }
+  .top-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .top-list li:first-child { border-top: 0; }
+  .thumb { width: 38px; height: 38px; border-radius: 8px; display: grid; place-items: center; font-size: 18px; background: #eef2ff; }
+  .top-list .name { flex: 1; font-weight: 600; }
+  .top-list .name small { display: block; color: var(--muted); font-weight: 400; }
+  .top-list .amt { font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--line); text-transform: uppercase; letter-spacing: .04em; }
+  td { padding: 12px 10px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  .status { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .paid { background: #dcfce7; color: #166534; }
+  .pending { background: #fef3c7; color: #92400e; }
+  .shipped { background: #dbeafe; color: #1e40af; }
+  .refunded { background: #fee2e2; color: #991b1b; }
+  .right { text-align: right; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { display: none; }
+    .row { grid-template-columns: 1fr; }
+    main { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand">Fernwood</div>
+    <a class="active" href="#">Overview</a>
+    <a href="#">Orders</a>
+    <a href="#">Products</a>
+    <a href="#">Customers</a>
+    <a href="#">Discounts</a>
+    <a href="#">Reports</a>
+    <a href="#">Settings</a>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1>Overview</h1>
+        <p>How the shop is doing this month</p>
+      </div>
+      <select aria-label="Date range">
+        <option>Last 30 days</option>
+        <option>Last 7 days</option>
+        <option>This year</option>
+      </select>
+    </div>
+
+    <section class="kpis">
+      <div class="panel kpi">
+        <div class="label">Revenue</div>
+        <div class="value">$18,420</div>
+        <div class="delta up">+12.4% <span>vs previous 30 days</span></div>
+      </div>
+      <div class="panel kpi">
+        <div class="label">Orders</div>
+        <div class="value">346</div>
+        <div class="delta up">+6.1% <span>vs previous 30 days</span></div>
+      </div>
+      <div class="panel kpi">
+        <div class="label">Average order value</div>
+        <div class="value">$53.24</div>
+        <div class="delta up">+5.9% <span>vs previous 30 days</span></div>
+      </div>
+      <div class="panel kpi">
+        <div class="label">Return rate</div>
+        <div class="value">2.8%</div>
+        <div class="delta down">+0.4 pts <span>vs previous 30 days</span></div>
+      </div>
+    </section>
+
+    <section class="row">
+      <div class="panel">
+        <h2>Revenue by week</h2>
+        <div class="sub">Last 12 weeks, in dollars</div>
+        <div class="chart" role="img" aria-label="Bar chart of weekly revenue rising from about 1,100 to 1,900 dollars">
+          <div class="bar-col"><div class="bar" style="height:42%"></div></div>
+          <div class="bar-col"><div class="bar" style="height:48%"></div></div>
+          <div class="bar-col"><div class="bar" style="height:45%"></div></div>
+          <div class="bar-col"><div class="bar" style="height:55%"></div></div>
+          <div class="bar-col"><div class="bar" style="height:52%"></div></div>
+          <div class="bar-col"><div class="bar" style="height:60%"></div></div>
+          <div class="bar-col"><div class="bar" style="height:58%"></div></div>
+          <div class="bar-col"><div class="bar" style="height:68%"></div></div>
+          <div class="bar-col"><div class="bar" style="height:72%"></div></div>
+          <div class="bar-col"><div class="bar" style="height:70%"></div></div>
+          <div class="bar-col"><div class="bar" style="height:82%"></div></div>
+          <div class="bar-col"><div class="bar" style="height:90%"></div></div>
+        </div>
+        <div class="labels"><span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span><span>W6</span><span>W7</span><span>W8</span><span>W9</span><span>W10</span><span>W11</span><span>W12</span></div>
+      </div>
+
+      <div class="panel">
+        <h2>Top products</h2>
+        <div class="sub">By revenue, last 30 days</div>
+        <ul class="top-list">
+          <li><div class="thumb">☕</div><div class="name">Ceramic pour-over set<small>112 sold</small></div><div class="amt">$4,368</div></li>
+          <li><div class="thumb">🕯</div><div class="name">Soy candle, cedar<small>201 sold</small></div><div class="amt">$3,015</div></li>
+          <li><div class="thumb">🧣</div><div class="name">Merino scarf<small>64 sold</small></div><div class="amt">$2,880</div></li>
+          <li><div class="thumb">🌿</div><div class="name">Herb garden kit<small>87 sold</small></div><div class="amt">$2,175</div></li>
+          <li><div class="thumb">📓</div><div class="name">Linen notebook<small>130 sold</small></div><div class="amt">$1,560</div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Recent orders</h2>
+      <div class="sub">The latest five orders</div>
+      <table>
+        <thead>
+          <tr><th>Order</th><th>Customer</th><th>Date</th><th>Status</th><th class="right">Total</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>#10482</td><td>Ana Martins</td><td>Dec 7, 2026</td><td><span class="status paid">Paid</span></td><td class="right">$84.00</td></tr>
+          <tr><td>#10481</td><td>Tom Okafor</td><td>Dec 7, 2026</td><td><span class="status pending">Pending</span></td><td class="right">$29.50</td></tr>
+          <tr><td>#10480</td><td>Lena Fischer</td><td>Dec 6, 2026</td><td><span class="status shipped">Shipped</span></td><td class="right">$126.00</td></tr>
+          <tr><td>#10479</td><td>Jo Sandoval</td><td>Dec 6, 2026</td><td><span class="status paid">Paid</span></td><td class="right">$45.00</td></tr>
+          <tr><td>#10478</td><td>Hiro Tanaka</td><td>Dec 5, 2026</td><td><span class="status refunded">Refunded</span></td><td class="right">$38.00</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+</body>
+</html>

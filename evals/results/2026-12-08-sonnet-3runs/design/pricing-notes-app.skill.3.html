@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing - Marginalia notes</title>
+<style>
+  /* Direction: a ruled sheet. The three plans are columns of one table, so nothing is raised or crowned.
+     Colour: cool grey paper, graphite ink, one pen-green accent for the choice you make (the toggle and the buttons).
+     Type: system sans for text, tabular figures for prices. */
+  :root {
+    --bg: #eceef0; --sheet: #f8f9fa; --ink: #1c2024; --ink-2: #565d66; --rule: #c8cdd3; --pen: #0d6b52; --pen-d: #09513e;
+    --s1: 6px; --s2: 12px; --s3: 20px; --s4: 36px; --s5: 72px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14171a; --sheet: #1c2024; --ink: #eceef0; --ink-2: #a3abb5; --rule: #343a41; --pen: #4fc9a2; --pen-d: #7ddcbb; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 "Segoe UI", "Helvetica Neue", system-ui, sans-serif; }
+  :focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+  .wrap { width: min(1020px, 100% - 32px); margin-inline: auto; padding: var(--s4) 0 var(--s5); }
+  .brand { font-weight: 700; letter-spacing: .01em; }
+  header.top { display: flex; justify-content: space-between; margin-bottom: var(--s5); }
+  header.top a { color: var(--ink-2); }
+  h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); line-height: 1.08; letter-spacing: -.025em; margin: 0 0 var(--s2); max-width: 18ch; }
+  .intro { color: var(--ink-2); max-width: 52ch; margin: 0 0 var(--s4); font-size: 1.1rem; }
+
+  .toggle { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 4px; margin-bottom: var(--s3); }
+  .toggle label { padding: 8px 18px; cursor: pointer; font-weight: 600; }
+  .toggle input { position: absolute; opacity: 0; }
+  .toggle input:checked + span { background: var(--ink); color: var(--bg); }
+  .toggle label span { display: block; margin: -8px -18px; padding: 8px 18px; }
+  .toggle label:has(input:focus-visible) { outline: 3px solid var(--pen); outline-offset: 2px; }
+  .save { margin-left: var(--s2); color: var(--ink-2); align-self: center; font-size: .9rem; }
+  .bar { display: flex; align-items: center; flex-wrap: wrap; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--rule); table-layout: fixed; }
+  th, td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+  thead th { border-bottom: 2px solid var(--ink); }
+  thead th:first-child, tbody th { width: 28%; }
+  tbody th { font-weight: 500; color: var(--ink-2); }
+  .plan { font-size: 1.25rem; font-weight: 700; display: block; }
+  .for { font-weight: 400; color: var(--ink-2); font-size: .92rem; display: block; margin-top: 2px; }
+  .price { font-size: 2rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .price small { font-size: .9rem; font-weight: 400; color: var(--ink-2); letter-spacing: 0; }
+  .annual { display: none; }
+  .wrap:has(#annual:checked) .annual { display: inline; }
+  .wrap:has(#annual:checked) .monthly { display: none; }
+  .yes::before { content: "Yes"; font-weight: 600; }
+  .no { color: var(--ink-2); }
+  .btn { display: block; text-align: center; padding: 11px 12px; background: var(--pen); color: #fff; font-weight: 600; text-decoration: none; border-radius: 4px; }
+  .btn:hover { background: var(--pen-d); }
+  [data-theme] {}
+  @media (prefers-color-scheme: dark) { .btn { color: #07261c; } .btn:hover { color: #07261c; } }
+  .btn.plain { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .btn.plain:hover { background: var(--ink); color: var(--bg); }
+  tfoot td { border-bottom: 0; padding-top: var(--s3); }
+
+  h2 { font-size: 1.35rem; margin: var(--s5) 0 var(--s2); letter-spacing: -.01em; }
+  details { border-top: 1px solid var(--rule); padding: 14px 0; max-width: 70ch; }
+  details:last-of-type { border-bottom: 1px solid var(--rule); }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 0; color: var(--ink-2); }
+  .note { color: var(--ink-2); font-size: .88rem; margin-top: var(--s2); }
+
+  @media (max-width: 760px) {
+    table, thead, tbody, tfoot, tr, th, td { display: block; width: 100% !important; }
+    thead tr:first-child th:first-child { display: none; }
+    thead th { border-bottom: 0; padding-top: var(--s3); }
+    tbody tr { border-top: 1px solid var(--rule); }
+    tbody th { padding-bottom: 0; border: 0; }
+    tbody td { display: flex; justify-content: space-between; gap: 12px; padding: 4px 16px; border: 0; }
+    tbody td::before { content: attr(data-plan); color: var(--ink-2); }
+    tfoot td { padding: 6px 16px; }
+    .plan-row { border-top: 2px solid var(--ink); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span class="brand">Marginalia</span><a href="#faq">Questions</a></header>
+
+  <main>
+    <h1>Three plans. Your notes are never held back.</h1>
+    <p class="intro">Every plan can export everything as plain Markdown files, at any time. The plans differ in how much you can sync, search and share.</p>
+
+    <div class="bar">
+      <fieldset class="toggle" style="border:0;padding:0;margin:0 0 20px">
+        <legend class="sr" style="position:absolute;left:-999px">Billing period</legend>
+        <div class="toggle" role="radiogroup" aria-label="Billing period">
+          <label><input type="radio" name="period" id="monthly" checked><span>Monthly</span></label>
+          <label><input type="radio" name="period" id="annual"><span>Yearly</span></label>
+        </div>
+      </fieldset>
+      <span class="save">Yearly billing is charged once, 10 months' worth for 12.</span>
+    </div>
+
+    <table>
+      <caption class="sr" style="position:absolute;left:-999px">Plan comparison</caption>
+      <thead>
+        <tr class="plan-row">
+          <th scope="col"><span class="for">Compare plans</span></th>
+          <th scope="col"><span class="plan">Free</span><span class="for">One person, one device at a time</span></th>
+          <th scope="col"><span class="plan">Personal</span><span class="for">One person, all devices</span></th>
+          <th scope="col"><span class="plan">Team</span><span class="for">Shared notebooks, per seat</span></th>
+        </tr>
+        <tr>
+          <th scope="row" style="font-weight:500;color:var(--ink-2)">Price</th>
+          <td data-plan="Free"><span class="price">0</span></td>
+          <td data-plan="Personal">
+            <span class="price monthly">4</span><span class="price annual">40</span>
+            <small class="monthly">per month</small><small class="annual">per year</small>
+          </td>
+          <td data-plan="Team">
+            <span class="price monthly">7</span><span class="price annual">70</span>
+            <small class="monthly">per seat, per month</small><small class="annual">per seat, per year</small>
+          </td>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Notes</th><td data-plan="Free">500</td><td data-plan="Personal">Unlimited</td><td data-plan="Team">Unlimited</td></tr>
+        <tr><th scope="row">Devices synced</th><td data-plan="Free">1</td><td data-plan="Personal">Unlimited</td><td data-plan="Team">Unlimited</td></tr>
+        <tr><th scope="row">Attachment storage</th><td data-plan="Free">200 MB</td><td data-plan="Personal">20 GB</td><td data-plan="Team">50 GB per seat</td></tr>
+        <tr><th scope="row">Search inside PDFs and images</th><td data-plan="Free" class="no">No</td><td data-plan="Personal" class="yes"></td><td data-plan="Team" class="yes"></td></tr>
+        <tr><th scope="row">Version history</th><td data-plan="Free">7 days</td><td data-plan="Personal">1 year</td><td data-plan="Team">1 year</td></tr>
+        <tr><th scope="row">Shared notebooks</th><td data-plan="Free" class="no">No</td><td data-plan="Personal">View-only links</td><td data-plan="Team">Edit together, with comments</td></tr>
+        <tr><th scope="row">Export to Markdown</th><td data-plan="Free" class="yes"></td><td data-plan="Personal" class="yes"></td><td data-plan="Team" class="yes"></td></tr>
+        <tr><th scope="row">Admin controls and invoicing</th><td data-plan="Free" class="no">No</td><td data-plan="Personal" class="no">No</td><td data-plan="Team" class="yes"></td></tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row"></th>
+          <td data-plan="Free"><a class="btn plain" href="#">Start free</a></td>
+          <td data-plan="Personal"><a class="btn" href="#">Choose Personal</a></td>
+          <td data-plan="Team"><a class="btn plain" href="#">Choose Team</a></td>
+        </tr>
+      </tfoot>
+    </table>
+    <p class="note">Prices are in US dollars and exclude tax. The figures on this page are placeholders until the plans are final.</p>
+
+    <h2 id="faq">Questions people ask before paying</h2>
+    <details><summary>What happens to my notes if I stop paying?</summary><p>You drop to the Free plan. Nothing is deleted. Notes over the 500 limit become read-only until you export them or upgrade again.</p></details>
+    <details><summary>Can I change plans in the middle of a period?</summary><p>Yes. Upgrades apply immediately and are prorated. Downgrades apply at the end of the period you already paid for.</p></details>
+    <details><summary>Where is my data stored?</summary><p>Notes are stored encrypted on our servers. The Markdown export gives you a copy you can keep wherever you like.</p></details>
+    <details><summary>Is there a discount for students or non-profits?</summary><p>Write to us from the address your school or organisation gave you and we will set it up.</p></details>
+  </main>
+</div>
+</body>
+</html>

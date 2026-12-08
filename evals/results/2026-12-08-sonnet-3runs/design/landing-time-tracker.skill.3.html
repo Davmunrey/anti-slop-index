@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tallyhour: time tracking that ends in an invoice</title>
+<meta name="description" content="Tallyhour is a timer for freelancers. Track hours per client and project, then turn the week into an invoice.">
+<style>
+  /* Direction: a timesheet. Cool grey paper, blue-black ink, one signal red reserved for "the timer is running".
+     Type: a humanist system sans for text, the system monospace with tabular figures for every duration. */
+  :root {
+    --paper: #f1f2f4;
+    --sheet: #fbfbfc;
+    --ink: #161b26;
+    --ink-2: #4a5160;
+    --rule: #cfd3da;
+    --signal: #d6341c;
+    --signal-ink: #a82513;
+    --space-1: 4px; --space-2: 8px; --space-3: 16px; --space-4: 28px; --space-5: 56px; --space-6: 104px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #12151c; --sheet: #1a1e28; --ink: #eef0f4; --ink-2: #a8afbd; --rule: #313846; --signal: #ff6a50; --signal-ink: #ff8b76; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+  .mono, time, .num { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; border-radius: 2px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--paper); padding: 8px 12px; }
+  .skip:focus { left: 8px; z-index: 10; }
+  .wrap { width: min(1080px, 100% - 40px); margin-inline: auto; }
+
+  header.top { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
+  .brand { font-weight: 700; letter-spacing: -0.01em; text-decoration: none; font-size: 1.2rem; }
+  .brand span { color: var(--signal); }
+  nav.top a { margin-left: var(--space-4); text-decoration: none; color: var(--ink-2); }
+  nav.top a:hover { color: var(--ink); text-decoration: underline; }
+
+  .btn { display: inline-block; background: var(--ink); color: var(--paper); padding: 13px 22px; border-radius: 4px; text-decoration: none; font-weight: 600; border: 0; font-size: 1rem; cursor: pointer; }
+  .btn:hover { background: var(--signal-ink); color: #fff; }
+  .btn.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .btn.quiet:hover { background: var(--ink); color: var(--paper); }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--space-5); padding: var(--space-6) 0 var(--space-5); align-items: start; }
+  h1 { font-size: clamp(2.4rem, 5.2vw, 4rem); line-height: 1.04; letter-spacing: -0.03em; margin: 0 0 var(--space-3); max-width: 13ch; }
+  .lede { font-size: 1.2rem; color: var(--ink-2); max-width: 44ch; margin: 0 0 var(--space-4); }
+  .hero .actions { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
+  .fine { color: var(--ink-2); font-size: .9rem; margin-top: var(--space-3); }
+
+  /* The sheet */
+  .sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 1px 0 var(--rule); }
+  .sheet h2 { font-size: 1rem; margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; font-weight: 600; }
+  .sheet h2 .mono { color: var(--ink-2); font-weight: 400; font-size: .9rem; }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 14px 18px; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .row b { font-weight: 600; }
+  .row small { color: var(--ink-2); }
+  .row.live { background: color-mix(in srgb, var(--signal) 8%, var(--sheet)); box-shadow: inset 4px 0 0 var(--signal); }
+  .row.live .num { color: var(--signal-ink); font-weight: 700; }
+  .rec { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--signal); margin-right: 8px; }
+  .sheet .total { display: flex; justify-content: space-between; padding: 14px 18px; font-weight: 700; }
+  .caption { font-size: .85rem; color: var(--ink-2); margin: 10px 2px 0; }
+
+  section { padding: var(--space-5) 0; border-top: 1px solid var(--rule); }
+  h2.sec { font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 var(--space-4); max-width: 22ch; }
+  .defs { display: grid; grid-template-columns: 1fr; margin: 0; }
+  .defs > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: var(--space-4); padding: var(--space-4) 0; border-top: 1px solid var(--rule); }
+  .defs > div:first-child { border-top: 0; padding-top: 0; }
+  .defs dt { font-weight: 700; font-size: 1.15rem; }
+  .defs dd { margin: 0; color: var(--ink-2); max-width: 58ch; }
+  kbd { font: .85em ui-monospace, Menlo, monospace; border: 1px solid var(--rule); border-bottom-width: 2px; padding: 1px 6px; border-radius: 3px; background: var(--sheet); color: var(--ink); }
+
+  .week { margin-top: var(--space-4); width: 100%; border-collapse: collapse; font-size: .98rem; }
+  .week caption { text-align: left; color: var(--ink-2); padding-bottom: 8px; font-size: .9rem; }
+  .week th, .week td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+  .week th { font-weight: 600; }
+  .week td.num, .week th.num { text-align: right; }
+
+  .closer { display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); flex-wrap: wrap; }
+  footer { padding: var(--space-4) 0 var(--space-5); color: var(--ink-2); font-size: .9rem; border-top: 1px solid var(--rule); }
+
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; padding-top: var(--space-5); gap: var(--space-4); }
+    .defs > div { grid-template-columns: 1fr; gap: 6px; }
+    nav.top a:not(.keep) { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rec { animation: blink 2s steps(2, jump-none) infinite; }
+    @keyframes blink { 50% { opacity: .35; } }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">Tally<span>hour</span></a>
+    <nav class="top" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#week">A sample week</a>
+      <a class="keep" href="#start">Get started</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="hero">
+      <div>
+        <h1>Track the hours. Send the invoice.</h1>
+        <p class="lede">Tallyhour is a timer for people who bill by the hour. Start it, name the client, and at the end of the month the hours are already sorted for the invoice.</p>
+        <div class="actions">
+          <a class="btn" href="#start">Start your first timer</a>
+          <a class="btn quiet" href="#week">See a sample week</a>
+        </div>
+        <p class="fine">Works in the browser. Nothing watches your screen.</p>
+      </div>
+
+      <div>
+        <div class="sheet" role="group" aria-label="Example timesheet for one day">
+          <h2>Thursday <span class="mono">example data</span></h2>
+          <div class="row"><div><b>Brand guidelines</b><br><small>Harlow &amp; Reed &middot; design</small></div><time class="num">1:45:00</time></div>
+          <div class="row"><div><b>Invoice follow-ups</b><br><small>Admin &middot; not billable</small></div><time class="num">0:20:00</time></div>
+          <div class="row"><div><b>Checkout page revisions</b><br><small>Northfield Cycles &middot; development</small></div><time class="num">2:10:00</time></div>
+          <div class="row live"><div><b><span class="rec" aria-hidden="true"></span>Newsletter templates</b><br><small>Northfield Cycles &middot; running</small></div><time class="num" id="live" aria-label="Running timer">0:38:12</time></div>
+          <div class="total"><span>Billable today</span><span class="num" id="sum">4:33:12</span></div>
+        </div>
+        <p class="caption">Client names and times above are made up to show the layout.</p>
+      </div>
+    </div>
+
+    <section id="how" aria-labelledby="how-h">
+      <h2 class="sec" id="how-h">What it does, in the order you use it</h2>
+      <dl class="defs">
+        <div>
+          <dt>Start without opening anything</dt>
+          <dd>Press <kbd>Space</kbd> on the timer page to start or stop. Starting a new entry stops the one that was running, so two clients never get billed for the same hour.</dd>
+        </div>
+        <div>
+          <dt>Rates belong to the client</dt>
+          <dd>Set an hourly rate, a rounding rule and a currency once per client. A project can override the rate. Entries marked not billable stay in your records and out of the invoice.</dd>
+        </div>
+        <div>
+          <dt>Fix a forgotten timer afterwards</dt>
+          <dd>Every entry can be edited by start and end time. If you forgot to stop at 6 pm and noticed at 9, set the end to 6 and the extra three hours are gone.</dd>
+        </div>
+        <div>
+          <dt>The month becomes an invoice draft</dt>
+          <dd>Pick a client and a date range. Tallyhour lists the entries grouped by project with hours, rate and total, ready to export as a PDF or CSV. You still write the final invoice your own way.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="week" aria-labelledby="week-h">
+      <h2 class="sec" id="week-h">One client, one week, as the invoice draft sees it</h2>
+      <table class="week">
+        <caption>Example: Northfield Cycles, rate set to 70 per hour. Figures are illustrative.</caption>
+        <thead><tr><th scope="col">Project</th><th scope="col" class="num">Hours</th><th scope="col" class="num">Rate</th><th scope="col" class="num">Amount</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Checkout page revisions</th><td class="num">11.50</td><td class="num">70.00</td><td class="num">805.00</td></tr>
+          <tr><th scope="row">Newsletter templates</th><td class="num">6.25</td><td class="num">70.00</td><td class="num">437.50</td></tr>
+          <tr><th scope="row">Bug triage</th><td class="num">3.00</td><td class="num">70.00</td><td class="num">210.00</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Total</th><td class="num">20.75</td><td></td><td class="num"><strong>1,452.50</strong></td></tr></tfoot>
+      </table>
+    </section>
+
+    <section id="start" aria-labelledby="start-h">
+      <div class="closer">
+        <div>
+          <h2 class="sec" id="start-h" style="margin-bottom:12px">Run one real week through it.</h2>
+          <p class="lede" style="margin:0">Pricing is not published yet. Join the list and you will hear when it is.</p>
+        </div>
+        <a class="btn" href="mailto:hello@tallyhour.example?subject=Add%20me%20to%20the%20list">Join the early list</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>Tallyhour &middot; a timer for freelancers &middot; <a href="mailto:hello@tallyhour.example">hello@tallyhour.example</a></footer>
+</div>
+
+<script>
+  // The running row ticks from its starting value. It is the only live state on the page.
+  (function () {
+    var live = document.getElementById('live'), sum = document.getElementById('sum');
+    var base = 38 * 60 + 12, total = 4 * 3600 + 33 * 60 + 12, t0 = Date.now();
+    function f(s) { var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h + ':' + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); }
+    setInterval(function () {
+      var d = Math.floor((Date.now() - t0) / 1000);
+      live.textContent = f(base + d); sum.textContent = f(total + d);
+    }, 1000);
+  })();
+</script>
+</body>
+</html>

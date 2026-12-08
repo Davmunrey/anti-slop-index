@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marginalia pricing: Free, Plus and Team</title>
+<style>
+:root{
+  --bg:#f5f7fa;
+  --surface:#ffffff;
+  --ink:#1a2233;
+  --ink-2:#55607a;
+  --line:#d9dfe9;
+  --mark:#ffe45c;       /* highlighter: marks the plan we suggest and nothing else */
+  --link:#1d4ed8;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}
+header{padding:28px 0;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;text-decoration:none;color:var(--ink);letter-spacing:-.02em}
+header a.signin{font-size:.95rem}
+
+h1{font-size:clamp(2rem,4.5vw,3rem);letter-spacing:-.025em;line-height:1.08;margin:48px 0 12px;max-width:18ch}
+.intro{font-size:1.1rem;color:var(--ink-2);max-width:52ch;margin:0 0 56px}
+
+/* Plans read as three columns of one table, so their differences line up row by row */
+.plans{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.plans th,.plans td{padding:16px 20px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.plans thead th{padding-top:28px;padding-bottom:28px;border-bottom:2px solid var(--ink)}
+.plans tbody th{font-weight:600;font-size:.95rem;width:26%;color:var(--ink)}
+.plans td{font-size:.95rem;width:24.6%}
+.plans tr:last-child th,.plans tr:last-child td{border-bottom:0}
+.plans td+td,.plans thead th+th{border-left:1px solid var(--line)}
+.pname{display:block;font-size:1.15rem;font-weight:800}
+.pname mark{background:var(--mark);padding:0 4px;margin-left:-4px}
+.price{display:block;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:1.9rem;font-weight:600;margin:6px 0 2px;letter-spacing:-.02em}
+.per{display:block;font-size:.85rem;color:var(--ink-2);font-weight:400}
+.who{display:block;font-size:.88rem;color:var(--ink-2);font-weight:400;margin-top:10px;max-width:22ch}
+.no{color:var(--ink-2)}
+.cta td{padding-top:20px;padding-bottom:20px;background:#fafbfd}
+.btn{display:inline-block;font:inherit;font-weight:700;font-size:.95rem;padding:11px 18px;border-radius:4px;text-decoration:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);background:transparent}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.solid{background:var(--ink);color:#fff}
+.btn.solid:hover{background:#000}
+
+.after{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin:72px 0 96px}
+.after h2{font-size:1.2rem;margin:0 0 10px}
+.after p{margin:0 0 12px;color:var(--ink-2);max-width:46ch}
+.after dl{margin:0}
+.after dt{font-weight:700;margin-top:18px}
+.after dd{margin:4px 0 0;color:var(--ink-2);max-width:46ch}
+.after dt:first-child{margin-top:0}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:.85rem;color:var(--ink-2)}
+.note{font-size:.82rem;color:var(--ink-2);margin:12px 0 0}
+
+/* Narrow screens: each plan becomes its own block with the same rows */
+@media (max-width:760px){
+  .after{grid-template-columns:1fr;gap:32px}
+  .plans,.plans tbody,.plans tr,.plans th,.plans td{display:block;width:100%}
+  .plans thead{display:none}
+  .plans{border:0;background:transparent}
+  .plans tbody tr{background:var(--surface);border:1px solid var(--line);border-bottom:0;padding:0}
+  .plans tbody th{width:100%;padding:12px 16px 2px;border:0;font-size:.8rem;color:var(--ink-2)}
+  .plans td{width:100%;padding:0 16px 12px;border:0 !important;border-left:0}
+  .plans td::before{content:attr(data-plan) ": ";font-weight:700}
+  .cta{border-bottom:1px solid var(--line) !important}
+  .cta th{display:none}
+  .cta td{padding:12px 16px}
+  .cta td::before{content:none}
+  .mobile-head{display:block}
+}
+.mobile-head{display:none;font-size:.95rem}
+@media (max-width:760px){
+  .mobile-head{display:block;margin-bottom:12px;background:var(--surface);border:1px solid var(--line);padding:14px 16px}
+  .mobile-head b{font-size:1.05rem}
+}
+@media (prefers-reduced-motion:no-preference){
+  .btn{transition:background-color .15s ease-out,color .15s ease-out}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="#">Marginalia</a>
+    <a class="signin" href="#">Sign in</a>
+  </header>
+
+  <main>
+    <h1>Pay when you need more than a notebook</h1>
+    <p class="intro">Free covers writing, searching and syncing your own notes. Plus adds the things heavy users run into. Team adds the things groups run into. Prices below are placeholders; replace them before launch.</p>
+
+    <div class="mobile-head" aria-hidden="true"><b>Free</b>, <b>Plus</b> and <b>Team</b>: each row below shows what each plan gets.</div>
+
+    <table class="plans">
+      <caption class="sr" style="position:absolute;left:-9999px">Comparison of Free, Plus and Team plans</caption>
+      <thead>
+        <tr>
+          <th scope="col"><span class="sr" style="position:absolute;left:-9999px">Feature</span></th>
+          <th scope="col"><span class="pname">Free</span><span class="price">$0</span><span class="per">no time limit</span><span class="who">One person, a few devices.</span></th>
+          <th scope="col"><span class="pname"><mark>Plus</mark></span><span class="price">$6</span><span class="per">per month, billed yearly</span><span class="who">One person who keeps everything.</span></th>
+          <th scope="col"><span class="pname">Team</span><span class="price">$10</span><span class="per">per person per month</span><span class="who">Groups who share notebooks.</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Notes and notebooks</th><td data-plan="Free">Unlimited</td><td data-plan="Plus">Unlimited</td><td data-plan="Team">Unlimited</td></tr>
+        <tr><th scope="row">Devices synced</th><td data-plan="Free">3</td><td data-plan="Plus">Unlimited</td><td data-plan="Team">Unlimited</td></tr>
+        <tr><th scope="row">File attachments</th><td data-plan="Free">Up to 10 MB each</td><td data-plan="Plus">Up to 200 MB each</td><td data-plan="Team">Up to 200 MB each</td></tr>
+        <tr><th scope="row">Version history</th><td data-plan="Free" class="no">Last 7 days</td><td data-plan="Plus">Full history</td><td data-plan="Team">Full history</td></tr>
+        <tr><th scope="row">Search inside PDFs and images</th><td data-plan="Free" class="no">Not included</td><td data-plan="Plus">Included</td><td data-plan="Team">Included</td></tr>
+        <tr><th scope="row">Shared notebooks</th><td data-plan="Free" class="no">Not included</td><td data-plan="Plus" class="no">Read-only links</td><td data-plan="Team">Shared editing</td></tr>
+        <tr><th scope="row">Admin controls and member removal</th><td data-plan="Free" class="no">Not included</td><td data-plan="Plus" class="no">Not included</td><td data-plan="Team">Included</td></tr>
+        <tr class="cta">
+          <th scope="row"><span class="sr" style="position:absolute;left:-9999px">Choose a plan</span></th>
+          <td data-plan="Free"><a class="btn" href="#">Create a free account</a></td>
+          <td data-plan="Plus"><a class="btn solid" href="#">Get Plus</a></td>
+          <td data-plan="Team"><a class="btn" href="#">Start a team</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">Plus is highlighted because most people who outgrow Free need only history and larger files, not sharing.</p>
+
+    <div class="after">
+      <div>
+        <h2>If you stop paying</h2>
+        <p>Your notes stay yours. A cancelled Plus account drops to Free limits; nothing is deleted, and you can export everything as Markdown files at any time.</p>
+      </div>
+      <dl>
+        <dt>Can I change plans later?</dt>
+        <dd>Yes. Upgrades apply straight away. Downgrades apply at the end of the period you already paid for.</dd>
+        <dt>What counts as a team?</dt>
+        <dd>Any group sharing notebooks with editing rights. A single reader with a link does not need a seat.</dd>
+      </dl>
+    </div>
+  </main>
+</div>
+<footer><div class="wrap">Marginalia. Taxes may be added at checkout where required.</div></footer>
+</body>
+</html>

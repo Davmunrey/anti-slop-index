@@ -153,21 +153,32 @@ def render_evals() -> str:
     for domain in [d for d in titles if any(r["domain"] == d for r in results)]:
         mine = [r for r in results if r["domain"] == domain and "score" in r]
         unit = json.loads((RULES_DIR / f"{domain}.json").read_text(encoding="utf-8"))["unit"]
-        mean = {}
+        mean, cell = {}, {}
         for arm in ("baseline", "skill"):
             per_prompt: dict[str, list[dict]] = {}
+            per_run: dict[int, list[float]] = {}
             for r in (r for r in mine if r["arm"] == arm):
                 per_prompt.setdefault(r["id"], []).append(r)
+                per_run.setdefault(r.get("run", 1), []).append(r["score"])
             # statistics.mean is exact. The built-in sum() of floats changed in Python 3.12,
             # and a mean that lands on a rounding boundary then printed differently by version.
             scores = [statistics.mean(x["score"] for x in rs) for rs in per_prompt.values()]
             sizes = [statistics.mean(x["size"] for x in rs) for rs in per_prompt.values()]
             mean[arm] = (statistics.mean(scores), statistics.mean(sizes), len(scores))
-        rows.append(f"| {titles[domain]} | {mean['baseline'][2]} | {mean['baseline'][0]:.1f} | "
-                    f"{mean['skill'][0]:.1f} | {mean['baseline'][1]:.0f} to {mean['skill'][1]:.0f} {unit} |")
+            by_run = [statistics.mean(values) for values in per_run.values()]
+            cell[arm] = f"{mean[arm][0]:.1f}"
+            if len(by_run) > 1:
+                cell[arm] += f" ({min(by_run):.1f} to {max(by_run):.1f})"
+        rows.append(f"| {titles[domain]} | {mean['baseline'][2]} | {cell['baseline']} | "
+                    f"{cell['skill']} | {mean['baseline'][1]:.0f} to {mean['skill'][1]:.0f} {unit} |")
     link = f"evals/results/{run.name}"
+    run_count = max(r.get("run", 1) for r in results)
+    note = f"Run `{run.name}`. "
+    if run_count > 1:
+        note = (f"Run `{run.name}`, {run_count} runs per prompt. Each score is the mean of the runs, "
+                "and the bracket gives the lowest and highest run. ")
     return "\n".join([EVALS_START, ""] + rows + [
-        "", f"Run `{run.name}`. Lower scores are better. Every reply and the table for each prompt "
+        "", f"{note}Lower scores are better. Every reply and the table for each prompt "
         f"are in [{link}]({link}/).", "", EVALS_END])
 
 

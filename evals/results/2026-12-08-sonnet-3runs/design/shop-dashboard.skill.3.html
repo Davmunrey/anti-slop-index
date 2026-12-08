@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview - Fieldhouse Goods admin</title>
+<style>
+  /* Working tool: restrained, platform-like. Neutrals carry structure; blue is the one accent (links, current nav, the revenue line);
+     green/amber/red appear only as order status. Numbers use tabular figures. All figures are sample data. */
+  :root {
+    --bg: #f3f4f6; --panel: #ffffff; --ink: #1a1d23; --ink-2: #5a6170; --rule: #dde0e5; --accent: #2150c9; --accent-soft: #e6ecfb;
+    --ok: #17703e; --warn: #8a5a00; --bad: #a4262c; --ok-bg: #e2f3e8; --warn-bg: #fbf0d6; --bad-bg: #f9e3e4; --prev: #a5acb9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #101216; --panel: #181b21; --ink: #e9ebef; --ink-2: #9aa2b1; --rule: #2a2f38; --accent: #7ea1ff; --accent-soft: #1f2a46;
+      --ok: #6fd69a; --warn: #f0c36a; --bad: #ff8d93; --ok-bg: #173324; --warn-bg: #382c10; --bad-bg: #3a1c1e; --prev: #5d6676; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: .9375rem/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: 100vh; }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a { color: var(--accent); }
+
+  aside { background: var(--panel); border-right: 1px solid var(--rule); padding: 18px 12px; position: sticky; top: 0; height: 100vh; }
+  .shop { font-weight: 700; padding: 0 10px 16px; }
+  .shop small { display: block; font-weight: 400; color: var(--ink-2); }
+  aside nav a { display: block; padding: 8px 10px; border-radius: 4px; color: var(--ink); text-decoration: none; }
+  aside nav a:hover { background: var(--bg); }
+  aside nav a[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+  main { padding: 20px 28px 48px; min-width: 0; }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { font-size: 1.5rem; margin: 0; letter-spacing: -.01em; }
+  .sub { color: var(--ink-2); font-size: .85rem; }
+  select { font: inherit; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); color: var(--ink); }
+
+  .figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; margin-bottom: 16px; }
+  .fig { padding: 16px 20px; border-left: 1px solid var(--rule); }
+  .fig:first-child { border-left: 0; }
+  .fig h2 { font-size: .8rem; font-weight: 600; color: var(--ink-2); margin: 0 0 4px; }
+  .fig .big { font-size: 1.9rem; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .delta { font-size: .85rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .delta b { color: var(--ok); font-weight: 600; } .delta b.down { color: var(--bad); }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; }
+  .panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 20px 18px; min-width: 0; }
+  .panel h2 { font-size: 1rem; margin: 0 0 2px; }
+  .panel > .sub { margin-bottom: 12px; }
+  .wide { grid-column: 1 / -1; }
+
+  svg.chart { width: 100%; height: auto; display: block; }
+  svg text { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .key { display: flex; gap: 16px; font-size: .82rem; color: var(--ink-2); margin-top: 6px; }
+  .key i { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid var(--accent); vertical-align: middle; margin-right: 6px; }
+  .key i.p { border-top: 2px dashed var(--prev); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 9px 8px; border-bottom: 1px solid var(--rule); text-align: left; }
+  th { font-size: .78rem; font-weight: 600; color: var(--ink-2); }
+  th.num { text-align: right; }
+  tr:last-child td { border-bottom: 0; }
+  .bar { display: block; height: 6px; background: var(--accent); border-radius: 1px; margin-top: 5px; }
+  .tag { font-size: .78rem; font-weight: 600; padding: 2px 8px; border-radius: 3px; white-space: nowrap; }
+  .tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.warn { background: var(--warn-bg); color: var(--warn); } .tag.bad { background: var(--bad-bg); color: var(--bad); }
+  .scroll { overflow-x: auto; }
+
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) {
+    body { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); padding: 10px 12px; }
+    aside nav { display: flex; overflow-x: auto; gap: 4px; }
+    aside nav a { white-space: nowrap; }
+    main { padding: 16px 14px 40px; }
+    .figures { grid-template-columns: 1fr; }
+    .fig { border-left: 0; border-top: 1px solid var(--rule); } .fig:first-child { border-top: 0; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div class="shop">Fieldhouse Goods<small>Admin</small></div>
+  <nav aria-label="Admin">
+    <a href="#" aria-current="page">Overview</a>
+    <a href="#">Orders</a>
+    <a href="#">Products</a>
+    <a href="#">Customers</a>
+    <a href="#">Discounts</a>
+    <a href="#">Settings</a>
+  </nav>
+</aside>
+
+<main>
+  <div class="head">
+    <div>
+      <h1>Overview</h1>
+      <div class="sub">Sample data for the layout. Connect the store to see real figures.</div>
+    </div>
+    <label class="sub">Period
+      <select aria-label="Period"><option>Last 30 days</option><option>Last 7 days</option><option>This quarter</option></select>
+    </label>
+  </div>
+
+  <section class="figures" aria-label="Key figures">
+    <div class="fig"><h2>Revenue</h2><div class="big">$18,420</div><div class="delta"><b>+6.2%</b> vs. previous 30 days ($17,340)</div></div>
+    <div class="fig"><h2>Orders</h2><div class="big">312</div><div class="delta"><b class="down">-2.8%</b> vs. previous 30 days (321)</div></div>
+    <div class="fig"><h2>Average order</h2><div class="big">$59.04</div><div class="delta"><b>+9.3%</b> vs. previous 30 days ($54.02)</div></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="rev-h">
+      <h2 id="rev-h">Revenue by week</h2>
+      <div class="sub">Weekly totals, last 30 days against the 30 before.</div>
+      <svg class="chart" viewBox="0 0 560 230" role="img" aria-label="Line chart of weekly revenue. This period: 3,900, 4,250, 4,780, 5,490 dollars. Previous period: 3,700, 4,420, 4,310, 4,910 dollars.">
+        <g stroke="var(--rule)" stroke-width="1">
+          <line x1="48" y1="20" x2="548" y2="20"/><line x1="48" y1="70" x2="548" y2="70"/><line x1="48" y1="120" x2="548" y2="120"/><line x1="48" y1="170" x2="548" y2="170"/>
+        </g>
+        <g text-anchor="end"><text x="42" y="24">$6,000</text><text x="42" y="74">$4,500</text><text x="42" y="124">$3,000</text><text x="42" y="174">$1,500</text></g>
+        <g text-anchor="middle"><text x="110" y="198">Week 1</text><text x="240" y="198">Week 2</text><text x="370" y="198">Week 3</text><text x="500" y="198">Week 4</text></g>
+        <polyline fill="none" stroke="var(--prev)" stroke-width="2" stroke-dasharray="5 4" points="110,132 240,89 370,98 500,52"/>
+        <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="110,87 240,76 370,62 500,41"/>
+        <g fill="var(--accent)"><circle cx="110" cy="87" r="3.5"/><circle cx="240" cy="76" r="3.5"/><circle cx="370" cy="62" r="3.5"/><circle cx="500" cy="41" r="3.5"/></g>
+      </svg>
+      <div class="key"><span><i></i>Last 30 days</span><span><i class="p"></i>Previous 30 days</span></div>
+    </section>
+
+    <section class="panel" aria-labelledby="top-h">
+      <h2 id="top-h">Top products</h2>
+      <div class="sub">By revenue, last 30 days</div>
+      <table>
+        <thead><tr><th scope="col">Product</th><th scope="col" class="num">Units</th><th scope="col" class="num">Revenue</th></tr></thead>
+        <tbody>
+          <tr><td>Waxed canvas tote<span class="bar" style="width:100%"></span></td><td class="num">96</td><td class="num">$3,360</td></tr>
+          <tr><td>Enamel camp mug, set of 2<span class="bar" style="width:74%"></span></td><td class="num">118</td><td class="num">$2,478</td></tr>
+          <tr><td>Wool blanket, grey<span class="bar" style="width:62%"></span></td><td class="num">21</td><td class="num">$2,079</td></tr>
+          <tr><td>Linen apron<span class="bar" style="width:47%"></span></td><td class="num">45</td><td class="num">$1,575</td></tr>
+          <tr><td>Beeswax candle<span class="bar" style="width:31%"></span></td><td class="num">87</td><td class="num">$1,044</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel wide" aria-labelledby="ord-h">
+      <h2 id="ord-h">Recent orders</h2>
+      <div class="sub">Orders that need action are listed with the status that tells you what to do.</div>
+      <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Placed</th><th scope="col">Status</th><th scope="col" class="num">Total</th></tr></thead>
+        <tbody>
+          <tr><td><a href="#">#4821</a></td><td>M. Okafor</td><td>Today, 10:42</td><td><span class="tag warn">Ready to ship</span></td><td class="num">$84.00</td></tr>
+          <tr><td><a href="#">#4820</a></td><td>J. Lindqvist</td><td>Today, 09:15</td><td><span class="tag warn">Ready to ship</span></td><td class="num">$35.00</td></tr>
+          <tr><td><a href="#">#4819</a></td><td>A. Moreau</td><td>Yesterday, 18:03</td><td><span class="tag ok">Shipped</span></td><td class="num">$127.50</td></tr>
+          <tr><td><a href="#">#4818</a></td><td>R. Castellanos</td><td>Yesterday, 14:27</td><td><span class="tag bad">Payment failed</span></td><td class="num">$59.00</td></tr>
+          <tr><td><a href="#">#4817</a></td><td>S. Tanaka</td><td>Yesterday, 11:50</td><td><span class="tag ok">Delivered</span></td><td class="num">$42.00</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -2,6 +2,12 @@
 
 Changes a reader of the index or a user of the skills would notice. Dates are year, month, day.
 
+## Unreleased
+
+- The evals were repeated with three runs per prompt, 204 replies in all. The README table now gives the mean of the runs with the lowest and highest run, and `evals/run_evals.py` prints the same range.
+- The notes on that run name three scorer rules that misfired and one skill that swaps one default look for another. Each has an open issue.
+- The weekly refresh rebuilds the site as well as the README tables, and its pull request now shows the checks that `main` requires.
+
 ## 0.1.0 (2026-12-07)
 
 First public version.

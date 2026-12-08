@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stint: time tracking that ends in an invoice line</title>
+<style>
+  /* Direction: a paper timesheet. Cool grey sheet, ink blue-black text,
+     one cobalt accent for the running timer and primary actions,
+     green only for "billable". Type: system sans for text, system mono for every duration. */
+  :root {
+    --sheet: #eceff3;
+    --paper: #fbfcfd;
+    --ink: #121a26;
+    --ink-2: #4a5566;
+    --rule: #cdd3dc;
+    --accent: #1b4fd6;
+    --accent-ink: #ffffff;
+    --billable: #1d7a4a;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --s1: 4px; --s2: 8px; --s3: 14px; --s4: 24px; --s5: 40px; --s6: 72px; --s7: 112px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --sheet: #0f141b; --paper: #171d27; --ink: #e8ecf2; --ink-2: #9aa5b6;
+      --rule: #2b3442; --accent: #6b93ff; --accent-ink: #0b1220; --billable: #5ccb90;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 100%; }
+  body {
+    margin: 0; background: var(--sheet); color: var(--ink);
+    font-family: var(--sans); line-height: 1.55; font-size: 1.0625rem;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--s4); }
+  header.top { padding: var(--s4) 0; border-bottom: 1px solid var(--rule); }
+  header.top .wrap { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); }
+  .brand { font-weight: 700; letter-spacing: -0.01em; text-decoration: none; font-size: 1.25rem; }
+  nav a { margin-left: var(--s4); text-decoration: none; color: var(--ink-2); }
+  nav a:hover { color: var(--ink); text-decoration: underline; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--s6); align-items: start; padding: var(--s7) 0 var(--s6); }
+  h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.04; letter-spacing: -0.03em; margin: 0 0 var(--s4); max-width: 14ch; }
+  .lede { font-size: 1.25rem; color: var(--ink-2); max-width: 44ch; margin: 0 0 var(--s5); }
+  .btn { display: inline-block; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 650; padding: 0.8em 1.3em; border: 0; border-radius: 4px; text-decoration: none; cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); margin-left: var(--s3); }
+  .note { font-size: 0.9rem; color: var(--ink-2); margin-top: var(--s3); }
+
+  /* Signature: a working day sheet with a timer that actually runs */
+  .sheet { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 1px 0 var(--rule); }
+  .sheet-head { display: flex; justify-content: space-between; align-items: baseline; padding: var(--s3) var(--s4); border-bottom: 1px solid var(--rule); font-size: 0.9rem; color: var(--ink-2); }
+  .timer { padding: var(--s4); border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 1fr auto; gap: var(--s3); align-items: center; }
+  .timer .what { font-weight: 600; }
+  .timer .who { color: var(--ink-2); font-size: 0.95rem; }
+  .clock { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 2.2rem; letter-spacing: -0.02em; color: var(--accent); }
+  .timer button { grid-column: 1 / -1; justify-self: start; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.97rem; }
+  th { text-align: left; font-weight: 600; font-size: 0.85rem; color: var(--ink-2); padding: var(--s2) var(--s4); border-bottom: 1px solid var(--rule); }
+  td { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--rule); }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .bill { color: var(--billable); font-weight: 600; }
+  .nobill { color: var(--ink-2); }
+  .sheet-foot { display: flex; justify-content: space-between; padding: var(--s3) var(--s4); border-top: 2px solid var(--ink); font-weight: 650; }
+  .sheet-foot span:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .caption { font-size: 0.85rem; color: var(--ink-2); margin: var(--s2) 0 0; }
+
+  section { padding: var(--s6) 0; border-top: 1px solid var(--rule); }
+  h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 var(--s4); max-width: 22ch; }
+  .split { display: grid; grid-template-columns: 5fr 7fr; gap: var(--s6); }
+  .split p { margin: 0 0 var(--s3); max-width: 58ch; }
+  dl.points { margin: 0; }
+  dl.points div { padding: var(--s4) 0; border-top: 1px solid var(--rule); }
+  dl.points div:first-child { border-top: 0; padding-top: 0; }
+  dt { font-weight: 700; margin-bottom: var(--s1); }
+  dd { margin: 0; color: var(--ink-2); max-width: 56ch; }
+
+  .join { background: var(--ink); color: var(--paper); }
+  .join .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); align-items: end; }
+  .join h2 { margin-bottom: var(--s3); }
+  .join p { margin: 0; opacity: 0.8; max-width: 44ch; }
+  form { display: flex; gap: var(--s2); flex-wrap: wrap; }
+  label { position: absolute; left: -9999px; }
+  input[type=email] { flex: 1 1 14rem; font: inherit; padding: 0.8em 1em; border: 1px solid #8793a6; border-radius: 4px; background: #fff; color: #121a26; }
+  .join .btn { background: #fff; color: #121a26; }
+  #msg { flex-basis: 100%; margin: var(--s2) 0 0; min-height: 1.5em; font-size: 0.95rem; }
+  footer { padding: var(--s5) 0; font-size: 0.9rem; color: var(--ink-2); }
+
+  @media (max-width: 860px) {
+    .hero, .split, .join .wrap { grid-template-columns: 1fr; gap: var(--s5); }
+    .hero { padding-top: var(--s6); }
+    nav a { margin-left: var(--s3); }
+  }
+  @media (max-width: 480px) {
+    th:nth-child(3), td:nth-child(3) { display: none; }
+    .btn.ghost { margin: var(--s2) 0 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .btn { transition: filter 120ms ease-out; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">Stint</a>
+    <nav aria-label="Main"><a href="#how">How it works</a><a href="#join">Early access</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Track the hour. Bill the hour.</h1>
+        <p class="lede">Stint is a timer for people who work for several clients at once. Every entry carries a client, a rate and a billable flag, so Friday's invoice is a list you already have.</p>
+        <a class="btn" href="#join">Get early access</a><a class="btn ghost" href="#how">See how it works</a>
+        <p class="note">Pricing is not announced yet. Early-access members hear first.</p>
+      </div>
+
+      <div>
+        <div class="sheet" aria-label="Example day sheet">
+          <div class="sheet-head"><span>Day sheet</span><span>Example data</span></div>
+          <div class="timer">
+            <div>
+              <div class="what">Landing page copy edit</div>
+              <div class="who">Client A &middot; hourly</div>
+            </div>
+            <div class="clock" id="clock" role="timer" aria-live="off">00:00:00</div>
+            <button class="btn" id="toggle" type="button" aria-pressed="false">Start timer</button>
+          </div>
+          <table>
+            <thead><tr><th>Entry</th><th class="num">Time</th><th>Type</th></tr></thead>
+            <tbody>
+              <tr><td>Wireframe review<br><span class="who">Client B</span></td><td class="num">1:25</td><td class="bill">Billable</td></tr>
+              <tr><td>Invoice chasing<br><span class="who">Admin</span></td><td class="num">0:20</td><td class="nobill">Not billed</td></tr>
+              <tr><td>Logo revisions<br><span class="who">Client A</span></td><td class="num">2:10</td><td class="bill">Billable</td></tr>
+            </tbody>
+          </table>
+          <div class="sheet-foot"><span>Billable today</span><span id="total">3:35</span></div>
+        </div>
+        <p class="caption">Press start. The timer runs here, and the billable total follows it.</p>
+      </div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap split">
+      <h2>One entry holds everything an invoice line needs.</h2>
+      <dl class="points">
+        <div><dt>Client and rate travel with the timer</dt><dd>Pick the client once. The rate, the project and the billable flag come with it, so there is nothing to fix at month end.</dd></div>
+        <div><dt>Unbilled work stays visible</dt><dd>Admin, pitching and the call that ran long are tracked too, marked as not billed, so you can see what the week really cost you.</dd></div>
+        <div><dt>Forgot to stop it?</dt><dd>Stint asks what to do with the idle stretch when you come back: keep it, trim it, or turn it into a separate entry.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="join" id="join">
+    <div class="wrap">
+      <div>
+        <h2>Early access is open.</h2>
+        <p>Leave an email address and we will write once, when there is something to try. No other mail.</p>
+      </div>
+      <form id="form" novalidate>
+        <label for="email">Email address</label>
+        <input id="email" type="email" placeholder="you@yourstudio.com" autocomplete="email" required>
+        <button class="btn" type="submit">Request access</button>
+        <p id="msg" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Stint &middot; Example figures on this page are illustrative.</div></footer>
+
+<script>
+  var btn = document.getElementById('toggle'), clock = document.getElementById('clock');
+  var total = document.getElementById('total'), base = 215; // minutes billable already logged
+  var running = false, start = 0, tick;
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function render(){
+    var s = Math.floor((Date.now() - start) / 1000);
+    clock.textContent = pad(Math.floor(s/3600)) + ':' + pad(Math.floor(s%3600/60)) + ':' + pad(s%60);
+    var m = base + Math.floor(s/60);
+    total.textContent = Math.floor(m/60) + ':' + pad(m%60);
+  }
+  btn.addEventListener('click', function(){
+    running = !running;
+    btn.setAttribute('aria-pressed', running);
+    btn.textContent = running ? 'Stop timer' : 'Start timer';
+    if (running) { start = Date.now(); render(); tick = setInterval(render, 500); }
+    else { clearInterval(tick); }
+  });
+  document.getElementById('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var f = document.getElementById('email'), msg = document.getElementById('msg');
+    if (!f.checkValidity()) { msg.textContent = 'That address does not look right. Check it and try again.'; f.focus(); return; }
+    msg.textContent = 'Thanks. You are on the list.'; f.value = '';
+  });
+</script>
+</body>
+</html>
