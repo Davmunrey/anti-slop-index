@@ -29,6 +29,10 @@ One deck, the bike-repair pitch in run 1, titles a slide "A broken bike costs yo
 
 Item 14 says nothing about titles, and the 24 earlier decks written with the skill had no hit at all. The hit may be chance, and three runs cannot tell. The criterion was written before the run, though, and by that rule this attempt fails. Whether "not higher" was too strict for a mean over 12 decks is a question for the maintainer to settle in the open, on the pull request, and not something to decide after reading the result.
 
+## Decision
+
+The maintainer adopted the change on [pull request 25](https://github.com/Davmunrey/anti-slop-index/pull/25), knowing that one criterion failed. The reasons: the change met the two criteria about the look it was made for, by a wide margin, and a "not higher" test on a mean of 12 decks fails on a single hit. Later criteria on a mean score will allow for one hit, and say so before the run.
+
 ## Limits
 
 - One model, 12 decks, four prompts, and only the arm with the skill. The decks without the skill come from the [three-run eval](../2026-12-08-sonnet-3runs/README.md).
