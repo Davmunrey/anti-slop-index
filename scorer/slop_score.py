@@ -10,8 +10,9 @@
 The score is weighted hits per 1,000 words for prose and per 100 non-blank
 lines for everything else. It only sees surface patterns: a low score does not
 mean the work is good, and a high score means a reader will probably notice.
-Rules live in scorer/rules/<domain>.json. Prose in Spanish is scored with
-writing-es when the area is guessed. Standard library only.
+Rules live in scorer/rules/<domain>.json. When the area is guessed, prose in Spanish is
+scored with writing-es, and prose in another language with writing-any, the checks that
+hold in every language. Standard library only.
 """
 from __future__ import annotations
 
@@ -51,7 +52,47 @@ SPANISH_WORDS = frozenset("""de la que el en y los del se las por un para con un
     está fue""".split())
 ENGLISH_WORDS = frozenset("""the of and to in is that it for was on are with as be this by at or from
     have an not but which you they we his her their had were been will would can""".split())
+# Common function words of other languages written in the Latin script. A word may sit in more
+# than one list; the language with the most hits wins. Common English words (in, on, a, is, to)
+# are left out of every list, so terse English is not mistaken for another language.
+FUNCTION_WORDS = {code: frozenset(words.split()) for code, words in {
+    "fr": "le la les des de du au aux est une un pour pas qui que dans sur avec ce cette sont mais "
+          "nous vous ils elle et en être été très aussi ou où leur",
+    "de": "der die das und ist nicht mit sich auf dem den ein eine einen auch oder wird sind werden zu "
+          "von für bei noch nach wie über aus es ich wir sie dass",
+    "it": "il lo la le gli di che è e per non una uno della del delle dei nel nella anche più sono "
+          "questo questa come da ma si",
+    "pt": "o os as de do da dos das que não uma um com para ao pelo pela você isso também mais muito "
+          "seu sua em e é são foi",
+    "nl": "de het een en van dat die niet zijn op te met voor ook maar wordt deze worden naar bij uit "
+          "nog door ze er als om aan",
+    "pl": "się nie jest że jak ale przez być są oraz który która które w z na do i to co od",
+    "sv": "och att det som är för på med inte av till en ett den de har jag om",
+    "da": "og at det som er for på med ikke af til en et den de har jeg om",
+    "nb": "og at det som er for på med ikke av til en et den de har jeg om",
+    "fi": "ja ei että joka mutta kun ovat myös tämä se on oli",
+    "cs": "se je že na v s z jsou není ale také který to jako pro",
+    "sk": "sa je že na v s z sú nie ale aj ktorý to ako pre",
+    "hu": "az és hogy nem egy van meg csak már vagy de is",
+    "ro": "și în de la cu nu pe care este mai din sunt o un",
+    "ca": "el la els les de i que amb és això però aquest aquesta per un una",
+    "tr": "ve bir bu için ile da de olarak çok değil ne",
+    "id": "dan yang di ini itu dengan untuk tidak adalah dari ke akan",
+    "vi": "và của có là không được cho này những các một với",
+    "sw": "na ya wa kwa ni katika hii za",
+    "fil": "ang ng mga sa na ay ito",
+    "lt": "ir kad yra su į ne",
+    "lv": "un ir ka ar no uz",
+    "et": "ja ei on et ning see",
+    "hr": "je i u na da se za od su kao ali ne",
+}.items()}
 MIN_GUESS_WORDS = 50
+MIN_GUESS_LETTERS = 100
+# Han characters, hiragana and katakana. Text in these scripts has no spaces between words, so each
+# character counts as one word, as word processors count them.
+_CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+_LATIN_LETTER = re.compile(r"[A-Za-z\u00c0-\u024f]")
+_LETTER = re.compile(r"[^\W\d_]")
 
 _FENCE = re.compile(r"^(```|~~~).*?^\1[^\n]*$", re.M | re.S)
 _FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.S)
@@ -121,7 +162,7 @@ def score_text(text: str, domain: str, rules: dict | None = None) -> dict:
     rules = rules or load_rules(domain)
     unit = rules.get("unit", "lines")
     if unit == "words":
-        size = len(_WORD.findall(prose_view(text)))
+        size = count_words(prose_view(text))
         units = size / 1000
     else:
         size = sum(1 for line in raw_view(text).splitlines() if line.strip())
@@ -162,23 +203,52 @@ def score_text(text: str, domain: str, rules: dict | None = None) -> dict:
     }
 
 
+def count_words(prose: str) -> int:
+    """Words in prose. Each Han, hiragana or katakana character counts as one word."""
+    return len(_WORD.findall(_CJK.sub(" ", prose))) + len(_CJK.findall(prose))
+
+
 def guess_language(text: str) -> str:
-    """Return "es" for prose that is clearly Spanish, else "en". Short texts count as English."""
-    words = [w.lower() for w in _WORD.findall(prose_view(text))]
+    """Return the language of prose as a code: "en", "es", another code such as "fr", or "other"
+    for a script other than Latin. Short texts count as English.
+
+    Another language needs positive evidence: most letters in a script other than Latin, or that
+    language's function words. Few English words alone is not enough, because terse English, such
+    as slide bullets, has few of them.
+    """
+    prose = prose_view(text)
+    letters = len(_LETTER.findall(prose))
+    if letters >= MIN_GUESS_LETTERS and len(_LATIN_LETTER.findall(prose)) < 0.5 * letters:
+        return "other"
+    words = [w.lower() for w in _WORD.findall(prose)]
     if len(words) < MIN_GUESS_WORDS:
         return "en"
-    spanish = sum(w in SPANISH_WORDS for w in words)
     english = sum(w in ENGLISH_WORDS for w in words)
-    return "es" if spanish >= 0.15 * len(words) and spanish > 3 * english else "en"
+    counts = {"es": sum(w in SPANISH_WORDS for w in words)}
+    counts.update({code: sum(w in group for w in words) for code, group in FUNCTION_WORDS.items()})
+    best = max(counts, key=lambda code: counts[code])
+    floor = 0.15 if best == "es" else 0.10
+    if counts[best] >= floor * len(words) and counts[best] > 3 * english:
+        return best
+    return "en"
 
 
 def localise(domains: list[str], text: str) -> list[str]:
-    """Swap an area for its rules in the text's language, such as writing for writing-es."""
+    """Swap an area for its rules in the text's language: writing becomes writing-es for Spanish,
+    and writing-any, the checks that hold in every language, for a language with no rules."""
     language = guess_language(text) if "writing" in domains else "en"
     if language == "en":
         return domains
     have = set(available_domains())
-    return [f"{d}-{language}" if f"{d}-{language}" in have else d for d in domains]
+    out = []
+    for d in domains:
+        if f"{d}-{language}" in have:
+            out.append(f"{d}-{language}")
+        elif f"{d}-any" in have and d == "writing":
+            out.append(f"{d}-any")
+        else:
+            out.append(d)
+    return out
 
 
 def detect_domains(path: Path, text: str) -> list[str]:
@@ -226,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("paths", nargs="*", help="files or folders; '-' reads stdin")
     parser.add_argument("--domain", help="comma-separated; default: guessed from each file, "
-                        "with writing-es for prose in Spanish")
+                        "with writing-es for prose in Spanish and writing-any for other languages")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--max-score", type=float, help="exit 1 if any file scores above this")
     parser.add_argument("--top", type=int, default=12, help="rules to show per file")

@@ -68,7 +68,9 @@ All three run the same scorer, with the same options as `scorer/slop_score.py`.
 
 ## What it checks
 
-It has rules for seven areas: writing, code, interface markup, chart scripts, slides, chat replies, and gaps that leave a shipped app exposed, such as a key in the browser bundle. Writing also has a first set of rules for Spanish, `writing-es`. The area is guessed from the file type, and prose in Spanish gets the Spanish rules. Code files get the code rules and the shipping rules together. The rules are in [rules/](rules/), one file per area.
+It has rules for seven areas: writing, code, interface markup, chart scripts, slides, chat replies, and gaps that leave a shipped app exposed, such as a key in the browser bundle. Writing also has a first set of rules for Spanish, `writing-es`. The area is guessed from the file type, and the language from the text. Prose in Spanish gets the Spanish rules. Prose in any other language gets `writing-any`, which holds only the two checks that look the same in every language: emoji used as headings or list markers, and a bold label on every list item. A language gets rules about wording only when two sources written in it name the same tells. Code files get the code rules and the shipping rules together.
+
+Chinese and Japanese have no spaces between words, so each character counts as one word, as word processors count them. The rules are in [rules/](rules/), one file per area.
 
 The score is weighted hits per 1,000 words for prose and per 100 lines for code, markup and chart scripts. It sees surface patterns only. A low score does not mean the work is good, and a page can avoid every rule and still say nothing. A high score means a reader will probably notice.
 

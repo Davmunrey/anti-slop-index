@@ -114,6 +114,30 @@ ENGLISH = ("The team read the proposal in the morning and decided that the new v
            "The changes are small, but they fix two bugs that users had reported. ")
 
 
+OTHER_LANGUAGES = {
+    "fr": ("L'équipe a lu la proposition dans la matinée et a décidé que la nouvelle version sortira en mars. "
+           "Les changements sont petits, mais ils corrigent deux erreurs que les utilisateurs avaient signalées. "),
+    "de": ("Das Team hat den Vorschlag am Morgen gelesen und entschieden, dass die neue Version im März erscheint. "
+           "Die Änderungen sind klein, aber sie beheben zwei Fehler, die von den Nutzern gemeldet wurden. "),
+    "it": ("Il gruppo ha letto la proposta durante la mattina e ha deciso che la nuova versione uscirà a marzo. "
+           "Le modifiche sono piccole, ma correggono due errori che gli utenti avevano segnalato. "),
+    "pt": ("A equipe leu a proposta pela manhã e decidiu que a nova versão sai em março. "
+           "As mudanças são pequenas, mas corrigem dois erros que os usuários tinham apontado e não pedem mais trabalho. "),
+    "nl": ("Het team heeft het voorstel in de ochtend gelezen en besloten dat de nieuwe versie in maart uitkomt. "
+           "De wijzigingen zijn klein, maar ze lossen twee fouten op die door gebruikers zijn gemeld. "),
+    "pl": ("Zespół przeczytał propozycję rano i zdecydował, że nowa wersja ukaże się w marcu. "
+           "Zmiany są niewielkie, ale poprawiają dwa błędy, które zgłosili użytkownicy, i nie jest to duża praca. "),
+    "ca": ("L'equip va llegir la proposta al matí i va decidir que la versió nova sortirà al març. "
+           "Els canvis són petits, però corregeixen dos errors que els usuaris havien assenyalat. "),
+    "ru": ("Команда прочитала предложение утром и решила, что новая версия выйдет в марте. "
+           "Изменения небольшие, но они исправляют две ошибки, о которых сообщили пользователи. "),
+    "zh": "团队在上午读完了提案，决定新版本在三月发布。改动不大，但修复了用户报告的两个错误。",
+    "ja": "チームは午前中に提案を読み、新しいバージョンを三月に出すと決めた。変更は小さいが、利用者が報告した二つの不具合を直す。",
+}
+SLIDE_BULLETS = "\n".join(["- Revenue up 12% in Q3", "- Churn down to 2.1%", "- Two new regions live",
+                            "- Hiring plan on track", "- Next: pricing review", "- Risks: supplier delay"] * 4)
+
+
 class LanguageGuess(unittest.TestCase):
     def setUp(self):
         if "writing-es" not in slop_score.available_domains():
@@ -178,3 +202,30 @@ class IgnorePattern(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OtherLanguages(unittest.TestCase):
+    def test_prose_in_another_language_gets_only_the_checks_that_hold_everywhere(self):
+        for code, text in OTHER_LANGUAGES.items():
+            with self.subTest(language=code):
+                repeats = 3 if code not in ("zh", "ja") else 4
+                expected = "other" if code in ("ru", "zh", "ja") else code
+                self.assertEqual(slop_score.guess_language(text * repeats), expected)
+                self.assertEqual(slop_score.detect_domains(Path("a.md"), text * repeats), ["writing-any"])
+
+    def test_terse_english_stays_english(self):
+        self.assertEqual(slop_score.guess_language(SLIDE_BULLETS), "en")
+        self.assertEqual(slop_score.guess_language(ENGLISH * 3), "en")
+
+    def test_spanish_stays_spanish(self):
+        self.assertEqual(slop_score.guess_language(SPANISH * 3), "es")
+
+    def test_each_chinese_or_japanese_character_counts_as_a_word(self):
+        self.assertEqual(slop_score.count_words("团队在上午"), 5)
+        self.assertEqual(slop_score.count_words("新しいバージョン v2 release"), 8 + 2)
+        self.assertEqual(slop_score.count_words("plain English words"), 3)
+
+    def test_a_bold_label_list_in_chinese_is_counted(self):
+        text = "\n".join(f"- **要点{i}**：说明内容。" for i in range(8)) + "\n" + OTHER_LANGUAGES["zh"] * 4
+        result = slop_score.score_text(text, "writing-any")
+        self.assertEqual([f["id"] for f in result["findings"]], ["L002"])
