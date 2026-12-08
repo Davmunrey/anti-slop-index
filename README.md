@@ -9,7 +9,7 @@ A curated index of the repositories that help you avoid generic AI output, a set
 
 It covers writing, documentation, code, interface design, the UI kits agents build with, shipping an app, charts, slides, images, video, agent reply style, and tools that measure slop or defend against it.
 
-[The index](#the-index) · [Use the skills](#use-the-skills) · [Score your work](#score-your-work) · [Does it work](#does-it-work) · [Why an index](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
+[Search the index](https://davmunrey.github.io/anti-slop-index/) · [The index](#the-index) · [Use the skills](#use-the-skills) · [Score your work](#score-your-work) · [Does it work](#does-it-work) · [Why an index](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
 
 Translations: [Español](i18n/README.es.md) · [Português](i18n/README.pt-BR.md) · [Français](i18n/README.fr.md) · [Deutsch](i18n/README.de.md) · [日本語](i18n/README.ja.md) · [简体中文](i18n/README.zh-CN.md) · [한국어](i18n/README.ko.md) · [Русский](i18n/README.ru.md) · [all 47 languages](i18n/README.md)
 
@@ -120,6 +120,8 @@ Claude agents did the reading, directed by the maintainer, and cloned and ran no
 ## Contribute
 
 Add a repository, propose a scorer rule, or improve a skill. Each has a template and an automated check, and [CONTRIBUTING.md](CONTRIBUTING.md) walks through all three. Skill changes need eval numbers, and rule changes need examples that should and should not match.
+
+If the index saved you time, a star helps other people find it.
 
 ## License and credit
 
