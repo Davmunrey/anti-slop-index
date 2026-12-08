@@ -54,6 +54,7 @@ Areas: writing, code, design, dataviz-and-diagrams, slides, images, video, chat-
 ### Classify-only answers
 
 - **alibaba/open-code-review**: a general review tool. Its rule docs are per-language defect checklists (error handling, nil handling, concurrency, injection). It does not target AI-written code. One idea transfers to review bots: prefer precision to recall because a false positive costs reviewer trust, and read the call sites before making a non-local claim.
+  Reversed on 2026-12-08, when the index widened to tools that stop an agent handing over half-done work. Its review prompt makes the agent give each changed file its own pass before it stops, which is that defect in review. Listed in code as a general reviewer, with that caveat in the verdict.
 - **nexu-io/open-design**: a product. It bundles 171 skills, several copied from repos other researchers cover. The one original-looking rule file is `craft/anti-ai-slop.md`, itself adapted from referodesign/refero_skill (MIT).
 - **Video trio**: all three are generators, and all three contain direction rules. hyperframes has the strongest and shortest. video-shotcraft has the most detailed (Chinese). lemo-opuscar is mainly a style library, and its rule documents are CC BY-NC.
 - **microsoft/SkillOpt**: treats a skill document as the trainable state of a frozen agent. It proposes bounded add, delete and replace edits and accepts one only when a held-out score strictly improves. Area: measurement. It contains no anti-slop rules.

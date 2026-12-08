@@ -1,0 +1,21 @@
+{
+  "repo": "alibaba/open-code-review",
+  "domain": "code",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "A code review command from Alibaba that runs an agent over each changed file, then drops the comments that the diff proves wrong.",
+  "verdict": "A general reviewer, not aimed at AI-written code. Its prompts make the agent review every file and stay quiet when unsure. Its benchmark is its own, with results shown only as a picture.",
+  "evidence": "benchmark",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 58912,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  },
+  "context_words": 2333
+}
