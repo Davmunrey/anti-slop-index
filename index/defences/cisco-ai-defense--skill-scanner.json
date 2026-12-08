@@ -1,0 +1,21 @@
+{
+  "repo": "cisco-ai-defense/skill-scanner",
+  "domain": "defences",
+  "kind": "scanner",
+  "tier": "core",
+  "license": "Apache-2.0",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Scanner for agent skills: YAML and YARA-X signatures, AST and dataflow analysis, an optional LLM judge and a CEL decision layer, with SARIF output and a GitHub Action.",
+  "verdict": "Publishes its own modest numbers: rules alone catch 7.7% of held-out malicious skills; with an LLM judge 66.7% reach review at 15.4% false positives. A triage aid, not a gate.",
+  "evidence": "evals",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 2809,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

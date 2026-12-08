@@ -1,0 +1,20 @@
+{
+  "repo": "novelty-bench/novelty-bench",
+  "domain": "measurement",
+  "kind": "benchmark",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Output-diversity benchmark: asks a model the same prompt ten times and counts distinct answers, weighted by quality. 100 curated and 1,000 WildChat prompts.",
+  "verdict": "The clearest test of mode collapse, where every answer comes out alike. v1.1 needs two paid LLM judges, and the v1.0 classifier reads only the first 128 tokens of each answer.",
+  "evidence": "benchmark",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 36,
+    "pushed": "2026-09-10",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

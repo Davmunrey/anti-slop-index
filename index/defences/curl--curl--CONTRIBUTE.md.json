@@ -1,0 +1,22 @@
+{
+  "repo": "curl/curl",
+  "path": "docs/CONTRIBUTE.md",
+  "domain": "defences",
+  "kind": "policy",
+  "tier": "notable",
+  "license": "curl",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "The 'On AI use in curl' section of curl's contributing guide: disclose AI in security reports, verify findings yourself, write reports in your own words; fake reports mean a ban.",
+  "verdict": "Written from long experience of AI bug-bounty slop, and fair to people who use translation tools. It is about 480 words inside a longer guide, and its test for PRs is loose.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 43857,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

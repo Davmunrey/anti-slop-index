@@ -6,9 +6,33 @@ For people on the receiving end: triage for low-effort pull requests, blocklists
 
 [All areas](README.md)
 
-10 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+21 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
 
 ## Read first
+
+### [llvm/llvm-project: AIToolPolicy.md](https://github.com/llvm/llvm-project/tree/HEAD/llvm/docs/AIToolPolicy.md)
+
+policy · evidence: examples · license: Apache-2.0 WITH LLVM-exception · 41.7k stars
+
+LLVM's AI tool policy: a human in the loop, disclosed tool use, human-written PR descriptions, no AI on good first issues, and an 'extractive' label for low-value PRs.
+
+Our verdict: The most complete project policy read here: it names the cost to reviewers and gives a canned reply and a label to apply. It rests on maintainer judgment, with no automated check.
+
+### [mitchellh/vouch](https://github.com/mitchellh/vouch)
+
+github-action · evidence: tests · license: MIT · 5.2k stars
+
+Trust list for contributors: people must be vouched for before their issues or PRs stay open, and denounced users are blocked. GitHub Actions plus a Nushell CLI.
+
+Our verdict: Sidesteps detection: it judges people, not text, and Ghostty runs it. It shuts out newcomers until someone vouches, check-pr needs pull_request_target, and the README calls it experimental.
+
+### [cisco-ai-defense/skill-scanner](https://github.com/cisco-ai-defense/skill-scanner)
+
+scanner · evidence: evals · license: Apache-2.0 · 2.8k stars
+
+Scanner for agent skills: YAML and YARA-X signatures, AST and dataflow analysis, an optional LLM judge and a CEL decision layer, with SARIF output and a GitHub Action.
+
+Our verdict: Publishes its own modest numbers: rules alone catch 7.7% of held-out malicious skills; with an LLM judge 66.7% reach review at 15.4% false positives. A triage aid, not a gate.
 
 ### [peakoss/anti-slop](https://github.com/peakoss/anti-slop)
 
@@ -28,6 +52,30 @@ Our verdict: The best-kept list. It documents how to recognise a farm and blocks
 
 ## Worth knowing
 
+### [ghostty-org/ghostty: AI_POLICY.md](https://github.com/ghostty-org/ghostty/tree/HEAD/AI_POLICY.md)
+
+policy · license: MIT · 65.1k stars
+
+Ghostty's AI usage policy: disclose every AI use, understand all code, human-edit AI text, no AI-generated media, and a public denouncement list for bad AI drivers.
+
+Our verdict: Short, blunt and enforced: first-time contributors need a maintainer's vouch or their PRs are closed. Maintainers are exempt, which the file states openly.
+
+### [curl/curl: CONTRIBUTE.md](https://github.com/curl/curl/tree/HEAD/docs/CONTRIBUTE.md)
+
+policy · license: curl · 43.9k stars
+
+The 'On AI use in curl' section of curl's contributing guide: disclose AI in security reports, verify findings yourself, write reports in your own words; fake reports mean a ban.
+
+Our verdict: Written from long experience of AI bug-bounty slop, and fair to people who use translation tools. It is about 480 words inside a longer guide, and its test for PRs is loose.
+
+### [qemu/qemu: llm-usage.rst](https://github.com/qemu/qemu/tree/HEAD/docs/devel/llm-usage.rst)
+
+policy · evidence: examples · license: GPL-2.0 · 14.2k stars
+
+QEMU's rules for AI-generated content: commit messages, cover letters, review replies and issues must be human-written; large LLM-written code is not accepted.
+
+Our verdict: Precise about thresholds: small LLM fixes under about ten lines pass with an AI-used-for trailer. It forbids pasting prompts, where the Linux kernel suggests including them.
+
 ### [laylavish/uBlockOrigin-HUGE-AI-Blocklist](https://github.com/laylavish/uBlockOrigin-HUGE-AI-Blocklist)
 
 blocklist · license: CC0-1.0 · 5.9k stars
@@ -35,6 +83,30 @@ blocklist · license: CC0-1.0 · 5.9k stars
 More than 1,000 sites with AI imagery, for cleaning image search results, with an opt-in list for sites that mix human and generated work.
 
 Our verdict: The most popular list, last updated in October 2025. Broader than its name: the main list also hides legitimate AI tools.
+
+### [snyk/agent-scan](https://github.com/snyk/agent-scan)
+
+scanner · evidence: tests · license: Apache-2.0 · 3.3k stars
+
+Snyk's CLI that finds installed agents, MCP servers and skills on a machine and scans them for prompt injection, secrets, malware payloads and hidden Unicode.
+
+Our verdict: Broad discovery across Claude Code, Codex, Cursor and others. It needs a Snyk token with a free-tier daily limit, starts MCP servers to read them, and calls its output experimental.
+
+### [Override92/AiSList](https://github.com/Override92/AiSList)
+
+blocklist · license: CC-BY-NC-4.0 · 491 stars
+
+Community-maintained lists of YouTube channels that mainly publish AI-generated video, voice or music, used by the AiBlock extension. About 73,000 channels blocked.
+
+Our verdict: Large and active, with a review step and a separate warnlist for doubtful cases. A volume leaderboard rewards mass submissions, and removals are not prioritised. Non-commercial licence.
+
+### [liamdugan/raid](https://github.com/liamdugan/raid)
+
+benchmark · evidence: benchmark · license: MIT · 229 stars
+
+Benchmark for AI-text detectors: over 10 million documents from 11 models, 11 domains, 4 decoding settings and adversarial attacks, with a public leaderboard.
+
+Our verdict: The standard check before trusting a detector. Its generators stop at GPT-4 and Llama 2, and the listed sloptotal reports RAID-topping classifiers falling to AUC 0.75 on current models.
 
 ### [pablocaeg/sloptotal](https://github.com/pablocaeg/sloptotal)
 
@@ -54,6 +126,14 @@ Our verdict: The clean reference for maintainers who want a written policy and n
 
 ## For a narrow case
 
+### [torvalds/linux: generated-content.rst](https://github.com/torvalds/linux/tree/HEAD/Documentation/process/generated-content.rst)
+
+policy · license: GPL-2.0 · 257.8k stars
+
+Linux kernel guidelines for tool-generated content, with a companion page for AI coding assistants: disclose tools and prompts, and agents never add Signed-off-by.
+
+Our verdict: Clear on accountability: only a human can sign the DCO. On low-effort patches it is mild, leaving each maintainer to accept, deprioritise or reject, with no thresholds.
+
 ### [NVIDIA/SkillSpector](https://github.com/NVIDIA/SkillSpector)
 
 scanner · license: Apache-2.0 · 29.1k stars
@@ -69,6 +149,14 @@ detector · evidence: benchmark · license: Apache-2.0 · 507 stars
 Research code that turns a detector's decision into a sum of named, validated features with positions in the text.
 
 Our verdict: No ready product, but the best answer we found to the question of why a text was flagged.
+
+### [protectskills/MaliciousAgentSkillsBench](https://github.com/protectskills/MaliciousAgentSkillsBench)
+
+benchmark · evidence: benchmark · license: MIT · 82 stars
+
+USENIX Security 2026 artifact: 157 labelled malicious agent skills from public registries, an ecosystem snapshot, and the crawler, static scanner and sandbox used to find them.
+
+Our verdict: A real-world test set for any skill scanner, built with static rules, sandbox runs and manual labels. It covers security only, not low-quality skills, and centres on Claude Code.
 
 ### [Phineas1500/sieve-ai-image-detector](https://github.com/Phineas1500/sieve-ai-image-detector)
 

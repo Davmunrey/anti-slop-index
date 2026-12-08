@@ -1,0 +1,20 @@
+{
+  "repo": "berenslab/llm-excess-vocab",
+  "domain": "measurement",
+  "kind": "list",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Code and data for Kobak et al. 2025 in Science Advances: 900 words whose use in PubMed abstracts jumped after 2023, each tagged as content or style.",
+  "verdict": "Peer-reviewed and reproducible, with a 15-year count matrix behind the list. The words come from biomedical abstracts, so they show what spread in science writing, not in all prose.",
+  "evidence": "benchmark",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 58,
+    "pushed": "2026-05-22",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "repo": "liamdugan/raid",
+  "domain": "defences",
+  "kind": "benchmark",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en",
+    "cs",
+    "de"
+  ],
+  "summary": "Benchmark for AI-text detectors: over 10 million documents from 11 models, 11 domains, 4 decoding settings and adversarial attacks, with a public leaderboard.",
+  "verdict": "The standard check before trusting a detector. Its generators stop at GPT-4 and Llama 2, and the listed sloptotal reports RAID-topping classifiers falling to AUC 0.75 on current models.",
+  "evidence": "benchmark",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 229,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "snyk/agent-scan",
+  "domain": "defences",
+  "kind": "scanner",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Snyk's CLI that finds installed agents, MCP servers and skills on a machine and scans them for prompt injection, secrets, malware payloads and hidden Unicode.",
+  "verdict": "Broad discovery across Claude Code, Codex, Cursor and others. It needs a Snyk token with a free-tier daily limit, starts MCP servers to read them, and calls its output experimental.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 3330,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

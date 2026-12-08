@@ -1,0 +1,20 @@
+{
+  "repo": "cshaib/diversity",
+  "domain": "measurement",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Python package of text-diversity metrics: compression ratio, homogenisation, n-gram diversity, self-repetition, part-of-speech templates, embedding spread and QUDSim.",
+  "verdict": "Good for a before-and-after check on whether a rule makes a batch of outputs less alike. Scores are corpus-level and relative; they do not say which phrases cause the sameness.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 36,
+    "pushed": "2026-05-06",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

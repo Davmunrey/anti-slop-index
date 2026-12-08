@@ -1,0 +1,20 @@
+{
+  "repo": "EQ-bench/creative-writing-bench",
+  "domain": "measurement",
+  "kind": "benchmark",
+  "tier": "core",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "Creative Writing v3 benchmark behind the EQ-Bench leaderboard: 32 prompts, rubric and pairwise Elo judged by Claude Sonnet 4.6, plus slop and repetition metrics.",
+  "verdict": "Its rubric penalises purple prose and unearned happy endings, and core/metrics.py adds a slop index and an over-used-word score. The README says judge slop bias is not controlled.",
+  "evidence": "benchmark",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 156,
+    "pushed": "2026-06-24",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

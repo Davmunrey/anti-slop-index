@@ -1,0 +1,20 @@
+{
+  "repo": "sam-paech/not-x-but-y-bench",
+  "domain": "measurement",
+  "kind": "benchmark",
+  "tier": "niche",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "Counts 'not X, but Y' constructions per 1,000 characters in 300 creative-writing outputs per model, against a human baseline of 0.065 from 82 published books.",
+  "verdict": "Measures one durable structural tell against a human baseline, which word lists miss. It covers one pattern in English, matched by regex and spaCy, and has no licence.",
+  "evidence": "benchmark",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 1,
+    "pushed": "2025-11-16",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

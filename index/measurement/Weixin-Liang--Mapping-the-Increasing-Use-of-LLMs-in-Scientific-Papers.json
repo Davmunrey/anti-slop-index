@@ -1,0 +1,20 @@
+{
+  "repo": "Weixin-Liang/Mapping-the-Increasing-Use-of-LLMs-in-Scientific-Papers",
+  "domain": "measurement",
+  "kind": "tool",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Distributional estimator from Liang et al.: measures what share of a corpus was substantially written or changed by an LLM, from word frequencies by maximum likelihood.",
+  "verdict": "Estimates a share for a whole corpus, not a verdict on one text, so it cannot accuse a single author. Word distributions ship for seven science corpora only; other domains need new ones.",
+  "evidence": "evals",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 74,
+    "pushed": "2025-12-22",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "sam-paech/auto-antislop",
+  "domain": "measurement",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "none",
+  "languages": [
+    "en"
+  ],
+  "summary": "Pipeline that finds a model's over-used words, phrases and n-grams, regenerates with them banned, and fine-tunes the model away from them with FTPO.",
+  "verdict": "The most complete loop from measuring slop to training it out, with configs for Gemma 3, GLM-4 and Mistral Small. It needs an NVIDIA GPU and vLLM, and has no licence file.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 218,
+    "pushed": "2026-07-29",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}
