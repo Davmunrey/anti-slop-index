@@ -146,9 +146,9 @@ Each entry was read before it was listed. The verdicts are ours and can be blunt
 
 <!-- index:start -->
 
-137 entries in 10 areas. Star counts last refreshed 2026-12-08. Bold entries are the ones to read first.
+140 entries in 10 areas. Star counts last refreshed 2026-12-08. Bold entries are the ones to read first.
 
-[Writing](#writing) (35) · [Code](#code) (18) · [Interface design](#interface-design) (34) · [Charts and diagrams](#charts-and-diagrams) (7) · [Slides](#slides) (9) · [Images](#images) (4) · [Video and motion](#video-and-motion) (4) · [Agent reply style](#agent-reply-style) (9) · [Measurement](#measurement) (7) · [Defences](#defences) (10)
+[Writing](#writing) (38) · [Code](#code) (18) · [Interface design](#interface-design) (34) · [Charts and diagrams](#charts-and-diagrams) (7) · [Slides](#slides) (9) · [Images](#images) (4) · [Video and motion](#video-and-motion) (4) · [Agent reply style](#agent-reply-style) (9) · [Measurement](#measurement) (7) · [Defences](#defences) (10)
 
 ### Best known
 
@@ -227,6 +227,9 @@ Other languages:
 | [LifelongLazyLearner/qu-ai-wei](https://github.com/LifelongLazyLearner/qu-ai-wei) | Eight pattern families for Chinese, each with a column for when to change and one for when to keep. _The clearest presentation format we saw. Stops when no edit was requested. Other-language READMEs exist, but the rules are for Chinese._ | zh | skill | examples | MIT | 961 |
 | [AIwithDiego/humanizer-es](https://github.com/AIwithDiego/humanizer-es) | Spanish skill, paste-in prompt and checker, tested blind on a locked set with the verdicts published. _A handful of stars and the best evidence of any Spanish option: its rewrites changed no facts across 180 verdicts, by its authors' own test._ | es | skill | evals | MIT | 3 |
 | [alvaromieres9/humanizer-es](https://github.com/alvaromieres9/humanizer-es) | Spanish skill with a layer of 23 lexical calques and 5 calqued structures from English, plus a correction log. _Written for Spanish and no translation of the English list. Tiny audience. Says plainly that it is no detector._ | es | skill | examples | MIT | 2 |
+| [Milevan/humanizer-es](https://github.com/Milevan/humanizer-es) | Spanish skill built around the calque: twelve patterns, among them the gerund that narrates what came next, missing ¿ and ¡, and Title Case, with a list of Spanish forms it must not flag. _Its list of what to leave alone protects regional and formal Spanish, and it adapts Orwell's six rules for a Romance language. Before and after examples only, and no tests._ | es | skill | examples | MIT | 0 |
+| [madebydiego/humanizador](https://github.com/madebydiego/humanizador) | Spanish skill that picks its patterns by text type, country and trade, with packs for Bolivia, Mexico and real-estate listings. _Leaves legal text, interface lists and dialogue dashes alone, and marks a missing fact instead of inventing one. It labels its Mexican pack as researched rather than native. No tests._ | es | skill | examples | MIT | 0 |
+| [omelyanchuk2593/humanizer-es](https://github.com/omelyanchuk2593/humanizer-es) | Spanish skill with 69 patterns, an audit-then-repair process and a linter that needs no model, built on blader/humanizer and smixs/humanizer-ru. _The widest Spanish catalogue in the index, with a note per pattern on what not to flag. The linter has a self-test, but the 19 eval cases have no published results and the CI file is not installed._ | es | skill | tests | MIT | 0 |
 
 ### Code
 

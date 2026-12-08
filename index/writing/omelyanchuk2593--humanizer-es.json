@@ -1,0 +1,21 @@
+{
+  "repo": "omelyanchuk2593/humanizer-es",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "github_license": "custom",
+  "languages": [
+    "es"
+  ],
+  "summary": "Spanish skill with 69 patterns, an audit-then-repair process and a linter that needs no model, built on blader/humanizer and smixs/humanizer-ru.",
+  "verdict": "The widest Spanish catalogue in the index, with a note per pattern on what not to flag. The linter has a self-test, but the 19 eval cases have no published results and the CI file is not installed.",
+  "evidence": "tests",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 0,
+    "pushed": "2026-08-26",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}
