@@ -5,6 +5,7 @@
   "kind": "skill",
   "tier": "core",
   "license": "Apache-2.0",
+  "github_license": "none",
   "languages": [
     "en"
   ],

@@ -97,6 +97,13 @@ def check_index() -> None:
         if identity in seen:
             fail(where, f"duplicate of {seen[identity]}")
         seen[identity] = where
+        if "github_license" in entry:
+            if not entry.get("repo"):
+                fail(where, "\"github_license\" needs \"repo\"")
+            elif not (isinstance(entry["github_license"], str) and entry["github_license"]):
+                fail(where, "\"github_license\" must be what GitHub reports, such as \"custom\"")
+            elif entry["github_license"] == entry["license"]:
+                fail(where, "\"github_license\" equals \"license\"; remove it")
         if "languages" in entry and not (isinstance(entry["languages"], list) and entry["languages"]):
             fail(where, "\"languages\" must be a non-empty list such as [\"en\"]")
         for key in ("summary", "verdict"):
