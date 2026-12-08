@@ -1,0 +1,238 @@
+{
+  "domain": "writing-hu",
+  "language": "hu",
+  "unit": "words",
+  "about": "Hungarian prose. Patterns named by at least two of four Hungarian sources written separately (arlinamid/magyar-humanizer, Tomi200208/magyar-humanizer, Dexxter182/humanizer-hu, i4mn0b0dy/stop-slop-magyar); only their Hungarian-specific parts count. The kerül passive and nominal style are normal in official and legal Hungarian, so they count only past an allowance. Quotation marks are left out because the sources disagree. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "HU001",
+      "title": "Passive with kerül",
+      "why": "An action told as a verbal noun in -ásra or -ésre plus kerül: bemutatásra kerül, megvalósításra került, and sor kerül arra. All four Hungarian sources list it, and it is the most Hungarian of the tells. Official and legal Hungarian use it, so the first per 1,000 words is free. Sor került, the usual way to say an event took place, does not count, even after a noun in -ásra or -ésre.",
+      "regex": "\\b\\w{2,}(?:ásra|ésre) (?:nem )?(?:fog |fognak )?(?:(?:kerül|került|kerülnek|kerültek|kerülhet|kerülhetnek|kerülne|kerülnének)|kerülni)\\b(?!\\s+sor\\b)|\\b(?:kerül|került|kerülnek|kerültek|kerülhet|kerülhetnek|kerülne|kerülnének) \\w{2,}(?:ásra|ésre)\\b|\\bsor (?:kerül|került|kerülhet) (?:arra|erre)\\b",
+      "weight": 2,
+      "allowance": 1,
+      "sources": [
+        "arlinamid/magyar-humanizer",
+        "Tomi200208/magyar-humanizer",
+        "Dexxter182/humanizer-hu",
+        "i4mn0b0dy/stop-slop-magyar"
+      ],
+      "should_match": [
+        "A terv jövőre megvalósításra kerül.",
+        "A termék tavasszal került bemutatásra.",
+        "Most sor kerül arra, hogy átnézzük a számokat."
+      ],
+      "should_not_match": [
+        "A mérkőzésre 1998-ban került sor.",
+        "A választásra került sor tavasszal.",
+        "A jegy tíz euróba kerül.",
+        "A terméket tavasszal mutattuk be."
+      ]
+    },
+    {
+      "id": "HU002",
+      "title": "Wordy purpose or enabling clause",
+      "why": "Long frames before a hogy clause where a short verb would do: annak érdekében, hogy; hozzájárul ahhoz, hogy; lehetővé teszi, hogy. All four sources list them. People write them too, so two per 1,000 words are free.",
+      "regex": "\\bannak érdekében,? hogy\\b|\\bhozzájárul(?:t|nak|tak|hat|hatnak)? ahhoz,? hogy\\b|\\blehetővé (?:teszi|tette|teszik|tették|tenné|teheti|tegye),? hogy\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "arlinamid/magyar-humanizer",
+        "Tomi200208/magyar-humanizer",
+        "Dexxter182/humanizer-hu",
+        "i4mn0b0dy/stop-slop-magyar"
+      ],
+      "should_match": [
+        "Annak érdekében, hogy gyorsabb legyen, átírtuk.",
+        "Ez hozzájárul ahhoz, hogy kevesebb legyen a hiba.",
+        "Az új eszköz lehetővé teszi, hogy gyorsabban dolgozzunk."
+      ],
+      "should_not_match": [
+        "Átírtuk, hogy gyorsabb legyen.",
+        "Az új eszközzel gyorsabban dolgozunk."
+      ]
+    },
+    {
+      "id": "HU003",
+      "title": "Verbal noun with an empty verb",
+      "why": "An action told as a noun carried by an empty verb: vizsgálat alá vet, a bevezetés végrehajtása. Three sources list this nominal style. Legal Hungarian uses it, so the first per 1,000 words is free. Döntést hoz, also on the lists, is left out as ordinary Hungarian.",
+      "regex": "\\bvizsgálat alá (?:vet|veti|vetik|vetette|vették|vetni|von|vonja|vonták|vonta)\\b|\\b\\w{3,}(?:ás|és) végrehajtás\\w*",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "arlinamid/magyar-humanizer",
+        "Tomi200208/magyar-humanizer",
+        "i4mn0b0dy/stop-slop-magyar"
+      ],
+      "should_match": [
+        "A bizottság vizsgálat alá veti az ügyet.",
+        "A bevezetés végrehajtása két hónapig tart."
+      ],
+      "should_not_match": [
+        "A bizottság megvizsgálja az ügyet.",
+        "A törvény végrehajtása két hónapig tart."
+      ]
+    },
+    {
+      "id": "HU004",
+      "title": "Announcing in place of saying",
+      "why": "A phrase that says the next point is worth noting, then notes it: fontos megjegyezni, hogy; érdemes kiemelni, hogy. Three sources list these, and one calls them English templates in Hungarian dress.",
+      "regex": "\\b(?:fontos|érdemes|lényeges) (?:megjegyezni|kiemelni|hangsúlyozni|megemlíteni)\\b",
+      "weight": 2,
+      "sources": [
+        "arlinamid/magyar-humanizer",
+        "Dexxter182/humanizer-hu",
+        "i4mn0b0dy/stop-slop-magyar"
+      ],
+      "should_match": [
+        "Fontos megjegyezni, hogy a tanfolyam ingyenes.",
+        "Érdemes kiemelni, hogy két változat van."
+      ],
+      "should_not_match": [
+        "Fontos, hogy péntekig aláírd.",
+        "Megjegyezte, hogy az ár emelkedett."
+      ]
+    },
+    {
+      "id": "HU005",
+      "title": "Impersonal it-can-be-stated formula",
+      "why": "elmondható, hogy; megállapítható, hogy; a fentiek alapján: formulas that state a finding without anyone stating it. Two sources list them. Academic Hungarian uses them, so the first per 1,000 words is free.",
+      "regex": "\\b(?:elmondható|megállapítható),? hogy\\b|\\ba fentiek alapján\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "arlinamid/magyar-humanizer",
+        "i4mn0b0dy/stop-slop-magyar"
+      ],
+      "should_match": [
+        "Elmondható, hogy a projekt sikeres volt.",
+        "A fentiek alapján a terv működik."
+      ],
+      "should_not_match": [
+        "A projekt sikeres volt.",
+        "Elmondta, hogy késik."
+      ]
+    },
+    {
+      "id": "HU006",
+      "title": "Calque of an English phrase",
+      "why": "Phrases built word by word from English: címezni a problémát for address the problem, and ez egy fontos lépés with the article English needs and Hungarian usually drops. Three sources list them. People say the second too, so the first per 1,000 words is free. A nap végén is on the lists but is left out, because Hungarian uses it literally for the end of a day.",
+      "regex": "\\bcímez\\w* (?:a |az )?(?:problém|kérdés|kihívás)\\w*|\\bez egy (?:fontos|nagy|jelentős|komoly) lépés\\w*",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "Tomi200208/magyar-humanizer",
+        "Dexxter182/humanizer-hu",
+        "i4mn0b0dy/stop-slop-magyar"
+      ],
+      "should_match": [
+        "Most meg kell címezni a problémát.",
+        "Ez egy fontos lépés a cég számára."
+      ],
+      "should_not_match": [
+        "A levelet a hivatalnak címezte.",
+        "Fontos lépés a cég számára."
+      ]
+    },
+    {
+      "id": "HU007",
+      "title": "Evaluative vocabulary, as a cluster",
+      "why": "Words that cluster in Hungarian model output: kulcsfontosságú, elengedhetetlen, holisztikus. Two sources list them. Each one is normal Hungarian, so two per 1,000 words are free and only a cluster counts.",
+      "phrases": [
+        "kulcsfontosságú*",
+        "elengedhetetlen*",
+        "holisztikus*"
+      ],
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "Tomi200208/magyar-humanizer",
+        "Dexxter182/humanizer-hu"
+      ],
+      "should_match": [
+        "Ez kulcsfontosságú és elengedhetetlen lépés.",
+        "Holisztikus szemléletet követünk."
+      ],
+      "should_not_match": [
+        "Ez fontos lépés.",
+        "Egységes szemléletet követünk."
+      ]
+    },
+    {
+      "id": "HU008",
+      "title": "Em dash",
+      "why": "Hungarian uses a spaced en dash (–) for asides, not the English em dash (—). Two sources list it. A dash that opens a line of dialogue does not count. Some editors put in em dashes on their own, so the first per 1,000 words is free. A dash with no space before a capital letter joins names in a route or range (Erzsébet híd—Gellért tér) and does not count.",
+      "regex": "(?:(?<=[^\\s—])|(?<=[^\\s—][ \\t]))—(?![A-ZÁÉÍÓÖŐÚÜŰ])",
+      "flags": "",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "Tomi200208/magyar-humanizer",
+        "Dexxter182/humanizer-hu"
+      ],
+      "should_match": [
+        "Az ár—amit májusban csökkentettünk—most is érvényes.",
+        "Az ár — amit májusban csökkentettünk — most is érvényes."
+      ],
+      "should_not_match": [
+        "Az ár – amit májusban csökkentettünk – most is érvényes.",
+        "— Eljössz holnap? – kérdezte.",
+        "A villamos a Szabad sajtó út—Erzsébet híd útvonalon járt."
+      ]
+    },
+    {
+      "id": "HU009",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Első lépések",
+        "- ✅ Gyorsabb fordítás"
+      ],
+      "should_not_match": [
+        "## Első lépések",
+        "Kiadtuk az új verziót 🎉"
+      ]
+    },
+    {
+      "id": "HU010",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Sebesség:** a fordítás gyorsabb.",
+        "1. **Ár** – kevesebb szerver."
+      ],
+      "should_not_match": [
+        "- A fordítás gyorsabb.",
+        "**Figyelem**: ez félkövér szöveg egy mondatban."
+      ]
+    }
+  ]
+}

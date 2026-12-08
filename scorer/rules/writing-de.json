@@ -1,0 +1,409 @@
+{
+  "domain": "writing-de",
+  "language": "de",
+  "unit": "words",
+  "about": "German prose. Patterns named by at least two of ten German sources, counting only the parts of each that were written for German (see the sources on each rule). Left out: title case, since German capitalises every noun; the spaced en dash, which is the normal German Gedankenstrich; and tells that need a reader, such as missing modal particles, du and Sie, nested clauses and open compounds. Noun style and formal connectors, normal in legal and administrative German, count only past an allowance. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "DE001",
+      "title": "Zeitgeist opener",
+      "why": "An opening that places the text in today's fast world or the digital age before saying anything: in der heutigen Zeit, im Zeitalter der Digitalisierung. Five German sources list these openers.",
+      "regex": "\\bin der heutigen (?:schnelllebigen |digitalen |modernen |vernetzten )?(?:Zeit|Welt|Gesellschaft)\\b|\\bim (?:digitalen )?Zeitalter (?:der Digitalisierung|der KI|der künstlichen Intelligenz|des Internets|von KI)\\b|\\bim digitalen Zeitalter\\b|\\bin unserer (?:schnelllebigen|modernen|digitalen|vernetzten) (?:Zeit|Welt)\\b",
+      "weight": 2,
+      "sources": [
+        "gmmedia/stop-slop-de",
+        "jurigis/avoid-ai-writing-multilingual",
+        "web-werkstatt/ai-text-cleaner",
+        "netgains-corp/blogskill-2",
+        "Nossie/humanize"
+      ],
+      "should_match": [
+        "In der heutigen schnelllebigen Welt zählt jede Sekunde.",
+        "Im Zeitalter der Digitalisierung ändert sich alles.",
+        "Im digitalen Zeitalter lesen wir anders.",
+        "In unserer schnelllebigen Zeit fehlt die Ruhe."
+      ],
+      "should_not_match": [
+        "Das Gebäude steht bis in die heutige Zeit.",
+        "Das Zeitalter der Aufklärung begann im 18. Jahrhundert."
+      ]
+    },
+    {
+      "id": "DE002",
+      "title": "Announcing in place of saying",
+      "why": "A formula that says something deserves attention, then gives it: es ist wichtig zu beachten, es sei darauf hingewiesen, bemerkenswert ist, dass. Five sources list these.",
+      "regex": "\\bes ist (?:wichtig|erwähnenswert|bemerkenswert|entscheidend|wesentlich|interessant),? (?:zu beachten|zu betonen|zu erwähnen|hervorzuheben|festzuhalten|anzumerken|zu bedenken)\\b|\\bes sei (?:an dieser Stelle )?(?:darauf )?(?:hingewiesen|erwähnt|angemerkt)\\b|\\bbemerkenswert ist,? dass\\b",
+      "weight": 2,
+      "sources": [
+        "LangeVC/txtHumanizer",
+        "jurigis/avoid-ai-writing-multilingual",
+        "web-werkstatt/ai-text-cleaner",
+        "netgains-corp/blogskill-2",
+        "gmmedia/stop-slop-de"
+      ],
+      "should_match": [
+        "Es ist wichtig zu beachten, dass die API sich geändert hat.",
+        "Es sei darauf hingewiesen, dass der Kurs sechs Wochen dauert.",
+        "Bemerkenswert ist, dass die Version kostenlos ist."
+      ],
+      "should_not_match": [
+        "Es ist wichtig, dass du vor Freitag unterschreibst.",
+        "Er wies darauf hin, dass die API sich geändert hat."
+      ]
+    },
+    {
+      "id": "DE003",
+      "title": "Formulaic summary opener",
+      "why": "A last paragraph that opens with a set formula and restates the text: zusammenfassend lässt sich sagen, abschließend lässt sich festhalten, alles in allem. Five sources list them. Only the sentence opener counts for alles in allem.",
+      "regex": "\\b(?:zusammenfassend|abschließend|abschliessend|insgesamt) (?:lässt sich|kann man) (?:sagen|festhalten|feststellen|festhalten)\\b|(?:^|(?<=[.!?…]\\s))[ \\t]*alles in allem\\b",
+      "weight": 2,
+      "sources": [
+        "jurigis/avoid-ai-writing-multilingual",
+        "LangeVC/txtHumanizer",
+        "web-werkstatt/ai-text-cleaner",
+        "SametDemirtas/humanizer-lists",
+        "gmmedia/stop-slop-de"
+      ],
+      "should_match": [
+        "Zusammenfassend lässt sich sagen, dass das Projekt gelungen ist.",
+        "Abschließend lässt sich festhalten: Es lohnt sich.",
+        "Alles in allem ist die Version ein Fortschritt."
+      ],
+      "should_not_match": [
+        "Die Kosten liegen alles in allem bei 300 Euro.",
+        "Abschließend sprach der Bürgermeister."
+      ]
+    },
+    {
+      "id": "DE004",
+      "title": "Tauchen wir ein",
+      "why": "The dive-in calque that opens a section: tauchen wir ein, tauchen Sie ein in. Five sources list it.",
+      "regex": "\\btauch(?:en|t|e)? (?:wir|Sie|du|ihr)\\b[^.!?\\n]{0,40}?\\bein\\b",
+      "weight": 2,
+      "sources": [
+        "gmmedia/stop-slop-de",
+        "jurigis/avoid-ai-writing-multilingual",
+        "netgains-corp/blogskill-2",
+        "Nossie/humanize",
+        "zzunkie/humanize-multilingual"
+      ],
+      "should_match": [
+        "Tauchen wir ein in die Details.",
+        "Tauchen Sie ein in die Welt des Kaffees.",
+        "Tauchen wir gemeinsam tiefer ein."
+      ],
+      "should_not_match": [
+        "Die Taucher tauchen vor der Küste.",
+        "Wir tauchen morgen am Riff."
+      ]
+    },
+    {
+      "id": "DE005",
+      "title": "Plays a central role",
+      "why": "A fact dressed up as a central or decisive role in place of saying what the thing does. Three sources list the formula. Encyclopedic German uses it too, so the first per 1,000 words is free, and eine wichtige Rolle, the everyday form, does not count.",
+      "regex": "\\b(?:spielt|spielen|spielte|spielten|gespielt) (?:dabei |hier |auch |dort |stets |oft )?eine (?:zentrale|entscheidende|tragende|maßgebliche|Schlüssel)\\w* Rolle\\b|\\beine (?:zentrale|entscheidende|tragende|maßgebliche) Rolle (?:spielt|spielen|spielte|spielten|gespielt)\\b",
+      "weight": 2,
+      "allowance": 1,
+      "sources": [
+        "gmmedia/stop-slop-de",
+        "netgains-corp/blogskill-2",
+        "darioushko/humanizer-de"
+      ],
+      "should_match": [
+        "Caching spielt eine zentrale Rolle für die Leistung.",
+        "Daten werden eine entscheidende Rolle spielen."
+      ],
+      "should_not_match": [
+        "Sie spielt die Hauptrolle im Film.",
+        "Die Kinder spielen im Hof.",
+        "Der Fluss spielte eine wichtige Rolle für den Handel."
+      ]
+    },
+    {
+      "id": "DE006",
+      "title": "Support-verb construction",
+      "why": "A noun with an empty verb where one verb would do: zur Anwendung bringen, Berücksichtigung finden, Maßnahmen ergreifen. Seven sources list it. Legal and administrative German use it normally, so two per 1,000 words are free.",
+      "regex": "\\bzur (?:Anwendung|Durchführung|Umsetzung|Geltung|Ausführung) (?:zu )?(?:bringen|bringt|brachte|gebracht|kommen|kommt|kam|kamen|gekommen|gelangen|gelangt)\\b|\\b(?:Berücksichtigung|Anwendung|Verwendung|Beachtung|Erwähnung) (?:zu )?(?:finden|findet|fand|fanden|gefunden)\\b|\\b(?:finden|findet|fand|fanden) (?:\\w+ )?(?:Berücksichtigung|Anwendung|Verwendung|Beachtung|Erwähnung)\\b|\\bMaßnahmen (?:zu )?(?:ergreifen|ergreift|ergriff|ergriffen)\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "darioushko/humanizer-de",
+        "gmmedia/stop-slop-de",
+        "LangeVC/txtHumanizer",
+        "jurigis/avoid-ai-writing-multilingual",
+        "Nossie/humanize",
+        "marmbiz/humanizer-de",
+        "zzunkie/humanize-multilingual"
+      ],
+      "should_match": [
+        "Das Verfahren wird zur Anwendung gebracht.",
+        "Die Wünsche der Kunden sollen Berücksichtigung finden.",
+        "Die Wünsche der Kunden finden dabei Berücksichtigung.",
+        "Wir müssen Maßnahmen ergreifen."
+      ],
+      "should_not_match": [
+        "Das Verfahren wird angewandt.",
+        "Wir haben die Wünsche berücksichtigt."
+      ]
+    },
+    {
+      "id": "DE007",
+      "title": "Bureaucratic framing preposition",
+      "why": "im Hinblick auf and vor dem Hintergrund, used to frame a plain statement. Three sources list them with im Rahmen von, which is left out because it is the ordinary phrase in encyclopedic German. They are normal in formal German, so three per 1,000 words are free.",
+      "regex": "\\bim Hinblick auf\\b|\\bvor dem Hintergrund\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "jurigis/avoid-ai-writing-multilingual",
+        "Nossie/humanize",
+        "web-werkstatt/ai-text-cleaner"
+      ],
+      "should_match": [
+        "Im Hinblick auf die Kosten ist das sinnvoll.",
+        "Vor dem Hintergrund der Krise sinken die Preise."
+      ],
+      "should_not_match": [
+        "Das Bild hängt im Rahmen an der Wand.",
+        "Im Rahmen des Projekts wurde die Seite erneuert.",
+        "Der Baum steht vor dem Haus."
+      ]
+    },
+    {
+      "id": "DE008",
+      "title": "Stiff connector at the start of a sentence",
+      "why": "Darüber hinaus, des Weiteren and ferner opening one sentence after another. Five sources list them. Reports use them too, so three per 1,000 words are free.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:darüber hinaus|des weiteren|ferner)\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "gmmedia/stop-slop-de",
+        "jurigis/avoid-ai-writing-multilingual",
+        "LangeVC/txtHumanizer",
+        "web-werkstatt/ai-text-cleaner",
+        "Nossie/humanize"
+      ],
+      "should_match": [
+        "Darüber hinaus ist der Dienst kostenlos.",
+        "Die Seite ist schnell. Des Weiteren ist sie barrierefrei.",
+        "Ferner gilt die Regel für alle."
+      ],
+      "should_not_match": [
+        "Das geht weit darüber hinaus.",
+        "Er wohnt ferner von der Stadt."
+      ]
+    },
+    {
+      "id": "DE009",
+      "title": "Calque of an English idiom",
+      "why": "Phrases built word by word from English: am Ende des Tages, auf das nächste Level heben, and a year after in, as in in 2024. Six sources list them. Some writers use them too, so each counts for little.",
+      "regex": "\\bam Ende des Tages\\b|\\b(?:auf|aufs) (?:das |ein )?(?:nächste|neues) Level\\b|\\bin (?:19|20)\\d\\d(?![\\d\\w-]|\\.\\d)",
+      "weight": 1,
+      "sources": [
+        "marmbiz/humanizer-de",
+        "darioushko/humanizer-de",
+        "gmmedia/stop-slop-de",
+        "LangeVC/txtHumanizer",
+        "Nossie/humanize",
+        "zzunkie/humanize-multilingual"
+      ],
+      "should_match": [
+        "Am Ende des Tages zählt das Ergebnis.",
+        "Wir heben das Team auf das nächste Level.",
+        "Das Produkt erscheint in 2024."
+      ],
+      "should_not_match": [
+        "Das Produkt erscheint im Jahr 2024.",
+        "Er wohnt in 2. Etage."
+      ]
+    },
+    {
+      "id": "DE010",
+      "title": "Impersonal es wird construction",
+      "why": "es wird empfohlen or es kann davon ausgegangen werden, which hide who recommends or assumes. Four sources list them. Formal German uses them, so the first per 1,000 words is free.",
+      "regex": "\\bes wird (?:dringend )?(?:empfohlen|davon ausgegangen|erwartet)\\b|\\bes (?:kann|darf|muss) davon ausgegangen werden\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "gmmedia/stop-slop-de",
+        "netgains-corp/blogskill-2",
+        "Nossie/humanize",
+        "zzunkie/humanize-multilingual"
+      ],
+      "should_match": [
+        "Es wird empfohlen, die Daten zu sichern.",
+        "Es kann davon ausgegangen werden, dass die Preise steigen."
+      ],
+      "should_not_match": [
+        "Wir empfehlen, die Daten zu sichern.",
+        "Es wird kalt."
+      ]
+    },
+    {
+      "id": "DE011",
+      "title": "Inflated AI vocabulary, as a cluster",
+      "why": "Words the German sources find again and again in model output: vielschichtig, Paradigmenwechsel, nahtlos. Each is normal German, so two per 1,000 words are free and only a cluster counts.",
+      "regex": "\\bvielschichtig\\w*|\\bParadigmenwechsel\\w*|\\bnahtlos\\w*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "jurigis/avoid-ai-writing-multilingual",
+        "LangeVC/txtHumanizer",
+        "gmmedia/stop-slop-de",
+        "web-werkstatt/ai-text-cleaner",
+        "zzunkie/humanize-multilingual"
+      ],
+      "should_match": [
+        "Ein vielschichtiges Thema.",
+        "Das ist ein Paradigmenwechsel.",
+        "Die Tools arbeiten nahtlos zusammen."
+      ],
+      "should_not_match": [
+        "Ein schwieriges Thema.",
+        "Die Tools arbeiten gut zusammen."
+      ]
+    },
+    {
+      "id": "DE012",
+      "title": "Gerundive before the noun",
+      "why": "A long participial attribute placed before the noun, such as die zu berücksichtigenden Faktoren or die sich daraus ergebenden Folgen. Two sources list it. Formal German uses it, so the first per 1,000 words is free.",
+      "regex": "\\b(?:die|der|das|den|dem|des) zu \\w{3,}enden\\b|\\b(?:die|der|das|den|dem|des) sich (?:daraus|hieraus) ergebenden?\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "gmmedia/stop-slop-de",
+        "LangeVC/txtHumanizer"
+      ],
+      "should_match": [
+        "Die zu berücksichtigenden Faktoren sind zahlreich.",
+        "Die sich daraus ergebenden Folgen sind klar."
+      ],
+      "should_not_match": [
+        "Die Faktoren, die zu berücksichtigen sind, sind zahlreich.",
+        "Wir kamen zu dem Ende des Weges."
+      ]
+    },
+    {
+      "id": "DE013",
+      "title": "Mismatched quotation marks",
+      "why": "A German opening quote closed with an English or straight quote, as in „Text” or „Text\". Four sources list wrong quotation marks; one says only the mismatched pair is a strong sign, so only it counts. Checked on the raw text, before quotes are straightened.",
+      "regex": "„[^“”\"\n]{1,120}[”\"]",
+      "scope": "raw",
+      "weight": 1,
+      "sources": [
+        "marmbiz/humanizer-de",
+        "darioushko/humanizer-de",
+        "SametDemirtas/humanizer-lists",
+        "Nossie/humanize"
+      ],
+      "should_match": [
+        "Er sagte „Hallo” und ging.",
+        "Er sagte „Hallo\" und ging."
+      ],
+      "should_not_match": [
+        "Er sagte „Hallo“ und ging.",
+        "Er sagte »Hallo« und ging."
+      ]
+    },
+    {
+      "id": "DE014",
+      "title": "Em dash",
+      "why": "The English em dash used as all-purpose punctuation. Seven sources list dash overuse. The spaced en dash is the normal German Gedankenstrich and does not count, nor does a typed double hyphen; the first em dash per 1,000 words is free.",
+      "regex": "—",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "marmbiz/humanizer-de",
+        "darioushko/humanizer-de",
+        "gmmedia/stop-slop-de",
+        "jurigis/avoid-ai-writing-multilingual",
+        "netgains-corp/blogskill-2",
+        "web-werkstatt/ai-text-cleaner",
+        "zzunkie/humanize-multilingual"
+      ],
+      "should_match": [
+        "Das Projekt — im März gestartet — läuft gut.",
+        "Das Projekt—im März gestartet—läuft gut."
+      ],
+      "should_not_match": [
+        "Das Projekt – im März gestartet – läuft gut.",
+        "Das Projekt -- im März gestartet -- läuft gut.",
+        "Die Seiten 10–12 fehlen."
+      ]
+    },
+    {
+      "id": "DE015",
+      "title": "Assistant residue",
+      "why": "Lines from a chat with an assistant left in the text: a cheerful opener, or a hand-over line such as hier ist ein Entwurf. Three sources list them.",
+      "regex": "^[ \\t]*(?:gerne|gern|selbstverständlich|natürlich|klar)!|^[ \\t]*hier (?:ist|sind) (?:ein|eine|der|die|das|dein|deine|Ihr|Ihre)\\b[^\\n:]{0,60}:[ \\t]*$",
+      "weight": 3,
+      "sources": [
+        "jurigis/avoid-ai-writing-multilingual",
+        "gmmedia/stop-slop-de",
+        "SametDemirtas/humanizer-lists"
+      ],
+      "should_match": [
+        "Gerne! Hier sind drei Ideen.",
+        "Selbstverständlich! Ich erkläre es.",
+        "Hier ist ein Entwurf für die Mail:"
+      ],
+      "should_not_match": [
+        "Ich helfe gerne.",
+        "Hier ist der Eingang."
+      ]
+    },
+    {
+      "id": "DE016",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Erste Schritte",
+        "- ✅ Builds sind schneller"
+      ],
+      "should_not_match": [
+        "## Erste Schritte",
+        "Wir haben die Abrechnung ausgeliefert 🎉"
+      ]
+    },
+    {
+      "id": "DE017",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Geschwindigkeit:** Builds sind schneller fertig.",
+        "1. **Kosten** – weniger Server."
+      ],
+      "should_not_match": [
+        "- Builds sind schneller fertig.",
+        "**Hinweis**: das ist fett in einem Satz."
+      ]
+    }
+  ]
+}

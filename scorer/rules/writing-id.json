@@ -1,0 +1,304 @@
+{
+  "domain": "writing-id",
+  "language": "id",
+  "unit": "words",
+  "about": "Indonesian prose. Patterns named by at least two of three Indonesian sources written separately (adhiprib/humanizer-indonesia, stpweb/humanizer-indonesia, lowfatgeek/manusiawi-id-skill). All three borrow their framework from an English skill, but their phrase lists are Indonesian. merupakan is left out, because human encyclopedic Indonesian uses it in most articles, and the connectors count only past an allowance. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "ID001",
+      "title": "Stock opener about the digital era",
+      "why": "An opening that sets the text in the digital era or amid fast technical change before saying anything: Di era digital saat ini, Seiring perkembangan teknologi yang semakin pesat. Two Indonesian sources list them.",
+      "regex": "\\bdi era (?:digital|serba digital|modern|globalisasi)(?: (?:saat ini|seperti sekarang|ini))?\\b|\\bseiring (?:dengan )?(?:pesatnya )?perkembangan (?:teknologi|zaman)\\b|\\bdi tengah pesatnya perkembangan\\b",
+      "weight": 2,
+      "sources": [
+        "adhiprib/humanizer-indonesia",
+        "stpweb/humanizer-indonesia"
+      ],
+      "should_match": [
+        "Di era digital saat ini, semua orang punya ponsel.",
+        "Seiring dengan perkembangan teknologi yang semakin pesat, toko harus punya situs.",
+        "Di tengah pesatnya perkembangan teknologi, data makin bernilai."
+      ],
+      "should_not_match": [
+        "Era Majapahit berakhir pada abad ke-15.",
+        "Teknologi berkembang cepat."
+      ]
+    },
+    {
+      "id": "ID002",
+      "title": "It cannot be denied that",
+      "why": "Tidak dapat dipungkiri bahwa, a lead-in that claims certainty instead of giving the reason. Two sources list it, with its variant dimungkiri.",
+      "regex": "\\btidak (?:dapat|bisa) (?:dipungkiri|dimungkiri)\\b|\\btak (?:dapat|bisa) (?:dipungkiri|dimungkiri)\\b",
+      "weight": 2,
+      "sources": [
+        "adhiprib/humanizer-indonesia",
+        "stpweb/humanizer-indonesia"
+      ],
+      "should_match": [
+        "Tidak dapat dipungkiri bahwa harga naik.",
+        "Hal ini tak bisa dimungkiri."
+      ],
+      "should_not_match": [
+        "Ia memungkiri tuduhan itu.",
+        "Harga naik bulan lalu."
+      ]
+    },
+    {
+      "id": "ID003",
+      "title": "Connector opening sentence after sentence",
+      "why": "Selain itu, Oleh karena itu and Dengan demikian opening sentence after sentence. All three sources list them. Formal Indonesian uses them, so three per 1,000 words are free and only a run counts.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:selain itu|oleh karena itu|dengan demikian)\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "adhiprib/humanizer-indonesia",
+        "stpweb/humanizer-indonesia",
+        "lowfatgeek/manusiawi-id-skill"
+      ],
+      "should_match": [
+        "Selain itu, aplikasi bisa dipakai tanpa internet.",
+        "Semua berjalan. Oleh karena itu, tim menambah server.",
+        "Dengan demikian, biaya turun."
+      ],
+      "should_not_match": [
+        "Aplikasi selain itu bisa dipakai tanpa internet.",
+        "Tim menambah server karena itu."
+      ]
+    },
+    {
+      "id": "ID004",
+      "title": "Melakukan with a verbal noun, as a cluster",
+      "why": "melakukan plus a noun of action (melakukan analisis terhadap, melakukan pengecekan) where a plain verb would do. All three sources list it. It is common in formal Indonesian, so two per 1,000 words are free.",
+      "regex": "\\bmelakukan (?:pe\\w+an|analisis|evaluasi|identifikasi|optimalisasi|implementasi)\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "adhiprib/humanizer-indonesia",
+        "stpweb/humanizer-indonesia",
+        "lowfatgeek/manusiawi-id-skill"
+      ],
+      "should_match": [
+        "Tim melakukan pengecekan setiap hari.",
+        "Kami melakukan analisis terhadap data."
+      ],
+      "should_not_match": [
+        "Tim mengecek setiap hari.",
+        "Mereka melakukan apa saja."
+      ]
+    },
+    {
+      "id": "ID005",
+      "title": "Yang mana as a relative pronoun",
+      "why": "yang mana used after a comma as English which, where Indonesian uses yang. Two sources list it, with di mana for where. di mana is left out: human Indonesian uses it after a comma all the time. The question yang mana? does not count.",
+      "regex": ",\\s*yang mana\\b(?![^.!?\\n]*\\?)",
+      "weight": 1,
+      "sources": [
+        "adhiprib/humanizer-indonesia",
+        "stpweb/humanizer-indonesia"
+      ],
+      "should_match": [
+        "Ada tiga paket, yang mana semuanya murah.",
+        "Tim menambah server, yang mana biayanya tinggi."
+      ],
+      "should_not_match": [
+        "Paketnya yang mana?",
+        "Kami pindah ke Bandung, di mana kantor baru dibuka.",
+        "Ada tiga paket yang semuanya murah."
+      ]
+    },
+    {
+      "id": "ID006",
+      "title": "Plays an important role",
+      "why": "A fact dressed up as an important role in place of saying what the thing does: memegang peranan penting, memainkan peran penting, and the intensifier sangat krusial. Two sources list them.",
+      "regex": "\\bmem(?:egang|ainkan) peran(?:an)? (?:yang )?(?:sangat )?(?:penting|kunci|krusial|vital|sentral)\\b|\\bsangat krusial\\b",
+      "weight": 2,
+      "sources": [
+        "adhiprib/humanizer-indonesia",
+        "stpweb/humanizer-indonesia"
+      ],
+      "should_match": [
+        "Cache memegang peranan penting dalam kecepatan.",
+        "Tim memainkan peran kunci dalam peluncuran.",
+        "Langkah ini sangat krusial."
+      ],
+      "should_not_match": [
+        "Aktor itu memainkan peran utama dalam film.",
+        "Langkah ini penting."
+      ]
+    },
+    {
+      "id": "ID007",
+      "title": "Prestige vocabulary, as a cluster",
+      "why": "holistik, komprehensif and signifikan, words that sound weighty and add little. All three sources list them. Each is normal Indonesian, so two per 1,000 words are free.",
+      "regex": "\\b(?:holistik|komprehensif|signifikan)\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "adhiprib/humanizer-indonesia",
+        "stpweb/humanizer-indonesia",
+        "lowfatgeek/manusiawi-id-skill"
+      ],
+      "should_match": [
+        "Kami butuh pendekatan holistik.",
+        "Laporan ini komprehensif.",
+        "Ada peningkatan signifikan."
+      ],
+      "should_not_match": [
+        "Kami butuh pendekatan baru.",
+        "Laporan ini lengkap."
+      ]
+    },
+    {
+      "id": "ID008",
+      "title": "Formulaic closing",
+      "why": "A school-essay formula that closes the text and restates it: dapat disimpulkan bahwa, Pada akhirnya, Semoga bermanfaat. Two sources list them.",
+      "regex": "\\bdapat disimpulkan bahwa\\b|(?:^|(?<=[.!?…]\\s))[ \\t]*pada akhirnya,|\\bsemoga (?:artikel ini |tulisan ini |informasi ini )?bermanfaat\\b",
+      "weight": 2,
+      "sources": [
+        "adhiprib/humanizer-indonesia",
+        "stpweb/humanizer-indonesia"
+      ],
+      "should_match": [
+        "Dengan demikian, dapat disimpulkan bahwa biaya turun.",
+        "Pada akhirnya, semua keputusan ada di tangan tim.",
+        "Semoga artikel ini bermanfaat."
+      ],
+      "should_not_match": [
+        "Hasil rapat disimpulkan oleh ketua.",
+        "Ia pada akhirnya menyerah."
+      ]
+    },
+    {
+      "id": "ID009",
+      "title": "Pleonasm",
+      "why": "Two words doing one job: adalah merupakan, agar supaya, demi untuk. Two sources list them. People make these school-grammar slips too, so each counts for little.",
+      "regex": "\\badalah merupakan\\b|\\bagar supaya\\b|\\bdemi untuk\\b",
+      "weight": 1,
+      "sources": [
+        "adhiprib/humanizer-indonesia",
+        "stpweb/humanizer-indonesia"
+      ],
+      "should_match": [
+        "Jakarta adalah merupakan ibu kota.",
+        "Belajar agar supaya lulus.",
+        "Bekerja demi untuk keluarga."
+      ],
+      "should_not_match": [
+        "Jakarta merupakan ibu kota.",
+        "Belajar agar lulus."
+      ]
+    },
+    {
+      "id": "ID010",
+      "title": "Bukan sekadar X, melainkan Y",
+      "why": "A claim set up by rejecting a smaller version nobody proposed: bukan sekadar X, melainkan Y. Two sources list it. One real contrast is fine, so the first per 1,000 words is free.",
+      "regex": "\\bbukan (?:sekadar|sekedar|hanya|cuma) [^.!?\\n]{1,80}?\\b(?:melainkan|tetapi juga|namun juga)\\b",
+      "weight": 3,
+      "allowance": 1,
+      "sources": [
+        "adhiprib/humanizer-indonesia",
+        "lowfatgeek/manusiawi-id-skill"
+      ],
+      "should_match": [
+        "Ini bukan sekadar alat, melainkan platform.",
+        "Masalahnya bukan hanya uang, tetapi juga waktu."
+      ],
+      "should_not_match": [
+        "Ini bukan alat, melainkan mainan.",
+        "Ini bukan sekadar."
+      ]
+    },
+    {
+      "id": "ID011",
+      "title": "Stacked modality",
+      "why": "Two hedges on one verb: mungkin dapat, berpotensi bisa. Two sources list them.",
+      "regex": "\\bmungkin (?:dapat|bisa)\\b|\\bberpotensi (?:bisa|dapat)\\b",
+      "weight": 1,
+      "sources": [
+        "adhiprib/humanizer-indonesia",
+        "lowfatgeek/manusiawi-id-skill"
+      ],
+      "should_match": [
+        "Fitur ini mungkin dapat membantu.",
+        "Harga berpotensi bisa naik."
+      ],
+      "should_not_match": [
+        "Fitur ini dapat membantu.",
+        "Harga mungkin naik."
+      ]
+    },
+    {
+      "id": "ID012",
+      "title": "Unsourced authority",
+      "why": "An opinion credited to unnamed experts or studies: para ahli menyatakan, banyak penelitian menunjukkan. Two sources list them.",
+      "regex": "\\b(?:para|banyak|sejumlah) ahli (?:menyatakan|mengatakan|berpendapat|sepakat)\\b|\\b(?:berbagai|banyak|sejumlah) (?:studi|penelitian|riset) (?:menunjukkan|membuktikan)\\b",
+      "weight": 2,
+      "sources": [
+        "adhiprib/humanizer-indonesia",
+        "lowfatgeek/manusiawi-id-skill"
+      ],
+      "should_match": [
+        "Para ahli menyatakan harga akan turun.",
+        "Berbagai studi menunjukkan tidur itu penting."
+      ],
+      "should_not_match": [
+        "Studi Universitas Indonesia tahun 2019 menunjukkan hal itu.",
+        "Ahli gizi itu datang."
+      ]
+    },
+    {
+      "id": "ID013",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Mulai cepat",
+        "- ✅ Build lebih cepat"
+      ],
+      "should_not_match": [
+        "## Mulai cepat",
+        "Kami merilis versi baru 🎉"
+      ]
+    },
+    {
+      "id": "ID014",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Kecepatan:** build lebih cepat.",
+        "1. **Biaya** — server lebih sedikit."
+      ],
+      "should_not_match": [
+        "- Build lebih cepat.",
+        "**Catatan**: ini teks tebal di dalam kalimat."
+      ]
+    }
+  ]
+}

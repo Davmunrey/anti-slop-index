@@ -1,0 +1,245 @@
+{
+  "domain": "writing-ja",
+  "language": "ja",
+  "unit": "words",
+  "about": "Japanese prose. Patterns named by at least two of three Japanese sources (textlint-rule-preset-ai-writing, stop-ai-slop-jp, noslop). Each character counts as a word. Colon continuation after a predicate is left out, because only one independent source names it and it needs a parser. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "JA001",
+      "title": "Hype without support",
+      "why": "革命的, 究極の, 画期的: absolute praise with nothing to back it. Two Japanese sources list these words. Each is normal Japanese, so one per 1,000 characters is free.",
+      "regex": "革命的な|究極の|画期的な",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "textlint-ja/textlint-rule-preset-ai-writing",
+        "iKora128/stop-ai-slop-jp"
+      ],
+      "should_match": [
+        "革命的な技術です。",
+        "究極のパフォーマンスを実現。",
+        "画期的な手法です。"
+      ],
+      "should_not_match": [
+        "新しい技術です。",
+        "フランス革命は1789年に始まった。"
+      ]
+    },
+    {
+      "id": "JA002",
+      "title": "Not X but Y",
+      "why": "単なるAではなく and AではなくBである: one thing lowered to raise another, a contrast nobody asked for. Two sources list it. ではなく is everyday Japanese, so only the 単なる form and the form closed by である or です count, and the first per 1,000 characters is free.",
+      "regex": "単なる[^。！？!?\\n]{1,30}?(?:ではなく|ではありません|じゃない)|ではなく[、，][^。！？!?\\n]{1,40}?(?:なのである|なのです|である|です)。",
+      "weight": 2,
+      "allowance": 1,
+      "sources": [
+        "iKora128/stop-ai-slop-jp",
+        "owayo/noslop"
+      ],
+      "should_match": [
+        "これは単なるツールではなく、文化です。",
+        "問題は価格ではなく、信頼である。"
+      ],
+      "should_not_match": [
+        "価格ではなく品質で選んだ。",
+        "単なる偶然だった。"
+      ]
+    },
+    {
+      "id": "JA003",
+      "title": "Non-committal hedge",
+      "why": "一概には言えませんが, ケースバイケース, 個人差がありますが: a hedge that avoids saying anything. Two sources list them.",
+      "regex": "一概に(?:は)?言え(?:ません|ない)|ケースバイケース|個人差があり(?:ます)?が",
+      "weight": 2,
+      "sources": [
+        "iKora128/stop-ai-slop-jp",
+        "owayo/noslop"
+      ],
+      "should_match": [
+        "一概には言えませんが、効果はあります。",
+        "ケースバイケースです。",
+        "個人差がありますが、三日で慣れます。"
+      ],
+      "should_not_match": [
+        "効果は三日で出ます。",
+        "個人の差は小さい。"
+      ]
+    },
+    {
+      "id": "JA004",
+      "title": "Meta preface",
+      "why": "見ていきましょう, 解説していきます, 以下の3つの観点から: the text announces what it will do instead of doing it. Two sources list them.",
+      "regex": "見ていきましょう|(?:解説|説明|紹介)していきます|以下の[0-9０-９一二三四五六七八九十]+つの(?:観点|ポイント|視点)から",
+      "weight": 2,
+      "sources": [
+        "iKora128/stop-ai-slop-jp",
+        "owayo/noslop"
+      ],
+      "should_match": [
+        "それでは見ていきましょう。",
+        "手順を解説していきます。",
+        "以下の3つの観点から説明します。"
+      ],
+      "should_not_match": [
+        "手順は以下の通り。",
+        "彼は三つの観点を挙げた。"
+      ]
+    },
+    {
+      "id": "JA005",
+      "title": "Stock closer",
+      "why": "いかがでしたか, ぜひ参考にしてください, 参考になれば幸いです: blog closers that ask how it went or hope it helps. Two sources list them.",
+      "regex": "いかがでしたか|ぜひ参考にしてください|参考になれば幸いです",
+      "weight": 3,
+      "sources": [
+        "iKora128/stop-ai-slop-jp",
+        "owayo/noslop"
+      ],
+      "should_match": [
+        "いかがでしたか？",
+        "ぜひ参考にしてください。",
+        "参考になれば幸いです。"
+      ],
+      "should_not_match": [
+        "参考文献を見てください。",
+        "ご気分はいかがですか。"
+      ]
+    },
+    {
+      "id": "JA006",
+      "title": "Assistant residue",
+      "why": "ご質問ありがとうございます, a chat opener that thanks the reader for a question nobody asked. Two sources list it.",
+      "regex": "ご質問(?:いただき)?ありがとうございます",
+      "weight": 3,
+      "sources": [
+        "iKora128/stop-ai-slop-jp",
+        "owayo/noslop"
+      ],
+      "should_match": [
+        "ご質問ありがとうございます。",
+        "ご質問いただきありがとうございます。"
+      ],
+      "should_not_match": [
+        "質問は会議の後にどうぞ。",
+        "ありがとうございます。"
+      ]
+    },
+    {
+      "id": "JA007",
+      "title": "Inanimate subject with an analytic verb",
+      "why": "この事実は〜を示している: a fact or result made the subject of an analytic verb, as in English. Two sources list it.",
+      "regex": "この(?:事実|こと|数字|データ)は[^。！？!?\\n]{1,30}?(?:示して|物語って)いる",
+      "weight": 2,
+      "sources": [
+        "iKora128/stop-ai-slop-jp",
+        "owayo/noslop"
+      ],
+      "should_match": [
+        "この事実は市場の変化を示している。",
+        "この数字は多くを物語っている。"
+      ],
+      "should_not_match": [
+        "表1に結果を示す。",
+        "この事実は知られていない。"
+      ]
+    },
+    {
+      "id": "JA008",
+      "title": "Groups of three",
+      "why": "3つのポイント, 3つの観点: content packed into a ready-made three. Two sources list it.",
+      "regex": "[3３三]つの(?:ポイント|観点)",
+      "weight": 1,
+      "sources": [
+        "iKora128/stop-ai-slop-jp",
+        "owayo/noslop"
+      ],
+      "should_match": [
+        "3つのポイントを紹介します。",
+        "三つの観点から考えます。"
+      ],
+      "should_not_match": [
+        "二つの観点から考えます。",
+        "3つのりんご。"
+      ]
+    },
+    {
+      "id": "JA009",
+      "title": "Dash as a parenthetical",
+      "why": "The dash used for asides, written ── or —. Two sources list it, and one rates it a weak clue that people use too, so it weighs little and two per 1,000 characters are free.",
+      "regex": "──|—",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "iKora128/stop-ai-slop-jp",
+        "owayo/noslop"
+      ],
+      "should_match": [
+        "結論──それは単純だ。",
+        "結論—それは単純だ。"
+      ],
+      "should_not_match": [
+        "結論は単純だ。",
+        "1990〜1995年。"
+      ]
+    },
+    {
+      "id": "JA010",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "textlint-ja/textlint-rule-preset-ai-writing",
+        "iKora128/stop-ai-slop-jp",
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 はじめに",
+        "- ✅ ビルドが速い"
+      ],
+      "should_not_match": [
+        "## はじめに",
+        "新しい版を公開しました 🎉"
+      ]
+    },
+    {
+      "id": "JA011",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "textlint-ja/textlint-rule-preset-ai-writing",
+        "iKora128/stop-ai-slop-jp",
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **重要**：ビルドが速い。",
+        "1. **費用** — サーバーが少ない。",
+        "- **速度：**ビルドが速い。"
+      ],
+      "should_not_match": [
+        "- ビルドが速い。",
+        "**注意**：これは文中の太字です。"
+      ]
+    }
+  ]
+}

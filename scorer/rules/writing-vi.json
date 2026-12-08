@@ -1,0 +1,278 @@
+{
+  "domain": "writing-vi",
+  "language": "vi",
+  "unit": "words",
+  "about": "Vietnamese prose. Patterns named by both Vietnamese sources written separately (pdh372/humanize-vietnamese, longhang2004/vietnamese-humanizer). The patterns assume text in Unicode NFC, with precomposed tone marks. Administrative Vietnamese uses formal connectors daily, so those count only past an allowance. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "VI001",
+      "title": "Plays an important role",
+      "why": "đóng vai trò quan trọng in place of a verb that says what the thing does. Both Vietnamese sources list it.",
+      "regex": "\\bđóng (?:một )?vai trò (?:rất )?(?:quan trọng|then chốt|chủ chốt|trọng yếu|cốt lõi)\\b",
+      "weight": 2,
+      "sources": [
+        "pdh372/humanize-vietnamese",
+        "longhang2004/vietnamese-humanizer"
+      ],
+      "should_match": [
+        "Bộ nhớ đệm đóng vai trò quan trọng trong tốc độ.",
+        "Nhóm đóng một vai trò then chốt."
+      ],
+      "should_not_match": [
+        "Diễn viên đóng vai chính trong phim.",
+        "Vai trò của nhóm là kiểm thử."
+      ]
+    },
+    {
+      "id": "VI002",
+      "title": "Stock opener about the era",
+      "why": "An opening that sets the text in the technology era or in an ever-developing context before saying anything: Trong thời đại công nghệ 4.0, trong bối cảnh ... không ngừng phát triển. Both sources list them.",
+      "regex": "\\btrong (?:thời đại|kỷ nguyên|kỉ nguyên) (?:công nghệ|số|số hóa|số hoá|4\\.0|công nghiệp 4\\.0)|\\btrong bối cảnh [^.!?\\n]{1,60}?không ngừng (?:phát triển|thay đổi)",
+      "weight": 2,
+      "sources": [
+        "pdh372/humanize-vietnamese",
+        "longhang2004/vietnamese-humanizer"
+      ],
+      "should_match": [
+        "Trong thời đại công nghệ 4.0, ai cũng có điện thoại.",
+        "Trong bối cảnh thị trường không ngừng phát triển, cửa hàng cần có trang web."
+      ],
+      "should_not_match": [
+        "Thời đại nhà Lý kéo dài hơn hai thế kỷ.",
+        "Bối cảnh của bộ phim là Hà Nội."
+      ]
+    },
+    {
+      "id": "VI003",
+      "title": "Unsupported praise, as a cluster",
+      "why": "đột phá, vượt trội and rất ấn tượng used as praise with nothing to back them. Both sources list them. Each is a normal word, so two per 1,000 words are free. ấn tượng counts only after a word such as rất, since on its own it is also the noun impression.",
+      "regex": "\\bđột phá\\b|\\bvượt trội\\b|\\b(?:rất|vô cùng|cực kỳ|thật|khá|hết sức) ấn tượng\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "pdh372/humanize-vietnamese",
+        "longhang2004/vietnamese-humanizer"
+      ],
+      "should_match": [
+        "Một giải pháp đột phá.",
+        "Hiệu năng vượt trội.",
+        "Kết quả rất ấn tượng."
+      ],
+      "should_not_match": [
+        "Một giải pháp mới.",
+        "Hiệu năng tốt hơn 20%.",
+        "Tạo ấn tượng ban đầu tốt hơn."
+      ]
+    },
+    {
+      "id": "VI004",
+      "title": "Meta opener announcing the article",
+      "why": "Trong bài viết này, mình sẽ... or chúng ta sẽ...: the text announces what it will do instead of doing it. Both sources list it.",
+      "regex": "\\btrong bài viết này,? (?:mình|chúng ta|chúng tôi|tôi|bạn) sẽ\\b",
+      "weight": 2,
+      "sources": [
+        "pdh372/humanize-vietnamese",
+        "longhang2004/vietnamese-humanizer"
+      ],
+      "should_match": [
+        "Trong bài viết này, mình sẽ hướng dẫn cách cài đặt.",
+        "Trong bài viết này chúng ta sẽ xem ba bước."
+      ],
+      "should_not_match": [
+        "Bài viết này đã cũ.",
+        "Trong bài viết, tác giả nêu ba ý."
+      ]
+    },
+    {
+      "id": "VI005",
+      "title": "Hope-it-helps closer",
+      "why": "Hy vọng bài viết hữu ích and its variants, a closing line that hopes the text was useful. Both sources list it.",
+      "regex": "\\bh[yi] vọng (?:rằng )?(?:bài viết|những thông tin|thông tin|nội dung)[^.!?\\n]{0,40}?hữu ích\\b",
+      "weight": 3,
+      "sources": [
+        "pdh372/humanize-vietnamese",
+        "longhang2004/vietnamese-humanizer"
+      ],
+      "should_match": [
+        "Hy vọng bài viết hữu ích với bạn.",
+        "Hi vọng những thông tin trên sẽ hữu ích."
+      ],
+      "should_not_match": [
+        "Hy vọng trời không mưa.",
+        "Thông tin này hữu ích."
+      ]
+    },
+    {
+      "id": "VI006",
+      "title": "Không chỉ X mà còn Y",
+      "why": "The not-only-but-also frame. Both sources say it is overused. It is normal Vietnamese, so two per 1,000 words are free.",
+      "regex": "\\bkhông (?:chỉ|những)\\b[^.!?\\n]{1,80}?\\bmà còn\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "pdh372/humanize-vietnamese",
+        "longhang2004/vietnamese-humanizer"
+      ],
+      "should_match": [
+        "Công cụ này không chỉ nhanh mà còn ổn định.",
+        "Anh ấy không những hát hay mà còn đàn giỏi."
+      ],
+      "should_not_match": [
+        "Công cụ này nhanh và ổn định.",
+        "Không chỉ hôm nay."
+      ]
+    },
+    {
+      "id": "VI007",
+      "title": "Ready-made contrast",
+      "why": "Không phải X, mà là Y, and tưởng chừng ... nhưng thực chất: a claim set up by rejecting an alternative nobody proposed. Both sources list them. One real contrast is fine, so the first per 1,000 words is free.",
+      "regex": "\\bkhông phải (?:là )?[^.!?\\n]{1,60}?,\\s*mà là\\b|\\btưởng chừng\\b[^.!?\\n]{1,60}?\\bnhưng thực (?:chất|ra)\\b",
+      "weight": 3,
+      "allowance": 1,
+      "sources": [
+        "pdh372/humanize-vietnamese",
+        "longhang2004/vietnamese-humanizer"
+      ],
+      "should_match": [
+        "Đây không phải là công cụ, mà là cả một nền tảng.",
+        "Tưởng chừng đơn giản nhưng thực chất rất khó."
+      ],
+      "should_not_match": [
+        "Đây không phải là công cụ tốt.",
+        "Bài toán đơn giản."
+      ]
+    },
+    {
+      "id": "VI008",
+      "title": "Connector opening sentence after sentence",
+      "why": "Bên cạnh đó, Ngoài ra, Đồng thời opening sentence after sentence. Both sources list them. They are normal connectors, so three per 1,000 words are free and only a run counts.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:bên cạnh đó|ngoài ra|đồng thời|qua đó|từ đó)\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "pdh372/humanize-vietnamese",
+        "longhang2004/vietnamese-humanizer"
+      ],
+      "should_match": [
+        "Bên cạnh đó, ứng dụng chạy không cần mạng.",
+        "Mọi thứ chạy tốt. Ngoài ra, bản cập nhật miễn phí.",
+        "Đồng thời, nhóm tuyển thêm người."
+      ],
+      "should_not_match": [
+        "Ứng dụng ngoài ra còn chạy không cần mạng.",
+        "Nhóm làm việc đồng thời với đối tác."
+      ]
+    },
+    {
+      "id": "VI009",
+      "title": "It cannot be denied that",
+      "why": "Không thể phủ nhận rằng, a lead-in that claims certainty instead of giving the reason. Both sources list it.",
+      "regex": "\\bkhông thể phủ nhận (?:rằng|thực tế rằng|được rằng)\\b",
+      "weight": 2,
+      "sources": [
+        "pdh372/humanize-vietnamese",
+        "longhang2004/vietnamese-humanizer"
+      ],
+      "should_match": [
+        "Không thể phủ nhận rằng giá đã tăng.",
+        "Không thể phủ nhận thực tế rằng nhu cầu giảm."
+      ],
+      "should_not_match": [
+        "Ông phủ nhận cáo buộc.",
+        "Giá đã tăng."
+      ]
+    },
+    {
+      "id": "VI010",
+      "title": "Rhetorical-question opener",
+      "why": "Bạn đã bao giờ tự hỏi...?: a question that pretends to start a conversation. Both sources list it.",
+      "regex": "\\bbạn (?:đã |có )?(?:bao giờ|từng) tự hỏi\\b",
+      "weight": 2,
+      "sources": [
+        "pdh372/humanize-vietnamese",
+        "longhang2004/vietnamese-humanizer"
+      ],
+      "should_match": [
+        "Bạn đã bao giờ tự hỏi vì sao trời xanh?",
+        "Bạn có bao giờ tự hỏi điều đó không?"
+      ],
+      "should_not_match": [
+        "Bạn đã bao giờ đến Huế chưa?",
+        "Anh tự hỏi mình."
+      ]
+    },
+    {
+      "id": "VI011",
+      "title": "Trailing clause with góp phần",
+      "why": "A sentence states a fact, then adds a comma and góp phần to say what it contributes to. Both sources list this tail.",
+      "regex": ",\\s*góp phần\\b",
+      "weight": 2,
+      "sources": [
+        "pdh372/humanize-vietnamese",
+        "longhang2004/vietnamese-humanizer"
+      ],
+      "should_match": [
+        "Công ty mở văn phòng mới, góp phần tạo việc làm.",
+        "Dự án hoàn thành, góp phần quan trọng vào tăng trưởng."
+      ],
+      "should_not_match": [
+        "Mỗi người góp phần nhỏ.",
+        "Họ góp tiền xây trường."
+      ]
+    },
+    {
+      "id": "VI012",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Bắt đầu nhanh",
+        "- ✅ Build nhanh hơn"
+      ],
+      "should_not_match": [
+        "## Bắt đầu nhanh",
+        "Chúng tôi phát hành bản mới 🎉"
+      ]
+    },
+    {
+      "id": "VI013",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Tốc độ:** build nhanh hơn.",
+        "1. **Chi phí** — ít máy chủ hơn."
+      ],
+      "should_not_match": [
+        "- Build nhanh hơn.",
+        "**Lưu ý**: đây là chữ đậm trong câu."
+      ]
+    }
+  ]
+}

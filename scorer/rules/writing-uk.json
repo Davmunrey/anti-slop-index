@@ -1,0 +1,292 @@
+{
+  "domain": "writing-uk",
+  "language": "uk",
+  "unit": "words",
+  "about": "Ukrainian prose. Patterns named by at least two of three Ukrainian sources written separately (MADEVAL/humanizer-ua, Everdarkk/anti-slop-ua, yevhenii-nepsha/humanizer-ua). Russianisms are common errors in human Ukrainian too, so they weigh little. The dash is normal Ukrainian punctuation and is left out. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "UK001",
+      "title": "Announcing in place of saying",
+      "why": "A phrase that says something deserves mention, then mentions it: варто зазначити, важливо підкреслити, слід зазначити. All three Ukrainian sources list these fillers. Academic Ukrainian uses them too, so the first one per 1,000 words is free.",
+      "regex": "\\b(?:варто|важливо|слід|необхідно|потрібно) (?:зазначити|підкреслити|відзначити|наголосити|зауважити|згадати)\\b",
+      "weight": 2,
+      "allowance": 1,
+      "sources": [
+        "MADEVAL/humanizer-ua",
+        "Everdarkk/anti-slop-ua",
+        "yevhenii-nepsha/humanizer-ua"
+      ],
+      "should_match": [
+        "Варто зазначити, що API змінився в березні.",
+        "Важливо підкреслити, що версія безкоштовна.",
+        "Слід зазначити, що курс триває шість тижнів."
+      ],
+      "should_not_match": [
+        "Він зазначив, що API змінився.",
+        "Важливо підписати договір до п'ятниці.",
+        "Варто купити квитки заздалегідь."
+      ]
+    },
+    {
+      "id": "UK002",
+      "title": "Stock opener about the present day",
+      "why": "An opening that sets the text in the modern world, or says that something is no secret, before saying anything. Two sources list each of these openers. The present-day ones count only when they open a sentence: inside one they are ordinary. як відомо, also listed, is left out, since Wikipedia uses it plainly.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:[ув] сучасному (?:[\\w'-]+ ){0,2}світі|на сьогоднішній день)\\b|\\bні для кого не секрет\\b|\\bне секрет,? що\\b",
+      "weight": 2,
+      "sources": [
+        "MADEVAL/humanizer-ua",
+        "Everdarkk/anti-slop-ua"
+      ],
+      "should_match": [
+        "У сучасному світі без цифрових навичок важко знайти роботу.",
+        "В сучасному швидкому світі все вирішує швидкість.",
+        "На сьогоднішній день сервіс працює в п'яти країнах.",
+        "Ні для кого не секрет, що попит упав.",
+        "Не секрет, що багато компаній переходять у хмару."
+      ],
+      "should_not_match": [
+        "Секрет рецепта зберігається в родині.",
+        "Світ змінився після війни.",
+        "Сьогодні сервіс працює в п'яти країнах.",
+        "Символ, що в сучасному світі змінює своє значення.",
+        "Як відомо, князь одержав грамоту в листопаді."
+      ]
+    },
+    {
+      "id": "UK003",
+      "title": "Не просто X, а Y",
+      "why": "A claim set up by rejecting a smaller version nobody proposed. Two sources list it. One real contrast is fine, so the first per 1,000 words is free.",
+      "regex": "\\bне просто [^.!?\\n]{1,80}?(?:,|—|–) ?(?:а|але й|це)\\b",
+      "weight": 3,
+      "allowance": 1,
+      "sources": [
+        "MADEVAL/humanizer-ua",
+        "Everdarkk/anti-slop-ua"
+      ],
+      "should_match": [
+        "Це не просто інструмент, а ціла платформа.",
+        "Зміни не просто технічні — це культурний зсув.",
+        "Реліз не просто виправляє помилки, але й пришвидшує збірку."
+      ],
+      "should_not_match": [
+        "Це не просто зробити за один день.",
+        "Не тільки ціна, а й якість зросла."
+      ]
+    },
+    {
+      "id": "UK004",
+      "title": "Plays a key role",
+      "why": "A fact dressed up as a key role in place of saying what the thing does: відіграє ключову роль. Two sources list the phrase. The verb is matched in its usual forms. важливу роль is left out: science articles use it plainly.",
+      "regex": "\\b(?:відігра(?:є|ють|в|вав|вала|вало|вали|ла|ло|ли|ти|тиме|тимуть|ючи|вши)|зігра(?:в|ла|ло|ли|є|ють|ти)) (?:[\\w'-]+ )?(?:ключову|вирішальну|центральну|визначальну) роль\\b",
+      "weight": 2,
+      "sources": [
+        "MADEVAL/humanizer-ua",
+        "yevhenii-nepsha/humanizer-ua"
+      ],
+      "should_match": [
+        "Кешування відіграє ключову роль у швидкодії.",
+        "Команда відіграла вирішальну роль у запуску.",
+        "Дані зіграли тут центральну роль."
+      ],
+      "should_not_match": [
+        "Актор грає головну роль у фільмі.",
+        "Ключову роль у договорі відводять ціні.",
+        "Механізми відіграють важливу роль у процесі."
+      ]
+    },
+    {
+      "id": "UK005",
+      "title": "Integral part",
+      "why": "невід'ємна частина, an inflated way to say that one thing belongs to another. Two sources list it. The apostrophe may be straight, curly or the modifier letter.",
+      "regex": "\\bневід['ʼ]ємн\\w* (?:частин\\w*|складов\\w*|елемент\\w*|компонент\\w*)",
+      "weight": 2,
+      "sources": [
+        "MADEVAL/humanizer-ua",
+        "yevhenii-nepsha/humanizer-ua"
+      ],
+      "should_match": [
+        "Тестування є невід'ємною частиною розробки.",
+        "Кава стала невідʼємним елементом ранку.",
+        "Безпека — невід’ємна складова продукту."
+      ],
+      "should_not_match": [
+        "Тестування є частиною розробки.",
+        "Невід'ємне право людини на свободу."
+      ]
+    },
+    {
+      "id": "UK006",
+      "title": "Являється for є",
+      "why": "являється, a calque of Russian является, used where Ukrainian says є or є собою. Two sources list it. Careless human writing has it too, so each counts for little.",
+      "regex": "(?<!['ʼ])\\bявля(?:ється|ються|вся|лася|лося|лися|лись)\\b",
+      "weight": 1,
+      "sources": [
+        "MADEVAL/humanizer-ua",
+        "Everdarkk/anti-slop-ua"
+      ],
+      "should_match": [
+        "Python являється мовою програмування.",
+        "Ці сервіси являються частиною платформи."
+      ],
+      "should_not_match": [
+        "Python є мовою програмування.",
+        "Місто являє собою вузол доріг.",
+        "Вона з'являється на сцені в останню мить."
+      ]
+    },
+    {
+      "id": "UK007",
+      "title": "Russian-style calques",
+      "why": "Phrases built on Russian models where Ukrainian has its own: приймати участь for брати участь, мати місце for відбуватися, дякуючи for завдяки. Two sources list them. People write them too, so each counts for little.",
+      "regex": "\\bприйма(?:ти|є|ють|в|ла|ло|ли|ючи)\\s+участь\\b|\\bприйня(?:ти|в|ла|ло|ли)\\s+участь\\b|\\bма(?:є|ють|ло|ла|в|ти|тиме)\\s+місце\\b|\\bдякуючи\\s+(?:цьому|тому|чому|якому|якій|яким)\\b",
+      "weight": 1,
+      "sources": [
+        "MADEVAL/humanizer-ua",
+        "Everdarkk/anti-slop-ua"
+      ],
+      "should_match": [
+        "Компанія приймала участь у виставці.",
+        "Він прийняв участь у конкурсі.",
+        "Подія мала місце в 2020 році.",
+        "Дякуючи цьому, ми встигли вчасно."
+      ],
+      "should_not_match": [
+        "Компанія брала участь у виставці.",
+        "Завдяки цьому ми встигли вчасно.",
+        "Дякуючи йому за допомогу, вона усміхнулася."
+      ]
+    },
+    {
+      "id": "UK008",
+      "title": "Active participle in -учий/-ючий",
+      "why": "існуючий, оточуючий and слідуючий, participles copied from Russian where Ukrainian uses наявний, навколишній and наступний. Two sources list them, and a third names слідуючий as a Russianism.",
+      "regex": "\\b(?:існуюч|оточуюч|слідуюч)\\w*",
+      "weight": 1,
+      "sources": [
+        "MADEVAL/humanizer-ua",
+        "Everdarkk/anti-slop-ua"
+      ],
+      "should_match": [
+        "Ми оновили існуючу систему.",
+        "Оточуюче середовище потребує захисту.",
+        "На слідуючий день ми поїхали."
+      ],
+      "should_not_match": [
+        "Ми оновили наявну систему.",
+        "Навколишнє середовище потребує захисту."
+      ]
+    },
+    {
+      "id": "UK009",
+      "title": "Trailing participle that comments on the fact",
+      "why": "A sentence states a fact, then adds a comma and an adverbial participle that tells the reader what it means: підкреслюючи, символізуючи. Two sources list this tail.",
+      "regex": ",\\s+(?:підкреслюючи|символізуючи|відображаючи|демонструючи|засвідчуючи|уособлюючи|знаменуючи)\\b",
+      "weight": 2,
+      "sources": [
+        "MADEVAL/humanizer-ua",
+        "yevhenii-nepsha/humanizer-ua"
+      ],
+      "should_match": [
+        "Компанія відкрила офіс у Львові, підкреслюючи свій інтерес до регіону.",
+        "Місто змінило герб, символізуючи новий етап."
+      ],
+      "should_not_match": [
+        "Він говорив повільно і підкреслював кожне слово.",
+        "Відображаючи атаку, захисник упав."
+      ]
+    },
+    {
+      "id": "UK010",
+      "title": "Let's figure it out",
+      "why": "A guide's line that announces the explanation before giving it: давайте розберемося. Two sources list it.",
+      "regex": "\\bдавайте (?:розберемо(?:ся|сь)|розбиратися|розберемо)\\b",
+      "weight": 2,
+      "sources": [
+        "MADEVAL/humanizer-ua",
+        "Everdarkk/anti-slop-ua"
+      ],
+      "should_match": [
+        "Давайте розберемося, як це працює.",
+        "Давайте розберемось із налаштуваннями."
+      ],
+      "should_not_match": [
+        "Ми розберемося з цим завтра.",
+        "Давайте почнемо з налаштувань."
+      ]
+    },
+    {
+      "id": "UK011",
+      "title": "Assistant residue",
+      "why": "Lines from a chat with an assistant that were left in the text: praise for the question, a hope that it helps. Two sources list them.",
+      "regex": "^[ \\t]*(?:чудове|гарне|відмінне|хороше|цікаве) (?:запитання|питання)\\b|\\bсподіваю(?:ся|сь),? (?:це|ця інформація|моя відповідь) (?:вам |тобі )?(?:допоможе|допомогла|буде корисн\\w+|стане в пригоді|була корисн\\w+)",
+      "weight": 3,
+      "sources": [
+        "MADEVAL/humanizer-ua",
+        "yevhenii-nepsha/humanizer-ua"
+      ],
+      "should_match": [
+        "Чудове запитання! Розберімо по кроках.",
+        "Сподіваюся, це допоможе вам зі звітом.",
+        "Сподіваюсь, ця інформація буде корисною."
+      ],
+      "should_not_match": [
+        "Питання бюджету лишилося відкритим.",
+        "Сподіваюся, що потяг не запізниться."
+      ]
+    },
+    {
+      "id": "UK012",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Швидкий старт",
+        "- ✅ Збірка швидша"
+      ],
+      "should_not_match": [
+        "## Швидкий старт",
+        "Ми випустили реліз 🎉"
+      ]
+    },
+    {
+      "id": "UK013",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Швидкість:** збірка швидша.",
+        "1. **Ціна** — менше серверів."
+      ],
+      "should_not_match": [
+        "- Збірка швидша.",
+        "**Важливо**: це жирний текст у реченні."
+      ]
+    }
+  ]
+}

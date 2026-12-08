@@ -1,0 +1,302 @@
+{
+  "domain": "writing-nl",
+  "language": "nl",
+  "unit": "words",
+  "about": "Dutch prose. Patterns named by at least two of seven Dutch sources written separately, counting only their Dutch-specific parts. Left out: title case, because Belgian surnames such as Van and De are capitalised in headings, and tells that need a reader. Officialese, connectors and stock words that Dutch uses daily count only past an allowance. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "NL001",
+      "title": "Today's-world opener",
+      "why": "An opening that places the text in today's world or the digital age before saying anything: in de wereld van vandaag, in de huidige digitale wereld, in het digitale tijdperk. Three Dutch sources list them.",
+      "regex": "\\bin de wereld van (?:vandaag|tegenwoordig)\\b|\\bin de huidige (?:digitale |snel veranderende |moderne )?(?:wereld|maatschappij|samenleving)\\b|\\bin het (?:digitale|huidige) tijdperk\\b",
+      "weight": 2,
+      "sources": [
+        "SametDemirtas/humanizer-lists",
+        "nickyjacobs/DutchQuill-AI",
+        "lowiepahlke/sloplint"
+      ],
+      "should_match": [
+        "In de wereld van vandaag draait alles om snelheid.",
+        "In de huidige digitale wereld is privacy schaars.",
+        "In het digitale tijdperk lezen we anders."
+      ],
+      "should_not_match": [
+        "De wereld telt zo'n 7.000 talen.",
+        "Het tijdperk van de dinosauriërs eindigde lang geleden."
+      ]
+    },
+    {
+      "id": "NL002",
+      "title": "Announcing in place of saying",
+      "why": "A filler that says something is worth noting, then notes it: het is belangrijk om op te merken, het spreekt voor zich dat. Four sources list them.",
+      "regex": "\\bhet is (?:belangrijk|goed|interessant|essentieel|cruciaal|vermeldenswaard) om (?:op te merken|te benadrukken|te vermelden|te onthouden|te weten|stil te staan bij)\\b|\\bhet spreekt voor zich dat\\b",
+      "weight": 2,
+      "sources": [
+        "SametDemirtas/humanizer-lists",
+        "nickyjacobs/DutchQuill-AI",
+        "bkogel/ontslop",
+        "lowiepahlke/sloplint"
+      ],
+      "should_match": [
+        "Het is belangrijk om op te merken dat de API veranderd is.",
+        "Het spreekt voor zich dat de cursus zes weken duurt."
+      ],
+      "should_not_match": [
+        "Het is belangrijk dat je vrijdag tekent.",
+        "Hij merkte op dat de API veranderd is."
+      ]
+    },
+    {
+      "id": "NL003",
+      "title": "Whether you are X or Y",
+      "why": "A calque of whether you are ... or ...: of je nu teler bent, of het nu gaat om. Three sources list it.",
+      "regex": "\\bof (?:je|u|jij) nu\\b[^.!?\\n]{1,60}?\\b(?:bent|zijn|of)\\b|\\bof het nu (?:gaat )?om\\b",
+      "weight": 2,
+      "sources": [
+        "bkogel/ontslop",
+        "SametDemirtas/humanizer-lists",
+        "lowiepahlke/sloplint"
+      ],
+      "should_match": [
+        "Of je nu teler bent of handelaar, deze gids helpt.",
+        "Of het nu gaat om prijs of kwaliteit, wij leveren."
+      ],
+      "should_not_match": [
+        "Weet je nu of hij komt?",
+        "Het gaat om de prijs."
+      ]
+    },
+    {
+      "id": "NL004",
+      "title": "Meer dan zomaar een",
+      "why": "A claim set up by rejecting a smaller version nobody proposed: meer dan zomaar een, niet alleen een tool, maar. Three sources list it. One real contrast is fine, so the first per 1,000 words is free.",
+      "regex": "\\bmeer dan (?:zomaar|alleen|enkel|slechts|gewoon) een\\b|\\bniet (?:alleen|zomaar|enkel|gewoon|slechts) een\\b[^.!?\\n]{1,60}?[,;—–] ?(?:maar|het is)\\b",
+      "weight": 3,
+      "allowance": 1,
+      "sources": [
+        "SametDemirtas/humanizer-lists",
+        "bkogel/ontslop",
+        "nickyjacobs/DutchQuill-AI"
+      ],
+      "should_match": [
+        "Dit is meer dan zomaar een app.",
+        "Het is niet alleen een tool, maar een platform."
+      ],
+      "should_not_match": [
+        "Hij kocht meer dan een kilo.",
+        "Niet alleen de prijs daalde, maar ook de levertijd."
+      ]
+    },
+    {
+      "id": "NL005",
+      "title": "Immersion opener",
+      "why": "A line that invites the reader to dive in or step into a world: duik in, stap in de wereld van. Three sources list it.",
+      "regex": "\\b(?:duik|duiken|dook|gedoken) (?:samen |dieper |meteen |nu )?(?:in de wereld van|in (?:het|dit|dat) onderwerp|erin)\\b|\\bstap (?:\\w+ )?in de wereld van\\b|\\blaten we (?:er )?(?:dieper |samen )?in duiken\\b",
+      "weight": 2,
+      "sources": [
+        "SametDemirtas/humanizer-lists",
+        "nickyjacobs/DutchQuill-AI",
+        "lowiepahlke/sloplint"
+      ],
+      "should_match": [
+        "Duik in de wereld van koffie.",
+        "Stap binnen in de wereld van design.",
+        "Laten we er dieper in duiken."
+      ],
+      "should_not_match": [
+        "De duiker dook in de zee.",
+        "Hij stapte in de auto."
+      ]
+    },
+    {
+      "id": "NL006",
+      "title": "Translated English idiom",
+      "why": "Phrases built word by word from English: het maakt sense, aan het eind van de dag, naar een hoger niveau tillen. Five sources list them. Some writers use them too, so each counts for little.",
+      "regex": "\\bmaakt? (?:veel |geen |meer |wel )?sense\\b|\\baan het (?:eind|einde) van de dag\\b|\\bnaar (?:een hoger|het volgende) niveau (?:te )?(?:tillen|tilt|tilde|tilden|getild)\\b|\\b(?:tilt|tillen|tilde|tilden|getild)\\b[^.!?\\n]{0,30}?\\bnaar (?:een hoger|het volgende) niveau\\b",
+      "weight": 1,
+      "sources": [
+        "bkogel/ontslop",
+        "nickyjacobs/DutchQuill-AI",
+        "Nossie/humanize",
+        "SametDemirtas/humanizer-lists",
+        "lowiepahlke/sloplint"
+      ],
+      "should_match": [
+        "Dat maakt sense voor ons team.",
+        "Aan het eind van de dag telt het resultaat.",
+        "We willen het team naar een hoger niveau tillen.",
+        "Deze tool tilt je werk naar het volgende niveau."
+      ],
+      "should_not_match": [
+        "Dat is logisch voor ons team.",
+        "Het water stond op een hoger niveau."
+      ]
+    },
+    {
+      "id": "NL007",
+      "title": "Officialese",
+      "why": "teneinde, middels and dient te worden, where plain Dutch has om te, met and moet. Four sources list them. Legal and government text uses them, so two per 1,000 words are free.",
+      "regex": "\\bteneinde\\b|\\bmiddels\\b|\\b(?:dient|dienen) (?:\\w+ )?te worden\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "bkogel/ontslop",
+        "Nossie/humanize",
+        "lowiepahlke/sloplint",
+        "nickyjacobs/DutchQuill-AI"
+      ],
+      "should_match": [
+        "Teneinde kosten te besparen, stoppen we.",
+        "Betaal middels een overschrijving.",
+        "Het formulier dient te worden ingevuld."
+      ],
+      "should_not_match": [
+        "Om kosten te besparen, stoppen we.",
+        "Hij dient bij de marine."
+      ]
+    },
+    {
+      "id": "NL008",
+      "title": "Connector at the start of every sentence",
+      "why": "Bovendien, daarnaast and tevens opening one sentence after another. Three sources list them. They are normal Dutch, so three per 1,000 words are free.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:bovendien|daarnaast|tevens)\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "bkogel/ontslop",
+        "nickyjacobs/DutchQuill-AI",
+        "lowiepahlke/sloplint"
+      ],
+      "should_match": [
+        "Bovendien is de dienst gratis.",
+        "De site is snel. Daarnaast is hij toegankelijk.",
+        "Tevens geldt de regel voor iedereen."
+      ],
+      "should_not_match": [
+        "De dienst is bovendien gratis.",
+        "Het huis daarnaast staat leeg."
+      ]
+    },
+    {
+      "id": "NL009",
+      "title": "Dutch AI vocabulary, as a cluster",
+      "why": "Words and phrases the sources find again and again in Dutch model output: cruciaal, een breed scala aan, speelt een cruciale rol. Each is normal Dutch, so two per 1,000 words are free and only a cluster counts.",
+      "regex": "\\bcruci(?:aal|ale)\\b|\\been (?:breed|ruim) scala (?:aan|van)\\b|\\bsleutelrol\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "SametDemirtas/humanizer-lists",
+        "bkogel/ontslop",
+        "nickyjacobs/DutchQuill-AI",
+        "lowiepahlke/sloplint"
+      ],
+      "should_match": [
+        "Dit is cruciaal voor de planning.",
+        "We bieden een breed scala aan diensten.",
+        "Data speelt een sleutelrol."
+      ],
+      "should_not_match": [
+        "Dit is belangrijk voor de planning.",
+        "We bieden veel diensten."
+      ]
+    },
+    {
+      "id": "NL010",
+      "title": "Em dash as a connector",
+      "why": "An em dash used to join or break up a sentence, which Dutch prose seldom does. Five sources, among them the Dutch Wikipedia project page, list it. One per 1,000 words is free. The spaced en dash does not count: Dutch articles use it for paired asides.",
+      "regex": "—",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "bkogel/ontslop",
+        "ErikWeertsOG/stop-ai-slop-nl",
+        "SametDemirtas/humanizer-lists",
+        "nickyjacobs/DutchQuill-AI",
+        "nl.wikipedia:Wikipedia:Wikiproject/AI/AI-slop"
+      ],
+      "should_match": [
+        "Het project — gestart in maart — loopt goed.",
+        "Eén regel—eenvoud."
+      ],
+      "should_not_match": [
+        "Het project, gestart in maart, loopt goed.",
+        "Pagina 10–12 ontbreekt.",
+        "Het museum – toen nog in het klooster – kreeg de maquette."
+      ]
+    },
+    {
+      "id": "NL011",
+      "title": "Serial comma in a list",
+      "why": "A comma before en or of at the end of a list of single words, copied from English: ontwerp, bouw, en uitvoering. Three sources list it. A comma before en between two clauses is fine and does not count.",
+      "regex": "\\b[^\\W\\d_]+, [^\\W\\d_]+, (?:en|of) [^\\W\\d_]+\\b(?=[.;:!?)]|\\s*$)",
+      "weight": 1,
+      "sources": [
+        "SametDemirtas/humanizer-lists",
+        "nickyjacobs/DutchQuill-AI",
+        "bkogel/ontslop"
+      ],
+      "should_match": [
+        "We doen ontwerp, bouw, en uitvoering.",
+        "Kies rood, groen, of blauw."
+      ],
+      "should_not_match": [
+        "We doen ontwerp, bouw en uitvoering.",
+        "Hij kwam laat, at snel, en hij ging weer weg."
+      ]
+    },
+    {
+      "id": "NL012",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Aan de slag",
+        "- ✅ Snellere builds"
+      ],
+      "should_not_match": [
+        "## Aan de slag",
+        "We hebben facturatie opgeleverd 🎉"
+      ]
+    },
+    {
+      "id": "NL013",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Kosten:** minder servers.",
+        "1. **Snelheid** – snellere builds."
+      ],
+      "should_not_match": [
+        "- De builds zijn sneller klaar.",
+        "**Let op**: dit is vet in een zin."
+      ]
+    }
+  ]
+}

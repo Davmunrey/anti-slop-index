@@ -1,0 +1,275 @@
+{
+  "domain": "writing-da",
+  "language": "da",
+  "unit": "words",
+  "about": "Danish prose. Patterns named by at least two of three small Danish sources written separately (mardahl/n00bSKILL, Valdemarlw/Din-LCA-Hjaelper-webpage, Kjeldgaards/adfactory), so the evidence is thinner than for Swedish or Norwegian. There is no dash rule, because the sources disagree on dashes. Connectors and officialese are normal in legal and public-sector text, so they count only past an allowance. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "DA001",
+      "title": "Det er værd at bemærke",
+      "why": "An opener that says the next point deserves attention, then makes it: det er værd at bemærke, det er vigtigt at bemærke, det er værd at nævne. All three Danish sources list these.",
+      "regex": "\\bdet er (?:værd|vigtigt|vigtig) at (?:bemærke|nævne|understrege|fremhæve|påpege)\\b",
+      "weight": 2,
+      "sources": [
+        "mardahl/n00bSKILL",
+        "Valdemarlw/Din-LCA-Hjaelper-webpage",
+        "Kjeldgaards/adfactory"
+      ],
+      "should_match": [
+        "Det er værd at bemærke, at prisen gælder per måned.",
+        "Det er vigtigt at bemærke, at kurset er gratis.",
+        "Det er værd at nævne, at vi har to versioner."
+      ],
+      "should_not_match": [
+        "Det er vigtigt at du skriver under før fredag.",
+        "Han bemærkede, at prisen var steget."
+      ]
+    },
+    {
+      "id": "DA002",
+      "title": "Ikke kun X, men også Y",
+      "why": "A claim set up by rejecting a smaller one nobody made: ikke kun X, men også Y, or det handler ikke om X, men om Y. Two sources list it. One real contrast is fine, so the first per 1,000 words is free.",
+      "regex": "\\bikke (?:kun|bare|blot)\\b[^.!?\\n]{1,80}?\\bmen også\\b|\\bdet handler ikke (?:kun |bare |længere )?om\\b[^.!?\\n]{1,80}?\\bmen om\\b",
+      "weight": 3,
+      "allowance": 1,
+      "sources": [
+        "mardahl/n00bSKILL",
+        "Valdemarlw/Din-LCA-Hjaelper-webpage"
+      ],
+      "should_match": [
+        "Værktøjet er ikke kun hurtigt, men også billigt.",
+        "Det handler ikke om penge, men om tid."
+      ],
+      "should_not_match": [
+        "Det handler ikke om penge.",
+        "Vi har ikke kun én bil."
+      ]
+    },
+    {
+      "id": "DA003",
+      "title": "Plays a central role",
+      "why": "A fact dressed up as a central or decisive role in place of saying what the thing does. All three sources list spiller en central rolle.",
+      "regex": "\\bspill(?:er|ede|et|e) (?:en )?(?:\\w+ )?(?:central|afgørende|nøgle) ?rolle\\b",
+      "weight": 2,
+      "sources": [
+        "mardahl/n00bSKILL",
+        "Kjeldgaards/adfactory",
+        "Valdemarlw/Din-LCA-Hjaelper-webpage"
+      ],
+      "should_match": [
+        "Cachen spiller en central rolle for ydelsen.",
+        "Hun spillede en nøglerolle i projektet."
+      ],
+      "should_not_match": [
+        "Hun spillede hovedrollen i filmen.",
+        "Børnene spiller fodbold."
+      ]
+    },
+    {
+      "id": "DA004",
+      "title": "Det er afgørende at",
+      "why": "det er afgørende, at as a stock way to stress a point. Three sources list the overuse of afgørende. The word on its own is everyday Danish (en afgørende sejr), so only this frame counts, and the first per 1,000 words is free.",
+      "regex": "\\b(?:det|dette) er (?:helt )?afgørende,? at\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "mardahl/n00bSKILL",
+        "Kjeldgaards/adfactory",
+        "Valdemarlw/Din-LCA-Hjaelper-webpage"
+      ],
+      "should_match": [
+        "Det er afgørende, at alle deltager.",
+        "Dette er helt afgørende at forstå."
+      ],
+      "should_not_match": [
+        "Det er vigtigt, at alle deltager.",
+        "Hæren vandt en afgørende sejr.",
+        "Antallet er afgørende for smagen."
+      ]
+    },
+    {
+      "id": "DA005",
+      "title": "Connective at the start of sentence after sentence",
+      "why": "Derudover, Desuden, Ydermere and Endvidere opening one sentence after another. All three sources list them. Reports use them normally, so three per 1,000 words are free and only a cluster counts.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:derudover|desuden|ydermere|endvidere)\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "mardahl/n00bSKILL",
+        "Valdemarlw/Din-LCA-Hjaelper-webpage",
+        "Kjeldgaards/adfactory"
+      ],
+      "should_match": [
+        "Derudover er værktøjet gratis.",
+        "Prisen er lav. Desuden er leveringen hurtig.",
+        "Ydermere skal vi bruge flere testere.",
+        "Endvidere blev projektet færdigt til tiden."
+      ],
+      "should_not_match": [
+        "Værktøjet er desuden gratis.",
+        "Vi gik videre til næste punkt."
+      ]
+    },
+    {
+      "id": "DA006",
+      "title": "Officialese filler phrase",
+      "why": "Stiff linking phrases where a short word would do: med henblik på, i forbindelse med, i henhold til, på nuværende tidspunkt. All three sources list them. Legal and public-sector Danish uses them normally, so three per 1,000 words are free.",
+      "regex": "\\bmed henblik på\\b|\\bi forbindelse med\\b|\\bi henhold til\\b|\\bpå nuværende tidspunkt\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "mardahl/n00bSKILL",
+        "Valdemarlw/Din-LCA-Hjaelper-webpage",
+        "Kjeldgaards/adfactory"
+      ],
+      "should_match": [
+        "Vi mødes med henblik på en aftale.",
+        "I forbindelse med flytningen lukker butikken.",
+        "Det sker i henhold til loven.",
+        "På nuværende tidspunkt har vi ingen planer."
+      ],
+      "should_not_match": [
+        "Vi mødes for at lave en aftale.",
+        "Lige nu har vi ingen planer."
+      ]
+    },
+    {
+      "id": "DA007",
+      "title": "I takt med at",
+      "why": "i takt med used as the stock link between two trends. Two sources list it. It is normal Danish, so the first per 1,000 words is free.",
+      "regex": "\\bi takt med\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "mardahl/n00bSKILL",
+        "Valdemarlw/Din-LCA-Hjaelper-webpage"
+      ],
+      "should_match": [
+        "I takt med at priserne stiger, falder salget.",
+        "Lønnen steg i takt med inflationen."
+      ],
+      "should_not_match": [
+        "De spillede i takt.",
+        "Salget falder, når priserne stiger."
+      ]
+    },
+    {
+      "id": "DA008",
+      "title": "Fremadrettet as filler",
+      "why": "fremadrettet added to say that something concerns the future. Two sources list it as filler. Business Danish uses it, so the first per 1,000 words is free.",
+      "regex": "\\bfremadrettet\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "mardahl/n00bSKILL",
+        "Valdemarlw/Din-LCA-Hjaelper-webpage"
+      ],
+      "should_match": [
+        "Fremadrettet vil vi fokusere på kunderne.",
+        "Vi skal fremadrettet bruge mindre papir."
+      ],
+      "should_not_match": [
+        "Fremover vil vi fokusere på kunderne.",
+        "Bilen kørte fremad."
+      ]
+    },
+    {
+      "id": "DA009",
+      "title": "Calque of an English phrase",
+      "why": "Phrases built word by word from English: ved slutningen af dagen, når det kommer til, designet til at, adressere et problem. All three sources list them. People write some of them too, so the first per 1,000 words is free. Addressing a letter does not count.",
+      "regex": "\\bved slutningen af dagen\\b|\\bnår det kommer til\\b|\\bdesignet til at\\b|\\badresser(?:e|er|ede|et)\\b (?:\\w+ ){0,2}(?:problem|udfordring|spørgsmål|behov)\\w*",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "mardahl/n00bSKILL",
+        "Valdemarlw/Din-LCA-Hjaelper-webpage",
+        "Kjeldgaards/adfactory"
+      ],
+      "should_match": [
+        "Ved slutningen af dagen handler det om tillid.",
+        "Når det kommer til sikkerhed, er vi grundige.",
+        "Appen er designet til at spare tid.",
+        "Vi skal adressere det her problem."
+      ],
+      "should_not_match": [
+        "Hun adresserede brevet til kommunen.",
+        "Det kommer til os på mandag."
+      ]
+    },
+    {
+      "id": "DA010",
+      "title": "Light verb foretage and anbefales det",
+      "why": "foretage with an action noun, as in foretage en vurdering af, and the agentless anbefales det. All three sources list this nominal and passive style. Official Danish uses it, so two per 1,000 words are free.",
+      "regex": "\\bforet(?:age|ager|ages|og|oges|aget)\\b|\\banbefales det\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "mardahl/n00bSKILL",
+        "Valdemarlw/Din-LCA-Hjaelper-webpage",
+        "Kjeldgaards/adfactory"
+      ],
+      "should_match": [
+        "Vi foretager en vurdering af sagen.",
+        "Derfor anbefales det at skifte adgangskode."
+      ],
+      "should_not_match": [
+        "Vi vurderer sagen.",
+        "Vi anbefaler at skifte adgangskode."
+      ]
+    },
+    {
+      "id": "DA011",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Kom i gang",
+        "- ✅ Hurtigere builds"
+      ],
+      "should_not_match": [
+        "## Kom i gang",
+        "Vi har udgivet versionen 🎉"
+      ]
+    },
+    {
+      "id": "DA012",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Hastighed:** builds går hurtigere.",
+        "1. **Pris** – færre servere."
+      ],
+      "should_not_match": [
+        "- Builds går hurtigere.",
+        "**Bemærk**: dette er fed skrift i en sætning."
+      ]
+    }
+  ]
+}

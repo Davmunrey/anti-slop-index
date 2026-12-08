@@ -1,0 +1,451 @@
+{
+  "domain": "writing-sv",
+  "language": "sv",
+  "unit": "words",
+  "about": "Swedish prose. Patterns named by at least two of five Swedish sources written separately (nordefors-max/claude-humanizer-svenska, jhwaijeh-gif/humanizer-svenska, jakobwennberg/no-ai-slop-swe, BirgerMoell/svenska-slopdetektor, jurigis/avoid-ai-writing-multilingual). Only the English em dash counts, since the spaced en dash is standard Swedish. Connectors and officialese are normal in reports and official texts, so they count only past an allowance. Left out because human Swedish articles are full of them: nominal phrases with av (byggandet av) and the serial comma. Left out because a pattern cannot judge them: utgör and fungerar som, the formal ni, and digits for small numbers. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "SV001",
+      "title": "Det är viktigt att notera",
+      "why": "An opener that says the next point deserves attention, then makes it: det är viktigt att notera, det är värt att nämna, det kan konstateras att. All five Swedish sources list these. Reports use the last one, so the first per 1,000 words is free.",
+      "regex": "\\bdet är (?:viktigt|värt|intressant) att (?:notera|nämna|påpeka|understryka|poängtera|framhålla)\\b|\\bdet kan konstateras att\\b",
+      "weight": 2,
+      "allowance": 1,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "jhwaijeh-gif/humanizer-svenska",
+        "jakobwennberg/no-ai-slop-swe",
+        "BirgerMoell/svenska-slopdetektor",
+        "jurigis/avoid-ai-writing-multilingual"
+      ],
+      "should_match": [
+        "Det är viktigt att notera att priset gäller per månad.",
+        "Det är värt att nämna att kursen är gratis.",
+        "Det kan konstateras att efterfrågan har ökat."
+      ],
+      "should_not_match": [
+        "Det är viktigt att du skriver under före fredag.",
+        "Han noterade att priset hade höjts.",
+        "Det är värt pengarna."
+      ]
+    },
+    {
+      "id": "SV002",
+      "title": "Inte bara X utan också Y",
+      "why": "A claim set up by rejecting a smaller one nobody made: inte bara X utan också Y, det handlar inte om X utan om Y, det är inte en X, det är en Y. All five sources list it. One real contrast is fine, so the first per 1,000 words is free.",
+      "regex": "\\binte (?:bara|enbart|endast|blott)\\b[^.!?\\n]{1,80}?\\butan (?:också|även)\\b|\\bdet handlar inte (?:bara |enbart |längre )?om\\b[^.!?\\n]{1,80}?\\butan om\\b|\\bdet är inte (?:en|ett) [^.!?\\n,;:]{1,50}[,;.—–] ?det är\\b",
+      "weight": 3,
+      "allowance": 1,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "jhwaijeh-gif/humanizer-svenska",
+        "jakobwennberg/no-ai-slop-swe",
+        "BirgerMoell/svenska-slopdetektor",
+        "jurigis/avoid-ai-writing-multilingual"
+      ],
+      "should_match": [
+        "Verktyget är inte bara snabbt utan också billigt.",
+        "Det handlar inte om pengar, utan om tid.",
+        "Det är inte en trend, det är ett skifte."
+      ],
+      "should_not_match": [
+        "Det handlar inte om pengar.",
+        "Vi har inte bara en bil.",
+        "Det är inte en bra idé att vänta."
+      ]
+    },
+    {
+      "id": "SV003",
+      "title": "Calque of an English phrase",
+      "why": "Phrases built word by word from English: adressera ett problem, på daglig basis, i termer av, när det kommer till. All five sources list them. People write some of them too, so each counts for little and the first per 1,000 words is free. Addressing a letter does not count.",
+      "regex": "\\badresser(?:a|ar|ade|at|as|ande)\\b (?:\\w+ ){0,2}(?:problem\\w*|fråg\\w*|utmaning\\w*|behov\\w*)|\\bpå (?:daglig|veckovis|månatlig|regelbunden|löpande) basis\\b|\\bi termer av\\b|\\bnär det kommer till\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "jhwaijeh-gif/humanizer-svenska",
+        "jakobwennberg/no-ai-slop-swe",
+        "jurigis/avoid-ai-writing-multilingual",
+        "BirgerMoell/svenska-slopdetektor"
+      ],
+      "should_match": [
+        "Vi måste adressera det här problemet.",
+        "Teamet möts på daglig basis.",
+        "Det är bättre i termer av prestanda.",
+        "När det kommer till säkerhet är vi noga."
+      ],
+      "should_not_match": [
+        "Hon adresserade brevet till kommunen.",
+        "Vi löser problemet i morgon.",
+        "Det kommer till oss på måndag."
+      ]
+    },
+    {
+      "id": "SV004",
+      "title": "Stock opener about the world or the digital landscape",
+      "why": "An opening that places the text in a world where something happens, or in today's digital landscape, before saying anything. All five sources list these.",
+      "regex": "\\bi en (?:\\w+ )?värld där\\b|\\bi dagens (?:\\w+ )?landskap\\b|\\bi en alltmer (?:\\w+ )?värld\\b",
+      "weight": 2,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "jhwaijeh-gif/humanizer-svenska",
+        "jakobwennberg/no-ai-slop-swe",
+        "BirgerMoell/svenska-slopdetektor",
+        "jurigis/avoid-ai-writing-multilingual"
+      ],
+      "should_match": [
+        "I en värld där allt går snabbare behöver vi pauser.",
+        "I dagens digitala landskap syns alla företag på nätet.",
+        "I en alltmer digitaliserad värld blir integritet viktigare."
+      ],
+      "should_not_match": [
+        "Världen har förändrats sedan kriget.",
+        "Landskapet i Dalarna är kuperat.",
+        "I dag åker vi till Uppsala."
+      ]
+    },
+    {
+      "id": "SV005",
+      "title": "Summary closer",
+      "why": "A formula that opens the last paragraph and restates what came before: sammanfattningsvis, avslutningsvis, sammantaget. All five sources list them. Only the form that opens a sentence counts, and reports use it, so each counts for little.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:sammanfattningsvis|avslutningsvis|sammantaget)\\b",
+      "weight": 1,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "jhwaijeh-gif/humanizer-svenska",
+        "jakobwennberg/no-ai-slop-swe",
+        "BirgerMoell/svenska-slopdetektor",
+        "jurigis/avoid-ai-writing-multilingual"
+      ],
+      "should_match": [
+        "Sammanfattningsvis fungerar verktyget bra.",
+        "Allt är klart. Avslutningsvis vill vi tacka teamet."
+      ],
+      "should_not_match": [
+        "Vi tackade teamet avslutningsvis.",
+        "Sammanfattningen finns i bilagan."
+      ]
+    },
+    {
+      "id": "SV006",
+      "title": "Formal connective at the start of sentence after sentence",
+      "why": "Dessutom, Emellertid, Vidare and Således opening one sentence after another. Four sources list them. Reports and official texts use them normally, so three per 1,000 words are free and only a cluster counts.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:dessutom|emellertid|vidare|således)\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "BirgerMoell/svenska-slopdetektor",
+        "jurigis/avoid-ai-writing-multilingual",
+        "jakobwennberg/no-ai-slop-swe",
+        "nordefors-max/claude-humanizer-svenska"
+      ],
+      "should_match": [
+        "Dessutom är verktyget gratis.",
+        "Priset är lågt. Emellertid är leveranstiden lång.",
+        "Vidare behöver vi fler testare.",
+        "Således blev projektet klart i tid."
+      ],
+      "should_not_match": [
+        "Verktyget är dessutom gratis.",
+        "Vi gick vidare till nästa punkt."
+      ]
+    },
+    {
+      "id": "SV007",
+      "title": "Officialese where an everyday word exists",
+      "why": "erhålla for få, föreligga for finnas, nyttja for använda. Two sources list them as kanslisvenska. Official Swedish uses them, so two per 1,000 words are free. The s-passive erhålls is left out: human price lists and rules use it over and over (rabatt erhålls med giltigt avtal).",
+      "regex": "\\berh(?:ålla|åller|ållit|öll)\\b|\\bföre(?:ligga|ligger|låg|legat)\\b|\\bnyttj(?:a|ar|ade|at|as|ats|ande)\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "jakobwennberg/no-ai-slop-swe"
+      ],
+      "should_match": [
+        "Du erhåller svar inom en vecka.",
+        "Det föreligger inget hinder.",
+        "Vi nyttjar molntjänster."
+      ],
+      "should_not_match": [
+        "Du får svar inom en vecka.",
+        "Vi använder molntjänster.",
+        "Rabatt erhålls med giltigt avtal."
+      ]
+    },
+    {
+      "id": "SV008",
+      "title": "Det rekommenderas",
+      "why": "An impersonal s-passive that hides who recommends or proposes: det rekommenderas, det föreslås. Four sources list the s-passive that hides the actor; these two set forms are the part a pattern can see. Official texts use them, so the first per 1,000 words is free.",
+      "regex": "\\bdet (?:rekommenderas|föreslås)\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "jhwaijeh-gif/humanizer-svenska",
+        "jakobwennberg/no-ai-slop-swe",
+        "BirgerMoell/svenska-slopdetektor"
+      ],
+      "should_match": [
+        "Det rekommenderas att du byter lösenord.",
+        "Därför föreslås det en ny rutin. Det föreslås också fler möten."
+      ],
+      "should_not_match": [
+        "Vi rekommenderar att du byter lösenord.",
+        "Det är en bra rekommendation."
+      ]
+    },
+    {
+      "id": "SV009",
+      "title": "Plays a decisive role",
+      "why": "A fact dressed up as a decisive or central role in place of saying what the thing does. Four sources list spelar en avgörande roll as a grand verb where är would do.",
+      "regex": "\\bspel(?:ar|ade|at|a) (?:en )?(?:\\w+ )?(?:avgörande|central|nyckel|betydelsefull) ?roll\\b",
+      "weight": 2,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "jurigis/avoid-ai-writing-multilingual",
+        "BirgerMoell/svenska-slopdetektor",
+        "jhwaijeh-gif/humanizer-svenska"
+      ],
+      "should_match": [
+        "Cachen spelar en avgörande roll för prestandan.",
+        "Hon spelade en nyckelroll i projektet."
+      ],
+      "should_not_match": [
+        "Hon spelade huvudrollen i filmen.",
+        "Barnen spelar fotboll."
+      ]
+    },
+    {
+      "id": "SV010",
+      "title": "Vilket clause that claims an effect",
+      "why": "A comma and a vilket clause that adds an effect to the sentence: , vilket i sin tur bidrar till, , vilket möjliggör. Two sources list chains of them. Human prose uses one now and then, so the first per 1,000 words is free.",
+      "regex": ",\\s+vilket (?:i sin tur \\w+|bidrar till|bidrog till|möjliggör|möjliggjorde|främjar|stärker)\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "BirgerMoell/svenska-slopdetektor"
+      ],
+      "should_match": [
+        "Vi sänkte priset, vilket i sin tur ökade försäljningen.",
+        "Systemet är snabbt, vilket möjliggör fler tester."
+      ],
+      "should_not_match": [
+        "Vi sänkte priset, vilket var ett misstag.",
+        "Vilket bidrag tycker du bäst om?"
+      ]
+    },
+    {
+      "id": "SV011",
+      "title": "AI vocabulary, as a cluster",
+      "why": "Words the sources find again and again in Swedish model output: avgörande, banbrytande, sömlös, skräddarsydd. All five list them, and two say each word alone is normal Swedish. Two per 1,000 words are free and only a cluster counts.",
+      "phrases": [
+        "avgörande",
+        "banbrytande",
+        "sömlös*",
+        "skräddarsy*"
+      ],
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "jhwaijeh-gif/humanizer-svenska",
+        "jakobwennberg/no-ai-slop-swe",
+        "BirgerMoell/svenska-slopdetektor",
+        "jurigis/avoid-ai-writing-multilingual"
+      ],
+      "should_match": [
+        "En banbrytande och sömlös lösning.",
+        "Det är avgörande att tjänsten är skräddarsydd."
+      ],
+      "should_not_match": [
+        "Avgörandet kom i hovrätten.",
+        "Vi syr kläder på beställning."
+      ]
+    },
+    {
+      "id": "SV012",
+      "title": "Calqued email opener",
+      "why": "Jag hoppas att detta mejl finner dig väl, a word-for-word copy of the English letter opener. Two sources list it.",
+      "regex": "\\bhoppas (?:att )?(?:detta|det här|mitt) (?:mejl(?:et)?|mail(?:et)?|e-postmeddelandet?|meddelandet?) finner (?:dig|er) väl\\b",
+      "weight": 2,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "jakobwennberg/no-ai-slop-swe"
+      ],
+      "should_match": [
+        "Hej Anna, jag hoppas att detta mejl finner dig väl.",
+        "Hoppas det här meddelandet finner er väl."
+      ],
+      "should_not_match": [
+        "Jag hoppas att du mår bra.",
+        "Hoppas att mejlet kom fram."
+      ]
+    },
+    {
+      "id": "SV013",
+      "title": "Mail for mejl",
+      "why": "The English spelling mail and maila where Swedish writes mejl and mejla. Two sources list it. Many people write mail too, so the first per 1,000 words is free.",
+      "regex": "(?<![@.\\w-])mail(?:a|ar|ade|at|en|et|s)?\\b",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "jakobwennberg/no-ai-slop-swe"
+      ],
+      "should_match": [
+        "Skicka ett mail till support.",
+        "Jag mailar dig i morgon."
+      ],
+      "should_not_match": [
+        "Skicka ett mejl till support.",
+        "Kontot ligger hos Gmail."
+      ]
+    },
+    {
+      "id": "SV014",
+      "title": "Em dash",
+      "why": "Swedish uses the spaced en dash (–) for asides; the English em dash (—) between words comes from English text. All five sources list it. A dash that opens a line of dialogue does not count. Some editors put in em dashes on their own, so the first per 1,000 words is free.",
+      "regex": "(?:(?<=[^\\s—])|(?<=[^\\s—][ \\t]))—",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "jhwaijeh-gif/humanizer-svenska",
+        "jakobwennberg/no-ai-slop-swe",
+        "BirgerMoell/svenska-slopdetektor",
+        "jurigis/avoid-ai-writing-multilingual"
+      ],
+      "should_match": [
+        "Priset—som vi sänkte i maj—gäller nu.",
+        "Priset — som vi sänkte i maj — gäller nu."
+      ],
+      "should_not_match": [
+        "Priset – som vi sänkte i maj – gäller nu.",
+        "— Kommer du i morgon? frågade hon."
+      ]
+    },
+    {
+      "id": "SV015",
+      "title": "English quotation marks",
+      "why": "Quotation marks in the English shape, “like this”, where Swedish uses ”like this”. Three sources list it. The check reads the raw text, because the prose view straightens curly quotes. Not yet checked on human text.",
+      "regex": "“[^“”\\n]{1,200}”",
+      "scope": "raw",
+      "weight": 1,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "jhwaijeh-gif/humanizer-svenska",
+        "jakobwennberg/no-ai-slop-swe"
+      ],
+      "should_match": [
+        "Hon kallade det “en enkel lösning”.",
+        "Rubriken var “Så går det till” i fjol."
+      ],
+      "should_not_match": [
+        "Hon kallade det ”en enkel lösning”.",
+        "Hon kallade det \"en enkel lösning\"."
+      ]
+    },
+    {
+      "id": "SV016",
+      "title": "English number, date or time format",
+      "why": "A comma as thousands separator (10,000), the month before the day (April 15, September 19, 2026) and the twelve-hour clock (2:00 PM). Swedish writes 10 000, 15 april and 14.00. The sources list these formats. A leading zero is a Swedish decimal (0,125) and does not count. Not yet checked on human text.",
+      "regex": "\\b[1-9]\\d{0,2}(?:,\\d{3})+\\b(?![,.]\\d)|\\b(?i:januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december) \\d{1,2}(?:, \\d{4}\\b|(?=[.,;:!?)]|$))|\\b\\d{1,2}(?::\\d{2})? ?[AP]M\\b",
+      "flags": "",
+      "weight": 1,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "jhwaijeh-gif/humanizer-svenska",
+        "jakobwennberg/no-ai-slop-swe"
+      ],
+      "should_match": [
+        "Över 10,000 kunder använder tjänsten.",
+        "Mötet hålls September 19, 2026 i Malmö.",
+        "Vi ses 2:00 PM vid entrén."
+      ],
+      "should_not_match": [
+        "Över 10 000 kunder använder tjänsten.",
+        "Mötet hålls den 19 september 2026.",
+        "Värdet är 0,125 mm.",
+        "Den 15 april 15 år senare kom han tillbaka."
+      ]
+    },
+    {
+      "id": "SV017",
+      "title": "Title Case heading",
+      "why": "Swedish capitalises only the first word of a heading and proper names. A heading with every word capitalised copies English style. Four sources list it. A heading made of a proper name can match, so each counts for little. Not yet checked on human text.",
+      "regex": "^#{1,6}[ \\t]+(?=(?:[^\\n]*?(?<![\\w'-])[A-ZÅÄÖÉÜ][a-zåäöéü]){3})[A-ZÅÄÖÉÜ][\\w'-]*(?:[ \\t]+(?:[A-ZÅÄÖÉÜ][\\w'-]*|\\d[\\w.,-]*|&|[-–]))+[ \\t]*[?!:.]?[ \\t]*$",
+      "flags": "",
+      "weight": 1,
+      "sources": [
+        "nordefors-max/claude-humanizer-svenska",
+        "jhwaijeh-gif/humanizer-svenska",
+        "jakobwennberg/no-ai-slop-swe",
+        "jurigis/avoid-ai-writing-multilingual"
+      ],
+      "should_match": [
+        "## Så Mäter Vi Effekten",
+        "# Strategiska Förhandlingar Och Partnerskap"
+      ],
+      "should_not_match": [
+        "## Så mäter vi effekten",
+        "## Stockholm och Göteborg",
+        "Så Mäter Vi Effekten"
+      ]
+    },
+    {
+      "id": "SV018",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Kom igång",
+        "- ✅ Snabbare byggen"
+      ],
+      "should_not_match": [
+        "## Kom igång",
+        "Vi har släppt versionen 🎉"
+      ]
+    },
+    {
+      "id": "SV019",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Hastighet:** byggen går snabbare.",
+        "1. **Pris** – färre servrar."
+      ],
+      "should_not_match": [
+        "- Byggen går snabbare.",
+        "**Obs**: detta är fetstil i en mening."
+      ]
+    }
+  ]
+}

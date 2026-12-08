@@ -1,0 +1,480 @@
+{
+  "domain": "writing-fr",
+  "language": "fr",
+  "unit": "words",
+  "about": "French prose. Patterns named by at least two of five French sources written separately (alxbd/boileau, JulienSnsnCode/anti-slop-fr, tns-research/slopcheck-fr, franckuche/humanizer-fr and the French Wikipedia help page on spotting generative AI). Left out: apostrophe style, on which the sources disagree; title case and the serial comma, which a pattern cannot tell from proper names and clauses; and English spacing before punctuation and English quotation marks, which human articles on Wikipedia showed often. Connectors and stock words that French uses daily count only past an allowance. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "FR001",
+      "title": "Grand-scene opener",
+      "why": "An opening that places the text in a changing world or a digital era before saying anything. Three French sources list these openers.",
+      "regex": "\\bdans un monde (?:en (?:constante|perpétuelle|pleine) (?:évolution|mutation)|(?:de plus en plus|toujours plus) (?:connecté|numérique|digital|complexe|concurrentiel))\\b|\\bà l'ère (?:du|de la|de l'|des) ?(?:numérique|digital|intelligence artificielle|IA|réseaux sociaux|internet|nouvelles technologies)\\b|\\bdans le paysage (?:actuel|numérique|technologique|concurrentiel)\\b",
+      "weight": 2,
+      "sources": [
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr",
+        "franckuche/humanizer-fr"
+      ],
+      "should_match": [
+        "Dans un monde en constante évolution, les entreprises doivent s'adapter.",
+        "Dans un monde de plus en plus connecté, la vie privée compte.",
+        "À l'ère du numérique, tout passe par l'écran.",
+        "Dans le paysage actuel de la tech, peu d'outils survivent."
+      ],
+      "should_not_match": [
+        "Le roman se passe dans un monde où la magie existe.",
+        "Le règne s'ouvre à l'ère Meiji.",
+        "Le paysage de la vallée est très vert."
+      ]
+    },
+    {
+      "id": "FR002",
+      "title": "Announcing in place of saying",
+      "why": "An impersonal formula that announces a remark instead of making it: il convient de noter que, force est de constater, il est important de souligner. All four repository sources list them. Academic and legal French use them too, so the first per 1,000 words is free.",
+      "regex": "\\bil convient de (?:noter|souligner|rappeler|préciser|mentionner|signaler|remarquer)\\b|\\bforce est de constater\\b|\\bil est (?:important|essentiel|crucial|intéressant|primordial|utile) de (?:noter|souligner|rappeler|préciser|mentionner|signaler|remarquer)\\b",
+      "weight": 2,
+      "allowance": 1,
+      "sources": [
+        "alxbd/boileau",
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr",
+        "franckuche/humanizer-fr"
+      ],
+      "should_match": [
+        "Il convient de noter que l'API a changé en mars.",
+        "Force est de constater que le projet a pris du retard.",
+        "Il est important de souligner que la version est gratuite."
+      ],
+      "should_not_match": [
+        "Il convient de signer le contrat avant vendredi.",
+        "Il est important que tu viennes.",
+        "Il a noté que l'API avait changé."
+      ]
+    },
+    {
+      "id": "FR003",
+      "title": "Véritable as an intensifier",
+      "why": "véritable placed before a noun to inflate it: un véritable atout, une véritable révolution. All four repository sources list it. Only the indefinite form counts, since le véritable auteur means the actual author.",
+      "regex": "\\b(?:un|une|de|d')\\s?véritables?\\b",
+      "weight": 2,
+      "sources": [
+        "alxbd/boileau",
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr",
+        "franckuche/humanizer-fr"
+      ],
+      "should_match": [
+        "Ce module est un véritable atout pour l'équipe.",
+        "Le cloud a été une véritable révolution.",
+        "Ils ont rencontré de véritables difficultés."
+      ],
+      "should_not_match": [
+        "Le véritable auteur du texte reste inconnu.",
+        "Son nom véritable était Jean."
+      ]
+    },
+    {
+      "id": "FR004",
+      "title": "Inflated stock words, as a cluster",
+      "why": "Adjectives and set phrases that the sources find again and again in French model output: crucial, incontournable, robuste, au cœur de. Each is normal French, so two per 1,000 words are free and only a cluster counts.",
+      "regex": "\\bcruci(?:al|ale|aux|ales)\\b|\\bincontournables?\\b|\\brobustes?\\b|\\bau c(?:œ|oe)ur (?:de|du|des)\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "alxbd/boileau",
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr",
+        "franckuche/humanizer-fr"
+      ],
+      "should_match": [
+        "Ce choix est crucial pour la suite.",
+        "Un outil incontournable pour les développeurs.",
+        "Une architecture robuste et évolutive.",
+        "La donnée est au cœur de notre stratégie."
+      ],
+      "should_not_match": [
+        "Ce choix compte pour la suite.",
+        "Le cœur bat plus vite."
+      ]
+    },
+    {
+      "id": "FR005",
+      "title": "Empty all-purpose verbs, as a cluster",
+      "why": "Verbs that hold a place without saying what happens: s'inscrire dans, tirer parti de, mettre en place. All four repository sources list them. People use them daily, so three per 1,000 words are free. permettre de, also on the lists, is left out: on Wikipedia it is the ordinary verb.",
+      "regex": "\\bs'inscri(?:t|vent|vait|re|vant) dans\\b|\\btir(?:er|e|ent|ez|ons|é|ant|ait) (?:pleinement )?parti\\b|\\bmet(?:tre|tent|tant|tait|s|tez|tons) en place\\b|\\bmis(?:e|es)? en place\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "alxbd/boileau",
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr",
+        "franckuche/humanizer-fr"
+      ],
+      "should_match": [
+        "Ce projet s'inscrit dans une démarche durable.",
+        "Il faut tirer parti de ces données.",
+        "Nous allons mettre en place un suivi.",
+        "Un plan a été mis en place."
+      ],
+      "should_not_match": [
+        "Il s'est inscrit à la faculté.",
+        "Il est parti tôt.",
+        "L'outil permet de gagner du temps."
+      ]
+    },
+    {
+      "id": "FR006",
+      "title": "Grander verb in place of être",
+      "why": "s'impose comme and se positionne comme, used where est would do. Two sources list this way of avoiding être.",
+      "regex": "\\bs'impos(?:e|ent|ait|aient|a|èrent|ant)\\s+comme\\b|\\bse positionn(?:e|ent|ait|aient|a|ant)\\s+comme\\b",
+      "weight": 2,
+      "sources": [
+        "alxbd/boileau",
+        "JulienSnsnCode/anti-slop-fr"
+      ],
+      "should_match": [
+        "Cet outil s'impose comme la référence du marché.",
+        "La marque se positionne comme un acteur clé."
+      ],
+      "should_not_match": [
+        "Cet outil est la référence du marché.",
+        "Une pause s'impose."
+      ]
+    },
+    {
+      "id": "FR007",
+      "title": "Calque of an English business phrase",
+      "why": "Phrases built word by word from English: adresser un problème from address a problem, faire sens from make sense, délivrer de la valeur from deliver value. All four repository sources list them. Some people write them too, so each counts for little.",
+      "regex": "\\badress(?:er|e|es|ent|é|ée|és|ées|ons|ez|ait|aient|ant)\\s+(?:un|une|le|la|les|l'|ce|ces|cette|des|nos|vos|leurs?|ses|son|sa) ?(?:problèmes?|problématiques?|questions?|enjeux|enjeu|défis?|besoins?|sujets?)\\b|\\bf(?:aire|ait|ont|aisait|aisaient|aisant|era) (?:plus de |du |beaucoup de |tout son )?sens\\b|\\bdélivr(?:er|e|ent|é|ons|ez|ant) (?:de la |la |plus de |toute la )?valeur\\b",
+      "weight": 1,
+      "sources": [
+        "alxbd/boileau",
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr",
+        "franckuche/humanizer-fr"
+      ],
+      "should_match": [
+        "Cette version adresse le problème de latence.",
+        "Ça fait sens pour notre équipe.",
+        "Notre mission est de délivrer de la valeur aux clients."
+      ],
+      "should_not_match": [
+        "Il a adressé une lettre au ministre.",
+        "Cela a du sens pour notre équipe.",
+        "Le médecin a délivré une ordonnance."
+      ]
+    },
+    {
+      "id": "FR008",
+      "title": "Whether you are X or Y",
+      "why": "A false inclusiveness that addresses every kind of reader at once: que vous soyez débutant ou expert. Three sources list it.",
+      "regex": "\\bque (?:vous soyez|tu sois)\\b[^.!?\\n]{1,60}?\\bou\\b",
+      "weight": 2,
+      "sources": [
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr",
+        "franckuche/humanizer-fr"
+      ],
+      "should_match": [
+        "Que vous soyez débutant ou expert, ce guide vous aidera.",
+        "Que tu sois étudiant ou salarié, l'offre est la même."
+      ],
+      "should_not_match": [
+        "Il faut que vous soyez là à huit heures.",
+        "Je veux que tu sois heureux."
+      ]
+    },
+    {
+      "id": "FR009",
+      "title": "School formula for the conclusion",
+      "why": "A paragraph that opens with en conclusion, en somme, en définitive or pour conclure and then restates the text. All four repository sources list them. Only the form that opens a sentence counts.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:en conclusion|en somme|en définitive|pour conclure)\\b",
+      "weight": 2,
+      "sources": [
+        "alxbd/boileau",
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr",
+        "franckuche/humanizer-fr"
+      ],
+      "should_match": [
+        "En conclusion, le projet a tenu ses délais.",
+        "Tout est prêt. En somme, le bilan est positif.",
+        "En définitive, l'outil vaut le détour.",
+        "Pour conclure, voici trois conseils."
+      ],
+      "should_not_match": [
+        "Le rapport arrive à une conclusion claire.",
+        "Il a payé une somme modeste."
+      ]
+    },
+    {
+      "id": "FR010",
+      "title": "Announcing what the text will do",
+      "why": "A line that says what the article is about to do instead of doing it: dans cet article, nous allons; voici les éléments clés; au programme. Three sources list it.",
+      "regex": "\\bdans (?:cet article|ce guide|ce billet|ce tutoriel)\\b,? (?:nous allons|nous verrons|je vais|vous allez|vous découvrirez|découvrons|voyons)\\b|^[ \\t]*voici (?:les|nos|mes) (?:[\\w-]+ ){0,2}(?:clés|essentiels?)\\b|^[ \\t]*au programme ?:",
+      "weight": 2,
+      "sources": [
+        "alxbd/boileau",
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr"
+      ],
+      "should_match": [
+        "Dans cet article, nous allons voir comment migrer.",
+        "Voici les éléments clés à retenir.",
+        "Au programme : trois étapes simples."
+      ],
+      "should_not_match": [
+        "Cet article a été publié en 2019.",
+        "Voici le résultat du vote.",
+        "Le programme comprend trois cours."
+      ]
+    },
+    {
+      "id": "FR011",
+      "title": "Declared magnitude instead of a fact",
+      "why": "A stock phrase that says something is a turning point without showing why: moment charnière, change la donne, marque un tournant. Two sources list them.",
+      "regex": "\\bmoments? charnières?\\b|\\b(?:chang|rebat)(?:e|ent|er|é|ée|ait|aient|ant|era|eront|tre|tent|tu) (?:complètement |totalement )?la donne\\b|\\bmarqu(?:e|ent|a|èrent|ait|aient|ant|era) un (?:véritable |réel )?tournant\\b",
+      "weight": 2,
+      "sources": [
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr"
+      ],
+      "should_match": [
+        "Cette annonce est un moment charnière pour le secteur.",
+        "L'IA change la donne pour les PME.",
+        "Cette version marque un tournant dans l'histoire du projet."
+      ],
+      "should_not_match": [
+        "La route fait un tournant après le pont.",
+        "Il a changé de voiture."
+      ]
+    },
+    {
+      "id": "FR012",
+      "title": "Unnamed authority",
+      "why": "A claim credited to experts or studies that are never named: les experts s'accordent à dire, de nombreuses études montrent. Three sources list it.",
+      "regex": "\\bles (?:experts|spécialistes|chercheurs) s'accordent (?:à dire|sur|pour)\\b|\\b(?:de nombreuses|plusieurs|diverses) études (?:montrent|ont montré|démontrent|prouvent)\\b|\\bselon (?:les|certains|de nombreux) experts\\b",
+      "weight": 2,
+      "sources": [
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr",
+        "franckuche/humanizer-fr"
+      ],
+      "should_match": [
+        "Les experts s'accordent à dire que le marché va croître.",
+        "De nombreuses études montrent que le sommeil compte.",
+        "Selon les experts, la tendance va durer."
+      ],
+      "should_not_match": [
+        "Une étude de l'Inserm publiée en 2019 montre que le sommeil compte.",
+        "Les experts de l'Anses ont publié leur avis le 3 mai."
+      ]
+    },
+    {
+      "id": "FR013",
+      "title": "Coach-style call to action",
+      "why": "A generic push at the reader: n'hésitez pas à, alors, prêt à ... ? Three sources list it.",
+      "regex": "\\bn'hésite(?:z|s)? pas à\\b|(?:^|(?<=[.!?…]\\s))[ \\t]*(?:alors,? )?prête?s? à [^.!?\\n]{1,60}\\?",
+      "weight": 2,
+      "sources": [
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr",
+        "franckuche/humanizer-fr"
+      ],
+      "should_match": [
+        "N'hésitez pas à nous contacter.",
+        "Alors, prêt à passer à l'action ?",
+        "Prêts à tester la nouvelle version ?"
+      ],
+      "should_not_match": [
+        "Il n'a pas hésité à partir.",
+        "Le repas est prêt à servir."
+      ]
+    },
+    {
+      "id": "FR014",
+      "title": "Ce n'est pas X, c'est Y",
+      "why": "A claim set up by correcting an idea nobody proposed: ce n'est pas X, c'est Y, or la question n'est plus de savoir si. Two sources list it. One real contrast is fine, so the first per 1,000 words is free.",
+      "regex": "\\bce n'est pas (?:seulement |juste |simplement |qu'une? )?[^.!?\\n]{1,60}?[.,;:—–] ?c'est\\b|\\bla question n'est plus de savoir si\\b",
+      "weight": 3,
+      "allowance": 1,
+      "sources": [
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr"
+      ],
+      "should_match": [
+        "Ce n'est pas un bug, c'est une fonctionnalité.",
+        "Ce n'est pas qu'une mode. C'est un changement durable.",
+        "La question n'est plus de savoir si l'IA va arriver."
+      ],
+      "should_not_match": [
+        "Ce n'est pas grave.",
+        "Ce n'est pas la version finale, mais elle marche."
+      ]
+    },
+    {
+      "id": "FR015",
+      "title": "Non seulement ... mais aussi",
+      "why": "The not-only-but-also frame, which two sources list with the correction formulas. It is normal French, so two per 1,000 words are free.",
+      "regex": "\\bnon seulement\\b[^.!?\\n]{1,80}?\\bmais (?:aussi|également|encore)\\b",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr"
+      ],
+      "should_match": [
+        "La mise à jour est non seulement plus rapide, mais aussi plus stable.",
+        "Non seulement le prix baisse, mais également le délai."
+      ],
+      "should_not_match": [
+        "La mise à jour est plus rapide et plus stable.",
+        "Non, seulement deux personnes sont venues."
+      ]
+    },
+    {
+      "id": "FR016",
+      "title": "Assistant residue",
+      "why": "Lines from a chat with an assistant left in the text: praise for the question, a hope that it helps. Two sources list them.",
+      "regex": "^[ \\t]*(?:excellente|très bonne|bonne|super) question\\b|\\bj'espère que (?:cela|ceci|ça|cet article|ce guide|ces informations|cette réponse) (?:vous |t')?(?:aide|aidera|aura aidé|a aidé|sera utile|vous sera utile|t'aidera|était utile)",
+      "weight": 3,
+      "sources": [
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr"
+      ],
+      "should_match": [
+        "Excellente question ! Voyons cela.",
+        "J'espère que cela vous aide pour la réunion.",
+        "J'espère que cet article vous sera utile."
+      ],
+      "should_not_match": [
+        "La question reste ouverte.",
+        "J'espère que le train sera à l'heure."
+      ]
+    },
+    {
+      "id": "FR017",
+      "title": "Paragraph after paragraph opening on a connector",
+      "why": "Par ailleurs, en outre, de plus and en effet opening one sentence after another. Three sources list them. Administrative and academic French use them normally, so three per 1,000 words are free.",
+      "regex": "(?:^|(?<=[.!?…]\\s))[ \\t]*(?:par ailleurs|en outre|de plus|en effet)\\b",
+      "weight": 1,
+      "allowance": 3,
+      "sources": [
+        "alxbd/boileau",
+        "JulienSnsnCode/anti-slop-fr",
+        "franckuche/humanizer-fr"
+      ],
+      "should_match": [
+        "Par ailleurs, le service est gratuit.",
+        "Le site est rapide. En outre, il est accessible.",
+        "De plus, la version 2 corrige trois bugs.",
+        "Le code est simple. En effet, il tient en cent lignes."
+      ],
+      "should_not_match": [
+        "Il est de plus en plus tard.",
+        "Le service est gratuit par ailleurs."
+      ]
+    },
+    {
+      "id": "FR018",
+      "title": "Em dash in an aside",
+      "why": "French uses the em dash to open a line of dialogue. Used for asides inside a sentence, it copies English. All five sources name it. Some publishers use it for asides, so the first per 1,000 words is free, and a dash that opens a line does not count.",
+      "regex": "—",
+      "ignore": "^[ \\t]*—",
+      "weight": 1,
+      "allowance": 1,
+      "sources": [
+        "alxbd/boileau",
+        "JulienSnsnCode/anti-slop-fr",
+        "tns-research/slopcheck-fr",
+        "franckuche/humanizer-fr",
+        "fr.wikipedia:Aide:Identifier_l'usage_d'une_IA_générative"
+      ],
+      "should_match": [
+        "Le projet — lancé en mars — avance bien.",
+        "Une seule règle—la simplicité."
+      ],
+      "should_not_match": [
+        "— Tu viens ? demanda-t-elle.",
+        "Le projet, lancé en mars, avance bien.",
+        "Les pages 10–12 sont manquantes."
+      ]
+    },
+    {
+      "id": "FR019",
+      "title": "Capital without its accent",
+      "why": "Etat, Ecole or A propos written without the accent that French puts on capitals. Two sources list it. Matched case-sensitively, on common words only.",
+      "regex": "\\b(?:Etat|Etats|Ecole|Ecoles|Equipe|Equipes|Etude|Etudes|Election|Elections|Epoque|Economie|Energie|Evolution|Evénement|Evènement|Evénements|Evènements|Eglise|Edition|Editions|Etape|Etapes)\\b|(?:^|(?<=[.!?…]\\s))[ \\t]*(?:[-*+][ \\t]+)?A (?:propos|partir|cause|travers|côté|noter|présent|terme|savoir|retenir|la|l')\\b",
+      "flags": "",
+      "weight": 1,
+      "sources": [
+        "alxbd/boileau",
+        "tns-research/slopcheck-fr"
+      ],
+      "should_match": [
+        "Etat des lieux du projet.",
+        "A propos de cette version.",
+        "Le code est prêt. A partir de lundi, tout change."
+      ],
+      "should_not_match": [
+        "État des lieux du projet.",
+        "À propos de cette version.",
+        "A et B sont deux points du plan."
+      ]
+    },
+    {
+      "id": "FR020",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one. The same check as in writing-any, kept here because a language with its own rules no longer gets writing-any.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Bien démarrer",
+        "- ✅ Builds plus rapides"
+      ],
+      "should_not_match": [
+        "## Bien démarrer",
+        "Nous avons livré la facturation 🎉"
+      ]
+    },
+    {
+      "id": "FR021",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use. The same check as in writing-any.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:：—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.：]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Coût :** moins de serveurs.",
+        "1. **Vitesse** — des builds plus rapides."
+      ],
+      "should_not_match": [
+        "- Les builds finissent plus tôt.",
+        "**Note** : c'est du gras dans une phrase."
+      ]
+    }
+  ]
+}
