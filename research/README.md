@@ -13,6 +13,7 @@ These are the working notes behind the index, one file per batch of repositories
 | [shipping.md](shipping.md) | Shipping and launch: 12 checklists and audits, read for the shipping area and skill |
 | [ui-kits.md](ui-kits.md) | UI kits and design systems: the defaults of each library, file by file |
 | [docs.md](docs.md) | Documentation: 13 patterns of generated docs with their sources, and 20 repositories read |
+| [second-sources.md](second-sources.md) | Second sources for nine skill lines that had one, and why the diagram budget lost its number |
 | [thin-areas.md](thin-areas.md) | Images, video, charts, slides, reply style and shipping: the second batch of entries, with every repository read and the reason for each left out |
 | [measurement-defences.md](measurement-defences.md) | A second batch for Measurement and Defences: slop benchmarks, eval harnesses, project AI policies, blocklists and skill scanners |
 

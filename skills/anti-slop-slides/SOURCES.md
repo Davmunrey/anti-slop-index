@@ -1,6 +1,6 @@
 # Sources for anti-slop-slides
 
-The skill is written in our own words. These are the projects whose ideas it draws on, read on 2026-12-07. The full notes are in [research/other-media.md](../../research/other-media.md), section B.
+The skill is written in our own words. These are the projects whose ideas it draws on, read on 2026-12-07. Second sources for lines that had one were read on 2026-12-08 and are listed in [research/second-sources.md](../../research/second-sources.md). The full notes are in [research/other-media.md](../../research/other-media.md), section B.
 
 | Rules | Idea | Sources |
 |---|---|---|
@@ -10,14 +10,16 @@ The skill is written in our own words. These are the projects whose ideas it dra
 | 4 | Split the slide, never shrink the text | zarazhangrui/frontend-slides, eduardo-de-bastiani/slideshow-skill |
 | 5 | Plain message titles, no slogans | Gabberflast/academic-pptx-skill, skthewimp/karthik-data-visualization-skill, carnot-tech/jinba-consulting-pptx-skill |
 | 6, 7, 19 | Content chooses the layout; one dominant element; review the thumbnails | eduardo-de-bastiani/slideshow-skill, anthropics/skills (pptx) |
-| 8 | One exhibit on a chart slide | Gabberflast/academic-pptx-skill |
+| 8 | One exhibit on a chart slide | Gabberflast/academic-pptx-skill, skthewimp/karthik-data-visualization-skill, eduardo-de-bastiani/slideshow-skill |
+| 9 | Bullets only for parallel items; bullets under a label are a document page | skthewimp/karthik-data-visualization-skill, anthropics/skills (pptx), Gabberflast/academic-pptx-skill |
 | 10 | Shape and colour need a meaning | carnot-tech/jinba-consulting-pptx-skill, skthewimp/karthik-data-visualization-skill |
 | 11, 13 | No interface furniture, no workflow residue | carnot-tech/jinba-consulting-pptx-skill, op7418/guizang-ppt-skill, tw93/Kami |
 | 12 | No emoji icons or icon rows | carnot-tech/jinba-consulting-pptx-skill, felipebasurto/unslop-ui |
 | 14 | Fonts and colours from the brief; with none, the tool's plain theme | eduardo-de-bastiani/slideshow-skill, skthewimp/karthik-data-visualization-skill, anthropics/skills (pptx) |
 | 15, 16 | A look fitted to the occasion | zarazhangrui/frontend-slides, skthewimp/karthik-data-visualization-skill, op7418/guizang-ppt-skill |
-| 17, 22 | Editable text; surgical edits | eduardo-de-bastiani/slideshow-skill |
+| 17 | Editable text, never a flat image | LearnPrompt/humanize-ppt, zarazhangrui/frontend-slides |
 | 18, 21 | Render and inspect; cap the repair rounds | anthropics/skills (pptx), LearnPrompt/humanize-ppt, op7418/guizang-ppt-skill |
+| 22 | Change only what was asked | eduardo-de-bastiani/slideshow-skill, tw93/Kami |
 
 ## Where the sources disagree, and what we chose
 
@@ -28,6 +30,8 @@ The skill is written in our own words. These are the projects whose ideas it dra
 | Titles | Academic and consulting sources want full-sentence action titles. karthik rejects crafted aphorisms and allows a plain label or a question. Rule 5 asks for the message in plain words. |
 | Whitespace | One consulting linter requires the body to be mostly full. Others want generous space. Rule 7 states the shared point. |
 | Atmosphere | frontend-slides encourages layered backgrounds. Business-oriented sources want white. Rule 15 leaves it to the occasion. |
+| Bullets | karthik wants a slide body in bullets or one short line, never prose. academic-pptx caps body text and treats bullets as cues. Rule 9 keeps bullets for parallel items and sends the rest to a document. |
+| Editable files | Kami delivers a PDF by default and an editable PPTX on request. humanize-ppt fails a slide that is one flat image. Rule 17 asks for editable text. |
 
 ## Evidence worth knowing
 
