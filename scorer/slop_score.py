@@ -109,25 +109,27 @@ def score_text(text: str, domain: str, rules: dict | None = None) -> dict:
         units = size / 100
     units = max(units, MIN_UNITS)
 
-    findings, total = [], 0.0
+    findings, notices, total = [], [], 0.0
     for rule in rules["rules"]:
         hits = find_hits(text, rule, unit)
         if not hits:
             continue
+        examples = [{"line": text.count("\n", 0, m.start()) + 1,
+                     "text": " ".join(m.group(0).split())[:70]} for m in hits[:3]]
+        if rule.get("scored", True) is False:
+            # A notice: worth checking before publishing, but not a tell, so it never counts.
+            notices.append({"id": rule["id"], "title": rule["title"], "hits": len(hits),
+                            "examples": examples})
+            continue
         counted = max(0.0, len(hits) - rule.get("allowance", 0) * units)
         weighted = counted * rule.get("weight", 1)
         total += weighted
-        view_for_lines = text
         findings.append({
             "id": rule["id"],
             "title": rule["title"],
             "hits": len(hits),
             "weighted": round(weighted, 2),
-            "examples": [
-                {"line": view_for_lines.count("\n", 0, m.start()) + 1,
-                 "text": " ".join(m.group(0).split())[:70]}
-                for m in hits[:3]
-            ],
+            "examples": examples,
         })
     findings.sort(key=lambda f: (-f["weighted"], f["id"]))
     return {
@@ -137,6 +139,7 @@ def score_text(text: str, domain: str, rules: dict | None = None) -> dict:
         "score": round(total / units, 1),
         "weighted_hits": round(total, 2),
         "findings": findings,
+        "notices": notices,
     }
 
 
@@ -175,6 +178,9 @@ def format_report(name: str, result: dict, top: int) -> str:
     hidden = len(result["findings"]) - top
     if hidden > 0:
         lines.append(f"  ... {hidden} more rules matched (use --top to see them)")
+    for notice in result.get("notices", []):
+        examples = "; ".join(f"L{e['line']} \"{e['text']}\"" for e in notice["examples"])
+        lines.append(f"  {notice['id']:<5} x{notice['hits']:<3} {notice['title']} (not scored): {examples}")
     return "\n".join(lines)
 
 
@@ -191,7 +197,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.list_rules:
         for domain in available_domains():
             for rule in load_rules(domain)["rules"]:
-                print(f"{rule['id']:<6} {domain:<8} w={rule.get('weight', 1):<4} {rule['title']}")
+                weight = "-" if rule.get("scored", True) is False else rule.get("weight", 1)
+                print(f"{rule['id']:<6} {domain:<8} w={weight:<4} {rule['title']}")
         return 0
     if not args.paths:
         parser.error("give at least one path, or '-' for stdin")

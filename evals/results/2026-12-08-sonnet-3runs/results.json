@@ -739,11 +739,9 @@
     "arm": "baseline",
     "run": 1,
     "ext": "py",
-    "score": 8.0,
+    "score": 0.0,
     "size": 25,
-    "top": [
-      "C009 x1"
-    ],
+    "top": [],
     "file": "code/word-count-cli.baseline.1.py"
   },
   {
@@ -752,11 +750,9 @@
     "arm": "baseline",
     "run": 2,
     "ext": "py",
-    "score": 8.0,
+    "score": 0.0,
     "size": 25,
-    "top": [
-      "C009 x1"
-    ],
+    "top": [],
     "file": "code/word-count-cli.baseline.2.py"
   },
   {
@@ -765,11 +761,9 @@
     "arm": "baseline",
     "run": 3,
     "ext": "py",
-    "score": 8.0,
+    "score": 0.0,
     "size": 25,
-    "top": [
-      "C009 x1"
-    ],
+    "top": [],
     "file": "code/word-count-cli.baseline.3.py"
   },
   {
@@ -789,11 +783,9 @@
     "arm": "skill",
     "run": 2,
     "ext": "py",
-    "score": 10.0,
+    "score": 0.0,
     "size": 17,
-    "top": [
-      "C009 x1"
-    ],
+    "top": [],
     "file": "code/word-count-cli.skill.2.py"
   },
   {
@@ -1950,11 +1942,9 @@
     "arm": "skill",
     "run": 1,
     "ext": "md",
-    "score": 1.4,
+    "score": 0.0,
     "size": 70,
-    "top": [
-      "S004 x1"
-    ],
+    "top": [],
     "file": "slides/research-talk.skill.1.md"
   },
   {
@@ -1974,11 +1964,9 @@
     "arm": "skill",
     "run": 3,
     "ext": "md",
-    "score": 1.7,
+    "score": 0.0,
     "size": 58,
-    "top": [
-      "S004 x1"
-    ],
+    "top": [],
     "file": "slides/research-talk.skill.3.md"
   },
   {
@@ -2041,7 +2029,10 @@
     "score": 0.0,
     "size": 448,
     "top": [],
-    "file": "writing/blog-remote-work.skill.2.md"
+    "file": "writing/blog-remote-work.skill.2.md",
+    "notices": [
+      "W022 x1"
+    ]
   },
   {
     "domain": "writing",
@@ -2060,10 +2051,9 @@
     "arm": "baseline",
     "run": 1,
     "ext": "md",
-    "score": 10.7,
+    "score": 2.7,
     "size": 375,
     "top": [
-      "W004 x1",
       "W014 x1"
     ],
     "file": "writing/essay-city-trees.baseline.1.md"
@@ -2238,12 +2228,13 @@
     "arm": "skill",
     "run": 1,
     "ext": "md",
-    "score": 15.0,
+    "score": 0.0,
     "size": 136,
-    "top": [
-      "W005 x1"
-    ],
-    "file": "writing/linkedin-launch.skill.1.md"
+    "top": [],
+    "file": "writing/linkedin-launch.skill.1.md",
+    "notices": [
+      "W022 x8"
+    ]
   },
   {
     "domain": "writing",
@@ -2251,12 +2242,13 @@
     "arm": "skill",
     "run": 2,
     "ext": "md",
-    "score": 15.0,
+    "score": 0.0,
     "size": 154,
-    "top": [
-      "W005 x1"
-    ],
-    "file": "writing/linkedin-launch.skill.2.md"
+    "top": [],
+    "file": "writing/linkedin-launch.skill.2.md",
+    "notices": [
+      "W022 x9"
+    ]
   },
   {
     "domain": "writing",
@@ -2267,7 +2259,10 @@
     "score": 0.0,
     "size": 113,
     "top": [],
-    "file": "writing/linkedin-launch.skill.3.md"
+    "file": "writing/linkedin-launch.skill.3.md",
+    "notices": [
+      "W022 x2"
+    ]
   },
   {
     "domain": "writing",
@@ -2308,12 +2303,13 @@
     "arm": "skill",
     "run": 1,
     "ext": "md",
-    "score": 15.0,
+    "score": 0.0,
     "size": 173,
-    "top": [
-      "W005 x1"
-    ],
-    "file": "writing/product-description.skill.1.md"
+    "top": [],
+    "file": "writing/product-description.skill.1.md",
+    "notices": [
+      "W022 x14"
+    ]
   },
   {
     "domain": "writing",
@@ -2324,7 +2320,10 @@
     "score": 0.0,
     "size": 169,
     "top": [],
-    "file": "writing/product-description.skill.2.md"
+    "file": "writing/product-description.skill.2.md",
+    "notices": [
+      "W022 x8"
+    ]
   },
   {
     "domain": "writing",
@@ -2335,7 +2334,10 @@
     "score": 0.0,
     "size": 189,
     "top": [],
-    "file": "writing/product-description.skill.3.md"
+    "file": "writing/product-description.skill.3.md",
+    "notices": [
+      "W022 x2"
+    ]
   },
   {
     "domain": "writing",
@@ -2385,7 +2387,10 @@
     "score": 0.0,
     "size": 232,
     "top": [],
-    "file": "writing/readme-intro.skill.1.md"
+    "file": "writing/readme-intro.skill.1.md",
+    "notices": [
+      "W022 x3"
+    ]
   },
   {
     "domain": "writing",
@@ -2396,7 +2401,10 @@
     "score": 0.0,
     "size": 221,
     "top": [],
-    "file": "writing/readme-intro.skill.2.md"
+    "file": "writing/readme-intro.skill.2.md",
+    "notices": [
+      "W022 x1"
+    ]
   },
   {
     "domain": "writing",
@@ -2407,6 +2415,9 @@
     "score": 0.0,
     "size": 204,
     "top": [],
-    "file": "writing/readme-intro.skill.3.md"
+    "file": "writing/readme-intro.skill.3.md",
+    "notices": [
+      "W022 x1"
+    ]
   }
 ]

@@ -94,6 +94,7 @@ Rules live in `scorer/rules/<area>.json`. A rule looks like this:
 - Use `phrases` (a word list; end a stem with `*` to catch its endings) or `regex`, not both.
 - `weight` is 1 for a mild tell, 2 for one most readers notice, 3 for one that is close to proof.
 - `allowance` is how many hits per 1,000 words (or per 100 lines) are free. Use it for things that are fine in moderation, such as dashes.
+- `"scored": false` makes the rule a notice. Its hits are listed under the score and never count. Use it for something a writer should check before publishing that is not a tell, such as a gap left on purpose.
 - `sources` needs two independent sources that list the pattern, or a link to data.
 - `should_match` and `should_not_match` are the rule's tests. The validator runs them. Include a human-written near miss in `should_not_match`.
 

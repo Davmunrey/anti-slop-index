@@ -77,9 +77,18 @@ def run_one(job: dict, args, out_dir: Path) -> dict:
         return {**job, "error": str(exc)[:300]}
     content = extract(reply, job["ext"])
     target.write_text(content, encoding="utf-8")
-    result = slop_score.score_text(content, job["domain"])
-    return {**job, "score": result["score"], "size": result["size"],
-            "top": [f"{f['id']} x{f['hits']}" for f in result["findings"][:3]], "file": str(target)}
+    return {**job, **scored(content, job["domain"], target.relative_to(out_dir))}
+
+
+def scored(content: str, domain: str, file: Path) -> dict:
+    """Score one reply. The path is kept relative to the run folder, so the folder can move."""
+    result = slop_score.score_text(content, domain)
+    entry = {"score": result["score"], "size": result["size"],
+             "top": [f"{f['id']} x{f['hits']}" for f in result["findings"][:3]],
+             "file": file.as_posix()}
+    if result.get("notices"):
+        entry["notices"] = [f"{n['id']} x{n['hits']}" for n in result["notices"]]
+    return entry
 
 
 def build_jobs(domains: list[str], args) -> list[dict]:
@@ -106,11 +115,8 @@ def score_saved(folder: Path) -> list[dict]:
         if arm not in ("baseline", "skill") or domain not in slop_score.available_domains():
             continue
         content = extract(path.read_text(encoding="utf-8"), ext)
-        result = slop_score.score_text(content, domain)
         results.append({"domain": domain, "id": pid, "arm": arm, "run": int(run), "ext": ext,
-                        "score": result["score"], "size": result["size"],
-                        "top": [f"{f['id']} x{f['hits']}" for f in result["findings"][:3]],
-                        "file": str(path)})
+                        **scored(content, domain, path.relative_to(folder))})
     return results
 
 

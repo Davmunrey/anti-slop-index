@@ -99,5 +99,20 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(slop_score.detect_domains(Path("a.md"), "hello"), ["writing"])
 
 
+
+class Notices(unittest.TestCase):
+    def test_an_unscored_rule_is_listed_and_does_not_count(self):
+        rules = ruleset("words",
+                        {"id": "T1", "regex": r"\[gap\]", "scored": False},
+                        {"id": "T2", "regex": r"\bdelve\b", "weight": 2})
+        result = slop_score.score_text("We delve into it. Fill in [gap] and [gap].", "test", rules)
+        self.assertEqual([f["id"] for f in result["findings"]], ["T2"])
+        self.assertEqual(result["notices"][0]["id"], "T1")
+        self.assertEqual(result["notices"][0]["hits"], 2)
+        alone = slop_score.score_text("Fill in [gap] and [gap].", "test", rules)
+        self.assertEqual(alone["score"], 0)
+        self.assertIn("(not scored)", slop_score.format_report("x.md", alone, 12))
+
+
 if __name__ == "__main__":
     unittest.main()

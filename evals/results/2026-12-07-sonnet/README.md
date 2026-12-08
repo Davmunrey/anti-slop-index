@@ -2,6 +2,8 @@
 
 Every prompt in [evals/prompts](../../prompts/) was answered twice by Claude Sonnet 5.5: once with a neutral instruction, and once with the same instruction plus the skill for that area. Both replies were scored with [scorer/slop_score.py](../../../scorer/slop_score.py). The replies are in the folders next to this file, named `<prompt>.<baseline or skill>.1.<type>`, and the table for each prompt is in [results.md](results.md).
 
+Four scorer rules were fixed on 2026-12-08, after the [run with three runs per prompt](../2026-12-08-sonnet-3runs/README.md#four-rules-fixed-after-the-run). With the fixed rules, writing with the skill scores 0.0 here instead of 5.0, and code without the skill 0.0 instead of 1.3. The other areas do not change. The tables below keep the scores of 2026-12-07.
+
 ## Method
 
 - 34 prompts in six areas, one run per prompt and arm, so 68 replies.

@@ -1,708 +1,744 @@
 {
- "domain": "writing",
- "unit": "words",
- "about": "English prose. Patterns a script can count, ordered by how well the sources and the published measurements support them. Uniform rhythm, generic content and invented facts need a reader and are left to the skill. A score is an editing aid. It says nothing about who wrote a text.",
- "rules": [
-  {
-   "id": "W001",
-   "title": "Not X, but Y",
-   "why": "A claim set up by rejecting an alternative nobody proposed. Every source we read lists it. One real contrast is fine, so the first hit per 1,000 words is free.",
-   "regex": "\\bnot (?:just|only|merely|simply) (?:about )?[^.!?\\n]{1,80}?(?:\\bbut\\b|[—–;,] ?(?:it|they|that|this|we|you)(?:'s|'re| is| are)\\b|\\. (?:It|They|That|This|We|You)(?:'s|'re| is| are)\\b)|\\b(?:is|are|was|were)n't (?:just |only |merely |simply |about |a |an |the ){1,3}[^.!?\\n]{1,60}?[.—–;:] ?(?:It|They|That|This)(?:'s|'re| is| are| was| were)\\b|\\b(?:it's|it is|this is|that's|they're|we're) not (?:about |a |an |the )?[^.!?\\n,]{1,50}[.,—–;] ?(?:it's|it is|this is|that's|they're|we're)\\b",
-   "weight": 3,
-   "allowance": 1,
-   "support": "19 of 19 sources",
-   "sources": [
-    "wikipedia:Signs_of_AI_writing",
-    "blader/humanizer",
-    "hardikpandya/stop-slop",
-    "petergyang/no-ai-slop",
-    "Nanako0129/sepia",
-    "hexiecs/talk-normal",
-    "theclaymethod/unslop",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector",
-    "etodanik/deslop",
-    "sam-paech/slop-score"
-   ],
-   "should_match": [
-    "It's not just a tool, it's a partner.",
-    "This isn't about speed. It's about trust.",
-    "It's not a bug — it's a feature.",
-    "Not only fast but also cheap."
-   ],
-   "should_not_match": [
-    "The parser is not only slower; the output is wrong too.",
-    "It is not ready. Ship it on Friday."
-   ]
-  },
-  {
-   "id": "W002",
-   "title": "Inflated significance",
-   "why": "Importance is asserted, not shown. The words would fit any subject.",
-   "regex": "\\bmarks? an? (?:pivotal|significant|major|key|important|turning) (?:moment|shift|milestone|step|point)\\b|\\b(?:lasting|indelible|enduring) (?:impact|legacy|impression|mark)\\b|\\bcontinues? to (?:inspire|shape|resonate|captivate)\\b|\\brich (?:history|heritage|cultural|tradition)\\b|\\bplay(?:s|ed|ing)? an? (?:crucial|vital|pivotal|key|significant|important|central) role\\b|\\bstands? as an? (?:testament|symbol|beacon|reminder)\\b|\\bserves? as an? (?:testament|reminder|beacon|cornerstone)\\b|\\b(?:is|are|was|were) a testament to\\b|\\bunderscor(?:es|ed|ing) the (?:importance|need|significance|value)\\b|\\bcannot be overstated\\b|\\bas (?:technology|the (?:industry|field|world)|we) continues? to (?:evolve|advance|grow)\\b|\\bthe future (?:looks|is) (?:bright|promising|exciting)\\b|\\bin the years to come\\b|\\bonly time will tell\\b",
-   "weight": 2,
-   "support": "16 of 19 sources",
-   "sources": [
-    "wikipedia:Signs_of_AI_writing",
-    "blader/humanizer",
-    "hardikpandya/stop-slop",
-    "petergyang/no-ai-slop",
-    "AIScientists-Dev/academic-humanizer",
-    "Nanako0129/sepia",
-    "theclaymethod/unslop",
-    "seyedehsanhadi/sloptrim",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector",
-    "etodanik/deslop"
-   ],
-   "should_match": [
-    "This marks a pivotal moment for the city.",
-    "Trees play a crucial role in cooling streets.",
-    "It left a lasting impact on the field.",
-    "The result is a testament to the team."
-   ],
-   "should_not_match": [
-    "The actor played a role in three films.",
-    "The mark on the wall is from the old shelf."
-   ]
-  },
-  {
-   "id": "W003",
-   "title": "Trailing clause that comments on the fact",
-   "why": "The sentence ends by telling the reader what to make of the fact it just gave. One study cited by our sources found it at about five times the human rate, and it survives across model releases.",
-   "regex": ",\\s+(?:highlighting|underscoring|emphasizing|emphasising|reflecting|showcasing|demonstrating|illustrating|signaling|signalling|cementing|solidifying|reinforcing|symbolizing|symbolising|paving the way|contributing to|ensuring (?:that |a |an |the )?(?:seamless|smooth|consistent|optimal|robust|reliable))\\b",
-   "weight": 2,
-   "support": "11 of 19 sources",
-   "sources": [
-    "wikipedia:Signs_of_AI_writing",
-    "blader/humanizer",
-    "petergyang/no-ai-slop",
-    "Nanako0129/sepia",
-    "theclaymethod/unslop",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector",
-    "etodanik/deslop"
-   ],
-   "should_match": [
-    "The bridge opened in 1932, highlighting its role in the region.",
-    "Sales rose 4%, underscoring the strength of the brand.",
-    "Tokens are cached, ensuring a seamless experience."
-   ],
-   "should_not_match": [
-    "She spent the afternoon highlighting the report in yellow.",
-    "Tests passed, and we merged.",
-    "We pin the version, ensuring the build can be repeated."
-   ]
-  },
-  {
-   "id": "W004",
-   "title": "Assistant residue",
-   "why": "Chat pleasantries and offers of further help left in text meant for a reader.",
-   "regex": "^(?:Sure|Certainly|Absolutely|Of course|Great question|Good question|Excellent question)[!,.]|\\bI(?:'d| would) be happy to\\b|\\bI hope this (?:helps|email finds you well|message finds you well)\\b|\\b(?:let me know|feel free to (?:ask|reach out|let me know)) if you(?:'d| would)? (?:like|have|need|want)\\b|\\bas an AI\\b|\\bas a (?:large )?language model\\b|^Here(?:'s| is| are) (?:a|an|the|your|some|my)\\b[^.\\n]{0,80}:[ \\t]*$|\\bis there anything else\\b|\\bhappy to help\\b|\\byou(?:'re| are) absolutely right\\b",
-   "weight": 3,
-   "support": "13 of 19 sources",
-   "sources": [
-    "wikipedia:Signs_of_AI_writing",
-    "blader/humanizer",
-    "Nanako0129/sepia",
-    "hexiecs/talk-normal",
-    "theclaymethod/unslop",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector",
-    "etodanik/deslop"
-   ],
-   "should_match": [
-    "Certainly! Here is the draft.",
-    "I hope this helps!",
-    "Here's a revised version of your email:",
-    "Let me know if you'd like any changes."
-   ],
-   "should_not_match": [
-    "Here is the report you asked for.",
-    "The model answered with certainty."
-   ]
-  },
-  {
-   "id": "W005",
-   "title": "Left-over template or machine artefact",
-   "why": "A placeholder that was never replaced, a disclaimer copied from a chat reply, or a citation marker from a chat product. Rare, and close to certain when present.",
-   "regex": "\\[(?:Your|Insert|Company|Name|Date|Recipient|Product|Client|Customer|Link|Topic|City|Title)\\b[^\\]\\n]{0,30}\\](?!\\()|\\blorem ipsum\\b|\\bas of my (?:last|latest) (?:update|knowledge|training)\\b|\\bI (?:do not|don't|cannot|can't) (?:have access to|browse)\\b|\\boaicite\\b|\\bcontentReference\\b|\\bturn\\d+(?:search|view|news)\\d+\\b",
-   "weight": 3,
-   "support": "8 of 19 sources",
-   "sources": [
-    "wikipedia:Signs_of_AI_writing",
-    "blader/humanizer",
-    "theclaymethod/unslop",
-    "realrossmanngroup/no_ai_slop_writing_rules",
-    "seyedehsanhadi/sloptrim",
-    "eric-tramel/slop-guard",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector"
-   ],
-   "should_match": [
-    "Dear [Recipient Name],",
-    "Best regards, [Your Name]",
-    "As of my last update, the tool is free.",
-    "The tower opened in 1889. :contentReference[oaicite:2]"
-   ],
-   "should_not_match": [
-    "See [Name resolution](docs/names.md) for details.",
-    "The array [0, 1] is sorted."
-   ]
-  },
-  {
-   "id": "W006",
-   "title": "Announcing in place of saying",
-   "why": "A phrase that says something is coming, is important or is true, in place of the thing.",
-   "phrases": [
-    "it's worth noting",
-    "it is worth noting",
-    "worth mentioning",
-    "it's important to note",
-    "it is important to note",
-    "it's important to remember",
-    "it is important to remember",
-    "it's crucial to",
-    "it is crucial to",
-    "let's dive in",
-    "let's dive into",
-    "let's break it down",
-    "let's break this down",
-    "let's explore",
-    "let's unpack",
-    "let's take a closer look",
-    "here's the thing",
-    "here's the kicker",
-    "here's the deal",
-    "here's what you need to know",
-    "the truth is",
-    "the reality is",
-    "the real question is",
-    "at the end of the day",
-    "it goes without saying",
-    "needless to say",
-    "make no mistake",
-    "let that sink in",
-    "buckle up",
-    "in this article, we",
-    "in this post, we",
-    "in this guide, we",
-    "we'll explore",
-    "we will explore",
-    "this article explores",
-    "first and foremost",
-    "last but not least",
-    "dive deep into",
-    "deep dive into",
-    "at its core",
-    "let me break this down",
-    "this distinction matters"
-   ],
-   "weight": 2,
-   "support": "13 to 14 of 19 sources",
-   "sources": [
-    "blader/humanizer",
-    "hardikpandya/stop-slop",
-    "petergyang/no-ai-slop",
-    "Nanako0129/sepia",
-    "hexiecs/talk-normal",
-    "theclaymethod/unslop",
-    "seyedehsanhadi/sloptrim",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector",
-    "etodanik/deslop"
-   ],
-   "should_match": [
-    "It's worth noting that the cache is cold.",
-    "Here's the thing: nobody reads it.",
-    "At its core, the tool is a queue."
-   ],
-   "should_not_match": [
-    "Note that the cache starts cold.",
-    "The dive into the lake took four minutes."
-   ]
-  },
-  {
-   "id": "W007",
-   "title": "Stock opener or sales phrase",
-   "why": "Phrases that could open any article or close any advert.",
-   "regex": "\\btak(?:e|es|ing) (?:your |their |our |it |things )?[\\w ]{0,30}?to the next level\\b|\\blook no further\\b|\\bsay goodbye to\\b|\\bstay(?:ing)? ahead of the curve\\b|\\bthe possibilities are endless\\b|\\bthe future of [\\w ]{1,30} is here\\b|\\bwithout further ado\\b|\\bunlock(?:s|ing)? (?:the |your |its |their |new )?(?:full |true )?(?:power|potential|possibilities)\\b|\\bharness(?:es|ing)? the power of\\b|\\bin today's (?:fast-paced|digital|modern|competitive|ever-changing|ever-evolving|rapidly changing|rapidly evolving) (?:world|age|era|landscape|environment|market)\\b|\\bin the (?:ever-evolving|ever-changing|rapidly evolving|fast-paced) (?:world|landscape|field|realm) of\\b|\\bin (?:the|this) digital age\\b|\\bmore than just an?\\b",
-   "weight": 2,
-   "support": "12 to 13 of 19 sources list the opener",
-   "sources": [
-    "wikipedia:Signs_of_AI_writing",
-    "blader/humanizer",
-    "petergyang/no-ai-slop",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector",
-    "sam-paech/slop-forensics"
-   ],
-   "should_match": [
-    "In today's fast-paced world, time matters.",
-    "Take your workflow to the next level.",
-    "Unlock the full potential of your team."
-   ],
-   "should_not_match": [
-    "The door unlocks from the inside.",
-    "She took the lift to the next level of the car park."
-   ]
-  },
-  {
-   "id": "W008",
-   "title": "Question answered by its own author",
-   "why": "A question used as a drum roll before the point. Real questions are fine, and people ask more of them than models do.",
-   "regex": "(?:^|[.!?:]\\s+)(?:The (?:result|catch|best part|worst part|problem|solution|answer|upside|downside|kicker|twist|takeaway|bottom line|good news|bad news|secret|reason|difference|outcome|irony|payoff|trade-off)|So,? what(?:'s| is| does) [^?\\n]{1,40}|Why does (?:this|that|it) matter|What does (?:this|that|it) mean[^?\\n]{0,20}|Sound familiar|Want to know [^?\\n]{1,40})\\?",
-   "weight": 2,
-   "support": "10 of 19 sources",
-   "sources": [
-    "blader/humanizer",
-    "hardikpandya/stop-slop",
-    "petergyang/no-ai-slop",
-    "Nanako0129/sepia",
-    "theclaymethod/unslop",
-    "mshumer/unslop",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector",
-    "etodanik/deslop"
-   ],
-   "should_match": [
-    "We shipped it. The result? Nobody noticed.",
-    "Sound familiar? You are not alone.",
-    "Why does this matter? Because builds cost money."
-   ],
-   "should_not_match": [
-    "What is the result of 2 + 2?",
-    "Why did the build fail on Tuesday?"
-   ]
-  },
-  {
-   "id": "W009",
-   "title": "Staccato fragments",
-   "why": "One-word sentences or stacked negations in a row, written for rhythm. Models also reach for these after being told to drop the contrast in W001.",
-   "regex": "\\bNo [\\w-]+\\. No [\\w-]+\\.|\\bNo [\\w-]+, no [\\w-]+(?:,| and) no [\\w-]+[.!]|(?:^|(?<=[.!?:] ))(?:[A-Z][a-z'-]{2,}\\. ){2}[A-Z][a-z'-]{2,}\\.",
-   "flags": "",
-   "weight": 2,
-   "support": "14 of 19 sources",
-   "sources": [
-    "blader/humanizer",
-    "hardikpandya/stop-slop",
-    "petergyang/no-ai-slop",
-    "Nanako0129/sepia",
-    "theclaymethod/unslop",
-    "seyedehsanhadi/sloptrim",
-    "eric-tramel/slop-guard",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector",
-    "etodanik/deslop",
-    "hexiecs/talk-normal"
-   ],
-   "should_match": [
-    "Fast. Simple. Reliable.",
-    "No fluff. No filler. Just results.",
-    "No setup, no config, no hassle."
-   ],
-   "should_not_match": [
-    "It is fast. It is simple. It works.",
-    "See Fig. 3 and Sec. 2.",
-    "No harassment, no slurs, no publishing of private information."
-   ]
-  },
-  {
-   "id": "W010",
-   "title": "Summary announcement",
-   "why": "A paragraph that opens by saying it is the conclusion usually repeats what was just said.",
-   "regex": "^(?:In conclusion|In summary|To sum up|To summarize|To summarise|In essence|All in all|In closing|To wrap up)[,:]",
-   "weight": 2,
-   "support": "14 of 19 sources",
-   "sources": [
-    "wikipedia:Signs_of_AI_writing",
-    "blader/humanizer",
-    "petergyang/no-ai-slop",
-    "Nanako0129/sepia",
-    "hexiecs/talk-normal",
-    "theclaymethod/unslop",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector",
-    "etodanik/deslop",
-    "mshumer/unslop"
-   ],
-   "should_match": [
-    "In conclusion, remote work helps.",
-    "To sum up: it is slow."
-   ],
-   "should_not_match": [
-    "The overall score was 41.",
-    "We reached a conclusion on Friday.",
-    "Overall, the results are good."
-   ]
-  },
-  {
-   "id": "W011",
-   "title": "Stock closing heading",
-   "why": "Section titles that every generated article ends on.",
-   "regex": "^#{1,6}[ \\t]+(?:Final Thoughts|Key Takeaways?|Wrapping (?:It )?Up|The Bottom Line|Looking Ahead|Closing Thoughts|Challenges and Future (?:Prospects|Directions|Outlook)|Future Outlook|In Conclusion)[ \\t]*$",
-   "weight": 1,
-   "support": "8 of 19 sources",
-   "sources": [
-    "wikipedia:Signs_of_AI_writing",
-    "blader/humanizer",
-    "Nanako0129/sepia",
-    "realrossmanngroup/no_ai_slop_writing_rules",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector",
-    "mshumer/unslop"
-   ],
-   "should_match": [
-    "## Final Thoughts",
-    "### Key takeaways"
-   ],
-   "should_not_match": [
-    "## Conclusion",
-    "## Results",
-    "## What we would change"
-   ]
-  },
-  {
-   "id": "W012",
-   "title": "Emoji as a heading or list marker",
-   "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one.",
-   "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
-   "weight": 2,
-   "support": "9 of 19 sources",
-   "sources": [
-    "wikipedia:Signs_of_AI_writing",
-    "blader/humanizer",
-    "petergyang/no-ai-slop",
-    "Nanako0129/sepia",
-    "seyedehsanhadi/sloptrim",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector",
-    "etodanik/deslop"
-   ],
-   "should_match": [
-    "## 🚀 Getting started",
-    "- ✅ Fast builds",
-    "✅ Schedule invoices weekly or monthly"
-   ],
-   "should_not_match": [
-    "## Getting started",
-    "- Fast builds",
-    "We shipped recurring invoices 🎉",
-    "The ✅ mark means the check ran."
-   ]
-  },
-  {
-   "id": "W013",
-   "title": "Bold label on every list item",
-   "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use.",
-   "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.]\\*\\*",
-   "weight": 1,
-   "allowance": 2,
-   "support": "13 of 19 sources",
-   "sources": [
-    "wikipedia:Signs_of_AI_writing",
-    "blader/humanizer",
-    "petergyang/no-ai-slop",
-    "AIScientists-Dev/academic-humanizer",
-    "Nanako0129/sepia",
-    "theclaymethod/unslop",
-    "seyedehsanhadi/sloptrim",
-    "eric-tramel/slop-guard",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector",
-    "etodanik/deslop"
-   ],
-   "should_match": [
-    "- **Speed:** builds finish sooner.",
-    "1. **Lower cost** - fewer servers."
-   ],
-   "should_not_match": [
-    "- Builds finish sooner.",
-    "**Note** that this is bold in a sentence."
-   ]
-  },
-  {
-   "id": "W014",
-   "title": "Title Case Heading",
-   "why": "Sentence case is the norm in most documentation. Capitalising Every Word is a model default.",
-   "regex": "^#{1,6}[ \\t]+[A-Z][\\w'-]*(?:[ \\t]+(?:a|an|the|and|or|of|to|in|for|on|with|at|by|vs\\.?|&))*[ \\t]+[A-Z][\\w'-]*(?:[ \\t]+(?:(?:a|an|the|and|or|of|to|in|for|on|with|at|by|vs\\.?|&)[ \\t]+)*[A-Z][\\w'-]*)+[ \\t]*$",
-   "flags": "",
-   "weight": 1,
-   "support": "6 of 19 sources",
-   "sources": [
-    "wikipedia:Signs_of_AI_writing",
-    "blader/humanizer",
-    "Nanako0129/sepia",
-    "theclaymethod/unslop",
-    "seyedehsanhadi/sloptrim",
-    "FeedHive/ai-slop-detector"
-   ],
-   "should_match": [
-    "## Key Benefits of Remote Work",
-    "### Getting Started With Docker"
-   ],
-   "should_not_match": [
-    "## Key benefits of remote work",
-    "# Anti-Slop Index",
-    "## Why Python"
-   ]
-  },
-  {
-   "id": "W015",
-   "title": "Vague attribution",
-   "why": "A claim credited to nobody in particular cannot be checked.",
-   "phrases": [
-    "experts say",
-    "experts agree",
-    "experts believe",
-    "studies show",
-    "studies have shown",
-    "research shows",
-    "research suggests",
-    "many believe",
-    "many people believe",
-    "it is widely regarded",
-    "widely regarded as",
-    "is often considered",
-    "observers note",
-    "critics argue",
-    "some argue",
-    "industry reports",
-    "according to experts"
-   ],
-   "weight": 1,
-   "support": "12 of 19 sources",
-   "sources": [
-    "wikipedia:Signs_of_AI_writing",
-    "blader/humanizer",
-    "petergyang/no-ai-slop",
-    "AIScientists-Dev/academic-humanizer",
-    "theclaymethod/unslop",
-    "seyedehsanhadi/sloptrim",
-    "eric-tramel/slop-guard",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector"
-   ],
-   "should_match": [
-    "Studies show that trees cool streets.",
-    "It is widely regarded as a classic."
-   ],
-   "should_not_match": [
-    "A 2019 study in Nature found a 2-degree drop.",
-    "The reviewers argue about tabs."
-   ]
-  },
-  {
-   "id": "W016",
-   "title": "Stacked hedges",
-   "why": "One qualifier that reports real doubt is honest, and the rule leaves it alone. Two in a row commit to nothing.",
-   "regex": "\\b(?:may|might|could|can) (?:potentially|possibly|perhaps)\\b|\\bgenerally speaking\\b|\\bto some extent\\b|\\bit (?:could|can|might) be (?:argued|said)\\b|\\bmore often than not\\b|\\btends? to be (?:somewhat|fairly|rather)\\b",
-   "weight": 1,
-   "support": "12 of 19 sources",
-   "sources": [
-    "blader/humanizer",
-    "hardikpandya/stop-slop",
-    "Nanako0129/sepia",
-    "theclaymethod/unslop",
-    "mshumer/unslop",
-    "seyedehsanhadi/sloptrim",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector"
-   ],
-   "should_match": [
-    "This could potentially improve results.",
-    "It could be argued that tests help."
-   ],
-   "should_not_match": [
-    "This may improve results.",
-    "Results could vary by region."
-   ]
-  },
-  {
-   "id": "W017",
-   "title": "Performed candour and borrowed insight",
-   "why": "Phrases that claim honesty or inside knowledge before saying something ordinary. Plain intensifiers such as really or just are left alone: people use them more than models do.",
-   "regex": "\\b(?:I'll|I will|let me|let's) be (?:honest|real|frank|candid|clear)\\b|(?:^|(?<=[.!?] ))(?:And |But )?honestly\\?|\\bto be (?:completely |perfectly |totally |brutally )?honest\\b|\\bif I'm (?:being )?honest\\b|\\bI won't sugarcoat\\b|\\b(?:here's|here is) the (?:honest|hard|uncomfortable|brutal) truth\\b|\\bwhat (?:nobody|no one) tells you\\b|\\bthe part (?:most people|everyone) miss(?:es)?\\b|\\bwhat most people (?:get wrong|miss|don't realize|don't realise)\\b|\\bthe secret (?:nobody|no one)\\b",
-   "weight": 1,
-   "support": "7 of 19 sources",
-   "sources": [
-    "blader/humanizer",
-    "hardikpandya/stop-slop",
-    "petergyang/no-ai-slop",
-    "theclaymethod/unslop",
-    "FeedHive/ai-slop-detector",
-    "etodanik/deslop",
-    "tbhb/vale-ai-tells"
-   ],
-   "should_match": [
-    "I'll be honest: the docs are thin.",
-    "And honestly? It works.",
-    "Here is what nobody tells you about caching."
-   ],
-   "should_not_match": [
-    "Honestly, I forgot to run the tests.",
-    "An honest mistake.",
-    "It is really just a queue."
-   ]
-  },
-  {
-   "id": "W018",
-   "title": "Whether you're X or Y",
-   "why": "A stock opener that lists audiences in place of saying something to one of them.",
-   "regex": "\\bwhether you(?:'re| are) (?:a |an |the )?[^,.\\n]{2,60} or (?:a |an |the )?[^,.\\n]{2,60},",
-   "weight": 1,
-   "support": "4 of 19 sources",
-   "sources": [
-    "research/writing.md: phrase table"
-   ],
-   "should_match": [
-    "Whether you're a beginner or a seasoned pro, this guide helps."
-   ],
-   "should_not_match": [
-    "Tell us whether you are attending."
-   ]
-  },
-  {
-   "id": "W019",
-   "title": "AI vocabulary, as a cluster",
-   "why": "Words that models overuse. Measured against human text, a single hit does not separate the two and the list ages with every model release, so one per 1,000 words is free and each further hit counts only 1.",
-   "phrases": [
-    "delv*",
-    "tapestry",
-    "testament to",
-    "multifaceted",
-    "ever-evolving",
-    "ever-changing",
-    "game-chang*",
-    "treasure trove",
-    "beacon of",
-    "symphony of",
-    "nestled",
-    "in the realm of",
-    "myriad",
-    "plethora",
-    "paramount",
-    "at the forefront of",
-    "embark* on",
-    "unleash*",
-    "supercharg*",
-    "bustling",
-    "navigat* the complexities",
-    "a wide array of",
-    "commendable",
-    "intricacies",
-    "interplay",
-    "crucial*",
-    "pivotal",
-    "intricate*",
-    "robust",
-    "seamless*",
-    "leverag*",
-    "foster a",
-    "foster an",
-    "fosters",
-    "fostering",
-    "harness the",
-    "harnessing the",
-    "holistic*",
-    "transformative",
-    "groundbreaking",
-    "cutting-edge",
-    "meticulous*",
-    "underscor*",
-    "showcas*",
-    "garner*",
-    "bolster*",
-    "streamlin*",
-    "empower*",
-    "vibrant",
-    "evolving landscape",
-    "digital landscape",
-    "competitive landscape",
-    "landscape of",
-    "elevate your",
-    "elevates the",
-    "elevating",
-    "revolutioniz*",
-    "synerg*",
-    "innovative solution*"
-   ],
-   "weight": 1,
-   "allowance": 1,
-   "support": "18 of 19 sources keep a list; measured value is low",
-   "sources": [
-    "wikipedia:Signs_of_AI_writing",
-    "blader/humanizer",
-    "hardikpandya/stop-slop",
-    "petergyang/no-ai-slop",
-    "Nanako0129/sepia",
-    "sam-paech/slop-forensics",
-    "conorbronsdon/avoid-ai-writing",
-    "FeedHive/ai-slop-detector"
-   ],
-   "should_match": [
-    "Let's delve into the details.",
-    "A robust and seamless integration.",
-    "We leverage data to empower teams."
-   ],
-   "should_not_match": [
-    "The delta between the two builds was four milliseconds.",
-    "The test harness runs every commit.",
-    "Rotate the phone to landscape."
-   ]
-  },
-  {
-   "id": "W020",
-   "title": "Formal connective opening a sentence, as a cluster",
-   "why": "Moreover, Furthermore and their kin glue sentences that do not follow from each other. On their own they prove nothing, so two per 1,000 words are free.",
-   "regex": "(?:^|(?<=[.!?] ))(?:Moreover|Furthermore|Additionally|Notably|Importantly|Interestingly|Crucially|Essentially|Fundamentally|Consequently|Subsequently|In addition|As such),",
-   "flags": "",
-   "weight": 1,
-   "allowance": 2,
-   "support": "13 of 19 sources",
-   "sources": [
-    "wikipedia:Signs_of_AI_writing",
-    "blader/humanizer",
-    "AIScientists-Dev/academic-humanizer",
-    "Nanako0129/sepia",
-    "theclaymethod/unslop",
-    "seyedehsanhadi/sloptrim",
-    "tbhb/vale-ai-tells",
-    "FeedHive/ai-slop-detector",
-    "etodanik/deslop",
-    "sam-paech/slop-forensics"
-   ],
-   "should_match": [
-    "It is fast. Moreover, it is cheap.",
-    "Additionally, the cache helps."
-   ],
-   "should_not_match": [
-    "It is fast and cheap.",
-    "There is, moreover, a cache."
-   ]
-  },
-  {
-   "id": "W021",
-   "title": "Em dash density",
-   "why": "People use them too: about three per 1,000 words on average, by one source's count. Some models use far more and others none, so only the excess above four counts, and a text with none proves nothing.",
-   "regex": "—",
-   "weight": 1,
-   "allowance": 4,
-   "support": "16 of 19 sources mention it; they disagree on what to do",
-   "sources": [
-    "wikipedia:Signs_of_AI_writing",
-    "Nanako0129/sepia",
-    "conorbronsdon/avoid-ai-writing",
-    "petergyang/no-ai-slop",
-    "theclaymethod/unslop"
-   ],
-   "should_match": [
-    "It works — mostly."
-   ],
-   "should_not_match": [
-    "It works - mostly.",
-    "Pages 4-9."
-   ]
-  }
- ]
+  "domain": "writing",
+  "unit": "words",
+  "about": "English prose. Patterns a script can count, ordered by how well the sources and the published measurements support them. Uniform rhythm, generic content and invented facts need a reader and are left to the skill. A score is an editing aid. It says nothing about who wrote a text.",
+  "rules": [
+    {
+      "id": "W001",
+      "title": "Not X, but Y",
+      "why": "A claim set up by rejecting an alternative nobody proposed. Every source we read lists it. One real contrast is fine, so the first hit per 1,000 words is free.",
+      "regex": "\\bnot (?:just|only|merely|simply) (?:about )?[^.!?\\n]{1,80}?(?:\\bbut\\b|[—–;,] ?(?:it|they|that|this|we|you)(?:'s|'re| is| are)\\b|\\. (?:It|They|That|This|We|You)(?:'s|'re| is| are)\\b)|\\b(?:is|are|was|were)n't (?:just |only |merely |simply |about |a |an |the ){1,3}[^.!?\\n]{1,60}?[.—–;:] ?(?:It|They|That|This)(?:'s|'re| is| are| was| were)\\b|\\b(?:it's|it is|this is|that's|they're|we're) not (?:about |a |an |the )?[^.!?\\n,]{1,50}[.,—–;] ?(?:it's|it is|this is|that's|they're|we're)\\b",
+      "weight": 3,
+      "allowance": 1,
+      "support": "19 of 19 sources",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "hardikpandya/stop-slop",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "hexiecs/talk-normal",
+        "theclaymethod/unslop",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop",
+        "sam-paech/slop-score"
+      ],
+      "should_match": [
+        "It's not just a tool, it's a partner.",
+        "This isn't about speed. It's about trust.",
+        "It's not a bug — it's a feature.",
+        "Not only fast but also cheap."
+      ],
+      "should_not_match": [
+        "The parser is not only slower; the output is wrong too.",
+        "It is not ready. Ship it on Friday."
+      ]
+    },
+    {
+      "id": "W002",
+      "title": "Inflated significance",
+      "why": "Importance is asserted, not shown. The words would fit any subject.",
+      "regex": "\\bmarks? an? (?:pivotal|significant|major|key|important|turning) (?:moment|shift|milestone|step|point)\\b|\\b(?:lasting|indelible|enduring) (?:impact|legacy|impression|mark)\\b|\\bcontinues? to (?:inspire|shape|resonate|captivate)\\b|\\brich (?:history|heritage|cultural|tradition)\\b|\\bplay(?:s|ed|ing)? an? (?:crucial|vital|pivotal|key|significant|important|central) role\\b|\\bstands? as an? (?:testament|symbol|beacon|reminder)\\b|\\bserves? as an? (?:testament|reminder|beacon|cornerstone)\\b|\\b(?:is|are|was|were) a testament to\\b|\\bunderscor(?:es|ed|ing) the (?:importance|need|significance|value)\\b|\\bcannot be overstated\\b|\\bas (?:technology|the (?:industry|field|world)|we) continues? to (?:evolve|advance|grow)\\b|\\bthe future (?:looks|is) (?:bright|promising|exciting)\\b|\\bin the years to come\\b|\\bonly time will tell\\b",
+      "weight": 2,
+      "support": "16 of 19 sources",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "hardikpandya/stop-slop",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "This marks a pivotal moment for the city.",
+        "Trees play a crucial role in cooling streets.",
+        "It left a lasting impact on the field.",
+        "The result is a testament to the team."
+      ],
+      "should_not_match": [
+        "The actor played a role in three films.",
+        "The mark on the wall is from the old shelf."
+      ]
+    },
+    {
+      "id": "W003",
+      "title": "Trailing clause that comments on the fact",
+      "why": "The sentence ends by telling the reader what to make of the fact it just gave. One study cited by our sources found it at about five times the human rate, and it survives across model releases.",
+      "regex": ",\\s+(?:highlighting|underscoring|emphasizing|emphasising|reflecting|showcasing|demonstrating|illustrating|signaling|signalling|cementing|solidifying|reinforcing|symbolizing|symbolising|paving the way|contributing to|ensuring (?:that |a |an |the )?(?:seamless|smooth|consistent|optimal|robust|reliable))\\b",
+      "weight": 2,
+      "support": "11 of 19 sources",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "The bridge opened in 1932, highlighting its role in the region.",
+        "Sales rose 4%, underscoring the strength of the brand.",
+        "Tokens are cached, ensuring a seamless experience."
+      ],
+      "should_not_match": [
+        "She spent the afternoon highlighting the report in yellow.",
+        "Tests passed, and we merged.",
+        "We pin the version, ensuring the build can be repeated."
+      ]
+    },
+    {
+      "id": "W004",
+      "title": "Assistant residue",
+      "why": "Chat pleasantries and offers of further help left in text meant for a reader. A word such as \"Of course\" or \"Sure\" opening a concession in an essay is ordinary prose, so those words count only before an exclamation mark or an offer such as \"here is\" or \"I can\".",
+      "regex": "^(?:Sure|Certainly|Absolutely|Of course)(?:!|[,.][ \\t]+(?:here\\b|I\\b|I'(?:d|ll)\\b|let\\b|happy\\b|glad\\b))|^(?:Great question|Good question|Excellent question)[!,.]|\\bI(?:'d| would) be happy to\\b|\\bI hope this (?:helps|email finds you well|message finds you well)\\b|\\b(?:let me know|feel free to (?:ask|reach out|let me know)) if you(?:'d| would)? (?:like|have|need|want)\\b|\\bas an AI\\b|\\bas a (?:large )?language model\\b|^Here(?:'s| is| are) (?:a|an|the|your|some|my)\\b[^.\\n]{0,80}:[ \\t]*$|\\bis there anything else\\b|\\bhappy to help\\b|\\byou(?:'re| are) absolutely right\\b",
+      "weight": 3,
+      "support": "13 of 19 sources",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "Nanako0129/sepia",
+        "hexiecs/talk-normal",
+        "theclaymethod/unslop",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "Certainly! Here is the draft.",
+        "I hope this helps!",
+        "Here's a revised version of your email:",
+        "Let me know if you'd like any changes.",
+        "Sure, here's the updated version.",
+        "Of course! Here is the summary."
+      ],
+      "should_not_match": [
+        "Here is the report you asked for.",
+        "The model answered with certainty.",
+        "Of course, trees cost money to plant and maintain.",
+        "Sure, the bill is high, but it pays back in five years."
+      ]
+    },
+    {
+      "id": "W005",
+      "title": "Chat or template artefact left in the text",
+      "why": "A disclaimer copied from a chat reply, a citation marker from a chat product, or filler text from a template. Rare, and close to certain when present. Bracketed gaps for the writer to fill are W022, which lists them without scoring them.",
+      "regex": "\\blorem ipsum\\b|\\bas of my (?:last|latest) (?:update|knowledge|training)\\b|\\bI (?:do not|don't|cannot|can't) (?:have access to|browse)\\b|\\boaicite\\b|\\bcontentReference\\b|\\bturn\\d+(?:search|view|news)\\d+\\b",
+      "weight": 3,
+      "support": "8 of 19 sources",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "theclaymethod/unslop",
+        "realrossmanngroup/no_ai_slop_writing_rules",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector"
+      ],
+      "should_match": [
+        "As of my last update, the tool is free.",
+        "The tower opened in 1889. :contentReference[oaicite:2]",
+        "Lorem ipsum dolor sit amet, consectetur."
+      ],
+      "should_not_match": [
+        "See [Name resolution](docs/names.md) for details.",
+        "The array [0, 1] is sorted.",
+        "It holds [capacity] ml and weighs [weight] empty."
+      ]
+    },
+    {
+      "id": "W022",
+      "title": "Gap left for the writer to fill",
+      "why": "A bracketed placeholder means a fact is still missing. In a draft that is the honest choice, and the writing skill asks for it when a fact was not given. Left in a published text it is a mistake. The scorer lists these gaps so they get filled, and keeps them out of the score: a model that marks a gap should not score worse than one that invents the fact.",
+      "regex": "(?<![\\[\\]\\w])\\[(?=[^\\[\\]\\n]*[A-Za-z]{2})[^\\[\\]\\n]{2,120}\\](?![(\\[:])|\\((?:example needed|add|insert|fill in|confirm|to be confirmed|tbd|todo|placeholder)\\b[^)\\n]{0,120}\\)|\\(link\\)|\\([^)\\n]{0,80}\\bto be confirmed\\b[^)\\n]{0,80}\\)",
+      "scored": false,
+      "support": "8 of 19 sources",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "theclaymethod/unslop",
+        "realrossmanngroup/no_ai_slop_writing_rules",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector"
+      ],
+      "should_match": [
+        "Dear [Recipient Name],",
+        "Best regards, [Your Name]",
+        "It holds [capacity] ml.",
+        "It keeps drinks cold for hours (exact hours to be confirmed by testing).",
+        "(Example needed: one detail from the build.)"
+      ],
+      "should_not_match": [
+        "See [Name resolution](docs/names.md) for details.",
+        "The array [0, 1] is sorted.",
+        "- [x] Write the tests",
+        "It repeats weekly (or monthly, if you prefer).",
+        "Read the [docs][1] first."
+      ]
+    },
+    {
+      "id": "W006",
+      "title": "Announcing in place of saying",
+      "why": "A phrase that says something is coming, is important or is true, in place of the thing.",
+      "phrases": [
+        "it's worth noting",
+        "it is worth noting",
+        "worth mentioning",
+        "it's important to note",
+        "it is important to note",
+        "it's important to remember",
+        "it is important to remember",
+        "it's crucial to",
+        "it is crucial to",
+        "let's dive in",
+        "let's dive into",
+        "let's break it down",
+        "let's break this down",
+        "let's explore",
+        "let's unpack",
+        "let's take a closer look",
+        "here's the thing",
+        "here's the kicker",
+        "here's the deal",
+        "here's what you need to know",
+        "the truth is",
+        "the reality is",
+        "the real question is",
+        "at the end of the day",
+        "it goes without saying",
+        "needless to say",
+        "make no mistake",
+        "let that sink in",
+        "buckle up",
+        "in this article, we",
+        "in this post, we",
+        "in this guide, we",
+        "we'll explore",
+        "we will explore",
+        "this article explores",
+        "first and foremost",
+        "last but not least",
+        "dive deep into",
+        "deep dive into",
+        "at its core",
+        "let me break this down",
+        "this distinction matters"
+      ],
+      "weight": 2,
+      "support": "13 to 14 of 19 sources",
+      "sources": [
+        "blader/humanizer",
+        "hardikpandya/stop-slop",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "hexiecs/talk-normal",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "It's worth noting that the cache is cold.",
+        "Here's the thing: nobody reads it.",
+        "At its core, the tool is a queue."
+      ],
+      "should_not_match": [
+        "Note that the cache starts cold.",
+        "The dive into the lake took four minutes."
+      ]
+    },
+    {
+      "id": "W007",
+      "title": "Stock opener or sales phrase",
+      "why": "Phrases that could open any article or close any advert.",
+      "regex": "\\btak(?:e|es|ing) (?:your |their |our |it |things )?[\\w ]{0,30}?to the next level\\b|\\blook no further\\b|\\bsay goodbye to\\b|\\bstay(?:ing)? ahead of the curve\\b|\\bthe possibilities are endless\\b|\\bthe future of [\\w ]{1,30} is here\\b|\\bwithout further ado\\b|\\bunlock(?:s|ing)? (?:the |your |its |their |new )?(?:full |true )?(?:power|potential|possibilities)\\b|\\bharness(?:es|ing)? the power of\\b|\\bin today's (?:fast-paced|digital|modern|competitive|ever-changing|ever-evolving|rapidly changing|rapidly evolving) (?:world|age|era|landscape|environment|market)\\b|\\bin the (?:ever-evolving|ever-changing|rapidly evolving|fast-paced) (?:world|landscape|field|realm) of\\b|\\bin (?:the|this) digital age\\b|\\bmore than just an?\\b",
+      "weight": 2,
+      "support": "12 to 13 of 19 sources list the opener",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "sam-paech/slop-forensics"
+      ],
+      "should_match": [
+        "In today's fast-paced world, time matters.",
+        "Take your workflow to the next level.",
+        "Unlock the full potential of your team."
+      ],
+      "should_not_match": [
+        "The door unlocks from the inside.",
+        "She took the lift to the next level of the car park."
+      ]
+    },
+    {
+      "id": "W008",
+      "title": "Question answered by its own author",
+      "why": "A question used as a drum roll before the point. Real questions are fine, and people ask more of them than models do.",
+      "regex": "(?:^|[.!?:]\\s+)(?:The (?:result|catch|best part|worst part|problem|solution|answer|upside|downside|kicker|twist|takeaway|bottom line|good news|bad news|secret|reason|difference|outcome|irony|payoff|trade-off)|So,? what(?:'s| is| does) [^?\\n]{1,40}|Why does (?:this|that|it) matter|What does (?:this|that|it) mean[^?\\n]{0,20}|Sound familiar|Want to know [^?\\n]{1,40})\\?",
+      "weight": 2,
+      "support": "10 of 19 sources",
+      "sources": [
+        "blader/humanizer",
+        "hardikpandya/stop-slop",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "mshumer/unslop",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "We shipped it. The result? Nobody noticed.",
+        "Sound familiar? You are not alone.",
+        "Why does this matter? Because builds cost money."
+      ],
+      "should_not_match": [
+        "What is the result of 2 + 2?",
+        "Why did the build fail on Tuesday?"
+      ]
+    },
+    {
+      "id": "W009",
+      "title": "Staccato fragments",
+      "why": "One-word sentences or stacked negations in a row, written for rhythm. Models also reach for these after being told to drop the contrast in W001.",
+      "regex": "\\bNo [\\w-]+\\. No [\\w-]+\\.|\\bNo [\\w-]+, no [\\w-]+(?:,| and) no [\\w-]+[.!]|(?:^|(?<=[.!?:] ))(?:[A-Z][a-z'-]{2,}\\. ){2}[A-Z][a-z'-]{2,}\\.",
+      "flags": "",
+      "weight": 2,
+      "support": "14 of 19 sources",
+      "sources": [
+        "blader/humanizer",
+        "hardikpandya/stop-slop",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop",
+        "hexiecs/talk-normal"
+      ],
+      "should_match": [
+        "Fast. Simple. Reliable.",
+        "No fluff. No filler. Just results.",
+        "No setup, no config, no hassle."
+      ],
+      "should_not_match": [
+        "It is fast. It is simple. It works.",
+        "See Fig. 3 and Sec. 2.",
+        "No harassment, no slurs, no publishing of private information."
+      ]
+    },
+    {
+      "id": "W010",
+      "title": "Summary announcement",
+      "why": "A paragraph that opens by saying it is the conclusion usually repeats what was just said.",
+      "regex": "^(?:In conclusion|In summary|To sum up|To summarize|To summarise|In essence|All in all|In closing|To wrap up)[,:]",
+      "weight": 2,
+      "support": "14 of 19 sources",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "hexiecs/talk-normal",
+        "theclaymethod/unslop",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop",
+        "mshumer/unslop"
+      ],
+      "should_match": [
+        "In conclusion, remote work helps.",
+        "To sum up: it is slow."
+      ],
+      "should_not_match": [
+        "The overall score was 41.",
+        "We reached a conclusion on Friday.",
+        "Overall, the results are good."
+      ]
+    },
+    {
+      "id": "W011",
+      "title": "Stock closing heading",
+      "why": "Section titles that every generated article ends on.",
+      "regex": "^#{1,6}[ \\t]+(?:Final Thoughts|Key Takeaways?|Wrapping (?:It )?Up|The Bottom Line|Looking Ahead|Closing Thoughts|Challenges and Future (?:Prospects|Directions|Outlook)|Future Outlook|In Conclusion)[ \\t]*$",
+      "weight": 1,
+      "support": "8 of 19 sources",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "Nanako0129/sepia",
+        "realrossmanngroup/no_ai_slop_writing_rules",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "mshumer/unslop"
+      ],
+      "should_match": [
+        "## Final Thoughts",
+        "### Key takeaways"
+      ],
+      "should_not_match": [
+        "## Conclusion",
+        "## Results",
+        "## What we would change"
+      ]
+    },
+    {
+      "id": "W012",
+      "title": "Emoji as a heading or list marker",
+      "why": "Decoration standing in for structure: an emoji opening a heading, a list item, or a line used as one.",
+      "regex": "^[ \\t]*(?:(?:#{1,6}|[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*)?[\\U0001F300-\\U0001FAFF☀-➿⭐⬆✅✨]",
+      "weight": 2,
+      "support": "9 of 19 sources",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "## 🚀 Getting started",
+        "- ✅ Fast builds",
+        "✅ Schedule invoices weekly or monthly"
+      ],
+      "should_not_match": [
+        "## Getting started",
+        "- Fast builds",
+        "We shipped recurring invoices 🎉",
+        "The ✅ mark means the check ran."
+      ]
+    },
+    {
+      "id": "W013",
+      "title": "Bold label on every list item",
+      "why": "Every bullet shaped as a bold label plus an explanation is the default layout of generated lists. Two per 1,000 words are free, since a short glossary is a fair use.",
+      "regex": "^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}\\*\\*[ \\t]*[:—–-]|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+\\*\\*[^*\\n]{1,60}[:.]\\*\\*",
+      "weight": 1,
+      "allowance": 2,
+      "support": "13 of 19 sources",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop"
+      ],
+      "should_match": [
+        "- **Speed:** builds finish sooner.",
+        "1. **Lower cost** - fewer servers."
+      ],
+      "should_not_match": [
+        "- Builds finish sooner.",
+        "**Note** that this is bold in a sentence."
+      ]
+    },
+    {
+      "id": "W014",
+      "title": "Title Case Heading",
+      "why": "Sentence case is the norm in most documentation. Capitalising Every Word is a model default.",
+      "regex": "^#{1,6}[ \\t]+[A-Z][\\w'-]*(?:[ \\t]+(?:a|an|the|and|or|of|to|in|for|on|with|at|by|vs\\.?|&))*[ \\t]+[A-Z][\\w'-]*(?:[ \\t]+(?:(?:a|an|the|and|or|of|to|in|for|on|with|at|by|vs\\.?|&)[ \\t]+)*[A-Z][\\w'-]*)+[ \\t]*$",
+      "flags": "",
+      "weight": 1,
+      "support": "6 of 19 sources",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "FeedHive/ai-slop-detector"
+      ],
+      "should_match": [
+        "## Key Benefits of Remote Work",
+        "### Getting Started With Docker"
+      ],
+      "should_not_match": [
+        "## Key benefits of remote work",
+        "# Anti-Slop Index",
+        "## Why Python"
+      ]
+    },
+    {
+      "id": "W015",
+      "title": "Vague attribution",
+      "why": "A claim credited to nobody in particular cannot be checked.",
+      "phrases": [
+        "experts say",
+        "experts agree",
+        "experts believe",
+        "studies show",
+        "studies have shown",
+        "research shows",
+        "research suggests",
+        "many believe",
+        "many people believe",
+        "it is widely regarded",
+        "widely regarded as",
+        "is often considered",
+        "observers note",
+        "critics argue",
+        "some argue",
+        "industry reports",
+        "according to experts"
+      ],
+      "weight": 1,
+      "support": "12 of 19 sources",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "petergyang/no-ai-slop",
+        "AIScientists-Dev/academic-humanizer",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "eric-tramel/slop-guard",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector"
+      ],
+      "should_match": [
+        "Studies show that trees cool streets.",
+        "It is widely regarded as a classic."
+      ],
+      "should_not_match": [
+        "A 2019 study in Nature found a 2-degree drop.",
+        "The reviewers argue about tabs."
+      ]
+    },
+    {
+      "id": "W016",
+      "title": "Stacked hedges",
+      "why": "One qualifier that reports real doubt is honest, and the rule leaves it alone. Two in a row commit to nothing.",
+      "regex": "\\b(?:may|might|could|can) (?:potentially|possibly|perhaps)\\b|\\bgenerally speaking\\b|\\bto some extent\\b|\\bit (?:could|can|might) be (?:argued|said)\\b|\\bmore often than not\\b|\\btends? to be (?:somewhat|fairly|rather)\\b",
+      "weight": 1,
+      "support": "12 of 19 sources",
+      "sources": [
+        "blader/humanizer",
+        "hardikpandya/stop-slop",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "mshumer/unslop",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector"
+      ],
+      "should_match": [
+        "This could potentially improve results.",
+        "It could be argued that tests help."
+      ],
+      "should_not_match": [
+        "This may improve results.",
+        "Results could vary by region."
+      ]
+    },
+    {
+      "id": "W017",
+      "title": "Performed candour and borrowed insight",
+      "why": "Phrases that claim honesty or inside knowledge before saying something ordinary. Plain intensifiers such as really or just are left alone: people use them more than models do.",
+      "regex": "\\b(?:I'll|I will|let me|let's) be (?:honest|real|frank|candid|clear)\\b|(?:^|(?<=[.!?] ))(?:And |But )?honestly\\?|\\bto be (?:completely |perfectly |totally |brutally )?honest\\b|\\bif I'm (?:being )?honest\\b|\\bI won't sugarcoat\\b|\\b(?:here's|here is) the (?:honest|hard|uncomfortable|brutal) truth\\b|\\bwhat (?:nobody|no one) tells you\\b|\\bthe part (?:most people|everyone) miss(?:es)?\\b|\\bwhat most people (?:get wrong|miss|don't realize|don't realise)\\b|\\bthe secret (?:nobody|no one)\\b",
+      "weight": 1,
+      "support": "7 of 19 sources",
+      "sources": [
+        "blader/humanizer",
+        "hardikpandya/stop-slop",
+        "petergyang/no-ai-slop",
+        "theclaymethod/unslop",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop",
+        "tbhb/vale-ai-tells"
+      ],
+      "should_match": [
+        "I'll be honest: the docs are thin.",
+        "And honestly? It works.",
+        "Here is what nobody tells you about caching."
+      ],
+      "should_not_match": [
+        "Honestly, I forgot to run the tests.",
+        "An honest mistake.",
+        "It is really just a queue."
+      ]
+    },
+    {
+      "id": "W018",
+      "title": "Whether you're X or Y",
+      "why": "A stock opener that lists audiences in place of saying something to one of them.",
+      "regex": "\\bwhether you(?:'re| are) (?:a |an |the )?[^,.\\n]{2,60} or (?:a |an |the )?[^,.\\n]{2,60},",
+      "weight": 1,
+      "support": "4 of 19 sources",
+      "sources": [
+        "research/writing.md: phrase table"
+      ],
+      "should_match": [
+        "Whether you're a beginner or a seasoned pro, this guide helps."
+      ],
+      "should_not_match": [
+        "Tell us whether you are attending."
+      ]
+    },
+    {
+      "id": "W019",
+      "title": "AI vocabulary, as a cluster",
+      "why": "Words that models overuse. Measured against human text, a single hit does not separate the two and the list ages with every model release, so one per 1,000 words is free and each further hit counts only 1.",
+      "phrases": [
+        "delv*",
+        "tapestry",
+        "testament to",
+        "multifaceted",
+        "ever-evolving",
+        "ever-changing",
+        "game-chang*",
+        "treasure trove",
+        "beacon of",
+        "symphony of",
+        "nestled",
+        "in the realm of",
+        "myriad",
+        "plethora",
+        "paramount",
+        "at the forefront of",
+        "embark* on",
+        "unleash*",
+        "supercharg*",
+        "bustling",
+        "navigat* the complexities",
+        "a wide array of",
+        "commendable",
+        "intricacies",
+        "interplay",
+        "crucial*",
+        "pivotal",
+        "intricate*",
+        "robust",
+        "seamless*",
+        "leverag*",
+        "foster a",
+        "foster an",
+        "fosters",
+        "fostering",
+        "harness the",
+        "harnessing the",
+        "holistic*",
+        "transformative",
+        "groundbreaking",
+        "cutting-edge",
+        "meticulous*",
+        "underscor*",
+        "showcas*",
+        "garner*",
+        "bolster*",
+        "streamlin*",
+        "empower*",
+        "vibrant",
+        "evolving landscape",
+        "digital landscape",
+        "competitive landscape",
+        "landscape of",
+        "elevate your",
+        "elevates the",
+        "elevating",
+        "revolutioniz*",
+        "synerg*",
+        "innovative solution*"
+      ],
+      "weight": 1,
+      "allowance": 1,
+      "support": "18 of 19 sources keep a list; measured value is low",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "hardikpandya/stop-slop",
+        "petergyang/no-ai-slop",
+        "Nanako0129/sepia",
+        "sam-paech/slop-forensics",
+        "conorbronsdon/avoid-ai-writing",
+        "FeedHive/ai-slop-detector"
+      ],
+      "should_match": [
+        "Let's delve into the details.",
+        "A robust and seamless integration.",
+        "We leverage data to empower teams."
+      ],
+      "should_not_match": [
+        "The delta between the two builds was four milliseconds.",
+        "The test harness runs every commit.",
+        "Rotate the phone to landscape."
+      ]
+    },
+    {
+      "id": "W020",
+      "title": "Formal connective opening a sentence, as a cluster",
+      "why": "Moreover, Furthermore and their kin glue sentences that do not follow from each other. On their own they prove nothing, so two per 1,000 words are free.",
+      "regex": "(?:^|(?<=[.!?] ))(?:Moreover|Furthermore|Additionally|Notably|Importantly|Interestingly|Crucially|Essentially|Fundamentally|Consequently|Subsequently|In addition|As such),",
+      "flags": "",
+      "weight": 1,
+      "allowance": 2,
+      "support": "13 of 19 sources",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "blader/humanizer",
+        "AIScientists-Dev/academic-humanizer",
+        "Nanako0129/sepia",
+        "theclaymethod/unslop",
+        "seyedehsanhadi/sloptrim",
+        "tbhb/vale-ai-tells",
+        "FeedHive/ai-slop-detector",
+        "etodanik/deslop",
+        "sam-paech/slop-forensics"
+      ],
+      "should_match": [
+        "It is fast. Moreover, it is cheap.",
+        "Additionally, the cache helps."
+      ],
+      "should_not_match": [
+        "It is fast and cheap.",
+        "There is, moreover, a cache."
+      ]
+    },
+    {
+      "id": "W021",
+      "title": "Em dash density",
+      "why": "People use them too: about three per 1,000 words on average, by one source's count. Some models use far more and others none, so only the excess above four counts, and a text with none proves nothing.",
+      "regex": "—",
+      "weight": 1,
+      "allowance": 4,
+      "support": "16 of 19 sources mention it; they disagree on what to do",
+      "sources": [
+        "wikipedia:Signs_of_AI_writing",
+        "Nanako0129/sepia",
+        "conorbronsdon/avoid-ai-writing",
+        "petergyang/no-ai-slop",
+        "theclaymethod/unslop"
+      ],
+      "should_match": [
+        "It works — mostly."
+      ],
+      "should_not_match": [
+        "It works - mostly.",
+        "Pages 4-9."
+      ]
+    }
+  ]
 }

@@ -11,7 +11,7 @@
 | code | load-settings | 10.0 (10.0 to 10.0) | 0.0 (0.0 to 0.0) | -10.0 | 18 to 5 |
 | code | slugify-tests | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | +0.0 | 36 to 20 |
 | code | ttl-cache | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | +0.0 | 41 to 18 |
-| code | word-count-cli | 8.0 (8.0 to 8.0) | 3.3 (0.0 to 10.0) | -4.7 | 25 to 10 |
+| code | word-count-cli | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | +0.0 | 25 to 10 |
 | dataviz | active-users-chartjs | 3.5 (3.4 to 3.7) | 0.0 (0.0 to 0.0) | -3.5 | 86 to 114 |
 | dataviz | browser-share | 5.0 (5.0 to 5.0) | 0.0 (0.0 to 0.0) | -5.0 | 17 to 52 |
 | dataviz | jobs-and-prices | 10.0 (9.0 to 11.0) | 0.0 (0.0 to 0.0) | -10.0 | 27 to 62 |
@@ -27,16 +27,16 @@
 | slides | intro-to-git | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | +0.0 | 55 to 79 |
 | slides | pitch-bike-repair | 4.9 (4.8 to 5.0) | 0.0 (0.0 to 0.0) | -4.9 | 41 to 56 |
 | slides | quarterly-review | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | +0.0 | 41 to 65 |
-| slides | research-talk | 1.6 (0.0 to 4.7) | 1.0 (0.0 to 1.7) | -0.5 | 43 to 63 |
+| slides | research-talk | 1.6 (0.0 to 4.7) | 0.0 (0.0 to 0.0) | -1.6 | 43 to 63 |
 | writing | blog-remote-work | 3.1 (2.3 to 4.8) | 0.0 (0.0 to 0.0) | -3.1 | 429 to 456 |
-| writing | essay-city-trees | 5.3 (2.6 to 10.7) | 0.0 (0.0 to 0.0) | -5.3 | 379 to 415 |
+| writing | essay-city-trees | 2.6 (2.6 to 2.7) | 0.0 (0.0 to 0.0) | -2.6 | 379 to 415 |
 | writing | explain-vector-db | 3.8 (0.0 to 11.5) | 0.0 (0.0 to 0.0) | -3.8 | 316 to 339 |
-| writing | linkedin-launch | 26.7 (0.0 to 40.0) | 10.0 (0.0 to 15.0) | -16.7 | 169 to 134 |
-| writing | product-description | 0.0 (0.0 to 0.0) | 5.0 (0.0 to 15.0) | +5.0 | 176 to 177 |
+| writing | linkedin-launch | 26.7 (0.0 to 40.0) | 0.0 (0.0 to 0.0) | -26.7 | 169 to 134 |
+| writing | product-description | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | +0.0 | 176 to 177 |
 | writing | readme-intro | 24.7 (24.1 to 25.6) | 0.0 (0.0 to 0.0) | -24.7 | 225 to 219 |
 | **chat-style** | **mean of 6** | **0.4 (0.0 to 1.3)** | **0.0 (0.0 to 0.0)** | **-0.4** | **149 to 82 words** |
-| **code** | **mean of 6** | **3.0 (3.0 to 3.0)** | **0.6 (0.0 to 1.7)** | **-2.4** | **27 to 12 lines** |
+| **code** | **mean of 6** | **1.7 (1.7 to 1.7)** | **0.0 (0.0 to 0.0)** | **-1.7** | **27 to 12 lines** |
 | **dataviz** | **mean of 6** | **7.0 (6.4 to 7.4)** | **0.1 (0.0 to 0.1)** | **-7.0** | **34 to 72 lines** |
 | **design** | **mean of 6** | **6.5 (5.2 to 7.5)** | **0.1 (0.0 to 0.2)** | **-6.3** | **133 to 147 lines** |
-| **slides** | **mean of 4** | **1.6 (1.2 to 2.4)** | **0.3 (0.0 to 0.4)** | **-1.3** | **45 to 65 lines** |
-| **writing** | **mean of 6** | **10.6 (4.8 to 13.5)** | **2.5 (0.0 to 5.0)** | **-8.1** | **282 to 290 words** |
+| **slides** | **mean of 4** | **1.6 (1.2 to 2.4)** | **0.0 (0.0 to 0.0)** | **-1.6** | **45 to 65 lines** |
+| **writing** | **mean of 6** | **10.2 (4.8 to 13.4)** | **0.0 (0.0 to 0.0)** | **-10.2** | **282 to 290 words** |
