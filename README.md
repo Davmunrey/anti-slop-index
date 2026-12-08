@@ -109,6 +109,8 @@ Run [`2026-12-08-sonnet-3runs`](evals/results/2026-12-08-sonnet-3runs/), 3 runs 
 
 A lower score shows that the model followed the skill. It does not show that readers prefer the result, and no blind comparison by people has been run yet: an [issue](https://github.com/Davmunrey/anti-slop-index/issues/9) asks for raters. The shipping skill scored zero in both arms, and a blind rubric is what showed its effect. The [evals page](evals/README.md) gives the other cautions, the later runs, and how to repeat a run on your own model.
 
+To see what changed rather than the numbers, the [gallery](evals/GALLERY.md) sets twelve pairs of replies side by side, five of them where a skill made things worse or changed little.
+
 ## Why an index and not one big merge
 
 The obvious project is to copy every anti-slop prompt on GitHub into one repository. We read the sources first. Long rule sets are followed less closely and cost more, and the two most-starred coding rules files are both under 600 words. The sources contradict each other: one bans comments and another asks for more. Much of it is copies, and licenses differ.

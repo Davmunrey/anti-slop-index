@@ -2,6 +2,8 @@
 
 An eval gives the same model the same prompts with and without a skill, and compares the replies. The prompts are in [prompts/](prompts/), one file per area, and every published run is in [results/](results/), with each reply as it came back.
 
+The [gallery](GALLERY.md) shows twelve pairs of replies, with and without a skill, side by side.
+
 [Back to the project](../README.md)
 
 ## The main run
