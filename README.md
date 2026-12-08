@@ -151,11 +151,12 @@ Every rule carries its sources and at least two test cases each way, with one fo
 | Writing | 6 | 10.2 (4.8 to 13.4) | 0.0 (0.0 to 0.0) | 282 to 290 words |
 | Code | 6 | 1.7 (1.7 to 1.7) | 0.0 (0.0 to 0.0) | 27 to 12 lines |
 | Interface design | 6 | 6.5 (5.2 to 7.5) | 0.1 (0.0 to 0.2) | 133 to 147 lines |
+| Shipping and launch | 6 | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | 119 to 135 lines |
 | Charts and diagrams | 6 | 7.0 (6.4 to 7.4) | 0.1 (0.0 to 0.1) | 34 to 72 lines |
 | Slides | 4 | 1.6 (1.2 to 2.4) | 0.0 (0.0 to 0.0) | 45 to 65 lines |
 | Agent reply style | 6 | 0.4 (0.0 to 1.3) | 0.0 (0.0 to 0.0) | 149 to 82 words |
 
-Run [`2026-12-08-sonnet-3runs`](evals/results/2026-12-08-sonnet-3runs/), 3 runs per prompt. Each score is the mean of the runs, and the bracket gives the lowest and highest run. Lower scores are better. Every reply is in the run's folder, with the table for each prompt.
+Run [`2026-12-08-sonnet-3runs`](evals/results/2026-12-08-sonnet-3runs/), 3 runs per prompt. Shipping and launch: run [`2026-12-08-shipping`](evals/results/2026-12-08-shipping/), 3 runs per prompt. Each score is the mean of the runs, and the bracket gives the lowest and highest run. Lower scores are better. Every reply is in the run's folder, with the table for each prompt.
 
 <!-- evals:end -->
 
@@ -172,6 +173,8 @@ Read the table with five cautions:
 The [notes on the run](evals/results/2026-12-08-sonnet-3runs/README.md) give the score of every run, what we saw when we read the replies, and the four rules we fixed. The [first run](evals/results/2026-12-07-sonnet/README.md), with one run per prompt, is kept for comparison. After this run we changed one item in the code skill, and a [rerun](evals/results/2026-12-08-skill-rerun/README.md) shows all three word-count scripts reporting the unreadable file and exiting with a failure status. A first change to the slides skill moved its default look without removing it, so we did not adopt it. A [second change](evals/results/2026-12-08-slides-plain/README.md) takes fonts and colours from the brief, and keeps the tool's plain theme when the brief gives none. In three runs no deck used the serif face or the rust accent. One criterion set before that run failed, a slogan title in one deck, and the change was adopted anyway. The notes give the reasons. Every problem named here has an [issue](https://github.com/Davmunrey/anti-slop-index/issues).
 
 The reply-style prompts in that run invited no opener or offer, and both arms scored close to zero. A [second reply-style run](evals/results/2026-12-08-chat-style-habits/README.md) added six prompts that invite them: a user who is upset, one who is wrong and sure of it, and a follow-up after a wrong answer, among others. Without the skill, all three replies to the wrong answer opened with an apology and all three replies to a first SQL query opened with praise. With the skill, none did.
+
+The shipping skill had its [own run](evals/results/2026-12-08-shipping/README.md). Every reply scored zero in both arms, so the table shows no difference there. A rubric written in advance and graded blind did. With the skill, all three summary routes capped the model's tokens and set a timeout, against none without it, and all 18 replies kept what was verified apart from what was missing or not checked, against none without it. Without the skill the model already checked ownership on every query and kept keys out of the browser. The replies with the skill were 41% longer.
 
 Run it yourself, on your own account and model:
 
