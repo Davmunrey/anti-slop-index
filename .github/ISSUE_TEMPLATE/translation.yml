@@ -1,0 +1,33 @@
+name: Translation correction
+description: A translated README says something wrong, or reads badly to a native speaker.
+title: "Translation: "
+labels: ["translation"]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: The file name, such as README.fr.md.
+      placeholder: README.fr.md
+    validations:
+      required: true
+  - type: textarea
+    id: passage
+    attributes:
+      label: The passage as it is now
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Your correction
+      description: The text you would put in its place, and why, if it is not obvious.
+    validations:
+      required: true
+  - type: checkboxes
+    id: review
+    attributes:
+      label: Review
+      options:
+        - label: I am a native speaker, and I read the whole page. Mark it as checked.
