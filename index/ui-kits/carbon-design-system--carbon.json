@@ -1,0 +1,21 @@
+{
+  "repo": "carbon-design-system/carbon",
+  "domain": "ui-kits",
+  "kind": "design-system",
+  "tier": "core",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "IBM's design system monorepo: React and web components, Sass styles, design tokens, IBM Plex type, icons and pictograms.",
+  "verdict": "Strong identity, so the risk is looking like IBM: IBM Plex Sans, blue-60 actions, square buttons, flat grey layers. It has an accessibility test guide; usage and content guidance sit on its website.",
+  "make_it_yours": "Override --cds-button-primary, --cds-interactive, --cds-focus and --cds-link-primary away from blue 60, and replace IBM Plex in the $font-families map (packages/type/scss/_font-family.scss).",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 9679,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "repo": "skeletonlabs/skeleton",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Tailwind-based design system with Svelte and React components and 24 bundled themes, switched with a data-theme attribute.",
+  "verdict": "Themes are its strength: 24 ship in the package, from Catppuccin to Vintage. Cerberus, the install default, is system-ui, bold headings, blue primary, 0.5rem radius, no card shadow. Pick or generate a theme.",
+  "make_it_yours": "Pick or generate a theme other than Cerberus and set data-theme to it. Then set --typo-heading--font-family and --typo-base--font-family, which Cerberus leaves at system-ui.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 6098,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

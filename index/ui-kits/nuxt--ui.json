@@ -1,0 +1,21 @@
+{
+  "repo": "nuxt/ui",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Vue and Nuxt component library built on Reka UI, Tailwind CSS and Tailwind Variants, themed through app.config colours and --ui- CSS variables.",
+  "verdict": "Accessible Reka base, but the defaults sit near the generic look: Lucide icons, slate neutrals, green primary, system sans. Radius is small (0.25rem base). Change colours, font and icon set together.",
+  "make_it_yours": "Set ui.colors.primary and ui.colors.neutral in app.config.ts away from green and slate, and change --ui-radius. Replace the Lucide names in ui.icons and set a font with Tailwind's --font-sans.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 7132,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

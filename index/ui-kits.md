@@ -6,7 +6,7 @@ The component libraries, CSS frameworks, design systems, icon sets and typefaces
 
 [All areas](README.md)
 
-26 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+41 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -70,7 +70,37 @@ Our verdict: React Aria gives tested keyboard, screen reader and RTL support wit
 
 To make it yours: For your own look, build on React Aria Components with your own CSS rather than Spectrum 2. If you start from starters/tailwind, replace bg-blue-600 and the neutral classes in its components with your tokens.
 
+### [carbon-design-system/carbon](https://github.com/carbon-design-system/carbon)
+
+design-system · license: Apache-2.0 · 9.7k stars
+
+IBM's design system monorepo: React and web components, Sass styles, design tokens, IBM Plex type, icons and pictograms.
+
+Our verdict: Strong identity, so the risk is looking like IBM: IBM Plex Sans, blue-60 actions, square buttons, flat grey layers. It has an accessibility test guide; usage and content guidance sit on its website.
+
+To make it yours: Override --cds-button-primary, --cds-interactive, --cds-focus and --cds-link-primary away from blue 60, and replace IBM Plex in the $font-families map (packages/type/scss/_font-family.scss).
+
+### [alphagov/govuk-frontend](https://github.com/alphagov/govuk-frontend)
+
+design-system · license: MIT · 1.5k stars
+
+Code for the GOV.UK Design System: Sass, Nunjucks templates and JavaScript for building UK government services.
+
+Our verdict: The opposite of the AI look: square corners, yellow focus, green buttons with a hard bottom shadow. Guidance pages include research findings. The look is GOV.UK's own, so outside government it is borrowed.
+
+To make it yours: Outside UK government, set $govuk-font-family away from GDS Transport and change the brand entry in $govuk-functional-colours. Keep the square, high-contrast patterns and the research-backed guidance.
+
 ## Worth knowing
+
+### [ionic-team/ionic-framework](https://github.com/ionic-team/ionic-framework)
+
+ui-library · license: MIT · 52.8k stars
+
+Cross-platform UI toolkit of web components for iOS, Android and web apps, with Angular, React and Vue packages and per-platform styles.
+
+Our verdict: Looks like a native app, not an AI page: iOS mode uses the Apple system font and 14px buttons, Material mode uses Roboto and uppercase buttons. Primary is blue #0054e9; tertiary is violet #6030ff.
+
+To make it yours: Override --ion-color-primary with its -rgb, -contrast, -shade and -tint partners, and set --ion-font-family. Choose the mode on purpose; the iOS card shadow is soft and wide.
 
 ### [jgthms/bulma](https://github.com/jgthms/bulma)
 
@@ -91,6 +121,16 @@ Tailwind CSS plugin that adds semantic component classes (btn, card, input) and 
 Our verdict: Theming is strong: every colour, radius and depth is a CSS variable. But the default light theme puts an indigo primary (hue 277, the Tailwind indigo-700 value) beside a pink secondary, so stock output looks generic.
 
 To make it yours: Write your own theme block and replace --color-primary, --color-secondary and --color-base-100/200/300. Setting --depth: 0 and a smaller --radius-box removes the soft, raised feel.
+
+### [vuetifyjs/vuetify](https://github.com/vuetifyjs/vuetify)
+
+ui-library · license: MIT · 41.1k stars
+
+Vue 3 component framework built on Material Design, themed through a JavaScript theme object and Sass settings variables.
+
+Our verdict: Defaults read as Material, not generic AI: Roboto, blue #1867C0, 4px radius, elevated buttons. Display and headline roles are all weight 400, so set heading weights and a heading font.
+
+To make it yours: Set --v-font-body and --v-font-heading to a chosen pair and raise the heading weights in $typography. Replace primary and secondary in the theme colours; Material blue is the first thing people recognise.
 
 ### [chakra-ui/chakra-ui](https://github.com/chakra-ui/chakra-ui)
 
@@ -132,6 +172,26 @@ Our verdict: Ships no CSS, so it adds none of the tells. Its dialog traps focus 
 
 To make it yours: Style the data-hover, data-focus, data-active and data-open attributes with your own Tailwind @theme (font, colours, radius) instead of Tailwind's default palette.
 
+### [element-plus/element-plus](https://github.com/element-plus/element-plus)
+
+ui-library · license: MIT · 27.9k stars
+
+Vue 3 component library, the successor to Element UI, themed through SCSS maps in theme-chalk and --el- CSS variables.
+
+Our verdict: Plain and dated rather than AI-looking: blue #409eff, a Helvetica Neue and PingFang stack, 4px radius, cards with a border and a light 12px shadow. Untouched, it looks like every Element admin panel.
+
+To make it yours: Override --el-color-primary (or the 'primary' entry of $colors in common/var.scss) and set --el-font-family to your own typeface. Set card shadow to 'never' and rely on the border for a flatter look.
+
+### [microsoft/fluentui](https://github.com/microsoft/fluentui)
+
+design-system · license: MIT; fonts and icons under a Microsoft assets licence · 20.5k stars
+
+Microsoft's Fluent UI for the web: React v9 and v8 components and web components, with a token package and light, dark and high-contrast theme builders.
+
+Our verdict: Reads as Microsoft 365: Segoe UI, brand blue #0f6cbd, 4px radius, semibold buttons; the Teams theme is indigo. Code is MIT, but its fonts and icons fall under a separate assets licence.
+
+To make it yours: Build the theme with createLightTheme and createDarkTheme from your own BrandVariants instead of brandWeb, and override fontFamilyBase. Check the assets licence before shipping Segoe UI or Fluent icons.
+
 ### [radix-ui/primitives](https://github.com/radix-ui/primitives)
 
 ui-library · license: MIT · 19.8k stars
@@ -141,6 +201,16 @@ Unstyled, accessible React primitives in 59 packages, such as Dialog, Checkbox a
 Our verdict: Ships no CSS, so it adds none of the tells. Its dialog traps focus and hides the rest of the page from screen readers. Agents usually meet it through shadcn/ui, whose theme sets the look.
 
 To make it yours: Style the parts from your own tokens, using data-state for open and checked states. If you use it through shadcn/ui, change that theme rather than the primitive.
+
+### [tusen-ai/naive-ui](https://github.com/tusen-ai/naive-ui)
+
+ui-library · license: MIT · 18.6k stars
+
+Vue 3 component library with 90+ components and a typed theme system: you pass a theme-overrides object in JavaScript, no CSS build step.
+
+Our verdict: Avoids most tells: green #18a058, 3px radius, bordered cards with shadow only on hover. The font is a system stack and the green marks it as Naive UI, so set fontFamily and primaryColor.
+
+To make it yours: Pass themeOverrides.common with your own primaryColor (and its Hover and Pressed values) and a fontFamily that is not the system stack. Set borderRadius there too if 3px does not fit.
 
 ### [uikit/uikit](https://github.com/uikit/uikit)
 
@@ -162,6 +232,16 @@ Our verdict: Ships no CSS, so it adds none of the tells. Its own docs demos use 
 
 To make it yours: Style it from your own tokens through className, which also accepts a function of state, and through the data attributes it sets, such as data-disabled. If you use it through shadcn/ui, change that theme instead.
 
+### [unovue/shadcn-vue](https://github.com/unovue/shadcn-vue)
+
+ui-library · license: MIT · 10.9k stars
+
+Vue port of shadcn/ui: components copied into your app, built on Reka UI and Tailwind, with a CLI, eight style presets and a theme registry.
+
+Our verdict: Default config is the generic look: Inter, headings inherit the body font, Lucide, near-black neutral primary, 0.625rem radius. It ships 8 styles and 24 fonts; nothing changes until you choose.
+
+To make it yours: Change --primary off near-black and set --radius in your CSS. Choose a font other than Inter and a separate fontHeading, and switch iconLibrary from lucide.
+
 ### [themesberg/flowbite](https://github.com/themesberg/flowbite)
 
 css-framework · license: MIT · 9.4k stars
@@ -171,6 +251,16 @@ Tailwind CSS component library: HTML snippets with class strings, a Tailwind plu
 Our verdict: Has real tokens and four alternate themes. The default is the generic look: Inter, a blue-700 brand, gray neutrals, a 12px base radius, and gradient button snippets that run purple-600 to blue-500.
 
 To make it yours: Start from the minimal or enterprise theme file, or edit src/themes/default.css: replace --font-sans and the --color-brand* steps, and cut --radius-base from 12px. Skip the gradient button variants.
+
+### [huntabyte/shadcn-svelte](https://github.com/huntabyte/shadcn-svelte)
+
+ui-library · license: MIT · 9.3k stars
+
+Community Svelte port of shadcn/ui: components you copy into your app, styled with Tailwind, with a CLI and eight style presets.
+
+Our verdict: Default config is Inter, Lucide, neutral theme, 0.625rem radius; the Vega style gives rounded-xl cards with a ring and shadow-xs. A clean base that reads as generic until you set colour, font and radius.
+
+To make it yours: Change --primary and --radius in your app.css theme, and pick a font other than Inter. Switch iconLibrary from lucide, or use the Hugeicons preset.
 
 ### [radix-ui/themes](https://github.com/radix-ui/themes)
 
@@ -192,6 +282,26 @@ Our verdict: Unstyled core with careful focus handling, so it adds none of the t
 
 To make it yours: Style the core with your own CSS against data-focus-visible and ARIA attributes. With @ariakit/tailwind, set --color-*, --radius-* and --hue-* in your @theme. Plus examples need their own licence.
 
+### [uswds/uswds](https://github.com/uswds/uswds)
+
+design-system · license: CC0-1.0, OFL-1.1 and Apache-2.0 · 7.3k stars
+
+U.S. Web Design System code: Sass settings, tokens and components for federal websites; the guidance lives in the separate uswds/uswds-site repo.
+
+Our verdict: Distinct by default: Source Sans Pro body, Merriweather headings, blue-60v primary, 4px buttons, 8px cards, 4px focus outline. Every setting is a $theme- Sass variable. Guidance has per-component a11y tests.
+
+To make it yours: Change $theme-color-primary-family and $theme-color-primary, and set $theme-font-type-sans and $theme-font-role-heading; the Merriweather headings are the most recognisable federal tell.
+
+### [nuxt/ui](https://github.com/nuxt/ui)
+
+ui-library · license: MIT · 7.1k stars
+
+Vue and Nuxt component library built on Reka UI, Tailwind CSS and Tailwind Variants, themed through app.config colours and --ui- CSS variables.
+
+Our verdict: Accessible Reka base, but the defaults sit near the generic look: Lucide icons, slate neutrals, green primary, system sans. Radius is small (0.25rem base). Change colours, font and icon set together.
+
+To make it yours: Set ui.colors.primary and ui.colors.neutral in app.config.ts away from green and slate, and change --ui-radius. Replace the Lucide names in ui.icons and set a font with Tailwind's --font-sans.
+
 ### [htmlstreamofficial/preline](https://github.com/htmlstreamofficial/preline)
 
 css-framework · license: MIT plus Preline fair-use terms · 6.6k stars
@@ -202,6 +312,16 @@ Our verdict: Clean semantic tokens and real keyboard and ARIA work in its plugin
 
 To make it yours: Copy css/themes/theme.css and move --primary-50..950 off the blue scale, then change --background, --foreground and --border. Set --font-custom-default to a chosen face.
 
+### [skeletonlabs/skeleton](https://github.com/skeletonlabs/skeleton)
+
+ui-library · license: MIT · 6.1k stars
+
+Tailwind-based design system with Svelte and React components and 24 bundled themes, switched with a data-theme attribute.
+
+Our verdict: Themes are its strength: 24 ship in the package, from Catppuccin to Vintage. Cerberus, the install default, is system-ui, bold headings, blue primary, 0.5rem radius, no card shadow. Pick or generate a theme.
+
+To make it yours: Pick or generate a theme other than Cerberus and set data-theme to it. Then set --typo-heading--font-family and --typo-base--font-family, which Cerberus leaves at system-ui.
+
 ### [argyleink/open-props](https://github.com/argyleink/open-props)
 
 css-framework · license: MIT · 5.6k stars
@@ -211,6 +331,26 @@ A library of CSS custom properties (colours, font stacks, sizes, shadows, radii,
 Our verdict: Useful against the generic look: named font stacks by style, drawn and blob radii, tunable shadow colour. Its optional normalize is opinionated (900-weight headings, indigo-7 links) and easy to skip.
 
 To make it yours: Use the props without extra/normalize. Pick a non-system stack such as --font-transitional or --font-industrial for headings, and set --shadow-color to a tint from your own palette.
+
+### [primer/react](https://github.com/primer/react)
+
+design-system · license: MIT · 3.9k stars
+
+React implementation of GitHub's Primer design system; colour, size and type tokens come from the separate primer/primitives package.
+
+Our verdict: Looks like GitHub: Mona Sans then system fonts, green primary button, 6px radius, focus outlines on every button. Outside developer tools it borrows GitHub's look; its design-guidance repo is archived.
+
+To make it yours: Override the Primer CSS variables, starting with --button-primary-bgColor-rest and the font stack, and change --borderRadius-medium. Without that, the result reads as a GitHub page.
+
+### [shoelace-style/webawesome](https://github.com/shoelace-style/webawesome)
+
+ui-library · license: MIT · 1.4k stars
+
+Framework-agnostic web components built with Lit by the Font Awesome team; the successor to Shoelace, with a free core and a paid Pro tier.
+
+Our verdict: Good accessibility (3px focus ring) and a scale-based theme. Defaults are safe: system sans, blue #0071ec, gray neutrals, 12px card radius with a small shadow. Change the brand colour and heading font.
+
+To make it yours: Put a different .wa-brand-* class on the root (or set the --wa-color-brand-* scale) and give --wa-font-family-heading its own face. Adjust --wa-border-radius-scale to move all radii at once.
 
 ## For a narrow case
 
@@ -253,6 +393,16 @@ Minimal CSS framework that styles semantic HTML with few or no classes. 20 colou
 Our verdict: Good for semantic, classless pages, with a small 0.25rem radius and an azure primary. The wide seven-layer card shadow and slate/zinc greys lean generic. Archived, so no fixes will come.
 
 To make it yours: Set $theme-color to a less common option such as pumpkin, jade or sand, and override --pico-font-family and --pico-card-box-shadow. Fork it if you need fixes.
+
+### [primefaces/primevue](https://github.com/primefaces/primevue)
+
+ui-library · license: MIT · 14.5k stars
+
+Vue UI suite with styled presets (Aura, Lara, Nora, Material) or unstyled mode; this repository now receives security fixes only.
+
+Our verdict: Aura, the default preset, is Tailwind's palette: emerald primary, slate and zinc surfaces, 12px card radius. The repo is security-fixes only and new work moved to PrimeUI, so check the licence of new versions.
+
+To make it yours: Override the Aura semantic primary (emerald) and colorScheme.light.surface (slate) with your own palettes, and lower the card borderRadius from {border.radius.xl}. Set a font on the page, since the preset sets none.
 
 ### [jdan/98.css](https://github.com/jdan/98.css)
 

@@ -6,6 +6,10 @@ Each library was judged against the tells of a generated interface that the desi
 
 Evidence is `none` for every entry in this area. These libraries make no claim to avoid generic output, so there is nothing of that kind to test.
 
+Some libraries keep their tokens or guidance in a companion repository, which was read too and has no entry of its own: primefaces/primeuix (the Aura preset), primer/primitives, alphagov/govuk-design-system, uswds/uswds-site (tree only), carbon-design-system/carbon-website (README and tree, archived) and primer/design (tree only, archived). The usage terms of the GDS Transport font were not found in the GOV.UK files read.
+
+Shopify/polaris now redirects to an archived repository whose README deprecates the React library, and no public repository was found for the Polaris web components. Its licence limits use to apps that work with Shopify. It is left out. shoelace-style/shoelace is archived, so its successor, shoelace-style/webawesome, is listed instead.
+
 Several repositories ship files written for coding agents: daisyUI (AGENTS.md files, `.codex/agents`, `skills/`), Flowbite (llms.txt and about 818 files under `assets/agentic`), Preline (`skills/theme-generator/SKILL.md`), Yeti (llms.txt), shadcn/ui and HeroUI (skill folders). They were read as data and not followed.
 
 ## CSS frameworks
@@ -411,4 +415,242 @@ Files read: README.md (about 10.9 KB; first 60 lines); packages/core/src/common/
 - packages/core/src/common/_mixins.scss: the focus-outline mixin draws a 2px solid outline with a 2px offset.
 - packages/core/src/context/theme/customThemeToBlueprintTokens.ts: a theme object with fields such as borderRadius and colors.primary is mapped to --bp-* tokens.
 - packages/core/package.json: version 6.24.0.
+
+
+## Design systems and Vue, Svelte and web component kits
+
+### vuetifyjs/vuetify
+
+ui-library, notable. License: MIT. 41,058 stars, last push 2026-12-08.
+
+Files read: README.md (about 300 lines, mostly install and sponsor text); LICENSE.md (about 20 lines); packages/vuetify/src/composables/theme.ts (about 680 lines, read the default light and dark themes); packages/vuetify/src/styles/settings/_variables.scss (about 360 lines); packages/vuetify/src/styles/settings/_elevations.scss (about 30 lines); packages/vuetify/src/components/VBtn/_variables.scss (about 95 lines); packages/vuetify/src/components/VBtn/VBtn.tsx (about 330 lines, searched); packages/vuetify/src/components/VBtn/VBtn.sass (about 275 lines, searched); packages/vuetify/src/components/VCard/_variables.scss (about 120 lines).
+
+- The API reports the licence as NOASSERTION; LICENSE.md is the MIT text, copyright Vuetify, LLC.
+- Default theme is 'system'. Light primary is #1867C0, secondary #48A9A6, background and surface #FFFFFF; dark primary is #2196F3 on background #121212 (composables/theme.ts).
+- Body font is var(--v-font-body, 'Roboto', sans-serif); heading font defaults to the body font through --v-font-heading (settings/_variables.scss).
+- The type scale uses Material 3 role names; all display and headline roles and title-large are weight 400, title-medium and labels are 500, and no role is bolder (settings/_variables.scss).
+- $border-radius-root is 4px; 'lg' is 8px and 'xl' is 24px; rounded buttons use the 'xl' value (settings/_variables.scss, VBtn/_variables.scss).
+- VBtn defaults to the 'elevated' variant with elevation 1, 2 on hover; buttons are 36px high with no text-transform (VBtn.tsx, VBtn/_variables.scss).
+- Cards use the 4px root radius, elevation 1 and elevation 3 on hover (VCard/_variables.scss). Shadows are two-layer Material key and ambient shadows (_elevations.scss).
+- VBtn sets aria-busy while loading and draws a 2px focus-visible outline with 2px offset (VBtn.tsx, VBtn.sass).
+- Last push 2026-12-08; not archived (GitHub API).
+
+### element-plus/element-plus
+
+ui-library, notable. License: MIT. 27,899 stars, last push 2026-12-08.
+
+Files read: README.md (about 150 lines); packages/theme-chalk/src/common/var.scss (about 1720 lines, searched for colour, radius, shadow, font and card maps); packages/theme-chalk/src/var.scss (about 80 lines); packages/theme-chalk/src/dark/var.scss (about 220 lines, searched); packages/theme-chalk/src/button.scss (about 320 lines, searched); packages/theme-chalk/src/card.scss (about 50 lines); packages/components/card/src/card.ts (about 100 lines); packages/components/card/src/card.vue (searched for shadow).
+
+- Primary is #409eff; success #67c23a, warning #e6a23c, danger #f56c6c, info #909399 (theme-chalk/src/common/var.scss).
+- Text greys are #303133, #606266, #909399 and #a8abb2 (common/var.scss).
+- Default font stack starts 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial (common/var.scss). Primary font weight is 500 (src/var.scss).
+- Border radius map: base 4px, small 2px, round 20px, circle 100% (common/var.scss).
+- Card: 1px border, 4px radius, 20px padding. The shadow prop defaults to undefined, but card.vue falls back to 'always', which applies box-shadow-light (0 0 12px at 12% black) (common/var.scss, card.scss, card.ts, card.vue).
+- Buttons draw a 2px focus-visible outline (button.scss).
+- Dark page background is #0a0a0a and default dark background #141414 (dark/var.scss).
+- Theming runs through SCSS maps compiled into --el- CSS custom properties (src/var.scss).
+
+### tusen-ai/naive-ui
+
+ui-library, notable. License: MIT. 18,636 stars, last push 2026-11-14.
+
+Files read: README.md (about 95 lines); src/_styles/common/_common.ts (about 30 lines); src/_styles/common/light.ts (about 200 lines); src/_styles/common/dark.ts (about 200 lines, searched); src/card/styles/light.ts (about 70 lines) and src/card/styles/_common.ts (about 12 lines); src/card/src/styles/index.cssr.ts (about 270 lines, searched); src/button/styles/light.ts (about 250 lines, searched); src/button/src/Button.tsx (about 700 lines, searched).
+
+- Font stack is v-sans, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; weights are 400 and 500 for strong (common/_common.ts).
+- Border radius is 3px, small 2px; all button sizes use the same radius (common/_common.ts, button/styles/light.ts).
+- Light primary is #18a058 (green), info #2080f0; dark primary is #63e2b7 (common/light.ts, common/dark.ts).
+- Light border colour is rgb(224, 224, 230) and divider rgb(239, 239, 245) (common/light.ts).
+- boxShadow1 is a three-layer soft shadow; cards apply it only when hoverable and hovered (common/light.ts, card/src/styles/index.cssr.ts).
+- README says it has more than 90 components and themes through a JS overrides object, with no less, sass or CSS variables needed.
+- Button has a focusable prop and handles the Enter key itself (Button.tsx).
+
+### primefaces/primevue
+
+ui-library, niche. License: MIT. 14,454 stars, last push 2026-12-03.
+
+Files read: README.md (about 30 lines); packages/themes/README.md (1 line) and packages/themes/src/presets/aura/base/index.js (re-export only); primefaces/primeuix: packages/themes/src/presets/aura/base/index.ts (about 400 lines); primefaces/primeuix: packages/themes/src/presets/aura/card/index.ts (about 35 lines); primefaces/primeuix: packages/themes/src/presets/aura/button/index.ts (about 500 lines, searched); packages/primevue/src/button/Button.vue (about 110 lines); packages/mcp/README.md (about 320 lines, first 20 read).
+
+- README says the repository is no longer under active development, gets security fixes only, and that PrimeVue continues under PrimeUI; it says existing MIT releases stay MIT.
+- The preset files live in primefaces/primeuix; packages/themes in this repo re-exports them.
+- Aura primary maps to Tailwind emerald (500 is #10b981); light surfaces map to slate, dark surfaces to zinc (primeuix aura/base/index.ts).
+- Aura radius scale is sm 4px, md 6px, lg 8px, xl 12px; cards use xl (12px) with a small two-layer shadow (aura/base, aura/card).
+- Buttons use the form-field radius; rounded buttons use 2rem; label weight 500 (aura/button).
+- Focus ring is 1px solid primary with 2px offset and no shadow (aura/base).
+- No font family is set in the Aura base preset; text inherits the page font (aura/base/index.ts).
+- Button.vue builds a default aria-label from label and badge (Button.vue).
+- packages/mcp is an MCP server that serves component docs to AI assistants; its README contains install commands, which I did not run.
+
+### nuxt/ui
+
+ui-library, notable. License: MIT. 7,132 stars, last push 2026-12-08.
+
+Files read: README.md (about 160 lines); AGENTS.md (about 150 lines, first 30 read; it is guidance for agents contributing to the repo, not followed); src/runtime/index.css (about 75 lines); src/utils/defaults.ts (about 50 lines); src/module.ts (about 410 lines, searched); src/templates.ts (about 450 lines, searched); src/runtime/plugins/colors.ts (about 120 lines, first 50 read); src/theme/button.ts (about 170 lines, first 40 read); src/theme/card.ts (about 30 lines); src/theme/icons.ts (about 50 lines).
+
+- Default colours: primary 'green', secondary 'blue', neutral 'slate' (src/utils/defaults.ts).
+- Neutral can be slate, gray, zinc, neutral, stone, taupe, mauve, mist or olive (src/templates.ts).
+- --ui-radius is 0.25rem; Tailwind radius tokens are multiples of it, so rounded-md is 0.375rem and rounded-lg 0.5rem (runtime/index.css, templates.ts).
+- Buttons are rounded-md, font-medium; cards are rounded-lg with a ring outline by default (theme/button.ts, theme/card.ts).
+- Every default icon is from Lucide, for example i-lucide-arrow-down (theme/icons.ts).
+- @nuxt/fonts is on by default with weights 400 to 700; no font family is set by the library (module.ts).
+- Chart colours 2 to 6 are blue, violet, amber, rose and cyan (runtime/index.css).
+- The docs folder has pages on an MCP server, llms.txt and agent skills (repository tree).
+
+### unovue/shadcn-vue
+
+ui-library, notable. License: MIT. 10,890 stars, last push 2026-12-06.
+
+Files read: README.md (about 25 lines); apps/v4/registry/config.ts (about 500 lines, searched); apps/v4/registry/themes.ts (about 1090 lines, neutral theme read); apps/v4/registry/base-colors.ts (7 lines); apps/v4/registry/fonts.ts (about 290 lines, names read); apps/v4/registry/styles/style-nova.css (about 1680 lines, button, card and input rules read); apps/v4/registry/bases/reka/ui/button/Button.vue (about 30 lines); apps/v4/registry/new-york-v4/ui/card/Card.vue (about 20 lines).
+
+- DEFAULT_CONFIG: base reka, style nova, baseColor neutral, theme neutral, iconLibrary lucide, font inter, fontHeading inherit, radius default (registry/config.ts).
+- Neutral theme: primary oklch(0.205 0 0), background oklch(1 0 0), border oklch(0.922 0 0), --radius 0.625rem; charts are five greys (registry/themes.ts).
+- Base colours offered: neutral, stone, zinc, mauve, olive, mist, taupe (base-colors.ts).
+- Radius options: default, none, small 0.45rem, medium 0.625rem, large 0.875rem (config.ts).
+- Styles: luma, lyra, maia, mira, nova, rhea, sera, vega (registry/styles).
+- Nova: buttons rounded-lg, h-8, font-medium, 3px focus ring; cards rounded-xl with ring-1 and no shadow (style-nova.css).
+- fonts.ts lists 24 fonts, including Geist, Inter, Playfair Display, IBM Plex Sans and Space Grotesk.
+
+### huntabyte/shadcn-svelte
+
+ui-library, notable. License: MIT. 9,274 stars, last push 2026-11-30.
+
+Files read: README.md (about 55 lines); docs/src/lib/registry/config.ts (about 310 lines); docs/src/lib/registry/themes.ts (about 1090 lines, neutral theme searched); docs/src/lib/registry/styles/style-vega.css (about 1830 lines, button, card and input rules read); docs/src/lib/registry/ui/button/button.svelte (about 80 lines); docs/src/lib/registry/ui/card/card.svelte (about 20 lines).
+
+- DEFAULT_CONFIG: style vega, baseColor neutral, theme neutral, chartColor neutral, iconLibrary lucide, font inter, radius default (registry/config.ts).
+- The 'vega' preset pairs Vega with Lucide and Geist Sans; 'nova' pairs Nova with Hugeicons and Inter (registry/config.ts).
+- Neutral theme --radius is 0.625rem (registry/themes.ts).
+- Vega: buttons rounded-md with a 3px focus ring; cards rounded-xl, ring-1 at 10% foreground, shadow-xs; inputs h-9 with shadow-xs (style-vega.css).
+- Components hold only class hooks such as cn-button and cn-card; the style CSS sets the look (button.svelte, card.svelte).
+
+### skeletonlabs/skeleton
+
+ui-library, notable. License: MIT. 6,098 stars, last push 2026-12-08.
+
+Files read: README.md (about 45 lines); packages/skeleton/src/base/theme.css (about 730 lines, searched); packages/skeleton/src/base/globals.css (about 90 lines, searched); packages/skeleton/src/themes/cerberus.css (about 250 lines); packages/skeleton/src/themes/catppuccin.css, nouveau.css, terminus.css, vintage.css, modern.css (font, radius and primary lines only); packages/skeleton/src/utilities/buttons.css (about 180 lines, searched); packages/skeleton/src/utilities/cards.css (about 20 lines); sites/skeleton.dev/src/content/docs/get-started/installation/sveltekit.mdx (about 90 lines, searched).
+
+- The SvelteKit install guide imports the Cerberus theme and sets data-theme='cerberus' (installation/sveltekit.mdx).
+- Cerberus: base font system-ui, heading weight bold, --radius-base and --radius-container 0.5rem, primary-500 oklch(0.57 0.21 258.29), a blue; surfaces are greys with zero chroma (themes/cerberus.css).
+- The card utility sets only the container radius and a hover brightness change; no shadow (utilities/cards.css).
+- Other themes vary: Terminus and Vintage use an Avenir/Montserrat stack, Vintage adds an Optima heading stack, Modern's primary is a pink (hue 354) (themes/*.css).
+- globals.css carries a comment telling authors never to disable focus outlines.
+- Theme files are plain CSS custom properties such as --typo-heading--font-family and --color-primary-500 (base/theme.css).
+
+### shoelace-style/webawesome
+
+ui-library, notable. License: MIT. 1,426 stars, last push 2026-12-03.
+
+Files read: README.md (about 115 lines); LICENSE.md (about 10 lines); packages/webawesome/src/styles/themes/default.css (about 380 lines); packages/webawesome/src/styles/color/palettes/default.css (about 150 lines, searched); packages/webawesome/src/styles/color/variants/brand.css and neutral.css (first lines); packages/webawesome/src/components/card/card.styles.ts (about 145 lines, searched); packages/webawesome/src/components/button/button.styles.ts (about 370 lines, searched).
+
+- shoelace-style/shoelace is archived (GitHub API) and its description points to Web Awesome; webawesome is the maintained repository.
+- LICENSE.md is MIT, copyright Fonticons, Inc. The repo description advertises a Pro upgrade; README names webawesome-pro.
+- Fonts: body ui-sans-serif, system-ui, sans-serif; heading uses the body family; longform ui-serif (themes/default.css).
+- Weights: heading 600, actions 500, body 400 (themes/default.css).
+- Radius scale: s 0.1875rem, m 0.375rem, l 0.75rem; panels (cards) use l, form controls m; all multiplied by --wa-border-radius-scale (themes/default.css).
+- Default brand is blue (blue-50 #0071ec) and neutral is gray (color/variants/brand.css, neutral.css, palettes/default.css).
+- Cards have a panel border and --wa-shadow-s (card.styles.ts).
+- Focus ring is solid, 0.1875rem (3px) wide, brand-60, offset 1px (themes/default.css).
+- Free themes in src: default, awesome, shoelace (styles/themes).
+
+### ionic-team/ionic-framework
+
+ui-library, notable. License: MIT. 52,796 stars, last push 2026-12-08.
+
+Files read: README.md (about 100 lines); core/src/themes/ionic.theme.default.scss (about 145 lines); core/src/themes/ionic.globals.scss (about 85 lines, searched); core/src/css/core.scss (about 490 lines, searched); core/src/css/typography.scss (about 115 lines, searched); core/src/components/button/button.ios.vars.scss (about 150 lines) and button.md.vars.scss (about 120 lines); core/src/components/card/card.ios.vars.scss (about 35 lines) and card.md.vars.scss (about 30 lines); core/src/components/button/button.tsx (about 410 lines, searched).
+
+- Default colours: primary #0054e9, secondary #0163aa, tertiary #6030ff (ionic.theme.default.scss).
+- iOS mode font is -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Roboto'; Material mode is 'Roboto', 'Helvetica Neue' (core.scss).
+- iOS buttons: 14px radius, weight 500. Material buttons: 4px radius, weight 500, uppercase, Material elevation shadow (button.ios.vars.scss, button.md.vars.scss).
+- iOS cards: 8px radius, shadow 0 4px 16px at 12% black. Material cards: 4px radius, Material shadow (card.ios.vars.scss, card.md.vars.scss).
+- Button forwards aria attributes from the host and keeps aria-label and aria-pressed in sync (button.tsx).
+- Packages include angular, react, vue and their routers (repository tree).
+
+### carbon-design-system/carbon
+
+design-system, core. License: Apache-2.0. 9,679 stars, last push 2026-12-08.
+
+Files read: README.md (about 105 lines); packages/type/src/fontFamily.ts (about 40 lines); packages/type/src/styles.ts (about 515 lines, searched); packages/themes/src/index.ts (about 130 lines); packages/themes/tokens/themes/white/theme.tokens.json (about 2770 lines, parsed for key tokens); packages/themes/tokens/themes/white/button.tokens.json (about 90 lines); packages/styles/scss/components/button/_button.scss (about 590 lines, searched); packages/styles/scss/components/button/_vars.scss (about 90 lines) and _radius.scss (about 80 lines); packages/styles/scss/components/tile/_tile.scss (about 755 lines, searched); packages/styles/scss/_config.scss (searched for prefix); docs/guides/accessibility.md (about 230 lines, headings) and docs/guides/colors.md (about 175 lines, headings); `carbon-design-system/carbon-website: README.md and the tree under src/pages/guidelines`.
+
+- Sans stack is 'IBM Plex Sans', system-ui, -apple-system; mono is 'IBM Plex Mono' (packages/type/src/fontFamily.ts).
+- Themes are white, g10, g90 and g100 (packages/themes/src/index.ts).
+- White theme: background white, layer-01 gray 10, border-subtle gray 20 and 30, text-primary gray 100, link-primary and focus blue 60 (white/theme.tokens.json).
+- button-primary is blue 60 (white/button.tokens.json).
+- $button-border-radius is 0; an enable-v12-release feature flag switches the fallback to $border-radius-max (button/_vars.scss, button/_radius.scss).
+- Plain tiles use the layer colour and a focus outline with no radius or shadow; tiles marked as AI get a gradient, an inner shadow and a drop shadow, and 'rounded' decorator variants use $spacing-03 radius (tile/_tile.scss).
+- The white theme has AI tokens such as ai-aura-start (blue 50 at 10% alpha) fading to transparent white: a blue glow reserved for AI features (white/theme.tokens.json).
+- CSS custom properties use the 'cds' prefix (styles/scss/_config.scss).
+- docs/guides/accessibility.md covers AVT1 and AVT2 audits, keyboard testing and screen magnifier testing.
+- Content guidance (action labels, writing style) and accessibility guidance (colour, keyboard, developers) are in carbon-website, which is archived; its README says the site moved to PayloadCMS.
+
+### microsoft/fluentui
+
+design-system, notable. License: MIT. 20,453 stars, last push 2026-12-08.
+
+Files read: README.md (about 70 lines); LICENSE (about 20 lines); packages/tokens/src/global/fonts.ts (about 45 lines); packages/tokens/src/global/borderRadius.ts (about 15 lines); packages/tokens/src/global/brandColors.ts (about 75 lines); packages/tokens/src/alias/lightColor.ts (about 190 lines, searched); packages/tokens/src/themes/web/lightTheme.ts (5 lines); packages/react-components/react-button/library/src/components/Button/useButtonStyles.styles.ts (about 600 lines, searched); packages/react-components/react-card/library/src/components/Card/useCardStyles.styles.ts (about 500 lines, searched); packages/react-components/react-card/library/src/components/Card/useCard.ts (searched for defaults).
+
+- The API reports NOASSERTION; LICENSE is MIT with a note that fonts and icons are under a separate assets licence (LICENSE, README).
+- fontFamilyBase starts 'Segoe UI', 'Segoe UI Web (West European)', then -apple-system, Roboto (global/fonts.ts).
+- Radius scale runs 0, 2, 4, 6, 8, 12, 16, 24, 32, 40px and circular (global/borderRadius.ts).
+- webLightTheme is createLightTheme(brandWeb); brandWeb step 80 is #0f6cbd. The Teams brand ramp step 80 is #5b5fc7 (themes/web/lightTheme.ts, global/brandColors.ts).
+- colorBrandBackground maps to brand 80; neutral foreground is grey 14 on white (alias/lightColor.ts).
+- Buttons: borderRadiusMedium (4px), weight semibold, custom focus indicator from react-tabster (useButtonStyles.styles.ts).
+- Cards default to appearance 'filled' and size 'medium': 12px padding, borderRadiusMedium (4px), shadow4, and shadow8 on hover when interactive (useCardStyles.styles.ts, useCard.ts).
+- The tree has accessibility concept pages and accessibility scenario stories under apps/public-docsite-v9 (not read).
+- The repo holds contributor agent skills under .agents/skills (not read).
+
+### primer/react
+
+design-system, notable. License: MIT. 3,949 stars, last push 2026-12-08.
+
+Files read: README.md (about 55 lines); packages/react/src/Button/ButtonBase.module.css (about 730 lines, searched); packages/react/src/BaseStyles.module.css (about 80 lines); primer/primitives: src/tokens/functional/size/radius.json5 (about 90 lines); primer/primitives: src/tokens/functional/typography/font-stack.json5 (about 60 lines); primer/primitives: src/tokens/functional/typography/typography.json5 (searched); primer/primitives: src/tokens/component/button.json5 (about 3100 lines, primary entries searched); `primer/design: repository tree under content/`.
+
+- Font stacks start 'Mona Sans VF', then -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans' (primitives font-stack.json5).
+- Radius: small 3px, medium 6px, large 12px, full 9999px (primitives radius.json5).
+- Buttons use --borderRadius-medium and medium text weight; the default button has a resting shadow token; focus uses a focusOutline mixin (ButtonBase.module.css).
+- Primary button background is base.color.green.9 (primitives component/button.json5).
+- primer/design, which holds foundations (content, colour, typography), accessibility guides and UI patterns such as empty states and degraded experiences, is archived (GitHub API, tree).
+- The repo holds contributor agent skills under .agents/skills, including a11y-debugging (not read).
+
+### Shopify/polaris-react-archive
+
+design-system, niche. License: LicenseRef-Shopify-Polaris. 6,143 stars, last push 2026-09-11, archived.
+
+Files read: README.md (about 80 lines); LICENSE.md (about 27 lines); polaris-tokens/src/themes/base/font.ts (about 155 lines, searched); polaris-tokens/src/themes/base/border.ts (about 75 lines, searched); polaris-tokens/src/themes/base/color.ts (about 1220 lines, searched); polaris-tokens/src/themes/base/shadow.ts (about 120 lines, searched); polaris-tokens/src/size.ts (about 35 lines); polaris-react/src/components/Card/Card.tsx (about 65 lines); polaris-react/src/components/Button/Button.module.css (about 400 lines, searched); `Repository tree under polaris.shopify.com/content`.
+
+- Shopify/polaris redirects to Shopify/polaris-react-archive, which is archived (GitHub API).
+- README says the React library is deprecated, takes no contributions, and that Polaris Web Components were released on 1 October 2025 for Shopify app development. A GitHub search of the Shopify org found no public repository for them.
+- LICENSE.md is MIT text plus a clause limiting use to apps that integrate with Shopify, and requiring standalone apps to look different from Shopify products.
+- font-family-sans starts 'Inter', then -apple-system, 'San Francisco', 'Segoe UI', Roboto (themes/base/font.ts).
+- color-bg-fill-brand and color-text are gray 15, a near-black (themes/base/color.ts).
+- Cards use radius 300 (12px) above the sm breakpoint; buttons use radius 200 (8px) (Card.tsx, Button.module.css, size.ts).
+- Shadows are low: shadow-100 is 0 1px 0 at 7% (themes/base/shadow.ts).
+- Guidance in the tree: content pages on alternative text, error messages, grammar, inclusive language and naming; foundations on accessibility, experience values, internationalization and information architecture.
+
+Left out: Archived and unmaintained. The licence limits use to apps that work with Shopify, and the replacement (Polaris Web Components) has no public repository that I found. Its content guidance could be cited as a source instead.
+
+### alphagov/govuk-frontend
+
+design-system, core. License: MIT. 1,486 stars, last push 2026-12-08.
+
+Files read: README.md (about 85 lines); LICENSE.txt (about 20 lines); packages/govuk-frontend/src/govuk/settings/_typography-font.scss (about 50 lines); packages/govuk-frontend/src/govuk/settings/_colours-functional.scss (about 190 lines); packages/govuk-frontend/src/govuk/settings/_colours-palette--internal.scss (about 125 lines, searched); packages/govuk-frontend/src/govuk/components/button/_index.scss (10 lines), _settings.scss (about 35 lines), _mixin.scss (about 230 lines, searched); alphagov/govuk-design-system: src/components/button/index.md (about 130 lines, headings), src/styles/type-scale/index.md (about 325 lines, searched), repository tree.
+
+- Font is 'GDS Transport', arial, sans-serif; @font-face is included only when GDS Transport is in the stack (settings/_typography-font.scss). I did not find the font's usage terms in the files I read.
+- Functional colours: brand is blue (#1d70b8), text black (#0b0c0c), focus yellow (#ffdd00) with black focus text, border black at tint 80 (settings/_colours-functional.scss, _colours-palette--internal.scss).
+- Button background is the palette green (#0f7a52), border-radius 0, with a solid bottom box-shadow the width of a form border (button/_settings.scss, button/_mixin.scss).
+- Focus on buttons switches to the yellow focus colour with an inset ring (button/_mixin.scss).
+- README says using Frontend helps a service meet WCAG 2.2 AA but teams must still test, and links to an accessibility statement.
+- govuk-design-system has 37 component pages and 35 pattern pages; the button page has 'When to use', 'How it works' and 'Research on this component' sections. It also has accessibility strategy, WCAG 2.2 and continuous research pages (repository tree, button/index.md).
+- Override maps such as $govuk-functional-colours and $govuk-font-family are !default (settings files).
+
+### uswds/uswds
+
+design-system, notable. License: CC0-1.0 AND OFL-1.1 AND Apache-2.0. 7,260 stars, last push 2026-12-08.
+
+Files read: README.md (about 570 lines, first part); LICENSE.md (about 85 lines); packages/uswds-core/src/styles/settings/_settings-typography.scss (about 430 lines, searched); packages/uswds-core/src/styles/settings/_settings-color.scss (about 150 lines, searched); packages/uswds-core/src/styles/settings/_settings-components.scss (about 225 lines, searched); packages/uswds-core/src/styles/settings/_settings-spacing.scss and _settings-general.scss (searched); packages/uswds-core/src/styles/variables/border-radius.scss (about 20 lines); packages/uswds-core/src/styles/tokens/units/spacing.scss (first 20 lines); packages/usa-button/src/styles/_usa-button.scss (about 240 lines, searched); packages/usa-card/src/styles/_usa-card.scss (about 350 lines, searched); `uswds/uswds-site: repository tree`.
+
+- The API reports NOASSERTION. LICENSE.md: GSA's own work is public domain in the US and CC0 worldwide; bundled fonts are OFL 1.1 and Material Icons and Roboto Mono are Apache 2.0.
+- Typefaces: sans source-sans-pro, serif merriweather, mono roboto-mono; roles: UI and body sans, headings serif (settings/_settings-typography.scss).
+- Colours: base family gray-cool, primary blue-60v, secondary red-50, warm accent orange-30v, cool accent cyan-30v (settings/_settings-color.scss).
+- Radius tokens: sm 2px, md 0.5 units (4px), lg 1 unit (8px); buttons use md and cards use lg (_settings-spacing.scss, _settings-components.scss, tokens/units/spacing.scss).
+- Buttons are bold; outline buttons use an inset box-shadow stroke (usa-button/_usa-button.scss).
+- Focus: blue-40v, solid, 0.5 units wide, no offset (_settings-general.scss).
+- uswds-site has per-component guidance pages, 44 accessibility-test files and a design principles page (uswds-site tree).
 

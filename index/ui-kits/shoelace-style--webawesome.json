@@ -1,0 +1,21 @@
+{
+  "repo": "shoelace-style/webawesome",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Framework-agnostic web components built with Lit by the Font Awesome team; the successor to Shoelace, with a free core and a paid Pro tier.",
+  "verdict": "Good accessibility (3px focus ring) and a scale-based theme. Defaults are safe: system sans, blue #0071ec, gray neutrals, 12px card radius with a small shadow. Change the brand colour and heading font.",
+  "make_it_yours": "Put a different .wa-brand-* class on the root (or set the --wa-color-brand-* scale) and give --wa-font-family-heading its own face. Adjust --wa-border-radius-scale to move all radii at once.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 1426,
+    "pushed": "2026-12-03",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

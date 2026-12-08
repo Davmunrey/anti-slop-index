@@ -1,0 +1,22 @@
+{
+  "repo": "uswds/uswds",
+  "domain": "ui-kits",
+  "kind": "design-system",
+  "tier": "notable",
+  "license": "CC0-1.0, OFL-1.1 and Apache-2.0",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "U.S. Web Design System code: Sass settings, tokens and components for federal websites; the guidance lives in the separate uswds/uswds-site repo.",
+  "verdict": "Distinct by default: Source Sans Pro body, Merriweather headings, blue-60v primary, 4px buttons, 8px cards, 4px focus outline. Every setting is a $theme- Sass variable. Guidance has per-component a11y tests.",
+  "make_it_yours": "Change $theme-color-primary-family and $theme-color-primary, and set $theme-font-type-sans and $theme-font-role-heading; the Merriweather headings are the most recognisable federal tell.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 7260,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

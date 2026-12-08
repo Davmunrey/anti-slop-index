@@ -14,7 +14,7 @@ Repositories that help an agent avoid generic output, grouped by area. Each one 
 
 <!-- areas:start -->
 
-191 entries in 13 areas. Star counts last refreshed 2026-12-08.
+206 entries in 13 areas. Star counts last refreshed 2026-12-08.
 
 | Area | Entries | What it covers |
 |---|---|---|
@@ -22,7 +22,7 @@ Repositories that help an agent avoid generic output, grouped by area. Each one 
 | [Documentation](docs.md) | 12 | READMEs and guides that read as generated: a wall of badges, emoji on every heading, a features list with no example, and pages that describe the code instead of the reader's task. |
 | [Code](code.md) | 19 | Agent-written code that is larger than the task: speculative abstractions, swallowed errors, comments that restate the line, tests that assert nothing. |
 | [Interface design](design.md) | 34 | Sites and apps with the default generated look: the same gradients, fonts, card grids and motion on every page. |
-| [UI kits and design systems](ui-kits.md) | 26 | The component libraries, CSS frameworks, design systems, icon sets and typefaces agents build with. Most look generic only because nobody changes the defaults, so each verdict names the defaults to change. |
+| [UI kits and design systems](ui-kits.md) | 41 | The component libraries, CSS frameworks, design systems, icon sets and typefaces agents build with. Most look generic only because nobody changes the defaults, so each verdict names the defaults to change. |
 | [Shipping and launch](shipping.md) | 12 | Apps an agent calls finished before they are: routes that never check who is asking, keys in the browser bundle, screens with no error state, backups nobody restored, and readiness claimed without proof. |
 | [Charts and diagrams](dataviz.md) | 7 | Charts left on library defaults or crowded with decoration, and diagrams that are identical boxes joined by glowing arrows. |
 | [Slides](slides.md) | 9 | Decks made of bullet walls, topic titles and stock layouts. |

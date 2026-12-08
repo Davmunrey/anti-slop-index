@@ -1,0 +1,21 @@
+{
+  "repo": "alphagov/govuk-frontend",
+  "domain": "ui-kits",
+  "kind": "design-system",
+  "tier": "core",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Code for the GOV.UK Design System: Sass, Nunjucks templates and JavaScript for building UK government services.",
+  "verdict": "The opposite of the AI look: square corners, yellow focus, green buttons with a hard bottom shadow. Guidance pages include research findings. The look is GOV.UK's own, so outside government it is borrowed.",
+  "make_it_yours": "Outside UK government, set $govuk-font-family away from GDS Transport and change the brand entry in $govuk-functional-colours. Keep the square, high-contrast patterns and the research-backed guidance.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 1486,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}

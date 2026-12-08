@@ -1,0 +1,22 @@
+{
+  "repo": "microsoft/fluentui",
+  "domain": "ui-kits",
+  "kind": "design-system",
+  "tier": "notable",
+  "license": "MIT; fonts and icons under a Microsoft assets licence",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Microsoft's Fluent UI for the web: React v9 and v8 components and web components, with a token package and light, dark and high-contrast theme builders.",
+  "verdict": "Reads as Microsoft 365: Segoe UI, brand blue #0f6cbd, 4px radius, semibold buttons; the Teams theme is indigo. Code is MIT, but its fonts and icons fall under a separate assets licence.",
+  "make_it_yours": "Build the theme with createLightTheme and createDarkTheme from your own BrandVariants instead of brandWeb, and override fontFamilyBase. Check the assets licence before shipping Segoe UI or Fluent icons.",
+  "evidence": "none",
+  "added": "2026-12-08",
+  "stats": {
+    "stars": 20453,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-08"
+  }
+}
