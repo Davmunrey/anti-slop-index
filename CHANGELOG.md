@@ -8,6 +8,7 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 - Four scorer rules that misfired on the eval replies were fixed: C009, W005, S004 and W004. Each gained should-not-match cases built from those replies, and the run was scored again. The notes on the run give both scorings.
 - A rule with `"scored": false` is a notice: its hits are listed under the score and never count. The first one, W022, lists a gap left for the writer to fill, such as a fact in square brackets.
 - The notes name two skill problems that the scorer cannot see: the slides skill swaps one default look for another, and the code skill drops error handling that one prompt needs. Each has an open issue.
+- The code skill no longer bans logging and carrying on in every case. It bans the failure the caller never learns of. In a rerun, all three word-count scripts reported each unreadable file and exited with a failure status. A change to the slides skill was tried and not adopted, and the rerun notes give both results.
 - `evals/run_evals.py` saves each reply's path relative to the run folder, and the notices for each reply.
 - The weekly refresh rebuilds the site as well as the README tables, and its pull request now shows the checks that `main` requires.
 

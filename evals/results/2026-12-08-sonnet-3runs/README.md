@@ -69,6 +69,8 @@ The fix to C009 has a cost that the totals hide. On the word-count prompt the ca
 
 The fixes close the issues for [C009](https://github.com/Davmunrey/anti-slop-index/issues/3), [W005](https://github.com/Davmunrey/anti-slop-index/issues/4) and [S004](https://github.com/Davmunrey/anti-slop-index/issues/5). The two skill problems have their own issues: [the look the slides skill settles on](https://github.com/Davmunrey/anti-slop-index/issues/6) and [the error handling the code skill drops](https://github.com/Davmunrey/anti-slop-index/issues/7).
 
+A [rerun of the arm with the skill](../2026-12-08-skill-rerun/README.md) tested a change to each skill. The code change fixed the word-count scripts and was adopted. The slides change moved the default look without removing it and was not.
+
 ## Limits
 
 One model, a small prompt set that we wrote ourselves, and replies produced in subagent sessions and not in clean processes. To repeat the run on your own account:

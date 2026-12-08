@@ -25,7 +25,7 @@ Agent-written code usually works and is usually larger than the task needed. Aim
 
 ## Failures
 
-11. Never hide a failure. No empty handler, no log-and-continue, no default value returned from a handler, no success reported after an error.
+11. Never hide a failure. No empty handler, no default value returned from a handler, no success reported after an error. Logging and carrying on is right only when the caller still learns of the failure: a command that reports each bad file, finishes the rest and exits with a failure status.
 12. Catch only the specific errors you can handle at that point. When you re-raise, keep the original cause.
 13. Always keep validation where untrusted data enters, handling that prevents data loss, security checks and accessibility. Inside trusted code, add no handling for cases that cannot occur.
 14. Do not silence a checker to get past it: no `any`, double casts, ignore comments or disabled lint rules without a written reason.
