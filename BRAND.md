@@ -76,6 +76,7 @@ The README badges are flat-square, so their corners stay within 2 px. The label 
 - Contrast was computed for every text and background pair on the rendered page in both schemes. The figures are in the palette table.
 - The filter was used from the keyboard: the skip link takes focus first, every control shows a 2 px blue focus ring, and typing in the search field filters the list.
 - The mark was viewed at 16, 32, 128 and 560 px, and the banners on white and on `#0D1117`.
+- `docs/compare/index.html` was used from start to finish in Chrome at 375, 1024 and 1280 px wide, in light and dark, with the keyboard moving from each choice to its reason. Its own copy scores 0.0 on the writing and the design rules. The replies it shows sit inside ignore comments, since they are what is being compared.
 - `python3 scorer/slop_score.py docs/index.html --domain design` scores 0.0. The page's own copy scores 0.0 on the writing rules. The marked paragraph and the scorer report under it are slop on purpose and sit inside ignore comments.
 
 Left unchecked: Safari and Firefox, the system fonts of Windows and Android, forced-colours mode, a screen reader, and print.

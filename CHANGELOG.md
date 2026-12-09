@@ -2,6 +2,10 @@
 
 Changes a reader of the index or a user of the skills would notice. Dates are year, month, day.
 
+## Unreleased
+
+- [A comparison page](https://davmunrey.github.io/anti-slop-index/compare/) on the project site, where anyone can say which of two replies they would rather receive without knowing which had the skill. It holds 35 pairs from the evals: writing, chat replies, code, web pages, a chart and slide decks. Prose and decks are drawn from their Markdown, and web pages run in a sandboxed frame. Each rater gets the pairs and the two sides in a random order, answers stay in the browser, and they reach the project as an issue. `evals/blind_sheet.py --tally evals/compare.json` counts them.
+
 ## 0.6.0 (2026-12-09)
 
 - Two new skills, `anti-slop-images` and `anti-slop-video`, for prompts written for an image or video model, pictures drawn in code, films built in code, and the review of what comes back. Every line rests on two independent sources among the 21 repositories read for them, one of which adapts another, and each skill's `SOURCES.md` records where the sources disagree and what was cut for lack of a second source. Interface motion stays in the design skill.

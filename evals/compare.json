@@ -1,0 +1,12 @@
+{
+  "about": "The replies on the blind comparison page, docs/compare/index.html. Each area takes one run of its prompts from the folders named here, with and without the skill. The code and slides skills changed after the three-run eval, so their replies with the skill come from the later run that tested the change. The prompts and the instruction did not change, so the replies without the skill from the three-run eval still serve as the baseline. The reply-style area uses its later run, which has twelve prompts. Chart scripts are left out until someone renders them. Change this file, then run python3 scripts/build_site.py.",
+  "run": 1,
+  "areas": [
+    {"domain": "writing", "baseline": "evals/results/2026-12-08-sonnet-3runs", "skill": "evals/results/2026-12-08-sonnet-3runs"},
+    {"domain": "chat-style", "baseline": "evals/results/2026-12-08-chat-style-habits", "skill": "evals/results/2026-12-08-chat-style-habits"},
+    {"domain": "code", "baseline": "evals/results/2026-12-08-sonnet-3runs", "skill": "evals/results/2026-12-08-skill-rerun"},
+    {"domain": "design", "baseline": "evals/results/2026-12-08-sonnet-3runs", "skill": "evals/results/2026-12-08-sonnet-3runs"},
+    {"domain": "dataviz", "baseline": "evals/results/2026-12-08-sonnet-3runs", "skill": "evals/results/2026-12-08-sonnet-3runs"},
+    {"domain": "slides", "baseline": "evals/results/2026-12-08-sonnet-3runs", "skill": "evals/results/2026-12-08-slides-plain"}
+  ]
+}

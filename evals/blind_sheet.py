@@ -6,6 +6,7 @@
     python3 evals/blind_sheet.py evals/results/2026-12-08-sonnet-3runs --out blind/
     python3 evals/blind_sheet.py evals/results/2026-12-08-sonnet-3runs --domain writing --run 2
     python3 evals/blind_sheet.py --tally blind/key.json answers/*.csv
+    python3 evals/blind_sheet.py --tally evals/compare.json answers/*
 
 The first form writes two files. blind/sheet.html shows each prompt with its
 two replies side by side, as A and B in a random order, and asks one question:
@@ -16,12 +17,19 @@ HTML replies are shown rendered, in a sandbox that keeps their scripts off the
 sheet. Every other reply is shown as text. Chart scripts in Python need to be
 run before anyone can judge them, so they are left out unless you pass
 --with-code-charts. The tally prints every answer and its reason, then the
-totals. Standard library only.
+totals.
+
+The comparison page on the project site, docs/compare/, is built from the
+replies that evals/compare.json names. It needs no key: each reply is known by
+the first ten characters of the SHA-256 of its file, and a rater's answers name
+the replies they were shown. Answers pasted into an issue can be saved as they
+are and tallied against evals/compare.json. Standard library only.
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import html
 import json
 import random
@@ -32,8 +40,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPTS_DIR = ROOT / "evals" / "prompts"
+COMPARE_CONFIG = ROOT / "evals" / "compare.json"
 REPLY = re.compile(r"^(?P<id>.+)\.(?P<arm>baseline|skill)\.(?P<run>\d+)\.(?P<ext>\w+)$")
 CHOICES = ("A", "B", "none")
+HEADER = re.compile(r'^\s*"?rater"?\s*,')
 
 
 def prompt_texts() -> dict[tuple[str, str], str]:
@@ -58,6 +68,54 @@ def find_pairs(folder: Path, domains: set[str], runs: set[int], code_charts: boo
         found[(domain, match["id"], int(match["run"]))][match["arm"]] = path
     return [{"domain": d, "prompt_id": p, "run": r, "files": arms}
             for (d, p, r), arms in sorted(found.items()) if set(arms) == {"baseline", "skill"}]
+
+
+def reply_id(path: Path) -> str:
+    """How the comparison page names a reply: it says nothing about the arm."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+
+
+def compare_pairs(config_path: Path = COMPARE_CONFIG) -> list[dict]:
+    """The pairs on the comparison page: one run of each prompt in the areas the config names.
+
+    A pair needs a reply from both arms. Chart scripts are left out, because someone has to
+    run them before they can be judged. Two identical replies cannot be told apart by their
+    ids, so a pair whose replies are identical is left out too.
+    """
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    run, pairs = int(config["run"]), []
+    for area in config["areas"]:
+        domain, found = area["domain"], defaultdict(dict)
+        for arm in ("baseline", "skill"):
+            for path in sorted((ROOT / area[arm] / domain).glob(f"*.{arm}.{run}.*")):
+                match = REPLY.match(path.name)
+                if match:
+                    found[match["id"]][arm] = path
+        for prompt, files in sorted(found.items()):
+            if set(files) != {"baseline", "skill"}:
+                continue
+            if domain == "dataviz" and any(p.suffix == ".py" for p in files.values()):
+                continue
+            ids = {arm: reply_id(path) for arm, path in files.items()}
+            if ids["baseline"] == ids["skill"]:
+                continue
+            pairs.append({"domain": domain, "prompt": prompt, "files": files, "ids": ids})
+    return pairs
+
+
+def answer_rows(path: Path) -> list[dict]:
+    """The CSV rows in an answer file. The file may be a saved issue: the rows start at the
+    header line, whose first field is rater, quoted or not, and stop at a code fence."""
+    lines = path.read_text(encoding="utf-8", errors="replace").lstrip("\ufeff").splitlines()
+    start = next((i for i, line in enumerate(lines) if HEADER.match(line)), None)
+    if start is None:
+        return []
+    body = []
+    for line in lines[start:]:
+        if line.strip().startswith(("```", "~~~")):
+            break
+        body.append(line.strip())
+    return list(csv.DictReader(body))
 
 
 def reply_block(path: Path, label: str) -> str:
@@ -198,30 +256,65 @@ def build(folder: Path, out: Path, domains: set[str], runs: set[int], seed: int,
     return 0
 
 
-def tally(key_path: Path, answer_files: list[Path]) -> int:
+def key_rows(key_path: Path, answer_files: list[Path]) -> tuple[list[tuple], list[str]]:
+    """Answers given on a sheet built with --out, mapped back through its key.json."""
     key = json.loads(key_path.read_text(encoding="utf-8"))["pairs"]
     rows, problems = [], []
     for path in answer_files:
-        with path.open(newline="", encoding="utf-8") as handle:
-            for row in csv.DictReader(handle):
-                pair, choice = row.get("pair", ""), row.get("choice", "")
-                if pair not in key:
-                    problems.append(f"{path.name}: unknown pair {pair!r}")
-                elif choice not in CHOICES:
-                    if choice:
-                        problems.append(f"{path.name}: {pair} has choice {choice!r}")
-                else:
-                    arm = "no preference" if choice == "none" else key[pair][choice]
-                    rows.append((key[pair]["domain"], key[pair]["prompt"], pair, row.get("rater", ""),
-                                 arm, " ".join(row.get("reason", "").split())))
+        for row in answer_rows(path):
+            pair, choice = row.get("pair", ""), row.get("choice", "")
+            if pair not in key:
+                problems.append(f"{path.name}: unknown pair {pair!r}")
+            elif choice not in CHOICES:
+                if choice:
+                    problems.append(f"{path.name}: {pair} has choice {choice!r}")
+            else:
+                arm = "no preference" if choice == "none" else key[pair][choice]
+                rows.append((key[pair]["domain"], key[pair]["prompt"], pair, row.get("rater", ""),
+                             arm, " ".join(row.get("reason", "").split()), choice))
+    return rows, problems
+
+
+def page_rows(config_path: Path, answer_files: list[Path]) -> tuple[list[tuple], list[str]]:
+    """Answers given on the comparison page, mapped back through the replies' ids."""
+    pairs = {f"{p['domain']}/{p['prompt']}": p for p in compare_pairs(config_path)}
+    rows, problems = [], []
+    for path in answer_files:
+        for row in answer_rows(path):
+            name, choice = row.get("pair", ""), row.get("choice", "")
+            shown = {"A": row.get("a", ""), "B": row.get("b", "")}
+            pair = pairs.get(name)
+            if pair is None:
+                problems.append(f"{path.name}: unknown pair {name!r}")
+                continue
+            arms = {reply: arm for arm, reply in pair["ids"].items()}
+            if set(shown.values()) != set(arms):
+                problems.append(f"{path.name}: {name} shows replies {shown['A']!r} and {shown['B']!r}, "
+                                "which are not this pair's replies; the page has changed since")
+            elif choice not in CHOICES:
+                if choice:
+                    problems.append(f"{path.name}: {name} has choice {choice!r}")
+            else:
+                arm = "no preference" if choice == "none" else arms[shown[choice]]
+                rows.append((pair["domain"], pair["prompt"], name, row.get("rater", ""),
+                             arm, " ".join(row.get("reason", "").split()), choice))
+    return rows, problems
+
+
+def tally(key_path: Path, answer_files: list[Path]) -> int:
+    data = json.loads(key_path.read_text(encoding="utf-8"))
+    reader = page_rows if "areas" in data else key_rows
+    rows, problems = reader(key_path, answer_files)
     if not rows:
         print("no answers found")
+        for problem in problems:
+            print(f"skipped: {problem}")
         return 1
     print("| Area | Prompt | Pair | Rater | Preferred | Reason |\n|---|---|---|---|---|---|")
     for r in sorted(rows):
-        print("| " + " | ".join(cell.replace("|", "/") for cell in r) + " |")
+        print("| " + " | ".join(cell.replace("|", "/") for cell in r[:6]) + " |")
     by_area: dict[str, Counter] = defaultdict(Counter)
-    for domain, _, _, _, arm, _ in rows:
+    for domain, _, _, _, arm, _, _ in rows:
         by_area[domain][arm] += 1
         by_area["all"][arm] += 1
     print("\n| Area | With the skill | Without | No preference | Answers |\n|---|---|---|---|---|")
@@ -229,7 +322,11 @@ def tally(key_path: Path, answer_files: list[Path]) -> int:
         c = by_area[area]
         print(f"| {area} | {c['skill']} | {c['baseline']} | {c['no preference']} | {sum(c.values())} |")
     raters = len({r[3] for r in rows})
-    print(f"\n{len(rows)} answers from {raters} rater{'s' if raters != 1 else ''}.")
+    sides = Counter(r[6] for r in rows)
+    def times(n: int) -> str:
+        return "once" if n == 1 else f"{n} times"
+    print(f"\n{len(rows)} answer{'s' if len(rows) != 1 else ''} from {raters} rater{'s' if raters != 1 else ''}. "
+          f"The reply shown as A was chosen {times(sides['A'])}, the one shown as B {times(sides['B'])}.")
     for problem in problems:
         print(f"skipped: {problem}")
     return 0
@@ -243,7 +340,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run", default="1", help="which runs to pair, such as 1 or 1,2,3 (default 1)")
     parser.add_argument("--seed", type=int, help="fix the random order; recorded in the key")
     parser.add_argument("--with-code-charts", action="store_true", help="include chart scripts as text")
-    parser.add_argument("--tally", type=Path, metavar="KEY", help="count answers against this key.json")
+    parser.add_argument("--tally", type=Path, metavar="KEY", help="count answers against a sheet's key.json, or evals/compare.json for the site's page")
     args = parser.parse_args(argv)
     if args.tally:
         return tally(args.tally, [Path(p) for p in args.paths])
