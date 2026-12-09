@@ -1,0 +1,32 @@
+name: Blind comparison answers
+description: Send the answers you gave on the comparison page. The issue is public.
+title: "Blind comparison answers"
+labels: ["blind-comparison"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for rating. These answers are published with every other rater's, as [the protocol](https://github.com/Davmunrey/anti-slop-index/issues/9) asks. To answer more pairs, go back to [the page](https://davmunrey.github.io/anti-slop-index/compare/), carry on, and send a new issue.
+  - type: textarea
+    id: answers
+    attributes:
+      label: Your answers
+      description: Paste what the page copied. It starts with "rater".
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: wrote
+    attributes:
+      label: Did you write or edit any of the skills in this project?
+      description: The protocol counts raters who did not. Your answers are kept either way.
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Optional. Something about the page, a pair that was hard to judge, or what you do for a living if it helped you judge.

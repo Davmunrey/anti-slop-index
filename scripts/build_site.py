@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
-"""Build the project site: one self-contained page in docs/, served by GitHub Pages.
+"""Build the project site in docs/, served by GitHub Pages: the index page, and the blind
+comparison page in docs/compare/, whose parts are in compare_page.py.
 
     python3 scripts/build_site.py          # rewrite docs/
     python3 scripts/build_site.py --check  # exit 1 if docs/ is out of date
@@ -25,6 +26,8 @@ from common import (REPO_URL, ROOT, RULES_DIR, SKILLS_DIR, entry_name, entry_url
 
 sys.path.insert(0, str(ROOT / "scorer"))
 import slop_score  # noqa: E402
+
+import compare_page  # noqa: E402
 
 DOCS = ROOT / "docs"
 ASSETS = ROOT / "assets"
@@ -57,7 +60,8 @@ MARK = ('<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">'
         '<path class="mark-cut" d="M1 45H36C48 45 56 36 56 25C56 15 44 13 43 23C42 32 50 37 60 33"/>'
         '</svg>')
 
-CSS = """
+# The tokens and the masthead, shared with the comparison page.
+BASE_CSS = """
 :root{--paper:#fff;--ink:#16181d;--red:#e5321b;--red-text:#c4260f;--blue:#1f49b6;--grey:#6b7078;
 --rule:#d9dbdf;--tint:#f5f6f7;
 --strike:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='%23e5321b'/%3E%3C/svg%3E");
@@ -93,7 +97,9 @@ padding:1.1rem 0 .9rem;border-bottom:1px solid var(--rule)}
 .mark-ink{fill:var(--ink)}
 .mark-cut{fill:none;stroke:var(--red);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
 .mast nav{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:.9375rem}
+"""
 
+CSS = BASE_CSS + """
 .top{display:grid;gap:2.5rem 4.5rem;padding:3rem 0 0;align-items:start}
 .lead{font-size:clamp(1.4rem,1.02rem + 1.55vw,2.05rem);line-height:1.26;font-weight:560;
 letter-spacing:-.014em;max-width:21em;text-wrap:balance;margin-bottom:1.2rem}
@@ -481,7 +487,7 @@ python3 scorer/slop_score.py docs/ --max-score 8</code></pre>
 <!-- slop-ignore-end -->
 <p>The score is weighted hits per 1,000 words for prose and per 100 lines for everything else. It sees surface patterns only. A low score does not mean the work is good, and it says nothing about who wrote a text.</p>
 <p>It also runs as a GitHub Action, a pre-commit hook or a command installed with pip. The <a href="{REPO_URL}/blob/HEAD/scorer/README.md">scorer's page</a> has the setup for each.</p>
-<p>Does it work? The <a href="{REPO_URL}/blob/HEAD/evals/README.md">evals</a> give the same model the same prompts with and without each skill. A lower score shows that the model followed the skill, not that readers prefer the result, and no blind comparison by people has been run. The <a href="{REPO_URL}/blob/HEAD/evals/GALLERY.md">gallery</a> sets twelve pairs of replies side by side.</p>
+<p>Does it work? The <a href="{REPO_URL}/blob/HEAD/evals/README.md">evals</a> give the same model the same prompts with and without each skill. A lower score shows that the model followed the skill, not that readers prefer the result, and no blind comparison by people has been run. <a href="compare/">The comparison page</a> asks people which of two replies they would rather receive, without saying which had the skill. The <a href="{REPO_URL}/blob/HEAD/evals/GALLERY.md">gallery</a> sets twelve pairs of replies side by side.</p>
 </section>
 </div>
 
@@ -531,7 +537,8 @@ python3 scorer/slop_score.py docs/ --max-score 8</code></pre>
 
 def stale_files() -> dict:
     """Files in docs/ that differ from what the builder would write, with the wanted bytes."""
-    wanted = {DOCS / "index.html": build().encode("utf-8"), DOCS / ".nojekyll": b""}
+    wanted = {DOCS / "index.html": build().encode("utf-8"), DOCS / ".nojekyll": b"",
+              DOCS / "compare" / "index.html": compare_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8")}
     for name in COPIED:
         if (ASSETS / name).exists():
             wanted[DOCS / name] = (ASSETS / name).read_bytes()
@@ -548,6 +555,7 @@ def main() -> int:
         return 1 if stale else 0
     DOCS.mkdir(exist_ok=True)
     for path, data in stale.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
     print(f"docs/ rebuilt ({len(stale)} file(s) changed)" if stale else "docs/ already up to date")
     return 0

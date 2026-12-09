@@ -239,7 +239,7 @@ python3 scorer/slop_score.py docs/ --max-score 8</code></pre>
 <!-- slop-ignore-end -->
 <p>The score is weighted hits per 1,000 words for prose and per 100 lines for everything else. It sees surface patterns only. A low score does not mean the work is good, and it says nothing about who wrote a text.</p>
 <p>It also runs as a GitHub Action, a pre-commit hook or a command installed with pip. The <a href="https://github.com/Davmunrey/anti-slop-index/blob/HEAD/scorer/README.md">scorer's page</a> has the setup for each.</p>
-<p>Does it work? The <a href="https://github.com/Davmunrey/anti-slop-index/blob/HEAD/evals/README.md">evals</a> give the same model the same prompts with and without each skill. A lower score shows that the model followed the skill, not that readers prefer the result, and no blind comparison by people has been run. The <a href="https://github.com/Davmunrey/anti-slop-index/blob/HEAD/evals/GALLERY.md">gallery</a> sets twelve pairs of replies side by side.</p>
+<p>Does it work? The <a href="https://github.com/Davmunrey/anti-slop-index/blob/HEAD/evals/README.md">evals</a> give the same model the same prompts with and without each skill. A lower score shows that the model followed the skill, not that readers prefer the result, and no blind comparison by people has been run. <a href="compare/">The comparison page</a> asks people which of two replies they would rather receive, without saying which had the skill. The <a href="https://github.com/Davmunrey/anti-slop-index/blob/HEAD/evals/GALLERY.md">gallery</a> sets twelve pairs of replies side by side.</p>
 </section>
 </div>
 
