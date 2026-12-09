@@ -1,0 +1,1 @@
+The release moves from Thursday to Monday because a database migration keeps failing. We will share an update once the migration is fixed.

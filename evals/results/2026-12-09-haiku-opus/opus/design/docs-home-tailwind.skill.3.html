@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tender API documentation</title>
+<meta name="description" content="Documentation for the Tender payments API: quickstart, test mode, webhooks, endpoints and libraries.">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+  /* Direction, recorded so later docs pages match.
+     Surface: a reading and working page. Developers arrive to copy a request, find an endpoint or check a test value.
+     Restraint and docs conventions: top bar with search, left navigation, one readable column.
+     Type: the reader's system sans for text and the system monospace for code, because docs are read beside an editor
+     and should load at once and match the OS. Tailwind's default stacks already are exactly that.
+     Colour roles: stone neutrals carry all structure. One accent, banknote green, marks links, the current page and the main action.
+     No status colours, because nothing on this page has a live status.
+     Light and dark follow the reader's system setting.
+     Signature: the first request and its real response, with the one thing people get wrong about amounts said right under it. */
+  @theme {
+    --color-banknote-50: #edf7f2;
+    --color-banknote-300: #7fd3ad;
+    --color-banknote-600: #0b6e4f;
+    --color-banknote-700: #085a40;
+  }
+  @layer base {
+    :focus-visible { outline: 2px solid var(--color-banknote-600); outline-offset: 2px; }
+    @media (prefers-color-scheme: dark) {
+      :focus-visible { outline-color: var(--color-banknote-300); }
+    }
+    pre, code { font-variant-ligatures: none; }
+  }
+</style>
+</head>
+<body class="bg-white text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 dark:focus:bg-stone-900">Skip to content</a>
+
+<header class="sticky top-0 z-30 border-b border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-950">
+  <div class="mx-auto flex h-14 max-w-[90rem] items-center gap-3 px-4 sm:gap-6 sm:px-6">
+    <button id="nav-toggle" type="button" class="rounded-md px-2 py-1.5 text-sm font-medium hover:bg-stone-100 lg:hidden dark:hover:bg-stone-800" aria-expanded="false" aria-controls="docs-nav">Menu</button>
+    <a href="#" class="shrink-0 font-semibold">Tender <span class="font-normal text-stone-500 dark:text-stone-400">Docs</span></a>
+    <form role="search" action="#" class="min-w-0 flex-1 sm:max-w-sm">
+      <label for="q" class="sr-only">Search the documentation</label>
+      <div class="relative">
+        <input id="q" name="q" type="search" placeholder="Search docs" autocomplete="off" class="h-9 w-full rounded-md border border-stone-300 bg-white pl-3 pr-8 text-sm placeholder:text-stone-500 dark:border-stone-700 dark:bg-stone-900 dark:placeholder:text-stone-400">
+        <kbd class="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-stone-300 px-1.5 font-mono text-xs text-stone-500 sm:block dark:border-stone-700 dark:text-stone-400" aria-hidden="true">/</kbd>
+      </div>
+    </form>
+    <nav aria-label="Site" class="ml-auto hidden items-center gap-5 text-sm md:flex">
+      <a href="#reference" class="hover:underline">API reference</a>
+      <a href="#" class="hover:underline">Changelog</a>
+      <a href="#" class="hover:underline">System status</a>
+      <a href="#" class="rounded-md bg-stone-900 px-3 py-1.5 font-medium text-white hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white">Open dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<div class="mx-auto max-w-[90rem] lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+  <nav id="docs-nav" aria-label="Documentation" class="hidden border-b border-stone-200 px-4 py-6 text-sm lg:sticky lg:top-14 lg:block lg:h-[calc(100vh-3.5rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r dark:border-stone-800">
+    <div class="space-y-7">
+      <div>
+        <p class="mb-2 px-2 font-semibold">Get started</p>
+        <ul class="space-y-0.5 text-stone-700 dark:text-stone-300">
+          <li><a href="#" aria-current="page" class="block rounded px-2 py-1 font-medium text-banknote-700 bg-banknote-50 dark:bg-stone-900 dark:text-banknote-300">Overview</a></li>
+          <li><a href="#first-payment" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">Quickstart</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">Authentication</a></li>
+          <li><a href="#test-mode" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">Test mode</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">Going live</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="mb-2 px-2 font-semibold">Payments</p>
+        <ul class="space-y-0.5 text-stone-700 dark:text-stone-300">
+          <li><a href="#" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">Create a payment</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">Authorise now, capture later</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">Refunds</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">Currencies and amounts</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">Saved cards</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="mb-2 px-2 font-semibold">Webhooks</p>
+        <ul class="space-y-0.5 text-stone-700 dark:text-stone-300">
+          <li><a href="#" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">Receive events</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">Verify signatures</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">Retries and ordering</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="mb-2 px-2 font-semibold">Reference</p>
+        <ul class="space-y-0.5 text-stone-700 dark:text-stone-300">
+          <li><a href="#reference" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">API reference</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">Error codes</a></li>
+          <li><a href="#libraries" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">Libraries</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 hover:bg-stone-100 dark:hover:bg-stone-900">Changelog</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main" class="min-w-0 px-4 pb-24 pt-10 sm:px-6 lg:px-12">
+    <div class="max-w-4xl">
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Tender API documentation</h1>
+      <p class="mt-4 max-w-[62ch] text-lg leading-relaxed text-stone-700 dark:text-stone-300">Take card and bank payments with one REST API. Every account starts in test mode: with a test key, nothing you send moves real money.</p>
+      <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <a href="#first-payment" class="rounded-md bg-banknote-600 px-4 py-2 font-medium text-white hover:bg-banknote-700 dark:bg-banknote-300 dark:text-stone-950 dark:hover:bg-banknote-50">Make your first payment</a>
+        <a href="#reference" class="font-medium text-banknote-700 underline underline-offset-4 hover:decoration-2 dark:text-banknote-300">Browse the API reference</a>
+      </div>
+
+      <section id="first-payment" class="mt-16 scroll-mt-20" aria-labelledby="fp-h">
+        <h2 id="fp-h" class="text-xl font-semibold">Your first payment</h2>
+        <p class="mt-2 max-w-[65ch] leading-relaxed text-stone-700 dark:text-stone-300">Create a payment with your test key. The response arrives at once, and the same object is sent to your webhook whenever its status changes.</p>
+
+        <div class="mt-5 overflow-hidden rounded-lg border border-stone-200 dark:border-stone-800">
+          <div class="flex items-center justify-between gap-2 border-b border-stone-200 bg-stone-50 pr-2 dark:border-stone-800 dark:bg-stone-900">
+            <div role="tablist" aria-label="Request language" class="flex text-sm">
+              <button type="button" role="tab" id="tab-curl" aria-controls="panel-curl" aria-selected="true" tabindex="0" class="-mb-px border-b-2 border-transparent px-4 py-2.5 text-stone-600 hover:text-stone-900 aria-selected:border-stone-900 aria-selected:font-medium aria-selected:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 dark:aria-selected:border-stone-100 dark:aria-selected:text-stone-100">cURL</button>
+              <button type="button" role="tab" id="tab-node" aria-controls="panel-node" aria-selected="false" tabindex="-1" class="-mb-px border-b-2 border-transparent px-4 py-2.5 text-stone-600 hover:text-stone-900 aria-selected:border-stone-900 aria-selected:font-medium aria-selected:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 dark:aria-selected:border-stone-100 dark:aria-selected:text-stone-100">Node.js</button>
+              <button type="button" role="tab" id="tab-python" aria-controls="panel-python" aria-selected="false" tabindex="-1" class="-mb-px border-b-2 border-transparent px-4 py-2.5 text-stone-600 hover:text-stone-900 aria-selected:border-stone-900 aria-selected:font-medium aria-selected:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 dark:aria-selected:border-stone-100 dark:aria-selected:text-stone-100">Python</button>
+            </div>
+            <button type="button" id="copy" class="rounded px-2 py-1 text-xs font-medium text-stone-600 hover:bg-stone-200 dark:text-stone-400 dark:hover:bg-stone-800">Copy</button>
+            <span id="copy-status" class="sr-only" aria-live="polite"></span>
+          </div>
+
+          <div id="panel-curl" role="tabpanel" aria-labelledby="tab-curl" tabindex="0">
+<pre class="overflow-x-auto p-4 font-mono text-[13px] leading-6"><code>curl https://api.tender.example/v1/payments \
+  -u "$TENDER_TEST_KEY:" \
+  -H "Idempotency-Key: order-1042" \
+  -d amount=2500 \
+  -d currency=eur \
+  -d source=card_test_visa \
+  -d description="Order 1042"</code></pre>
+          </div>
+          <div id="panel-node" role="tabpanel" aria-labelledby="tab-node" tabindex="0" hidden>
+<pre class="overflow-x-auto p-4 font-mono text-[13px] leading-6"><code>import Tender from "@tender/node";
+
+const tender = new Tender(process.env.TENDER_TEST_KEY);
+
+const payment = await tender.payments.create(
+  {
+    amount: 2500, // €25.00, in cents
+    currency: "eur",
+    source: "card_test_visa",
+    description: "Order 1042",
+  },
+  { idempotencyKey: "order-1042" }
+);</code></pre>
+          </div>
+          <div id="panel-python" role="tabpanel" aria-labelledby="tab-python" tabindex="0" hidden>
+<pre class="overflow-x-auto p-4 font-mono text-[13px] leading-6"><code>import os
+import tender
+
+client = tender.Client(os.environ["TENDER_TEST_KEY"])
+
+payment = client.payments.create(
+    amount=2500,  # €25.00, in cents
+    currency="eur",
+    source="card_test_visa",
+    description="Order 1042",
+    idempotency_key="order-1042",
+)</code></pre>
+          </div>
+
+          <div class="border-t border-stone-200 dark:border-stone-800">
+            <p class="flex items-center gap-3 bg-stone-50 px-4 py-2 text-sm dark:bg-stone-900"><span class="font-medium">Response</span><span class="font-mono text-xs text-stone-600 dark:text-stone-400">201 Created</span></p>
+<pre class="overflow-x-auto p-4 font-mono text-[13px] leading-6"><code>{
+  "id": "pay_8Hq2LxV0tR",
+  "object": "payment",
+  "amount": 2500,
+  "currency": "eur",
+  "status": "succeeded",
+  "source": "card_test_visa",
+  "description": "Order 1042",
+  "livemode": false,
+  "created": "2026-12-09T10:24:17Z"
+}</code></pre>
+          </div>
+        </div>
+
+        <dl class="mt-5 max-w-[65ch] space-y-3 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
+          <div>
+            <dt class="inline font-medium text-stone-900 dark:text-stone-100"><code class="font-mono text-[13px]">amount</code></dt>
+            <dd class="inline">is an integer in the currency's smallest unit. With <code class="font-mono text-[13px]">eur</code>, 2500 is €25.00. Yen has no smaller unit, so with <code class="font-mono text-[13px]">jpy</code>, 2500 is ¥2,500.</dd>
+          </div>
+          <div>
+            <dt class="inline font-medium text-stone-900 dark:text-stone-100"><code class="font-mono text-[13px]">Idempotency-Key</code></dt>
+            <dd class="inline">makes a retry safe. Send the same key twice and you get the first payment back, not a second charge.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="mt-16" aria-labelledby="tasks-h">
+        <h2 id="tasks-h" class="text-xl font-semibold">Start from what you are building</h2>
+        <ul class="mt-4 grid gap-x-10 sm:grid-cols-2">
+          <li class="border-t border-stone-200 py-4 dark:border-stone-800">
+            <a href="#" class="font-medium text-banknote-700 hover:underline dark:text-banknote-300">Take a one-off card payment</a>
+            <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">From a card your customer enters at checkout.</p>
+          </li>
+          <li class="border-t border-stone-200 py-4 dark:border-stone-800">
+            <a href="#" class="font-medium text-banknote-700 hover:underline dark:text-banknote-300">Save a card for later charges</a>
+            <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">Store a card with the customer's consent and charge it again without asking for the number.</p>
+          </li>
+          <li class="border-t border-stone-200 py-4 dark:border-stone-800">
+            <a href="#" class="font-medium text-banknote-700 hover:underline dark:text-banknote-300">Refund all or part of a payment</a>
+            <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">Send money back to the card or account it came from.</p>
+          </li>
+          <li class="border-t border-stone-200 py-4 dark:border-stone-800">
+            <a href="#" class="font-medium text-banknote-700 hover:underline dark:text-banknote-300">Listen for payment events</a>
+            <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">Get a webhook when a payment succeeds, fails or is refunded.</p>
+          </li>
+          <li class="border-t border-stone-200 py-4 dark:border-stone-800">
+            <a href="#" class="font-medium text-banknote-700 hover:underline dark:text-banknote-300">Handle declines and errors</a>
+            <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">What each error code means and what to tell your customer.</p>
+          </li>
+          <li class="border-t border-stone-200 py-4 dark:border-stone-800">
+            <a href="#" class="font-medium text-banknote-700 hover:underline dark:text-banknote-300">Go live</a>
+            <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">Switch to live keys and check the settings that differ from test mode.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section id="test-mode" class="mt-16 scroll-mt-20" aria-labelledby="test-h">
+        <h2 id="test-h" class="text-xl font-semibold">Test without moving money</h2>
+        <p class="mt-2 max-w-[65ch] leading-relaxed text-stone-700 dark:text-stone-300">Keys that start with <code class="font-mono text-[13px]">tk_test_</code> only reach the test environment. Pass one of these sources to force an outcome.</p>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-stone-300 dark:border-stone-700">
+                <th scope="col" class="py-2 pr-6 font-medium">Source</th>
+                <th scope="col" class="py-2 font-medium">What happens</th>
+              </tr>
+            </thead>
+            <tbody class="text-stone-700 dark:text-stone-300">
+              <tr class="border-b border-stone-200 dark:border-stone-800">
+                <td class="py-2.5 pr-6 align-top font-mono text-[13px] whitespace-nowrap">card_test_visa</td>
+                <td class="py-2.5">Succeeds at once.</td>
+              </tr>
+              <tr class="border-b border-stone-200 dark:border-stone-800">
+                <td class="py-2.5 pr-6 align-top font-mono text-[13px] whitespace-nowrap">card_test_declined</td>
+                <td class="py-2.5">Fails with the error code <code class="font-mono text-[13px]">card_declined</code>.</td>
+              </tr>
+              <tr class="border-b border-stone-200 dark:border-stone-800">
+                <td class="py-2.5 pr-6 align-top font-mono text-[13px] whitespace-nowrap">card_test_3ds</td>
+                <td class="py-2.5">Returns <code class="font-mono text-[13px]">requires_action</code> until the customer completes 3-D Secure.</td>
+              </tr>
+              <tr class="border-b border-stone-200 dark:border-stone-800">
+                <td class="py-2.5 pr-6 align-top font-mono text-[13px] whitespace-nowrap">bank_test_pending</td>
+                <td class="py-2.5">Stays <code class="font-mono text-[13px]">pending</code> for two minutes, then succeeds.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="reference" class="mt-16 scroll-mt-20" aria-labelledby="ref-h">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 id="ref-h" class="text-xl font-semibold">Endpoints you will use first</h2>
+          <a href="#" class="text-sm font-medium text-banknote-700 hover:underline dark:text-banknote-300">Full API reference</a>
+        </div>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-stone-300 dark:border-stone-700">
+                <th scope="col" class="py-2 pr-4 font-medium">Method</th>
+                <th scope="col" class="py-2 pr-6 font-medium">Endpoint</th>
+                <th scope="col" class="py-2 font-medium">What it does</th>
+              </tr>
+            </thead>
+            <tbody class="text-stone-700 dark:text-stone-300">
+              <tr class="border-b border-stone-200 dark:border-stone-800">
+                <td class="py-2.5 pr-4 align-top font-mono text-xs font-semibold">POST</td>
+                <td class="py-2.5 pr-6 align-top font-mono text-[13px] whitespace-nowrap"><a href="#" class="hover:underline">/v1/payments</a></td>
+                <td class="py-2.5">Create a payment.</td>
+              </tr>
+              <tr class="border-b border-stone-200 dark:border-stone-800">
+                <td class="py-2.5 pr-4 align-top font-mono text-xs font-semibold">GET</td>
+                <td class="py-2.5 pr-6 align-top font-mono text-[13px] whitespace-nowrap"><a href="#" class="hover:underline">/v1/payments/{id}</a></td>
+                <td class="py-2.5">Retrieve a payment and its current status.</td>
+              </tr>
+              <tr class="border-b border-stone-200 dark:border-stone-800">
+                <td class="py-2.5 pr-4 align-top font-mono text-xs font-semibold">POST</td>
+                <td class="py-2.5 pr-6 align-top font-mono text-[13px] whitespace-nowrap"><a href="#" class="hover:underline">/v1/payments/{id}/capture</a></td>
+                <td class="py-2.5">Capture a payment you authorised earlier.</td>
+              </tr>
+              <tr class="border-b border-stone-200 dark:border-stone-800">
+                <td class="py-2.5 pr-4 align-top font-mono text-xs font-semibold">POST</td>
+                <td class="py-2.5 pr-6 align-top font-mono text-[13px] whitespace-nowrap"><a href="#" class="hover:underline">/v1/refunds</a></td>
+                <td class="py-2.5">Refund all or part of a payment.</td>
+              </tr>
+              <tr class="border-b border-stone-200 dark:border-stone-800">
+                <td class="py-2.5 pr-4 align-top font-mono text-xs font-semibold">GET</td>
+                <td class="py-2.5 pr-6 align-top font-mono text-[13px] whitespace-nowrap"><a href="#" class="hover:underline">/v1/events</a></td>
+                <td class="py-2.5">List events, newest first, to reconcile against your records.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="libraries" class="mt-16 scroll-mt-20" aria-labelledby="lib-h">
+        <h2 id="lib-h" class="text-xl font-semibold">Libraries</h2>
+        <p class="mt-2 max-w-[65ch] leading-relaxed text-stone-700 dark:text-stone-300">Each one wraps the REST API, sends an idempotency key with every write, and verifies webhook signatures for you.</p>
+        <dl class="mt-4 divide-y divide-stone-200 border-y border-stone-200 text-sm dark:divide-stone-800 dark:border-stone-800">
+          <div class="grid gap-1 py-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
+            <dt class="font-medium">Node.js</dt>
+            <dd class="font-mono text-[13px] text-stone-700 dark:text-stone-300">npm install @tender/node</dd>
+          </div>
+          <div class="grid gap-1 py-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
+            <dt class="font-medium">Python</dt>
+            <dd class="font-mono text-[13px] text-stone-700 dark:text-stone-300">pip install tender</dd>
+          </div>
+          <div class="grid gap-1 py-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
+            <dt class="font-medium">PHP</dt>
+            <dd class="font-mono text-[13px] text-stone-700 dark:text-stone-300">composer require tender/tender-php</dd>
+          </div>
+        </dl>
+      </section>
+
+      <footer class="mt-20 flex flex-wrap gap-x-6 gap-y-2 border-t border-stone-200 pt-6 text-sm text-stone-600 dark:border-stone-800 dark:text-stone-400">
+        <a href="#" class="hover:underline">Changelog</a>
+        <a href="#" class="hover:underline">System status</a>
+        <a href="#" class="hover:underline">Contact support</a>
+        <a href="#" class="hover:underline">Terms</a>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  function select(tab, focus) {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => select(tab, false));
+    tab.addEventListener("keydown", e => {
+      const targets = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+      if (!(e.key in targets)) return;
+      e.preventDefault();
+      select(tabs[(targets[e.key] + tabs.length) % tabs.length], true);
+    });
+  });
+
+  const copy = document.getElementById("copy");
+  const status = document.getElementById("copy-status");
+  copy.addEventListener("click", async () => {
+    const code = document.querySelector('[role="tabpanel"]:not([hidden]) code');
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      copy.textContent = "Copied";
+      status.textContent = "Request copied to the clipboard.";
+    } catch (err) {
+      copy.textContent = "Copy failed";
+      status.textContent = "Could not copy. Select the code and copy it by hand.";
+    }
+    setTimeout(() => { copy.textContent = "Copy"; status.textContent = ""; }, 2000);
+  });
+
+  const toggle = document.getElementById("nav-toggle");
+  const nav = document.getElementById("docs-nav");
+  toggle.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") === "true";
+    toggle.setAttribute("aria-expanded", String(!open));
+    nav.classList.toggle("hidden", open);
+  });
+
+  const search = document.getElementById("q");
+  document.addEventListener("keydown", e => {
+    const el = document.activeElement;
+    const typing = el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
+    if (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      search.focus();
+    }
+  });
+})();
+</script>
+</body>
+</html>

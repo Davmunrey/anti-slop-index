@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hourbook: your timesheet is already the invoice</title>
+<meta name="description" content="Time tracking for freelancers. Each week of entries becomes invoice lines at your client's rate and rounding rule.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+/* Direction, recorded so later pages match.
+   Subject: the freelancer's duplicate book. The timesheet is the top sheet; the canary carbon copy underneath is the invoice.
+   Colour roles: paper is the ground; ink carries text, rules and structure; canary is the one accent (the invoice copy and the primary button);
+   carbon blue appears only on figures that were copied onto the invoice.
+   Type: Archivo only. A wide cut for display, a condensed cut for column heads, tabular figures for every time and amount.
+   Layout: left-aligned. The example sheet is the hero. Billing rules sit in a ruled list, not cards.
+   Signature: the canary copy slides out from under the sheet once, on load. Nothing else moves. */
+:root{
+  --paper:#fbfbf9;
+  --white:#ffffff;
+  --ink:#1b1f27;
+  --ink-soft:#4a505c;
+  --ink-faint:#8b9089;
+  --rule:#d6d8d2;
+  --canary:#f5df72;
+  --canary-edge:#d9bf45;
+  --carbon:#27408b;
+
+  --s1:4px; --s2:8px; --s3:12px; --s4:20px; --s5:32px; --s6:52px; --s7:84px; --s8:136px;
+
+  --t-sm:.85rem;
+  --t-base:1.0625rem;
+  --t-md:1.33rem;
+  --t-lg:1.66rem;
+  --t-xl:2.08rem;
+  --t-2xl:clamp(2.6rem, 2rem + 3vw, 3.9rem);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:var(--t-base);line-height:1.55}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--carbon);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 var(--s4)}
+@media (min-width:720px){.wrap{padding:0 var(--s5)}}
+
+/* Header */
+.site-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding-block:var(--s4);border-bottom:1px solid var(--rule)}
+.wordmark{font-weight:800;font-stretch:115%;font-size:1.2rem;letter-spacing:-.01em;text-decoration:none}
+.site-nav{display:flex;align-items:center;gap:var(--s4)}
+.site-nav a:not(.btn){font-size:var(--t-sm);text-decoration:none}
+.site-nav a:not(.btn):hover{text-decoration:underline;text-underline-offset:3px}
+.nav-extra{display:none}
+@media (min-width:700px){.nav-extra{display:inline}}
+
+/* Buttons and links */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 var(--s4);border:2px solid var(--ink);border-radius:4px;background:var(--canary);color:var(--ink);font:inherit;font-weight:650;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--canary-edge)}
+.btn-small{min-height:38px;padding:0 var(--s3);font-size:var(--t-sm)}
+.text-link{font-weight:600;text-underline-offset:4px;text-decoration-thickness:1px}
+.text-link:hover{text-decoration-thickness:2px}
+
+/* Hero */
+.hero{display:grid;gap:var(--s6);padding-block:var(--s6) var(--s7)}
+@media (min-width:980px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--s6);padding-block:var(--s7) var(--s8)}}
+.hero h1{margin:0 0 var(--s4);font-size:var(--t-2xl);font-weight:780;font-stretch:110%;line-height:1.02;letter-spacing:-.022em;max-width:13ch}
+.lead{margin:0 0 var(--s5);font-size:var(--t-md);line-height:1.45;max-width:34ch}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s5)}
+
+/* The duplicate book */
+.book{margin:0;align-self:start;min-width:0}
+.book-cap{margin:0 0 var(--s3);font-size:var(--t-sm);color:var(--ink-soft)}
+.sheet{position:relative;z-index:2;background:var(--white);border:1.5px solid var(--ink);border-radius:3px;padding:var(--s2) var(--s4) var(--s2);box-shadow:0 14px 28px -22px rgba(27,31,39,.55)}
+.week{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}
+.week th,.week td{padding:var(--s2);text-align:right;white-space:nowrap}
+.week th:first-child,.week td:first-child{padding-left:0;text-align:left;white-space:normal}
+.week th:last-child,.week td:last-child{padding-right:0}
+.week thead th{font-size:var(--t-sm);font-weight:600;font-stretch:75%;color:var(--ink-soft);border-bottom:1.5px solid var(--ink)}
+.week tbody th,.week tbody td{border-bottom:1px solid var(--rule);vertical-align:top}
+.week .proj{font-weight:600}
+.week .proj small{display:block;font-weight:400;font-size:.8rem;color:var(--ink-soft)}
+.week .none{color:var(--ink-faint)}
+.week .total{font-weight:700}
+.week .nonbill td,.week .nonbill th{color:var(--ink-soft)}
+.week tfoot th,.week tfoot td{border-top:1.5px solid var(--ink);font-weight:700}
+@media (max-width:560px){.week .d{display:none}}
+
+.copy{position:relative;z-index:1;margin:-4px 0 0 var(--s5);padding:calc(var(--s4) + 4px) var(--s4) var(--s4);background:var(--canary);border:1.5px solid var(--canary-edge);border-top:0;border-radius:0 0 3px 3px}
+@media (max-width:560px){.copy{margin-left:var(--s3)}}
+.copy-title{margin:0 0 var(--s2);font-weight:700;font-stretch:90%}
+.lines{list-style:none;margin:0;padding:0}
+.lines li{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s4);padding:var(--s2) 0;border-bottom:1px dashed rgba(27,31,39,.4)}
+.lines li > span:first-child{min-width:0}
+.line-name{display:block;font-weight:600}
+.line-note{display:block;font-size:var(--t-sm)}
+.line-calc{display:block;font-size:var(--t-sm);color:var(--carbon);font-variant-numeric:tabular-nums}
+.line-amt{color:var(--carbon);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lines .off{font-size:var(--t-sm)}
+.copy-total{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s4);margin:var(--s3) 0 0;font-weight:700}
+.copy-total .line-amt{font-size:var(--t-md)}
+@media (prefers-reduced-motion:no-preference){
+  .copy{animation:copy-out 280ms cubic-bezier(.22,.8,.3,1) 350ms both}
+}
+@keyframes copy-out{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+
+/* Sections */
+.section{padding-block:var(--s7) var(--s6);border-top:1px solid var(--rule)}
+.section h2{margin:0 0 var(--s3);font-size:var(--t-xl);font-weight:750;font-stretch:105%;line-height:1.1;letter-spacing:-.015em;max-width:22ch}
+.section p{margin:0;max-width:60ch}
+
+.rules-grid{display:grid;gap:var(--s5)}
+@media (min-width:900px){.rules-grid{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:var(--s6)}}
+.rule-list{margin:0;border-top:1.5px solid var(--ink)}
+.rule-list div{display:grid;gap:var(--s1) var(--s4);padding:var(--s4) 0;border-bottom:1px solid var(--rule)}
+@media (min-width:600px){.rule-list div{grid-template-columns:11rem minmax(0,1fr)}}
+.rule-list dt{font-weight:700;font-stretch:90%}
+.rule-list dd{margin:0;max-width:52ch}
+
+.slips{padding-block:var(--s6) var(--s7)}
+.slip-list{list-style:none;margin:var(--s5) 0 0;padding:0;display:grid;gap:var(--s5)}
+@media (min-width:900px){.slip-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5) var(--s6)}}
+.slip-list li{max-width:48ch}
+.slip-list strong{display:block;margin-bottom:var(--s1);font-size:var(--t-md);font-weight:700;line-height:1.25}
+
+.quote-gap{padding-block:0 var(--s7)}
+.gap{margin:0;max-width:62ch;padding:var(--s4);border:1.5px dashed var(--ink-faint);border-radius:3px;color:var(--ink-soft);font-size:var(--t-sm)}
+.gap strong{color:var(--ink)}
+
+.closing{padding-block:var(--s7);border-top:1.5px solid var(--ink);background:var(--white)}
+.closing-inner{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s4) var(--s6)}
+.closing h2{margin:0 0 var(--s2);font-size:var(--t-xl);font-weight:750;font-stretch:105%;line-height:1.1;letter-spacing:-.015em}
+.closing p{margin:0;max-width:44ch}
+
+.site-foot{padding-block:var(--s5);border-top:1px solid var(--rule);font-size:var(--t-sm);color:var(--ink-soft)}
+.foot-inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s3) var(--s5)}
+.site-foot ul{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s4);margin:0;padding:0}
+</style>
+</head>
+<body>
+<header class="wrap site-head">
+  <a class="wordmark" href="#top">Hourbook</a>
+  <nav class="site-nav" aria-label="Main">
+    <a class="nav-extra" href="#rules">Billing rules</a>
+    <a class="nav-extra" href="#export">Export</a>
+    <a href="#">Sign in</a>
+    <a class="btn btn-small" href="#signup">Create an account</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="wrap hero" aria-labelledby="hero-h">
+    <div>
+      <h1 id="hero-h">Your timesheet is already the invoice</h1>
+      <p class="lead">Hourbook times your work per client and turns each week into invoice lines at that client's rate and rounding rule. You check the numbers, then send.</p>
+      <div class="actions">
+        <a class="btn" href="#signup">Create an account</a>
+        <a class="text-link" href="#rules">See the billing rules</a>
+      </div>
+    </div>
+
+    <figure class="book" aria-labelledby="book-cap">
+      <figcaption id="book-cap" class="book-cap">An example week: three clients and some admin</figcaption>
+      <div class="sheet">
+        <table class="week">
+          <caption class="sr">Hours logged per project from Monday to Friday</caption>
+          <thead>
+            <tr>
+              <th scope="col">Project</th>
+              <th scope="col" class="d">Mon</th>
+              <th scope="col" class="d">Tue</th>
+              <th scope="col" class="d">Wed</th>
+              <th scope="col" class="d">Thu</th>
+              <th scope="col" class="d">Fri</th>
+              <th scope="col">Week</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" class="proj">Bakery rebrand<small>€60 an hour, exact minutes</small></th>
+              <td class="d">3:15</td><td class="d">4:00</td><td class="d none">–</td><td class="d">2:30</td><td class="d">1:45</td><td class="total">11:30</td>
+            </tr>
+            <tr>
+              <th scope="row" class="proj">Clinic website copy<small>€55 an hour, rounds up to 15 min</small></th>
+              <td class="d">2:00</td><td class="d none">–</td><td class="d">5:20</td><td class="d">3:10</td><td class="d none">–</td><td class="total">10:30</td>
+            </tr>
+            <tr>
+              <th scope="row" class="proj">Podcast edits<small>Retainer, 20 hours a month</small></th>
+              <td class="d">1:30</td><td class="d">1:30</td><td class="d none">–</td><td class="d">1:30</td><td class="d">2:00</td><td class="total">6:30</td>
+            </tr>
+            <tr class="nonbill">
+              <th scope="row" class="proj">Admin and pitching<small>Not billable</small></th>
+              <td class="d">0:45</td><td class="d">0:30</td><td class="d">0:40</td><td class="d">0:20</td><td class="d">1:05</td><td class="total">3:20</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">Day total</th>
+              <td class="d">7:30</td><td class="d">6:00</td><td class="d">6:00</td><td class="d">7:30</td><td class="d">4:50</td><td class="total">31:50</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="copy">
+        <p class="copy-title">Invoice lines, copied from the sheet</p>
+        <ul class="lines">
+          <li>
+            <span><span class="line-name">Bakery rebrand</span><span class="line-calc">11.50 h × €60</span></span>
+            <span class="line-amt">€690.00</span>
+          </li>
+          <li>
+            <span><span class="line-name">Clinic website copy</span><span class="line-note">10:30 logged, 10:45 billed after rounding each entry</span><span class="line-calc">10.75 h × €55</span></span>
+            <span class="line-amt">€591.25</span>
+          </li>
+          <li class="off"><span>Podcast edits: this week's 6:30 counts against the monthly retainer, billed on the last day of the month.</span></li>
+          <li class="off"><span>Admin and pitching: kept on the sheet, left off the invoice.</span></li>
+        </ul>
+        <p class="copy-total"><span>Ready to send</span><span class="line-amt">€1,281.25</span></p>
+      </div>
+    </figure>
+  </section>
+
+  <section class="section" id="rules" aria-labelledby="rules-h">
+    <div class="wrap rules-grid">
+      <div>
+        <h2 id="rules-h">Bill the way each contract says</h2>
+        <p>Every client pays by slightly different rules. Set them once per client and each invoice line follows them, with logged time and billed time side by side, so you can explain any number a client asks about.</p>
+      </div>
+      <dl class="rule-list">
+        <div><dt>Rounding</dt><dd>Exact minutes, or each entry rounded up to the next 6, 15 or 30 minutes.</dd></div>
+        <div><dt>Rates</dt><dd>One hourly rate per client, or separate rates per kind of work: design at one rate, meetings at another.</dd></div>
+        <div><dt>Retainers</dt><dd>A block of hours per month. The sheet shows how much is left before you go over.</dd></div>
+        <div><dt>Fixed fees</dt><dd>Track the time anyway and bill the agreed amount. You see what the project really paid per hour.</dd></div>
+        <div><dt>Non-billable time</dt><dd>Admin, pitching and the invoicing itself. Tracked on your sheet, never copied onto an invoice.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section slips" aria-labelledby="slips-h">
+    <div class="wrap">
+      <h2 id="slips-h">Catch the hours that would slip away</h2>
+      <ul class="slip-list">
+        <li><strong>You forgot to start the timer</strong>Add the entry afterwards. Hourbook marks it as added by hand, so you always know which numbers came from a running clock.</li>
+        <li><strong>Hours logged, never billed</strong>Entries older than 30 days that sit on no invoice stay at the top of Monday's sheet until you bill them or write them off.</li>
+        <li><strong>A timer left running overnight</strong>Next morning Hourbook asks once: keep the time, or stop it at a time you choose.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="export" aria-labelledby="export-h">
+    <div class="wrap">
+      <h2 id="export-h">Your records leave with you</h2>
+      <p>Export every entry as CSV and every invoice as PDF, for any date range, whenever you want. Your accountant gets the same numbers you see.</p>
+    </div>
+  </section>
+
+  <section class="wrap quote-gap" aria-label="Missing content">
+    <p class="gap"><strong>Missing: a quote from a freelancer who uses Hourbook.</strong> Add one real quote with the person's name and line of work, used with their permission, or remove this block.</p>
+  </section>
+
+  <section class="closing" id="signup" aria-labelledby="close-h">
+    <div class="wrap closing-inner">
+      <div>
+        <h2 id="close-h">Start this week's sheet</h2>
+        <p>Add your clients and their rates, then start the first timer.</p>
+      </div>
+      <a class="btn" href="#">Create an account</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span>Hourbook</span>
+    <ul>
+      <li><a href="#">Privacy</a></li>
+      <li><a href="#">Terms</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding photography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300..700&display=swap">
+<!--
+Direction, recorded so the gallery and about pages can match it.
+Surface: a portfolio. The photographs are the page; the design stays quiet so they lead.
+Subject: wedding photography as the record of one day. The home page is laid out by the clock, from getting ready
+  to the dancing, with each time of day held in the margin while its photographs scroll past. That is the signature.
+  This assumes full-day coverage told in order; change the structure if that is not how the photographer works.
+Colour: mount-board grey #ECEDEA for the page, ink #1C1C1A for text, #55564F for secondary text. Dusk blue #2B4660
+  is the one accent: links, the enquiry button, focus. Photographs bring every other colour.
+Type: Libre Franklin, a newspaper gothic, because the captions read like a picture desk's: time, place, what happened.
+  Light weight for the large times and the headline, regular for reading. Tabular figures for the times.
+Layout: full-width opening photograph; headline and date check below it; the day in five moments with sticky times
+  on wide screens; about, couples' words, prices; an enquiry form.
+Motion: none.
+Real material missing, left as visible gaps: every photograph (each slot says what to put there and its shape),
+  the photographer's name, base and travel area, about text, a couple's words, prices, email address, and the
+  address the form should post to. No person, quote or price has been invented. The times are from an example day
+  and the page says so.
+To add a photograph, replace the slot's inner div with an img that has width, height and alt text, and keep the
+  figure's aspect ratio.
+Not yet rendered or checked in a browser.
+-->
+<style>
+:root{
+  --mat:#ECEDEA;
+  --slot:#DCDDD7;
+  --slot-edge:#C3C4BC;
+  --white:#FAFAF9;
+  --ink:#1C1C1A;
+  --ink-2:#55564F;
+  --rule:#CFD0CA;
+  --dusk:#2B4660;
+  --dusk-deep:#1D3246;
+  --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1.25rem;--s5:2rem;--s6:3.5rem;--s7:6rem;--s8:9rem;
+  --t-sm:.8125rem;--t-body:1.0625rem;--t-h3:1.375rem;--t-h2:2rem;
+  --t-h1:clamp(2.5rem,1.6rem + 3.6vw,4.25rem);
+  --t-time:clamp(2.5rem,1.8rem + 3vw,4rem);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--mat);color:var(--ink);font-family:"Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:var(--t-body);line-height:1.6}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+a{color:var(--dusk);text-underline-offset:.2em}
+a:hover{color:var(--dusk-deep)}
+:focus-visible{outline:2px solid var(--dusk);outline-offset:3px}
+.skip{position:absolute;left:var(--s4);top:-4rem;z-index:5;background:var(--ink);color:var(--white);padding:var(--s2) var(--s3)}
+.skip:focus{top:var(--s3)}
+.wrap{max-width:76rem;margin-inline:auto;padding-inline:clamp(1.25rem,4vw,3rem)}
+
+.gap-inline{display:inline-block;border:1px dashed var(--ink-2);border-radius:2px;padding:0 .35em;color:var(--ink-2);line-height:1.4}
+.gap-block{max-width:36rem;border:1px dashed var(--ink-2);padding:var(--s4) var(--s5);color:var(--ink-2)}
+
+/* Header */
+.site{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--s3) var(--s5);padding-block:var(--s4)}
+.name{color:var(--ink);text-decoration:none;font-weight:600}
+.role{margin-left:.4rem;font-weight:400;color:var(--ink-2)}
+.site nav{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5)}
+.site nav a{color:var(--ink);text-decoration:none}
+.site nav a:hover{text-decoration:underline}
+.site nav .check{color:var(--dusk);font-weight:600}
+
+/* Photo slots */
+.slot{position:relative;aspect-ratio:var(--ratio,3/2);background:var(--slot);border:1px solid var(--slot-edge);display:flex;align-items:flex-end}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph{padding:var(--s4);max-width:34ch;font-size:var(--t-sm);line-height:1.5;color:var(--ink-2)}
+.ph strong{display:block;margin-bottom:.15rem;font-weight:600;color:var(--ink)}
+
+/* Opening */
+.opening-photo{--ratio:3/2;width:100%;max-height:82vh;border-inline:0}
+@media (min-width:900px){.opening-photo{--ratio:16/9}}
+.opening-text{display:grid;gap:var(--s5);padding-block:var(--s5) var(--s7)}
+@media (min-width:900px){.opening-text{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:end;column-gap:var(--s7)}}
+h1{font-size:var(--t-h1);font-weight:300;line-height:1.08;letter-spacing:-.015em;max-width:17ch}
+.opening-side p{max-width:30rem}
+.btn{display:inline-block;margin-top:var(--s4);background:var(--dusk);color:var(--white);text-decoration:none;font-weight:600;padding:.8rem 1.25rem;border-radius:2px}
+.btn:hover{background:var(--dusk-deep);color:var(--white)}
+
+/* The day */
+.day{border-top:1px solid var(--rule);padding-block:var(--s7) var(--s6)}
+.day-intro{max-width:36rem;margin-bottom:var(--s6)}
+h2{font-size:var(--t-h2);font-weight:400;line-height:1.15;letter-spacing:-.01em}
+.day-intro p,.section-text p{margin-top:var(--s3)}
+.moment{display:grid;gap:var(--s3);padding-block:var(--s5) var(--s6);border-top:1px solid var(--rule)}
+@media (min-width:900px){
+  .moment{grid-template-columns:12rem minmax(0,1fr);column-gap:var(--s6)}
+  .time{position:sticky;top:var(--s5);align-self:start}
+}
+.time{font-size:var(--t-time);font-weight:300;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}
+.moment h3{font-size:var(--t-h3);font-weight:600;line-height:1.25}
+.moment-body>p{margin-top:var(--s2);max-width:36rem}
+.photos{display:grid;gap:var(--s3);margin-top:var(--s5)}
+@media (min-width:640px){
+  .photos.two{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:end}
+  .photos.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .photos.inset{max-width:72%}
+}
+
+/* About, words, prices */
+.section{border-top:1px solid var(--rule);padding-block:var(--s7)}
+.about{display:grid;gap:var(--s5)}
+@media (min-width:800px){.about{grid-template-columns:minmax(0,22rem) minmax(0,1fr);column-gap:var(--s6);align-items:start}}
+.section-text .gap-block{margin-top:var(--s4)}
+.later{display:grid;gap:var(--s6)}
+@media (min-width:900px){.later{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--s6)}}
+
+/* Enquiry */
+.enquire{border-top:1px solid var(--rule);padding-block:var(--s7) var(--s8);display:grid;gap:var(--s5)}
+@media (min-width:900px){.enquire{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);column-gap:var(--s7)}}
+.enquire .intro p{margin-top:var(--s3);max-width:30rem}
+form{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4)}
+@media (min-width:560px){form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.field.full,form .btn,.status{grid-column:1 / -1}}
+.field{display:grid;gap:var(--s1)}
+label{font-weight:600}
+.hint{font-size:var(--t-sm);color:var(--ink-2)}
+input,textarea{font:inherit;color:var(--ink);background:var(--white);border:1px solid var(--ink-2);border-radius:2px;padding:.7rem .8rem;width:100%}
+input:focus-visible,textarea:focus-visible{outline:2px solid var(--dusk);outline-offset:1px;border-color:var(--dusk)}
+form .btn{justify-self:start;margin-top:0;border:0;cursor:pointer;font:inherit;font-weight:600}
+.status{min-height:1.6em;color:var(--dusk-deep);font-weight:600}
+
+footer{border-top:1px solid var(--rule);padding-block:var(--s5);font-size:var(--t-sm);color:var(--ink-2)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s3) var(--s5)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap site">
+  <a class="name" href="#"><span class="gap-inline">Your name</span><span class="role">Wedding photography</span></a>
+  <nav aria-label="Main">
+    <a href="#day">The day</a>
+    <a href="#about">About</a>
+    <a href="#prices">Prices</a>
+    <a class="check" href="#enquire">Check your date</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section aria-labelledby="opening-title">
+    <figure class="slot opening-photo">
+      <div class="ph" role="img" aria-label="Photo to add: your strongest wide photograph from a recent wedding">
+        <strong>Photo to add</strong>
+        Your strongest wide photograph from a recent wedding, with room for the couple and the place. Landscape, 16:9 on wide screens and 3:2 on phones.
+      </div>
+    </figure>
+    <div class="wrap opening-text">
+      <h1 id="opening-title">Wedding photographs from the first coffee to the last dance.</h1>
+      <div class="opening-side">
+        <p>Based in <span class="gap-inline">town or region</span>, and travelling to <span class="gap-inline">where you will go</span>.</p>
+        <a class="btn" href="#enquire">Check if your date is free</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap day" id="day" aria-labelledby="day-title">
+    <div class="day-intro">
+      <h2 id="day-title">One day, in order</h2>
+      <p>A wedding gallery reads best as a story, so this one is laid out by the clock. The times come from one example day; yours will run to its own.</p>
+    </div>
+
+    <article class="moment" aria-labelledby="m1">
+      <p class="time"><time datetime="09:40">09:40</time></p>
+      <div class="moment-body">
+        <h3 id="m1">Getting ready</h3>
+        <p>Before anyone is dressed and before anyone is posing. Window light, coffee cups going cold, someone doing up the buttons nobody can reach alone.</p>
+        <div class="photos two">
+          <figure class="slot" style="--ratio:4/5">
+            <div class="ph" role="img" aria-label="Photo to add: a close detail by a window"><strong>Photo to add</strong>A close detail by a window: hands, buttons, a dress being done up. Portrait, 4:5.</div>
+          </figure>
+          <figure class="slot" style="--ratio:3/2">
+            <div class="ph" role="img" aria-label="Photo to add: the room while people get ready"><strong>Photo to add</strong>The room as a whole while people get ready together. Landscape, 3:2.</div>
+          </figure>
+        </div>
+      </div>
+    </article>
+
+    <article class="moment" aria-labelledby="m2">
+      <p class="time"><time datetime="13:30">13:30</time></p>
+      <div class="moment-body">
+        <h3 id="m2">The ceremony</h3>
+        <p>The walk in, the vows, and the faces in the second row while they are said.</p>
+        <div class="photos">
+          <figure class="slot" style="--ratio:3/2">
+            <div class="ph" role="img" aria-label="Photo to add: the ceremony from the back or side"><strong>Photo to add</strong>The ceremony from the back or side, showing the guests as well as the couple. Landscape, 3:2.</div>
+          </figure>
+        </div>
+      </div>
+    </article>
+
+    <article class="moment" aria-labelledby="m3">
+      <p class="time"><time datetime="15:10">15:10</time></p>
+      <div class="moment-body">
+        <h3 id="m3">Family groups</h3>
+        <p>A list agreed beforehand and worked through quickly, so everyone gets back to the drinks.</p>
+        <div class="photos inset">
+          <figure class="slot" style="--ratio:3/2">
+            <div class="ph" role="img" aria-label="Photo to add: one family group"><strong>Photo to add</strong>One family group where people look like themselves rather than lined up. Landscape, 3:2.</div>
+          </figure>
+        </div>
+      </div>
+    </article>
+
+    <article class="moment" aria-labelledby="m4">
+      <p class="time"><time datetime="20:05">20:05</time></p>
+      <div class="moment-body">
+        <h3 id="m4">Portraits in the evening light</h3>
+        <p>Ten minutes away from everyone, when the sun is low. Most couples say afterwards it was the quietest part of their day.</p>
+        <div class="photos pair">
+          <figure class="slot" style="--ratio:4/5">
+            <div class="ph" role="img" aria-label="Photo to add: a portrait of the couple in low sun"><strong>Photo to add</strong>The couple in low sun, close. Portrait, 4:5.</div>
+          </figure>
+          <figure class="slot" style="--ratio:4/5">
+            <div class="ph" role="img" aria-label="Photo to add: the couple small in the landscape"><strong>Photo to add</strong>The same light, the couple small in the place. Portrait, 4:5.</div>
+          </figure>
+        </div>
+      </div>
+    </article>
+
+    <article class="moment" aria-labelledby="m5">
+      <p class="time"><time datetime="21:40">21:40</time></p>
+      <div class="moment-body">
+        <h3 id="m5">The first dance, and everyone after it</h3>
+        <p>The dance floor once it fills up, from inside the crowd rather than the edge of it.</p>
+        <div class="photos">
+          <figure class="slot" style="--ratio:3/2">
+            <div class="ph" role="img" aria-label="Photo to add: the dance floor from inside the crowd"><strong>Photo to add</strong>The dance floor from inside the crowd. Landscape, 3:2.</div>
+          </figure>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="section" id="about" aria-labelledby="about-title">
+    <div class="wrap about">
+      <figure class="slot" style="--ratio:4/5">
+        <div class="ph" role="img" aria-label="Photo to add: a portrait of the photographer"><strong>Photo to add</strong>A portrait of you, ideally at work at a wedding. Portrait, 4:5.</div>
+      </figure>
+      <div class="section-text">
+        <h2 id="about-title">About <span class="gap-inline">your first name</span></h2>
+        <p class="gap-block">Two or three short paragraphs in your own words: where you are based, how you work on the day, and what couples receive afterwards and when.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Couples and prices">
+    <div class="wrap later">
+      <div class="section-text">
+        <h2 id="words-title">From couples</h2>
+        <p class="gap-block">One couple’s own words about their day and their photographs, used with their permission, with their names and the month of the wedding.</p>
+      </div>
+      <div class="section-text" id="prices">
+        <h2>Prices</h2>
+        <p class="gap-block">Your coverage options and what each costs. Even one starting figure, such as the price of a full day, answers the first question most couples have.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap enquire" id="enquire" aria-labelledby="enquire-title">
+    <div class="intro">
+      <h2 id="enquire-title">Check your date</h2>
+      <p>Send the date and the place. You will get a reply saying whether the date is free and what a day there would cost.</p>
+    </div>
+    <form id="enquiry" action="" method="post">
+      <div class="field">
+        <label for="f-names">Your names</label>
+        <input id="f-names" name="names" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="f-email">Email</label>
+        <input id="f-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="f-date">Wedding date</label>
+        <input id="f-date" name="date" type="date" aria-describedby="f-date-hint">
+        <span class="hint" id="f-date-hint">Not fixed yet? Leave it blank and give the month below.</span>
+      </div>
+      <div class="field">
+        <label for="f-venue">Venue or town</label>
+        <input id="f-venue" name="venue">
+      </div>
+      <div class="field full">
+        <label for="f-message">Anything else <span class="hint">(optional)</span></label>
+        <textarea id="f-message" name="message" rows="5"></textarea>
+      </div>
+      <button class="btn" type="submit">Send enquiry</button>
+      <p class="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p><span class="gap-inline">Your name</span>, wedding photographer</p>
+    <p>Email <span class="gap-inline">your address</span></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var form = document.getElementById('enquiry');
+  form.addEventListener('submit', function (e) {
+    if (!form.getAttribute('action')) {
+      e.preventDefault();
+      form.querySelector('.status').textContent = 'Not sent: this form is not connected yet. Put your form handler’s address in the form’s action attribute.';
+    }
+  });
+})();
+</script>
+</body>
+</html>

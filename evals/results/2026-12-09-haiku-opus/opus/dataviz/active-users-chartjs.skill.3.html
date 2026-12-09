@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<!-- Sample data, not real usage. Not opened in a browser here: check the end labels and axis at your final width. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly active users by platform, last 12 weeks</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root { --ink: #1a1a1a; --muted: #5f5f5f; }
+  body {
+    margin: 0;
+    padding: 32px 24px;
+    background: #fff;
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  figure { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .subtitle { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+  .chart { position: relative; height: 420px; }
+  figcaption { margin-top: 12px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<figure>
+  <h1>Weekly active users by platform, last 12 weeks</h1>
+  <p class="subtitle" id="subtitle"></p>
+  <div class="chart">
+    <canvas id="wau" role="img"
+      aria-label="Weekly active users on web, iOS and Android over the last 12 weeks, sample data"></canvas>
+  </div>
+  <figcaption>
+    Source: sample data defined in this page, not real usage. Replace it with
+    your analytics export and its definition of an active user.
+  </figcaption>
+</figure>
+
+<script>
+  // Sample data: weekly active users, oldest week first.
+  const SERIES = [
+    { label: "Web", colour: "#1f4e8c",
+      values: [118200, 119500, 117800, 120400, 121100, 119900, 122600, 123000, 121800, 124500, 125100, 126300] },
+    { label: "iOS", colour: "#b35c12",
+      values: [74100, 75000, 76200, 76800, 78300, 79000, 80600, 81200, 82900, 83500, 85200, 86800] },
+    { label: "Android", colour: "#1f7f74",
+      values: [69500, 69000, 68700, 69200, 68100, 67900, 68400, 67600, 67200, 67800, 66900, 66500] },
+  ];
+
+  // The twelve most recent complete weeks, each named by its Monday.
+  function lastWeeks(count) {
+    const today = new Date();
+    const monday = new Date(today.getFullYear(), today.getMonth(),
+                            today.getDate() - ((today.getDay() + 6) % 7));
+    return Array.from({ length: count }, (_, i) => {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() - 7 * (count - i));
+      return d;
+    });
+  }
+
+  const weeks = lastWeeks(12);
+  const shortDate = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  document.getElementById("subtitle").textContent =
+    `Weeks starting ${shortDate(weeks[0])} to ${shortDate(weeks.at(-1))} ` +
+    `${weeks.at(-1).getFullYear()}. Sample data.`;
+
+  const change = s => (s.values.at(-1) - s.values[0]) / s.values[0];
+  const percent = v => `${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(0)}%`;
+
+  // One theme for every chart on the page.
+  const FONT = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.font.family = FONT;
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = "#5f5f5f";
+  Chart.defaults.plugins.legend.display = false;
+  Chart.defaults.elements.line.borderWidth = 2.5;
+  Chart.defaults.elements.line.tension = 0;
+  Chart.defaults.elements.point.radius = 0;
+  Chart.defaults.elements.point.hoverRadius = 4;
+
+  // Direct labels at the end of each line, with the 12-week change.
+  // Labels are pushed apart vertically so they never overlap.
+  const endLabels = {
+    id: "endLabels",
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      const items = chart.data.datasets.map((ds, i) => {
+        const point = chart.getDatasetMeta(i).data.at(-1);
+        return { ds, x: point.x, y: point.y };
+      }).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < items.length; i++) {
+        items[i].y = Math.max(items[i].y, items[i - 1].y + 34);
+      }
+      ctx.save();
+      ctx.textBaseline = "middle";
+      for (const { ds, x, y } of items) {
+        ctx.fillStyle = ds.borderColor;
+        ctx.font = `600 13px ${FONT}`;
+        ctx.fillText(ds.label, x + 10, y - 8);
+        ctx.font = `12px ${FONT}`;
+        ctx.fillText(ds.note, x + 10, y + 8);
+      }
+      ctx.restore();
+    },
+  };
+
+  new Chart(document.getElementById("wau"), {
+    type: "line",
+    data: {
+      labels: weeks.map(shortDate),
+      datasets: SERIES.map(s => ({
+        label: s.label,
+        data: s.values,
+        borderColor: s.colour,
+        backgroundColor: s.colour,
+        note: `${percent(change(s))} in 12 weeks`,
+      })),
+    },
+    options: {
+      maintainAspectRatio: false,
+      animation: false,
+      layout: { padding: { top: 8, right: 130 } },
+      interaction: { mode: "index", intersect: false },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { color: "#b0b0b0" },
+          ticks: { maxRotation: 0, autoSkipPadding: 12 },
+        },
+        y: {
+          grid: { color: "#ececec" },
+          border: { display: false },
+          ticks: { maxTicksLimit: 6, callback: v => `${(v / 1000).toLocaleString("en-GB")}k` },
+        },
+      },
+      plugins: {
+        tooltip: {
+          callbacks: {
+            title: items => `Week starting ${items[0].label}`,
+            label: item => `${item.dataset.label}: ${item.parsed.y.toLocaleString("en-GB")}`,
+          },
+        },
+      },
+    },
+    plugins: [endLabels],
+  });
+</script>
+</body>
+</html>

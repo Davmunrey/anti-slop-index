@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weekly active users by platform</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: #ffffff;
+      color: #222222;
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0 0 16px 0;
+    }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      height: 420px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Weekly active users by platform (last 12 weeks, sample data)</h1>
+  <div class="chart-wrap">
+    <canvas id="wauChart" role="img" aria-label="Line chart of weekly active users on web, iOS and Android over 12 weeks"></canvas>
+  </div>
+
+  <script>
+    const weeks = [
+      "Wk 1", "Wk 2", "Wk 3", "Wk 4", "Wk 5", "Wk 6",
+      "Wk 7", "Wk 8", "Wk 9", "Wk 10", "Wk 11", "Wk 12"
+    ];
+
+    const web = [5200, 5350, 5280, 5400, 5510, 5470, 5620, 5700, 5680, 5810, 5900, 5950];
+    const ios = [3100, 3150, 3230, 3180, 3290, 3340, 3310, 3420, 3480, 3450, 3560, 3610];
+    const android = [4100, 4180, 4150, 4300, 4260, 4400, 4370, 4510, 4480, 4620, 4590, 4710];
+
+    const ctx = document.getElementById("wauChart").getContext("2d");
+
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: weeks,
+        datasets: [
+          {
+            label: "Web",
+            data: web,
+            borderColor: "#4C72B0",
+            backgroundColor: "#4C72B0",
+            tension: 0.3,
+            pointRadius: 3
+          },
+          {
+            label: "iOS",
+            data: ios,
+            borderColor: "#55A868",
+            backgroundColor: "#55A868",
+            tension: 0.3,
+            pointRadius: 3
+          },
+          {
+            label: "Android",
+            data: android,
+            borderColor: "#C44E52",
+            backgroundColor: "#C44E52",
+            tension: 0.3,
+            pointRadius: 3
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: "index",
+          intersect: false
+        },
+        plugins: {
+          legend: {
+            position: "top"
+          },
+          tooltip: {
+            callbacks: {
+              label: (context) => `${context.dataset.label}: ${context.parsed.y.toLocaleString()} users`
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: "Weekly active users"
+            },
+            ticks: {
+              callback: (value) => value.toLocaleString()
+            }
+          },
+          x: {
+            title: {
+              display: true,
+              text: "Week"
+            }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

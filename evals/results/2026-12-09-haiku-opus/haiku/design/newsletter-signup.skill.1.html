@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Balcony Letter · Urban gardening, every two weeks</title>
+<style>
+:root {
+  --paper: #F3F1EA;
+  --card: #FCFBF7;
+  --ink: #1D2A21;
+  --muted: #58625A;
+  --line: #CFCBBE;
+  --leaf: #2E6B43;
+  --leaf-hover: #24553A;
+  --error: #A23B2A;
+  --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.6 var(--sans); }
+:focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
+.wrap { width: min(980px, 100% - 2.5rem); margin-inline: auto; }
+
+header.top { padding: 1.5rem 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.masthead { font: 600 1.1rem var(--serif); text-decoration: none; color: var(--ink); }
+header.top a.small { color: var(--muted); font-size: 0.92rem; }
+
+.split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 4rem; align-items: start; padding: 3.5rem 0 4rem; }
+.split h1 { font: 600 clamp(2rem, 4vw, 2.9rem)/1.15 var(--serif); margin: 0 0 1.25rem; letter-spacing: -0.01em; }
+.split .lead { color: var(--muted); font-size: 1.08rem; max-width: 40ch; margin: 0 0 2rem; }
+
+.issue { border-top: 1px solid var(--line); padding-top: 1.25rem; }
+.issue h2 { font: 600 0.95rem var(--sans); margin: 0 0 0.35rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.issue p.title { font: 600 1.3rem/1.3 var(--serif); margin: 0 0 0.5rem; }
+.issue p { margin: 0; color: var(--muted); font-size: 0.97rem; }
+.issue ol { margin: 1rem 0 0; padding-left: 1.2rem; color: var(--muted); font-size: 0.95rem; }
+.issue li + li { margin-top: 0.35rem; }
+
+form.signup {
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 2rem;
+}
+form.signup h2 { font: 600 1.35rem var(--serif); margin: 0 0 1.25rem; }
+.field { margin-bottom: 1.25rem; }
+label, .legend { display: block; font-weight: 600; font-size: 0.93rem; margin-bottom: 0.4rem; }
+.hint { display: block; font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; }
+input[type="email"], input[type="text"] {
+  width: 100%; font: inherit; padding: 0.7rem 0.8rem; border: 1px solid #9C9889; border-radius: 6px; background: #fff; color: var(--ink);
+}
+input[aria-invalid="true"] { border-color: var(--error); }
+.error { color: var(--error); font-size: 0.88rem; margin-top: 0.35rem; min-height: 1.2em; }
+fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; }
+.choice { display: flex; align-items: center; gap: 0.55rem; margin: 0.4rem 0; font-weight: 400; font-size: 0.97rem; }
+.choice input { width: 1.05rem; height: 1.05rem; accent-color: var(--leaf); margin: 0; }
+.consent { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.9rem; color: var(--muted); margin-bottom: 1.5rem; }
+.consent input { margin-top: 0.25rem; accent-color: var(--leaf); }
+button.submit {
+  width: 100%; font: 600 1rem var(--sans); padding: 0.85rem 1rem; border: 0; border-radius: 6px;
+  background: var(--leaf); color: #fff; cursor: pointer;
+}
+button.submit:hover { background: var(--leaf-hover); }
+.privacy { font-size: 0.85rem; color: var(--muted); margin: 1rem 0 0; }
+.status { margin-top: 1rem; font-weight: 600; color: var(--leaf); min-height: 1.4em; }
+
+.faq { border-top: 1px solid var(--line); padding: 3rem 0 4.5rem; }
+.faq h2 { font: 600 1.4rem var(--serif); margin: 0 0 1.5rem; }
+.faq dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3rem; margin: 0; }
+.faq dt { font-weight: 600; margin-bottom: 0.3rem; }
+.faq dd { margin: 0; color: var(--muted); font-size: 0.97rem; }
+
+footer.site { border-top: 1px solid var(--line); padding: 1.5rem 0 2.5rem; font-size: 0.85rem; color: var(--muted); }
+
+@media (max-width: 800px) {
+  .split { grid-template-columns: 1fr; gap: 2.5rem; padding-top: 2rem; }
+  .faq dl { grid-template-columns: 1fr; }
+  form.signup { padding: 1.5rem; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <a class="masthead" href="#">The Balcony Letter</a>
+  <a class="small" href="#issues">Past issues</a>
+</header>
+
+<main>
+  <section class="split">
+    <div>
+      <h1>Growing food where the soil is mostly concrete.</h1>
+      <p class="lead">One letter every two weeks on balconies, windowsills, rooftops and the shared plot at the end of the street. Short and practical, written for the small spaces most of us have.</p>
+
+      <div class="issue" id="issues">
+        <h2>Latest issue</h2>
+        <p class="title">Sowing for autumn in a south-facing box</p>
+        <p>What to plant in September, how deep to set the seed, and why the tomatoes you bought in spring will not ripen now.</p>
+        <ol>
+          <li>Choosing a container that drains without leaking onto the floor below</li>
+          <li>Three crops that handle partial shade</li>
+          <li>A watering schedule you can keep when travelling</li>
+        </ol>
+      </div>
+    </div>
+
+    <form class="signup" id="signup" novalidate>
+      <h2>Get the next letter</h2>
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="email-hint email-error">
+        <span class="hint" id="email-hint">We send one letter every two weeks, and no more.</span>
+        <div class="error" id="email-error" aria-live="polite"></div>
+      </div>
+
+      <div class="field">
+        <label for="name">First name <span class="hint" style="display:inline">(optional)</span></label>
+        <input type="text" id="name" name="name" autocomplete="given-name">
+      </div>
+
+      <fieldset>
+        <legend class="legend">How often should we write?</legend>
+        <label class="choice"><input type="radio" name="frequency" value="fortnightly" checked> Every two weeks</label>
+        <label class="choice"><input type="radio" name="frequency" value="monthly"> Once a month</label>
+      </fieldset>
+
+      <fieldset>
+        <legend class="legend">What is your space like? <span class="hint" style="display:inline">(optional)</span></legend>
+        <label class="choice"><input type="checkbox" name="space" value="balcony"> Balcony or terrace</label>
+        <label class="choice"><input type="checkbox" name="space" value="windowsill"> Windowsill</label>
+        <label class="choice"><input type="checkbox" name="space" value="plot"> Shared plot or allotment</label>
+      </fieldset>
+
+      <label class="consent">
+        <input type="checkbox" id="consent" name="consent" required>
+        <span>I agree to receive the letter at this address. I can unsubscribe from any issue.</span>
+      </label>
+
+      <button class="submit" type="submit">Send me the next letter</button>
+      <p class="status" id="status" role="status"></p>
+      <p class="privacy">We store your email only to send the letter. We do not share it. Unsubscribe in one click from any issue.</p>
+    </form>
+  </section>
+
+  <section class="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Before you sign up</h2>
+    <dl>
+      <dt>Is this for beginners?</dt>
+      <dd>Yes. Each letter names the one job for the fortnight and says what to do if it goes wrong.</dd>
+      <dt>Do you sell anything?</dt>
+      <dd>No. Letters mention products only when a reader asks about them, and we say when a link is paid.</dd>
+      <dt>Can I read past issues first?</dt>
+      <dd>Every issue is on the past issues page, free to read without signing up.</dd>
+      <dt>Where do you send it from?</dt>
+      <dd>From a plain email address. There are no images in the letter, so it reads well on a phone.</dd>
+    </dl>
+  </section>
+</main>
+
+<footer class="site">
+  <p>The Balcony Letter is written by [editor name]. Your details are kept by [mailing provider] under its own privacy terms.</p>
+</footer>
+
+</div>
+<script>
+  (function () {
+    var form = document.getElementById('signup');
+    var email = document.getElementById('email');
+    var emailError = document.getElementById('email-error');
+    var consent = document.getElementById('consent');
+    var status = document.getElementById('status');
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var value = email.value.trim();
+      var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+      if (!valid) {
+        email.setAttribute('aria-invalid', 'true');
+        emailError.textContent = 'Enter an email address, for example name@example.com.';
+        email.focus();
+        return;
+      }
+      email.removeAttribute('aria-invalid');
+      emailError.textContent = '';
+      if (!consent.checked) {
+        status.textContent = 'Tick the box to confirm you want the letter.';
+        status.style.color = 'var(--error)';
+        consent.focus();
+        return;
+      }
+      status.style.color = '';
+      status.textContent = 'Thanks. Check your inbox to confirm your address.';
+      form.reset();
+    });
+  })();
+</script>
+</body>
+</html>

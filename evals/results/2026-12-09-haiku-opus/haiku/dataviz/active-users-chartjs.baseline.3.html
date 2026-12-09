@@ -1,0 +1,94 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weekly active users</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 2rem;
+      background: #ffffff;
+      color: #222222;
+    }
+    .chart-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="chart-container">
+    <h1>Weekly active users, last 12 weeks</h1>
+    <canvas id="activeUsersChart"></canvas>
+  </div>
+
+  <script>
+    const weeks = [
+      "Wk 1", "Wk 2", "Wk 3", "Wk 4", "Wk 5", "Wk 6",
+      "Wk 7", "Wk 8", "Wk 9", "Wk 10", "Wk 11", "Wk 12"
+    ];
+
+    const data = {
+      web:     [5200, 5350, 5410, 5600, 5580, 5720, 5810, 5790, 5950, 6100, 6080, 6250],
+      ios:     [3100, 3150, 3220, 3180, 3300, 3340, 3420, 3390, 3480, 3550, 3610, 3670],
+      android: [2400, 2460, 2430, 2520, 2590, 2610, 2680, 2720, 2700, 2790, 2840, 2910]
+    };
+
+    const ctx = document.getElementById("activeUsersChart").getContext("2d");
+
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: weeks,
+        datasets: [
+          {
+            label: "Web",
+            data: data.web,
+            borderColor: "#4C72B0",
+            backgroundColor: "#4C72B0",
+            tension: 0.3
+          },
+          {
+            label: "iOS",
+            data: data.ios,
+            borderColor: "#55A868",
+            backgroundColor: "#55A868",
+            tension: 0.3
+          },
+          {
+            label: "Android",
+            data: data.android,
+            borderColor: "#C44E52",
+            backgroundColor: "#C44E52",
+            tension: 0.3
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        interaction: {
+          mode: "index",
+          intersect: false
+        },
+        plugins: {
+          legend: { position: "top" },
+          title: { display: false }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: { display: true, text: "Weekly active users" }
+          },
+          x: {
+            title: { display: true, text: "Week" }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+```

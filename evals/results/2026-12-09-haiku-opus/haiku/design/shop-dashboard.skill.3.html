@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview | Shop admin</title>
+<style>
+:root{
+  --bg:#f3f4f6;
+  --surface:#ffffff;
+  --sidebar:#1f2530;
+  --sidebar-ink:#c9d0dc;
+  --ink:#171b22;
+  --muted:#5b6474;
+  --rule:#e1e4ea;
+  --accent:#2d5f8a;
+  --good:#1f6b43;
+  --attn:#8a5a00;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.5 var(--sans)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:208px 1fr;min-height:100vh}
+aside{background:var(--sidebar);color:var(--sidebar-ink);padding:20px 12px}
+aside .shop{color:#fff;font-weight:600;padding:4px 10px 18px;font-size:15px}
+aside nav a{display:block;padding:8px 10px;border-radius:6px;color:var(--sidebar-ink);text-decoration:none}
+aside nav a:hover{background:#2a3240;color:#fff}
+aside nav a[aria-current="page"]{background:#2a3240;color:#fff}
+main{padding:24px 32px 40px;min-width:0}
+.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+h1{font-size:22px;margin:0;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden;background:var(--surface)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:7px 12px;cursor:pointer;color:var(--muted);border-right:1px solid var(--rule)}
+.seg label:last-child{border-right:0}
+.seg input:checked + label{background:var(--ink);color:#fff}
+.seg input:focus-visible + label{outline:2px solid var(--accent);outline-offset:-2px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px 18px}
+.kpi .label{color:var(--muted);font-size:13px}
+.kpi .value{font-size:28px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.kpi .delta{font-size:13px;color:var(--good);font-variant-numeric:tabular-nums}
+.kpi .delta.down{color:#9b2c2c}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:18px 20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.panel h2{font-size:15px;margin:0 0 2px;font-weight:600}
+.panel .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-size:12px;color:var(--muted);font-weight:500}
+td.name{white-space:normal}
+.status{font-size:13px}
+.status.paid{color:var(--muted)}
+.status.done{color:var(--good)}
+.status.attn{color:var(--attn);font-weight:600}
+.note{color:var(--muted);font-size:12px;margin:14px 0 0}
+.sample{display:inline-block;font-size:12px;color:var(--attn);background:#fbf1dc;border-radius:4px;padding:2px 8px;margin-left:8px;font-weight:500;vertical-align:middle}
+@media (max-width:980px){
+  .grid2{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  aside{padding:12px}
+  aside nav{display:flex;flex-wrap:wrap;gap:4px}
+  aside nav a{padding:6px 10px}
+  aside .shop{padding:0 6px 8px}
+  main{padding:18px 16px 32px}
+  .kpis{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="shop">Northside Goods</div>
+    <nav aria-label="Admin">
+      <a href="#" aria-current="page">Overview</a>
+      <a href="#">Orders</a>
+      <a href="#">Products</a>
+      <a href="#">Customers</a>
+      <a href="#">Discounts</a>
+      <a href="#">Settings</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="bar">
+      <h1>Overview <span class="sample">Sample data</span></h1>
+      <div class="seg" role="radiogroup" aria-label="Date range">
+        <input type="radio" id="r7" name="range"><label for="r7">7 days</label>
+        <input type="radio" id="r14" name="range" checked><label for="r14">14 days</label>
+        <input type="radio" id="r30" name="range"><label for="r30">30 days</label>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label">Revenue, last 14 days</div>
+        <div class="value">$9,355</div>
+        <div class="delta">+12.4% vs previous 14 days</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Orders</div>
+        <div class="value">146</div>
+        <div class="delta">+8.1% vs previous 14 days</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Average order value</div>
+        <div class="value">$64.08</div>
+        <div class="delta down">−3.5% vs previous 14 days</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <section class="panel" aria-labelledby="rev-title">
+        <h2 id="rev-title">Revenue by day</h2>
+        <p class="sub">Daily revenue in US dollars. Bars show each day; the label shows the value.</p>
+        <svg id="revchart" class="chart" viewBox="0 0 640 240" role="img" aria-label="Bar chart of daily revenue for the last 14 days"></svg>
+        <p class="note">Sample values. Days run left to right, oldest first.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="top-title">
+        <h2 id="top-title">Top products</h2>
+        <p class="sub">By revenue, last 14 days</p>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th scope="col">Product</th><th scope="col">Units</th><th scope="col">Revenue</th><th scope="col">Share</th></tr></thead>
+            <tbody>
+              <tr><td class="name">Linen tote</td><td>74</td><td>$2,220</td><td>23.7%</td></tr>
+              <tr><td class="name">Ceramic mug set</td><td>41</td><td>$1,394</td><td>14.9%</td></tr>
+              <tr><td class="name">A5 notebook</td><td>96</td><td>$1,152</td><td>12.3%</td></tr>
+              <tr><td class="name">Soy candle, unscented</td><td>58</td><td>$1,044</td><td>11.2%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="orders-title">
+      <h2 id="orders-title">Recent orders</h2>
+      <p class="sub">Newest first. Refund requests need a decision.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Status</th><th scope="col">Total</th></tr></thead>
+          <tbody>
+            <tr><td>#1048</td><td class="name">M. Rossi</td><td class="status paid">Paid</td><td>$84.00</td></tr>
+            <tr><td>#1047</td><td class="name">J. Okafor</td><td class="status done">Fulfilled</td><td>$41.50</td></tr>
+            <tr><td>#1046</td><td class="name">L. Schmidt</td><td class="status attn">Refund requested</td><td>$120.00</td></tr>
+            <tr><td>#1045</td><td class="name">T. Pereira</td><td class="status paid">Paid</td><td>$29.90</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  var data = [610,540,720,480,655,890,770,560,600,710,820,690,575,735];
+  var labels = ["1","2","3","4","5","6","7","8","9","10","11","12","13","14"];
+  var svg = document.getElementById("revchart");
+  var W = 640, H = 240, padL = 44, padB = 26, padT = 12;
+  var max = 1000, plotH = H - padB - padT, plotW = W - padL;
+  var ns = "http://www.w3.org/2000/svg";
+  function el(name, attrs, text){
+    var e = document.createElementNS(ns, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text) e.textContent = text;
+    return e;
+  }
+  [0, 250, 500, 750, 1000].forEach(function(v){
+    var y = padT + plotH - (v / max) * plotH;
+    svg.appendChild(el("line", {x1: padL, x2: W, y1: y, y2: y, stroke: "#e1e4ea", "stroke-width": 1}));
+    svg.appendChild(el("text", {x: padL - 8, y: y + 4, "text-anchor": "end"}, "$" + v));
+  });
+  var slot = plotW / data.length, bw = slot * 0.6;
+  data.forEach(function(v, i){
+    var h = (v / max) * plotH;
+    var x = padL + i * slot + (slot - bw) / 2;
+    var y = padT + plotH - h;
+    svg.appendChild(el("rect", {x: x, y: y, width: bw, height: h, fill: "#2d5f8a", rx: 2}));
+    svg.appendChild(el("text", {x: x + bw / 2, y: H - 8, "text-anchor": "middle"}, labels[i]));
+  });
+})();
+</script>
+</body>
+</html>

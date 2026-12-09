@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign up - The Rooftop Garden Letter</title>
+<style>
+  :root {
+    --bg: #eef3ec;
+    --ink: #1f2a1f;
+    --muted: #5b6b5b;
+    --accent: #3d7a3a;
+    --accent-dark: #2d5c2b;
+    --card: #ffffff;
+    --line: #d5e0d2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.6;
+  }
+  header { padding: 20px 24px; }
+  .brand { font-weight: 700; color: var(--accent-dark); text-decoration: none; font-size: 1.05rem; }
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    max-width: 920px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(31, 42, 31, 0.08);
+  }
+  .art {
+    background: linear-gradient(160deg, #8fbf7f 0%, #3d7a3a 100%);
+    color: #fff;
+    padding: 48px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .art .issue { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.75rem; opacity: 0.85; margin-bottom: 12px; }
+  .art h2 { font-size: 1.9rem; line-height: 1.2; margin-bottom: 14px; }
+  .art p { opacity: 0.92; font-size: 0.98rem; }
+  .art ul { margin-top: 20px; padding-left: 18px; font-size: 0.95rem; }
+  .art li { margin-bottom: 6px; }
+  .form-side { padding: 48px 40px; }
+  .form-side h1 { font-size: 1.6rem; margin-bottom: 8px; }
+  .form-side .lead { color: var(--muted); margin-bottom: 28px; font-size: 0.98rem; }
+  form { display: flex; flex-direction: column; gap: 16px; }
+  label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+  .hint { font-weight: 400; color: var(--muted); font-size: 0.82rem; }
+  input[type="email"], input[type="text"], select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #b9c9b6;
+    border-radius: 10px;
+    font: inherit;
+    background: #fbfdfb;
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  .checks { display: flex; flex-direction: column; gap: 10px; font-size: 0.92rem; color: var(--muted); }
+  .checks label { font-weight: 400; display: flex; gap: 10px; align-items: flex-start; margin: 0; }
+  .checks input { margin-top: 4px; }
+  .submit {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 14px;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .submit:hover { background: var(--accent-dark); }
+  .fineprint { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+  footer { text-align: center; padding: 20px; font-size: 0.82rem; color: var(--muted); }
+  @media (max-width: 760px) {
+    .card { grid-template-columns: 1fr; }
+    .art { padding: 32px 28px; }
+    .form-side { padding: 32px 28px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#">The Rooftop Garden Letter</a>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="art">
+        <div class="issue">Monthly, free</div>
+        <h2>Grow more in less space</h2>
+        <p>Practical notes on urban gardening, written for balconies, windowsills and rooftops.</p>
+        <ul>
+          <li>Seasonal planting calendars for small spaces</li>
+          <li>Container and vertical growing projects</li>
+          <li>Local seed swaps and community garden news</li>
+        </ul>
+      </div>
+
+      <div class="form-side">
+        <h1>Subscribe</h1>
+        <p class="lead">One email a month. Unsubscribe with one click.</p>
+
+        <form action="#" method="post">
+          <div>
+            <label for="name">First name <span class="hint">(optional)</span></label>
+            <input type="text" id="name" name="first_name" autocomplete="given-name">
+          </div>
+
+          <div>
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com">
+          </div>
+
+          <div>
+            <label for="zone">Where do you garden?</label>
+            <select id="zone" name="zone">
+              <option value="">Choose a climate zone</option>
+              <option>Cool temperate</option>
+              <option>Warm temperate</option>
+              <option>Subtropical</option>
+              <option>Mediterranean</option>
+              <option>Not sure</option>
+            </select>
+          </div>
+
+          <div class="checks">
+            <label>
+              <input type="checkbox" name="topics" value="balcony">
+              <span>Balconies and windowsills</span>
+            </label>
+            <label>
+              <input type="checkbox" name="topics" value="rooftop">
+              <span>Rooftops and terraces</span>
+            </label>
+            <label>
+              <input type="checkbox" name="topics" value="community">
+              <span>Community gardens and swaps</span>
+            </label>
+          </div>
+
+          <button class="submit" type="submit">Sign me up</button>
+          <p class="fineprint">We send about one email a month. We never share your address. You can leave at any time from the link in every issue.</p>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer>Free to read. Your details stay with us.</footer>
+</body>
+</html>

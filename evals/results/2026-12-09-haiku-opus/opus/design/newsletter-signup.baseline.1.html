@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Window Box – A weekly letter about growing food in small city spaces</title>
+<meta name="description" content="A free Sunday newsletter for people growing vegetables, herbs and flowers on balconies, rooftops, windowsills and shared plots.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f6f1e7;
+    --cream-2: #ece4d3;
+    --paper: #fffdf8;
+    --green: #22472f;
+    --green-2: #356b47;
+    --leaf: #8fbf73;
+    --terracotta: #c4603a;
+    --terracotta-dark: #a94e2c;
+    --ink: #1f2a22;
+    --ink-2: #4d5a50;
+    --muted: #7a857c;
+    --line: #ddd4c2;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  h1, h2, h3 { font-family: var(--serif); line-height: 1.12; letter-spacing: -0.01em; }
+
+  /* Header */
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 700; font-size: 1.2rem; text-decoration: none; color: var(--green); }
+  header nav a { font-size: .92rem; color: var(--ink-2); text-decoration: none; margin-left: 24px; }
+  header nav a:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Hero */
+  .hero { padding: 40px 0 88px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 64px; align-items: center; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 600;
+    color: var(--green-2); background: #e2ecd8; padding: 5px 12px; border-radius: 999px; margin-bottom: 22px;
+  }
+  .hero h1 { font-size: clamp(2.4rem, 5.2vw, 3.7rem); color: var(--green); margin-bottom: 20px; }
+  .hero h1 em { font-style: italic; color: var(--terracotta); }
+  .lede { font-size: 1.15rem; color: var(--ink-2); max-width: 32em; margin-bottom: 32px; }
+
+  /* Form */
+  .signup { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 28px; box-shadow: 0 18px 40px -28px rgba(34,71,47,.45); }
+  .row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; margin-bottom: 18px; }
+  .field label, fieldset legend { display: block; font-size: .85rem; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .field input {
+    width: 100%; font: inherit; font-size: 1rem; padding: 12px 14px; border-radius: 10px;
+    border: 1px solid #cfc5b1; background: #fff; color: var(--ink);
+  }
+  .field input::placeholder { color: #a39d90; }
+  .field input:focus { outline: none; border-color: var(--green-2); box-shadow: 0 0 0 3px rgba(53,107,71,.18); }
+  fieldset { border: 0; margin-bottom: 22px; }
+  fieldset legend { margin-bottom: 10px; }
+  fieldset legend span { font-weight: 400; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .chip span {
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none;
+    padding: 7px 14px; border-radius: 999px; border: 1px solid #cfc5b1; background: #fff;
+    font-size: .9rem; color: var(--ink-2); transition: background-color .15s, border-color .15s, color .15s;
+  }
+  .chip span:hover { border-color: var(--green-2); }
+  .chip input:checked + span { background: var(--green); border-color: var(--green); color: #fff; }
+  .chip input:checked + span::before { content: "✓"; font-size: .8rem; }
+  .chip input:focus-visible + span { outline: 3px solid rgba(53,107,71,.35); outline-offset: 2px; }
+  .submit {
+    width: 100%; font: inherit; font-weight: 700; font-size: 1.02rem; color: #fff;
+    background: var(--terracotta); border: 0; border-radius: 10px; padding: 14px 20px; cursor: pointer;
+    transition: background-color .15s;
+  }
+  .submit:hover { background: var(--terracotta-dark); }
+  .submit:focus-visible { outline: 3px solid rgba(196,96,58,.4); outline-offset: 2px; }
+  .privacy { font-size: .84rem; color: var(--muted); margin-top: 12px; text-align: center; }
+  .thanks { display: none; text-align: center; padding: 24px 8px; }
+  .thanks h2 { color: var(--green); font-size: 1.7rem; margin-bottom: 8px; }
+  .thanks p { color: var(--ink-2); }
+  .signup.done form { display: none; }
+  .signup.done .thanks { display: block; }
+
+  .proof { display: flex; align-items: center; gap: 12px; margin-top: 22px; font-size: .9rem; color: var(--ink-2); }
+  .faces { display: flex; }
+  .faces span { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--cream); margin-left: -8px; }
+  .faces span:first-child { margin-left: 0; }
+
+  /* Issue preview */
+  .issue {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+    transform: rotate(1.2deg); box-shadow: 0 24px 48px -30px rgba(34,71,47,.55);
+  }
+  .issue-top { background: var(--green); color: #e8f0e0; padding: 18px 24px; display: flex; justify-content: space-between; font-size: .8rem; }
+  .issue-top strong { font-family: var(--serif); font-size: 1rem; color: #fff; }
+  .issue-art { height: 170px; background:
+      radial-gradient(circle at 22% 70%, #6fa25a 0 18px, transparent 19px),
+      radial-gradient(circle at 30% 58%, #8fbf73 0 22px, transparent 23px),
+      radial-gradient(circle at 60% 66%, #c4603a 0 12px, transparent 13px),
+      radial-gradient(circle at 68% 54%, #e08a5f 0 9px, transparent 10px),
+      radial-gradient(circle at 78% 64%, #7fb062 0 20px, transparent 21px),
+      linear-gradient(180deg, #f3e6c8 0 62%, #b9784f 62% 70%, #9a5f3d 70% 100%);
+  }
+  .issue-body { padding: 22px 24px 26px; }
+  .issue-body small { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--terracotta); }
+  .issue-body h3 { font-size: 1.45rem; color: var(--green); margin: 6px 0 10px; }
+  .issue-body p { color: var(--ink-2); font-size: .95rem; margin-bottom: 14px; }
+  .issue-body ul { list-style: none; border-top: 1px solid var(--line); padding-top: 12px; }
+  .issue-body li { font-size: .9rem; color: var(--ink-2); padding: 4px 0 4px 22px; position: relative; }
+  .issue-body li::before { content: ""; position: absolute; left: 4px; top: 12px; width: 8px; height: 8px; border-radius: 50% 0; background: var(--leaf); transform: rotate(-45deg); }
+
+  /* Inside */
+  .inside { background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 88px 0; }
+  .section-title { font-size: clamp(1.8rem, 3.4vw, 2.4rem); color: var(--green); margin-bottom: 12px; }
+  .section-sub { color: var(--ink-2); max-width: 36em; margin-bottom: 44px; font-size: 1.05rem; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .col-icon { width: 48px; height: 48px; border-radius: 14px; background: #e2ecd8; display: grid; place-items: center; margin-bottom: 16px; }
+  .cols h3 { font-size: 1.25rem; color: var(--ink); margin-bottom: 8px; }
+  .cols p { color: var(--ink-2); }
+
+  /* Archive */
+  .archive { padding: 88px 0; }
+  .archive .wrap { display: grid; grid-template-columns: .8fr 1.2fr; gap: 64px; }
+  .issues { list-style: none; }
+  .issues li { border-top: 1px solid var(--line); }
+  .issues li:last-child { border-bottom: 1px solid var(--line); }
+  .issues a { display: grid; grid-template-columns: 72px 1fr auto; gap: 16px; align-items: baseline; padding: 18px 0; text-decoration: none; }
+  .issues a:hover h3 { color: var(--terracotta); }
+  .issues .no { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .issues h3 { font-size: 1.15rem; color: var(--green); transition: color .15s; }
+  .issues p { font-size: .9rem; color: var(--ink-2); font-family: var(--sans); }
+  .issues time { font-size: .82rem; color: var(--muted); white-space: nowrap; }
+
+  /* Quote */
+  .reader { padding: 0 0 96px; }
+  .reader figure { background: var(--green); color: #eef3e8; border-radius: 22px; padding: 56px; display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: center; }
+  .reader .avatar { width: 88px; height: 88px; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #f0cfae 0 22px, transparent 23px), linear-gradient(180deg, #8fbf73 0 60%, #6a9b55 60%); border: 3px solid #4d7f5c; }
+  .reader blockquote { font-family: var(--serif); font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.4; margin-bottom: 14px; }
+  .reader figcaption { font-size: .92rem; color: #b9cfb4; }
+  .reader figcaption strong { color: #fff; }
+
+  /* Second sign-up */
+  .again { text-align: center; padding: 0 0 96px; }
+  .again h2 { color: var(--green); font-size: clamp(1.7rem, 3vw, 2.2rem); margin-bottom: 10px; }
+  .again p { color: var(--ink-2); margin-bottom: 24px; }
+  .inline-form { display: flex; gap: 10px; max-width: 480px; margin: 0 auto; }
+  .inline-form .field { flex: 1; }
+  .inline-form .submit { width: auto; white-space: nowrap; }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0; font-size: .88rem; color: var(--muted); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer a { margin-left: 18px; }
+
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    .hero .wrap, .archive .wrap { grid-template-columns: 1fr; gap: 48px; }
+    .issue { transform: none; max-width: 480px; }
+    .cols { grid-template-columns: 1fr; gap: 28px; }
+  }
+  @media (max-width: 560px) {
+    header nav a:not(:last-child) { display: none; }
+    .row { grid-template-columns: 1fr; }
+    .signup { padding: 22px 18px; }
+    .reader figure { grid-template-columns: 1fr; padding: 36px 26px; }
+    .issues a { grid-template-columns: 1fr; gap: 2px; }
+    .inline-form { flex-direction: column; }
+    .inline-form .submit { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a href="#" class="logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="3" y="15" width="22" height="9" rx="2" fill="#c4603a"/>
+        <path d="M9 15c0-4 1-7 4-9M14 15c0-3 2-6 6-7M11 10c-2-1-4-1-6 0 1 2 3 3 6 2" stroke="#356b47" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      The Window Box
+    </a>
+    <nav aria-label="Main">
+      <a href="#archive">Past issues</a>
+      <a href="#inside">What's inside</a>
+      <a href="#signup">Subscribe</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="tag">Free · Every Sunday morning</span>
+        <h1>Grow food where you live, even if it's <em>three floors up</em>.</h1>
+        <p class="lede">A short weekly letter for people growing vegetables, herbs and flowers on balconies, rooftops, windowsills and shared plots. What to sow this week, what went wrong for other readers, and how to fix it.</p>
+
+        <div class="signup" id="signup">
+          <form id="signup-form" action="#" method="post" novalidate>
+            <div class="row">
+              <div class="field">
+                <label for="first-name">First name</label>
+                <input id="first-name" name="first_name" type="text" autocomplete="given-name" placeholder="Sam">
+              </div>
+              <div class="field">
+                <label for="email">Email address</label>
+                <input id="email" name="email" type="email" autocomplete="email" placeholder="sam@example.com" required>
+              </div>
+            </div>
+
+            <fieldset>
+              <legend>Where do you grow? <span>(pick any, so we can send what fits)</span></legend>
+              <div class="chips">
+                <label class="chip"><input type="checkbox" name="space" value="windowsill"><span>Windowsill</span></label>
+                <label class="chip"><input type="checkbox" name="space" value="balcony"><span>Balcony</span></label>
+                <label class="chip"><input type="checkbox" name="space" value="rooftop"><span>Rooftop</span></label>
+                <label class="chip"><input type="checkbox" name="space" value="yard"><span>Small yard</span></label>
+                <label class="chip"><input type="checkbox" name="space" value="community"><span>Community plot</span></label>
+                <label class="chip"><input type="checkbox" name="space" value="not-yet"><span>Not growing yet</span></label>
+              </div>
+            </fieldset>
+
+            <button type="submit" class="submit">Send me Sunday's letter</button>
+            <p class="privacy">One email a week. Unsubscribe with one click. We never sell or share your address.</p>
+          </form>
+
+          <div class="thanks" role="status" aria-live="polite">
+            <h2>You're on the list</h2>
+            <p>Check your inbox for a confirmation email. Your first letter arrives on Sunday.</p>
+          </div>
+        </div>
+
+        <div class="proof">
+          <div class="faces" aria-hidden="true">
+            <span style="background:#e0b48f"></span>
+            <span style="background:#8fbf73"></span>
+            <span style="background:#c4603a"></span>
+            <span style="background:#d8c49a"></span>
+          </div>
+          <span>Read by 21,400 city growers in 60 countries</span>
+        </div>
+      </div>
+
+      <aside class="issue" aria-label="Preview of a recent issue">
+        <div class="issue-top">
+          <strong>The Window Box</strong>
+          <span>No. 182 · Sunday 6 December</span>
+        </div>
+        <div class="issue-art" aria-hidden="true"></div>
+        <div class="issue-body">
+          <small>This week</small>
+          <h3>Winter salad on a north-facing balcony</h3>
+          <p>Low light doesn't mean no harvest. Six leaves that keep growing through December, and the cheap trick that doubles what you pick.</p>
+          <ul>
+            <li>Sow now: pea shoots, mustard, land cress</li>
+            <li>Reader question: why are my chillies dropping leaves?</li>
+            <li>Tool of the week: a £4 frost blanket</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="inside" id="inside">
+    <div class="wrap">
+      <h2 class="section-title">What's in each letter</h2>
+      <p class="section-sub">About a five-minute read. Written for small spaces, real budgets and people who have killed a basil plant or two.</p>
+      <div class="cols">
+        <div>
+          <div class="col-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#356b47" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          </div>
+          <h3>This week's jobs</h3>
+          <p>What to sow, plant out, feed or harvest right now, for your climate zone and the kind of space you told us about.</p>
+        </div>
+        <div>
+          <div class="col-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#356b47" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-5-3-8-7-8-11a8 8 0 0 1 16 0c0 4-3 8-8 11z"/><path d="M12 7v6M9 10h6"/></svg>
+          </div>
+          <h3>One problem, solved</h3>
+          <p>A reader sends a photo of something going wrong. We work out why, and how to stop it happening to the rest of us.</p>
+        </div>
+        <div>
+          <div class="col-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#356b47" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 20V10l5-6 5 6v10"/><path d="M10 20v-5h4v5"/></svg>
+          </div>
+          <h3>A visit to someone's plot</h3>
+          <p>A rooftop in Lisbon, a fire escape in Chicago, an allotment in Leeds. What they grow, and what they'd do differently.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="archive" id="archive">
+    <div class="wrap">
+      <div>
+        <h2 class="section-title">Recent issues</h2>
+        <p class="section-sub">Every past letter is free to read online. Here are the last few.</p>
+      </div>
+      <ol class="issues" reversed>
+        <li>
+          <a href="#">
+            <span class="no">No. 182</span>
+            <div>
+              <h3>Winter salad on a north-facing balcony</h3>
+              <p>Six leaves that keep going in low light.</p>
+            </div>
+            <time datetime="2026-12-06">6 Dec</time>
+          </a>
+        </li>
+        <li>
+          <a href="#">
+            <span class="no">No. 181</span>
+            <div>
+              <h3>Making compost in a flat without the smell</h3>
+              <p>Bokashi, worm bins and what goes wrong with each.</p>
+            </div>
+            <time datetime="2026-11-29">29 Nov</time>
+          </a>
+        </li>
+        <li>
+          <a href="#">
+            <span class="no">No. 180</span>
+            <div>
+              <h3>How much weight can your balcony hold?</h3>
+              <p>A structural engineer explains wet soil, pots and the safe limits.</p>
+            </div>
+            <time datetime="2026-11-22">22 Nov</time>
+          </a>
+        </li>
+        <li>
+          <a href="#">
+            <span class="no">No. 179</span>
+            <div>
+              <h3>Saving seeds from this year's tomatoes</h3>
+              <p>Ferment, dry, label. Ten minutes and a jam jar.</p>
+            </div>
+            <time datetime="2026-11-15">15 Nov</time>
+          </a>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="reader">
+    <div class="wrap">
+      <figure>
+        <div class="avatar" aria-hidden="true"></div>
+        <div>
+          <blockquote>“I started with one pot of mint on a windowsill. Two years of Sunday letters later, our block has a shared rooftop garden and I'm the one people ask.”</blockquote>
+          <figcaption><strong>Dina K.</strong>, reader since issue 74, Rotterdam</figcaption>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="again">
+    <div class="wrap">
+      <h2>Your first letter arrives on Sunday</h2>
+      <p>Free, weekly, and easy to leave if it isn't for you.</p>
+      <form class="inline-form" action="#" method="post">
+        <div class="field">
+          <label for="email-2" class="visually-hidden">Email address</label>
+          <input id="email-2" name="email" type="email" autocomplete="email" placeholder="Your email address" required>
+        </div>
+        <button type="submit" class="submit">Subscribe</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 The Window Box</span>
+    <span>
+      <a href="#archive">Archive</a>
+      <a href="#">Privacy</a>
+      <a href="#">Contact</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  // Demo only: show the thank-you message instead of posting the form.
+  document.getElementById('signup-form').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var email = document.getElementById('email');
+    if (!email.value || !email.checkValidity()) {
+      email.focus();
+      email.setAttribute('aria-invalid', 'true');
+      email.style.borderColor = '#c4603a';
+      return;
+    }
+    document.getElementById('signup').classList.add('done');
+  });
+</script>
+</body>
+</html>

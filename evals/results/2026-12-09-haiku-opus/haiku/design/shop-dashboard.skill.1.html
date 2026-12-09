@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · Shop admin</title>
+<style>
+:root {
+  --bg: #F5F6F8;
+  --panel: #FFFFFF;
+  --ink: #181B20;
+  --muted: #5F6671;
+  --line: #E1E4EA;
+  --accent: #1F5FBF;
+  --up: #1E7A46;
+  --down: #B42318;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121418; --panel: #1A1D23; --ink: #E9ECF1; --muted: #9AA3B0;
+    --line: #2A2F38; --accent: #7AA7F0; --up: #5CC48A; --down: #F08A80;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 0.9375rem/1.5 var(--sans); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app { display: grid; grid-template-columns: 216px 1fr; min-height: 100vh; }
+aside.nav { background: var(--panel); border-right: 1px solid var(--line); padding: 1.25rem 0.75rem; }
+.shop { font-weight: 650; padding: 0.25rem 0.75rem 1.25rem; }
+.nav ul { list-style: none; margin: 0; padding: 0; }
+.nav a { display: block; padding: 0.5rem 0.75rem; border-radius: 6px; color: var(--muted); text-decoration: none; }
+.nav a:hover { color: var(--ink); background: var(--bg); }
+.nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: var(--bg); }
+
+main { padding: 1.5rem 2rem 3rem; min-width: 0; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+h1 { font-size: 1.5rem; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+.controls { display: flex; gap: 0.5rem; }
+select, .btn { font: inherit; padding: 0.45rem 0.8rem; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.btn { cursor: pointer; }
+.note { color: var(--muted); font-size: 0.85rem; margin: 0 0 1.5rem; }
+
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.1rem; }
+.kpi .label { color: var(--muted); font-size: 0.85rem; }
+.kpi .value { font-size: 1.6rem; font-weight: 650; margin: 0.2rem 0; }
+.delta { font-size: 0.85rem; }
+.delta.up { color: var(--up); }
+.delta.down { color: var(--down); }
+
+.grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1rem; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1.1rem 1.25rem; min-width: 0; }
+.panel h2 { font-size: 1rem; margin: 0 0 0.9rem; font-weight: 650; }
+.legend { color: var(--muted); font-size: 0.85rem; display: flex; gap: 1rem; margin-bottom: 0.5rem; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 0.4rem; background: var(--accent); }
+.legend .prev::before { background: none; border-top: 2px dashed var(--muted); height: 0; }
+svg.chart { width: 100%; height: auto; display: block; }
+svg .axis { fill: var(--muted); font-size: 11px; }
+svg .grid-line { stroke: var(--line); }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 500; font-size: 0.8rem; }
+td.num, th.num { text-align: right; }
+.tag { font-size: 0.78rem; padding: 0.15rem 0.5rem; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+.tag.refund { color: var(--down); border-color: currentColor; }
+
+.products { list-style: none; margin: 0; padding: 0; }
+.products li { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+.products li:last-child { border-bottom: 0; }
+.products .sub { color: var(--muted); font-size: 0.85rem; }
+.products .amt { text-align: right; font-weight: 600; }
+.bar { grid-column: 1 / -1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+
+@media (max-width: 1000px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .app { grid-template-columns: 1fr; }
+  aside.nav { border-right: 0; border-bottom: 1px solid var(--line); }
+  .nav ul { display: flex; gap: 0.25rem; overflow-x: auto; }
+  .nav a { white-space: nowrap; }
+  main { padding: 1rem; }
+  .table-wrap { overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="nav" aria-label="Admin">
+  <div class="shop">Coastal Goods</div>
+  <ul>
+    <li><a href="#" aria-current="page">Overview</a></li>
+    <li><a href="#">Orders</a></li>
+    <li><a href="#">Products</a></li>
+    <li><a href="#">Customers</a></li>
+    <li><a href="#">Discounts</a></li>
+    <li><a href="#">Settings</a></li>
+  </ul>
+</aside>
+
+<main>
+  <div class="top">
+    <h1>Overview</h1>
+    <div class="controls">
+      <select aria-label="Date range">
+        <option>Last 7 days</option>
+        <option>Last 30 days</option>
+        <option>This year</option>
+      </select>
+      <button class="btn" type="button">Export CSV</button>
+    </div>
+  </div>
+  <p class="note">Sample figures for layout only. Connect your store to replace them. Changes are compared with the previous period of the same length.</p>
+
+  <section class="kpis" aria-label="Key figures">
+    <div class="kpi">
+      <div class="label">Revenue</div>
+      <div class="value">$12,480.00</div>
+      <div class="delta up">+8.2% vs previous 7 days</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Orders</div>
+      <div class="value">214</div>
+      <div class="delta down">−3.1% vs previous 7 days</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Average order value</div>
+      <div class="value">$58.32</div>
+      <div class="delta up">+4.0% vs previous 7 days</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Refunded</div>
+      <div class="value">$286.00</div>
+      <div class="delta down">+1.1 points of revenue</div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="rev-h">
+      <h2 id="rev-h">Revenue by day</h2>
+      <div class="legend"><span>This period</span><span class="prev">Previous period</span></div>
+      <svg class="chart" viewBox="0 0 600 220" role="img" aria-label="Line chart of daily revenue for this period against the previous period. This period ends higher on Friday and Saturday.">
+        <line class="grid-line" x1="40" y1="20" x2="590" y2="20"/>
+        <line class="grid-line" x1="40" y1="90" x2="590" y2="90"/>
+        <line class="grid-line" x1="40" y1="160" x2="590" y2="160"/>
+        <text class="axis" x="0" y="24">$2.4k</text>
+        <text class="axis" x="0" y="94">$1.6k</text>
+        <text class="axis" x="0" y="164">$0.8k</text>
+        <polyline fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" points="60,118 150,104 240,126 330,96 420,112 510,84 590,100"/>
+        <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="60,100 150,82 240,118 330,70 420,64 510,44 590,58"/>
+        <g fill="var(--accent)">
+          <circle cx="60" cy="100" r="3"/><circle cx="150" cy="82" r="3"/><circle cx="240" cy="118" r="3"/>
+          <circle cx="330" cy="70" r="3"/><circle cx="420" cy="64" r="3"/><circle cx="510" cy="44" r="3"/><circle cx="590" cy="58" r="3"/>
+        </g>
+        <text class="axis" x="50" y="200">Mon</text>
+        <text class="axis" x="140" y="200">Tue</text>
+        <text class="axis" x="230" y="200">Wed</text>
+        <text class="axis" x="320" y="200">Thu</text>
+        <text class="axis" x="410" y="200">Fri</text>
+        <text class="axis" x="500" y="200">Sat</text>
+        <text class="axis" x="580" y="200">Sun</text>
+      </svg>
+    </section>
+
+    <section class="panel" aria-labelledby="top-h">
+      <h2 id="top-h">Top products</h2>
+      <ul class="products">
+        <li><span>Ceramic mug, 350 ml</span><span class="amt">$4,120.00</span><span class="sub">206 sold</span><span class="sub" style="text-align:right">33%</span><div class="bar"><i style="width:100%"></i></div></li>
+        <li><span>Linen tote bag</span><span class="amt">$2,870.00</span><span class="sub">82 sold</span><span class="sub" style="text-align:right">23%</span><div class="bar"><i style="width:70%"></i></div></li>
+        <li><span>Soy candle set</span><span class="amt">$2,310.00</span><span class="sub">66 sold</span><span class="sub" style="text-align:right">19%</span><div class="bar"><i style="width:56%"></i></div></li>
+        <li><span>A5 dotted notebook</span><span class="amt">$1,240.00</span><span class="sub">124 sold</span><span class="sub" style="text-align:right">10%</span><div class="bar"><i style="width:30%"></i></div></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="panel" style="margin-top:1rem" aria-labelledby="ord-h">
+    <h2 id="ord-h">Recent orders</h2>
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Customer</th><th>Date</th><th>Status</th><th class="num">Total</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>#1048</td><td>Maya Lindqvist</td><td>9 Dec</td><td><span class="tag">Paid</span></td><td class="num">$64.00</td></tr>
+        <tr><td>#1047</td><td>Tomas Ruiz</td><td>9 Dec</td><td><span class="tag">Fulfilled</span></td><td class="num">$41.50</td></tr>
+        <tr><td>#1046</td><td>Priya Nair</td><td>8 Dec</td><td><span class="tag refund">Refunded</span></td><td class="num">$28.00</td></tr>
+        <tr><td>#1045</td><td>Oliver Brandt</td><td>8 Dec</td><td><span class="tag">Paid</span></td><td class="num">$112.40</td></tr>
+        <tr><td>#1044</td><td>Gwen Okafor</td><td>7 Dec</td><td><span class="tag">Fulfilled</span></td><td class="num">$58.00</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+</main>
+
+</div>
+</body>
+</html>

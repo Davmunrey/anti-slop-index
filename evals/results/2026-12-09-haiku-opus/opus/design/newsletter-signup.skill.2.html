@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six Floors Up: a newsletter about growing in city spaces</title>
+<meta name="description" content="A newsletter about growing food and flowers on balconies, windowsills and shared roofs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400..800&display=swap">
+<!--
+Direction, recorded so the archive and issue pages can match it.
+Surface: a one-job page. Its job is the email field; everything else supports the decision to fill it in.
+Subject: growing in the city, where the limit is space, light and wind rather than soil. So the signature is a plan
+  drawing of a balcony 1 metre deep, to scale, showing what fits on it. The plan is information, not decoration.
+Colour: concrete grey #E6E7E3 page and white panels carry structure; ink #1E2420 text, #50574F secondary.
+  Tomato red #BD3A1C is the one accent: the button and focus. Leaf green #2F6B3A appears only in the plan,
+  where it means "planted". Guessable gardening green is kept to that one job.
+Type: Public Sans, a plain civic sans made for public services, which suits a page about shared city space.
+  One family, weight for hierarchy, tabular figures for measurements.
+Layout: masthead; pitch, form and contents on the left; the plan on the right, sticky on wide screens, below on phones.
+Motion: none.
+Working name: "Six Floors Up". Replace with the newsletter's real name.
+Gaps left visible: how often it arrives, who writes it, and the address the form should post to. No subscriber
+  counts, quotes or past issue titles have been invented.
+Not yet rendered or checked in a browser.
+-->
+<style>
+:root{
+  --concrete:#E6E7E3;
+  --white:#FFFFFF;
+  --ink:#1E2420;
+  --ink-2:#50574F;
+  --rule:#C9CBC4;
+  --tomato:#BD3A1C;
+  --tomato-deep:#922A12;
+  --leaf:#2F6B3A;
+  --leaf-pale:#DCE9DA;
+  --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1.25rem;--s5:2rem;--s6:3.25rem;--s7:5.5rem;
+  --t-sm:.85rem;--t-body:1.0625rem;--t-h2:1.375rem;--t-h1:clamp(2.25rem,1.5rem + 3vw,3.5rem);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--concrete);color:var(--ink);font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:var(--t-body);line-height:1.55;font-variant-numeric:tabular-nums}
+h1,h2,p,ul,dl,dd,figure{margin:0}
+a{color:var(--ink);text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{max-width:72rem;margin-inline:auto;padding-inline:clamp(1.25rem,4vw,3rem)}
+.gap{display:inline-block;border:1px dashed var(--ink-2);border-radius:2px;padding:0 .35em;color:var(--ink-2)}
+.gap-block{display:block;max-width:34rem;padding:var(--s3) var(--s4)}
+
+.mast{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s1) var(--s4);padding-block:var(--s4);border-bottom:2px solid var(--ink)}
+.title{font-size:var(--t-h2);font-weight:800;letter-spacing:-.01em}
+.what{color:var(--ink-2)}
+
+.layout{display:grid;gap:var(--s6);padding-block:var(--s6) var(--s7)}
+@media (min-width:960px){
+  .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--s7);align-items:start}
+  .plan{position:sticky;top:var(--s5)}
+}
+
+h1{font-size:var(--t-h1);font-weight:800;line-height:1.05;letter-spacing:-.02em;max-width:15ch}
+.lede{margin-top:var(--s4);max-width:34rem}
+
+.signup{margin-top:var(--s5);max-width:34rem;background:var(--white);padding:var(--s4) var(--s4) var(--s3);border:1px solid var(--rule);border-radius:4px}
+.signup label{display:block;font-weight:700;margin-bottom:var(--s2)}
+.signup .row{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.signup input{flex:1 1 15rem;min-width:0;font:inherit;color:var(--ink);background:var(--white);padding:.75rem .85rem;border:2px solid var(--ink);border-radius:4px}
+.signup button{flex:0 0 auto;font:inherit;font-weight:700;color:var(--white);background:var(--tomato);border:2px solid var(--tomato);border-radius:4px;padding:.75rem 1.15rem;cursor:pointer}
+.signup button:hover{background:var(--tomato-deep);border-color:var(--tomato-deep)}
+@media (max-width:480px){.signup button{flex-basis:100%}}
+.terms{margin-top:var(--s3);font-size:var(--t-sm);color:var(--ink-2)}
+.status{margin-top:var(--s2);min-height:1.5em;font-size:var(--t-sm);font-weight:700;color:var(--tomato-deep)}
+
+.covers,.author{margin-top:var(--s6);max-width:34rem}
+h2{font-size:var(--t-h2);font-weight:750;line-height:1.2}
+.covers ul{margin-top:var(--s3);padding:0;list-style:none;border-top:1px solid var(--rule)}
+.covers li{padding-block:var(--s3);border-bottom:1px solid var(--rule)}
+.author .gap{margin-top:var(--s3)}
+
+.plan{background:var(--white);border:1px solid var(--rule);padding:var(--s4) var(--s4) var(--s5)}
+.plan h2{margin-bottom:var(--s3)}
+.plan svg{display:block;width:100%;height:auto}
+.plan svg text{font-family:inherit;fill:var(--ink)}
+.plan .struct{stroke:var(--ink);fill:none}
+.plan .floor{fill:#F6F6F3;stroke:var(--ink-2);stroke-width:1}
+.plan .grow{fill:var(--leaf-pale);stroke:var(--leaf);stroke-width:2}
+.plan .cane{fill:var(--leaf)}
+.plan .free{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:6 5}
+.plan .dim{stroke:var(--ink-2);stroke-width:1.25}
+.plan .key{font-size:22px;font-weight:800}
+.plan .key.muted{fill:var(--ink-2)}
+.plan .label{font-size:16px;fill:var(--ink-2)}
+.plan .dimlabel{font-size:18px;font-weight:600;fill:var(--ink-2)}
+.legend{margin-top:var(--s4);display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s2) var(--s3);font-size:var(--t-sm);line-height:1.5}
+.legend dt{font-weight:800}
+.plan figcaption{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid var(--rule);font-size:var(--t-sm);color:var(--ink-2)}
+
+footer{border-top:1px solid var(--rule);padding-block:var(--s5);font-size:var(--t-sm);color:var(--ink-2)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s3) var(--s5)}
+.foot nav{display:flex;gap:var(--s4)}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="mast">
+    <p class="title">Six Floors Up</p>
+    <p class="what">A newsletter about growing food and flowers in city spaces</p>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <div>
+    <h1>Grow food on a balcony, a windowsill or a shared roof.</h1>
+    <p class="lede">Each issue covers what to do in a small city growing space over the coming weeks: what to sow, what to pot on, and what to move out of the wind. Everything in it fits in containers.</p>
+
+    <form class="signup" id="signup" action="" method="post">
+      <label for="email">Email address</label>
+      <div class="row">
+        <input id="email" name="email" type="email" autocomplete="email" required>
+        <button type="submit">Send me the next issue</button>
+      </div>
+      <p class="terms">Arrives <span class="gap">how often</span>. Every issue has a link to unsubscribe in one click.</p>
+      <p class="status" role="status" aria-live="polite"></p>
+    </form>
+
+    <section class="covers" aria-labelledby="covers-title">
+      <h2 id="covers-title">What the issues cover</h2>
+      <ul>
+        <li>Which vegetables give enough from one pot to be worth the space, and which need a field.</li>
+        <li>How to count the hours of direct sun your balcony gets, and what grows with only three.</li>
+        <li>Wind and heat on high floors, and how to stop pots drying out by noon.</li>
+        <li>Composting without a garden: wormeries and bokashi bins that fit in a corner.</li>
+        <li>Keeping plants watered while you are away.</li>
+      </ul>
+    </section>
+
+    <section class="author" aria-labelledby="author-title">
+      <h2 id="author-title">Who writes it</h2>
+      <p class="gap gap-block">Your name, and one line on where you grow: which city, which floor, how many pots.</p>
+    </section>
+  </div>
+
+  <figure class="plan" aria-labelledby="plan-title">
+    <h2 id="plan-title">What fits on a balcony 1 metre deep</h2>
+    <svg viewBox="0 0 660 290" role="img" aria-labelledby="svg-title svg-desc">
+      <title id="svg-title">Plan of a balcony 3 metres wide and 1 metre deep</title>
+      <desc id="svg-desc">A tomato pot in one corner, a salad trough and a bean trough along the railing, three herb pots by the far wall, and space for a chair near the door.</desc>
+
+      <!-- Dimensions -->
+      <line class="dim" x1="60" y1="24" x2="300" y2="24"/>
+      <line class="dim" x1="360" y1="24" x2="600" y2="24"/>
+      <line class="dim" x1="60" y1="17" x2="60" y2="31"/>
+      <line class="dim" x1="600" y1="17" x2="600" y2="31"/>
+      <text class="dimlabel" x="330" y="30" text-anchor="middle">3 m</text>
+      <line class="dim" x1="630" y1="50" x2="630" y2="122"/>
+      <line class="dim" x1="630" y1="158" x2="630" y2="230"/>
+      <line class="dim" x1="623" y1="50" x2="637" y2="50"/>
+      <line class="dim" x1="623" y1="230" x2="637" y2="230"/>
+      <text class="dimlabel" x="630" y="146" text-anchor="middle">1 m</text>
+
+      <!-- Balcony -->
+      <rect class="floor" x="60" y="50" width="540" height="180"/>
+      <line class="struct" x1="60" y1="50" x2="120" y2="50" stroke-width="6"/>
+      <line class="struct" x1="270" y1="50" x2="600" y2="50" stroke-width="6"/>
+      <text class="label" x="195" y="74" text-anchor="middle">Door</text>
+      <line class="struct" x1="60" y1="50" x2="60" y2="230" stroke-width="2"/>
+      <line class="struct" x1="600" y1="50" x2="600" y2="230" stroke-width="2"/>
+      <line class="struct" x1="60" y1="230" x2="600" y2="230" stroke-width="2"/>
+      <line class="struct" x1="60" y1="235" x2="600" y2="235" stroke-width="8" stroke-dasharray="1.5 10.5"/>
+      <text class="label" x="330" y="266" text-anchor="middle">Railing</text>
+
+      <!-- A: tomato, 0.4 m pot -->
+      <circle class="grow" cx="120" cy="178" r="36"/>
+      <text class="key" x="120" y="186" text-anchor="middle">A</text>
+
+      <!-- B: salad trough, 1 m -->
+      <rect class="grow" x="190" y="190" width="180" height="36"/>
+      <text class="key" x="280" y="216" text-anchor="middle">B</text>
+
+      <!-- C: bean trough, 0.8 m, with canes -->
+      <rect class="grow" x="400" y="192" width="144" height="34"/>
+      <circle class="cane" cx="414" cy="209" r="3"/>
+      <circle class="cane" cx="438" cy="209" r="3"/>
+      <circle class="cane" cx="462" cy="209" r="3"/>
+      <circle class="cane" cx="486" cy="209" r="3"/>
+      <circle class="cane" cx="510" cy="209" r="3"/>
+      <circle class="cane" cx="534" cy="209" r="3"/>
+      <text class="key" x="472" y="180" text-anchor="middle">C</text>
+
+      <!-- D: three herb pots -->
+      <circle class="grow" cx="522" cy="88" r="16"/>
+      <circle class="grow" cx="558" cy="88" r="16"/>
+      <circle class="grow" cx="540" cy="120" r="16"/>
+      <text class="key" x="488" y="112" text-anchor="middle">D</text>
+
+      <!-- E: space for a chair -->
+      <rect class="free" x="300" y="80" width="72" height="72"/>
+      <text class="key muted" x="336" y="124" text-anchor="middle">E</text>
+    </svg>
+
+    <dl class="legend">
+      <dt>A</dt><dd>Tomato: one plant in a 30 litre pot, in the corner with the most sun.</dd>
+      <dt>B</dt><dd>Salad leaves in a trough 1 metre long. Pick a few outer leaves at a time and it keeps growing.</dd>
+      <dt>C</dt><dd>Climbing beans in a trough, tied up canes against the railing.</dd>
+      <dt>D</dt><dd>Herbs in three small pots near the door, where you will pick them most.</dd>
+      <dt>E</dt><dd>Room left for a chair.</dd>
+    </dl>
+    <figcaption>Drawn to scale. Pot sizes are a starting point; check what your balcony is allowed to carry before adding large containers.</figcaption>
+  </figure>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p>Six Floors Up</p>
+    <nav aria-label="Footer">
+      <a href="#">Privacy</a>
+      <a href="#">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var form = document.getElementById('signup');
+  form.addEventListener('submit', function (e) {
+    if (!form.getAttribute('action')) {
+      e.preventDefault();
+      form.querySelector('.status').textContent = 'Not sent: this form is not connected to an email service yet.';
+    }
+  });
+})();
+</script>
+</body>
+</html>

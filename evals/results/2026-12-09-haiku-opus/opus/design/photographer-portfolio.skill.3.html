@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding photography</title>
+<meta name="description" content="Wedding photographs, shown as whole days.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+/* Direction, recorded so later pages match.
+   Subject: how a photographer chooses. The lightbox, the contact sheet, the grease-pencil loop around the keeper.
+   The photographs carry the feeling; the page stays quiet around them. No script font, no blush and gold.
+   Colour roles: lightbox grey is the ground; sheet white holds the frames; ink carries text and the black film borders;
+   grease-pencil red is the one accent and means "chosen": it marks picks and nothing else.
+   Type: Schibsted Grotesk, one family, chosen because it reads like a caption and keeps out of the pictures' way. Tabular frame numbers.
+   Layout: the hero is a contact sheet of one wedding in order, with two frames circled. Then two whole weddings, booking terms, enquiry.
+   Real material is missing: the name, the photographs, the place, the prices. Every gap is marked with a dashed outline and says
+   what belongs there. Nothing is invented: no couples, no quotes, no numbers.
+   Motion: the pencil loops fade in once. Nothing else moves. */
+:root{
+  --ground:#f1f2ef;
+  --sheet:#fbfbf9;
+  --ink:#1c1c1a;
+  --ink-2:#565752;
+  --line:#d9dad5;
+  --blank:#cfd1cb;
+  --gap-bg:#e4e5e0;
+  --gap-line:#8e908a;
+  --pencil:#c4301c;
+
+  --s1:4px; --s2:8px; --s3:12px; --s4:20px; --s5:32px; --s6:56px; --s7:96px; --s8:144px;
+
+  --t-xs:.75rem;
+  --t-sm:.875rem;
+  --t-base:1.0625rem;
+  --t-md:1.33rem;
+  --t-lg:1.75rem;
+  --t-xl:clamp(2.2rem, 1.6rem + 2.4vw, 3.2rem);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:var(--t-base);line-height:1.55}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 var(--s4)}
+@media (min-width:760px){.wrap{padding:0 var(--s5)}}
+
+/* Gaps for missing material */
+.gap{background:var(--gap-bg);outline:1px dashed var(--gap-line);outline-offset:-1px;border-radius:2px;padding:0 .25em;color:var(--ink-2);font-weight:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.gap-block{display:block;margin:0;padding:var(--s4);border:1px dashed var(--gap-line);border-radius:2px;color:var(--ink-2);max-width:56ch}
+
+/* Header */
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s3) var(--s5);padding-block:var(--s4)}
+.name{font-size:var(--t-md);font-weight:650;text-decoration:none;letter-spacing:-.01em}
+.top ul{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);margin:0;padding:0;font-size:var(--t-sm)}
+.top nav a{text-decoration:none}
+.top nav a:hover{text-decoration:underline}
+
+/* Hero */
+.hero{display:grid;gap:var(--s5);padding-block:var(--s5) var(--s7)}
+@media (min-width:1000px){.hero{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--s6);align-items:start;padding-top:var(--s6)}}
+.hero h1{margin:0 0 var(--s4);font-size:var(--t-xl);font-weight:650;line-height:1.08;letter-spacing:-.02em;max-width:14ch}
+.hero .gap-block{margin-bottom:var(--s5)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 var(--s4);border:0;border-radius:2px;background:var(--ink);color:var(--sheet);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn:hover{background:#000}
+
+/* Contact sheet */
+.sheet{margin:0;padding:var(--s4) var(--s4) var(--s3);background:var(--sheet);border:1px solid var(--line)}
+.sheet-grid{list-style:none;margin:0;padding:var(--s2);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4) var(--s3)}
+@media (min-width:640px){.sheet-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1180px){.sheet-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.frame{position:relative}
+.neg{display:flex;flex-direction:column;justify-content:space-between;gap:var(--s1);aspect-ratio:3 / 2;padding:var(--s2);border:5px solid var(--ink);background:var(--blank);font-size:var(--t-xs);line-height:1.3;color:var(--ink-2);overflow:hidden}
+.fno{font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
+.loop{position:absolute;top:-9px;left:-10px;width:calc(100% + 20px);height:calc(100% + 18px);overflow:visible;pointer-events:none}
+.loop path{fill:none;stroke:var(--pencil);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:no-preference){
+  .loop{animation:mark 240ms ease-out 500ms both}
+}
+@keyframes mark{from{opacity:0}to{opacity:1}}
+.sheet figcaption{margin-top:var(--s4);font-size:var(--t-sm);color:var(--ink-2);max-width:70ch}
+.sheet figcaption .gap{display:inline}
+
+/* Whole weddings */
+.stories{padding-block:var(--s7) var(--s6);background:var(--sheet);border-block:1px solid var(--line)}
+.stories > .wrap > h2,.words h2,.booking h2,.enquire h2{margin:0 0 var(--s3);font-size:var(--t-lg);font-weight:650;line-height:1.15;letter-spacing:-.01em}
+.section-lead{margin:0 0 var(--s6);max-width:52ch;color:var(--ink-2)}
+.story{display:grid;gap:var(--s4) var(--s6);margin-bottom:var(--s7)}
+.story:last-child{margin-bottom:0}
+@media (min-width:900px){
+  .story{grid-template-columns:minmax(0,7fr) minmax(0,4fr);align-items:end}
+  .story-flip{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
+  .story-flip .story-photos{order:2}
+}
+.ph{position:relative;display:flex;align-items:flex-end;aspect-ratio:3 / 2;padding:var(--s3);background:var(--blank);font-size:var(--t-xs);color:var(--ink-2)}
+.ph-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-top:var(--s2)}
+.ph-row .ph{aspect-ratio:1 / 1;padding:var(--s2)}
+.story h3{margin:0 0 var(--s2);font-size:var(--t-md);font-weight:650;line-height:1.25}
+.meta{margin:0 0 var(--s4);font-size:var(--t-sm);color:var(--ink-2)}
+.story-text p{max-width:40ch}
+.text-link{font-weight:600}
+
+/* Booking terms */
+.booking{padding-block:var(--s7) var(--s6)}
+.booking-grid{display:grid;gap:var(--s4) var(--s6)}
+@media (min-width:900px){.booking-grid{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}}
+.terms{margin:0;border-top:1px solid var(--ink)}
+.terms div{display:grid;gap:var(--s1) var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--line)}
+@media (min-width:600px){.terms div{grid-template-columns:9rem minmax(0,1fr)}}
+.terms dt{font-weight:600}
+.terms dd{margin:0}
+
+.words{padding-block:var(--s5) var(--s7)}
+
+/* Enquiry */
+.enquire{padding-block:var(--s7);background:var(--sheet);border-top:1px solid var(--line)}
+.enquire-grid{display:grid;gap:var(--s5) var(--s6)}
+@media (min-width:900px){.enquire-grid{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}}
+.enquire-grid > div p{margin:0;max-width:36ch;color:var(--ink-2)}
+.form{display:grid;gap:var(--s4);max-width:40rem}
+.field-row{display:grid;gap:var(--s4)}
+@media (min-width:600px){.field-row{grid-template-columns:1fr 1fr}}
+.field label{display:block;margin-bottom:var(--s1);font-size:var(--t-sm);font-weight:600}
+.opt{font-weight:400;color:var(--ink-2)}
+.field input,.field textarea{display:block;width:100%;min-height:46px;padding:var(--s2) var(--s3);border:1px solid var(--ink-2);border-radius:2px;background:#fff;color:var(--ink);font:inherit}
+.field textarea{min-height:7rem;resize:vertical}
+.field input:focus-visible,.field textarea:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.hint{margin:var(--s1) 0 0;font-size:var(--t-xs);color:var(--ink-2)}
+.form .btn{justify-self:start}
+
+.foot{padding-block:var(--s5);font-size:var(--t-sm);color:var(--ink-2)}
+.foot-inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s3) var(--s5)}
+.foot p{margin:0}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <a class="name" href="#"><span class="gap">Your name</span></a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="#stories">Weddings</a></li>
+      <li><a href="#booking">What's included</a></li>
+      <li><a href="#enquire">Check your date</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section class="wrap hero" aria-labelledby="hero-h">
+    <div>
+      <h1 id="hero-h">Wedding photographer in <span class="gap">your town or region</span></h1>
+      <p class="gap-block">Two sentences in your own words: how you work on the day, and what a couple receives afterwards.</p>
+      <a class="btn" href="#enquire">Check if your date is free</a>
+    </div>
+
+    <figure class="sheet" aria-labelledby="sheet-cap">
+      <ol class="sheet-grid">
+        <li class="frame"><div class="neg"><span class="fno">01</span><span>Getting ready, window light</span></div></li>
+        <li class="frame"><div class="neg"><span class="fno">02</span><span>Hands on buttons, close</span></div></li>
+        <li class="frame"><div class="neg"><span class="fno">03</span><span>The walk to the ceremony</span></div></li>
+        <li class="frame"><div class="neg"><span class="fno">04</span><span>The ceremony, the whole room</span></div></li>
+        <li class="frame">
+          <div class="neg"><span class="fno">05</span><span>The vows, close</span></div>
+          <svg class="loop" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path vector-effect="non-scaling-stroke" d="M10 18 C26 4 80 3 93 16 C101 34 99 70 90 85 C74 98 26 98 10 86 C1 70 1 34 13 14 L24 7"/></svg>
+          <span class="sr">Chosen frame</span>
+        </li>
+        <li class="frame"><div class="neg"><span class="fno">06</span><span>Guests listening</span></div></li>
+        <li class="frame"><div class="neg"><span class="fno">07</span><span>Leaving the ceremony</span></div></li>
+        <li class="frame"><div class="neg"><span class="fno">08</span><span>Family, loosely grouped</span></div></li>
+        <li class="frame">
+          <div class="neg"><span class="fno">09</span><span>The couple, alone for a minute</span></div>
+          <svg class="loop" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path vector-effect="non-scaling-stroke" d="M88 14 C70 3 22 4 9 17 C0 34 2 68 11 84 C28 97 74 98 90 85 C99 68 100 36 90 18 L80 9"/></svg>
+          <span class="sr">Chosen frame</span>
+        </li>
+        <li class="frame"><div class="neg"><span class="fno">10</span><span>A speech, and the faces hearing it</span></div></li>
+        <li class="frame"><div class="neg"><span class="fno">11</span><span>First dance</span></div></li>
+        <li class="frame"><div class="neg"><span class="fno">12</span><span>Last song of the night</span></div></li>
+      </ol>
+      <figcaption id="sheet-cap">One wedding as a contact sheet, in the order the day ran. The circled frames are the picks. <span class="gap">Replace each frame with your photograph, and add the couple's first names, the venue and the month.</span></figcaption>
+    </figure>
+  </section>
+
+  <section class="stories" id="stories" aria-labelledby="stories-h">
+    <div class="wrap">
+      <h2 id="stories-h">Whole weddings</h2>
+      <p class="section-lead">Each wedding opens as a full story, from getting ready to the last dance, so you can see a complete day and not only the best ten frames.</p>
+
+      <article class="story">
+        <div class="story-photos">
+          <div class="ph"><span>Lead photograph, landscape 3:2</span></div>
+          <div class="ph-row">
+            <div class="ph"><span>A detail</span></div>
+            <div class="ph"><span>People</span></div>
+            <div class="ph"><span>The place</span></div>
+          </div>
+        </div>
+        <div class="story-text">
+          <h3><span class="gap">Couple's first names</span></h3>
+          <p class="meta"><span class="gap">Venue, town</span> · <span class="gap">Month and year</span></p>
+          <p><span class="gap">One line about the day, in their words or yours.</span></p>
+          <a class="text-link" href="#">See the whole wedding</a>
+        </div>
+      </article>
+
+      <article class="story story-flip">
+        <div class="story-photos">
+          <div class="ph"><span>Lead photograph, landscape 3:2</span></div>
+          <div class="ph-row">
+            <div class="ph"><span>A detail</span></div>
+            <div class="ph"><span>People</span></div>
+            <div class="ph"><span>The place</span></div>
+          </div>
+        </div>
+        <div class="story-text">
+          <h3><span class="gap">Couple's first names</span></h3>
+          <p class="meta"><span class="gap">Venue, town</span> · <span class="gap">Month and year</span></p>
+          <p><span class="gap">One line about the day, in their words or yours.</span></p>
+          <a class="text-link" href="#">See the whole wedding</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="booking" id="booking" aria-labelledby="booking-h">
+    <div class="wrap booking-grid">
+      <h2 id="booking-h">What a booking includes</h2>
+      <dl class="terms">
+        <div><dt>Coverage</dt><dd><span class="gap">Hours, or from when to when</span></dd></div>
+        <div><dt>Photographs</dt><dd><span class="gap">Roughly how many, and how they are delivered</span></dd></div>
+        <div><dt>Delivery</dt><dd><span class="gap">How many weeks after the wedding</span></dd></div>
+        <div><dt>Travel</dt><dd><span class="gap">Where you go, and what travel costs</span></dd></div>
+        <div><dt>Price</dt><dd><span class="gap">A starting price, or how to ask for the price list</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap words" aria-labelledby="words-h">
+    <h2 id="words-h">From couples</h2>
+    <p class="gap-block">One quote from a couple, with their first names and the month of their wedding, used with their permission. Leave this section out until you have one.</p>
+  </section>
+
+  <section class="enquire" id="enquire" aria-labelledby="enq-h">
+    <div class="wrap enquire-grid">
+      <div>
+        <h2 id="enq-h">Check if your date is free</h2>
+        <p>Send the date and the place, and I will tell you whether I am free. <span class="gap">How soon you reply</span></p>
+      </div>
+      <form class="form" action="#" method="post">
+        <div class="field">
+          <label for="names">Your names</label>
+          <input id="names" name="names" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="date">Wedding date</label>
+            <input id="date" name="date" type="date" aria-describedby="date-hint">
+            <p class="hint" id="date-hint">Leave it empty if the date is not fixed yet.</p>
+          </div>
+          <div class="field">
+            <label for="where">Venue or town</label>
+            <input id="where" name="where">
+          </div>
+        </div>
+        <div class="field">
+          <label for="msg">Anything else <span class="opt">(optional)</span></label>
+          <textarea id="msg" name="message" rows="4"></textarea>
+        </div>
+        <button class="btn" type="submit">Send enquiry</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p><span class="gap">Email address</span> · <span class="gap">Instagram</span></p>
+    <p>© <span class="gap">Your name</span></p>
+  </div>
+</footer>
+</body>
+</html>

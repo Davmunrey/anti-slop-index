@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscribe: Windowsill Letter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f5f1;
+  --surface:#ffffff;
+  --ink:#1d2a21;
+  --muted:#4d5d52;
+  --rule:#c9d4cb;
+  --field:#ffffff;
+  --field-edge:#7d8e81;
+  --moss:#2f5e3f;
+  --moss-ink:#1f4a2e;
+  --focus:#b86f00;
+  --error:#9b2c2c;
+  --display:"Newsreader",Georgia,"Times New Roman",serif;
+  --text:"Atkinson Hyperlegible",system-ui,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--text)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;padding:48px 22px 64px}
+.brand{font:600 17px var(--display);color:var(--moss-ink);text-decoration:none;letter-spacing:.01em}
+h1{font:500 clamp(2rem,5vw,2.6rem)/1.15 var(--display);margin:36px 0 16px;letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0 0 28px}
+ul.gets{list-style:none;padding:0;margin:0 0 36px;border-top:1px solid var(--rule)}
+ul.gets li{padding:14px 0;border-bottom:1px solid var(--rule)}
+ul.gets strong{display:block;font-weight:700}
+form{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:28px 26px 26px}
+.field{margin-bottom:22px}
+label.lbl{display:block;font-weight:700;margin-bottom:6px}
+.hint{display:block;font-size:15px;color:var(--muted);margin-top:4px}
+input[type=email],input[type=text]{width:100%;font:inherit;padding:11px 12px;border:1.5px solid var(--field-edge);border-radius:6px;background:var(--field);color:var(--ink)}
+input:focus-visible{outline:3px solid var(--focus);outline-offset:1px;border-color:var(--ink)}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:700;margin-bottom:8px;padding:0}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.choices label{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--rule);border-radius:6px;cursor:pointer}
+.choices label:has(input:checked){border-color:var(--moss);background:#e9f1ea}
+.choices input{width:18px;height:18px;margin:0;accent-color:var(--moss)}
+.check{display:flex;gap:10px;align-items:flex-start;margin:6px 0 24px}
+.check input{width:20px;height:20px;margin-top:4px;accent-color:var(--moss)}
+button.submit{width:100%;font:700 18px var(--text);padding:14px 18px;background:var(--moss);color:#fff;border:0;border-radius:7px;cursor:pointer}
+button.submit:hover{background:var(--moss-ink)}
+.fine{font-size:15px;color:var(--muted);margin:18px 0 0}
+.gap{background:#f8efd6;color:#6b4a10;padding:0 4px;border-radius:3px}
+.sample{margin:40px 0 0;padding-top:22px;border-top:1px solid var(--rule);font-size:16px}
+.sample a{color:var(--moss-ink);font-weight:700}
+.sample p{margin:0 0 8px}
+@media (max-width:480px){.choices{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="brand" href="#">Windowsill Letter</a>
+
+  <h1>One letter a week on growing food where there is no garden.</h1>
+  <p class="lede">Short, practical notes on containers, balconies, rooftop beds and shared plots. Planting dates for your area, what to do when the aphids arrive, and what failed for other people. No product pitches.</p>
+
+  <ul class="gets">
+    <li><strong>This week's task</strong>One thing to do in your space, with the time it takes.</li>
+    <li><strong>Planting dates</strong>Sorted by your region, if you tell us where you are.</li>
+    <li><strong>A reader question</strong>Answered in full, with a credit to the person who asked.</li>
+  </ul>
+
+  <form action="#" method="post">
+    <div class="field">
+      <label class="lbl" for="email">Email address</label>
+      <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="email-hint">
+      <span class="hint" id="email-hint">We send one email a week. Nothing else.</span>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="name">First name <span style="font-weight:400">(optional)</span></label>
+      <input type="text" id="name" name="first_name" autocomplete="given-name">
+    </div>
+
+    <fieldset class="field">
+      <legend>Where do you garden?</legend>
+      <div class="choices">
+        <label><input type="radio" name="space" value="balcony"> Balcony</label>
+        <label><input type="radio" name="space" value="windowsill"> Windowsill</label>
+        <label><input type="radio" name="space" value="rooftop"> Rooftop</label>
+        <label><input type="radio" name="space" value="shared-plot"> Shared plot</label>
+        <label><input type="radio" name="space" value="yard"> Yard I share</label>
+        <label><input type="radio" name="space" value="none"> Not yet, just starting</label>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label class="lbl" for="region">City or region <span style="font-weight:400">(optional)</span></label>
+      <input type="text" id="region" name="region" aria-describedby="region-hint">
+      <span class="hint" id="region-hint">Used only to match planting dates. Not shared.</span>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" name="consent" required>
+      <span>Send me the weekly letter. I can unsubscribe with one click in any email.</span>
+    </label>
+
+    <button class="submit" type="submit">Subscribe</button>
+    <p class="fine">Unsubscribe any time. We do not share your address.</p>
+  </form>
+
+  <section class="sample" aria-label="Sample issue">
+    <p>Not sure yet? <a href="#"><span class="gap">[link to a sample issue]</span></a></p>
+    <p>Written by <span class="gap">[name and a line about your garden]</span>.</p>
+  </section>
+</main>
+</body>
+</html>

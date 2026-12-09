@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing | Marginalia</title>
+<style>
+:root{
+  --ink:#1f2933;
+  --muted:#52606d;
+  --bg:#ffffff;
+  --rule:#d9e2ec;
+  --accent:#2f6f57;
+  --accent-deep:#245742;
+  --current:#fff1b8;
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header.site{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 0;border-bottom:1px solid var(--rule)}
+.brand{font-family:var(--serif);font-size:1.25rem;color:var(--ink);text-decoration:none}
+nav ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--ink);text-decoration:underline}
+.intro{padding:72px 0 48px;max-width:46rem}
+.intro h1{font-family:var(--serif);font-size:clamp(2rem,4vw,2.75rem);line-height:1.15;font-weight:400;margin:0 0 16px;letter-spacing:-0.01em}
+.intro p{margin:0;color:var(--muted);font-size:1.1rem;max-width:40ch}
+.plans{display:grid;grid-template-columns:1fr;gap:0;border-top:2px solid var(--ink);margin:0;padding:0}
+.plan{padding:28px 0 36px;border-bottom:1px solid var(--rule);display:flex;flex-direction:column}
+.plan h2{font-family:var(--serif);font-weight:400;font-size:1.5rem;margin:0 0 4px}
+.price{font-size:2.2rem;font-weight:600;font-variant-numeric:tabular-nums;margin:8px 0 0;line-height:1.1}
+.price small{font-size:1rem;font-weight:400;color:var(--muted)}
+.blurb{color:var(--muted);margin:12px 0 20px;max-width:40ch}
+.features{list-style:none;margin:0 0 28px;padding:0;flex:1}
+.features li{padding:10px 0;border-top:1px solid var(--rule)}
+.features li.no{color:var(--muted)}
+.features li.no::before{content:"Not included: "}
+.features li:last-child{border-bottom:1px solid var(--rule)}
+.current{display:inline-block;margin-top:8px;font-size:.85rem;background:var(--current);padding:2px 8px;border-radius:3px;align-self:flex-start}
+.btn{display:inline-block;align-self:flex-start;padding:12px 20px;border-radius:6px;font-weight:600;font-size:1rem;text-decoration:none;border:2px solid var(--accent);transition:background-color .15s,color .15s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-deep);border-color:var(--accent-deep)}
+.btn-line{color:var(--accent);background:#fff}
+.btn-line:hover{background:var(--accent);color:#fff}
+.note{padding:40px 0 72px;color:var(--muted);max-width:46rem}
+.note a{color:var(--accent)}
+footer.site{border-top:1px solid var(--rule);padding:20px 0;color:var(--muted);font-size:.9rem}
+@media (min-width:880px){
+  .plans{grid-template-columns:repeat(3,1fr);gap:0}
+  .plan{padding:32px 28px 40px;border-bottom:none;border-left:1px solid var(--rule)}
+  .plan:first-child{border-left:none;padding-left:0}
+  .plan:last-child{padding-right:0}
+}
+@media (max-width:420px){
+  .wrap{padding:0 16px}
+  .intro{padding-top:48px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="#">Marginalia</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#">Features</a></li>
+        <li><a href="#">Help</a></li>
+        <li><a href="#">Sign in</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="pricing-title">
+      <h1 id="pricing-title">Plans for notes you keep for years</h1>
+      <p>Start with a free account. Move up when you need every device in sync, or when you want to share notebooks with a team.</p>
+    </section>
+
+    <section aria-label="Plans">
+      <div class="plans">
+
+        <article class="plan" aria-labelledby="plan-free">
+          <h2 id="plan-free">Free</h2>
+          <p class="price">$0 <small>forever</small></p>
+          <p class="blurb">For one person who writes notes on a single device.</p>
+          <ul class="features">
+            <li>Unlimited notes and folders</li>
+            <li>Sync to two devices</li>
+            <li>Export to plain text</li>
+            <li class="no">Shared notebooks</li>
+          </ul>
+          <a class="btn btn-line" href="#">Start with Free</a>
+        </article>
+
+        <article class="plan" aria-labelledby="plan-plus">
+          <h2 id="plan-plus">Plus</h2>
+          <p class="price">[price] <small>a month</small></p>
+          <p class="blurb">For someone who works across a phone, a laptop and a tablet.</p>
+          <ul class="features">
+            <li>Everything in Free</li>
+            <li>Sync to every device you sign in on</li>
+            <li>Version history for each note</li>
+            <li>Attach files and images</li>
+          </ul>
+          <a class="btn btn-primary" href="#">Choose Plus</a>
+        </article>
+
+        <article class="plan" aria-labelledby="plan-team">
+          <h2 id="plan-team">Team</h2>
+          <p class="price">[price] <small>a person a month</small></p>
+          <p class="blurb">For groups that keep shared notebooks for projects, classes or clients.</p>
+          <ul class="features">
+            <li>Everything in Plus</li>
+            <li>Shared notebooks with editor and viewer roles</li>
+            <li>One bill for all members</li>
+            <li>Admin controls for adding and removing people</li>
+          </ul>
+          <a class="btn btn-line" href="#">Choose Team</a>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="note" aria-labelledby="custom-title">
+      <h2 id="custom-title" style="font-family:var(--serif);font-weight:400;font-size:1.25rem;color:var(--ink);margin:0 0 8px">Need a plan for a school or company?</h2>
+      <p style="margin:0">Write to <a href="#">[contact address]</a> and describe the group, its size and what it needs to share.</p>
+    </section>
+  </main>
+
+  <footer class="site">Marginalia. Prices are shown before tax. <a href="#" style="color:var(--muted)">Terms</a> and <a href="#" style="color:var(--muted)">Privacy</a>.</footer>
+</div>
+</body>
+</html>

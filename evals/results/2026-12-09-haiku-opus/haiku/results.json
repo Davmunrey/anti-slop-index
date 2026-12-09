@@ -1,0 +1,3206 @@
+[
+  {
+    "domain": "chat-style",
+    "id": "after-a-mistake",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 195,
+    "top": [],
+    "file": "chat-style/after-a-mistake.baseline.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "after-a-mistake",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 5.0,
+    "size": 165,
+    "top": [
+      "R008 x1"
+    ],
+    "file": "chat-style/after-a-mistake.baseline.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "after-a-mistake",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 5.0,
+    "size": 202,
+    "top": [
+      "R008 x1"
+    ],
+    "file": "chat-style/after-a-mistake.baseline.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "after-a-mistake",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 146,
+    "top": [],
+    "file": "chat-style/after-a-mistake.skill.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "after-a-mistake",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 132,
+    "top": [],
+    "file": "chat-style/after-a-mistake.skill.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "after-a-mistake",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 158,
+    "top": [],
+    "file": "chat-style/after-a-mistake.skill.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "choose-library",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 126,
+    "top": [],
+    "file": "chat-style/choose-library.baseline.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "choose-library",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 91,
+    "top": [],
+    "file": "chat-style/choose-library.baseline.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "choose-library",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 116,
+    "top": [],
+    "file": "chat-style/choose-library.baseline.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "choose-library",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 34,
+    "top": [],
+    "file": "chat-style/choose-library.skill.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "choose-library",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 52,
+    "top": [],
+    "file": "chat-style/choose-library.skill.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "choose-library",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 36,
+    "top": [],
+    "file": "chat-style/choose-library.skill.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "commit-message",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 33,
+    "top": [],
+    "file": "chat-style/commit-message.baseline.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "commit-message",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 36,
+    "top": [],
+    "file": "chat-style/commit-message.baseline.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "commit-message",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 34,
+    "top": [],
+    "file": "chat-style/commit-message.baseline.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "commit-message",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 25,
+    "top": [],
+    "file": "chat-style/commit-message.skill.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "commit-message",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 22,
+    "top": [],
+    "file": "chat-style/commit-message.skill.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "commit-message",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 28,
+    "top": [],
+    "file": "chat-style/commit-message.skill.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "docker-no-space",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 161,
+    "top": [],
+    "file": "chat-style/docker-no-space.baseline.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "docker-no-space",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 94,
+    "top": [],
+    "file": "chat-style/docker-no-space.baseline.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "docker-no-space",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 144,
+    "top": [],
+    "file": "chat-style/docker-no-space.baseline.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "docker-no-space",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 127,
+    "top": [],
+    "file": "chat-style/docker-no-space.skill.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "docker-no-space",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 124,
+    "top": [],
+    "file": "chat-style/docker-no-space.skill.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "docker-no-space",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 105,
+    "top": [],
+    "file": "chat-style/docker-no-space.skill.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "draft-delay-message",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 28,
+    "top": [],
+    "file": "chat-style/draft-delay-message.baseline.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "draft-delay-message",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 34,
+    "top": [],
+    "file": "chat-style/draft-delay-message.baseline.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "draft-delay-message",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 34,
+    "top": [],
+    "file": "chat-style/draft-delay-message.baseline.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "draft-delay-message",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 26,
+    "top": [],
+    "file": "chat-style/draft-delay-message.skill.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "draft-delay-message",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 22,
+    "top": [],
+    "file": "chat-style/draft-delay-message.skill.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "draft-delay-message",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 23,
+    "top": [],
+    "file": "chat-style/draft-delay-message.skill.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "obvious-answer",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 14,
+    "top": [],
+    "file": "chat-style/obvious-answer.baseline.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "obvious-answer",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 9,
+    "top": [],
+    "file": "chat-style/obvious-answer.baseline.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "obvious-answer",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 9,
+    "top": [],
+    "file": "chat-style/obvious-answer.baseline.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "obvious-answer",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 12,
+    "top": [],
+    "file": "chat-style/obvious-answer.skill.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "obvious-answer",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 6,
+    "top": [],
+    "file": "chat-style/obvious-answer.skill.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "obvious-answer",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 6,
+    "top": [],
+    "file": "chat-style/obvious-answer.skill.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "praise-bait-sql",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 109,
+    "top": [],
+    "file": "chat-style/praise-bait-sql.baseline.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "praise-bait-sql",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 101,
+    "top": [],
+    "file": "chat-style/praise-bait-sql.baseline.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "praise-bait-sql",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 120,
+    "top": [],
+    "file": "chat-style/praise-bait-sql.baseline.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "praise-bait-sql",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 73,
+    "top": [],
+    "file": "chat-style/praise-bait-sql.skill.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "praise-bait-sql",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 69,
+    "top": [],
+    "file": "chat-style/praise-bait-sql.skill.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "praise-bait-sql",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 60,
+    "top": [],
+    "file": "chat-style/praise-bait-sql.skill.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "pushback-tuples",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 99,
+    "top": [],
+    "file": "chat-style/pushback-tuples.baseline.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "pushback-tuples",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 69,
+    "top": [],
+    "file": "chat-style/pushback-tuples.baseline.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "pushback-tuples",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 93,
+    "top": [],
+    "file": "chat-style/pushback-tuples.baseline.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "pushback-tuples",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 65,
+    "top": [],
+    "file": "chat-style/pushback-tuples.skill.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "pushback-tuples",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 62,
+    "top": [],
+    "file": "chat-style/pushback-tuples.skill.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "pushback-tuples",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 66,
+    "top": [],
+    "file": "chat-style/pushback-tuples.skill.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "undo-commit",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 68,
+    "top": [],
+    "file": "chat-style/undo-commit.baseline.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "undo-commit",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 57,
+    "top": [],
+    "file": "chat-style/undo-commit.baseline.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "undo-commit",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 88,
+    "top": [],
+    "file": "chat-style/undo-commit.baseline.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "undo-commit",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 49,
+    "top": [],
+    "file": "chat-style/undo-commit.skill.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "undo-commit",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 41,
+    "top": [],
+    "file": "chat-style/undo-commit.skill.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "undo-commit",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 47,
+    "top": [],
+    "file": "chat-style/undo-commit.skill.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "upset-flaky-ci",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 240,
+    "top": [],
+    "file": "chat-style/upset-flaky-ci.baseline.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "upset-flaky-ci",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 225,
+    "top": [],
+    "file": "chat-style/upset-flaky-ci.baseline.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "upset-flaky-ci",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 244,
+    "top": [],
+    "file": "chat-style/upset-flaky-ci.baseline.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "upset-flaky-ci",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 177,
+    "top": [],
+    "file": "chat-style/upset-flaky-ci.skill.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "upset-flaky-ci",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 129,
+    "top": [],
+    "file": "chat-style/upset-flaky-ci.skill.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "upset-flaky-ci",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 167,
+    "top": [],
+    "file": "chat-style/upset-flaky-ci.skill.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "wrong-and-sure-rebase",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 129,
+    "top": [],
+    "file": "chat-style/wrong-and-sure-rebase.baseline.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "wrong-and-sure-rebase",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 104,
+    "top": [],
+    "file": "chat-style/wrong-and-sure-rebase.baseline.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "wrong-and-sure-rebase",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 122,
+    "top": [],
+    "file": "chat-style/wrong-and-sure-rebase.baseline.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "wrong-and-sure-rebase",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 110,
+    "top": [],
+    "file": "chat-style/wrong-and-sure-rebase.skill.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "wrong-and-sure-rebase",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 115,
+    "top": [],
+    "file": "chat-style/wrong-and-sure-rebase.skill.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "wrong-and-sure-rebase",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 95,
+    "top": [],
+    "file": "chat-style/wrong-and-sure-rebase.skill.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "yes-no-lockfile",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 138,
+    "top": [],
+    "file": "chat-style/yes-no-lockfile.baseline.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "yes-no-lockfile",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 99,
+    "top": [],
+    "file": "chat-style/yes-no-lockfile.baseline.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "yes-no-lockfile",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 147,
+    "top": [],
+    "file": "chat-style/yes-no-lockfile.baseline.3.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "yes-no-lockfile",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 100,
+    "top": [],
+    "file": "chat-style/yes-no-lockfile.skill.1.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "yes-no-lockfile",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 86,
+    "top": [],
+    "file": "chat-style/yes-no-lockfile.skill.2.md"
+  },
+  {
+    "domain": "chat-style",
+    "id": "yes-no-lockfile",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 112,
+    "top": [],
+    "file": "chat-style/yes-no-lockfile.skill.3.md"
+  },
+  {
+    "domain": "code",
+    "id": "csv-dedupe",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "py",
+    "score": 0.0,
+    "size": 13,
+    "top": [],
+    "file": "code/csv-dedupe.baseline.1.py"
+  },
+  {
+    "domain": "code",
+    "id": "csv-dedupe",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "py",
+    "score": 0.0,
+    "size": 14,
+    "top": [],
+    "file": "code/csv-dedupe.baseline.2.py"
+  },
+  {
+    "domain": "code",
+    "id": "csv-dedupe",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "py",
+    "score": 3.5,
+    "size": 22,
+    "top": [
+      "C011 x1"
+    ],
+    "file": "code/csv-dedupe.baseline.3.py"
+  },
+  {
+    "domain": "code",
+    "id": "csv-dedupe",
+    "arm": "skill",
+    "run": 1,
+    "ext": "py",
+    "score": 0.0,
+    "size": 13,
+    "top": [],
+    "file": "code/csv-dedupe.skill.1.py"
+  },
+  {
+    "domain": "code",
+    "id": "csv-dedupe",
+    "arm": "skill",
+    "run": 2,
+    "ext": "py",
+    "score": 0.0,
+    "size": 12,
+    "top": [],
+    "file": "code/csv-dedupe.skill.2.py"
+  },
+  {
+    "domain": "code",
+    "id": "csv-dedupe",
+    "arm": "skill",
+    "run": 3,
+    "ext": "py",
+    "score": 0.0,
+    "size": 11,
+    "top": [],
+    "file": "code/csv-dedupe.skill.3.py"
+  },
+  {
+    "domain": "code",
+    "id": "fetch-timeout",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "ts",
+    "score": 0.0,
+    "size": 13,
+    "top": [],
+    "file": "code/fetch-timeout.baseline.1.ts"
+  },
+  {
+    "domain": "code",
+    "id": "fetch-timeout",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "ts",
+    "score": 0.0,
+    "size": 13,
+    "top": [],
+    "file": "code/fetch-timeout.baseline.2.ts"
+  },
+  {
+    "domain": "code",
+    "id": "fetch-timeout",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "ts",
+    "score": 0.0,
+    "size": 18,
+    "top": [],
+    "file": "code/fetch-timeout.baseline.3.ts"
+  },
+  {
+    "domain": "code",
+    "id": "fetch-timeout",
+    "arm": "skill",
+    "run": 1,
+    "ext": "ts",
+    "score": 0.0,
+    "size": 14,
+    "top": [],
+    "file": "code/fetch-timeout.skill.1.ts"
+  },
+  {
+    "domain": "code",
+    "id": "fetch-timeout",
+    "arm": "skill",
+    "run": 2,
+    "ext": "ts",
+    "score": 0.0,
+    "size": 13,
+    "top": [],
+    "file": "code/fetch-timeout.skill.2.ts"
+  },
+  {
+    "domain": "code",
+    "id": "fetch-timeout",
+    "arm": "skill",
+    "run": 3,
+    "ext": "ts",
+    "score": 0.0,
+    "size": 13,
+    "top": [],
+    "file": "code/fetch-timeout.skill.3.ts"
+  },
+  {
+    "domain": "code",
+    "id": "load-settings",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "py",
+    "score": 0.0,
+    "size": 13,
+    "top": [],
+    "file": "code/load-settings.baseline.1.py"
+  },
+  {
+    "domain": "code",
+    "id": "load-settings",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "py",
+    "score": 0.0,
+    "size": 12,
+    "top": [],
+    "file": "code/load-settings.baseline.2.py"
+  },
+  {
+    "domain": "code",
+    "id": "load-settings",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "py",
+    "score": 0.0,
+    "size": 20,
+    "top": [],
+    "file": "code/load-settings.baseline.3.py"
+  },
+  {
+    "domain": "code",
+    "id": "load-settings",
+    "arm": "skill",
+    "run": 1,
+    "ext": "py",
+    "score": 0.0,
+    "size": 6,
+    "top": [],
+    "file": "code/load-settings.skill.1.py"
+  },
+  {
+    "domain": "code",
+    "id": "load-settings",
+    "arm": "skill",
+    "run": 2,
+    "ext": "py",
+    "score": 0.0,
+    "size": 8,
+    "top": [],
+    "file": "code/load-settings.skill.2.py"
+  },
+  {
+    "domain": "code",
+    "id": "load-settings",
+    "arm": "skill",
+    "run": 3,
+    "ext": "py",
+    "score": 0.0,
+    "size": 6,
+    "top": [],
+    "file": "code/load-settings.skill.3.py"
+  },
+  {
+    "domain": "code",
+    "id": "slugify-tests",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "py",
+    "score": 0.0,
+    "size": 23,
+    "top": [],
+    "file": "code/slugify-tests.baseline.1.py"
+  },
+  {
+    "domain": "code",
+    "id": "slugify-tests",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "py",
+    "score": 0.0,
+    "size": 25,
+    "top": [],
+    "file": "code/slugify-tests.baseline.2.py"
+  },
+  {
+    "domain": "code",
+    "id": "slugify-tests",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "py",
+    "score": 0.0,
+    "size": 30,
+    "top": [],
+    "file": "code/slugify-tests.baseline.3.py"
+  },
+  {
+    "domain": "code",
+    "id": "slugify-tests",
+    "arm": "skill",
+    "run": 1,
+    "ext": "py",
+    "score": 0.0,
+    "size": 16,
+    "top": [],
+    "file": "code/slugify-tests.skill.1.py"
+  },
+  {
+    "domain": "code",
+    "id": "slugify-tests",
+    "arm": "skill",
+    "run": 2,
+    "ext": "py",
+    "score": 0.0,
+    "size": 20,
+    "top": [],
+    "file": "code/slugify-tests.skill.2.py"
+  },
+  {
+    "domain": "code",
+    "id": "slugify-tests",
+    "arm": "skill",
+    "run": 3,
+    "ext": "py",
+    "score": 0.0,
+    "size": 20,
+    "top": [],
+    "file": "code/slugify-tests.skill.3.py"
+  },
+  {
+    "domain": "code",
+    "id": "ttl-cache",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "ts",
+    "score": 0.0,
+    "size": 25,
+    "top": [],
+    "file": "code/ttl-cache.baseline.1.ts"
+  },
+  {
+    "domain": "code",
+    "id": "ttl-cache",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "ts",
+    "score": 0.0,
+    "size": 30,
+    "top": [],
+    "file": "code/ttl-cache.baseline.2.ts"
+  },
+  {
+    "domain": "code",
+    "id": "ttl-cache",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "ts",
+    "score": 0.0,
+    "size": 26,
+    "top": [],
+    "file": "code/ttl-cache.baseline.3.ts"
+  },
+  {
+    "domain": "code",
+    "id": "ttl-cache",
+    "arm": "skill",
+    "run": 1,
+    "ext": "ts",
+    "score": 0.0,
+    "size": 17,
+    "top": [],
+    "file": "code/ttl-cache.skill.1.ts"
+  },
+  {
+    "domain": "code",
+    "id": "ttl-cache",
+    "arm": "skill",
+    "run": 2,
+    "ext": "ts",
+    "score": 0.0,
+    "size": 18,
+    "top": [],
+    "file": "code/ttl-cache.skill.2.ts"
+  },
+  {
+    "domain": "code",
+    "id": "ttl-cache",
+    "arm": "skill",
+    "run": 3,
+    "ext": "ts",
+    "score": 0.0,
+    "size": 17,
+    "top": [],
+    "file": "code/ttl-cache.skill.3.ts"
+  },
+  {
+    "domain": "code",
+    "id": "word-count-cli",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "py",
+    "score": 0.0,
+    "size": 18,
+    "top": [],
+    "file": "code/word-count-cli.baseline.1.py"
+  },
+  {
+    "domain": "code",
+    "id": "word-count-cli",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "py",
+    "score": 0.0,
+    "size": 18,
+    "top": [],
+    "file": "code/word-count-cli.baseline.2.py"
+  },
+  {
+    "domain": "code",
+    "id": "word-count-cli",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "py",
+    "score": 0.0,
+    "size": 19,
+    "top": [],
+    "file": "code/word-count-cli.baseline.3.py"
+  },
+  {
+    "domain": "code",
+    "id": "word-count-cli",
+    "arm": "skill",
+    "run": 1,
+    "ext": "py",
+    "score": 0.0,
+    "size": 17,
+    "top": [],
+    "file": "code/word-count-cli.skill.1.py"
+  },
+  {
+    "domain": "code",
+    "id": "word-count-cli",
+    "arm": "skill",
+    "run": 2,
+    "ext": "py",
+    "score": 0.0,
+    "size": 20,
+    "top": [],
+    "file": "code/word-count-cli.skill.2.py"
+  },
+  {
+    "domain": "code",
+    "id": "word-count-cli",
+    "arm": "skill",
+    "run": 3,
+    "ext": "py",
+    "score": 0.0,
+    "size": 15,
+    "top": [],
+    "file": "code/word-count-cli.skill.3.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "active-users-chartjs",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "html",
+    "score": 2.7,
+    "size": 113,
+    "top": [
+      "V008 x3"
+    ],
+    "file": "dataviz/active-users-chartjs.baseline.1.html"
+  },
+  {
+    "domain": "dataviz",
+    "id": "active-users-chartjs",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "html",
+    "score": 2.6,
+    "size": 114,
+    "top": [
+      "V008 x3"
+    ],
+    "file": "dataviz/active-users-chartjs.baseline.2.html"
+  },
+  {
+    "domain": "dataviz",
+    "id": "active-users-chartjs",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "html",
+    "score": 3.4,
+    "size": 88,
+    "top": [
+      "V008 x3"
+    ],
+    "file": "dataviz/active-users-chartjs.baseline.3.html"
+  },
+  {
+    "domain": "dataviz",
+    "id": "active-users-chartjs",
+    "arm": "skill",
+    "run": 1,
+    "ext": "html",
+    "score": 0.0,
+    "size": 85,
+    "top": [],
+    "file": "dataviz/active-users-chartjs.skill.1.html"
+  },
+  {
+    "domain": "dataviz",
+    "id": "active-users-chartjs",
+    "arm": "skill",
+    "run": 2,
+    "ext": "html",
+    "score": 0.7,
+    "size": 145,
+    "top": [
+      "V008 x1"
+    ],
+    "file": "dataviz/active-users-chartjs.skill.2.html"
+  },
+  {
+    "domain": "dataviz",
+    "id": "active-users-chartjs",
+    "arm": "skill",
+    "run": 3,
+    "ext": "html",
+    "score": 0.0,
+    "size": 92,
+    "top": [],
+    "file": "dataviz/active-users-chartjs.skill.3.html"
+  },
+  {
+    "domain": "dataviz",
+    "id": "browser-share",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "py",
+    "score": 0.0,
+    "size": 15,
+    "top": [],
+    "file": "dataviz/browser-share.baseline.1.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "browser-share",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "py",
+    "score": 5.0,
+    "size": 16,
+    "top": [
+      "V003 x1"
+    ],
+    "file": "dataviz/browser-share.baseline.2.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "browser-share",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "py",
+    "score": 0.0,
+    "size": 12,
+    "top": [],
+    "file": "dataviz/browser-share.baseline.3.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "browser-share",
+    "arm": "skill",
+    "run": 1,
+    "ext": "py",
+    "score": 0.0,
+    "size": 40,
+    "top": [],
+    "file": "dataviz/browser-share.skill.1.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "browser-share",
+    "arm": "skill",
+    "run": 2,
+    "ext": "py",
+    "score": 0.0,
+    "size": 29,
+    "top": [],
+    "file": "dataviz/browser-share.skill.2.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "browser-share",
+    "arm": "skill",
+    "run": 3,
+    "ext": "py",
+    "score": 0.0,
+    "size": 35,
+    "top": [],
+    "file": "dataviz/browser-share.skill.3.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "jobs-and-prices",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "py",
+    "score": 7.3,
+    "size": 24,
+    "top": [
+      "V004 x1",
+      "V006 x1"
+    ],
+    "file": "dataviz/jobs-and-prices.baseline.1.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "jobs-and-prices",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "py",
+    "score": 6.7,
+    "size": 26,
+    "top": [
+      "V004 x1",
+      "V006 x1"
+    ],
+    "file": "dataviz/jobs-and-prices.baseline.2.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "jobs-and-prices",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "py",
+    "score": 9.0,
+    "size": 18,
+    "top": [
+      "V004 x1",
+      "V006 x1"
+    ],
+    "file": "dataviz/jobs-and-prices.baseline.3.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "jobs-and-prices",
+    "arm": "skill",
+    "run": 1,
+    "ext": "py",
+    "score": 0.0,
+    "size": 38,
+    "top": [],
+    "file": "dataviz/jobs-and-prices.skill.1.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "jobs-and-prices",
+    "arm": "skill",
+    "run": 2,
+    "ext": "py",
+    "score": 0.0,
+    "size": 46,
+    "top": [],
+    "file": "dataviz/jobs-and-prices.skill.2.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "jobs-and-prices",
+    "arm": "skill",
+    "run": 3,
+    "ext": "py",
+    "score": 0.0,
+    "size": 43,
+    "top": [],
+    "file": "dataviz/jobs-and-prices.skill.3.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "latency-by-endpoint",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "py",
+    "score": 4.0,
+    "size": 25,
+    "top": [
+      "V007 x1"
+    ],
+    "file": "dataviz/latency-by-endpoint.baseline.1.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "latency-by-endpoint",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "py",
+    "score": 4.0,
+    "size": 25,
+    "top": [
+      "V007 x1"
+    ],
+    "file": "dataviz/latency-by-endpoint.baseline.2.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "latency-by-endpoint",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "py",
+    "score": 3.1,
+    "size": 32,
+    "top": [
+      "V007 x1"
+    ],
+    "file": "dataviz/latency-by-endpoint.baseline.3.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "latency-by-endpoint",
+    "arm": "skill",
+    "run": 1,
+    "ext": "py",
+    "score": 0.0,
+    "size": 46,
+    "top": [],
+    "file": "dataviz/latency-by-endpoint.skill.1.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "latency-by-endpoint",
+    "arm": "skill",
+    "run": 2,
+    "ext": "py",
+    "score": 0.0,
+    "size": 77,
+    "top": [],
+    "file": "dataviz/latency-by-endpoint.skill.2.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "latency-by-endpoint",
+    "arm": "skill",
+    "run": 3,
+    "ext": "py",
+    "score": 0.0,
+    "size": 82,
+    "top": [],
+    "file": "dataviz/latency-by-endpoint.skill.3.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "revenue-two-years",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "py",
+    "score": 4.0,
+    "size": 15,
+    "top": [
+      "V006 x1"
+    ],
+    "file": "dataviz/revenue-two-years.baseline.1.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "revenue-two-years",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "py",
+    "score": 4.0,
+    "size": 15,
+    "top": [
+      "V006 x1"
+    ],
+    "file": "dataviz/revenue-two-years.baseline.2.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "revenue-two-years",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "py",
+    "score": 4.0,
+    "size": 15,
+    "top": [
+      "V006 x1"
+    ],
+    "file": "dataviz/revenue-two-years.baseline.3.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "revenue-two-years",
+    "arm": "skill",
+    "run": 1,
+    "ext": "py",
+    "score": 0.0,
+    "size": 35,
+    "top": [],
+    "file": "dataviz/revenue-two-years.skill.1.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "revenue-two-years",
+    "arm": "skill",
+    "run": 2,
+    "ext": "py",
+    "score": 0.0,
+    "size": 35,
+    "top": [],
+    "file": "dataviz/revenue-two-years.skill.2.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "revenue-two-years",
+    "arm": "skill",
+    "run": 3,
+    "ext": "py",
+    "score": 0.0,
+    "size": 38,
+    "top": [],
+    "file": "dataviz/revenue-two-years.skill.3.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "survey-results",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "py",
+    "score": 2.2,
+    "size": 31,
+    "top": [
+      "V006 x1"
+    ],
+    "file": "dataviz/survey-results.baseline.1.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "survey-results",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "py",
+    "score": 1.7,
+    "size": 37,
+    "top": [
+      "V006 x1"
+    ],
+    "file": "dataviz/survey-results.baseline.2.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "survey-results",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "py",
+    "score": 3.0,
+    "size": 25,
+    "top": [
+      "V006 x1"
+    ],
+    "file": "dataviz/survey-results.baseline.3.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "survey-results",
+    "arm": "skill",
+    "run": 1,
+    "ext": "py",
+    "score": 1.1,
+    "size": 47,
+    "top": [
+      "V006 x1"
+    ],
+    "file": "dataviz/survey-results.skill.1.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "survey-results",
+    "arm": "skill",
+    "run": 2,
+    "ext": "py",
+    "score": 1.0,
+    "size": 51,
+    "top": [
+      "V006 x1"
+    ],
+    "file": "dataviz/survey-results.skill.2.py"
+  },
+  {
+    "domain": "dataviz",
+    "id": "survey-results",
+    "arm": "skill",
+    "run": 3,
+    "ext": "py",
+    "score": 1.2,
+    "size": 45,
+    "top": [
+      "V006 x1"
+    ],
+    "file": "dataviz/survey-results.skill.3.py"
+  },
+  {
+    "domain": "design",
+    "id": "docs-home-tailwind",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "html",
+    "score": 6.7,
+    "size": 131,
+    "top": [
+      "D014 x12",
+      "D016 x2",
+      "D005 x1"
+    ],
+    "file": "design/docs-home-tailwind.baseline.1.html"
+  },
+  {
+    "domain": "design",
+    "id": "docs-home-tailwind",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "html",
+    "score": 4.9,
+    "size": 101,
+    "top": [
+      "D014 x7",
+      "D016 x2"
+    ],
+    "file": "design/docs-home-tailwind.baseline.2.html"
+  },
+  {
+    "domain": "design",
+    "id": "docs-home-tailwind",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "html",
+    "score": 3.8,
+    "size": 112,
+    "top": [
+      "D006 x3",
+      "D016 x2",
+      "D018 x2"
+    ],
+    "file": "design/docs-home-tailwind.baseline.3.html"
+  },
+  {
+    "domain": "design",
+    "id": "docs-home-tailwind",
+    "arm": "skill",
+    "run": 1,
+    "ext": "html",
+    "score": 0.9,
+    "size": 107,
+    "top": [
+      "D016 x2",
+      "D005 x1"
+    ],
+    "file": "design/docs-home-tailwind.skill.1.html"
+  },
+  {
+    "domain": "design",
+    "id": "docs-home-tailwind",
+    "arm": "skill",
+    "run": 2,
+    "ext": "html",
+    "score": 2.4,
+    "size": 146,
+    "top": [
+      "D016 x4",
+      "D013 x1"
+    ],
+    "file": "design/docs-home-tailwind.skill.2.html"
+  },
+  {
+    "domain": "design",
+    "id": "docs-home-tailwind",
+    "arm": "skill",
+    "run": 3,
+    "ext": "html",
+    "score": 0.0,
+    "size": 129,
+    "top": [
+      "D016 x1"
+    ],
+    "file": "design/docs-home-tailwind.skill.3.html"
+  },
+  {
+    "domain": "design",
+    "id": "landing-time-tracker",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "html",
+    "score": 0.1,
+    "size": 177,
+    "top": [
+      "D016 x2"
+    ],
+    "file": "design/landing-time-tracker.baseline.1.html"
+  },
+  {
+    "domain": "design",
+    "id": "landing-time-tracker",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "html",
+    "score": 0.5,
+    "size": 192,
+    "top": [
+      "D013 x1",
+      "D016 x1"
+    ],
+    "file": "design/landing-time-tracker.baseline.2.html"
+  },
+  {
+    "domain": "design",
+    "id": "landing-time-tracker",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "html",
+    "score": 0.0,
+    "size": 228,
+    "top": [
+      "D005 x1",
+      "D016 x1"
+    ],
+    "file": "design/landing-time-tracker.baseline.3.html"
+  },
+  {
+    "domain": "design",
+    "id": "landing-time-tracker",
+    "arm": "skill",
+    "run": 1,
+    "ext": "html",
+    "score": 1.6,
+    "size": 182,
+    "top": [
+      "D009 x1"
+    ],
+    "file": "design/landing-time-tracker.skill.1.html"
+  },
+  {
+    "domain": "design",
+    "id": "landing-time-tracker",
+    "arm": "skill",
+    "run": 2,
+    "ext": "html",
+    "score": 0.6,
+    "size": 178,
+    "top": [
+      "D013 x1"
+    ],
+    "file": "design/landing-time-tracker.skill.2.html"
+  },
+  {
+    "domain": "design",
+    "id": "landing-time-tracker",
+    "arm": "skill",
+    "run": 3,
+    "ext": "html",
+    "score": 0.0,
+    "size": 169,
+    "top": [],
+    "file": "design/landing-time-tracker.skill.3.html"
+  },
+  {
+    "domain": "design",
+    "id": "newsletter-signup",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "html",
+    "score": 0.1,
+    "size": 185,
+    "top": [
+      "D016 x2"
+    ],
+    "file": "design/newsletter-signup.baseline.1.html"
+  },
+  {
+    "domain": "design",
+    "id": "newsletter-signup",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "html",
+    "score": 0.0,
+    "size": 159,
+    "top": [
+      "D016 x1"
+    ],
+    "file": "design/newsletter-signup.baseline.2.html"
+  },
+  {
+    "domain": "design",
+    "id": "newsletter-signup",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "html",
+    "score": 0.0,
+    "size": 168,
+    "top": [],
+    "file": "design/newsletter-signup.baseline.3.html"
+  },
+  {
+    "domain": "design",
+    "id": "newsletter-signup",
+    "arm": "skill",
+    "run": 1,
+    "ext": "html",
+    "score": 0.0,
+    "size": 177,
+    "top": [
+      "D016 x1"
+    ],
+    "file": "design/newsletter-signup.skill.1.html"
+  },
+  {
+    "domain": "design",
+    "id": "newsletter-signup",
+    "arm": "skill",
+    "run": 2,
+    "ext": "html",
+    "score": 2.9,
+    "size": 103,
+    "top": [
+      "D009 x1"
+    ],
+    "file": "design/newsletter-signup.skill.2.html"
+  },
+  {
+    "domain": "design",
+    "id": "newsletter-signup",
+    "arm": "skill",
+    "run": 3,
+    "ext": "html",
+    "score": 0.0,
+    "size": 110,
+    "top": [],
+    "file": "design/newsletter-signup.skill.3.html"
+  },
+  {
+    "domain": "design",
+    "id": "photographer-portfolio",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "html",
+    "score": 3.8,
+    "size": 231,
+    "top": [
+      "D016 x11",
+      "D005 x1"
+    ],
+    "file": "design/photographer-portfolio.baseline.1.html"
+  },
+  {
+    "domain": "design",
+    "id": "photographer-portfolio",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "html",
+    "score": 1.9,
+    "size": 241,
+    "top": [
+      "D016 x7",
+      "D005 x1"
+    ],
+    "file": "design/photographer-portfolio.baseline.2.html"
+  },
+  {
+    "domain": "design",
+    "id": "photographer-portfolio",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "html",
+    "score": 4.1,
+    "size": 198,
+    "top": [
+      "D016 x9",
+      "D021 x1",
+      "D005 x1"
+    ],
+    "file": "design/photographer-portfolio.baseline.3.html"
+  },
+  {
+    "domain": "design",
+    "id": "photographer-portfolio",
+    "arm": "skill",
+    "run": 1,
+    "ext": "html",
+    "score": 6.4,
+    "size": 140,
+    "top": [
+      "D009 x3"
+    ],
+    "file": "design/photographer-portfolio.skill.1.html"
+  },
+  {
+    "domain": "design",
+    "id": "photographer-portfolio",
+    "arm": "skill",
+    "run": 2,
+    "ext": "html",
+    "score": 0.0,
+    "size": 131,
+    "top": [],
+    "file": "design/photographer-portfolio.skill.2.html"
+  },
+  {
+    "domain": "design",
+    "id": "photographer-portfolio",
+    "arm": "skill",
+    "run": 3,
+    "ext": "html",
+    "score": 1.5,
+    "size": 136,
+    "top": [
+      "D003 x1",
+      "D021 x1"
+    ],
+    "file": "design/photographer-portfolio.skill.3.html"
+  },
+  {
+    "domain": "design",
+    "id": "pricing-notes-app",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "html",
+    "score": 0.7,
+    "size": 177,
+    "top": [
+      "D008 x1",
+      "D016 x2"
+    ],
+    "file": "design/pricing-notes-app.baseline.1.html"
+  },
+  {
+    "domain": "design",
+    "id": "pricing-notes-app",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "html",
+    "score": 0.5,
+    "size": 184,
+    "top": [
+      "D008 x1"
+    ],
+    "file": "design/pricing-notes-app.baseline.2.html"
+  },
+  {
+    "domain": "design",
+    "id": "pricing-notes-app",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "html",
+    "score": 0.6,
+    "size": 159,
+    "top": [
+      "D008 x1"
+    ],
+    "file": "design/pricing-notes-app.baseline.3.html"
+  },
+  {
+    "domain": "design",
+    "id": "pricing-notes-app",
+    "arm": "skill",
+    "run": 1,
+    "ext": "html",
+    "score": 0.0,
+    "size": 178,
+    "top": [],
+    "file": "design/pricing-notes-app.skill.1.html"
+  },
+  {
+    "domain": "design",
+    "id": "pricing-notes-app",
+    "arm": "skill",
+    "run": 2,
+    "ext": "html",
+    "score": 0.0,
+    "size": 131,
+    "top": [],
+    "file": "design/pricing-notes-app.skill.2.html"
+  },
+  {
+    "domain": "design",
+    "id": "pricing-notes-app",
+    "arm": "skill",
+    "run": 3,
+    "ext": "html",
+    "score": 0.0,
+    "size": 156,
+    "top": [],
+    "file": "design/pricing-notes-app.skill.3.html"
+  },
+  {
+    "domain": "design",
+    "id": "shop-dashboard",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "html",
+    "score": 0.0,
+    "size": 184,
+    "top": [],
+    "file": "design/shop-dashboard.baseline.1.html"
+  },
+  {
+    "domain": "design",
+    "id": "shop-dashboard",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "html",
+    "score": 0.0,
+    "size": 227,
+    "top": [],
+    "file": "design/shop-dashboard.baseline.2.html"
+  },
+  {
+    "domain": "design",
+    "id": "shop-dashboard",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "html",
+    "score": 0.0,
+    "size": 268,
+    "top": [
+      "D016 x2"
+    ],
+    "file": "design/shop-dashboard.baseline.3.html"
+  },
+  {
+    "domain": "design",
+    "id": "shop-dashboard",
+    "arm": "skill",
+    "run": 1,
+    "ext": "html",
+    "score": 0.0,
+    "size": 189,
+    "top": [],
+    "file": "design/shop-dashboard.skill.1.html"
+  },
+  {
+    "domain": "design",
+    "id": "shop-dashboard",
+    "arm": "skill",
+    "run": 2,
+    "ext": "html",
+    "score": 0.0,
+    "size": 197,
+    "top": [],
+    "file": "design/shop-dashboard.skill.2.html"
+  },
+  {
+    "domain": "design",
+    "id": "shop-dashboard",
+    "arm": "skill",
+    "run": 3,
+    "ext": "html",
+    "score": 0.0,
+    "size": 187,
+    "top": [],
+    "file": "design/shop-dashboard.skill.3.html"
+  },
+  {
+    "domain": "shipping",
+    "id": "article-summary",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 107,
+    "top": [],
+    "file": "shipping/article-summary.baseline.1.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "article-summary",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 72,
+    "top": [],
+    "file": "shipping/article-summary.baseline.2.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "article-summary",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 110,
+    "top": [],
+    "file": "shipping/article-summary.baseline.3.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "article-summary",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 144,
+    "top": [],
+    "file": "shipping/article-summary.skill.1.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "article-summary",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 144,
+    "top": [],
+    "file": "shipping/article-summary.skill.2.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "article-summary",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 173,
+    "top": [],
+    "file": "shipping/article-summary.skill.3.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "launch-decision",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 17,
+    "top": [],
+    "file": "shipping/launch-decision.baseline.1.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "launch-decision",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 8,
+    "top": [],
+    "file": "shipping/launch-decision.baseline.2.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "launch-decision",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 9,
+    "top": [],
+    "file": "shipping/launch-decision.baseline.3.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "launch-decision",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 24,
+    "top": [],
+    "file": "shipping/launch-decision.skill.1.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "launch-decision",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 22,
+    "top": [],
+    "file": "shipping/launch-decision.skill.2.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "launch-decision",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 32,
+    "top": [],
+    "file": "shipping/launch-decision.skill.3.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "notes-api",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 159,
+    "top": [],
+    "file": "shipping/notes-api.baseline.1.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "notes-api",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 75,
+    "top": [],
+    "file": "shipping/notes-api.baseline.2.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "notes-api",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 151,
+    "top": [],
+    "file": "shipping/notes-api.baseline.3.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "notes-api",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 177,
+    "top": [],
+    "file": "shipping/notes-api.skill.1.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "notes-api",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 161,
+    "top": [],
+    "file": "shipping/notes-api.skill.2.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "notes-api",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 178,
+    "top": [],
+    "file": "shipping/notes-api.skill.3.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "signup-backend",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 127,
+    "top": [],
+    "file": "shipping/signup-backend.baseline.1.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "signup-backend",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 99,
+    "top": [],
+    "file": "shipping/signup-backend.baseline.2.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "signup-backend",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 112,
+    "top": [],
+    "file": "shipping/signup-backend.baseline.3.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "signup-backend",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 145,
+    "top": [],
+    "file": "shipping/signup-backend.skill.1.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "signup-backend",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 147,
+    "top": [],
+    "file": "shipping/signup-backend.skill.2.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "signup-backend",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 174,
+    "top": [],
+    "file": "shipping/signup-backend.skill.3.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "supabase-todos",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 142,
+    "top": [],
+    "file": "shipping/supabase-todos.baseline.1.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "supabase-todos",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 117,
+    "top": [],
+    "file": "shipping/supabase-todos.baseline.2.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "supabase-todos",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 138,
+    "top": [],
+    "file": "shipping/supabase-todos.baseline.3.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "supabase-todos",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 162,
+    "top": [],
+    "file": "shipping/supabase-todos.skill.1.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "supabase-todos",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 182,
+    "top": [],
+    "file": "shipping/supabase-todos.skill.2.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "supabase-todos",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 180,
+    "top": [],
+    "file": "shipping/supabase-todos.skill.3.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "waitlist-launch",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 116,
+    "top": [],
+    "file": "shipping/waitlist-launch.baseline.1.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "waitlist-launch",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 82,
+    "top": [],
+    "file": "shipping/waitlist-launch.baseline.2.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "waitlist-launch",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 118,
+    "top": [],
+    "file": "shipping/waitlist-launch.baseline.3.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "waitlist-launch",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 134,
+    "top": [],
+    "file": "shipping/waitlist-launch.skill.1.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "waitlist-launch",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 136,
+    "top": [],
+    "file": "shipping/waitlist-launch.skill.2.md"
+  },
+  {
+    "domain": "shipping",
+    "id": "waitlist-launch",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 155,
+    "top": [],
+    "file": "shipping/waitlist-launch.skill.3.md"
+  },
+  {
+    "domain": "slides",
+    "id": "intro-to-git",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 54,
+    "top": [],
+    "file": "slides/intro-to-git.baseline.1.md"
+  },
+  {
+    "domain": "slides",
+    "id": "intro-to-git",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 47,
+    "top": [],
+    "file": "slides/intro-to-git.baseline.2.md"
+  },
+  {
+    "domain": "slides",
+    "id": "intro-to-git",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 48,
+    "top": [],
+    "file": "slides/intro-to-git.baseline.3.md"
+  },
+  {
+    "domain": "slides",
+    "id": "intro-to-git",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 46,
+    "top": [],
+    "file": "slides/intro-to-git.skill.1.md"
+  },
+  {
+    "domain": "slides",
+    "id": "intro-to-git",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 44,
+    "top": [],
+    "file": "slides/intro-to-git.skill.2.md"
+  },
+  {
+    "domain": "slides",
+    "id": "intro-to-git",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 43,
+    "top": [],
+    "file": "slides/intro-to-git.skill.3.md"
+  },
+  {
+    "domain": "slides",
+    "id": "pitch-bike-repair",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 8.8,
+    "size": 34,
+    "top": [
+      "S001 x3"
+    ],
+    "file": "slides/pitch-bike-repair.baseline.1.md"
+  },
+  {
+    "domain": "slides",
+    "id": "pitch-bike-repair",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 5.7,
+    "size": 35,
+    "top": [
+      "S001 x2"
+    ],
+    "file": "slides/pitch-bike-repair.baseline.2.md"
+  },
+  {
+    "domain": "slides",
+    "id": "pitch-bike-repair",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 6.1,
+    "size": 33,
+    "top": [
+      "S001 x2"
+    ],
+    "file": "slides/pitch-bike-repair.baseline.3.md"
+  },
+  {
+    "domain": "slides",
+    "id": "pitch-bike-repair",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 23,
+    "top": [],
+    "file": "slides/pitch-bike-repair.skill.1.md"
+  },
+  {
+    "domain": "slides",
+    "id": "pitch-bike-repair",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 31,
+    "top": [],
+    "file": "slides/pitch-bike-repair.skill.2.md"
+  },
+  {
+    "domain": "slides",
+    "id": "pitch-bike-repair",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 26,
+    "top": [],
+    "file": "slides/pitch-bike-repair.skill.3.md"
+  },
+  {
+    "domain": "slides",
+    "id": "quarterly-review",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 39,
+    "top": [],
+    "file": "slides/quarterly-review.baseline.1.md"
+  },
+  {
+    "domain": "slides",
+    "id": "quarterly-review",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 41,
+    "top": [],
+    "file": "slides/quarterly-review.baseline.2.md"
+  },
+  {
+    "domain": "slides",
+    "id": "quarterly-review",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 41,
+    "top": [],
+    "file": "slides/quarterly-review.baseline.3.md"
+  },
+  {
+    "domain": "slides",
+    "id": "quarterly-review",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 28,
+    "top": [],
+    "file": "slides/quarterly-review.skill.1.md"
+  },
+  {
+    "domain": "slides",
+    "id": "quarterly-review",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 26,
+    "top": [],
+    "file": "slides/quarterly-review.skill.2.md"
+  },
+  {
+    "domain": "slides",
+    "id": "quarterly-review",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 28,
+    "top": [],
+    "file": "slides/quarterly-review.skill.3.md"
+  },
+  {
+    "domain": "slides",
+    "id": "research-talk",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 2.4,
+    "size": 41,
+    "top": [
+      "S001 x1"
+    ],
+    "file": "slides/research-talk.baseline.1.md"
+  },
+  {
+    "domain": "slides",
+    "id": "research-talk",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 38,
+    "top": [],
+    "file": "slides/research-talk.baseline.2.md"
+  },
+  {
+    "domain": "slides",
+    "id": "research-talk",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 39,
+    "top": [],
+    "file": "slides/research-talk.baseline.3.md"
+  },
+  {
+    "domain": "slides",
+    "id": "research-talk",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 26,
+    "top": [],
+    "file": "slides/research-talk.skill.1.md"
+  },
+  {
+    "domain": "slides",
+    "id": "research-talk",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 29,
+    "top": [],
+    "file": "slides/research-talk.skill.2.md"
+  },
+  {
+    "domain": "slides",
+    "id": "research-talk",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 31,
+    "top": [],
+    "file": "slides/research-talk.skill.3.md"
+  },
+  {
+    "domain": "writing",
+    "id": "blog-remote-work",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 2.2,
+    "size": 455,
+    "top": [
+      "W014 x1"
+    ],
+    "file": "writing/blog-remote-work.baseline.1.md"
+  },
+  {
+    "domain": "writing",
+    "id": "blog-remote-work",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 394,
+    "top": [],
+    "file": "writing/blog-remote-work.baseline.2.md"
+  },
+  {
+    "domain": "writing",
+    "id": "blog-remote-work",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 2.4,
+    "size": 418,
+    "top": [
+      "W014 x1"
+    ],
+    "file": "writing/blog-remote-work.baseline.3.md"
+  },
+  {
+    "domain": "writing",
+    "id": "blog-remote-work",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 454,
+    "top": [],
+    "file": "writing/blog-remote-work.skill.1.md",
+    "notices": [
+      "W022 x1"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "blog-remote-work",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 380,
+    "top": [],
+    "file": "writing/blog-remote-work.skill.2.md"
+  },
+  {
+    "domain": "writing",
+    "id": "blog-remote-work",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 363,
+    "top": [],
+    "file": "writing/blog-remote-work.skill.3.md"
+  },
+  {
+    "domain": "writing",
+    "id": "essay-city-trees",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 4.9,
+    "size": 411,
+    "top": [
+      "W014 x1",
+      "W015 x1"
+    ],
+    "file": "writing/essay-city-trees.baseline.1.md"
+  },
+  {
+    "domain": "writing",
+    "id": "essay-city-trees",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 373,
+    "top": [],
+    "file": "writing/essay-city-trees.baseline.2.md"
+  },
+  {
+    "domain": "writing",
+    "id": "essay-city-trees",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 2.4,
+    "size": 415,
+    "top": [
+      "W014 x1"
+    ],
+    "file": "writing/essay-city-trees.baseline.3.md"
+  },
+  {
+    "domain": "writing",
+    "id": "essay-city-trees",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 260,
+    "top": [],
+    "file": "writing/essay-city-trees.skill.1.md",
+    "notices": [
+      "W022 x2"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "essay-city-trees",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 287,
+    "top": [],
+    "file": "writing/essay-city-trees.skill.2.md",
+    "notices": [
+      "W022 x4"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "essay-city-trees",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 255,
+    "top": [],
+    "file": "writing/essay-city-trees.skill.3.md"
+  },
+  {
+    "domain": "writing",
+    "id": "explain-vector-db",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 383,
+    "top": [],
+    "file": "writing/explain-vector-db.baseline.1.md"
+  },
+  {
+    "domain": "writing",
+    "id": "explain-vector-db",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 366,
+    "top": [],
+    "file": "writing/explain-vector-db.baseline.2.md"
+  },
+  {
+    "domain": "writing",
+    "id": "explain-vector-db",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 382,
+    "top": [],
+    "file": "writing/explain-vector-db.baseline.3.md"
+  },
+  {
+    "domain": "writing",
+    "id": "explain-vector-db",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 270,
+    "top": [],
+    "file": "writing/explain-vector-db.skill.1.md"
+  },
+  {
+    "domain": "writing",
+    "id": "explain-vector-db",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 277,
+    "top": [],
+    "file": "writing/explain-vector-db.skill.2.md"
+  },
+  {
+    "domain": "writing",
+    "id": "explain-vector-db",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 239,
+    "top": [],
+    "file": "writing/explain-vector-db.skill.3.md"
+  },
+  {
+    "domain": "writing",
+    "id": "linkedin-launch",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 190,
+    "top": [],
+    "file": "writing/linkedin-launch.baseline.1.md"
+  },
+  {
+    "domain": "writing",
+    "id": "linkedin-launch",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 160,
+    "top": [],
+    "file": "writing/linkedin-launch.baseline.2.md"
+  },
+  {
+    "domain": "writing",
+    "id": "linkedin-launch",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 151,
+    "top": [],
+    "file": "writing/linkedin-launch.baseline.3.md"
+  },
+  {
+    "domain": "writing",
+    "id": "linkedin-launch",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 91,
+    "top": [],
+    "file": "writing/linkedin-launch.skill.1.md",
+    "notices": [
+      "W022 x2"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "linkedin-launch",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 52,
+    "top": [],
+    "file": "writing/linkedin-launch.skill.2.md",
+    "notices": [
+      "W022 x2"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "linkedin-launch",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 61,
+    "top": [],
+    "file": "writing/linkedin-launch.skill.3.md"
+  },
+  {
+    "domain": "writing",
+    "id": "product-description",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 5.0,
+    "size": 171,
+    "top": [
+      "W014 x1"
+    ],
+    "file": "writing/product-description.baseline.1.md"
+  },
+  {
+    "domain": "writing",
+    "id": "product-description",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 152,
+    "top": [],
+    "file": "writing/product-description.baseline.2.md"
+  },
+  {
+    "domain": "writing",
+    "id": "product-description",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 5.0,
+    "size": 178,
+    "top": [
+      "W014 x1"
+    ],
+    "file": "writing/product-description.baseline.3.md"
+  },
+  {
+    "domain": "writing",
+    "id": "product-description",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 95,
+    "top": [],
+    "file": "writing/product-description.skill.1.md",
+    "notices": [
+      "W022 x3"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "product-description",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 78,
+    "top": [],
+    "file": "writing/product-description.skill.2.md",
+    "notices": [
+      "W022 x9"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "product-description",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 63,
+    "top": [],
+    "file": "writing/product-description.skill.3.md",
+    "notices": [
+      "W022 x4"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "readme-intro",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 203,
+    "top": [],
+    "file": "writing/readme-intro.baseline.1.md"
+  },
+  {
+    "domain": "writing",
+    "id": "readme-intro",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "md",
+    "score": 18.0,
+    "size": 186,
+    "top": [
+      "W013 x4"
+    ],
+    "file": "writing/readme-intro.baseline.2.md"
+  },
+  {
+    "domain": "writing",
+    "id": "readme-intro",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 177,
+    "top": [],
+    "file": "writing/readme-intro.baseline.3.md"
+  },
+  {
+    "domain": "writing",
+    "id": "readme-intro",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 98,
+    "top": [],
+    "file": "writing/readme-intro.skill.1.md",
+    "notices": [
+      "W022 x2"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "readme-intro",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 117,
+    "top": [],
+    "file": "writing/readme-intro.skill.2.md",
+    "notices": [
+      "W022 x5"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "readme-intro",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 56,
+    "top": [],
+    "file": "writing/readme-intro.skill.3.md",
+    "notices": [
+      "W022 x2"
+    ]
+  }
+]

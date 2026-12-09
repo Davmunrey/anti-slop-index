@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimeLedger - Time tracking for freelancers</title>
+<style>
+  :root {
+    --ink: #1d2433;
+    --muted: #5b6475;
+    --paper: #fbfaf7;
+    --card: #ffffff;
+    --accent: #2f6f5e;
+    --accent-dark: #245647;
+    --line: #e4e1d8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.6;
+  }
+  a { color: inherit; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(251, 250, 247, 0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .logo { font-weight: 700; font-size: 1.25rem; text-decoration: none; }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 28px; align-items: center; }
+  .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.95rem; }
+  .nav-links a:hover { color: var(--ink); }
+  .btn {
+    display: inline-block; padding: 12px 22px; border-radius: 8px;
+    background: var(--accent); color: #fff; text-decoration: none;
+    font-weight: 600; border: none; cursor: pointer; font-size: 1rem;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: var(--accent-dark); }
+  .btn-ghost {
+    background: transparent; color: var(--ink); border: 1px solid var(--line);
+  }
+  .btn-ghost:hover { background: var(--card); }
+  .hero { padding: 96px 0 72px; text-align: center; }
+  .eyebrow {
+    display: inline-block; font-size: 0.85rem; font-weight: 600;
+    color: var(--accent); background: #e6f0ec; padding: 6px 14px;
+    border-radius: 999px; margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: 1.1;
+    letter-spacing: -0.02em; max-width: 820px; margin: 0 auto 20px;
+  }
+  .hero p.lead {
+    font-size: 1.2rem; color: var(--muted); max-width: 620px; margin: 0 auto 36px;
+  }
+  .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .hero-note { margin-top: 18px; font-size: 0.9rem; color: var(--muted); }
+  .preview {
+    margin: 64px auto 0; max-width: 880px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(29, 36, 51, 0.08); padding: 28px; text-align: left;
+  }
+  .preview-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 0.95rem;
+  }
+  .preview-row:last-child { border-bottom: none; }
+  .timer { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--accent); }
+  .tag {
+    font-size: 0.78rem; background: #f1efe7; color: var(--muted);
+    padding: 4px 10px; border-radius: 6px;
+  }
+  section { padding: 80px 0; }
+  section h2 {
+    font-size: 2rem; letter-spacing: -0.01em; text-align: center; margin-bottom: 12px;
+  }
+  .section-sub { text-align: center; color: var(--muted); margin-bottom: 52px; }
+  .features {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px;
+  }
+  .feature {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 28px;
+  }
+  .feature-icon {
+    width: 44px; height: 44px; border-radius: 10px; background: #e6f0ec;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; margin-bottom: 18px;
+  }
+  .feature h3 { font-size: 1.1rem; margin-bottom: 8px; }
+  .feature p { color: var(--muted); font-size: 0.95rem; }
+  .steps {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px;
+    counter-reset: step;
+  }
+  .step { text-align: center; }
+  .step-num {
+    width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%;
+    background: var(--ink); color: #fff; display: flex; align-items: center;
+    justify-content: center; font-weight: 700;
+  }
+  .step h3 { font-size: 1.05rem; margin-bottom: 6px; }
+  .step p { color: var(--muted); font-size: 0.95rem; }
+  .band { background: var(--ink); color: #fff; text-align: center; border-radius: 20px; padding: 64px 32px; }
+  .band h2 { color: #fff; }
+  .band p { color: #c9d0dc; margin: 12px auto 28px; max-width: 520px; }
+  .band .btn { background: #fff; color: var(--ink); }
+  .band .btn:hover { background: #ebe8df; }
+  footer { border-top: 1px solid var(--line); padding: 32px 0; color: var(--muted); font-size: 0.9rem; }
+  .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  @media (max-width: 720px) {
+    .nav-links a:not(.btn) { display: none; }
+    .hero { padding: 64px 0 48px; }
+    section { padding: 56px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="#" class="logo">Time<span>Ledger</span></a>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#">Log in</a>
+      <a href="#" class="btn">Start free trial</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="container hero">
+    <span class="eyebrow">Built for freelancers and solo consultants</span>
+    <h1>Track every billable hour. Invoice without the chaos.</h1>
+    <p class="lead">TimeLedger runs quietly in the background, turns your hours into clean invoices, and shows you which clients are worth your time.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn">Start your 14-day free trial</a>
+      <a href="#how" class="btn btn-ghost">See how it works</a>
+    </div>
+    <p class="hero-note">No credit card required. Works on web, desktop and mobile.</p>
+
+    <div class="preview" aria-label="Sample time log">
+      <div class="preview-row">
+        <div><strong>Brand identity refresh</strong><br><span class="tag">Coastal Coffee Co.</span></div>
+        <span class="timer">02:14:37</span>
+      </div>
+      <div class="preview-row">
+        <div><strong>Landing page copy</strong><br><span class="tag">Northwind Studio</span></div>
+        <span class="timer">01:05:12</span>
+      </div>
+      <div class="preview-row">
+        <div><strong>Client call</strong><br><span class="tag">Harbor Analytics</span></div>
+        <span class="timer">00:32:00</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="container">
+      <h2>Everything you need, nothing you don't</h2>
+      <p class="section-sub">Less admin, more billable work.</p>
+      <div class="features">
+        <div class="feature">
+          <div class="feature-icon">&#9201;</div>
+          <h3>One-click timer</h3>
+          <p>Start and stop timers from your browser, menu bar or phone. Idle time is flagged so nothing slips through.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">&#128196;</div>
+          <h3>Invoices from hours</h3>
+          <p>Turn approved time entries into a polished invoice in seconds. Send it as a link or PDF.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">&#128202;</div>
+          <h3>Profit by client</h3>
+          <p>See effective hourly rate, hours spent and payment status for every client on one screen.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">&#128274;</div>
+          <h3>Your data, your export</h3>
+          <p>Export everything to CSV at any time. We never sell your client data or your time records.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" style="background: #f3f1ea;">
+    <div class="container">
+      <h2>How it works</h2>
+      <p class="section-sub">Three steps from first hour to paid invoice.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Track</h3>
+          <p>Start a timer when you begin work. Add a note if you want a record of what you did.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Review</h3>
+          <p>Check the day's entries, merge small gaps and round to your billing increment.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Invoice</h3>
+          <p>Create an invoice from the selected hours and send it. Reminders go out for late payments.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="band">
+        <h2>Stop chasing hours. Start billing them.</h2>
+        <p>Set up in under five minutes. Cancel any time, keep your exports.</p>
+        <a href="#" class="btn">Start your free trial</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <span>&copy; 2026 TimeLedger. All rights reserved.</span>
+    <span>Privacy &middot; Terms &middot; Contact</span>
+  </div>
+</footer>
+
+</body>
+</html>

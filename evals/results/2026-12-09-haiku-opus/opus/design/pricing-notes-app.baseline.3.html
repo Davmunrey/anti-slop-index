@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing — Margin Notes</title>
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --text: #1f2328;
+    --muted: #5d636b;
+    --border: #e2e0d8;
+    --brand: #2b5f4a;
+    --brand-hover: #214b3a;
+    --brand-tint: #e8f0ec;
+    --highlight: #f2d45c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    font-size: 16px;
+  }
+
+  a { color: inherit; }
+
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+  }
+  .logo {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 22px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .logo span {
+    background: linear-gradient(transparent 60%, var(--highlight) 60%);
+  }
+  nav { display: flex; gap: 24px; align-items: center; }
+  nav a { text-decoration: none; color: var(--muted); font-size: 15px; }
+  nav a:hover, nav a[aria-current="page"] { color: var(--text); }
+  nav .signin {
+    border: 1px solid var(--border);
+    padding: 7px 14px;
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .intro {
+    text-align: center;
+    padding: 64px 0 40px;
+  }
+  .intro h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 46px;
+    line-height: 1.15;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .intro p {
+    color: var(--muted);
+    font-size: 18px;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  /* Billing toggle */
+  .billing {
+    display: flex;
+    justify-content: center;
+    margin: 32px 0 40px;
+  }
+  .toggle {
+    display: inline-flex;
+    background: #ebe9e2;
+    border-radius: 8px;
+    padding: 4px;
+    position: relative;
+  }
+  .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+  .toggle label {
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .toggle label small { font-weight: 500; color: var(--brand); margin-left: 4px; }
+  #monthly:checked + label,
+  #yearly:checked + label {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .toggle input:focus-visible + label { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  /* Price switching without JS */
+  .price-yearly { display: none; }
+  body:has(#yearly:checked) .price-monthly { display: none; }
+  body:has(#yearly:checked) .price-yearly { display: inline; }
+
+  /* Plans */
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    align-items: stretch;
+  }
+  .plan {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 28px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .plan.recommended {
+    border: 2px solid var(--brand);
+    box-shadow: 0 10px 30px rgba(43,95,74,0.12);
+  }
+  .badge {
+    position: absolute;
+    top: -13px;
+    left: 28px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .plan h2 {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+  .plan .for {
+    color: var(--muted);
+    font-size: 15px;
+    min-height: 48px;
+  }
+  .price {
+    margin: 20px 0 4px;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .amount {
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .per { color: var(--muted); font-size: 15px; }
+  .billed { font-size: 13px; color: var(--muted); min-height: 20px; }
+
+  .cta {
+    display: block;
+    text-align: center;
+    margin: 24px 0;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .cta-outline { border: 1px solid var(--border); background: var(--surface); }
+  .cta-outline:hover { border-color: var(--muted); }
+  .cta-solid { background: var(--brand); color: #fff; }
+  .cta-solid:hover { background: var(--brand-hover); }
+
+  .plan h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .plan ul { list-style: none; }
+  .plan li {
+    position: relative;
+    padding: 6px 0 6px 26px;
+    font-size: 15px;
+  }
+  .plan li::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 12px;
+    width: 10px;
+    height: 5px;
+    border-left: 2px solid var(--brand);
+    border-bottom: 2px solid var(--brand);
+    transform: rotate(-45deg);
+  }
+
+  /* Comparison table */
+  .compare { padding: 88px 0 32px; }
+  .compare h2, .faq h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 30px;
+    margin-bottom: 24px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    min-width: 620px;
+  }
+  th, td {
+    padding: 14px 20px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  thead th {
+    font-size: 14px;
+    background: #fbfaf7;
+  }
+  thead th:not(:first-child), td:not(:first-child) { text-align: center; width: 18%; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tr.group td {
+    background: #fbfaf7;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .yes { color: var(--brand); font-weight: 700; }
+  .no { color: #b0b3b8; }
+  .col-pro { background: var(--brand-tint); }
+
+  /* FAQ */
+  .faq { padding: 56px 0 88px; }
+  .faq-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 48px;
+  }
+  .faq h4 { font-size: 16px; margin-bottom: 6px; }
+  .faq p { color: var(--muted); font-size: 15px; }
+
+  .closing {
+    background: var(--brand);
+    color: #fff;
+    border-radius: 14px;
+    padding: 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 64px;
+  }
+  .closing h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 28px;
+    margin-bottom: 4px;
+  }
+  .closing p { color: #cfe0d8; }
+  .closing a {
+    background: #fff;
+    color: var(--brand);
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  footer .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  footer a { text-decoration: none; margin-left: 20px; }
+  footer a:first-child { margin-left: 0; }
+
+  @media (max-width: 860px) {
+    .plans { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; }
+    .plan .for { min-height: 0; }
+    .faq-grid { grid-template-columns: 1fr; }
+    .intro h1 { font-size: 36px; }
+    nav a:not(.signin) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <a href="#" class="logo"><span>Margin</span> Notes</a>
+    <nav>
+      <a href="#">Features</a>
+      <a href="#" aria-current="page">Pricing</a>
+      <a href="#">Download</a>
+      <a href="#" class="signin">Sign in</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="intro">
+    <h1>Pick the plan that fits how you write</h1>
+    <p>Every plan includes fast search, Markdown, and offline access. Upgrade when you need more devices, storage or people.</p>
+  </section>
+
+  <div class="billing">
+    <div class="toggle" role="radiogroup" aria-label="Billing period">
+      <input type="radio" name="billing" id="monthly" checked>
+      <label for="monthly">Monthly</label>
+      <input type="radio" name="billing" id="yearly">
+      <label for="yearly">Yearly <small>2 months free</small></label>
+    </div>
+  </div>
+
+  <section class="plans">
+    <article class="plan">
+      <h2>Free</h2>
+      <p class="for">For personal notes on one phone and one computer.</p>
+      <div class="price">
+        <span class="amount">$0</span>
+        <span class="per">forever</span>
+      </div>
+      <p class="billed">&nbsp;</p>
+      <a href="#" class="cta cta-outline">Get started</a>
+      <h3>Includes</h3>
+      <ul>
+        <li>Unlimited notes</li>
+        <li>Sync across 2 devices</li>
+        <li>500 MB of attachments</li>
+        <li>Markdown and checklists</li>
+        <li>7 days of version history</li>
+      </ul>
+    </article>
+
+    <article class="plan recommended">
+      <span class="badge">Most popular</span>
+      <h2>Plus</h2>
+      <p class="for">For people who keep their whole working life in notes.</p>
+      <div class="price">
+        <span class="amount"><span class="price-monthly">$6</span><span class="price-yearly">$5</span></span>
+        <span class="per">per month</span>
+      </div>
+      <p class="billed"><span class="price-monthly">Billed monthly</span><span class="price-yearly">$60 billed once a year</span></p>
+      <a href="#" class="cta cta-solid">Start 14-day free trial</a>
+      <h3>Everything in Free, plus</h3>
+      <ul>
+        <li>Unlimited devices</li>
+        <li>20 GB of attachments</li>
+        <li>Search inside PDFs and images</li>
+        <li>Web clipper and email-to-note</li>
+        <li>1 year of version history</li>
+        <li>End-to-end encrypted notebooks</li>
+      </ul>
+    </article>
+
+    <article class="plan">
+      <h2>Team</h2>
+      <p class="for">For small teams who share meeting notes, specs and docs.</p>
+      <div class="price">
+        <span class="amount"><span class="price-monthly">$10</span><span class="price-yearly">$8</span></span>
+        <span class="per">per user / month</span>
+      </div>
+      <p class="billed"><span class="price-monthly">Billed monthly, minimum 2 users</span><span class="price-yearly">$96 per user, billed yearly</span></p>
+      <a href="#" class="cta cta-outline">Start 14-day free trial</a>
+      <h3>Everything in Plus, plus</h3>
+      <ul>
+        <li>Shared notebooks and live editing</li>
+        <li>100 GB of storage per user</li>
+        <li>Comments and @mentions</li>
+        <li>Admin console and roles</li>
+        <li>Single sign-on (SAML)</li>
+        <li>Unlimited version history</li>
+      </ul>
+    </article>
+  </section>
+
+  <section class="compare">
+    <h2>Compare plans</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Feature</th>
+            <th scope="col">Free</th>
+            <th scope="col" class="col-pro">Plus</th>
+            <th scope="col">Team</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="group"><td colspan="4">Writing</td></tr>
+          <tr><td>Notes and notebooks</td><td>Unlimited</td><td class="col-pro">Unlimited</td><td>Unlimited</td></tr>
+          <tr><td>Markdown, tables and code blocks</td><td class="yes">✓</td><td class="col-pro yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Templates</td><td>5</td><td class="col-pro">Unlimited</td><td>Unlimited, shared</td></tr>
+          <tr class="group"><td colspan="4">Storage and sync</td></tr>
+          <tr><td>Devices</td><td>2</td><td class="col-pro">Unlimited</td><td>Unlimited</td></tr>
+          <tr><td>Attachment storage</td><td>500 MB</td><td class="col-pro">20 GB</td><td>100 GB per user</td></tr>
+          <tr><td>Version history</td><td>7 days</td><td class="col-pro">1 year</td><td>Unlimited</td></tr>
+          <tr><td>Offline access</td><td class="yes">✓</td><td class="col-pro yes">✓</td><td class="yes">✓</td></tr>
+          <tr class="group"><td colspan="4">Search and capture</td></tr>
+          <tr><td>Full-text search</td><td class="yes">✓</td><td class="col-pro yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Search inside PDFs and images</td><td class="no">—</td><td class="col-pro yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Web clipper and email-to-note</td><td class="no">—</td><td class="col-pro yes">✓</td><td class="yes">✓</td></tr>
+          <tr class="group"><td colspan="4">Sharing and security</td></tr>
+          <tr><td>Share a note by link</td><td class="yes">✓</td><td class="col-pro yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>End-to-end encrypted notebooks</td><td class="no">—</td><td class="col-pro yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Shared notebooks and live editing</td><td class="no">—</td><td class="col-pro no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Admin console, SSO and audit log</td><td class="no">—</td><td class="col-pro no">—</td><td class="yes">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="faq">
+    <h2>Billing questions</h2>
+    <div class="faq-grid">
+      <div>
+        <h4>What happens when the trial ends?</h4>
+        <p>We ask for a payment method on day 12. If you don't add one, your account moves to Free and keeps all your notes.</p>
+      </div>
+      <div>
+        <h4>Can I switch plans later?</h4>
+        <p>Yes, at any time. Upgrades take effect straight away and we charge only the difference for the rest of the billing period.</p>
+      </div>
+      <div>
+        <h4>What if I go over a storage limit?</h4>
+        <p>Your notes keep syncing. You won't be able to add new attachments until you free up space or upgrade.</p>
+      </div>
+      <div>
+        <h4>Do you offer discounts?</h4>
+        <p>Students and teachers get Plus at half price with a school email. Registered nonprofits get 30% off Team.</p>
+      </div>
+      <div>
+        <h4>Which payment methods do you accept?</h4>
+        <p>Visa, Mastercard, American Express, PayPal and Apple Pay. Team plans on yearly billing can also pay by invoice.</p>
+      </div>
+      <div>
+        <h4>Can I get a refund?</h4>
+        <p>Yearly plans can be refunded in full within 30 days of payment. Write to billing@marginnotes.app.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div>
+      <h2>Not sure yet?</h2>
+      <p>Start on Free. Your notes come with you when you upgrade.</p>
+    </div>
+    <a href="#">Create a free account</a>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <span>© 2026 Margin Notes</span>
+    <div>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Status</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

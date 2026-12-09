@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing: Notes</title>
+<style>
+:root{
+  --bg:#fafaf9;
+  --surface:#ffffff;
+  --ink:#1b1b1f;
+  --muted:#5d5d66;
+  --rule:#e2e2de;
+  --accent:#2446a8;
+  --accent-ink:#1a3580;
+  --display:Charter,"Bitstream Charter","Iowan Old Style",Georgia,serif;
+  --text:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--text)}
+a{color:var(--accent-ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--rule)}
+.logo{font:600 20px var(--display);color:var(--ink);text-decoration:none}
+header nav a{margin-left:22px;color:var(--muted);text-decoration:none;font-size:15px}
+header nav a[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+.intro{padding:64px 0 40px;max-width:640px}
+h1{font:400 clamp(2rem,4vw,2.9rem)/1.15 var(--display);margin:0 0 16px;letter-spacing:-.01em}
+.intro p{color:var(--muted);font-size:18px;margin:0}
+.gap{background:#fdf1d8;color:#7a4209;padding:0 4px;border-radius:3px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch;margin-bottom:72px}
+.plan{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:28px 26px 26px;display:flex;flex-direction:column}
+.plan.featured{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.plan h2{font:600 22px var(--display);margin:0 0 4px}
+.plan .for{color:var(--muted);font-size:15px;margin:0 0 22px;min-height:3em}
+.price{font-size:34px;font-weight:600;letter-spacing:-.02em;margin:0;font-variant-numeric:tabular-nums}
+.price small{font-size:15px;font-weight:400;color:var(--muted);letter-spacing:0}
+.billing{font-size:14px;color:var(--muted);margin:4px 0 22px}
+.plan ul{list-style:none;padding:0;margin:0 0 28px;border-top:1px solid var(--rule)}
+.plan li{padding:11px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.plan .cta{margin-top:auto}
+.btn{display:block;text-align:center;padding:12px 16px;border-radius:7px;font:600 15px var(--text);text-decoration:none;border:1px solid var(--accent);color:var(--accent-ink)}
+.btn.solid{background:var(--accent);color:#fff}
+h2.section{font:600 26px var(--display);margin:0 0 18px}
+.compare{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--rule);margin-bottom:72px}
+.tablewrap{overflow-x:auto}
+.compare th,.compare td{padding:13px 16px;text-align:center;border-bottom:1px solid var(--rule);font-size:15px}
+.compare th:first-child,.compare td:first-child{text-align:left}
+.compare thead th{font-weight:600}
+.compare tbody th{font-weight:400}
+.faq{max-width:720px;margin-bottom:80px}
+details{border-bottom:1px solid var(--rule);padding:16px 0}
+summary{cursor:pointer;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+details p{color:var(--muted);margin:10px 0 0}
+footer{border-top:1px solid var(--rule);padding:28px 0 40px;color:var(--muted);font-size:14px}
+@media (max-width:820px){
+  .plans{grid-template-columns:1fr}
+  header nav a{margin-left:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#">Notes</a>
+    <nav aria-label="Main">
+      <a href="#">Features</a>
+      <a href="#" aria-current="page">Pricing</a>
+      <a href="#">Sign in</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>Choose a plan by how many notes you keep and where you read them.</h1>
+      <p>Notes are stored on your device first, so they open without a connection. Paid plans add sync across devices, longer version history and shared notebooks.</p>
+    </div>
+
+    <div class="plans">
+      <article class="plan" aria-labelledby="free-name">
+        <h2 id="free-name">Free</h2>
+        <p class="for">For a personal notebook on one device.</p>
+        <p class="price">$0 <small>/ month</small></p>
+        <p class="billing">No card needed.</p>
+        <ul>
+          <li>Up to <span class="gap">[limit]</span> notes</li>
+          <li>One device</li>
+          <li>Version history for 7 days</li>
+          <li>Offline access</li>
+        </ul>
+        <div class="cta"><a class="btn" href="#">Start free</a></div>
+      </article>
+
+      <article class="plan featured" aria-labelledby="plus-name">
+        <h2 id="plus-name">Plus</h2>
+        <p class="for">For daily use across a phone and a laptop.</p>
+        <p class="price"><span class="gap">[price]</span> <small>/ month</small></p>
+        <p class="billing">Or <span class="gap">[price]</span> billed yearly.</p>
+        <ul>
+          <li>Unlimited notes</li>
+          <li>Sync on all your devices</li>
+          <li>Version history for <span class="gap">[days]</span> days</li>
+          <li>Attachments up to <span class="gap">[size]</span> MB</li>
+          <li>Offline access</li>
+        </ul>
+        <div class="cta"><a class="btn solid" href="#">Choose Plus</a></div>
+      </article>
+
+      <article class="plan" aria-labelledby="team-name">
+        <h2 id="team-name">Team</h2>
+        <p class="for">For shared notebooks and small groups.</p>
+        <p class="price"><span class="gap">[price]</span> <small>/ user / month</small></p>
+        <p class="billing">Invoice billing on request.</p>
+        <ul>
+          <li>Everything in Plus</li>
+          <li>Shared notebooks</li>
+          <li>Admin controls: <span class="gap">[to define]</span></li>
+          <li>Minimum seats: <span class="gap">[number]</span></li>
+        </ul>
+        <div class="cta"><a class="btn" href="#">Talk to us</a></div>
+      </article>
+    </div>
+
+    <h2 class="section">Compare plans</h2>
+    <div class="tablewrap">
+      <table class="compare">
+        <thead>
+          <tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Plus</th><th scope="col">Team</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Notes</th><td>Limited</td><td>Unlimited</td><td>Unlimited</td></tr>
+          <tr><th scope="row">Devices with sync</th><td>1</td><td>All</td><td>All</td></tr>
+          <tr><th scope="row">Version history</th><td>7 days</td><td><span class="gap">[days]</span></td><td><span class="gap">[days]</span></td></tr>
+          <tr><th scope="row">Shared notebooks</th><td>No</td><td>No</td><td>Yes</td></tr>
+          <tr><th scope="row">Export to Markdown and PDF</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Support response</th><td>Help pages</td><td><span class="gap">[time]</span></td><td><span class="gap">[time]</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 class="section" id="faq-title">Questions about plans</h2>
+      <details>
+        <summary>Can I leave a paid plan and keep my notes?</summary>
+        <p>Yes. Your notes stay on your device, and you can export everything to Markdown or PDF at any time. <span class="gap">[confirm export formats]</span></p>
+      </details>
+      <details>
+        <summary>What happens when I go over the free limit?</summary>
+        <p>You keep reading and editing existing notes. New notes need a paid plan. <span class="gap">[confirm behaviour]</span></p>
+      </details>
+      <details>
+        <summary>Do you offer a refund?</summary>
+        <p><span class="gap">[refund policy to confirm]</span></p>
+      </details>
+    </section>
+  </main>
+
+  <footer>Prices shown in USD before tax. <span class="gap">[confirm currencies and tax handling]</span></footer>
+</div>
+</body>
+</html>

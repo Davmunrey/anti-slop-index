@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overview - Admin Dashboard</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --panel: #ffffff;
+    --ink: #1f2430;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --good: #15803d;
+    --bad: #b91c1c;
+    --sidebar: #1f2430;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: 100vh;
+  }
+  aside {
+    background: var(--sidebar);
+    color: #c9ced9;
+    padding: 24px 16px;
+  }
+  .brand { color: #fff; font-weight: 700; font-size: 1.1rem; margin-bottom: 32px; padding: 0 8px; }
+  .nav-group { margin-bottom: 24px; }
+  .nav-title {
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #7c8496; padding: 0 8px; margin-bottom: 8px;
+  }
+  .nav-item {
+    display: block; padding: 8px 10px; border-radius: 6px;
+    color: #c9ced9; text-decoration: none;
+  }
+  .nav-item:hover { background: #2c3342; color: #fff; }
+  .nav-item.active { background: #2c3342; color: #fff; font-weight: 600; }
+  main { padding: 28px 32px; min-width: 0; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 24px; gap: 16px; flex-wrap: wrap;
+  }
+  .topbar h1 { font-size: 1.5rem; }
+  .topbar p { color: var(--muted); }
+  .controls { display: flex; gap: 10px; }
+  select, .btn {
+    font: inherit; padding: 8px 14px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; cursor: pointer; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px;
+  }
+  .kpi-label { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+  .kpi-value { font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .delta { font-size: 0.82rem; margin-top: 4px; }
+  .delta.up { color: var(--good); }
+  .delta.down { color: var(--bad); }
+  .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px;
+  }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .panel-head h2 { font-size: 1rem; }
+  .panel-head a { color: var(--accent); text-decoration: none; font-size: 0.85rem; }
+  .chart { height: 220px; display: flex; align-items: flex-end; gap: 10px; padding-top: 10px; }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .bar {
+    width: 100%; max-width: 46px; background: #bfdbfe; border-radius: 6px 6px 0 0;
+  }
+  .bar.current { background: var(--accent); }
+  .bar-label { font-size: 0.75rem; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+  th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .status {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+  }
+  .status.paid { background: #dcfce7; color: #166534; }
+  .status.pending { background: #fef3c7; color: #92400e; }
+  .status.shipped { background: #dbeafe; color: #1e40af; }
+  .product { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .product:last-child { border-bottom: none; }
+  .thumb {
+    width: 40px; height: 40px; border-radius: 8px; background: #eef2ff;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent);
+    flex-shrink: 0;
+  }
+  .product-info { flex: 1; min-width: 0; }
+  .product-info strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .product-info span { color: var(--muted); font-size: 0.82rem; }
+  .product-sales { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .full { grid-column: 1 / -1; }
+  .wide-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 1000px) {
+    .grid, .wide-cols { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    body { grid-template-columns: 1fr; }
+    aside { display: none; }
+    main { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">Harbor &amp; Thread</div>
+  <div class="nav-group">
+    <div class="nav-title">Overview</div>
+    <a href="#" class="nav-item active">Dashboard</a>
+    <a href="#" class="nav-item">Analytics</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-title">Shop</div>
+    <a href="#" class="nav-item">Orders</a>
+    <a href="#" class="nav-item">Products</a>
+    <a href="#" class="nav-item">Customers</a>
+    <a href="#" class="nav-item">Discounts</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-title">Settings</div>
+    <a href="#" class="nav-item">Store</a>
+    <a href="#" class="nav-item">Shipping</a>
+  </div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div>
+      <h1>Overview</h1>
+      <p>Here is how your shop is doing today.</p>
+    </div>
+    <div class="controls">
+      <select aria-label="Date range">
+        <option>Last 7 days</option>
+        <option selected>Last 30 days</option>
+        <option>Last 90 days</option>
+      </select>
+      <button class="btn btn-primary" type="button">Export</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">Revenue</div>
+      <div class="kpi-value">$12,480</div>
+      <div class="delta up">&#9650; 8.2% vs previous period</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Orders</div>
+      <div class="kpi-value">318</div>
+      <div class="delta up">&#9650; 5.1% vs previous period</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Average order value</div>
+      <div class="kpi-value">$39.25</div>
+      <div class="delta down">&#9660; 2.4% vs previous period</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Conversion rate</div>
+      <div class="kpi-value">2.9%</div>
+      <div class="delta up">&#9650; 0.3 pts vs previous period</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Revenue, last 6 weeks</h2>
+        <a href="#">View report</a>
+      </div>
+      <div class="chart" role="img" aria-label="Weekly revenue bar chart">
+        <div class="bar-wrap"><div class="bar" style="height: 48%"></div><span class="bar-label">W1</span></div>
+        <div class="bar-wrap"><div class="bar" style="height: 62%"></div><span class="bar-label">W2</span></div>
+        <div class="bar-wrap"><div class="bar" style="height: 55%"></div><span class="bar-label">W3</span></div>
+        <div class="bar-wrap"><div class="bar" style="height: 71%"></div><span class="bar-label">W4</span></div>
+        <div class="bar-wrap"><div class="bar" style="height: 66%"></div><span class="bar-label">W5</span></div>
+        <div class="bar-wrap"><div class="bar current" style="height: 88%"></div><span class="bar-label">W6</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Top products</h2>
+        <a href="#">See all</a>
+      </div>
+      <div class="product">
+        <div class="thumb">LM</div>
+        <div class="product-info"><strong>Linen market tote</strong><span>64 sold</span></div>
+        <div class="product-sales">$1,920</div>
+      </div>
+      <div class="product">
+        <div class="thumb">CM</div>
+        <div class="product-info"><strong>Ceramic mug, set of 2</strong><span>51 sold</span></div>
+        <div class="product-sales">$1,275</div>
+      </div>
+      <div class="product">
+        <div class="thumb">BC</div>
+        <div class="product-info"><strong>Beeswax candle</strong><span>46 sold</span></div>
+        <div class="product-sales">$874</div>
+      </div>
+      <div class="product">
+        <div class="thumb">WS</div>
+        <div class="product-info"><strong>Wool throw blanket</strong><span>19 sold</span></div>
+        <div class="product-sales">$1,140</div>
+      </div>
+    </section>
+
+    <section class="panel full">
+      <div class="panel-head">
+        <h2>Recent orders</h2>
+        <a href="#">All orders</a>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th class="num">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>#1048</td>
+            <td>Maya Torres</td>
+            <td>Dec 8, 2026</td>
+            <td><span class="status paid">Paid</span></td>
+            <td class="num">$64.00</td>
+          </tr>
+          <tr>
+            <td>#1047</td>
+            <td>Owen Brooks</td>
+            <td>Dec 8, 2026</td>
+            <td><span class="status shipped">Shipped</span></td>
+            <td class="num">$28.50</td>
+          </tr>
+          <tr>
+            <td>#1046</td>
+            <td>Priya Nair</td>
+            <td>Dec 7, 2026</td>
+            <td><span class="status pending">Pending</span></td>
+            <td class="num">$117.75</td>
+          </tr>
+          <tr>
+            <td>#1045</td>
+            <td>Lucas Meyer</td>
+            <td>Dec 7, 2026</td>
+            <td><span class="status paid">Paid</span></td>
+            <td class="num">$39.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+</body>
+</html>

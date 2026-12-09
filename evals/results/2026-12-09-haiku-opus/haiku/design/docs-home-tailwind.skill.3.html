@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payments API documentation</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-slate-900 antialiased font-sans">
+<header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95">
+  <div class="flex items-center gap-4 px-4 py-3 md:px-6">
+    <a href="#" class="font-semibold text-slate-900 whitespace-nowrap">[Product name] <span class="font-normal text-slate-500">Docs</span></a>
+    <label class="relative ml-auto flex-1 max-w-md">
+      <span class="sr-only">Search the documentation</span>
+      <input type="search" placeholder="Search the docs" class="w-full rounded-md border border-slate-300 bg-slate-50 py-2 pl-3 pr-10 text-sm placeholder-slate-500 focus:border-sky-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600/30">
+      <kbd class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-slate-300 px-1.5 text-xs text-slate-500">/</kbd>
+    </label>
+    <nav class="hidden gap-5 text-sm text-slate-600 md:flex" aria-label="Top">
+      <a href="#" class="hover:text-slate-900">API reference</a>
+      <a href="#" class="hover:text-slate-900">Changelog</a>
+      <a href="#" class="hover:text-slate-900">Status</a>
+    </nav>
+  </div>
+</header>
+
+<div class="mx-auto flex max-w-7xl">
+  <aside class="hidden w-60 shrink-0 border-r border-slate-200 px-4 py-8 lg:block">
+    <nav aria-label="Sections" class="space-y-6 text-sm">
+      <div>
+        <p class="mb-2 font-medium text-slate-900">Get started</p>
+        <ul class="space-y-1.5 border-l border-slate-200">
+          <li><a href="#" class="-ml-px block border-l-2 border-sky-600 pl-3 font-medium text-sky-700">Overview</a></li>
+          <li><a href="#" class="block pl-3 text-slate-600 hover:text-slate-900">Authentication</a></li>
+          <li><a href="#" class="block pl-3 text-slate-600 hover:text-slate-900">Test mode</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="mb-2 font-medium text-slate-900">Payments</p>
+        <ul class="space-y-1.5 border-l border-slate-200">
+          <li><a href="#" class="block pl-3 text-slate-600 hover:text-slate-900">Create a payment</a></li>
+          <li><a href="#" class="block pl-3 text-slate-600 hover:text-slate-900">Retrieve a payment</a></li>
+          <li><a href="#" class="block pl-3 text-slate-600 hover:text-slate-900">Refunds</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="mb-2 font-medium text-slate-900">Events</p>
+        <ul class="space-y-1.5 border-l border-slate-200">
+          <li><a href="#" class="block pl-3 text-slate-600 hover:text-slate-900">Webhooks</a></li>
+          <li><a href="#" class="block pl-3 text-slate-600 hover:text-slate-900">Verify signatures</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="mb-2 font-medium text-slate-900">Reference</p>
+        <ul class="space-y-1.5 border-l border-slate-200">
+          <li><a href="#" class="block pl-3 text-slate-600 hover:text-slate-900">Errors</a></li>
+          <li><a href="#" class="block pl-3 text-slate-600 hover:text-slate-900">Pagination</a></li>
+          <li><a href="#" class="block pl-3 text-slate-600 hover:text-slate-900">Rate limits</a></li>
+        </ul>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="min-w-0 flex-1 px-4 py-10 md:px-10">
+    <p class="text-sm font-medium text-sky-700">Get started</p>
+    <h1 class="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Payments API</h1>
+    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">Accept card payments, refund them, and receive the result as an event. Start in test mode with test keys. Nothing moves real money until you switch to live keys.</p>
+
+    <div class="mt-8 grid gap-4 sm:grid-cols-2">
+      <a href="#" class="rounded-lg border border-slate-200 p-5 hover:border-slate-400">
+        <span class="block font-medium">Make your first payment</span>
+        <span class="mt-1 block text-sm text-slate-600">About five minutes, in test mode.</span>
+      </a>
+      <a href="#" class="rounded-lg border border-slate-200 p-5 hover:border-slate-400">
+        <span class="block font-medium">Authenticate requests</span>
+        <span class="mt-1 block text-sm text-slate-600">Keys, scopes and where to keep them.</span>
+      </a>
+    </div>
+
+    <h2 id="create-a-payment" class="mt-16 scroll-mt-20 text-xl font-semibold">Create a payment</h2>
+    <p class="mt-2 max-w-2xl text-slate-600">Send an amount in the smallest currency unit. The response includes a status. Use <code class="rounded bg-slate-100 px-1.5 py-0.5 text-sm">pending</code> until the payment settles, then listen for the <code class="rounded bg-slate-100 px-1.5 py-0.5 text-sm">payment.succeeded</code> event.</p>
+
+    <pre class="mt-5 overflow-x-auto rounded-lg bg-slate-900 p-5 text-sm leading-6 text-slate-100"><code>curl https://api.example.com/v1/payments \
+  -u "sk_test_...:" \
+  -d amount=2500 \
+  -d currency=usd \
+  -d "description=Order 1042"</code></pre>
+
+    <h3 class="mt-8 text-sm font-semibold uppercase tracking-wide text-slate-500">Response</h3>
+    <pre class="mt-3 overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 p-5 text-sm leading-6 text-slate-800"><code>{
+  "id": "pay_1Q2w3E4r",
+  "object": "payment",
+  "amount": 2500,
+  "currency": "usd",
+  "status": "pending",
+  "created": 1767916800
+}</code></pre>
+
+    <h2 id="parameters" class="mt-14 scroll-mt-20 text-xl font-semibold">Parameters</h2>
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full min-w-[32rem] border-collapse text-left text-sm">
+        <thead>
+          <tr class="border-b border-slate-300 text-slate-500">
+            <th scope="col" class="py-2 pr-4 font-medium">Name</th>
+            <th scope="col" class="py-2 pr-4 font-medium">Type</th>
+            <th scope="col" class="py-2 pr-4 font-medium">Required</th>
+            <th scope="col" class="py-2 font-medium">Description</th>
+          </tr>
+        </thead>
+        <tbody class="align-top">
+          <tr class="border-b border-slate-200"><td class="py-3 pr-4 font-mono text-slate-900">amount</td><td class="py-3 pr-4">integer</td><td class="py-3 pr-4">Yes</td><td class="py-3 text-slate-600">Amount in the smallest unit of the currency. Minimum <span class="bg-amber-100 px-1">[to confirm]</span>.</td></tr>
+          <tr class="border-b border-slate-200"><td class="py-3 pr-4 font-mono text-slate-900">currency</td><td class="py-3 pr-4">string</td><td class="py-3 pr-4">Yes</td><td class="py-3 text-slate-600">Three-letter ISO 4217 code, lower case.</td></tr>
+          <tr class="border-b border-slate-200"><td class="py-3 pr-4 font-mono text-slate-900">description</td><td class="py-3 pr-4">string</td><td class="py-3 pr-4">No</td><td class="py-3 text-slate-600">Shown on the customer's statement. Keep it under <span class="bg-amber-100 px-1">[length]</span> characters.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="errors" class="mt-14 scroll-mt-20 text-xl font-semibold">Errors</h2>
+    <p class="mt-2 max-w-2xl text-slate-600">Errors return an HTTP status and a JSON body with a <code class="rounded bg-slate-100 px-1.5 py-0.5 text-sm">code</code> you can match in code. A <code class="rounded bg-slate-100 px-1.5 py-0.5 text-sm">429</code> means slow down; retry after the number of seconds in the <code class="rounded bg-slate-100 px-1.5 py-0.5 text-sm">Retry-After</code> header.</p>
+
+    <div class="mt-16 flex flex-col gap-3 border-t border-slate-200 pt-8 text-sm text-slate-500 sm:flex-row sm:justify-between">
+      <span>Last updated <span class="bg-amber-100 px-1">[date]</span></span>
+      <span><a href="#" class="text-sky-700 hover:underline">Edit this page</a> · <a href="#" class="text-sky-700 hover:underline">Report a problem</a></span>
+    </div>
+  </main>
+
+  <aside class="hidden w-56 shrink-0 px-4 py-10 xl:block" aria-label="On this page">
+    <p class="mb-3 text-sm font-medium text-slate-900">On this page</p>
+    <ul class="space-y-2 border-l border-slate-200 text-sm">
+      <li><a href="#create-a-payment" class="-ml-px block border-l-2 border-sky-600 pl-3 text-sky-700">Create a payment</a></li>
+      <li><a href="#parameters" class="block pl-3 text-slate-600 hover:text-slate-900">Parameters</a></li>
+      <li><a href="#errors" class="block pl-3 text-slate-600 hover:text-slate-900">Errors</a></li>
+    </ul>
+  </aside>
+</div>
+
+<footer class="border-t border-slate-200 px-4 py-6 text-center text-sm text-slate-500 md:px-6">
+  [Product name] · <a href="#" class="hover:text-slate-900">Status</a> · <a href="#" class="hover:text-slate-900">Terms</a>
+</footer>
+</body>
+</html>

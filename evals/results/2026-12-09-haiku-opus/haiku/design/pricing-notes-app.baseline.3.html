@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing - Notebook</title>
+<style>
+  :root {
+    --ink: #1c1f26;
+    --muted: #626a78;
+    --bg: #f6f7fb;
+    --card: #ffffff;
+    --accent: #4f46e5;
+    --accent-soft: #eef0ff;
+    --line: #e2e5ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    padding: 72px 20px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  .header { text-align: center; margin-bottom: 48px; }
+  .header h1 { font-size: 2.6rem; letter-spacing: -0.02em; margin-bottom: 12px; }
+  .header p { color: var(--muted); font-size: 1.1rem; }
+  .toggle {
+    display: inline-flex; margin-top: 28px; background: #e8eaf2;
+    border-radius: 999px; padding: 4px;
+  }
+  .toggle button {
+    border: none; background: transparent; padding: 8px 18px;
+    border-radius: 999px; font: inherit; font-size: 0.9rem; color: var(--muted); cursor: pointer;
+  }
+  .toggle button.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .plans {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px;
+    align-items: stretch;
+  }
+  .plan {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 36px 30px; display: flex; flex-direction: column; position: relative;
+  }
+  .plan.featured { border: 2px solid var(--accent); box-shadow: 0 18px 40px rgba(79, 70, 229, 0.15); }
+  .badge {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #fff; font-size: 0.78rem; font-weight: 600;
+    padding: 5px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .plan-name { font-size: 1.1rem; font-weight: 600; }
+  .plan-desc { color: var(--muted); font-size: 0.92rem; margin: 6px 0 22px; min-height: 42px; }
+  .price { font-size: 2.8rem; font-weight: 700; letter-spacing: -0.02em; }
+  .price small { font-size: 1rem; font-weight: 500; color: var(--muted); }
+  .price-note { color: var(--muted); font-size: 0.85rem; margin-top: 4px; min-height: 20px; }
+  .cta {
+    display: block; text-align: center; margin: 26px 0 28px; padding: 13px;
+    border-radius: 10px; text-decoration: none; font-weight: 600;
+    background: var(--accent-soft); color: var(--accent); transition: background 0.2s;
+  }
+  .cta:hover { background: #e0e4ff; }
+  .plan.featured .cta { background: var(--accent); color: #fff; }
+  .plan.featured .cta:hover { background: #4338ca; }
+  ul.features { list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 0.95rem; }
+  ul.features li { padding-left: 26px; position: relative; }
+  ul.features li::before {
+    content: "\2713"; position: absolute; left: 0; top: 0;
+    color: var(--accent); font-weight: 700;
+  }
+  ul.features li.off { color: #a4aab6; }
+  ul.features li.off::before { content: "\2013"; color: #a4aab6; }
+  .faq { margin-top: 72px; }
+  .faq h2 { text-align: center; font-size: 1.6rem; margin-bottom: 28px; }
+  .faq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .faq-item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .faq-item h3 { font-size: 1rem; margin-bottom: 6px; }
+  .faq-item p { color: var(--muted); font-size: 0.92rem; }
+  @media (max-width: 600px) {
+    body { padding: 48px 16px; }
+    .header h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <h1>Simple pricing for every kind of note</h1>
+    <p>Start free, upgrade when your notebooks grow. Cancel any time.</p>
+    <div class="toggle" role="group" aria-label="Billing period">
+      <button class="active" type="button">Monthly</button>
+      <button type="button">Yearly (save 20%)</button>
+    </div>
+  </header>
+
+  <div class="plans">
+
+    <article class="plan">
+      <h2 class="plan-name">Free</h2>
+      <p class="plan-desc">For personal notes and light daily use.</p>
+      <div class="price">$0 <small>/ forever</small></div>
+      <p class="price-note">No card needed</p>
+      <a href="#" class="cta">Get started</a>
+      <ul class="features">
+        <li>Up to 500 notes</li>
+        <li>Sync across 2 devices</li>
+        <li>Markdown support</li>
+        <li class="off">Shared notebooks</li>
+        <li class="off">Version history</li>
+      </ul>
+    </article>
+
+    <article class="plan featured">
+      <span class="badge">Most popular</span>
+      <h2 class="plan-name">Pro</h2>
+      <p class="plan-desc">For people who take notes all day and need them everywhere.</p>
+      <div class="price">$8 <small>/ month</small></div>
+      <p class="price-note">Billed monthly, or $77 per year</p>
+      <a href="#" class="cta">Start 14-day trial</a>
+      <ul class="features">
+        <li>Unlimited notes</li>
+        <li>Unlimited devices</li>
+        <li>Version history (90 days)</li>
+        <li>Share notebooks with up to 5 people</li>
+        <li>Offline access</li>
+      </ul>
+    </article>
+
+    <article class="plan">
+      <h2 class="plan-name">Team</h2>
+      <p class="plan-desc">For teams that work from shared knowledge bases.</p>
+      <div class="price">$15 <small>/ user / month</small></div>
+      <p class="price-note">Minimum 3 users</p>
+      <a href="#" class="cta">Contact sales</a>
+      <ul class="features">
+        <li>Everything in Pro</li>
+        <li>Unlimited shared notebooks</li>
+        <li>Admin controls and SSO</li>
+        <li>Version history (unlimited)</li>
+        <li>Priority support</li>
+      </ul>
+    </article>
+
+  </div>
+
+  <section class="faq">
+    <h2>Common questions</h2>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <h3>Can I switch plans later?</h3>
+        <p>Yes. Upgrades take effect right away, and downgrades apply at the end of your billing period.</p>
+      </div>
+      <div class="faq-item">
+        <h3>What happens to my notes if I downgrade?</h3>
+        <p>Your notes stay safe. If you go over the Free limit, you can still read them but cannot create new ones until you tidy up or upgrade.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Do you offer refunds?</h3>
+        <p>Yes. Ask within 30 days of your first payment and we will refund it in full.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

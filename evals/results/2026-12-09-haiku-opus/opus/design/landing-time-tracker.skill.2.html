@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenths: time tracking that ends in an invoice</title>
+<meta name="description" content="A timer for freelancers that turns tracked hours into an invoice your client can check line by line.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<!--
+Direction, recorded so the next page can match it.
+Surface: a marketing page, bold in one place only, the stamp on the time card.
+Subject: freelancers who bill by the hour. The page is built from the two documents the product connects: a time card and an invoice.
+Colour: paper #F5F6F3 and white carry structure. Ink #16181B for text, #4B5058 for secondary text.
+  Time-card red #B3301D is the one accent: buttons, the stamp, the margin notes. Pale red #EBC9C2 rules the time card
+  the way printed clock cards are ruled. No other hues.
+Type: Archivo. Condensed width for headings and table heads, as clock cards are printed; normal width for reading.
+  Tabular figures for every time and amount.
+Layout: left-aligned hero beside a time card; the same week as an invoice with notes in its margin; a two-column list
+  of the ways freelancers lose billable time and what the product does about each.
+Motion: one entrance for the stamp, 280 ms, from 1.12 scale and transparent. None with reduced motion.
+Working name: "Tenths", after billing in tenths of an hour. Replace with the product's real name.
+Gaps left visible: price and trial terms. The feature list is a proposal to check against the product.
+The time card and invoice hold labelled example entries, not customer data. No statistics, quotes or logos are used.
+Not yet rendered or checked in a browser.
+-->
+<style>
+:root{
+  --paper:#F5F6F3;
+  --white:#FFFFFF;
+  --ink:#16181B;
+  --ink-2:#4B5058;
+  --line:#D6D9DC;
+  --grid:#EBC9C2;
+  --red:#B3301D;
+  --red-deep:#8F2414;
+  --narrow:68%;
+  --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1.25rem;--s5:2rem;--s6:3.25rem;--s7:5.25rem;--s8:8.5rem;
+  --t-sm:.84rem;
+  --t-body:1.0625rem;
+  --t-h3:1.375rem;
+  --t-big:1.75rem;
+  --t-h2:clamp(2.2rem,1.5rem + 2.4vw,3rem);
+  --t-h1:clamp(3rem,1.6rem + 5.4vw,5.75rem);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:var(--t-body);line-height:1.55}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+h1,h2,h3{font-stretch:var(--narrow);font-weight:720;line-height:1.02;text-wrap:balance}
+a{color:inherit;text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+table,.num,.qty,.amt,.stamp,.inv-meta{font-variant-numeric:tabular-nums lining-nums}
+.skip{position:absolute;left:var(--s4);top:-5rem;z-index:5;background:var(--ink);color:var(--white);padding:var(--s2) var(--s3)}
+.skip:focus{top:var(--s3)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{max-width:74rem;margin-inline:auto;padding-inline:clamp(1.25rem,4vw,3.25rem)}
+
+/* Header */
+.site{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding-block:var(--s4)}
+.brand{font-stretch:var(--narrow);font-weight:800;font-size:var(--t-big);line-height:1;text-decoration:none}
+.site nav{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s3) var(--s5)}
+.site nav a:not(.btn){text-decoration:none}
+.site nav a:not(.btn):hover{text-decoration:underline}
+@media (max-width:760px){.site nav .wide{display:none}}
+
+.btn{display:inline-block;background:var(--red);color:var(--white);font-weight:650;line-height:1.2;text-decoration:none;padding:.85rem 1.3rem;border-radius:3px}
+.btn:hover{background:var(--red-deep)}
+.btn-small{padding:.55rem .9rem}
+.link{font-weight:600;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px}
+
+/* Hero */
+.hero{display:grid;gap:var(--s6);align-items:start;padding-block:var(--s6) var(--s8)}
+@media (min-width:980px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,31rem);gap:var(--s7);padding-top:var(--s7)}}
+.hero h1{font-size:var(--t-h1);max-width:12ch}
+.lede{margin-top:var(--s5);font-size:var(--t-h3);line-height:1.45;max-width:31rem}
+.actions{margin-top:var(--s5);display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s5)}
+
+/* Time card */
+.card{position:relative;background:var(--white);border:1px solid var(--grid);padding:var(--s4) var(--s4) 5.25rem;box-shadow:0 24px 40px -32px rgba(22,24,27,.5)}
+.card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--s2) var(--s4);padding-bottom:var(--s3);border-bottom:2px solid var(--red)}
+.card-title{font-stretch:var(--narrow);font-weight:720;font-size:var(--t-h3)}
+.card-note{font-size:var(--t-sm);color:var(--ink-2)}
+.card table{width:100%;border-collapse:collapse}
+.card th,.card td{padding:.6rem .35rem;border-bottom:1px solid var(--grid);text-align:left;vertical-align:baseline}
+.card tr>:first-child{padding-left:0}
+.card tr>:last-child{padding-right:0}
+.card thead th{font-stretch:var(--narrow);font-weight:650;font-size:var(--t-sm);color:var(--ink-2);padding-top:var(--s3)}
+.card .num{text-align:right;white-space:nowrap}
+.card .unbilled td{color:var(--ink-2)}
+.card .unbilled .hrs{text-decoration:line-through}
+.card .tag{display:block;font-size:var(--t-sm)}
+.card tfoot th,.card tfoot td{border-bottom:0;border-top:2px solid var(--ink);padding-top:var(--s3)}
+.card tfoot th{text-align:right;font-weight:600}
+.card tfoot td{font-weight:750}
+@media (max-width:440px){.card{padding-inline:var(--s3)}.card table{font-size:var(--t-sm)}}
+.stamp{position:absolute;right:var(--s4);bottom:var(--s4);display:grid;justify-items:end;gap:.1rem;padding:.4rem .75rem .5rem;border:2px solid var(--red);border-radius:2px;background:var(--white);color:var(--red);font-stretch:var(--narrow);line-height:1.05;transform:rotate(-3deg)}
+.stamp span{font-size:var(--t-sm);font-weight:650}
+.stamp strong{font-size:var(--t-big);font-weight:800}
+@media (prefers-reduced-motion:no-preference){
+  .stamp{animation:stamp 280ms cubic-bezier(.2,.8,.2,1) 500ms both}
+  @keyframes stamp{from{opacity:0;transform:rotate(-3deg) scale(1.12)}to{opacity:1;transform:rotate(-3deg) scale(1)}}
+}
+
+/* Sections */
+.section{border-top:1px solid var(--line);padding-block:var(--s8) var(--s7)}
+.section h2{font-size:var(--t-h2);max-width:18ch}
+.intro{margin-top:var(--s4);max-width:36rem;color:var(--ink-2)}
+
+/* Invoice with margin notes */
+.invoice{margin-top:var(--s6)}
+.row{display:grid;grid-template-columns:minmax(0,1fr)}
+.paper{background:var(--white);border-inline:1px solid var(--line);padding:var(--s3) var(--s5)}
+.row:first-child .paper{border-top:1px solid var(--line);padding-top:var(--s5)}
+.row:last-child .paper{border-bottom:1px solid var(--line);padding-bottom:var(--s6)}
+.note{color:var(--red-deep);font-stretch:86%;font-weight:520;line-height:1.4;align-self:center}
+@media (max-width:899px){
+  .note{background:var(--white);border-inline:1px solid var(--line);padding:0 var(--s5) var(--s4)}
+  .note::before{content:"Note: ";font-weight:700}
+  .row:last-child .paper{border-bottom:0;padding-bottom:var(--s3)}
+  .row:last-child .note{border-bottom:1px solid var(--line);padding-bottom:var(--s5)}
+}
+@media (min-width:900px){
+  .row{grid-template-columns:minmax(0,40rem) minmax(0,18rem);column-gap:var(--s6)}
+  .note{position:relative}
+  .note::before{content:"";position:absolute;top:.7em;left:calc(var(--s6) * -1 + .5rem);width:calc(var(--s6) - 1rem);border-top:1px solid var(--red)}
+}
+.inv-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--s4);padding-bottom:var(--s4);border-bottom:2px solid var(--ink)}
+.inv-title{font-stretch:var(--narrow);font-weight:800;font-size:var(--t-big);line-height:1}
+.inv-meta{display:grid;grid-template-columns:auto auto;gap:.15rem var(--s4);font-size:var(--t-sm)}
+.inv-meta dt{color:var(--ink-2)}
+.inv-meta dd{text-align:right}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:var(--s2) var(--s4);align-items:baseline;padding-block:var(--s2) var(--s3);border-bottom:1px solid var(--line)}
+.desc{font-weight:650}
+.detail{font-size:var(--t-sm);color:var(--ink-2)}
+.qty,.amt{text-align:right;white-space:nowrap}
+.qty{color:var(--ink-2)}
+.omitted{color:var(--ink-2);text-decoration:line-through;padding-block:var(--s2) var(--s3);border-bottom:1px solid var(--line)}
+.total{display:flex;justify-content:space-between;gap:var(--s4);padding-top:var(--s3);font-weight:750}
+
+/* Problems and answers */
+.pairs{margin-top:var(--s6);border-bottom:1px solid var(--line)}
+.pairs>div{display:grid;gap:var(--s2);padding-block:var(--s4) var(--s5);border-top:1px solid var(--line)}
+@media (min-width:860px){.pairs>div{grid-template-columns:minmax(0,22rem) minmax(0,36rem);column-gap:var(--s6)}}
+.pairs dt{font-stretch:var(--narrow);font-weight:720;font-size:var(--t-h3);line-height:1.15}
+.pairs dd{max-width:36rem}
+
+/* Closing */
+.closing{border-top:2px solid var(--ink);padding-block:var(--s7) var(--s8)}
+.closing h2{font-size:var(--t-h2)}
+.closing p{margin-top:var(--s3);max-width:36rem}
+.closing .btn{margin-top:var(--s5)}
+.closing .gap{display:block;width:max-content;max-width:100%;margin-top:var(--s5);padding:var(--s3) var(--s4);border:1px dashed var(--ink-2);color:var(--ink-2);font-size:var(--t-sm)}
+
+footer{border-top:1px solid var(--line);padding-block:var(--s5);font-size:var(--t-sm);color:var(--ink-2)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s3) var(--s5)}
+.foot nav{display:flex;gap:var(--s4)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap site">
+  <a class="brand" href="#">Tenths</a>
+  <nav aria-label="Main">
+    <a class="wide" href="#invoice">From hours to invoice</a>
+    <a class="wide" href="#handles">What it handles</a>
+    <a href="#">Sign in</a>
+    <a class="btn btn-small" href="#signup">Create an account</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="wrap hero" aria-labelledby="hero-title">
+    <div>
+      <h1 id="hero-title">Bill for the hours you actually worked.</h1>
+      <p class="lede">Start a timer when you start a job and stop it when you stop. At the end of the month, Tenths turns those hours into an invoice your client can check line by line.</p>
+      <div class="actions">
+        <a class="btn" href="#signup">Create an account</a>
+        <a class="link" href="#invoice">See how an invoice is built</a>
+      </div>
+    </div>
+
+    <figure class="card" aria-labelledby="card-title">
+      <div class="card-head">
+        <span class="card-title" id="card-title">Time card</span>
+        <span class="card-note">Example week</span>
+      </div>
+      <table>
+        <caption class="sr-only">An example week of tracked time</caption>
+        <thead>
+          <tr><th scope="col">Day</th><th scope="col">Job</th><th scope="col" class="num">In</th><th scope="col" class="num">Out</th><th scope="col" class="num">Hours</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Mon</td><td>Menu redesign</td><td class="num">09:10</td><td class="num">12:40</td><td class="num">3.5</td></tr>
+          <tr><td>Mon</td><td>Menu redesign</td><td class="num">13:30</td><td class="num">15:05</td><td class="num">1.6</td></tr>
+          <tr><td>Tue</td><td>Newsletter template</td><td class="num">10:00</td><td class="num">11:48</td><td class="num">1.8</td></tr>
+          <tr class="unbilled"><td>Wed</td><td>Intro call <span class="tag">not billed</span></td><td class="num">16:00</td><td class="num">16:25</td><td class="num hrs">0.4</td></tr>
+          <tr><td>Thu</td><td>Menu redesign</td><td class="num">09:00</td><td class="num">13:12</td><td class="num">4.2</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><th scope="row" colspan="4">Billable, at €65 an hour</th><td class="num">11.1</td></tr>
+        </tfoot>
+      </table>
+      <p class="stamp"><span>Ready to invoice</span><strong>€721.50</strong></p>
+    </figure>
+  </section>
+
+  <section class="section" id="invoice" aria-labelledby="invoice-title">
+    <div class="wrap">
+      <h2 id="invoice-title">How the hours become an invoice</h2>
+      <p class="intro">The same example week at the end of the month. The notes in the margin say what Tenths did with each entry.</p>
+
+      <div class="invoice" role="group" aria-label="Example invoice with notes">
+        <div class="row">
+          <div class="paper">
+            <div class="inv-top">
+              <p class="inv-title">Invoice</p>
+              <dl class="inv-meta">
+                <dt>Number</dt><dd>2026-014</dd>
+                <dt>Period</dt><dd>1 to 31 December</dd>
+              </dl>
+            </div>
+          </div>
+          <p class="note">Numbered in sequence and dated for the billing period you set for this client.</p>
+        </div>
+
+        <div class="row">
+          <div class="paper">
+            <div class="line">
+              <div><p class="desc">Menu redesign</p><p class="detail">Layout, two rounds of corrections, print files</p></div>
+              <p class="qty">9.3 h</p>
+              <p class="amt">€604.50</p>
+            </div>
+          </div>
+          <p class="note">Three timer sessions on one job, added into one line: 3.5, 1.6 and 4.2 hours.</p>
+        </div>
+
+        <div class="row">
+          <div class="paper">
+            <div class="line">
+              <div><p class="desc">Newsletter template</p><p class="detail">Build, and test in three mail clients</p></div>
+              <p class="qty">1.8 h</p>
+              <p class="amt">€117.00</p>
+            </div>
+          </div>
+          <p class="note">The description is the note you typed while the timer ran, so the client sees what the time was for.</p>
+        </div>
+
+        <div class="row">
+          <div class="paper">
+            <p class="omitted">Intro call, 0.4 h</p>
+          </div>
+          <p class="note">Time marked as not billed stays in your records and off the invoice. It is struck through here only to show where it went.</p>
+        </div>
+
+        <div class="row">
+          <div class="paper">
+            <p class="total"><span>Total, 11.1 h at €65</span><span class="amt">€721.50</span></p>
+          </div>
+          <p class="note">Rounded to the tenth of an hour, which is six minutes. Choose 15 minutes or exact minutes for any client instead.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="handles" aria-labelledby="handles-title">
+    <div class="wrap">
+      <h2 id="handles-title">Written for the ways freelancers lose hours</h2>
+      <dl class="pairs">
+        <div>
+          <dt>You forgot to start the timer.</dt>
+          <dd>Add the time afterwards from the start and end you remember. Entries added by hand are marked, so you can tell them from timed ones.</dd>
+        </div>
+        <div>
+          <dt>You left the timer running overnight.</dt>
+          <dd>Tenths asks about any timer that runs past a limit you set, before those hours can reach an invoice.</dd>
+        </div>
+        <div>
+          <dt>You work for several clients at different rates.</dt>
+          <dd>Set a rate for each client, and a separate rate for any job you quoted differently.</dd>
+        </div>
+        <div>
+          <dt>A client asks what the hours were for.</dt>
+          <dd>Every invoice line carries the notes you wrote while the timer ran, and the dated entries behind it are one click away.</dd>
+        </div>
+        <div>
+          <dt>Some clients pay weekly and others monthly.</dt>
+          <dd>Each client has its own billing period, and the start page lists who is due an invoice today.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="closing" id="signup" aria-labelledby="signup-title">
+    <div class="wrap">
+      <h2 id="signup-title">Start with this week’s hours.</h2>
+      <p>Create an account, add your first client and their rate, and start the timer on whatever you are working on now.</p>
+      <a class="btn" href="#">Create an account</a>
+      <p class="gap">Gap: price and trial terms go here.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p>Tenths, time tracking for freelancers</p>
+    <nav aria-label="Footer">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Contact</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding photographer</title>
+<meta name="description" content="Wedding photographs of the whole day, from getting ready to the dancing.">
+<!--
+  Direction
+  Subject: one wedding day, in order. The page follows the light of the day it shows.
+  Colour: morning #ecefec (cool daylight, top of the page), day #fafaf8 (ceremony and portraits),
+          dusk #2c3850 (dinner and speeches), night #131519 (dancing, then the enquiry).
+          Ink #1d1f1e on light, pale #ecedea on dark. One accent, candle #f0b84a, for the
+          enquiry buttons and focus on dark sections.
+  Type: Alegreya Sans, one family. Humanist, with a calligraphic stroke from its serif sibling:
+        warm enough for a wedding without a script face, and readable small in captions.
+  Layout: a timeline rail down the left. Each stop is a part of the day with its own uneven
+          photo arrangement, so no two sections share a grid.
+  Signature moment: the background darkens from morning to night as you scroll the day.
+
+  Gaps to fill (shown as dashed boxes): the photographer's name, region, every photograph,
+  delivery time, starting price and hours, reply time, quotes from couples, email and social links.
+  The approach described in "How I work" is draft copy; confirm or rewrite it.
+  Not yet rendered or checked in a browser.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --morning: #ecefec;
+  --day: #fafaf8;
+  --dusk: #2c3850;
+  --night: #131519;
+  --ink: #1d1f1e;
+  --ink-soft: #545a57;
+  --pale: #ecedea;
+  --pale-soft: #b7bdc8;
+  --candle: #f0b84a;
+
+  --font: "Alegreya Sans", "Gill Sans", "Trebuchet MS", sans-serif;
+
+  /* Type: steps of 1.25 or more */
+  --t-small: 0.875rem;
+  --t-body: 1.125rem;
+  --t-h3: 1.4375rem;
+  --t-when: clamp(1.4375rem, 1.25rem + 0.6vw, 1.75rem);
+  --t-h2: clamp(1.875rem, 1.5rem + 1.4vw, 2.5rem);
+  --t-h1: clamp(2.375rem, 1.6rem + 3.1vw, 3.875rem);
+
+  /* Space: one scale, uneven on purpose */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2.25rem;
+  --s7: 3.5rem;
+  --s8: 5.5rem;
+  --s9: 8rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--ink);
+  font: 400 var(--t-body)/1.6 var(--font);
+}
+
+a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px; }
+
+h1, h2, h3 { margin: 0; font-weight: 400; line-height: 1.1; }
+p { margin: 0; }
+
+.skip {
+  position: absolute;
+  left: var(--s4);
+  top: -4rem;
+  z-index: 10;
+  padding: var(--s2) var(--s4);
+  background: var(--ink);
+  color: var(--pale);
+}
+.skip:focus { top: var(--s4); }
+
+.wrap { width: min(100% - 3rem, 74rem); margin-inline: auto; }
+
+/* Tones: each part of the day sets its own light */
+.tone-morning { background: var(--morning); color: var(--ink); }
+.tone-day { background: var(--day); color: var(--ink); }
+.tone-dusk { background: var(--dusk); color: var(--pale); }
+.tone-night { background: var(--night); color: var(--pale); color-scheme: dark; }
+.tone-morning, .tone-day {
+  --soft: var(--ink-soft);
+  --focus: var(--ink);
+  --slot-bg: rgb(29 31 30 / 0.055);
+  --slot-line: rgb(29 31 30 / 0.3);
+  --rail: rgb(29 31 30 / 0.2);
+}
+.tone-dusk, .tone-night {
+  --soft: var(--pale-soft);
+  --focus: var(--candle);
+  --slot-bg: rgb(236 237 234 / 0.06);
+  --slot-line: rgb(236 237 234 / 0.32);
+  --rail: rgb(236 237 234 / 0.22);
+}
+
+/* Gaps: visible until real material replaces them */
+.gap {
+  padding: 0 0.3em;
+  border: 1px dashed currentColor;
+  border-radius: 3px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.gap-block {
+  max-width: 40rem;
+  padding: var(--s5);
+  border: 1px dashed var(--slot-line);
+  border-radius: 3px;
+  color: var(--soft);
+}
+.gap-block strong { font-weight: 500; color: inherit; }
+
+/* Header */
+.site-head .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4) var(--s6);
+  padding-block: var(--s5);
+}
+.name { display: flex; flex-direction: column; text-decoration: none; line-height: 1.3; }
+.name .gap { align-self: flex-start; font-size: var(--t-h3); color: var(--ink); }
+.name .role { font-size: var(--t-small); color: var(--soft); margin-top: var(--s1); }
+.site-head nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); }
+.site-head nav a { text-decoration: none; }
+.site-head nav a:hover { text-decoration: underline; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.875rem;
+  padding: 0 var(--s5);
+  border: 0;
+  border-radius: 2px;
+  background: var(--candle);
+  color: var(--ink);
+  font: 500 var(--t-body)/1 var(--font);
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { background: #f5c86c; }
+.site-head nav .btn { min-height: 2.5rem; padding-inline: var(--s4); }
+.site-head nav .btn:hover { text-decoration: none; }
+
+/* Hero */
+.hero .wrap { display: grid; gap: var(--s7); align-items: end; padding-block: var(--s7) var(--s8); }
+@media (min-width: 56rem) { .hero .wrap { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s8); } }
+.hero h1 { font-size: var(--t-h1); font-weight: 300; line-height: 1.08; max-width: 17ch; }
+.lead { margin-top: var(--s5); max-width: 46ch; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s5); margin-top: var(--s6); }
+
+/* Photo slots */
+.frame {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  aspect-ratio: var(--ratio, 3 / 2);
+  padding: var(--s5);
+  background: var(--slot-bg);
+  border: 1px dashed var(--slot-line);
+}
+.frame p { max-width: 28ch; font-size: var(--t-small); line-height: 1.5; text-align: center; color: var(--soft); }
+.frame strong { display: block; margin-bottom: var(--s1); font-weight: 500; }
+
+/* The day */
+.phase .wrap { position: relative; display: grid; gap: var(--s3) var(--s7); padding-block: var(--s8) var(--s8); }
+@media (min-width: 56rem) {
+  .phase .wrap { grid-template-columns: 9rem minmax(0, 1fr); }
+  .phase .wrap::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(9rem + var(--s7) / 2);
+    width: 1px;
+    background: var(--rail);
+  }
+}
+.when { font-size: var(--t-when); font-weight: 300; line-height: 1.2; color: var(--soft); }
+@media (min-width: 56rem) { .when { padding-top: 0.4rem; } }
+.phase h2 { font-size: var(--t-h2); }
+.phase .note { margin-top: var(--s3); max-width: 44ch; color: var(--soft); }
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--s4);
+  align-items: start;
+  margin-top: var(--s6);
+}
+.photos .frame { grid-column: 1 / -1; }
+@media (min-width: 40rem) {
+  .ready .f1 { grid-column: 1 / span 4; }
+  .ready .f2 { grid-column: 5 / span 2; margin-top: var(--s8); }
+  .ceremony .f1 { grid-column: 1 / -1; }
+  .portraits .f1 { grid-column: 1 / span 3; }
+  .portraits .f2 { grid-column: 4 / span 2; align-self: end; }
+  .dinner .f1 { grid-column: 1 / span 2; margin-top: var(--s7); }
+  .dinner .f2 { grid-column: 3 / span 4; }
+  .dancing .f1 { grid-column: 1 / -1; }
+}
+
+/* After the day */
+.info .wrap { display: grid; gap: var(--s5) var(--s7); padding-block: var(--s8) var(--s7); border-top: 1px solid var(--rail); }
+@media (min-width: 56rem) { .info .wrap { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+.info h2 { font-size: var(--t-h2); }
+.info .body { max-width: 44rem; }
+.info .body p + p { margin-top: var(--s4); }
+
+.ways { margin: 0; }
+.ways > div + div { margin-top: var(--s6); }
+.ways dt { font-size: var(--t-h3); line-height: 1.3; }
+.ways dd { margin: var(--s2) 0 0; max-width: 54ch; color: var(--soft); }
+
+/* Enquiry */
+.enquire .wrap { display: grid; gap: var(--s6) var(--s8); padding-block: var(--s8) var(--s9); border-top: 1px solid var(--rail); }
+@media (min-width: 56rem) { .enquire .wrap { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); } }
+.enquire h2 { font-size: var(--t-h2); }
+.enquire .note { margin-top: var(--s4); max-width: 34ch; color: var(--soft); }
+
+.form { display: grid; gap: var(--s5); max-width: 38rem; }
+.field { display: grid; gap: var(--s2); }
+.field-row { display: grid; gap: var(--s5); }
+@media (min-width: 36rem) { .field-row { grid-template-columns: 1fr 1fr; } }
+.form label { font-weight: 500; }
+.form input:not([type="checkbox"]), .form textarea {
+  width: 100%;
+  min-height: 2.875rem;
+  padding: var(--s2) var(--s3);
+  background: rgb(236 237 234 / 0.06);
+  border: 1px solid var(--pale-soft);
+  border-radius: 2px;
+  color: var(--pale);
+  font: inherit;
+}
+.form textarea { min-height: 8rem; resize: vertical; }
+.form input:focus-visible, .form textarea:focus-visible { border-color: var(--candle); }
+.check { display: flex; align-items: center; gap: var(--s2); font-weight: 400 !important; color: var(--soft); }
+.check input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--candle); }
+.form .btn { justify-self: start; }
+
+.site-foot .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s6);
+  padding-block: var(--s6);
+  border-top: 1px solid var(--rail);
+  font-size: var(--t-small);
+  color: var(--soft);
+}
+.site-foot .gap { color: var(--soft); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head tone-morning">
+  <div class="wrap">
+    <a class="name" href="#top">
+      <span class="gap">Your name</span>
+      <span class="role">Wedding photographer</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#day">The day</a>
+      <a href="#how">How I work</a>
+      <a href="#collections">Collections</a>
+      <a class="btn" href="#enquire">Enquire</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero tone-morning" id="top" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div>
+        <h1 id="hero-title">Wedding photographs of the whole day, from the first coffee to the last song</h1>
+        <p class="lead">I photograph weddings in <span class="gap">your region</span>. I arrive while you're getting ready and stay until the dancing is well under way, working mostly from the edges, with a few portraits when the light is right.</p>
+        <div class="actions">
+          <a class="btn" href="#enquire">Ask about your date</a>
+          <a href="#day">See a day in order</a>
+        </div>
+      </div>
+      <figure class="frame" style="--ratio: 4 / 5">
+        <p><strong>Photo to add</strong>Your strongest single frame from a real wedding, in portrait orientation.</p>
+      </figure>
+    </div>
+  </section>
+
+  <div id="day">
+    <section class="phase ready tone-morning" aria-labelledby="ready-title">
+      <div class="wrap">
+        <p class="when">Morning</p>
+        <div>
+          <h2 id="ready-title">Getting ready</h2>
+          <p class="note">Window light, nerves, buttons, and the people who help with them.</p>
+          <div class="photos">
+            <figure class="frame f1" style="--ratio: 3 / 2">
+              <p><strong>Photo to add</strong>The room: whoever is helping, the outfit waiting, light from the window.</p>
+            </figure>
+            <figure class="frame f2" style="--ratio: 4 / 5">
+              <p><strong>Photo to add</strong>A close detail: hands on buttons, a tie being knotted, a letter being read.</p>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="phase ceremony tone-day" aria-labelledby="ceremony-title">
+      <div class="wrap">
+        <p class="when">Early afternoon</p>
+        <div>
+          <h2 id="ceremony-title">The ceremony</h2>
+          <p class="note">I stay out of the aisle and out of the way. You get the vows, and the faces of the people hearing them.</p>
+          <div class="photos">
+            <figure class="frame f1" style="--ratio: 3 / 2">
+              <p><strong>Photo to add</strong>A wide frame of the ceremony with the guests in it, not only the couple.</p>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="phase portraits tone-day" aria-labelledby="portraits-title">
+      <div class="wrap">
+        <p class="when">Late afternoon</p>
+        <div>
+          <h2 id="portraits-title">Portraits</h2>
+          <p class="note">A short walk away from everyone, timed for when the light drops low. Then back to your guests.</p>
+          <div class="photos">
+            <figure class="frame f1" style="--ratio: 4 / 5">
+              <p><strong>Photo to add</strong>The two of you in low, warm light, close enough to see expressions.</p>
+            </figure>
+            <figure class="frame f2" style="--ratio: 2 / 3">
+              <p><strong>Photo to add</strong>A quieter frame: walking, or a moment between portraits.</p>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="phase dinner tone-dusk" aria-labelledby="dinner-title">
+      <div class="wrap">
+        <p class="when">Evening</p>
+        <div>
+          <h2 id="dinner-title">Dinner and speeches</h2>
+          <p class="note">The speeches, and the table that laughed hardest at them.</p>
+          <div class="photos">
+            <figure class="frame f1" style="--ratio: 1 / 1">
+              <p><strong>Photo to add</strong>Someone reacting to a speech.</p>
+            </figure>
+            <figure class="frame f2" style="--ratio: 3 / 2">
+              <p><strong>Photo to add</strong>The room at dinner, lit by the venue's own light.</p>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="phase dancing tone-night" aria-labelledby="dancing-title">
+      <div class="wrap">
+        <p class="when">Night</p>
+        <div>
+          <h2 id="dancing-title">Dancing</h2>
+          <p class="note">The first dance, and everyone who joins in after it.</p>
+          <div class="photos">
+            <figure class="frame f1" style="--ratio: 16 / 9">
+              <p><strong>Photo to add</strong>A full dance floor, with movement in it.</p>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="info tone-night" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <h2 id="how-title">How I work</h2>
+      <dl class="ways">
+        <div>
+          <dt>Before the day</dt>
+          <dd>Two conversations: one to get to know you, and one a few weeks before to go through the timings and the list of family groups.</dd>
+        </div>
+        <div>
+          <dt>On the day</dt>
+          <dd>Mostly quiet, from the edges of the room. I ask for a few minutes for portraits when the light is good, and work through the family list with someone you choose to round people up.</dd>
+        </div>
+        <div>
+          <dt>Afterwards</dt>
+          <dd>A private online gallery to download and share, delivered within <span class="gap">number of weeks</span>. Prints and albums can be ordered from it.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="info tone-night" id="collections" aria-labelledby="collections-title">
+    <div class="wrap">
+      <h2 id="collections-title">Collections</h2>
+      <div class="body">
+        <p>Collections start at <span class="gap">starting price</span> for <span class="gap">hours</span> of coverage. The full list of what each one includes comes with my first reply, along with whether your date is free.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="info tone-night" aria-labelledby="couples-title">
+    <div class="wrap">
+      <h2 id="couples-title">From couples</h2>
+      <p class="gap-block"><strong>To add:</strong> two or three short quotes from couples you have photographed, used with their permission.</p>
+    </div>
+  </section>
+
+  <section class="enquire tone-night" id="enquire" aria-labelledby="enquire-title">
+    <div class="wrap">
+      <div>
+        <h2 id="enquire-title">Ask about your date</h2>
+        <p class="note">Tell me when and roughly where. I reply within <span class="gap">reply time</span>, with whether I'm free and what a day with me would cost.</p>
+      </div>
+      <!-- Set the action to your form handler before publishing. -->
+      <form class="form" action="#" method="post">
+        <div class="field">
+          <label for="names">Your names</label>
+          <input id="names" name="names" type="text" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="date">Wedding date</label>
+            <input id="date" name="date" type="date">
+          </div>
+          <div class="field">
+            <label for="where">Venue or area</label>
+            <input id="where" name="where" type="text">
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" name="no_date"> We haven't set a date yet</label>
+        <div class="field">
+          <label for="message">Anything you'd like me to know</label>
+          <textarea id="message" name="message" rows="5"></textarea>
+        </div>
+        <button class="btn" type="submit">Send enquiry</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot tone-night">
+  <div class="wrap">
+    <span class="gap">Your name</span>
+    <span class="gap">email address</span>
+    <span class="gap">Instagram link</span>
+  </div>
+</footer>
+</body>
+</html>
