@@ -75,6 +75,39 @@ jobs:
         run: |
           echo "The action passed a file that scores 19 against a limit of 1."
           exit 1
+      - name: Make a repository whose old lines are sloppy and whose new lines are clean
+        run: |
+          demo="$RUNNER_TEMP/changed"
+          git init -q "$demo"
+          cd "$demo"
+          for i in 1 2 3 4 5; do
+            echo "In today's fast-paced world, let's delve into the rich tapestry of innovation."
+          done > notes.md
+          git add notes.md
+          git -c user.name=ci -c user.email=ci@example.invalid commit -qm start
+          git branch base
+          for i in $(seq 20); do
+            echo "The build takes four minutes. Caching the vendor folder cuts it to one."
+          done >> notes.md
+          git -c user.name=ci -c user.email=ci@example.invalid commit -qam "clean lines"
+      - name: The action scores only the lines changed since the base
+        uses: ./
+        with:
+          paths: ${{ runner.temp }}/changed
+          changed-since: base
+          max-score: "1"
+      - name: The same file scored whole fails
+        id: whole
+        continue-on-error: true
+        uses: ./
+        with:
+          paths: ${{ runner.temp }}/changed
+          max-score: "1"
+      - name: Check that the step above failed
+        if: steps.whole.outcome != 'failure'
+        run: |
+          echo "The action passed a file whose old lines score far above a limit of 1."
+          exit 1
       - name: The pre-commit entry runs as a script
         run: ./scorer/slop_score.py --max-score 6 --domain writing README.md
       - name: The package installs and runs

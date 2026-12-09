@@ -66,6 +66,27 @@ slop-score draft.md
 
 All three run the same scorer, with the same options as `scorer/slop_score.py`.
 
+### Only the lines a pull request changes
+
+`--changed-since REF` scores only the lines a branch adds or changes after it leaves REF, so a pull request is judged on what it adds and not on tells already in the file. Lines changed but not yet committed count, and so do files git does not track yet. Changes made on REF after the branch left it do not.
+
+The changed lines are scored as if they were the whole text. Words on other lines do not count toward the size, so each rule's allowance shrinks with the change. A tell that spans lines, such as a run of bullets or an `except` block, counts when any of its lines changed. The area and the language are still guessed from the whole file.
+
+In the Action, pass the pull request's base. The scorer needs the history to find where the branch began, so check out with `fetch-depth: 0`:
+
+```yaml
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: Davmunrey/anti-slop-index@v0.5.0
+        with:
+          paths: docs/ README.md
+          changed-since: ${{ github.event.pull_request.base.sha }}
+          max-score: "8"
+```
+
+On a push, that expression is empty and whole files are scored. In a shallow clone, the scorer stops with exit code 2 and says to fetch the history. As a pre-commit hook, `args: [--changed-since, HEAD, --max-score, "8"]` scores only the lines being committed, so `pre-commit run --all-files` has nothing to score.
+
 ### A badge for your README
 
 If your CI runs the scorer, this badge says so and links here. It claims only that the scorer runs on your text, not that the text is good or that a person wrote it.
