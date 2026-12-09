@@ -2,7 +2,7 @@
 
 Changes a reader of the index or a user of the skills would notice. Dates are year, month, day.
 
-## Unreleased
+## 0.5.0 (2026-12-09)
 
 - The scorer can score only the lines a branch adds or changes: `--changed-since REF` on the command line, `changed-since` in the Action. A pull request is then judged on what it adds and not on tells already in the file. The changed lines are scored as if they were the whole text, and changes made on REF after the branch left it do not count. The Action needs the history, so check out with `fetch-depth: 0`.
 - The report says "1 word" and "1 line", not "1 words".
