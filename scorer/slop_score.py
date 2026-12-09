@@ -6,20 +6,22 @@
     python3 scorer/slop_score.py PATH [PATH ...]
     python3 scorer/slop_score.py draft.md --domain writing --max-score 8
     cat draft.md | python3 scorer/slop_score.py - --domain writing --json
+    python3 scorer/slop_score.py docs/ --changed-since origin/main --max-score 8
 
 The score is weighted hits per 1,000 words for prose and per 100 non-blank
 lines for everything else. It only sees surface patterns: a low score does not
 mean the work is good, and a high score means a reader will probably notice.
 Rules live in scorer/rules/<domain>.json. When the area is guessed, prose in a language with
 its own rules, such as Spanish, is scored with writing-<code>, such as writing-es, and prose
-in any other language with writing-any, the checks that hold in every language. Standard
-library only.
+in any other language with writing-any, the checks that hold in every language. With
+--changed-since, only the lines a branch adds or changes are scored. Standard library only.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import re
+import subprocess
 import sys
 import unicodedata
 from pathlib import Path
@@ -188,22 +190,43 @@ def find_hits(text: str, rule: dict, unit: str) -> list[re.Match]:
     return hits
 
 
-def score_text(text: str, domain: str, rules: dict | None = None) -> dict:
+def only_lines(view: str, lines: set[int] | None) -> str:
+    """The lines of a view whose numbers, counted from 1, are in LINES; all of them when LINES is None."""
+    if lines is None:
+        return view
+    return "\n".join(line for number, line in enumerate(view.split("\n"), 1) if number in lines)
+
+
+def touches(text: str, match: re.Match, lines: set[int]) -> bool:
+    """Whether a hit lies on one of LINES. A hit that spans lines needs only one of them."""
+    first = text.count("\n", 0, match.start()) + 1
+    last = first + text.count("\n", match.start(), max(match.start(), match.end() - 1))
+    return any(number in lines for number in range(first, last + 1))
+
+
+def score_text(text: str, domain: str, rules: dict | None = None,
+               lines: set[int] | None = None) -> dict:
+    """Score TEXT with the rules of DOMAIN. Given LINES, line numbers counted from 1, score only
+    those lines, as if they were the whole text: hits elsewhere do not count, and neither do the
+    words or lines elsewhere toward the size. The views keep every newline in place, so a hit
+    found in the whole text has the same line number as in the file."""
     # Composed accents, so a pattern with é also matches an e followed by a combining accent.
     text = unicodedata.normalize("NFC", text)
     rules = rules or load_rules(domain)
     unit = rules.get("unit", "lines")
     if unit == "words":
-        size = count_words(prose_view(text))
+        size = count_words(only_lines(prose_view(text), lines))
         units = size / 1000
     else:
-        size = sum(1 for line in raw_view(text).splitlines() if line.strip())
+        size = sum(1 for line in only_lines(raw_view(text), lines).splitlines() if line.strip())
         units = size / 100
     units = max(units, MIN_UNITS)
 
     findings, notices, total = [], [], 0.0
     for rule in rules["rules"]:
         hits = find_hits(text, rule, unit)
+        if lines is not None:
+            hits = [hit for hit in hits if touches(text, hit, lines)]
         if not hits:
             continue
         examples = [{"line": text.count("\n", 0, m.start()) + 1,
@@ -228,6 +251,7 @@ def score_text(text: str, domain: str, rules: dict | None = None) -> dict:
         "domain": domain,
         "unit": unit,
         "size": size,
+        "changed_only": lines is not None,
         "score": round(total / units, 1),
         "weighted_hits": round(total, 2),
         "findings": findings,
@@ -350,9 +374,108 @@ def iter_files(paths: list[str]):
             yield path
 
 
+class GitError(Exception):
+    """git could not say which lines changed."""
+
+
+def _git(args: list[str], where: Path) -> str:
+    try:
+        done = subprocess.run(["git", *args], cwd=where, capture_output=True)
+    except FileNotFoundError:
+        raise GitError("git is not installed or not on the PATH") from None
+    if done.returncode:
+        message = done.stderr.decode("utf-8", "replace").strip()
+        raise GitError(message or f"git {args[0]} exited with {done.returncode}")
+    return done.stdout.decode("utf-8", "surrogateescape")
+
+
+_HUNK = re.compile(r"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+_ESCAPES = {"a": 7, "b": 8, "t": 9, "n": 10, "v": 11, "f": 12, "r": 13, '"': 34, "\\": 92}
+
+
+def _unquote(name: str) -> str:
+    """Undo git's quoting of a path with unusual characters, such as "b/a\\tb" for a tab."""
+    if len(name) < 2 or not (name.startswith('"') and name.endswith('"')):
+        return name
+    out, body, i = bytearray(), name[1:-1], 0
+    while i < len(body):
+        char = body[i]
+        if char == "\\" and i + 1 < len(body):
+            code = body[i + 1]
+            if code in "01234567":
+                out.append(int(body[i + 1:i + 4], 8))
+                i += 4
+                continue
+            out += bytes([_ESCAPES[code]]) if code in _ESCAPES else code.encode("utf-8", "surrogateescape")
+            i += 2
+            continue
+        out += char.encode("utf-8", "surrogateescape")
+        i += 1
+    return out.decode("utf-8", "surrogateescape")
+
+
+def parse_diff(diff: str) -> dict[str, set[int]]:
+    """Map each file a unified diff without context lines (git diff -U0) adds lines to, by its
+    path after the diff's b/ prefix, to the numbers of the lines it adds or changes."""
+    changed: dict[str, set[int]] = {}
+    current, body = None, 0
+    for line in diff.split("\n"):
+        if body:
+            # Inside a hunk every line is content, even one that starts with "+++ ".
+            # "\\ No newline at end of file" is a remark, not a line of the hunk.
+            if not line.startswith("\\"):
+                body -= 1
+            continue
+        if line.startswith("diff --git "):
+            current = None
+        elif line.startswith("+++ "):
+            # git adds a tab after a path with a space in it; a real tab would be quoted.
+            name = _unquote(line[4:].rstrip("\t"))
+            current = name[2:] if name.startswith("b/") else None  # +++ /dev/null: deleted
+        else:
+            hunk = _HUNK.match(line)
+            if hunk:
+                old = 1 if hunk.group(1) is None else int(hunk.group(1))
+                start = int(hunk.group(2))
+                new = 1 if hunk.group(3) is None else int(hunk.group(3))
+                body = old + new
+                if current is not None and new:
+                    changed.setdefault(current, set()).update(range(start, start + new))
+    return changed
+
+
+def changed_lines(ref: str, where: Path) -> dict[Path, set[int] | None]:
+    """The lines added or changed since the branch left REF, committed or not, by resolved path.
+    "Left" means the last commit REF and HEAD share, so changes made on REF since then do not
+    count. A file git does not track yet maps to None: all of it is new."""
+    root = Path(_git(["rev-parse", "--show-toplevel"], where).strip()).resolve()
+    try:
+        base = _git(["merge-base", ref, "HEAD"], where).strip()
+    except GitError as exc:
+        message = str(exc)
+        if message.startswith("git merge-base exited"):
+            message = f"{ref} and HEAD share no commit"
+        if _git(["rev-parse", "--is-shallow-repository"], where).strip() == "true":
+            message += ("\nThis clone is shallow, so the commit the branch started from may be "
+                        "missing. Fetch the history first, for example with fetch-depth: 0 in "
+                        "actions/checkout.")
+        raise GitError(message) from None
+    diff = _git(["-c", "core.quotePath=false", "-c", "diff.relative=false", "diff", "--no-color",
+                 "--no-ext-diff", "--no-textconv", "--unified=0", "--find-renames",
+                 "--src-prefix=a/", "--dst-prefix=b/", base], where)
+    changed: dict[Path, set[int] | None] = {
+        (root / name).resolve(): numbers for name, numbers in parse_diff(diff).items()}
+    for name in _git(["ls-files", "--others", "--exclude-standard", "-z"], root).split("\0"):
+        if name:
+            changed[(root / name).resolve()] = None
+    return changed
+
+
 def format_report(name: str, result: dict, top: int) -> str:
     per = "1,000 words" if result["unit"] == "words" else "100 lines"
-    lines = [f"{name}  [{result['domain']}]  {result['size']} {result['unit']}  "
+    unit = result["unit"][:-1] if result["size"] == 1 else result["unit"]
+    changed = " changed" if result.get("changed_only") else ""
+    lines = [f"{name}  [{result['domain']}]  {result['size']} {unit}{changed}  "
              f"score {result['score']} per {per}"]
     for finding in result["findings"][:top]:
         examples = "; ".join(f"L{e['line']} \"{e['text']}\"" for e in finding["examples"])
@@ -373,6 +496,9 @@ def main(argv: list[str] | None = None) -> int:
                         "with writing-es for prose in Spanish and writing-any for other languages")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--max-score", type=float, help="exit 1 if any file scores above this")
+    parser.add_argument("--changed-since", metavar="REF",
+                        help="score only the lines added or changed since the branch left REF, "
+                             "such as main: committed or not, and files git does not track yet")
     parser.add_argument("--top", type=int, default=12, help="rules to show per file")
     parser.add_argument("--list-rules", action="store_true", help="print every rule and exit")
     args = parser.parse_args(argv)
@@ -391,22 +517,43 @@ def main(argv: list[str] | None = None) -> int:
     if unknown:
         parser.error(f"unknown domain {sorted(unknown)}; choose from {available_domains()}")
 
+    changed = None
+    if args.changed_since:
+        if "-" in args.paths:
+            parser.error("--changed-since scores files, not stdin")
+        # git runs where the files are, which may be another repository than the current folder.
+        first = Path(args.paths[0])
+        where = first if first.is_dir() else first.parent
+        try:
+            changed = changed_lines(args.changed_since, where if where.is_dir() else Path("."))
+        except GitError as exc:
+            print(f"--changed-since {args.changed_since}: {exc}", file=sys.stderr)
+            return 2
+
     cache: dict[str, dict] = {}
     results, worst = [], 0.0
     for path in iter_files(args.paths):
+        lines = None
         if str(path) == "-":
             name, text = "<stdin>", sys.stdin.read()
             domains = forced or localise(["writing"], text)
         else:
+            if changed is not None and path.resolve() not in changed:
+                continue
             try:
                 text = path.read_text(encoding="utf-8")
             except (UnicodeDecodeError, OSError) as exc:
                 print(f"skipped {path}: {exc}", file=sys.stderr)
                 continue
+            # The area and the language come from the whole file, which says more than a few lines.
             name, domains = str(path), forced or detect_domains(path, text)
+            if changed is not None:
+                lines = changed[path.resolve()]
+                if lines is None:  # not tracked yet, so every line is new
+                    lines = set(range(1, text.count("\n") + 2))
         for domain in domains:
             rules = cache.setdefault(domain, load_rules(domain))
-            result = score_text(text, domain, rules)
+            result = score_text(text, domain, rules, lines)
             result["file"] = name
             results.append(result)
             worst = max(worst, result["score"])
@@ -414,7 +561,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(results, indent=2, ensure_ascii=False))
     else:
-        if not results:
+        if not results and changed is not None:
+            print(f"nothing to score (no supported file changed since {args.changed_since})",
+                  file=sys.stderr)
+        elif not results:
             print("nothing to score (no supported files found)", file=sys.stderr)
         print("\n\n".join(format_report(r["file"], r, args.top) for r in results))
     if args.max_score is not None and worst > args.max_score:

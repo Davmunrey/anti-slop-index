@@ -2,6 +2,11 @@
 
 Changes a reader of the index or a user of the skills would notice. Dates are year, month, day.
 
+## Unreleased
+
+- The scorer can score only the lines a branch adds or changes: `--changed-since REF` on the command line, `changed-since` in the Action. A pull request is then judged on what it adds and not on tells already in the file. The changed lines are scored as if they were the whole text, and changes made on REF after the branch left it do not count. The Action needs the history, so check out with `fetch-depth: 0`.
+- The report says "1 word" and "1 line", not "1 words".
+
 ## 0.4.0 (2026-12-09)
 
 - Writing rules for 30 more languages: French, German, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Polish, Czech, Slovak, Hungarian, Romanian, Russian, Ukrainian, Bulgarian, Croatian, Greek, Turkish, Arabic, Hebrew, Persian, Lithuanian, Chinese, Japanese, Korean, Vietnamese, Thai and Indonesian. That is 362 rules, from 3 to 21 per language, each named by at least two sources written separately in that language. The sources are in `research/languages.md`. Every set ran over Wikipedia articles from before 2022: 13 rules were cut and 30 narrowed because they matched ordinary writing, and no article scored above 3 after the changes. Results in `evals/results/2026-12-09-wikipedia-languages/`. No native speaker has checked them yet.

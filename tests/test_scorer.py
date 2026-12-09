@@ -2,10 +2,11 @@
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Engine tests. Rule content is tested by scripts/validate.py against each rule's own examples."""
 import io
+import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scorer"))
@@ -235,6 +236,144 @@ class Notices(unittest.TestCase):
         alone = slop_score.score_text("Fill in [gap] and [gap].", "test", rules)
         self.assertEqual(alone["score"], 0)
         self.assertIn("(not scored)", slop_score.format_report("x.md", alone, 12))
+
+
+
+# Settings from the machine's own git configuration must not change what the tests do.
+GIT = ["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+       "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "-c", "init.defaultBranch=main"]
+SLOPPY = "In today's fast-paced world, let's delve into the rich tapestry of innovation.\n"
+CLEAN = "The build takes four minutes. Caching the vendor folder cuts it to one.\n"
+
+
+class ChangedLines(unittest.TestCase):
+    def git(self, folder, *args):
+        subprocess.run([*GIT, *args], cwd=folder, check=True, capture_output=True)
+
+    def run_cli(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = slop_score.main(list(argv))
+        return code, out.getvalue(), err.getvalue()
+
+    def test_the_diff_parser_finds_the_new_lines_of_each_file(self):
+        # As git writes them: a tab after a path with a space, quotes around a path with a tab,
+        # octal escapes, an added line that starts with "++", and remarks about the last newline.
+        diff = "\n".join([
+            "diff --git a/a b.md b/a b.md", "index 1..2 100644", "--- a/a b.md\t", "+++ b/a b.md\t",
+            "@@ -1,0 +2 @@ one", "+++ added", "@@ -2,0 +4,2 @@ two", "+three", "+four",
+            "\\ No newline at end of file",
+            'diff --git "a/tab\\there.md" "b/tab\\there.md"', '--- "a/tab\\there.md"',
+            '+++ "b/tab\\there.md"', "@@ -1 +1 @@", "-x", "\\ No newline at end of file", "+y",
+            'diff --git "a/caf\\303\\251.md" "b/caf\\303\\251.md"', '--- "a/caf\\303\\251.md"',
+            '+++ "b/caf\\303\\251.md"', "@@ -3 +3 @@", "-e", "+f",
+            "diff --git a/gone.md b/gone.md", "deleted file mode 100644", "--- a/gone.md", "+++ /dev/null",
+            "@@ -1,2 +0,0 @@", "-a", "-b",
+            "diff --git a/cut.md b/cut.md", "--- a/cut.md", "+++ b/cut.md", "@@ -3,2 +2,0 @@", "-a", "-b",
+            "diff --git a/old.md b/new.md", "similarity index 100%", "rename from old.md", "rename to new.md",
+            "",
+        ])
+        self.assertEqual(slop_score.parse_diff(diff),
+                         {"a b.md": {2, 4, 5}, "tab\there.md": {1}, "café.md": {3}})
+
+    def test_only_the_given_lines_count_toward_the_hits_and_the_size(self):
+        rules = ruleset("words", {"id": "T1", "phrases": ["delve"]})
+        text = "We delve here.\nPlain words on line two.\nAnd delve again.\n"
+        self.assertEqual(slop_score.score_text(text, "test", rules)["findings"][0]["hits"], 2)
+        second = slop_score.score_text(text, "test", rules, {2})
+        self.assertEqual((second["findings"], second["size"], second["changed_only"]), ([], 5, True))
+        third = slop_score.score_text(text, "test", rules, {3})
+        self.assertEqual((third["findings"][0]["hits"], third["size"]), (1, 3))
+        self.assertEqual(third["findings"][0]["examples"][0]["line"], 3)
+        self.assertIn("3 words changed", slop_score.format_report("x.md", third, 12))
+        self.assertIn("1 word changed ", slop_score.format_report(
+            "x.md", slop_score.score_text("One\n", "test", rules, {1}), 12))
+
+    def test_a_hit_that_spans_lines_counts_when_any_of_them_changed(self):
+        rules = ruleset("lines", {"id": "T2", "regex": r"^except:\n[ \t]*return None$"})
+        text = "try:\n    x()\nexcept:\n    return None\nprint(1)\n"
+        for lines, hits in (({3}, 1), ({4}, 1), ({1, 2, 5}, 0)):
+            found = slop_score.score_text(text, "test", rules, lines)["findings"]
+            self.assertEqual(sum(f["hits"] for f in found), hits, lines)
+
+    def test_only_what_the_branch_adds_is_scored(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.git(root, "init", "-q")
+            (root / "old.md").write_text(SLOPPY * 5)
+            (root / "same.md").write_text(SLOPPY * 5)
+            self.git(root, "add", "-A")
+            self.git(root, "commit", "-qm", "start")
+            self.git(root, "branch", "base")
+            self.git(root, "checkout", "-q", "-b", "work")
+            with (root / "old.md").open("a") as handle:
+                handle.write(CLEAN * 20)
+            self.git(root, "commit", "-qam", "clean lines")
+            # The base moves on after the branch left it. Its change is not the branch's.
+            self.git(root, "checkout", "-q", "base")
+            (root / "same.md").write_text(CLEAN * 5)
+            self.git(root, "commit", "-qam", "clean the base")
+            self.git(root, "checkout", "-q", "work")
+
+            code, out, _ = self.run_cli(folder, "--changed-since", "base", "--max-score", "1")
+            self.assertEqual(code, 0, out)
+            self.assertIn("old.md  [writing]  260 words changed", out)
+            self.assertNotIn("same.md", out)
+            self.assertEqual(self.run_cli(folder, "--max-score", "1")[0], 1)
+
+            # A file git does not track yet is new throughout.
+            (root / "new.md").write_text(SLOPPY)
+            code, out, _ = self.run_cli(folder, "--changed-since", "base", "--max-score", "1")
+            self.assertEqual(code, 1)
+            self.assertIn("new.md", out)
+            (root / "new.md").unlink()
+
+            # So is a line written but not committed.
+            with (root / "old.md").open("a") as handle:
+                handle.write(SLOPPY)
+            code, out, _ = self.run_cli(str(root / "old.md"), "--changed-since", "base", "--max-score", "1")
+            self.assertEqual(code, 1)
+            self.assertIn("L26", out)
+
+    def test_nothing_changed_means_nothing_to_score(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.git(folder, "init", "-q")
+            Path(folder, "a.md").write_text(SLOPPY * 5)
+            self.git(folder, "add", "-A")
+            self.git(folder, "commit", "-qm", "start")
+            code, out, err = self.run_cli(folder, "--changed-since", "HEAD", "--max-score", "1")
+            self.assertEqual((code, out.strip()), (0, ""))
+            self.assertIn("no supported file changed since HEAD", err)
+
+    def test_a_bad_ref_stdin_or_a_folder_outside_git_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            code, _, err = self.run_cli(folder, "--changed-since", "main")
+            self.assertEqual(code, 2)
+            self.assertIn("not a git repository", err.lower())
+            self.git(folder, "init", "-q")
+            Path(folder, "a.md").write_text(CLEAN)
+            self.git(folder, "add", "-A")
+            self.git(folder, "commit", "-qm", "start")
+            code, _, err = self.run_cli(folder, "--changed-since", "no-such-branch")
+            self.assertEqual(code, 2)
+            self.assertIn("no-such-branch", err)
+        with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
+            slop_score.main(["-", "--changed-since", "HEAD"])
+
+    def test_a_shallow_clone_is_told_to_fetch_the_history(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source, shallow = Path(folder, "source"), Path(folder, "shallow")
+            source.mkdir()
+            self.git(source, "init", "-q")
+            for line in (CLEAN, SLOPPY):
+                with Path(source, "a.md").open("a") as handle:
+                    handle.write(line)
+                self.git(source, "add", "-A")
+                self.git(source, "commit", "-qm", "one more line")
+            self.git(folder, "clone", "-q", "--depth", "1", source.as_uri(), str(shallow))
+            code, _, err = self.run_cli(str(shallow), "--changed-since", "HEAD~1")
+            self.assertEqual(code, 2)
+            self.assertIn("fetch-depth: 0", err)
 
 
 class IgnorePattern(unittest.TestCase):

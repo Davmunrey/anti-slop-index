@@ -20,6 +20,13 @@ inputs:
     description: Fail when any file scores above this. Empty reports the scores and never fails.
     required: false
     default: ""
+  changed-since:
+    description: >-
+      Score only the lines added or changed since the branch left this commit, such as the pull
+      request's base, github.event.pull_request.base.sha. Check out with fetch-depth 0, so that the
+      history is there. Empty scores whole files.
+    required: false
+    default: ""
 
 runs:
   using: composite
@@ -31,11 +38,13 @@ runs:
         SLOP_PATHS: ${{ inputs.paths }}
         SLOP_DOMAIN: ${{ inputs.domain }}
         SLOP_MAX: ${{ inputs.max-score }}
+        SLOP_SINCE: ${{ inputs.changed-since }}
       run: |
         set -f
         args=()
         if [ -n "$SLOP_DOMAIN" ]; then args+=(--domain "$SLOP_DOMAIN"); fi
         if [ -n "$SLOP_MAX" ]; then args+=(--max-score "$SLOP_MAX"); fi
+        if [ -n "$SLOP_SINCE" ]; then args+=(--changed-since "$SLOP_SINCE"); fi
         report="$(mktemp)"
         status=0
         # shellcheck disable=SC2086  # the paths are split on purpose
@@ -44,6 +53,10 @@ runs:
         {
           echo "### Slop score"
           echo
+          if [ -n "$SLOP_SINCE" ]; then
+            echo "Only the lines added or changed since $SLOP_SINCE are scored."
+            echo
+          fi
           echo '```text'
           cat "$report"
           echo '```'
