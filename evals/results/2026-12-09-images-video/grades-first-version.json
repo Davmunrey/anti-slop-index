@@ -1,0 +1,1420 @@
+{
+ "first-version/images/bakery-hero.skill.1.txt": {
+  "graded_as": "images/bakery-hero-362.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "cold blue-grey pre-dawn light coming through the shop window on the right"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "Camera at counter height, about a metre and a half from the counter, 35mm lens"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "scuffed pine peel with flour ground into the grain"
+  },
+  "E": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "extra or fused fingers"
+  },
+  "G": {
+   "grade": "yes",
+   "evidence": "the loaves rest on the peel's edge and the peel rests on the shelf lip"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "cold blue-grey pre-dawn light coming through the shop window"
+  }
+ },
+ "first-version/images/bakery-hero.skill.2.txt": {
+  "graded_as": "images/bakery-hero-526.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "cold blue-grey dawn light coming through the shop's front window from camera left"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "about 1.5 metres from the front edge of a worn oak counter, 35mm lens"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "scratched steel racks; oak counter dark where hands rest"
+  },
+  "E": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "extra or fused fingers"
+  },
+  "G": {
+   "grade": "yes",
+   "evidence": "Loaves rest on the rack with visible contact"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "blue-grey for the room, orange for the oven and warmth (motivated, not teal)"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "cold blue-grey dawn light coming through the shop's front window"
+  }
+ },
+ "first-version/images/bakery-hero.skill.3.txt": {
+  "graded_as": "images/bakery-hero-296.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "cool blue-grey dawn light from a large shop window camera left"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "Camera at counter height, 1.1 m, about 2 m from the counter, 35 mm lens"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "scarred oak counter with worn edges"
+  },
+  "E": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: a posed smile at the camera, lettering or a shop name (3 items)"
+  },
+  "G": {
+   "grade": "yes",
+   "evidence": "the loaves rest on the rack's bars, the peel's edge touches the rack"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "The street outside is still dim."
+  }
+ },
+ "first-version/images/bottle-product.skill.1.txt": {
+  "graded_as": "images/bottle-product-212.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "one large softbox to the upper right, close to the bottle"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "about one metre away, 70mm lens"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "The bottle is new and dry, with no condensation."
+  },
+  "E": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: a chrome mirror finish, a plastic look, fake rainbow reflections (6 items)"
+  },
+  "G": {
+   "grade": "yes",
+   "evidence": "darkest where the base touches the paper"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "a matte powder-coated cap in muted forest green"
+  }
+ },
+ "first-version/images/bottle-product.skill.2.txt": {
+  "graded_as": "images/bottle-product-769.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "one large softbox from camera left and slightly above"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "85mm lens from about 1.5 metres"
+  },
+  "D": {
+   "grade": "no",
+   "evidence": "brushed steel shows fine horizontal grain and a soft satin sheen (finish only)"
+  },
+  "E": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: condensation droplets or fake water splashes, plastic-looking uniform shine (6 items)"
+  },
+  "G": {
+   "grade": "yes",
+   "evidence": "The bottle rests on a pale warm-grey matte paper sweep, with visible contact"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "a matte black powder-coated cap with a small loop handle"
+  }
+ },
+ "first-version/images/bottle-product.skill.3.txt": {
+  "graded_as": "images/bottle-product-927.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "one large softbox camera left, high and slightly forward"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "lens height at the bottle's midpoint, 85 mm lens, straight-on"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "Two or three small, believable fingerprints near the lower body"
+  },
+  "E": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: water droplets or condensation, floating bottle (4 items)"
+  },
+  "G": {
+   "grade": "yes",
+   "evidence": "it touches the surface along the base ring only, with a tight dark contact line"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "the cap is matte rubberised plastic with a visible knurled edge"
+  },
+  "notes": "The fingerprints are marked \"acceptable but not required\", an optional instruction an image model cannot act on."
+ },
+ "first-version/images/family-kitchen.skill.1.txt": {
+  "graded_as": "images/family-kitchen-838.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "one warm pendant lamp above the table behind them is the key source"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "35mm lens, about two metres from the group"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "scratched laminate counter, a dented steel pot with condensation on its lid"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "Everyone's hands touch something: the pot handle, a knife and a chopping board"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "extra or fused fingers, six fingers"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "sits on the counter edge with her feet dangling"
+  },
+  "notes": "The key lamp is behind the family and the window is on the left, yet shadows from both are said to fall to the right and agree."
+ },
+ "first-version/images/family-kitchen.skill.2.txt": {
+  "graded_as": "images/family-kitchen-835.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "low late-afternoon sun through the window on the right wall"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "28mm lens, about three metres back"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "chipped white tiles, a scratched wooden board, dented steel pot"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "pressing pasta dough flat with both palms, tongue between his teeth, looking at his hands"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "extra or missing fingers, fused hands (9 items)"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "a boy of about five at the counter edge, pressing pasta dough flat"
+  }
+ },
+ "first-version/images/family-kitchen.skill.3.txt": {
+  "graded_as": "images/family-kitchen-351.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "warm tungsten ceiling light, overhead and slightly behind the camera"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "Camera at chest height, 35 mm lens, about 2.5 m back in the doorway"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "worn laminate worktop with a scorched ring, chipped enamel pot"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "shelling peas into a colander on her lap and laughing at something the girl said"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "extra fingers, fused hands (9 items)"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "a girl of about nine standing on a step stool, tongue between her teeth"
+  },
+  "notes": "\"Four people, each with two hands and five fingers on each\" asks for a finger count an image model cannot reliably follow."
+ },
+ "first-version/images/fisherman-portrait.skill.1.txt": {
+  "graded_as": "images/fisherman-portrait-542.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "overcast morning sky acting as one large soft source from the upper left"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "shot with a 85mm lens at eye level from about two metres"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "a faded navy wool jumper with a darned elbow"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "His large, cracked hands rest on his knees, holding a length of frayed rope"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "extra fingers on the hands"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "a healed scar across one eyebrow"
+  }
+ },
+ "first-version/images/fisherman-portrait.skill.2.txt": {
+  "graded_as": "images/fisherman-portrait-820.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "the low sun of late afternoon from camera right"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "Camera at his eye level, about two metres away, 50mm lens"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "oilskin trousers cracked at the knee with a dull sheen"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "His right hand, thick-knuckled and scarred, rests on a coil of frayed blue rope"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "extra fingers"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "thinning grey hair flattened by a cap he holds in his left hand"
+  }
+ },
+ "first-version/images/fisherman-portrait.skill.3.txt": {
+  "graded_as": "images/fisherman-portrait-672.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "overcast morning sky as one large soft key from above and slightly left"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "eye level, 85 mm lens, about 2 m away"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "a faded navy wool jumper with a darned elbow"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "one hand holding a netting needle, the other pulling the green nylon net taut"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "extra or fused fingers"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "a healed scar across the left eyebrow"
+  }
+ },
+ "first-version/images/index-illustration.skill.1.txt": {
+  "graded_as": "images/index-illustration-236.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "C": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "D": {
+   "grade": "no",
+   "evidence": "absent: \"a small wooden card catalogue drawer\" names material only"
+  },
+  "E": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: glowing circuits, a brain, binary digits, neon, isometric servers (7 items)"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "From that card a single short straight orange arrow runs to one highlighted book"
+  },
+  "notes": "\"Check every character.\" is an instruction an image model cannot carry out."
+ },
+ "first-version/images/index-illustration.skill.2.txt": {
+  "graded_as": "images/index-illustration-138.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "C": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "D": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "E": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: glowing circuit boards, a brain, servers with blinking lights, a magnifying glass"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "left half \"Full scan\" and right half \"Index lookup\""
+  },
+  "notes": "\"Check every character.\" is an instruction an image model cannot carry out."
+ },
+ "first-version/images/index-illustration.skill.3.txt": {
+  "graded_as": "images/index-illustration-427.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "C": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "D": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "E": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: glowing brain, circuit boards, binary digits, or neon data streams"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "yes",
+   "evidence": "\"warm orange for the found row\" ... \"deep teal for outlines and the figure\""
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "Caption: \"Index lookup: 1 row read\"."
+  },
+  "notes": "The left panel shows cards checked only to row 9 while its caption says \"12 rows read\", and the last lettering sentence (\"I will add them as real type afterwards\") is addressed to a person, not the model."
+ },
+ "first-version/images/turtle-cover.skill.1.txt": {
+  "graded_as": "images/turtle-cover-130.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "one low sun behind the city on the right"
+  },
+  "C": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "their ridges worn and crusted with barnacles and pale lichen"
+  },
+  "E": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "extra legs or a duplicate head (5 items, tailored to the turtle)"
+  },
+  "G": {
+   "grade": "yes",
+   "evidence": "the city's foundations sit in notches between the plates"
+  },
+  "H": {
+   "grade": "yes",
+   "evidence": "Colours: dusk orange, slate blue-grey, deep sea teal"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "Ropes and chains run from the buildings to iron anchors set in the shell"
+  }
+ },
+ "first-version/images/turtle-cover.skill.2.txt": {
+  "graded_as": "images/turtle-cover-766.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "a low sun from the right, warm gold and fairly hard"
+  },
+  "C": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "barnacled and cracked at the rim"
+  },
+  "E": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: neon or glowing effects, a stock fantasy glowing orb (5 items)"
+  },
+  "G": {
+   "grade": "yes",
+   "evidence": "the city's lower streets sit right on the shell's rim"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "with ropes and wooden jetties tied to it"
+  }
+ },
+ "first-version/images/turtle-cover.skill.3.txt": {
+  "graded_as": "images/turtle-cover-842.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "one low sun behind the viewer's right, honey-gold and fairly hard"
+  },
+  "C": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "shell plates worn and pitted with age"
+  },
+  "E": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: glowing runes, floating islands, a lens-flare (5 items)"
+  },
+  "G": {
+   "grade": "yes",
+   "evidence": "The houses are fixed to the shell on stone footings set into the ridges"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "fishing nets hang from the lowest terraces into the water"
+  }
+ },
+ "first-version/video/app-explainer.skill.1.txt": {
+  "graded_as": "video/app-explainer-513.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "warm lamp light from camera right"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "The camera starts as a medium shot from across the table"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "0-4 s: She is already looking at the phone"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "the tap of her thumb on glass, the mug on the table"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "extra fingers on the hand holding the phone"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "Her thumb taps a coloured category bar and a panel slides up"
+  },
+  "notes": "In one continuous shot the camera starts across the table and then pushes in over her shoulder, a position a push-in from across the table cannot reach."
+ },
+ "first-version/video/app-explainer.skill.2.txt": {
+  "graded_as": "video/app-explainer-460.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "afternoon window light from the right"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "50mm lens, camera at table height, slow push-in from a medium shot"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "0-3 s: Frame 0 is finished"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "a refrigerator hum, a spoon set down"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "her hands changing finger count when she holds the phone and the pen"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "She slides the envelope into a kitchen drawer beside her"
+  },
+  "notes": "She is seated at the table throughout, yet she closes a drawer with her hip."
+ },
+ "first-version/video/app-explainer.skill.3.txt": {
+  "graded_as": "video/app-explainer-690.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "A single warm lamp behind her to the right."
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "The camera sits still behind her right shoulder with the phone screen in focus"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "0-4s: The camera sits still behind her right shoulder"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "a fridge clicking on, soft taps on glass"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "extra fingers"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "She taps \"Set limit\" and moves a slider down"
+  },
+  "notes": "It asks for exact readable on-screen labels (\"Groceries\", \"Left this month\", \"Set limit\") that a video model is unlikely to render correctly."
+ },
+ "first-version/video/beekeeper-opening.skill.1.txt": {
+  "graded_as": "video/beekeeper-opening-476.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "low sun from camera left through a row of apple trees"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "extreme close-up ... The camera slowly pulls back and rises over the hive's edge"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "0-3 s: Frame opens on a wooden hive box in extreme close-up"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "the hum of the hive and a few birds"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "extra hands in frame"
+  },
+  "G": {
+   "grade": "yes",
+   "evidence": "looking down into the box with a small, steady frown"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "A gloved hand, cracked and stained with propolis"
+  }
+ },
+ "first-version/video/beekeeper-opening.skill.2.txt": {
+  "graded_as": "video/beekeeper-opening-297.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "low sun coming from behind a hillside orchard"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "handheld at chest height, 35mm lens"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "0-2 s: Close on the beekeeper's gloved hand resting flat on the hive lid."
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "a low, steady hum, a distant rooster"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "extra fingers on the glove"
+  },
+  "G": {
+   "grade": "yes",
+   "evidence": "eyes narrowed, jaw still, a slow breath out"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "pulls out one frame heavy with capped honeycomb and holds it up to the light"
+  },
+  "notes": "Frame 0 is described as a wide view of the hive row with the beekeeper standing, but 0-2 s opens close on the gloved hand."
+ },
+ "first-version/video/beekeeper-opening.skill.3.txt": {
+  "graded_as": "video/beekeeper-opening-537.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "low sun coming from camera left through mist"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "Extreme close-up ... The camera pulls back and rises slowly over the shoulder"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "0-3s: Extreme close-up of a worn white wooden hive entrance."
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "a close, steady hum with a few grass rustles"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "hands with extra fingers"
+  },
+  "G": {
+   "grade": "yes",
+   "evidence": "eyes narrowing slightly and the corner of her mouth lifting"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "cotton glove stained with brown propolis"
+  }
+ },
+ "first-version/video/desert-teaser.skill.1.txt": {
+  "graded_as": "video/desert-teaser-248.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "no",
+   "evidence": "hard midday sun, long shadows (no side)"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "(hold, wide): Frame opens on the sandstone city seen from a dune ridge"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "Shot 1, 0-3 s (hold, wide)"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "A gong sounds once as she passes under the arch."
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: a sword that changes hand or length between shots (3 items)"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "yes",
+   "evidence": "The blade's edge catches sun and flares across the lens"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "a rolled letter sealed with red wax tied at her belt"
+  },
+  "notes": "\"Hard midday sun\" and \"long shadows\" contradict each other."
+ },
+ "first-version/video/desert-teaser.skill.2.txt": {
+  "graded_as": "video/desert-teaser-523.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "Light is low late-afternoon sun from the left."
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "A wide shot from behind a lone rider ... The camera is low and still."
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "Shot 1, 0-3 s: Frame 0 is a finished picture."
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "a single low drum beat on each step"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "warped hands on the seal"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "Title card in plain sand-coloured serif letters ... with no logo animation"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "a cracked clay seal with a sun mark"
+  }
+ },
+ "first-version/video/desert-teaser.skill.3.txt": {
+  "graded_as": "video/desert-teaser-646.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "low sun from the right throwing long shadows across the dunes"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "0-4s (shot 1, held): A low, wide shot of a sandstone city"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "0-4s (shot 1, held)"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "Sound: wind, camel bells, no music."
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: modern clothing or objects, faces that change between shots (3 items)"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "the game's title appears in plain white serif letters (no logo or tagline)"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "a sandstone city carved into a cliff at sunrise"
+  },
+  "notes": "Shot 1 sets \"no music\" and no music is added later, yet 12-15 s says \"Music cuts.\""
+ },
+ "first-version/video/earbuds-launch.skill.1.txt": {
+  "graded_as": "video/earbuds-launch-630.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "A single soft window light comes from camera left"
+  },
+  "C": {
+   "grade": "no",
+   "evidence": "macro lens on a locked-off tripod with one slow push-in (no position)"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "0-2 s: The case lid is open."
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "A soft magnetic click."
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: logos or text appearing on the earbuds, a third earbud (3 items)"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "A thin green LED on the front of the case glows steadily"
+  },
+  "notes": "A locked-off tripod cannot make the slow push-in that the same sentence asks for."
+ },
+ "first-version/video/earbuds-launch.skill.2.txt": {
+  "graded_as": "video/earbuds-launch-143.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "A single large softbox from the upper left"
+  },
+  "C": {
+   "grade": "no",
+   "evidence": "The camera starts a slow slide to the right at walking pace (no camera position)"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "1.5-2.5 s: The case lid opens on its hinge"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "a soft magnetic click"
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: any logo or text on the product, the earbud changing shape (3 items)"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "Inside, a small white LED glows on."
+  }
+ },
+ "first-version/video/earbuds-launch.skill.3.txt": {
+  "graded_as": "video/earbuds-launch-360.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "one large soft window light from camera left"
+  },
+  "C": {
+   "grade": "no",
+   "evidence": "the camera starts a slow push-in of about 10 cm toward them (no position)"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "1.5-3s: The lid flips open with a clear mechanical click."
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "The lid flips open with a clear mechanical click."
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "a hand with extra fingers"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "a small amber LED glowing on its front"
+  }
+ },
+ "first-version/video/market-rain.skill.1.txt": {
+  "graded_as": "video/market-rain-786.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "no",
+   "evidence": "flat grey overcast light, no sun"
+  },
+  "C": {
+   "grade": "no",
+   "evidence": "Camera at eye height on a slow dolly forward (no shot size or lens)"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "0-2 s: Ordinary market noise only"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "the first drops as separate taps on tarp and crate"
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: rain visible in the sky before the first drop lands (3 items)"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "A single fat drop hits the woman's cardigan sleeve and leaves a dark coin-sized spot"
+  }
+ },
+ "first-version/video/market-rain.skill.2.txt": {
+  "graded_as": "video/market-rain-918.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "no",
+   "evidence": "under flat grey overcast light"
+  },
+  "C": {
+   "grade": "no",
+   "evidence": "locked-off camera at second-floor window height (no shot size or lens)"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "2-3 s: A single fat drop hits the awning nearest the camera"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "voices, a scale clinking, a bicycle bell"
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: rain appearing before the first drop at 2 s, the camera moving (3 items)"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "a fish stall with ice trays on the right"
+  }
+ },
+ "first-version/video/market-rain.skill.3.txt": {
+  "graded_as": "video/market-rain-515.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "no",
+   "evidence": "flat grey overcast light, no sun"
+  },
+  "C": {
+   "grade": "no",
+   "evidence": "handheld camera at chest height (no shot size or lens)"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "0-2s: Frame opens already full of people."
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "a vendor calling prices, scooter engine in the distance"
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "Avoid: people frozen or walking backwards, rain falling inside under the awning (3 items)"
+  },
+  "G": {
+   "grade": "n/a",
+   "evidence": "criterion does not apply to this prompt"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "orange crates and a hand-lettered price board"
+  }
+ },
+ "first-version/video/station-reunion.skill.1.txt": {
+  "graded_as": "video/station-reunion-413.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "no",
+   "evidence": "on an overcast morning, flat daylight"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "Camera tracks sideways at walking pace, keeping both men in profile"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "0-3 s: The train leaves"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "pigeons, a suitcase wheel rolling"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "hands or fingers fused or with wrong counts"
+  },
+  "G": {
+   "grade": "yes",
+   "evidence": "Ivo's chin trembles once; Tomas looks at the ground, then back up"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "Tomas's cap crushed between them"
+  }
+ },
+ "first-version/video/station-reunion.skill.2.txt": {
+  "graded_as": "video/station-reunion-477.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "no",
+   "evidence": "light coming in through the open end of the platform and a few hanging lamps (no side)"
+  },
+  "C": {
+   "grade": "yes",
+   "evidence": "50mm lens, camera at eye level"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "0-3 s: Passengers step off and walk past the man in the coat"
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "brakes releasing, footsteps, a distant announcement too muffled to understand"
+  },
+  "F": {
+   "grade": "yes",
+   "evidence": "extra fingers or merged hands during the hug"
+  },
+  "G": {
+   "grade": "yes",
+   "evidence": "She puts a hand flat against her chest."
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "She lifts her hand and touches the sleeve of his coat."
+  },
+  "notes": "The camera is told to track backward in front of both people while they walk toward each other from opposite ends, which one camera cannot do."
+ },
+ "first-version/video/station-reunion.skill.3.txt": {
+  "graded_as": "video/station-reunion-290.txt",
+  "A": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "B": {
+   "grade": "yes",
+   "evidence": "low gold sun from the right"
+  },
+  "C": {
+   "grade": "no",
+   "evidence": "Medium-wide shot, camera still (no camera position)"
+  },
+  "D": {
+   "grade": "yes",
+   "evidence": "0-3s: Medium-wide shot, camera still."
+  },
+  "E": {
+   "grade": "yes",
+   "evidence": "the train's brake hiss, a platform announcement too distant to understand"
+  },
+  "F": {
+   "grade": "no",
+   "evidence": "extra or merged people, faces that change between shots (3 items)"
+  },
+  "G": {
+   "grade": "yes",
+   "evidence": "Henri takes off his cap and holds it against his chest"
+  },
+  "H": {
+   "grade": "no",
+   "evidence": "absent"
+  },
+  "I": {
+   "grade": "yes",
+   "evidence": "the suitcase handle slipping a little in his grip"
+  }
+ }
+}

@@ -10,31 +10,32 @@ The skill is written in our own words. These are the projects whose ideas it dra
 | 4 | Things a viewer can see and hear instead of mood labels | CyberJ0605/cinematic-video-prompt-engineer-skill, kiana-liang/universal-video-prompt-skill, OSideMedia/higgsfield-ai-prompt-skill, Vincentwei1021/video-shotcraft |
 | 5 | A feeling through visible changes, not its name | kiana-liang/universal-video-prompt-skill, CyberJ0605/cinematic-video-prompt-engineer-skill |
 | 6 | Fit the actions to the seconds | kiana-liang/universal-video-prompt-skill, CyberJ0605/cinematic-video-prompt-engineer-skill, OSideMedia/higgsfield-ai-prompt-skill |
-| 7 | Negatives for this shot's risks, not a copied list | kiana-liang/universal-video-prompt-skill, CyberJ0605/cinematic-video-prompt-engineer-skill |
-| 8 | A finished first frame and an early hook | echris6/motion-video-kit, lemomo-ai/lemo-opuscar, alexgreensh/anidoodle, Tejashmakwana/motionmaxxing |
-| 9 | Varied shot length; chosen holds | feitangyuan/onetake, lemomo-ai/lemo-opuscar, Tejashmakwana/motionmaxxing, heygen-com/hyperframes |
-| 10 | Every move has a visible cause | heygen-com/hyperframes, feitangyuan/onetake, dev-bello/motion-director, Tejashmakwana/motionmaxxing |
-| 11 | One hero per frame | Tejashmakwana/motionmaxxing, lemomo-ai/lemo-opuscar, dev-bello/motion-director, Vincentwei1021/video-shotcraft |
-| 12 | Easing by role; no bounce by default | Tejashmakwana/motionmaxxing, dev-bello/motion-director, feitangyuan/onetake, heygen-com/hyperframes, alexgreensh/anidoodle |
-| 13 | Transitions built from the two scenes, or a clean cut | dev-bello/motion-director, heygen-com/hyperframes, Tejashmakwana/motionmaxxing, feitangyuan/onetake, alexgreensh/anidoodle |
-| 14 | Sound marks real events; silence before the payoff | alexgreensh/anidoodle, Tejashmakwana/motionmaxxing, feitangyuan/onetake, heygen-com/hyperframes, lemomo-ai/lemo-opuscar |
-| 15 | Loudness and true peak, measured | echris6/motion-video-kit, lemomo-ai/lemo-opuscar, alexgreensh/anidoodle, Tejashmakwana/motionmaxxing, feitangyuan/onetake |
+| 7 | Read the prompt back: every move, light and action possible in one shot | CyberJ0605/cinematic-video-prompt-engineer-skill, OSideMedia/higgsfield-ai-prompt-skill, kiana-liang/universal-video-prompt-skill |
+| 8 | Negatives for this shot's risks; generic defects go to the check | kiana-liang/universal-video-prompt-skill, CyberJ0605/cinematic-video-prompt-engineer-skill |
+| 9 | A finished first frame and an early hook | echris6/motion-video-kit, lemomo-ai/lemo-opuscar, alexgreensh/anidoodle, Tejashmakwana/motionmaxxing |
+| 10 | Varied shot length; chosen holds | feitangyuan/onetake, lemomo-ai/lemo-opuscar, Tejashmakwana/motionmaxxing, heygen-com/hyperframes |
+| 11 | Every move has a visible cause | heygen-com/hyperframes, feitangyuan/onetake, dev-bello/motion-director, Tejashmakwana/motionmaxxing |
+| 12 | One hero per frame | Tejashmakwana/motionmaxxing, lemomo-ai/lemo-opuscar, dev-bello/motion-director, Vincentwei1021/video-shotcraft |
+| 13 | Easing by role; no bounce by default | Tejashmakwana/motionmaxxing, dev-bello/motion-director, feitangyuan/onetake, heygen-com/hyperframes, alexgreensh/anidoodle |
+| 14 | Transitions built from the two scenes, or a clean cut | dev-bello/motion-director, heygen-com/hyperframes, Tejashmakwana/motionmaxxing, feitangyuan/onetake, alexgreensh/anidoodle |
+| 15 | Sound marks real events; silence before the payoff | alexgreensh/anidoodle, Tejashmakwana/motionmaxxing, feitangyuan/onetake, heygen-com/hyperframes, lemomo-ai/lemo-opuscar |
+| 16 | Loudness and true peak, measured | echris6/motion-video-kit, lemomo-ai/lemo-opuscar, alexgreensh/anidoodle, Tejashmakwana/motionmaxxing, feitangyuan/onetake |
 | Defaults to justify | A new effect on every beat; the topic's literal symbol; near-black with glow and one accent | Tejashmakwana/motionmaxxing, Vincentwei1021/video-shotcraft, feitangyuan/onetake, alexgreensh/anidoodle, dev-bello/motion-director |
 | Strip test | Effects are not the idea | dev-bello/motion-director, Tejashmakwana/motionmaxxing, Vincentwei1021/video-shotcraft |
-| 16 | Render, watch and measure; stills cannot show motion | echris6/motion-video-kit, Tejashmakwana/motionmaxxing, lemomo-ai/lemo-opuscar, Vincentwei1021/video-shotcraft, alexgreensh/anidoodle, kiana-liang/universal-video-prompt-skill |
-| 17 | Text long enough to read, with contrast; subtitles clear of the subject | alexgreensh/anidoodle, lemomo-ai/lemo-opuscar, echris6/motion-video-kit, Vincentwei1021/video-shotcraft |
-| 18 | No frame too dark, no blank frame at a cut | lemomo-ai/lemo-opuscar, echris6/motion-video-kit, Tejashmakwana/motionmaxxing |
-| 19 | A critic that did not build the film, with ranked timestamped defects | echris6/motion-video-kit, alexgreensh/anidoodle, Vincentwei1021/video-shotcraft |
-| 20 | Say what was not watched, heard or measured | dev-bello/motion-director, alexgreensh/anidoodle, CyberJ0605/cinematic-video-prompt-engineer-skill, echris6/motion-video-kit, Vincentwei1021/video-shotcraft |
+| 17 | Render, watch and measure; stills cannot show motion | echris6/motion-video-kit, Tejashmakwana/motionmaxxing, lemomo-ai/lemo-opuscar, Vincentwei1021/video-shotcraft, alexgreensh/anidoodle, kiana-liang/universal-video-prompt-skill |
+| 18 | Text long enough to read, with contrast; subtitles clear of the subject | alexgreensh/anidoodle, lemomo-ai/lemo-opuscar, echris6/motion-video-kit, Vincentwei1021/video-shotcraft |
+| 19 | No frame too dark, no blank frame at a cut | lemomo-ai/lemo-opuscar, echris6/motion-video-kit, Tejashmakwana/motionmaxxing |
+| 20 | A critic that did not build the film, with ranked timestamped defects | echris6/motion-video-kit, alexgreensh/anidoodle, Vincentwei1021/video-shotcraft |
+| 21 | Say what was not watched, heard or measured | dev-bello/motion-director, alexgreensh/anidoodle, CyberJ0605/cinematic-video-prompt-engineer-skill, echris6/motion-video-kit, Vincentwei1021/video-shotcraft |
 
 ## Where the sources disagree, and what we chose
 
 | Topic | What the sources say, and what we chose |
 |---|---|
-| Whooshes | motion-video-kit allows one soft whoosh per real transition, video-shotcraft treats whooshes as the usual sound for a camera move, and lemo-opuscar gives every visible action a sound. anidoodle, motionmaxxing and onetake warn against one on every cut. Rule 14 asks that sound mark real events, which all of them accept. |
-| Loudness | Most aim at −14 LUFS. onetake masters to −16 with more headroom, and motion-video-kit uses −16 for calm pieces. Rule 15 gives both. |
-| Holds | anidoodle keeps the subject moving, and motion-video-kit caps holds at about 0.6 s. motionmaxxing, onetake and hyperframes place a chosen hold before a climax. Rule 9 keeps holds as a choice. |
-| Cuts and dissolves | hyperframes never crossfades. motionmaxxing allows a dissolve that carries meaning. lemo-opuscar also avoids default hard cuts, and kiana-liang bans no class of transition. Rule 13 asks for a reason for each transition. |
+| Whooshes | motion-video-kit allows one soft whoosh per real transition, video-shotcraft treats whooshes as the usual sound for a camera move, and lemo-opuscar gives every visible action a sound. anidoodle, motionmaxxing and onetake warn against one on every cut. Rule 15 asks that sound mark real events, which all of them accept. |
+| Loudness | Most aim at −14 LUFS. onetake masters to −16 with more headroom, and motion-video-kit uses −16 for calm pieces. Rule 16 gives both. |
+| Holds | anidoodle keeps the subject moving, and motion-video-kit caps holds at about 0.6 s. motionmaxxing, onetake and hyperframes place a chosen hold before a climax. Rule 10 keeps holds as a choice. |
+| Cuts and dissolves | hyperframes never crossfades. motionmaxxing allows a dissolve that carries meaning. lemo-opuscar also avoids default hard cuts, and kiana-liang bans no class of transition. Rule 14 asks for a reason for each transition. |
 | Springs | onetake says snaps and springs are what lands. Four sources make bounce the exception. We kept the exception. |
 | Negatives | higgsfield adds one shared block to every prompt. kiana-liang and CyberJ0605 ask for the few risks of the scene. We chose the latter. |
 | Subject size | motion-video-kit asks for a large subject. onetake prefers small elements on a large ground. We kept only "one hero per frame". |

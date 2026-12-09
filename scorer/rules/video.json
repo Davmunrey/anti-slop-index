@@ -51,7 +51,7 @@
     {
       "id": "M002",
       "title": "Praise words in place of what the shot shows",
-      "why": "A model cannot draw stunning or epic. The sources ask for what would make the shot strong instead: what is in frame, its scale, the light and the material.",
+      "why": "A model cannot draw stunning or epic. The sources ask for what would make the shot strong instead: what is in frame, its scale, the light and the material. Epic as the name of a genre, such as epic fantasy, does not count.",
       "phrases": [
         "stunning",
         "breathtaking",
@@ -79,8 +79,10 @@
       ],
       "should_not_match": [
         "A man in a red parka beside a glacier that fills the frame, for scale",
-        "An epicurean dinner table after the guests have left, candles burned low"
-      ]
+        "An epicurean dinner table after the guests have left, candles burned low",
+        "The cover of an epic fantasy novel, painted in oils on board"
+      ],
+      "ignore": "\\bepic\\s+(?:fantasy|poems?|poetry|sagas?)\\b"
     },
     {
       "id": "M003",

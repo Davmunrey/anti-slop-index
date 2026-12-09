@@ -1,0 +1,15 @@
+Prompt:
+Candid colour photograph, landscape 3:2, of a family of four cooking dinner in a small apartment kitchen on a weekday evening. Camera at chest height from the doorway, 28mm lens, about three metres back, so the narrow room fills the frame. Natural, slightly imperfect framing, not posed.
+
+People: a father in his forties, sleeves rolled up, stirring a pot on the hob and looking down at it; a mother in her late thirties, laughing mid-sentence, chopping onions on a wooden board with a knife held correctly in her right hand; a girl of about nine standing on a step stool, tearing basil into a bowl and looking at her mother; a boy of about five at the counter edge, pressing pasta dough flat with both palms, tongue between his teeth, looking at his hands. Different faces, ages and builds, real skin with small imperfections, ordinary home clothes with a tea towel over a shoulder.
+
+Light: the key source is the low late-afternoon sun through the window on the right wall, warm and soft, raking across the counter. A cool overhead kitchen light adds a little fill. Shadows from the window fall to the left.
+
+Materials and weight: chipped white tiles, a scratched wooden board, dented steel pot with steam rising from it, a matte ceramic bowl, flour dusted on the counter and the boy's hands. Everything rests on something: the pot on the hob ring, the stool's feet on the floor, the board flat against the counter.
+
+Composition: the mother and daughter are the first thing the eye reaches, near the window light; the father and boy sit slightly softer behind and beside. The room is full of cooking clutter but ordered by light and position.
+
+Colour: warm window yellow, white tile, the green of basil as the single accent.
+
+Negative prompt:
+extra or missing fingers, fused hands, a knife held by the blade, the same face repeated on all four people, waxy skin, posed stock-photo smiles at the camera, unreadable text or labels, glowing steam, people floating above the floor

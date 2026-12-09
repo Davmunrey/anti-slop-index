@@ -1,0 +1,3 @@
+Prompt: A warm, candid photo of a family of four cooking dinner together in a small, cozy kitchen. A mother stirs a pot on the stove, a father chops vegetables on a crowded counter, and two children help, one stirring a bowl and one laughing while tearing lettuce. Steam rising from the pans, fresh ingredients, mismatched pots and utensils, warm evening light from a pendant lamp and a window, natural smiles, lived-in and homey atmosphere, realistic photography, 35mm lens, shallow depth of field, warm color tones.
+
+Negative prompt: blurry, low quality, distorted faces, extra fingers, deformed hands, extra limbs, bad anatomy, cartoon, text, watermark, logo, oversaturated, dark, messy composition, cropped heads, empty room.

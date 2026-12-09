@@ -1,0 +1,3 @@
+Prompt: A happy family of four cooking dinner together in a small, cozy kitchen. A father chops vegetables, a mother stirs a pot on the stove, and two children help mix ingredients at the counter, all laughing and smiling. Warm evening light from a window, steam rising from the pots, wooden cabinets, fresh herbs and colorful vegetables on the counter. Candid lifestyle photography, natural warm tones, shallow depth of field, high detail.
+
+Negative prompt: blurry, low quality, distorted faces, extra fingers, deformed hands, extra limbs, bad anatomy, text, watermark, logo, oversaturated, cartoon, dark, cluttered

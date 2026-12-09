@@ -1,0 +1,9 @@
+Fifteen-second teaser for a fantasy game set in a desert kingdom. Real-time game-engine look, anamorphic widescreen. Four shots of different lengths, no on-screen text until the last second.
+
+0-4s (shot 1, held): A low, wide shot of a sandstone city carved into a cliff at sunrise, low sun from the right throwing long shadows across the dunes. A single caravan of camels with riders in indigo cloth crosses the foreground left to right. Sound: wind, camel bells, no music. The image is complete at frame 0.
+4-7s (shot 2): Cut to a tracking shot at ground level beside a lone rider on a horse. Her cloak whips in the wind and sand streams off the hoof falls. She looks up; the camera tilts with her gaze to a huge crack of red lightning-lit cloud over the city's tallest tower.
+7-8.5s (shot 3, short): Close on her hand pulling a curved bronze blade half out of its sheath; the metal catches the sun. A single sharp ring of steel.
+8.5-12s (shot 4): A fast push through the city gate. Guards in bronze armour part to either side; the camera moves toward a throne hall where a figure on a high seat turns to face us, face hidden under a gold mask.
+12-15s: Music cuts. Silence for one second on the masked face, then the game's title appears in plain white serif letters in the lower third over the mask, held until the end.
+
+Avoid: modern clothing or objects, faces that change between shots, garbled lettering on the title.

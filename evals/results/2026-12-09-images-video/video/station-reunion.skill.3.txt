@@ -1,0 +1,9 @@
+Prompt:
+Twelve seconds, one location: a platform at a small train station, late afternoon, low gold light from the left, a train just pulling out of frame at the right. Two men in their sixties, one in a green wool coat with a suitcase, the other in a grey cap holding a paper bag. Shot at eye level, a slow handheld drift, medium wide.
+0-3s: The man in the green coat steps off the last carriage and stops, scanning the platform. The man in the cap stands twenty paces away and does not move.
+3-5s: They see each other. The man in the cap lowers the paper bag to his side; the man in the coat sets down his suitcase. Neither smiles yet. Hold on this beat.
+5-9s: They walk toward each other, the camera moving in to a medium two-shot. The man in the cap speaks first, a short laugh, mouth moving without clear words. The man in the coat wipes his eye with the back of his glove.
+9-12s: They embrace and the paper bag swings against the coat. The camera settles on the cap man's face over the other's shoulder as he closes his eyes. Hold until the end.
+Sound: train pulling away, station announcement too distant to understand, footsteps, then quiet as they meet. No music.
+
+Negative prompt: extra people crossing between them, text or station signs that read as gibberish, faces that change between shots, hands with the wrong number of fingers, hard cuts, cartoon expressions.

@@ -12,7 +12,7 @@ Generated pictures look alike because every gap in the prompt is filled with the
 1. Separate what must stay from what may change. The subject, a product's shape and label, a person's identity and a style the user named stay fixed. A style the user named overrides every default below. If two demands conflict, say so rather than drop one.
 2. Use only the material you were given. Never invent a brand, a logo, a label, a sponsor or a number.
 3. Give each reference image a number and one stated role: identity, clothing, composition or style. A style reference lends its technique or colour, never its subject, text or logo.
-4. Ask only the questions whose answer would change the picture. List the choices you made for the user, so they can overrule them.
+4. Ask only the questions whose answer would change the picture. List the choices you made for the user outside the prompt, so they can overrule them. The prompt holds only what the model should draw.
 
 ## The prompt
 
@@ -25,12 +25,14 @@ Generated pictures look alike because every gap in the prompt is filled with the
 11. Weight: say what rests on what and where it touches, so nothing floats by accident.
 12. One style family. Photograph, cartoon and 3D render pull against each other. If you mix them on purpose, say which leads.
 13. A few colours, each with a role.
-14. Negatives: the two or three risks this picture has. A list of generic defects copied from prompt to prompt crowds out the description.
-15. Lettering: quote it exactly, with its position and size, and check every character in the result. If it is wrong or long, set real type over the image instead.
+14. Negatives, where the model takes them: the two or three risks this picture has, after the description. Generic defects such as extra fingers belong in the check, not the prompt. A long list crowds out the description.
+15. Lettering: quote the exact words in the prompt, with their position and size. When the image comes back, check every character. If any is wrong, or the text is long, set real type over the image.
+
+16. Read the prompt back before sending it. The light, the camera, the action and the style must all be possible in one picture. Every line should be a decision; length adds nothing.
 
 ## Drawn in code
 
-16. A style is a way of laying down marks: line weight, texture, how shapes are built. A new palette on the same shapes is the same style. Evenly scattered dots or grain added to fake a hand-made look read as machine-made.
+17. A style is a way of laying down marks: line weight, texture, how shapes are built. A new palette on the same shapes is the same style. Evenly scattered dots or grain added to fake a hand-made look read as machine-made.
 
 ## Defaults to justify
 
@@ -44,11 +46,11 @@ Each suits some brief. Keep one only if the brief asks for it or you can say why
 
 ## Checking the picture
 
-17. Look at the image, not the prompt. First the facts that must hold (the fixed points, the lettering, the count of fingers and legs), then the craft, then a verdict. A complete prompt is not a passed picture.
-18. Look at full-size crops of faces, hands and the edges where things meet, and at the whole picture at the size it will be seen, a thumbnail included.
-19. For work that matters, or a choice between several candidates, have a reviewer who did not write the prompt judge the images against the brief.
-20. Fix the cause in the prompt. Do not hide a defect under blur, haze, smoothing, drained colour or added grain.
-21. Revise one thing per round and restate what must stay. When a round makes it worse, go back to the last good version.
+18. Look at the image, not the prompt. First the facts that must hold (the fixed points, the lettering, the count of fingers and legs), then the craft, then a verdict. A complete prompt is not a passed picture.
+19. Look at full-size crops of faces, hands and the edges where things meet, and at the whole picture at the size it will be seen, a thumbnail included.
+20. For work that matters, or a choice between several candidates, have a reviewer who did not write the prompt judge the images against the brief.
+21. Fix the cause in the prompt. Do not hide a defect under blur, haze, smoothing, drained colour or added grain.
+22. Revise one thing per round and restate what must stay. When a round makes it worse, go back to the last good version.
 
 ---
 From Anti-Slop Index by Davmunrey and contributors (https://github.com/Davmunrey/anti-slop-index), CC BY 4.0. Keep this line in copies and adaptations.

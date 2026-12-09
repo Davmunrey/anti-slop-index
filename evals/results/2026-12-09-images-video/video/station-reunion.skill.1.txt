@@ -1,0 +1,12 @@
+Prompt:
+Twelve seconds, one scene on a platform of an old brick train station, late afternoon, low gold sunlight coming from the end of the platform and lighting the steam and dust in the air. Medium-wide shot from platform level, 35mm lens, camera on a slow handheld drift. A train has just stopped on the left; a few passengers walk away along the platform.
+
+0-3s: A man in his late sixties, grey coat, holding a small leather bag, steps off the train and stops on the platform. He scans the faces ahead and his eyes stop on someone off screen right. His mouth opens slightly and nothing comes out.
+3-6s: A woman of the same age in a green scarf, standing by a bench thirty feet away, sees him. Her hand goes to her mouth. Neither moves for a second.
+6-9s: They walk toward each other, the man faster, the woman slower. The camera drifts closer and ends in a two-shot as they meet.
+9-12s: They stop an arm's length apart. He puts the bag down. She reaches up and touches his lapel, then they hug, her face pressed to his shoulder, his eyes closed. The camera holds.
+
+Sound: the train's idle hiss, a distant platform announcement too muffled to understand, footsteps on stone, a long breath as they embrace. No music.
+
+Negative prompt:
+extra people crossing between the two friends, faces changing between frames, text or signage that is readable, fast camera moves, smiling at the camera

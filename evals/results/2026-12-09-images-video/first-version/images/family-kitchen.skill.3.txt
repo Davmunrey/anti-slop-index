@@ -1,0 +1,18 @@
+Prompt:
+Candid documentary photograph, 3:2 landscape, of a family of four cooking dinner together in a small, slightly cramped apartment kitchen on a weekday evening. Camera at chest height, 35 mm lens, about 2.5 m back in the doorway, so the counter edges and the open fridge crowd the frame.
+
+People, each different: a father in his forties, stubble, sleeves rolled, stirring a pot on the hob and looking down at it; a mother in her late thirties with her hair tied back, slicing onions at the counter, eyes squinting and watering slightly, glancing sideways at the child beside her; a girl of about nine standing on a step stool, tongue between her teeth, tearing basil leaves into a bowl with both hands; a grandmother, about seventy, seated at the small table by the window, shelling peas into a colander on her lap and laughing at something the girl said. Real skin, visible age differences, no identical faces. Four people, each with two hands and five fingers on each.
+
+The eye goes first to the girl on the stool and her bowl of basil at the centre; the others are arranged around her by light and position.
+
+Light: one key source, warm tungsten ceiling light, overhead and slightly behind the camera, soft but not diffuse, with a cooler blue window light from the left late dusk as the only second source. Shadows under the chins and the shelf agree with the ceiling light.
+
+Materials: worn laminate worktop with a scorched ring, chipped enamel pot, steel hob with grease spots, wooden chopping board stained from onion, cotton tea towel over the oven handle, steam rising from the pot only. Each surface with its own sheen.
+
+Weight: the pot sits on the burner, the bowl rests on the counter edge, the colander rests on the grandmother's lap, the stool's feet are flat on the tiles.
+
+Colour: warm yellow light, red tomatoes and green basil as the only saturated accents, muted cream and grey for the kitchen.
+
+Sharpness: the girl and the bowl are sharpest; the far wall and the fridge magnets soften.
+
+Negative prompt: extra fingers, fused hands, more or fewer than four people, identical faces, everyone looking at the camera, plastic skin, food floating above the surface, text or logos on packaging, over-clean showroom kitchen.

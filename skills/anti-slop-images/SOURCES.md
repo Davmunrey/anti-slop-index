@@ -17,15 +17,16 @@ The skill is written in our own words. These are the projects whose ideas it dra
 | 11 | Weight and contact | threerocks/sweety-image-art-direction, alexgreensh/anidoodle, second-line-labs/ai-slop-images |
 | 12 | One style family, or say which leads | Emily2040/nano-banana-image-skill, threerocks/sweety-image-art-direction, wuyoscar/GPT-Image2-Skill, ZD-AI-Lab/Tech-Article-Illustration-Master |
 | 13 | A few colours, each with a role | threerocks/sweety-image-art-direction, qkgecn93/portrait-prompt-director-skill, yanliudesign/mono-color-skill, second-line-labs/ai-slop-images |
-| 14 | Negatives for this picture's risks, not a copied list | threerocks/sweety-image-art-direction, wuyoscar/GPT-Image2-Skill, Jimmy-ai-studio/cinematic-image-prompt-skill |
+| 14 | Negatives for this picture's risks; generic defects go to the check | threerocks/sweety-image-art-direction, wuyoscar/GPT-Image2-Skill, Jimmy-ai-studio/cinematic-image-prompt-skill, kiana-liang/universal-video-prompt-skill |
 | 15 | Quote lettering exactly, check it, set real type when it fails | yanliudesign/mono-color-skill, second-line-labs/ai-slop-images, threerocks/sweety-image-art-direction, wuyoscar/GPT-Image2-Skill, AgriciDaniel/banana-claude |
-| 16 | A style is marks, not a palette; even scatter reads as machine-made | alexgreensh/anidoodle, threerocks/sweety-image-art-direction, yanliudesign/mono-color-skill |
+| 16 | Read the prompt back: everything possible in one picture; length adds nothing | Jimmy-ai-studio/cinematic-image-prompt-skill, Emily2040/nano-banana-image-skill, wuyoscar/GPT-Image2-Skill |
+| 17 | A style is marks, not a palette; even scatter reads as machine-made | alexgreensh/anidoodle, threerocks/sweety-image-art-direction, yanliudesign/mono-color-skill |
 | Defaults to justify | Plastic surfaces and fake HDR; neon; the topic's stock metaphor; an unexplained colour cast; everything equally sharp | threerocks/sweety-image-art-direction, ZD-AI-Lab/Tech-Article-Illustration-Master, qkgecn93/portrait-prompt-director-skill, second-line-labs/ai-slop-images, yanliudesign/mono-color-skill, alexgreensh/anidoodle, Jimmy-ai-studio/cinematic-image-prompt-skill, AgriciDaniel/banana-claude |
-| 17 | Judge the image, not the prompt: facts, then craft, then verdict | AgriciDaniel/banana-claude, threerocks/sweety-image-art-direction, second-line-labs/ai-slop-images |
-| 18 | Full-size crops and the size it will be seen | alexgreensh/anidoodle, yanliudesign/mono-color-skill, second-line-labs/ai-slop-images, threerocks/sweety-image-art-direction |
-| 19 | A reviewer who did not write the prompt, for work that matters | AgriciDaniel/banana-claude, alexgreensh/anidoodle |
-| 20 | Fix the cause; do not hide a defect under an effect | threerocks/sweety-image-art-direction, yanliudesign/mono-color-skill |
-| 21 | One change per round; restate what stays; go back when a round is worse | threerocks/sweety-image-art-direction, OSideMedia/higgsfield-ai-prompt-skill, wuyoscar/GPT-Image2-Skill |
+| 18 | Judge the image, not the prompt: facts, then craft, then verdict | AgriciDaniel/banana-claude, threerocks/sweety-image-art-direction, second-line-labs/ai-slop-images |
+| 19 | Full-size crops and the size it will be seen | alexgreensh/anidoodle, yanliudesign/mono-color-skill, second-line-labs/ai-slop-images, threerocks/sweety-image-art-direction |
+| 20 | A reviewer who did not write the prompt, for work that matters | AgriciDaniel/banana-claude, alexgreensh/anidoodle |
+| 21 | Fix the cause; do not hide a defect under an effect | threerocks/sweety-image-art-direction, yanliudesign/mono-color-skill |
+| 22 | One change per round; restate what stays; go back when a round is worse | threerocks/sweety-image-art-direction, OSideMedia/higgsfield-ai-prompt-skill, wuyoscar/GPT-Image2-Skill |
 
 ## Where the sources disagree, and what we chose
 
@@ -38,7 +39,7 @@ The skill is written in our own words. These are the projects whose ideas it dra
 | Background | Early drafts said "simple background". sweety, Jimmy-ai-studio and wuyoscar warn against emptying real scenes, so rule 9 says detail recedes instead. |
 | Lettering | wuyoscar and portrait-prompt-director trust newer models to set quoted text. mono-color, ai-slop-images and sweety treat generated text as a draft. Rule 15 asks for a check either way. |
 | Neon and colour grades | wuyoscar and higgsfield treat neon as an ordinary choice, and higgsfield recommends teal and orange. They stay in the list as defaults to justify, not bans. |
-| Self-review | ai-slop-images lets the maker review its own image. banana-claude asks for an independent critic for work that matters, and rule 19 follows it for that case only. |
+| Self-review | ai-slop-images lets the maker review its own image. banana-claude asks for an independent critic for work that matters, and rule 20 follows it for that case only. |
 
 ## Cut for lack of a second source
 

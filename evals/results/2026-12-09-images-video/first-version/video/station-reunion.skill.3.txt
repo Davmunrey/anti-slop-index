@@ -1,0 +1,9 @@
+Prompt:
+Twelve seconds, one scene, a small regional train station platform in late afternoon, low gold sun from the right, a few other passengers far down the platform. Two men in their seventies: Tomas, tall, in a navy wool coat, standing by a bench with a small suitcase; Henri, shorter, in a brown cap and grey scarf, stepping off a train that has just stopped. Sound: the train's brake hiss, a platform announcement too distant to understand, footsteps on concrete.
+
+0-3s: Medium-wide shot, camera still. Henri steps down from the carriage and stops on the platform with his bag in his left hand. Tomas, by the bench, looks up and goes completely still, the suitcase handle slipping a little in his grip.
+3-6s: Cut to a medium shot of Tomas. His mouth opens slightly, his eyes go wet, and he takes one step forward. The other passengers move out of focus behind him.
+6-9s: Back to the wider shot, camera slowly pushing in. Henri drops his bag and walks the last few metres. They stop an arm's length apart. Henri takes off his cap and holds it against his chest.
+9-12s: Close on both faces, side by side. Tomas lets out a short laugh, then they embrace, Tomas's hand patting Henri's back twice. Hold on the embrace in silence except for the train hissing, ending on Henri's face over Tomas's shoulder, eyes shut.
+
+Negative prompt: extra or merged people, faces that change between shots, garbled text on station signs.
