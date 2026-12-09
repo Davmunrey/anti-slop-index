@@ -45,6 +45,8 @@ AI가 내놓는 뻔한 결과물을 피하는 데 도움이 되는 저장소를 
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | 차트나 다이어그램을 만들거나 검토할 때 |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | 슬라이드 자료를 쓰거나 만들 때 |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | 채팅이나 에이전트 세션에서 답할 때 |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | 이미지 생성 모델에 줄 프롬프트를 쓰거나, 코드로 그림을 그리거나, 생성된 이미지를 검토할 때 |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | 코드로 구현하거나 영상 생성 모델에 프롬프트를 주어 영상이나 애니메이션을 만들 때 |
 
 각 스킬은 800단어 미만의 Markdown 파일 하나이며, 출처는 바로 옆에 밝혀 두었습니다. 스킬은 금지보다 절차를 먼저 둡니다. 금지 패턴 목록만 주었을 때 모델은 다음 기본 습관으로 옮겨 갔을 뿐이었습니다. 그래서 각 스킬은 무엇을 할지로 시작해, 지나친 교정을 막는 장치로 끝납니다.
 

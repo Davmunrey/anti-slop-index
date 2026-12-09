@@ -45,6 +45,8 @@ Skill ditulis dalam bahasa Inggris. Agen dapat mengikutinya saat menulis dalam b
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | membuat atau meninjau grafik atau diagram |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | menulis atau menyusun slide presentasi |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | membalas dalam sesi obrolan atau sesi agen |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | menulis prompt untuk model pembuat gambar, menggambar dengan kode, atau meninjau gambar yang dihasilkan model |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | membuat video atau film animasi, baik dengan kode maupun dengan prompt ke model pembuat video |
 
 Setiap skill berupa satu berkas Markdown yang panjangnya di bawah 800 kata, dengan atribusi sumbernya di sampingnya. Skill ini mendahulukan proses daripada larangan: daftar pola terlarang saja hanya membuat model beralih ke kebiasaan bawaan berikutnya, sehingga setiap skill dimulai dengan apa yang perlu dilakukan dan diakhiri dengan pengaman agar tidak terjadi koreksi berlebihan.
 

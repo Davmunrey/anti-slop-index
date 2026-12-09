@@ -45,6 +45,8 @@ Nakasulat sa Ingles ang mga skill. Masusunod ng isang agent ang mga ito habang s
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | gumagawa o nagrerepaso ng chart o diagram |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | nagsusulat o bumubuo ng slide deck |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | sumasagot sa isang chat o session ng agent |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | nagsusulat ng prompt para sa modelong gumagawa ng larawan, gumuguhit ng larawan gamit ang code o nagrerepaso ng larawang ginawa ng modelo |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | gumagawa ng video o animated na pelikula, gamit man ang code o isang prompt para sa modelong gumagawa ng video |
 
 Ang bawat skill ay isang Markdown file na wala pang 800 salita, at nakalagay sa tabi nito ang pagkilala sa mga pinagkunan nito. Inuuna ng mga skill ang proseso bago ang pagbabawal: kapag listahan lang ng mga ipinagbabawal na pattern ang ibinigay, lumipat lang ang modelo sa susunod nitong nakagawian, kaya nagsisimula ang bawat skill sa kung ano ang dapat gawin at nagtatapos sa mga pananggalang laban sa sobrang pagwawasto.
 

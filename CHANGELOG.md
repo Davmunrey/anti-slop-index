@@ -2,6 +2,12 @@
 
 Changes a reader of the index or a user of the skills would notice. Dates are year, month, day.
 
+## Unreleased
+
+- Two new skills, `anti-slop-images` and `anti-slop-video`, for prompts written for an image or video model, pictures drawn in code, films built in code, and the review of what comes back. Every line rests on two independent sources among the 21 repositories read for them, one of which adapts another, and each skill's `SOURCES.md` records where the sources disagree and what was cut for lack of a second source. Interface motion stays in the design skill.
+- Scorer rules for the two areas, five for images and six for video: quality tags, praise words, labels where a light or camera setting belongs, the same labels in Chinese, a copied list of negatives, and for video, promises such as `seamless` or `flawless`. A prompt file looks like any other text, so the scorer never picks these areas itself: pass `--domain images` or `--domain video`.
+- The first eval of both skills, with a rubric written before any reply and graded blind. Results in `evals/results/2026-12-09-images-video/`.
+
 ## 0.5.0 (2026-12-09)
 
 - The scorer can score only the lines a branch adds or changes: `--changed-since REF` on the command line, `changed-since` in the Action. A pull request is then judged on what it adds and not on tells already in the file. The changed lines are scored as if they were the whole text, and changes made on REF after the branch left it do not count. The Action needs the history, so check out with `fetch-depth: 0`.

@@ -1,0 +1,13 @@
+Prompt: Candid documentary photograph of a family of four cooking dinner together in a small, slightly cramped home kitchen on a weekday evening. A father in his forties stirs a pot on the stove, glancing sideways at his daughter, about nine, who stands on a wooden step stool at the counter beside him, tearing basil leaves into a bowl with both hands. At the small table behind them a mother in her forties chops an onion on a board, laughing at something her teenage son says, while he leans on the fridge door holding a wooden spoon. Everyone is doing something with their hands; nobody looks at the camera. Camera at chest height, 35mm lens, from the doorway, slightly off-centre, so the stove, the girl and her father are the first thing the eye reaches and the rest of the room recedes behind them.
+
+Light: one key source, a warm tungsten ceiling lamp overhead, slightly hard, giving short shadows under chins and chopping boards. A faint cool blue-grey light from the dark window over the sink on the left is the only fill. The pot's steam catches the lamp light.
+
+People: real, varied faces with visible age, fine lines on the parents, a gap in the girl's teeth, the teenager's uneven skin. Natural, mid-action expressions, not posed smiles.
+
+Materials: scratched wooden counter, chipped white tiles with greasy splashes, a dented steel pot with a matte dull base, a bright enamel colander, soft cotton tea towel over the father's shoulder, a faded checked tablecloth. The step stool stands flat on the floor under the girl, and the pot rests on the burner.
+
+Colour: warm yellow and brown of the room, with the daughter's red jumper as the one accent colour.
+
+Style: natural colour photograph, slight film grain from low light only, whole scene readable, focus on the father and daughter, edges slightly softer.
+
+Negative prompt: extra or fused fingers, deformed hands, floating objects, duplicated faces, identical faces, plastic skin, text, logos, watermark, oversaturated colours, studio lighting, cartoon, illustration, staring at camera

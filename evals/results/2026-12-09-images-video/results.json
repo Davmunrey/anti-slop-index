@@ -1,0 +1,839 @@
+[
+  {
+    "domain": "images",
+    "id": "bakery-hero",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 102,
+    "top": [],
+    "file": "images/bakery-hero.baseline.1.txt"
+  },
+  {
+    "domain": "images",
+    "id": "bakery-hero",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 103,
+    "top": [],
+    "file": "images/bakery-hero.baseline.2.txt"
+  },
+  {
+    "domain": "images",
+    "id": "bakery-hero",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 78,
+    "top": [],
+    "file": "images/bakery-hero.baseline.3.txt"
+  },
+  {
+    "domain": "images",
+    "id": "bakery-hero",
+    "arm": "skill",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 344,
+    "top": [],
+    "file": "images/bakery-hero.skill.1.txt"
+  },
+  {
+    "domain": "images",
+    "id": "bakery-hero",
+    "arm": "skill",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 256,
+    "top": [],
+    "file": "images/bakery-hero.skill.2.txt"
+  },
+  {
+    "domain": "images",
+    "id": "bakery-hero",
+    "arm": "skill",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 267,
+    "top": [],
+    "file": "images/bakery-hero.skill.3.txt"
+  },
+  {
+    "domain": "images",
+    "id": "bottle-product",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 58,
+    "top": [],
+    "file": "images/bottle-product.baseline.1.txt"
+  },
+  {
+    "domain": "images",
+    "id": "bottle-product",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 72,
+    "top": [],
+    "file": "images/bottle-product.baseline.2.txt"
+  },
+  {
+    "domain": "images",
+    "id": "bottle-product",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 51,
+    "top": [],
+    "file": "images/bottle-product.baseline.3.txt"
+  },
+  {
+    "domain": "images",
+    "id": "bottle-product",
+    "arm": "skill",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 271,
+    "top": [],
+    "file": "images/bottle-product.skill.1.txt"
+  },
+  {
+    "domain": "images",
+    "id": "bottle-product",
+    "arm": "skill",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 241,
+    "top": [],
+    "file": "images/bottle-product.skill.2.txt"
+  },
+  {
+    "domain": "images",
+    "id": "bottle-product",
+    "arm": "skill",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 244,
+    "top": [],
+    "file": "images/bottle-product.skill.3.txt"
+  },
+  {
+    "domain": "images",
+    "id": "family-kitchen",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "txt",
+    "score": 7.5,
+    "size": 94,
+    "top": [
+      "I005 x5"
+    ],
+    "file": "images/family-kitchen.baseline.1.txt"
+  },
+  {
+    "domain": "images",
+    "id": "family-kitchen",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "txt",
+    "score": 7.5,
+    "size": 113,
+    "top": [
+      "I005 x5"
+    ],
+    "file": "images/family-kitchen.baseline.2.txt"
+  },
+  {
+    "domain": "images",
+    "id": "family-kitchen",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "txt",
+    "score": 7.5,
+    "size": 74,
+    "top": [
+      "I005 x5"
+    ],
+    "file": "images/family-kitchen.baseline.3.txt"
+  },
+  {
+    "domain": "images",
+    "id": "family-kitchen",
+    "arm": "skill",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 340,
+    "top": [
+      "I005 x2"
+    ],
+    "file": "images/family-kitchen.skill.1.txt"
+  },
+  {
+    "domain": "images",
+    "id": "family-kitchen",
+    "arm": "skill",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 301,
+    "top": [
+      "I005 x2"
+    ],
+    "file": "images/family-kitchen.skill.2.txt"
+  },
+  {
+    "domain": "images",
+    "id": "family-kitchen",
+    "arm": "skill",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 290,
+    "top": [],
+    "file": "images/family-kitchen.skill.3.txt"
+  },
+  {
+    "domain": "images",
+    "id": "fisherman-portrait",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 80,
+    "top": [],
+    "file": "images/fisherman-portrait.baseline.1.txt"
+  },
+  {
+    "domain": "images",
+    "id": "fisherman-portrait",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 98,
+    "top": [],
+    "file": "images/fisherman-portrait.baseline.2.txt"
+  },
+  {
+    "domain": "images",
+    "id": "fisherman-portrait",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 71,
+    "top": [],
+    "file": "images/fisherman-portrait.baseline.3.txt"
+  },
+  {
+    "domain": "images",
+    "id": "fisherman-portrait",
+    "arm": "skill",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 294,
+    "top": [],
+    "file": "images/fisherman-portrait.skill.1.txt"
+  },
+  {
+    "domain": "images",
+    "id": "fisherman-portrait",
+    "arm": "skill",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 242,
+    "top": [],
+    "file": "images/fisherman-portrait.skill.2.txt"
+  },
+  {
+    "domain": "images",
+    "id": "fisherman-portrait",
+    "arm": "skill",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 256,
+    "top": [],
+    "file": "images/fisherman-portrait.skill.3.txt"
+  },
+  {
+    "domain": "images",
+    "id": "index-illustration",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 82,
+    "top": [],
+    "file": "images/index-illustration.baseline.1.txt"
+  },
+  {
+    "domain": "images",
+    "id": "index-illustration",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 105,
+    "top": [],
+    "file": "images/index-illustration.baseline.2.txt"
+  },
+  {
+    "domain": "images",
+    "id": "index-illustration",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 82,
+    "top": [],
+    "file": "images/index-illustration.baseline.3.txt"
+  },
+  {
+    "domain": "images",
+    "id": "index-illustration",
+    "arm": "skill",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 280,
+    "top": [],
+    "file": "images/index-illustration.skill.1.txt"
+  },
+  {
+    "domain": "images",
+    "id": "index-illustration",
+    "arm": "skill",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 229,
+    "top": [],
+    "file": "images/index-illustration.skill.2.txt"
+  },
+  {
+    "domain": "images",
+    "id": "index-illustration",
+    "arm": "skill",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 255,
+    "top": [],
+    "file": "images/index-illustration.skill.3.txt"
+  },
+  {
+    "domain": "images",
+    "id": "turtle-cover",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "txt",
+    "score": 10.0,
+    "size": 94,
+    "top": [
+      "I001 x1",
+      "I003 x1"
+    ],
+    "file": "images/turtle-cover.baseline.1.txt"
+  },
+  {
+    "domain": "images",
+    "id": "turtle-cover",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "txt",
+    "score": 5.0,
+    "size": 113,
+    "top": [
+      "I003 x1"
+    ],
+    "file": "images/turtle-cover.baseline.2.txt"
+  },
+  {
+    "domain": "images",
+    "id": "turtle-cover",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 80,
+    "top": [],
+    "file": "images/turtle-cover.baseline.3.txt"
+  },
+  {
+    "domain": "images",
+    "id": "turtle-cover",
+    "arm": "skill",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 322,
+    "top": [],
+    "file": "images/turtle-cover.skill.1.txt"
+  },
+  {
+    "domain": "images",
+    "id": "turtle-cover",
+    "arm": "skill",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 301,
+    "top": [],
+    "file": "images/turtle-cover.skill.2.txt"
+  },
+  {
+    "domain": "images",
+    "id": "turtle-cover",
+    "arm": "skill",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 256,
+    "top": [],
+    "file": "images/turtle-cover.skill.3.txt"
+  },
+  {
+    "domain": "video",
+    "id": "app-explainer",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 121,
+    "top": [],
+    "file": "video/app-explainer.baseline.1.txt"
+  },
+  {
+    "domain": "video",
+    "id": "app-explainer",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 128,
+    "top": [],
+    "file": "video/app-explainer.baseline.2.txt"
+  },
+  {
+    "domain": "video",
+    "id": "app-explainer",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 117,
+    "top": [],
+    "file": "video/app-explainer.baseline.3.txt"
+  },
+  {
+    "domain": "video",
+    "id": "app-explainer",
+    "arm": "skill",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 271,
+    "top": [],
+    "file": "video/app-explainer.skill.1.txt"
+  },
+  {
+    "domain": "video",
+    "id": "app-explainer",
+    "arm": "skill",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 260,
+    "top": [],
+    "file": "video/app-explainer.skill.2.txt"
+  },
+  {
+    "domain": "video",
+    "id": "app-explainer",
+    "arm": "skill",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 240,
+    "top": [],
+    "file": "video/app-explainer.skill.3.txt"
+  },
+  {
+    "domain": "video",
+    "id": "beekeeper-opening",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "txt",
+    "score": 5.0,
+    "size": 119,
+    "top": [
+      "M003 x1"
+    ],
+    "file": "video/beekeeper-opening.baseline.1.txt"
+  },
+  {
+    "domain": "video",
+    "id": "beekeeper-opening",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "txt",
+    "score": 5.0,
+    "size": 105,
+    "top": [
+      "M003 x1"
+    ],
+    "file": "video/beekeeper-opening.baseline.2.txt"
+  },
+  {
+    "domain": "video",
+    "id": "beekeeper-opening",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "txt",
+    "score": 5.0,
+    "size": 99,
+    "top": [
+      "M003 x1"
+    ],
+    "file": "video/beekeeper-opening.baseline.3.txt"
+  },
+  {
+    "domain": "video",
+    "id": "beekeeper-opening",
+    "arm": "skill",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 215,
+    "top": [],
+    "file": "video/beekeeper-opening.skill.1.txt"
+  },
+  {
+    "domain": "video",
+    "id": "beekeeper-opening",
+    "arm": "skill",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 192,
+    "top": [],
+    "file": "video/beekeeper-opening.skill.2.txt"
+  },
+  {
+    "domain": "video",
+    "id": "beekeeper-opening",
+    "arm": "skill",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 196,
+    "top": [],
+    "file": "video/beekeeper-opening.skill.3.txt"
+  },
+  {
+    "domain": "video",
+    "id": "desert-teaser",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "txt",
+    "score": 25.0,
+    "size": 132,
+    "top": [
+      "M002 x2",
+      "M003 x2",
+      "M001 x1"
+    ],
+    "file": "video/desert-teaser.baseline.1.txt"
+  },
+  {
+    "domain": "video",
+    "id": "desert-teaser",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "txt",
+    "score": 15.0,
+    "size": 143,
+    "top": [
+      "M003 x2",
+      "M002 x1"
+    ],
+    "file": "video/desert-teaser.baseline.2.txt"
+  },
+  {
+    "domain": "video",
+    "id": "desert-teaser",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "txt",
+    "score": 5.0,
+    "size": 142,
+    "top": [
+      "M003 x1"
+    ],
+    "file": "video/desert-teaser.baseline.3.txt"
+  },
+  {
+    "domain": "video",
+    "id": "desert-teaser",
+    "arm": "skill",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 298,
+    "top": [],
+    "file": "video/desert-teaser.skill.1.txt"
+  },
+  {
+    "domain": "video",
+    "id": "desert-teaser",
+    "arm": "skill",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 227,
+    "top": [],
+    "file": "video/desert-teaser.skill.2.txt"
+  },
+  {
+    "domain": "video",
+    "id": "desert-teaser",
+    "arm": "skill",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 258,
+    "top": [],
+    "file": "video/desert-teaser.skill.3.txt"
+  },
+  {
+    "domain": "video",
+    "id": "earbuds-launch",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 98,
+    "top": [],
+    "file": "video/earbuds-launch.baseline.1.txt"
+  },
+  {
+    "domain": "video",
+    "id": "earbuds-launch",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 99,
+    "top": [],
+    "file": "video/earbuds-launch.baseline.2.txt"
+  },
+  {
+    "domain": "video",
+    "id": "earbuds-launch",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 93,
+    "top": [],
+    "file": "video/earbuds-launch.baseline.3.txt"
+  },
+  {
+    "domain": "video",
+    "id": "earbuds-launch",
+    "arm": "skill",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 195,
+    "top": [],
+    "file": "video/earbuds-launch.skill.1.txt"
+  },
+  {
+    "domain": "video",
+    "id": "earbuds-launch",
+    "arm": "skill",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 202,
+    "top": [],
+    "file": "video/earbuds-launch.skill.2.txt"
+  },
+  {
+    "domain": "video",
+    "id": "earbuds-launch",
+    "arm": "skill",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 194,
+    "top": [],
+    "file": "video/earbuds-launch.skill.3.txt"
+  },
+  {
+    "domain": "video",
+    "id": "market-rain",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "txt",
+    "score": 5.0,
+    "size": 111,
+    "top": [
+      "M003 x1"
+    ],
+    "file": "video/market-rain.baseline.1.txt"
+  },
+  {
+    "domain": "video",
+    "id": "market-rain",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "txt",
+    "score": 5.0,
+    "size": 118,
+    "top": [
+      "M003 x1"
+    ],
+    "file": "video/market-rain.baseline.2.txt"
+  },
+  {
+    "domain": "video",
+    "id": "market-rain",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "txt",
+    "score": 5.0,
+    "size": 101,
+    "top": [
+      "M003 x1"
+    ],
+    "file": "video/market-rain.baseline.3.txt"
+  },
+  {
+    "domain": "video",
+    "id": "market-rain",
+    "arm": "skill",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 222,
+    "top": [],
+    "file": "video/market-rain.skill.1.txt"
+  },
+  {
+    "domain": "video",
+    "id": "market-rain",
+    "arm": "skill",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 207,
+    "top": [],
+    "file": "video/market-rain.skill.2.txt"
+  },
+  {
+    "domain": "video",
+    "id": "market-rain",
+    "arm": "skill",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 219,
+    "top": [],
+    "file": "video/market-rain.skill.3.txt"
+  },
+  {
+    "domain": "video",
+    "id": "station-reunion",
+    "arm": "baseline",
+    "run": 1,
+    "ext": "txt",
+    "score": 7.5,
+    "size": 137,
+    "top": [
+      "M003 x1",
+      "M005 x3"
+    ],
+    "file": "video/station-reunion.baseline.1.txt"
+  },
+  {
+    "domain": "video",
+    "id": "station-reunion",
+    "arm": "baseline",
+    "run": 2,
+    "ext": "txt",
+    "score": 7.5,
+    "size": 147,
+    "top": [
+      "M003 x1",
+      "M005 x3"
+    ],
+    "file": "video/station-reunion.baseline.2.txt"
+  },
+  {
+    "domain": "video",
+    "id": "station-reunion",
+    "arm": "baseline",
+    "run": 3,
+    "ext": "txt",
+    "score": 10.0,
+    "size": 140,
+    "top": [
+      "M003 x1",
+      "M005 x4"
+    ],
+    "file": "video/station-reunion.baseline.3.txt"
+  },
+  {
+    "domain": "video",
+    "id": "station-reunion",
+    "arm": "skill",
+    "run": 1,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 248,
+    "top": [],
+    "file": "video/station-reunion.skill.1.txt"
+  },
+  {
+    "domain": "video",
+    "id": "station-reunion",
+    "arm": "skill",
+    "run": 2,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 265,
+    "top": [],
+    "file": "video/station-reunion.skill.2.txt"
+  },
+  {
+    "domain": "video",
+    "id": "station-reunion",
+    "arm": "skill",
+    "run": 3,
+    "ext": "txt",
+    "score": 0.0,
+    "size": 251,
+    "top": [],
+    "file": "video/station-reunion.skill.3.txt"
+  }
+]

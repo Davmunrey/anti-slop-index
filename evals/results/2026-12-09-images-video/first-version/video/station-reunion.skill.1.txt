@@ -1,0 +1,10 @@
+Prompt:
+Twelve seconds, 24 fps, 16:9. A small regional train station platform on an overcast morning, flat daylight, a few other passengers at the far end. Two men in their seventies: Tomas, tall, in a long grey coat and flat cap, holding a battered brown suitcase; and Ivo, shorter, in a green anorak, who stands waiting under the platform clock with his hands in his pockets. The frame opens on a medium shot of Ivo, already in place, watching the train pull out behind him.
+
+0-3 s: The train leaves and brings the far end of the platform into view. Tomas stands there, 20 metres away, suitcase in hand. Ivo sees him. His hands come out of his pockets slowly and his mouth opens slightly, but he does not call out. Camera holds.
+3-6 s: Tomas puts the suitcase down and takes off his cap. They walk toward each other, not quickly. Camera tracks sideways at walking pace, keeping both men in profile and the gap between them closing.
+6-9 s: They stop an arm's length apart. Neither speaks. Ivo's chin trembles once; Tomas looks at the ground, then back up and laughs, a short breath through the nose. Ivo reaches out and grips Tomas's upper arm.
+9-12 s: They hug, Tomas's cap crushed between them. Camera pushes in slowly to a close shot over Ivo's shoulder on Tomas's face, eyes shut. Sound: station announcement in the distance, pigeons, a suitcase wheel rolling, then only their breathing in the last two seconds. No music.
+
+Negative prompt:
+extra people crossing between the two men, hands or fingers fused or with wrong counts, faces that change between shots, subtitles or on-screen text, the two men looking identical

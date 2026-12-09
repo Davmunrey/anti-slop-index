@@ -45,6 +45,8 @@ De skills zijn in het Engels geschreven. Een agent kan ze volgen, in welke taal 
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | een grafiek of diagram maakt of beoordeelt |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | een presentatie schrijft of opbouwt |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | antwoordt in een chat of agentsessie |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | een prompt schrijft voor een model dat afbeeldingen maakt, met code een afbeelding tekent of een gegenereerde afbeelding beoordeelt |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | een video of animatiefilm maakt, met code of met een prompt voor een model dat video maakt |
 
 Elke skill is één Markdown-bestand van minder dan 800 woorden, met de bronnen ernaast vermeld. De skills zetten werkwijze vóór verbod: een lijst met verboden patronen alleen dreef het model naar zijn volgende vaste gewoonte, dus elke skill begint met wat je moet doen en eindigt met waarborgen tegen overcorrectie.
 

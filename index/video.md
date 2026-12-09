@@ -4,7 +4,7 @@
 
 Generated video and motion graphics, and skills that give them direction.
 
-[All areas](README.md)
+[All areas](README.md) · Skill and scorer rules: [`anti-slop-video`](../skills/anti-slop-video/SKILL.md), [`video.json`](../scorer/rules/video.json)
 
 12 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
 

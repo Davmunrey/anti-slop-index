@@ -46,6 +46,8 @@ The skills are written in English. An agent can follow them while it writes in a
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | making or reviewing a chart or diagram |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | writing or building a slide deck |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | replying in a chat or agent session |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | writing a prompt for an image model, drawing a picture in code, or reviewing a generated image |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | making a video or an animated film, built in code or prompted from a video model |
 
 Each skill is one Markdown file under 800 words, with its sources credited beside it. The skills put process before prohibition: a list of banned patterns on its own moved the model to its next default, so each skill starts with what to do and ends with guards against over-correcting.
 

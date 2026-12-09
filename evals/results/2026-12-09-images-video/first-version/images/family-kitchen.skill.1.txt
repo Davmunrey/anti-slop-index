@@ -1,0 +1,15 @@
+PROMPT:
+Candid documentary photograph, 3:2, of a family of four cooking dinner together in a small, slightly cramped apartment kitchen on a weekday evening. Camera at chest height from the doorway, 35mm lens, about two metres from the group, moderate depth of field.
+
+People: a father in his forties stirring a pot at the stove, looking down at it, a tea towel over his shoulder. A mother in her late thirties at the counter, laughing mid-sentence as she looks at her nine-year-old son, who stands on a step stool and is tearing basil leaves, concentrating with his tongue slightly out. A teenage daughter, about fifteen, sits on the counter edge with her feet dangling, one hand holding a wooden spoon she is pointing at her brother, an amused smirk. Four different faces with visible ages, uneven skin, a few fine lines on the parents and no template look. Everyone's hands touch something: the pot handle, a knife and a chopping board, the basil, the spoon.
+
+Subject focus: the boy and his mother at the counter, the sharpest area. The father and the daughter are a little softer, by position and light.
+
+Light: one warm pendant lamp above the table behind them is the key source, soft and from above, with cooler blue evening window light on the left edge as a weak fill. Shadows from both fall to the right and agree.
+
+Materials and detail: scratched laminate counter, a dented steel pot with condensation on its lid, a wooden board with chopped tomato and onion skins, a fridge covered in uneven magnets and a school drawing, a mismatched dish rack. The room is full but ordered by distance from the boy.
+
+Colours: warm lamp yellow, tomato red, cool window blue, with muted greys and wood tones.
+
+NEGATIVE PROMPT:
+extra or fused fingers, six fingers, duplicated faces, identical faces for different people, waxy smooth skin, hands holding nothing, floating utensils, floating food, readable brand labels, text, watermark, staged smiling at the camera, a showroom kitchen with no clutter

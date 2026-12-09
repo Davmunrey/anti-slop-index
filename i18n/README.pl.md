@@ -45,6 +45,8 @@ Umiejętności są napisane po angielsku. Agent może się nimi kierować, pisz�
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | tworzysz lub sprawdzasz wykres albo diagram |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | piszesz lub przygotowujesz prezentację |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | odpowiadasz na czacie lub w sesji agenta |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | piszesz prompt dla modelu generującego obrazy, rysujesz obraz za pomocą kodu albo sprawdzasz wygenerowany obraz |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | tworzysz wideo lub film animowany, w kodzie albo za pomocą promptu dla modelu generującego wideo |
 
 Każda umiejętność to jeden plik Markdown krótszy niż 800 słów, a jej źródła są wymienione obok. Umiejętności stawiają proces przed zakazami: sama lista zakazanych wzorców sprawiała, że model sięgał po kolejny domyślny nawyk, dlatego każda umiejętność zaczyna się od tego, co robić, a kończy się przestrogami przed popadaniem w drugą skrajność.
 

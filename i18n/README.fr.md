@@ -45,6 +45,8 @@ Les compétences sont rédigées en anglais. Un agent peut les suivre quelle que
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | créez ou relisez un graphique ou un schéma |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | rédigez ou montez une présentation |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | répondez dans une conversation ou une session d'agent |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | écrivez une consigne pour un modèle de génération d'images, dessinez une image avec du code ou examinez une image générée |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | réalisez une vidéo ou un film d'animation, en code ou à partir d'une consigne donnée à un modèle de génération de vidéo |
 
 Chaque compétence tient dans un seul fichier Markdown de moins de 800 mots, avec ses sources citées à côté. Les compétences font passer la démarche avant l'interdit : une liste de motifs proscrits, à elle seule, renvoyait le modèle à son réflexe suivant, si bien que chaque compétence commence par ce qu'il faut faire et se termine par des garde-fous contre la surcorrection.
 

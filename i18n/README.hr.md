@@ -45,6 +45,8 @@ Vještine su napisane na engleskom. Agent ih može slijediti dok piše na bilo k
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | izrađujete ili pregledavate grafikon ili dijagram |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | pišete ili izrađujete prezentaciju |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | odgovarate u razgovoru ili u sesiji s agentom |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | pišete upit za model koji generira slike, crtate sliku pomoću koda ili pregledavate generiranu sliku |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | izrađujete video ili animirani film, pomoću koda ili upitom modelu koji generira video |
 
 Svaka je vještina jedna Markdown datoteka kraća od 800 riječi, a njezini su izvori navedeni uz nju. Vještine stavljaju postupak ispred zabrana: sam popis zabranjenih obrazaca samo je gurao model prema sljedećoj zadanoj navici, pa svaka vještina počinje onim što treba učiniti i završava zaštitom od pretjeranog ispravljanja.
 

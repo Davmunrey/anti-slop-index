@@ -1,0 +1,13 @@
+Flat editorial illustration, 16:9, in one style: hand-inked vector with uniform 3 px dark navy outlines, flat fills, and no gradients, glow or 3D. It explains how a database index speeds up a query by showing two ways to find the same book, side by side. Both halves share one metaphor, a library.
+
+Left half, "without an index": a long wall of identical shelves in a warm grey. A small figure walks along it, running a finger across every spine. A dotted path in orange zigzags past every shelf, long and winding. Many spines along it are outlined to show they were checked.
+
+Right half, "with an index": a small wooden card catalogue drawer sits in the foreground, left of centre of this half, one card pulled up. From that card a single short straight orange arrow runs to one highlighted book on the shelf. That book is the one thing drawn in saturated colour, so the eye lands on it first. The other shelves are plain and quiet.
+
+Lettering: two labels only, set in a clean sans-serif, 28 px, centred above each half. Left: "Full scan". Right: "Index lookup". Check every character. No other text, no code, no numbers.
+
+Colours and roles: navy for outlines, warm grey for shelves and books, one orange for the search path, a pale cream background. Orange appears only on the path, the arrow and the target book.
+
+Weight: the shelves stand on a floor line, the drawer rests on a small table with a visible shadow shape, and the figure's feet touch the floor.
+
+Avoid: glowing circuits, a brain, binary digits, neon, isometric servers, a cluttered background, or scattered dots added as texture.

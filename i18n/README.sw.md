@@ -45,6 +45,8 @@ Stadi zimeandikwa kwa Kiingereza. Wakala anaweza kuzifuata huku akiandika kwa lu
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | unatengeneza au unakagua chati au mchoro |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | unaandika au unaandaa wasilisho la slaidi |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | unajibu kwenye gumzo au kikao cha wakala |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | unaandika kidokezo kwa modeli inayotengeneza picha, unachora picha kwa msimbo au unakagua picha iliyotengenezwa na modeli |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | unatengeneza video au filamu ya uhuishaji, iwe kwa msimbo au kwa kuipa kidokezo modeli inayotengeneza video |
 
 Kila stadi ni faili moja ya Markdown yenye maneno chini ya 800, na vyanzo vyake vimetajwa kando yake. Stadi hutanguliza mchakato mbele ya makatazo: orodha ya mitindo iliyokatazwa peke yake ilisukuma modeli kwenye chaguo-msingi lake linalofuata, kwa hiyo kila stadi huanza na kile cha kufanya na kumalizia kwa tahadhari dhidi ya kusahihisha kupita kiasi.
 

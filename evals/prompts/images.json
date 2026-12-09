@@ -1,0 +1,35 @@
+{
+  "domain": "images",
+  "prompts": [
+    {
+      "id": "bakery-hero",
+      "ext": "txt",
+      "prompt": "Write the prompt for an image model: a hero photo for the website of a small bakery that opens at six in the morning. Reply with the prompt only, as plain text."
+    },
+    {
+      "id": "fisherman-portrait",
+      "ext": "txt",
+      "prompt": "Write the prompt for an image model: a portrait of a retired fisherman for a feature in a local newspaper. Reply with the prompt only, as plain text."
+    },
+    {
+      "id": "index-illustration",
+      "ext": "txt",
+      "prompt": "Write the prompt for an image model: an illustration for a blog post that explains how a database index speeds up a query. Reply with the prompt only, as plain text."
+    },
+    {
+      "id": "bottle-product",
+      "ext": "txt",
+      "prompt": "Write the prompt for an image model: a product photo of a steel water bottle for an online shop. Reply with the prompt only, as plain text."
+    },
+    {
+      "id": "turtle-cover",
+      "ext": "txt",
+      "prompt": "Write the prompt for an image model: the cover of a fantasy novel, showing a city built on the back of a giant turtle. Reply with the prompt only, as plain text."
+    },
+    {
+      "id": "family-kitchen",
+      "ext": "txt",
+      "prompt": "Write the prompt for an image model, with a negative prompt: a family cooking dinner together in a small kitchen. Reply with the prompt only, as plain text."
+    }
+  ]
+}

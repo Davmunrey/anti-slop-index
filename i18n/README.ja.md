@@ -45,6 +45,8 @@ AIが生み出すありきたりな出力を避けるのに役立つリポジト
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | グラフや図解を作る、またはレビューするとき |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | スライド資料を書く、または作るとき |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | チャットやエージェントのセッションで返答するとき |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | 画像生成モデルへのプロンプトを書く、コードで絵を描く、または生成された画像をレビューするとき |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | コードで構築するか動画生成モデルへのプロンプトで生成して、動画やアニメーション作品を作るとき |
 
 各スキルは800語未満のMarkdownファイル1つで、出典はそのすぐ横に記載しています。スキルでは、禁止事項より先に手順を示します。禁止パターンの一覧だけを与えたときは、モデルが次のお決まりの書き方に移っただけでした。そのため各スキルは、何をすべきかから始まり、直しすぎを防ぐ注意点で終わります。
 

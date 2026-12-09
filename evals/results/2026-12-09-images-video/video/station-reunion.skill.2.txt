@@ -1,0 +1,11 @@
+Prompt:
+Twelve seconds, one shot on a 35mm lens with a handheld camera at chest height, on a train platform in late afternoon. Low sun comes through the station roof from the far end of the platform and lights the steam from a stopped train. Opening frame: a man in his sixties in a green wool coat stands alone on the platform, holding a small paper-wrapped parcel in both hands, facing the train doors.
+
+0-3s: Passengers step off the train and pass him. He scans each face. His grip on the parcel tightens.
+3-5s: A woman in her sixties with grey hair and a red scarf steps down from the last door and stops. He sees her. His eyebrows lift, his mouth opens slightly, and he does not move.
+5-8s: She walks toward him, slowly, and the camera follows at her shoulder. He takes two steps forward and stops an arm's length from her. Neither speaks. Her eyes fill.
+8-12s: She puts her hand on his sleeve. He lets the parcel hang in one hand and puts the other hand over hers. They hold that, still, as the train behind them pulls away and the light changes across their faces. Hold on the two of them to the end.
+
+Sound: platform announcement far off, the hiss of the doors, footsteps on concrete, then the train pulling out. Their only sounds are breath and one short laugh at 9s. No music.
+
+Negative prompt: no hugging in the first eight seconds, no dialogue or subtitles, no crowd looking at the camera, no fast cuts or camera spin.

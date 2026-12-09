@@ -45,6 +45,8 @@ Alle skills er skrevet på engelsk. En agent kan følge dem, uanset hvilket spro
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | laver eller gennemgår en graf eller et diagram |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | skriver eller bygger en præsentation |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | svarer i en chat eller en agentsession |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | skriver en prompt til en billedgenererende model, tegner et billede med kode eller gennemgår et genereret billede |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | laver en video eller en animationsfilm, enten med kode eller med en prompt til en videogenererende model |
 
 Hver skill er én Markdown-fil på under 800 ord med kilderne angivet ved siden af. De sætter fremgangsmåde før forbud: En liste over forbudte mønstre fik i sig selv bare modellen til at gå videre til sin næste standardløsning, så hver skill begynder med, hvad du skal gøre, og slutter med værn mod overkorrektion.
 

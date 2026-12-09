@@ -1,0 +1,13 @@
+Flat vector editorial illustration, landscape 3:2, for a blog post explaining how a database index speeds up a query. One style throughout: flat shapes with uniform 3 px dark outlines, no gradients, no texture, no glow.
+
+Concept: two parallel scenes on one page, split by a thin vertical line. Left half, "without an index": a tall wall of identical filing drawers, about forty, with a single small figure walking along them opening every drawer in turn, a dotted path zigzagging past all of them, the figure small and tired. Right half, "with an index": the same wall of drawers, but beside it a slim card catalogue box; the figure holds one card and a short straight arrow runs from the card to one single open drawer, which is highlighted.
+
+Subject the eye reaches first: the single highlighted drawer on the right, in the one accent colour. Everything else recedes in neutral tones.
+
+Colour: warm off-white background, mid-grey drawers, dark navy outlines and figure, one accent of orange used only for the target drawer and the arrow to it. A few colours, each with a role.
+
+Composition: the two halves are the same size and aligned so the eye compares them directly. The left half's long dotted path and the right half's short arrow carry the point without any chart. Drawers are all the same size and spacing, with small handle slots; the figure's feet touch the floor line, which is a single horizontal band under both halves.
+
+Lettering: two labels only, set in a plain sans-serif at small size, left half "Full scan" and right half "Index lookup", centred under each half. Check every character.
+
+Avoid: glowing circuit boards, a brain, servers with blinking lights, a magnifying glass, gradients, and any other text.

@@ -37,8 +37,8 @@ Each area has its own page with every entry, what it does and our verdict on it.
 | [Shipping and launch](index/shipping.md) | 24 | [prodlint/prodlint](https://github.com/prodlint/prodlint) | [`anti-slop-shipping`](skills/anti-slop-shipping/SKILL.md) · [`shipping.json`](scorer/rules/shipping.json) |
 | [Charts and diagrams](index/dataviz.md) | 19 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) · [`dataviz.json`](scorer/rules/dataviz.json) |
 | [Slides](index/slides.md) | 15 | [anthropics/skills: pptx](https://github.com/anthropics/skills/tree/HEAD/skills/pptx) | [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) · [`slides.json`](scorer/rules/slides.json) |
-| [Images](index/images.md) | 9 | [yanliudesign/mono-color-skill](https://github.com/yanliudesign/mono-color-skill) | none yet |
-| [Video and motion](index/video.md) | 12 | [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) | none yet |
+| [Images](index/images.md) | 9 | [yanliudesign/mono-color-skill](https://github.com/yanliudesign/mono-color-skill) | [`anti-slop-images`](skills/anti-slop-images/SKILL.md) · [`images.json`](scorer/rules/images.json) |
+| [Video and motion](index/video.md) | 12 | [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) | [`anti-slop-video`](skills/anti-slop-video/SKILL.md) · [`video.json`](scorer/rules/video.json) |
 | [Agent reply style](index/chat-style.md) | 16 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | [`anti-slop-chat-style`](skills/anti-slop-chat-style/SKILL.md) · [`chat-style.json`](scorer/rules/chat-style.json) |
 | [Measurement](index/measurement.md) | 18 | [sam-paech/slop-forensics](https://github.com/sam-paech/slop-forensics) | none yet |
 | [Defences](index/defences.md) | 21 | [llvm/llvm-project: AIToolPolicy.md](https://github.com/llvm/llvm-project/tree/HEAD/llvm/docs/AIToolPolicy.md) | none yet |
@@ -57,8 +57,10 @@ Each area has its own page with every entry, what it does and our verdict on it.
 | [`anti-slop-code`](skills/anti-slop-code/SKILL.md) | writing, editing or reviewing code | 660 |
 | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) | making or reviewing a chart, plot, dashboard figure or diagram | 765 |
 | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) | designing or building a web page, app screen or component | 798 |
+| [`anti-slop-images`](skills/anti-slop-images/SKILL.md) | writing a prompt for an image model, drawing a picture in code, or reviewing a generated image | 785 |
 | [`anti-slop-shipping`](skills/anti-slop-shipping/SKILL.md) | building an app or feature that real users will reach, or when asked whether one is ready to launch | 752 |
 | [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) | writing or building a slide deck or presentation in any format | 696 |
+| [`anti-slop-video`](skills/anti-slop-video/SKILL.md) | making a video or an animated film, built in code or prompted from a video model | 692 |
 | [`anti-slop-writing`](skills/anti-slop-writing/SKILL.md) | writing or editing prose that people will read, such as documents, emails, posts, READMEs and reports | 793 |
 
 <!-- skills:end -->
@@ -109,13 +111,15 @@ It needs Python 3.9 or newer and nothing else, and it also runs as a GitHub Acti
 | Shipping and launch | 6 | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | 119 lines without, 135 with |
 | Charts and diagrams | 6 | 7.0 (6.4 to 7.4) | 0.1 (0.0 to 0.1) | 34 lines without, 72 with |
 | Slides | 4 | 1.6 (1.2 to 2.4) | 0.0 (0.0 to 0.0) | 45 lines without, 65 with |
+| Images | 6 | 2.1 (1.2 to 2.9) | 0.0 (0.0 to 0.0) | 86 words without, 277 with |
+| Video and motion | 6 | 5.6 (4.2 to 7.1) | 0.0 (0.0 to 0.0) | 119 words without, 231 with |
 | Agent reply style | 6 | 0.4 (0.0 to 1.3) | 0.0 (0.0 to 0.0) | 149 words without, 82 with |
 
-Run [`2026-12-08-sonnet-3runs`](evals/results/2026-12-08-sonnet-3runs/), 3 runs per prompt. Shipping and launch: run [`2026-12-08-shipping`](evals/results/2026-12-08-shipping/), 3 runs per prompt. Each score is the mean of the runs, and the bracket gives the lowest and highest run. Lower scores are better. Every reply is in the run's folder, with the table for each prompt. The code and slides skills changed after the main run; the [evals page](evals/README.md#later-runs) gives their reruns.
+Run [`2026-12-08-sonnet-3runs`](evals/results/2026-12-08-sonnet-3runs/), 3 runs per prompt. Images, Video and motion: run [`2026-12-09-images-video`](evals/results/2026-12-09-images-video/), 3 runs per prompt. Shipping and launch: run [`2026-12-08-shipping`](evals/results/2026-12-08-shipping/), 3 runs per prompt. Each score is the mean of the runs, and the bracket gives the lowest and highest run. Lower scores are better. Every reply is in the run's folder, with the table for each prompt. The code and slides skills changed after the main run; the [evals page](evals/README.md#later-runs) gives their reruns.
 
 <!-- evals:end -->
 
-A lower score shows that the model followed the skill. It does not show that readers prefer the result, and no blind comparison by people has been run yet: an [issue](https://github.com/Davmunrey/anti-slop-index/issues/9) asks for raters. The shipping skill scored zero in both arms, and a blind rubric is what showed its effect. The [evals page](evals/README.md) gives the other cautions, the later runs, and how to repeat a run on your own model.
+A lower score shows that the model followed the skill. It does not show that readers prefer the result, and no blind comparison by people has been run yet: an [issue](https://github.com/Davmunrey/anti-slop-index/issues/9) asks for raters. The shipping skill scored zero in both arms, and a blind rubric is what showed its effect. Image and video prompts written with a skill were two to three times as long, which lowers a score per 1,000 words by itself, so a blind rubric was the measure there too. The [evals page](evals/README.md) gives the other cautions, the later runs, and how to repeat a run on your own model.
 
 To see what changed rather than the numbers, the [gallery](evals/GALLERY.md) sets twelve pairs of replies side by side, five of them where a skill made things worse or changed little.
 

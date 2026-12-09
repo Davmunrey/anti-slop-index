@@ -1,0 +1,15 @@
+Flat editorial illustration, 16:9, in the style of a hand-inked technical diagram printed on cream paper. It shows two ways of finding one record in a large table, side by side.
+
+Left half: a tall stack of about forty thin horizontal rows, drawn as plain ruled strips. A small figure with a magnifying glass walks down the stack, checking every row, with a dotted line of footprints passing over all forty rows. The rows it has passed are tinted pale grey. This is the slow path, a full scan.
+
+Right half: a small, narrow sorted list standing beside the same stack, drawn as a thin ledger with about eight entries in alphabetical order. A single arrow runs from the third entry of the ledger straight across to one highlighted row in the stack, the only row in the picture coloured in. The same figure stands at the ledger, one hand on the third entry, looking at the highlighted row. This is the fast path, an index lookup.
+
+One subject first: the highlighted row and the arrow reaching it, larger and darker than the rest. Everything else is thinner and lighter.
+
+Style: confident black ink lines of uneven weight, slight wobble in the strokes, visible paper tone, flat colour fills that do not quite reach the lines. No gradients, no glow, no 3D.
+
+Colour: cream paper, black ink, one vermilion red used only for the highlighted row and its arrow, pale grey for scanned rows.
+
+Lettering: two labels only, set in a plain hand-lettered sans, small, under each half. Left, exactly: "Scan every row". Right, exactly: "Jump straight to it".
+
+Avoid: glowing brains, circuit boards, server racks, floating binary digits.

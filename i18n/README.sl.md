@@ -45,6 +45,8 @@ Veščine so napisane v angleščini. Agent jim lahko sledi ne glede na to, v ka
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | izdelujete ali pregledujete grafikon ali diagram |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | pišete ali sestavljate predstavitev s prosojnicami |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | odgovarjate v klepetu ali v seji z agentom |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | pišete poziv za model za generiranje slik, rišete sliko s kodo ali pregledujete generirano sliko |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | izdelujete video ali animirani film, bodisi s kodo bodisi s pozivom modelu za generiranje videa |
 
 Vsaka veščina je ena datoteka Markdown z manj kot 800 besedami, viri pa so navedeni ob njej. Veščine dajejo postopku prednost pred prepovedmi: sam seznam prepovedanih vzorcev je model le premaknil k naslednji privzeti navadi, zato se vsaka veščina začne s tem, kaj storiti, in konča z varovalkami proti padcu v drugo skrajnost.
 

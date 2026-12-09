@@ -1,0 +1,17 @@
+Flat vector editorial illustration, 16:9, for a blog post on how a database index speeds up a query. One style only: flat shapes with a consistent 3 px dark outline, no gradients, no 3D, no photographic texture.
+
+Concept: a physical metaphor with two panels side by side, sharing one table of 12 rows drawn as a tall stack of thin horizontal cards.
+
+Left panel, "no index": a small figure with a magnifying glass walks down the stack and has checked every card from the top to row 9; checked cards are tinted grey. A long dotted path runs past all of them. Caption in the panel, set as lettering: "Full scan: 12 rows read".
+
+Right panel, "with index": the same stack, but beside it stands a narrow tab-divided index card holder, like a library card catalogue, sorted alphabetically. The figure pulls one card from the holder and a single thin arrow runs from that card straight to row 9 of the stack, which is highlighted. Only that row is tinted. Caption: "Index lookup: 1 row read".
+
+The eye goes first to the highlighted row 9 on the right, drawn in the one saturated colour. Everything else is quieter.
+
+Colour roles: warm orange for the found row and the arrow; pale grey for rows already read; deep teal for outlines and the figure; off-white background. Nothing else.
+
+Camera: straight-on orthographic view, no perspective.
+
+Lettering: only the two captions quoted above, in a plain sans-serif at the bottom of each panel, no other text. If the captions render wrongly, I will add them as real type afterwards.
+
+Avoid: glowing brain, circuit boards, binary digits, or neon data streams; the figure must not have a stock robot face.

@@ -1,0 +1,10 @@
+Prompt:
+Twelve seconds, one scene, 50mm lens, camera at eye level, a covered railway platform on a grey morning, light coming in through the open end of the platform and a few hanging lamps. Frame 0 is a finished picture: a man of about seventy in a brown wool coat, holding a small suitcase, stands alone on the platform, looking down the track. A train has just stopped behind him with its doors open.
+
+0-3 s: Passengers step off and walk past the man in the coat, blurred by the camera's shallow focus. He does not move. Sound: brakes releasing, footsteps, a distant announcement too muffled to understand.
+3-5 s: At the far end of the platform a woman of about seventy in a green scarf steps down from the last carriage. She stops. The man sees her. His grip tightens on the suitcase handle and he swallows. She puts a hand flat against her chest.
+5-8 s: They walk toward each other, slowly, at different speeds: he hurries two steps, then slows; she walks straight. The camera tracks backward in front of them, keeping both in frame. Neither speaks.
+8-10 s: They stop one step apart. She lifts her hand and touches the sleeve of his coat. He laughs once, short, with his eyes wet. Sound drops to the room tone and the sound of the train engine idling.
+10-12 s: They hug, her face against his shoulder, his hand on the back of her head. The camera stays still. Hold on this until the end of the shot.
+
+Negative prompt: extra fingers or merged hands during the hug, faces that change between shots, crowd members who stare into the camera.

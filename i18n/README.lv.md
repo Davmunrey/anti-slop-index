@@ -45,6 +45,8 @@ Prasmes ir uzrakstītas angļu valodā. Aģents var tās ievērot, rakstot jebku
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | veidojat vai pārskatāt diagrammu vai shēmu |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | rakstāt vai veidojat slaidu prezentāciju |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | atbildat tērzēšanā vai aģenta sesijā |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | rakstāt uzvedni attēlu ģenerēšanas modelim, zīmējat attēlu ar kodu vai pārskatāt ģenerētu attēlu |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | veidojat video vai animācijas filmu ar kodu vai ar uzvedni video ģenerēšanas modelim |
 
 Katra prasme ir viens Markdown fails, īsāks par 800 vārdiem, un tās avoti norādīti turpat blakus. Prasmes liek procesu pirms aizliegumiem: ar aizliegto pazīmju sarakstu vien modelis tikai pārslēdzās uz nākamo noklusējuma paradumu, tāpēc katra prasme sākas ar to, kas jādara, un beidzas ar aizsargiem pret pārmērīgu labošanu.
 
