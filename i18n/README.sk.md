@@ -45,6 +45,8 @@ Zručnosti sú napísané po anglicky. Agent sa nimi môže riadiť pri písaní
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | vytvárate alebo kontrolujete graf či diagram |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | píšete alebo zostavujete prezentáciu |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | odpovedáte v chate alebo v relácii agenta |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | píšete zadanie pre model generujúci obrázky, kreslíte obrázok pomocou kódu alebo kontrolujete vygenerovaný obrázok |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | vytvárate video alebo animovaný film, či už pomocou kódu, alebo zadaním pre model generujúci video |
 
 Každá zručnosť je jeden súbor Markdown s menej ako 800 slovami a zdroje má uvedené hneď vedľa. Zručnosti uprednostňujú postup pred zákazmi: samotný zoznam zakázaných vzorov len posunul model k jeho ďalšiemu predvolenému návyku, preto každá zručnosť začína tým, čo robiť, a končí poistkami proti skĺznutiu do opačného extrému.
 

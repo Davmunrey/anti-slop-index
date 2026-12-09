@@ -45,6 +45,8 @@ Dovednosti jsou napsané anglicky. Agent se jimi může řídit při psaní v li
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | vytváříte nebo kontrolujete graf či diagram |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | píšete nebo sestavujete prezentaci |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | odpovídáte v chatu nebo v relaci agenta |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | píšete zadání pro model generující obrázky, kreslíte obrázek pomocí kódu nebo kontrolujete vygenerovaný obrázek |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | vytváříte video nebo animovaný film, ať už pomocí kódu, nebo zadáním pro model generující video |
 
 Každá dovednost je jeden soubor Markdown o méně než 800 slovech a zdroje má uvedené hned vedle. Dovednosti dávají postupu přednost před zákazy: samotný seznam zakázaných vzorců jen posunul model k jeho dalšímu výchozímu zvyku, proto každá dovednost začíná tím, co dělat, a končí pojistkami proti sklouznutí do opačného extrému.
 

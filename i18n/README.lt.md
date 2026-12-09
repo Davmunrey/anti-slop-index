@@ -45,6 +45,8 @@ Kiekviena sritis turi atskirą puslapį anglų kalba, kuriame pateiktas kiekvien
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | kuriate ar peržiūrite grafiką ar diagramą |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | rašote ar kuriate skaidrių pateiktį |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | atsakinėjate pokalbyje ar agento sesijoje |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | rašote užklausą vaizdus generuojančiam modeliui, piešiate paveikslėlį kodu ar peržiūrite sugeneruotą vaizdą |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | kuriate vaizdo įrašą ar animacinį filmą kodu arba pateikdami užklausą vaizdo įrašus generuojančiam modeliui |
 
 Kiekvienas įgūdis yra vienas Markdown failas, trumpesnis nei 800 žodžių, o šalia jo nurodyti jo šaltiniai. Įgūdžiuose procesas eina pirma draudimų: vien draudžiamų šablonų sąrašas tik pastūmėjo modelį prie kito numatytojo įpročio, todėl kiekvienas įgūdis prasideda nuo to, ką daryti, ir baigiasi apsaugomis nuo perteklinio taisymo.
 

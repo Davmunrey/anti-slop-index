@@ -4,7 +4,7 @@
 
 Generated images with the familiar sheen, and field guides for spotting them.
 
-[All areas](README.md)
+[All areas](README.md) · Skill and scorer rules: [`anti-slop-images`](../skills/anti-slop-images/SKILL.md), [`images.json`](../scorer/rules/images.json)
 
 9 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
 

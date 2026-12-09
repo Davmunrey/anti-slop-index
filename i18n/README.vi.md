@@ -45,6 +45,8 @@ Các kỹ năng được viết bằng tiếng Anh. Agent có thể làm theo ch
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | tạo hoặc rà soát biểu đồ hay sơ đồ |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | viết hoặc dựng một bộ slide |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | trả lời trong một cuộc trò chuyện hoặc một phiên làm việc với agent |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | viết prompt cho mô hình tạo ảnh, vẽ hình bằng mã hoặc rà soát ảnh do mô hình tạo ra |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | làm video hoặc phim hoạt hình, dù dựng bằng mã hay tạo từ prompt cho mô hình tạo video |
 
 Mỗi kỹ năng là một tệp Markdown dưới 800 từ, có ghi nguồn ngay bên cạnh. Các kỹ năng đặt quy trình trước lệnh cấm: khi chỉ có một danh sách mẫu bị cấm, mô hình chỉ chuyển sang thói quen mặc định tiếp theo của nó, nên mỗi kỹ năng mở đầu bằng việc cần làm và kết thúc bằng các chốt chặn để tránh sửa quá tay.
 

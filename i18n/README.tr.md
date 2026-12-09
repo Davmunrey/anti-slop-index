@@ -45,6 +45,8 @@ Beceriler İngilizce yazılmıştır. Bir ajan, hangi dilde yazarsa yazsın bunl
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | bir grafik ya da diyagram hazırlarken veya gözden geçirirken |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | bir slayt sunumu yazarken ya da hazırlarken |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | bir sohbette ya da ajan oturumunda yanıt verirken |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | bir görsel üretim modeli için istem yazarken, kodla resim çizerken ya da üretilmiş bir görseli gözden geçirirken |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | ister kodla ister bir video üretim modeline istem vererek bir video ya da animasyon filmi hazırlarken |
 
 Her beceri, 800 kelimenin altında tek bir Markdown dosyasıdır ve kaynakları yanında belirtilir. Beceriler yasaklardan önce süreci anlatır: Yasaklı kalıpları tek başına listelemek, modeli sıradaki varsayılan kalıbına kaydırdı. Bu yüzden her beceri ne yapılacağıyla başlar ve aşırı düzeltmeye karşı önlemlerle biter.
 

@@ -45,6 +45,8 @@ Las skills están escritas en inglés. Un agente puede seguirlas escriba en el i
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | hagas o revises un gráfico o un diagrama |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | redactes o montes una presentación |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | respondas en un chat o en una sesión de agente |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | escribas una instrucción para un modelo de generación de imágenes, dibujes una imagen con código o revises una imagen generada |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | hagas un vídeo o una película de animación, con código o dando instrucciones a un modelo de generación de vídeo |
 
 Cada skill es un único archivo Markdown de menos de 800 palabras, con sus fuentes citadas al lado. Las skills anteponen el proceso a la prohibición: una lista de patrones prohibidos, por sí sola, empujaba al modelo hacia su siguiente hábito por defecto, así que cada skill empieza por lo que hay que hacer y termina con salvaguardas para no corregir de más.
 

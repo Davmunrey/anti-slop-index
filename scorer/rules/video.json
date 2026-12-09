@@ -1,0 +1,214 @@
+{
+  "domain": "video",
+  "unit": "words",
+  "about": "Prompts written for a video model, in a prompt file or in a string in code. The scorer never guesses this area from a file type: pass --domain video. A film built in code is scored by the code and design rules. Surface tells only. Pacing, cuts and sound can only be judged by watching the render.",
+  "rules": [
+    {
+      "id": "M001",
+      "title": "Quality tags in place of decisions",
+      "why": "Tags such as masterpiece, best quality, 8k or trending on ArtStation say nothing a model can act on. The sources ask for the light, the lens, the material and its wear instead, and one checks in its evals that the stack is gone.",
+      "phrases": [
+        "masterpiece",
+        "best quality",
+        "high quality",
+        "award-winning",
+        "award winning",
+        "trending on artstation",
+        "8k",
+        "uhd",
+        "4k wallpaper",
+        "ultra detailed",
+        "ultra-detailed",
+        "hyper detailed",
+        "hyper-detailed",
+        "insanely detailed",
+        "highly detailed",
+        "ultra realistic",
+        "ultra-realistic",
+        "octane render",
+        "unreal engine"
+      ],
+      "scope": "raw",
+      "weight": 1,
+      "sources": [
+        "Emily2040/nano-banana-image-skill",
+        "rakshazi/krea2-prompting",
+        "kiana-liang/universal-video-prompt-skill",
+        "threerocks/sweety-image-art-direction"
+      ],
+      "should_match": [
+        "A lighthouse at dusk, masterpiece, best quality, 8k, ultra detailed",
+        "Portrait of a chef, award-winning, trending on ArtStation, highly detailed, award winning light",
+        "Product shot of a watch, high quality, UHD, hyper-detailed, octane render, ultra realistic",
+        "Castle on a cliff, insanely detailed, unreal engine, 4k wallpaper, ultra-detailed, hyper detailed, ultra-realistic"
+      ],
+      "should_not_match": [
+        "A lighthouse at dusk, lit from the left by a low orange sun, from the beach on a 50 mm lens",
+        "A gallery wall hung with Dutch masterpieces in gilt frames",
+        "A detailed pencil sketch of a heron, 3840 by 2160 pixels"
+      ]
+    },
+    {
+      "id": "M002",
+      "title": "Praise words in place of what the shot shows",
+      "why": "A model cannot draw stunning or epic. The sources ask for what would make the shot strong instead: what is in frame, its scale, the light and the material.",
+      "phrases": [
+        "stunning",
+        "breathtaking",
+        "epic",
+        "mesmerizing",
+        "mesmerising",
+        "awe-inspiring",
+        "jaw-dropping",
+        "mind-blowing",
+        "visual feast",
+        "beautiful"
+      ],
+      "scope": "raw",
+      "weight": 1,
+      "sources": [
+        "OSideMedia/higgsfield-ai-prompt-skill",
+        "Emily2040/nano-banana-image-skill",
+        "wuyoscar/GPT-Image2-Skill",
+        "kiana-liang/universal-video-prompt-skill"
+      ],
+      "should_match": [
+        "A stunning, breathtaking view of an epic mountain range",
+        "A mesmerizing and awe-inspiring nebula, a visual feast",
+        "A jaw-dropping, mind-blowing beautiful city, mesmerising at night"
+      ],
+      "should_not_match": [
+        "A man in a red parka beside a glacier that fills the frame, for scale",
+        "An epicurean dinner table after the guests have left, candles burned low"
+      ]
+    },
+    {
+      "id": "M003",
+      "title": "A label where a camera or light setting belongs",
+      "why": "Cinematic, professional photography or dramatic lighting stand for choices the prompt does not make. Name the key light and its direction, the lens and the distance, as the sources ask.",
+      "phrases": [
+        "cinematic lighting",
+        "cinematic look",
+        "cinematic feel",
+        "cinematic shot",
+        "cinematic",
+        "professional photography",
+        "professional photo",
+        "professional photograph",
+        "dramatic lighting"
+      ],
+      "scope": "raw",
+      "weight": 1,
+      "sources": [
+        "Emily2040/nano-banana-image-skill",
+        "kiana-liang/universal-video-prompt-skill",
+        "OSideMedia/higgsfield-ai-prompt-skill",
+        "wuyoscar/GPT-Image2-Skill"
+      ],
+      "should_match": [
+        "A barista at work, cinematic lighting, professional photography",
+        "Cinematic shot of a train, cinematic look, dramatic lighting",
+        "Wedding portrait, cinematic feel, professional photo, cinematic, professional photograph"
+      ],
+      "should_not_match": [
+        "A barista at work, lit by a window on her left, 35 mm lens at chest height",
+        "A shelf of books on cinematography, framed at 2.39:1"
+      ]
+    },
+    {
+      "id": "M004",
+      "title": "Chinese labels in place of a visible choice",
+      "why": "电影感, 高级感 and 史诗感 stand in for action, light, composition and timing; two sources ask for those instead, and one lists the praise words that go with them.",
+      "regex": "电影感|高级感|史诗感|氛围拉满|超清|细节丰富|视觉盛宴|令人惊叹|震撼人心",
+      "flags": "",
+      "scope": "raw",
+      "weight": 1,
+      "sources": [
+        "CyberJ0605/cinematic-video-prompt-engineer-skill",
+        "threerocks/sweety-image-art-direction",
+        "OSideMedia/higgsfield-ai-prompt-skill"
+      ],
+      "should_match": [
+        "一位老人坐在窗边，电影感，高级感",
+        "史诗感的山谷，氛围拉满",
+        "超清，细节丰富的产品图",
+        "视觉盛宴，令人惊叹，震撼人心的城市夜景"
+      ],
+      "should_not_match": [
+        "一位老人坐在窗边，左侧窗光，暖色，五十毫米镜头",
+        "电影院门口排队的人群",
+        "高级工程师在白板前讲解"
+      ]
+    },
+    {
+      "id": "M005",
+      "title": "A copied negative list",
+      "why": "A long list of generic defects, such as bad hands, worst quality and extra fingers, is copied from prompt to prompt. The sources ask for the two or three risks this shot has. One or two of these words can name a real risk, so the first two in a short prompt are free.",
+      "phrases": [
+        "worst quality",
+        "low quality",
+        "lowres",
+        "bad anatomy",
+        "bad hands",
+        "bad proportions",
+        "extra fingers",
+        "missing fingers",
+        "fused fingers",
+        "extra limbs",
+        "extra arms",
+        "jpeg artifacts",
+        "deformed",
+        "disfigured",
+        "mutated",
+        "mutation",
+        "poorly drawn"
+      ],
+      "scope": "raw",
+      "weight": 0.5,
+      "allowance": 10,
+      "sources": [
+        "kiana-liang/universal-video-prompt-skill",
+        "CyberJ0605/cinematic-video-prompt-engineer-skill",
+        "wuyoscar/GPT-Image2-Skill",
+        "threerocks/sweety-image-art-direction",
+        "qkgecn93/portrait-prompt-director-skill"
+      ],
+      "should_match": [
+        "Negative prompt: worst quality, low quality, lowres, bad anatomy, bad hands, bad proportions",
+        "Avoid: extra fingers, missing fingers, fused fingers, extra limbs, extra arms, jpeg artifacts",
+        "No deformed, disfigured, mutated hands, no mutation, nothing poorly drawn"
+      ],
+      "should_not_match": [
+        "Avoid: glare on the shop window, a second person in frame",
+        "Keep both hands out of frame; the cup handle faces the camera"
+      ]
+    },
+    {
+      "id": "M006",
+      "title": "A promise where an instruction belongs",
+      "why": "Seamlessly, flawlessly or keep it consistent give the model nothing to do and the reviewer nothing to check. The sources ask for a visible end state, the timing of each move, or the audio and the speaker.",
+      "phrases": [
+        "seamlessly",
+        "effortlessly",
+        "flawlessly",
+        "flawless",
+        "keep it consistent",
+        "perfect lip sync"
+      ],
+      "scope": "raw",
+      "weight": 1,
+      "sources": [
+        "OSideMedia/higgsfield-ai-prompt-skill",
+        "kiana-liang/universal-video-prompt-skill"
+      ],
+      "should_match": [
+        "The camera glides seamlessly and effortlessly through the hall",
+        "A flawless dancer moves flawlessly; keep it consistent, perfect lip sync"
+      ],
+      "should_not_match": [
+        "A seamless loop of waves on shingle, ten seconds",
+        "The camera holds for two seconds, then pans left to the door"
+      ]
+    }
+  ]
+}

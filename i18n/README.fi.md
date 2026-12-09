@@ -45,6 +45,8 @@ Taidot on kirjoitettu englanniksi. Agentti voi noudattaa niitä, kirjoitti se mi
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | teet tai tarkistat kaavion tai diagrammin |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | kirjoitat tai rakennat diaesitystä |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | vastaat keskustelussa tai agenttiistunnossa |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | kirjoitat kehotteen kuvia tuottavalle mallille, piirrät kuvan koodilla tai tarkistat mallin tuottaman kuvan |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | teet videon tai animaatioelokuvan joko koodilla tai antamalla kehotteen videoita tuottavalle mallille |
 
 Jokainen taito on yksi alle 800 sanan Markdown-tiedosto, ja sen lähteet on mainittu sen rinnalla. Taidot asettavat toimintaohjeet kieltojen edelle: pelkkä kiellettyjen kaavojen luettelo sai mallin vain siirtymään seuraavaan oletustapaansa, joten jokainen taito alkaa siitä, mitä tehdä, ja päättyy suojiin ylikorjaamista vastaan.
 

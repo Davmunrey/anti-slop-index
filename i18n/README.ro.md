@@ -45,6 +45,8 @@ Abilitățile sunt scrise în engleză. Un agent le poate urma indiferent de lim
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | creați sau verificați un grafic ori o diagramă |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | scrieți sau construiți o prezentare |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | răspundeți într-un chat sau într-o sesiune cu un agent |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | scrieți un prompt pentru un model care generează imagini, desenați o imagine folosind cod sau verificați o imagine generată |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | realizați un videoclip sau un film de animație, fie folosind cod, fie printr-un prompt pentru un model care generează video |
 
 Fiecare abilitate este un singur fișier Markdown cu mai puțin de 800 de cuvinte, cu sursele menționate alături. Abilitățile pun procesul înaintea interdicțiilor: o simplă listă de tipare interzise împingea modelul spre următorul lui obicei implicit, așa că fiecare abilitate începe cu ce trebuie făcut și se încheie cu protecții împotriva căderii în extrema cealaltă.
 

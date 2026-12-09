@@ -45,6 +45,8 @@ A készségek angolul íródtak. Az ügynök akármilyen nyelven ír is, követh
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | grafikont vagy diagramot készítesz vagy nézel át |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | prezentációt írsz vagy állítasz össze |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | chatben vagy ügynöki munkamenetben válaszolsz |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | promptot írsz egy képgeneráló modellnek, kóddal rajzolsz képet, vagy generált képet nézel át |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | videót vagy animációs filmet készítesz, akár kóddal, akár egy videógeneráló modellnek adott prompttal |
 
 Minden készség egyetlen, 800 szónál rövidebb Markdown-fájl, mellette a források megjelölésével. A készségek a folyamatot a tiltások elé helyezik: a tiltott minták puszta listája a modellt csak a következő megszokott megoldása felé terelte, ezért minden készség azzal kezdődik, mit kell tenni, és azzal zárul, hogyan ne essen át a modell a ló túloldalára.
 

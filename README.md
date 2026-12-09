@@ -37,8 +37,8 @@ Each area has its own page with every entry, what it does and our verdict on it.
 | [Shipping and launch](index/shipping.md) | 24 | [prodlint/prodlint](https://github.com/prodlint/prodlint) | [`anti-slop-shipping`](skills/anti-slop-shipping/SKILL.md) · [`shipping.json`](scorer/rules/shipping.json) |
 | [Charts and diagrams](index/dataviz.md) | 19 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) · [`dataviz.json`](scorer/rules/dataviz.json) |
 | [Slides](index/slides.md) | 15 | [anthropics/skills: pptx](https://github.com/anthropics/skills/tree/HEAD/skills/pptx) | [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) · [`slides.json`](scorer/rules/slides.json) |
-| [Images](index/images.md) | 9 | [yanliudesign/mono-color-skill](https://github.com/yanliudesign/mono-color-skill) | none yet |
-| [Video and motion](index/video.md) | 12 | [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) | none yet |
+| [Images](index/images.md) | 9 | [yanliudesign/mono-color-skill](https://github.com/yanliudesign/mono-color-skill) | [`anti-slop-images`](skills/anti-slop-images/SKILL.md) · [`images.json`](scorer/rules/images.json) |
+| [Video and motion](index/video.md) | 12 | [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) | [`anti-slop-video`](skills/anti-slop-video/SKILL.md) · [`video.json`](scorer/rules/video.json) |
 | [Agent reply style](index/chat-style.md) | 16 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | [`anti-slop-chat-style`](skills/anti-slop-chat-style/SKILL.md) · [`chat-style.json`](scorer/rules/chat-style.json) |
 | [Measurement](index/measurement.md) | 18 | [sam-paech/slop-forensics](https://github.com/sam-paech/slop-forensics) | none yet |
 | [Defences](index/defences.md) | 21 | [llvm/llvm-project: AIToolPolicy.md](https://github.com/llvm/llvm-project/tree/HEAD/llvm/docs/AIToolPolicy.md) | none yet |
@@ -57,8 +57,10 @@ Each area has its own page with every entry, what it does and our verdict on it.
 | [`anti-slop-code`](skills/anti-slop-code/SKILL.md) | writing, editing or reviewing code | 660 |
 | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) | making or reviewing a chart, plot, dashboard figure or diagram | 765 |
 | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) | designing or building a web page, app screen or component | 798 |
+| [`anti-slop-images`](skills/anti-slop-images/SKILL.md) | writing a prompt for an image model, drawing a picture in code, or reviewing a generated image | 719 |
 | [`anti-slop-shipping`](skills/anti-slop-shipping/SKILL.md) | building an app or feature that real users will reach, or when asked whether one is ready to launch | 752 |
 | [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) | writing or building a slide deck or presentation in any format | 696 |
+| [`anti-slop-video`](skills/anti-slop-video/SKILL.md) | making a video or an animated film, built in code or prompted from a video model | 656 |
 | [`anti-slop-writing`](skills/anti-slop-writing/SKILL.md) | writing or editing prose that people will read, such as documents, emails, posts, READMEs and reports | 793 |
 
 <!-- skills:end -->

@@ -45,6 +45,8 @@ Alla skills är skrivna på engelska. En agent kan följa dem oavsett vilket spr
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | gör eller granskar ett diagram eller en figur |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | skriver eller bygger en presentation |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | svarar i en chatt eller en agentsession |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | skriver en prompt till en bildgenererande modell, ritar en bild med kod eller granskar en genererad bild |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | gör en video eller en animerad film, antingen med kod eller med en prompt till en videogenererande modell |
 
 Varje skill är en enda Markdown-fil på under 800 ord, med källorna redovisade bredvid. De sätter arbetssätt före förbud: en lista med förbjudna mönster fick på egen hand bara modellen att gå vidare till sitt nästa standardval, så varje skill börjar med vad du ska göra och slutar med spärrar mot överkorrigering.
 

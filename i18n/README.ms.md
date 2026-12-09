@@ -45,6 +45,8 @@ Skill ini ditulis dalam bahasa Inggeris. Ejen boleh mengikutinya semasa menulis 
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | menghasilkan atau menyemak carta atau rajah |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | menulis atau menyediakan set slaid |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | membalas dalam sesi sembang atau sesi ejen |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | menulis prompt untuk model penjana imej, melukis gambar menggunakan kod atau menyemak imej yang dijana oleh model |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | menghasilkan video atau filem animasi, sama ada dengan kod atau melalui prompt kepada model penjana video |
 
 Setiap skill ialah satu fail Markdown yang kurang daripada 800 patah perkataan, dengan kredit kepada sumbernya diletakkan di sebelahnya. Skill ini mendahulukan proses berbanding larangan: senarai corak terlarang semata-mata hanya mengalihkan model kepada tabiat lalai yang berikutnya, jadi setiap skill bermula dengan perkara yang perlu dilakukan dan berakhir dengan langkah berjaga-jaga terhadap pembetulan yang berlebihan.
 

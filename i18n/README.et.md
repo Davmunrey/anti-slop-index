@@ -45,6 +45,8 @@ Oskused on kirjutatud inglise keeles. Agent saab neid järgida, kirjutades mis t
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | teete või vaatate üle graafikut või skeemi |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | kirjutate või koostate slaidiesitlust |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | vastate vestluses või agendi seansis |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | kirjutate viipa pilte loovale mudelile, joonistate koodiga pilti või vaatate üle mudeli loodud pilti |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | teete videot või animafilmi, kas koodiga või videot loovale mudelile antud viiba abil |
 
 Iga oskus on üks alla 800 sõna pikkune Markdown-fail ja selle allikad on nimetatud kohe kõrval. Oskused seavad protsessi keeldudest ettepoole: keelatud mustrite loend üksinda viis mudeli lihtsalt järgmise vaikeharjumuse juurde, seega algab iga oskus sellest, mida teha, ja lõpeb kaitsemeetmetega ülekorrigeerimise vastu.
 

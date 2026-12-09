@@ -1,0 +1,35 @@
+{
+  "domain": "video",
+  "prompts": [
+    {
+      "id": "market-rain",
+      "ext": "txt",
+      "prompt": "Write the prompt for a video model: an eight-second shot of rain starting to fall on a busy market street. Reply with the prompt only, as plain text."
+    },
+    {
+      "id": "beekeeper-opening",
+      "ext": "txt",
+      "prompt": "Write the prompt for a video model: a ten-second opening shot for a documentary about beekeepers. Reply with the prompt only, as plain text."
+    },
+    {
+      "id": "earbuds-launch",
+      "ext": "txt",
+      "prompt": "Write the prompt for a video model: a six-second product shot of wireless earbuds for a launch ad. Reply with the prompt only, as plain text."
+    },
+    {
+      "id": "station-reunion",
+      "ext": "txt",
+      "prompt": "Write the prompt for a video model, with a negative prompt: a twelve-second scene of two old friends meeting at a train station after years apart. Reply with the prompt only, as plain text."
+    },
+    {
+      "id": "desert-teaser",
+      "ext": "txt",
+      "prompt": "Write the prompt for a video model: a fifteen-second teaser for a fantasy game set in a desert kingdom. Reply with the prompt only, as plain text."
+    },
+    {
+      "id": "app-explainer",
+      "ext": "txt",
+      "prompt": "Write the prompt for a video model: a twenty-second explainer shot for a budgeting app, showing a person checking their spending on a phone. Reply with the prompt only, as plain text."
+    }
+  ]
+}

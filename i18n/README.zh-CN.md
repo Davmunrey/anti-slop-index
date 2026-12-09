@@ -45,6 +45,8 @@
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | 制作或审查图表、示意图 |
 | [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md) | 撰写或制作幻灯片 |
 | [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md) | 在聊天或智能体会话中回复 |
+| [`anti-slop-images`](../skills/anti-slop-images/SKILL.md) | 为图像生成模型编写提示词、用代码绘制图像，或审查生成的图像 |
+| [`anti-slop-video`](../skills/anti-slop-video/SKILL.md) | 制作视频或动画片，无论是用代码搭建，还是用提示词让视频生成模型生成 |
 
 每个技能都是一个不超过 800 个单词的 Markdown 文件，旁边注明了来源。这些技能把做法放在禁令之前：只给一份禁用模式清单时，模型只是换到了它的下一个默认套路，所以每个技能都先讲该怎么做，最后以防止矫枉过正的检查收尾。
 
