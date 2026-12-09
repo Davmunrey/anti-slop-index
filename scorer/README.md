@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: Davmunrey/anti-slop-index@v0.5.0
+      - uses: Davmunrey/anti-slop-index@v0.6.0
         with:
           paths: docs/ README.md
           max-score: "8"
@@ -50,7 +50,7 @@ As a [pre-commit](https://pre-commit.com) hook, in `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/Davmunrey/anti-slop-index
-    rev: v0.5.0
+    rev: v0.6.0
     hooks:
       - id: slop-score
         files: ^docs/
@@ -60,7 +60,7 @@ repos:
 As a command, installed with pip:
 
 ```bash
-pip install git+https://github.com/Davmunrey/anti-slop-index@v0.5.0
+pip install git+https://github.com/Davmunrey/anti-slop-index@v0.6.0
 slop-score draft.md
 ```
 
@@ -78,7 +78,7 @@ In the Action, pass the pull request's base. The scorer needs the history to fin
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: Davmunrey/anti-slop-index@v0.5.0
+      - uses: Davmunrey/anti-slop-index@v0.6.0
         with:
           paths: docs/ README.md
           changed-since: ${{ github.event.pull_request.base.sha }}

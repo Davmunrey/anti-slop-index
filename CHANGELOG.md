@@ -2,7 +2,7 @@
 
 Changes a reader of the index or a user of the skills would notice. Dates are year, month, day.
 
-## Unreleased
+## 0.6.0 (2026-12-09)
 
 - Two new skills, `anti-slop-images` and `anti-slop-video`, for prompts written for an image or video model, pictures drawn in code, films built in code, and the review of what comes back. Every line rests on two independent sources among the 21 repositories read for them, one of which adapts another, and each skill's `SOURCES.md` records where the sources disagree and what was cut for lack of a second source. Interface motion stays in the design skill.
 - Scorer rules for the two areas, five for images and six for video: quality tags, praise words, labels where a light or camera setting belongs, the same labels in Chinese, a copied list of negatives, and for video, promises such as `seamless` or `flawless`. A prompt file looks like any other text, so the scorer never picks these areas itself: pass `--domain images` or `--domain video`.
