@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overview — Fernhill Goods Admin</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --panel: #ffffff;
+    --text: #1d2330;
+    --muted: #677086;
+    --border: #e3e6ec;
+    --sidebar: #1b2130;
+    --sidebar-text: #aab2c5;
+    --primary: #3b6ef5;
+    --primary-soft: #e9effe;
+    --up: #1f8a5b;
+    --up-soft: #e3f4ec;
+    --down: #c4422f;
+    --down-soft: #fbe9e6;
+    --warn: #b7791f;
+    --warn-soft: #fdf3e1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 232px 1fr;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--sidebar);
+    color: var(--sidebar-text);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 0 8px;
+  }
+  .brand-icon {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: #4d7cf7;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+  }
+  .nav-group h4 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #6d7690;
+    padding: 0 10px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .nav-group ul { list-style: none; }
+  .nav-group a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .nav-group a:hover { background: #262e40; color: #fff; }
+  .nav-group a.active { background: #2c3550; color: #fff; }
+  .count {
+    background: #343e58;
+    color: #dbe1ee;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 10px;
+  }
+  .sidebar-foot {
+    margin-top: auto;
+    border-top: 1px solid #2a3244;
+    padding: 14px 10px 0;
+    font-size: 13px;
+  }
+  .sidebar-foot strong { color: #fff; display: block; }
+
+  /* Main */
+  main { padding: 24px 32px 48px; min-width: 0; }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .topbar h1 { font-size: 22px; }
+  .topbar p { color: var(--muted); }
+  .controls { display: flex; gap: 8px; align-items: center; }
+  .segmented {
+    display: inline-flex;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .segmented button {
+    border: 0;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font: inherit;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .segmented button.on { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  /* KPI cards */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .kpi { padding: 18px 20px; }
+  .kpi .label { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+  .kpi .value {
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .kpi .delta {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .delta.up { color: var(--up); background: var(--up-soft); }
+  .delta.down { color: var(--down); background: var(--down-soft); }
+  .kpi .vs { color: var(--muted); font-size: 12px; margin-left: 6px; }
+
+  /* Grid rows */
+  .row {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .row-2-1 { grid-template-columns: 2fr 1fr; }
+  .row-3-2 { grid-template-columns: 3fr 2fr; }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-head h2 { font-size: 15px; }
+  .card-head a { color: var(--primary); text-decoration: none; font-size: 13px; font-weight: 600; }
+  .card-head .meta { color: var(--muted); font-size: 13px; }
+  .card-body { padding: 20px; }
+
+  /* Revenue chart */
+  .legend { display: flex; gap: 16px; color: var(--muted); font-size: 12px; }
+  .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    margin-right: 6px;
+    vertical-align: -1px;
+  }
+  .legend .cur::before { background: var(--primary); }
+  .legend .prev::before { background: #c9d3ea; }
+
+  .chart { width: 100%; height: 240px; display: block; }
+  .chart text { font-size: 11px; fill: var(--muted); font-family: inherit; }
+
+  /* Channel breakdown */
+  .bars { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .bars .top { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .bars .top span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .track { height: 8px; border-radius: 4px; background: #eef0f4; overflow: hidden; }
+  .fill { height: 100%; border-radius: 4px; background: var(--primary); }
+  .summary-line {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+    padding-top: 14px;
+    color: var(--muted);
+  }
+  .summary-line strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    background: #fafbfc;
+  }
+  td {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #fafbfd; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  th.num { text-align: right; }
+
+  .product { display: flex; align-items: center; gap: 12px; }
+  .thumb {
+    width: 36px; height: 36px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .product small { display: block; color: var(--muted); font-size: 12px; }
+  .rank { color: var(--muted); width: 28px; }
+  .stock-low { color: var(--warn); font-weight: 600; }
+
+  .status {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .s-paid { background: var(--up-soft); color: var(--up); }
+  .s-pending { background: var(--warn-soft); color: var(--warn); }
+  .s-shipped { background: var(--primary-soft); color: var(--primary); }
+  .s-refunded { background: var(--down-soft); color: var(--down); }
+  .order-id { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13px; }
+  .customer small { display: block; color: var(--muted); font-size: 12px; }
+
+  /* Attention list */
+  .todo { list-style: none; }
+  .todo li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .todo li:last-child { border-bottom: 0; }
+  .todo .pill {
+    min-width: 32px;
+    text-align: center;
+    font-weight: 700;
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .todo p { color: var(--muted); font-size: 13px; }
+  .todo a { color: var(--primary); text-decoration: none; font-weight: 600; font-size: 13px; margin-left: auto; white-space: nowrap; }
+
+  @media (max-width: 1100px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .row-2-1, .row-3-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    main { padding: 20px 16px; }
+    .kpis { grid-template-columns: 1fr; }
+    .table-scroll { overflow-x: auto; }
+    .table-scroll table { min-width: 560px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-icon">F</span>Fernhill Goods</div>
+
+    <nav class="nav-group">
+      <h4>Store</h4>
+      <ul>
+        <li><a href="#" class="active">Overview</a></li>
+        <li><a href="#">Orders <span class="count">12</span></a></li>
+        <li><a href="#">Products</a></li>
+        <li><a href="#">Inventory <span class="count">3</span></a></li>
+        <li><a href="#">Customers</a></li>
+        <li><a href="#">Discounts</a></li>
+      </ul>
+    </nav>
+
+    <nav class="nav-group">
+      <h4>Insights</h4>
+      <ul>
+        <li><a href="#">Reports</a></li>
+        <li><a href="#">Payouts</a></li>
+      </ul>
+    </nav>
+
+    <nav class="nav-group">
+      <h4>Settings</h4>
+      <ul>
+        <li><a href="#">Shipping</a></li>
+        <li><a href="#">Payments</a></li>
+        <li><a href="#">Staff</a></li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-foot">
+      <strong>Hannah Ortiz</strong>
+      Owner
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1>Overview</h1>
+        <p>1–30 November 2026 compared with 1–31 October 2026</p>
+      </div>
+      <div class="controls">
+        <div class="segmented" role="group" aria-label="Date range">
+          <button type="button">Today</button>
+          <button type="button">7 days</button>
+          <button type="button" class="on">30 days</button>
+          <button type="button">12 months</button>
+        </div>
+        <button type="button" class="btn">Export</button>
+      </div>
+    </div>
+
+    <section class="kpis">
+      <div class="card kpi">
+        <div class="label">Revenue</div>
+        <div class="value">$48,215</div>
+        <span class="delta up">▲ 12.4%</span><span class="vs">vs $42,894</span>
+      </div>
+      <div class="card kpi">
+        <div class="label">Orders</div>
+        <div class="value">1,036</div>
+        <span class="delta up">▲ 8.1%</span><span class="vs">vs 958</span>
+      </div>
+      <div class="card kpi">
+        <div class="label">Average order value</div>
+        <div class="value">$46.54</div>
+        <span class="delta up">▲ 4.0%</span><span class="vs">vs $44.77</span>
+      </div>
+      <div class="card kpi">
+        <div class="label">Conversion rate</div>
+        <div class="value">2.31%</div>
+        <span class="delta down">▼ 0.2 pts</span><span class="vs">vs 2.51%</span>
+      </div>
+    </section>
+
+    <section class="row row-2-1">
+      <div class="card">
+        <div class="card-head">
+          <h2>Revenue by day</h2>
+          <div class="legend"><span class="cur">November</span><span class="prev">October</span></div>
+        </div>
+        <div class="card-body">
+          <svg class="chart" viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Line chart of daily revenue for November, mostly between $1,200 and $2,400, rising toward Black Friday on 27 November">
+            <!-- gridlines -->
+            <g stroke="#eceef3" stroke-width="1">
+              <line x1="44" y1="20" x2="630" y2="20"/>
+              <line x1="44" y1="70" x2="630" y2="70"/>
+              <line x1="44" y1="120" x2="630" y2="120"/>
+              <line x1="44" y1="170" x2="630" y2="170"/>
+              <line x1="44" y1="210" x2="630" y2="210"/>
+            </g>
+            <!-- y labels -->
+            <text x="36" y="24" text-anchor="end">$4k</text>
+            <text x="36" y="74" text-anchor="end">$3k</text>
+            <text x="36" y="124" text-anchor="end">$2k</text>
+            <text x="36" y="174" text-anchor="end">$1k</text>
+            <text x="36" y="214" text-anchor="end">$0</text>
+            <!-- x labels -->
+            <text x="44" y="232">1 Nov</text>
+            <text x="180" y="232">8 Nov</text>
+            <text x="316" y="232">15 Nov</text>
+            <text x="452" y="232">22 Nov</text>
+            <text x="606" y="232" text-anchor="end">30 Nov</text>
+            <!-- previous period -->
+            <polyline fill="none" stroke="#c9d3ea" stroke-width="2"
+              points="44,148 64,140 84,152 104,146 124,138 144,130 164,142 184,150 204,144 224,136 244,140 264,132 284,146 304,150 324,138 344,134 364,142 384,136 404,128 424,140 444,146 464,134 484,130 504,138 524,126 544,132 564,140 584,136 604,130 624,134"/>
+            <!-- area current -->
+            <polygon fill="#3b6ef5" fill-opacity="0.08"
+              points="44,210 44,140 64,132 84,146 104,128 124,124 144,118 164,134 184,140 204,126 224,120 244,128 264,116 284,130 304,136 324,122 344,114 364,124 384,112 404,106 424,118 444,110 464,96 484,88 504,62 524,30 544,48 564,70 584,92 604,104 624,98 624,210"/>
+            <!-- current period -->
+            <polyline fill="none" stroke="#3b6ef5" stroke-width="2.5" stroke-linejoin="round"
+              points="44,140 64,132 84,146 104,128 124,124 144,118 164,134 184,140 204,126 224,120 244,128 264,116 284,130 304,136 324,122 344,114 364,124 384,112 404,106 424,118 444,110 464,96 484,88 504,62 524,30 544,48 564,70 584,92 604,104 624,98"/>
+            <circle cx="524" cy="30" r="4" fill="#fff" stroke="#3b6ef5" stroke-width="2"/>
+            <text x="532" y="22" style="fill:#1d2330;font-weight:600">27 Nov · $3,620</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Sales by channel</h2>
+          <span class="meta">Last 30 days</span>
+        </div>
+        <div class="card-body">
+          <ul class="bars">
+            <li>
+              <div class="top"><span>Online store</span><span>$31,340</span></div>
+              <div class="track"><div class="fill" style="width:65%"></div></div>
+            </li>
+            <li>
+              <div class="top"><span>Instagram Shop</span><span>$9,160</span></div>
+              <div class="track"><div class="fill" style="width:19%; background:#7a8ff0"></div></div>
+            </li>
+            <li>
+              <div class="top"><span>Etsy</span><span>$5,305</span></div>
+              <div class="track"><div class="fill" style="width:11%; background:#a7b5f3"></div></div>
+            </li>
+            <li>
+              <div class="top"><span>Market stall (POS)</span><span>$2,410</span></div>
+              <div class="track"><div class="fill" style="width:5%; background:#c9d3ea"></div></div>
+            </li>
+          </ul>
+          <div class="summary-line"><span>Returning customers</span><strong>38% of orders</strong></div>
+          <div class="summary-line" style="margin-top:0; border-top:0; padding-top:8px"><span>Refunds</span><strong>$612 (1.3%)</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="row row-3-2">
+      <div class="card">
+        <div class="card-head">
+          <h2>Top products</h2>
+          <a href="#">All products →</a>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                <th>Product</th>
+                <th class="num">Units</th>
+                <th class="num">Revenue</th>
+                <th class="num">In stock</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="rank">1</td>
+                <td><div class="product"><span class="thumb" style="background:#d9c3a5"></span><div>Linen tea towel set<small>Natural · 3-pack</small></div></div></td>
+                <td class="num">214</td>
+                <td class="num">$6,206</td>
+                <td class="num">128</td>
+              </tr>
+              <tr>
+                <td class="rank">2</td>
+                <td><div class="product"><span class="thumb" style="background:#8aa58e"></span><div>Stoneware mug<small>Sage · 350 ml</small></div></div></td>
+                <td class="num">187</td>
+                <td class="num">$4,488</td>
+                <td class="num stock-low">9</td>
+              </tr>
+              <tr>
+                <td class="rank">3</td>
+                <td><div class="product"><span class="thumb" style="background:#c98c6b"></span><div>Beeswax candle, tall<small>Unscented · pair</small></div></div></td>
+                <td class="num">163</td>
+                <td class="num">$3,097</td>
+                <td class="num">74</td>
+              </tr>
+              <tr>
+                <td class="rank">4</td>
+                <td><div class="product"><span class="thumb" style="background:#6f7f9c"></span><div>Wool throw<small>Slate · 130 × 170 cm</small></div></div></td>
+                <td class="num">31</td>
+                <td class="num">$2,945</td>
+                <td class="num stock-low">4</td>
+              </tr>
+              <tr>
+                <td class="rank">5</td>
+                <td><div class="product"><span class="thumb" style="background:#e3d6b8"></span><div>Olive wood spoon<small>Small</small></div></div></td>
+                <td class="num">142</td>
+                <td class="num">$1,846</td>
+                <td class="num">56</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Needs attention</h2>
+        </div>
+        <ul class="todo">
+          <li>
+            <span class="pill" style="background:var(--warn-soft);color:var(--warn)">12</span>
+            <div><strong>Orders to fulfil</strong><p>Oldest placed 2 days ago</p></div>
+            <a href="#">Fulfil</a>
+          </li>
+          <li>
+            <span class="pill" style="background:var(--down-soft);color:var(--down)">3</span>
+            <div><strong>Products low on stock</strong><p>Stoneware mug, wool throw, gift card box</p></div>
+            <a href="#">Restock</a>
+          </li>
+          <li>
+            <span class="pill" style="background:var(--primary-soft);color:var(--primary)">2</span>
+            <div><strong>Return requests</strong><p>Waiting for your approval</p></div>
+            <a href="#">Review</a>
+          </li>
+          <li>
+            <span class="pill" style="background:#eef0f4;color:var(--muted)">1</span>
+            <div><strong>Payout on hold</strong><p>$1,280 · bank details need checking</p></div>
+            <a href="#">Open</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Recent orders</h2>
+        <a href="#">All orders →</a>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th class="num">Items</th>
+              <th class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="order-id">#10482</td>
+              <td class="customer">Priya Raman<small>Leeds, UK</small></td>
+              <td>30 Nov, 16:42</td>
+              <td><span class="status s-paid">Paid</span></td>
+              <td class="num">3</td>
+              <td class="num">$84.00</td>
+            </tr>
+            <tr>
+              <td class="order-id">#10481</td>
+              <td class="customer">Tom Becker<small>Hamburg, DE</small></td>
+              <td>30 Nov, 15:10</td>
+              <td><span class="status s-pending">Pending</span></td>
+              <td class="num">1</td>
+              <td class="num">$95.00</td>
+            </tr>
+            <tr>
+              <td class="order-id">#10480</td>
+              <td class="customer">Lucía Fernández<small>Valencia, ES</small></td>
+              <td>30 Nov, 13:55</td>
+              <td><span class="status s-shipped">Shipped</span></td>
+              <td class="num">2</td>
+              <td class="num">$52.50</td>
+            </tr>
+            <tr>
+              <td class="order-id">#10479</td>
+              <td class="customer">James O'Neill<small>Dublin, IE</small></td>
+              <td>30 Nov, 11:08</td>
+              <td><span class="status s-shipped">Shipped</span></td>
+              <td class="num">4</td>
+              <td class="num">$121.00</td>
+            </tr>
+            <tr>
+              <td class="order-id">#10478</td>
+              <td class="customer">Amara Okafor<small>London, UK</small></td>
+              <td>29 Nov, 19:31</td>
+              <td><span class="status s-refunded">Refunded</span></td>
+              <td class="num">1</td>
+              <td class="num">$24.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+</div>
+</body>
+</html>

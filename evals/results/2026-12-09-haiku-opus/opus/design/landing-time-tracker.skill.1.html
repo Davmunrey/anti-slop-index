@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stint: time tracking for freelancers</title>
+<meta name="description" content="Stint runs one clock at a time. Switch projects with a tap and invoice from the record, not from memory.">
+<!--
+  Direction
+  Subject: a freelancer's billable week. Sources: the accountant's ledger pad and the chess clock.
+  Colour: ledger green #f0f3e8 (page), rule green #cbd8c3 (lines), ink #1e2a23 (text, pressed keys),
+          margin red #b8322a (the one accent: the running clock, the main button, the ledger margin).
+  Type: Barlow for reading, Barlow Semi Condensed for headings and times. A road-sign grotesk with
+        tabular figures, so durations line up in columns and read at a glance.
+  Layout: left-aligned copy beside a working clock. Features as ruled ledger rows, not cards.
+  Signature moment: the clock demo. One project runs at a time, and switching closes the last entry.
+
+  Gaps to fill: pricing, screenshots of the real app, a logo, and the product name (Stint is a working name).
+  Confirm every feature under "What happens to your hours" before launch.
+  Not yet rendered or checked in a browser.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Colour: neutrals carry structure; margin red is the only accent. */
+  --paper: #f0f3e8;
+  --sheet: #f9fbf5;
+  --rule: #cbd8c3;
+  --rule-strong: #9db394;
+  --ink: #1e2a23;
+  --ink-soft: #4b5a51;
+  --red: #b8322a;
+  --red-deep: #962820;
+
+  --text: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --figures: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+
+  /* Type: each step at least 1.25 times the last */
+  --t-small: 0.875rem;
+  --t-body: 1.125rem;
+  --t-lead: 1.4375rem;
+  --t-h3: 1.4375rem;
+  --t-h2: clamp(1.875rem, 1.45rem + 1.6vw, 2.5rem);
+  --t-h1: clamp(2.625rem, 1.7rem + 3.9vw, 4.5rem);
+  --t-clock: clamp(1.875rem, 1.6rem + 1vw, 2.25rem);
+
+  /* Space: one scale, used unevenly on purpose */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2.25rem;
+  --s7: 3.5rem;
+  --s8: 5rem;
+  --s9: 7.5rem;
+
+  --radius: 4px;
+  --measure: 62ch;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--t-body)/1.55 var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+[hidden] { display: none !important; }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { color: var(--red); }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+h1, h2, h3 {
+  margin: 0;
+  font-family: var(--figures);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+p { margin: 0; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  left: var(--s4);
+  top: -4rem;
+  z-index: 10;
+  padding: var(--s2) var(--s4);
+  background: var(--ink);
+  color: var(--sheet);
+}
+.skip:focus { top: var(--s4); }
+
+.wrap { width: min(100% - 3rem, 72rem); margin-inline: auto; }
+
+/* Header */
+.site-head { border-bottom: 1px solid var(--rule); }
+.site-head .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  min-height: 4.5rem;
+  padding-block: var(--s3);
+}
+.mark {
+  font-family: var(--figures);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+}
+.nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin-left: auto; }
+.nav a:not(.btn) { color: var(--ink-soft); text-decoration: none; }
+.nav a:not(.btn):hover { color: var(--ink); text-decoration: underline; }
+@media (max-width: 52rem) { .nav .optional { display: none; } }
+@media (max-width: 30rem) { .nav .head-cta { display: none; } }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 var(--s5);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font: 600 1rem/1.2 var(--text);
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-primary { background: var(--red); color: #fff; }
+.btn-primary:hover { background: var(--red-deep); color: #fff; }
+.btn-quiet { font-weight: 600; color: var(--ink); }
+
+/* Hero */
+.hero { padding-block: var(--s8) var(--s9); }
+.hero > .wrap { display: grid; gap: var(--s7); align-items: start; }
+@media (min-width: 62rem) {
+  .hero > .wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s8); }
+  .hero-copy { padding-top: var(--s6); }
+}
+.hero h1 { font-size: var(--t-h1); font-weight: 700; max-width: 12ch; }
+.lead { margin-top: var(--s5); max-width: 38ch; font-size: var(--t-lead); line-height: 1.45; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s5); margin-top: var(--s6); }
+
+/* The clock: the one signature moment */
+.clock {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: var(--s5) var(--s5) var(--s4);
+}
+.clock h2 { font-size: var(--t-h3); }
+.clock-head p { margin-top: var(--s2); max-width: 48ch; color: var(--ink-soft); }
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--s3);
+  margin-top: var(--s5);
+}
+.key {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+  min-height: 8rem;
+  padding: var(--s4);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 3px 0 var(--rule-strong);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 90ms ease-out;
+}
+.key:hover { border-color: var(--ink-soft); }
+.key[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+  box-shadow: none;
+  transform: translateY(3px);
+}
+.key[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 5px;
+  background: var(--red);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.key-name { font-weight: 600; line-height: 1.25; }
+.key-state { font-size: var(--t-small); color: var(--ink-soft); }
+.key[aria-pressed="true"] .key-state { color: #f3b3ab; }
+.key-time {
+  margin-top: auto;
+  padding-top: var(--s3);
+  font-family: var(--figures);
+  font-size: var(--t-clock);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.clock-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s4);
+  margin-top: var(--s5);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--rule);
+}
+.total { color: var(--ink-soft); }
+.total strong {
+  margin-left: var(--s2);
+  font-family: var(--figures);
+  font-size: var(--t-h3);
+  font-weight: 600;
+  color: var(--ink);
+}
+.stop {
+  min-height: 2.5rem;
+  padding: 0 var(--s4);
+  background: none;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font: 600 1rem/1 var(--text);
+  cursor: pointer;
+}
+.stop:disabled { border-color: var(--rule-strong); color: var(--ink-soft); cursor: not-allowed; }
+.noscript { margin-top: var(--s4); color: var(--ink-soft); }
+
+/* Ledger tables: the red double rule is the pad's margin line */
+.table-wrap { margin-top: var(--s5); overflow-x: auto; border-left: 6px double var(--red); }
+.ledger { width: 100%; border-collapse: collapse; font-family: var(--figures); font-size: var(--t-body); }
+.ledger th, .ledger td {
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  white-space: nowrap;
+}
+.ledger thead th {
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--ink-soft);
+  border-bottom-color: var(--rule-strong);
+}
+.ledger .num { text-align: right; }
+.ledger .empty td {
+  padding-block: var(--s4);
+  font-family: var(--text);
+  color: var(--ink-soft);
+  white-space: normal;
+}
+.ledger tfoot th, .ledger tfoot td { border-top: 2px solid var(--ink); border-bottom: 0; font-weight: 600; }
+
+/* Sections */
+.section { padding-block: var(--s9) var(--s8); border-top: 1px solid var(--rule); }
+.section h2 { font-size: var(--t-h2); max-width: 22ch; }
+.section .intro { margin-top: var(--s4); max-width: var(--measure); }
+.section .intro + .intro { margin-top: var(--s3); color: var(--ink-soft); }
+
+.facts { margin: var(--s7) 0 0; border-top: 1px solid var(--rule-strong); }
+.facts > div {
+  display: grid;
+  gap: var(--s2) var(--s7);
+  padding-block: var(--s5) var(--s5);
+  border-bottom: 1px solid var(--rule);
+}
+@media (min-width: 48rem) { .facts > div { grid-template-columns: 19rem minmax(0, 1fr); } }
+.facts dt { font-family: var(--figures); font-size: var(--t-h3); font-weight: 600; line-height: 1.2; }
+.facts dd { margin: 0; max-width: var(--measure); }
+
+.split { display: grid; gap: var(--s7); align-items: start; }
+@media (min-width: 62rem) { .split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s8); } }
+
+.invoice {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: var(--s6) var(--s5) var(--s5);
+}
+.invoice-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s4); }
+.invoice h3 { font-size: var(--t-h3); }
+.rate { display: flex; align-items: center; gap: var(--s2); color: var(--ink-soft); }
+.rate input {
+  width: 6.5rem;
+  min-height: 2.5rem;
+  padding: 0 var(--s3);
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  font: 500 1rem var(--figures);
+  text-align: right;
+}
+.invoice .note { margin-top: var(--s4); font-size: var(--t-small); color: var(--ink-soft); }
+
+.gap {
+  margin-top: var(--s6);
+  max-width: 44rem;
+  padding: var(--s5);
+  border: 2px dashed var(--rule-strong);
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+}
+.gap strong { color: var(--ink); }
+
+.closing { padding-block: var(--s8) var(--s9); border-top: 1px solid var(--rule); }
+.closing h2 { font-size: var(--t-h2); max-width: 18ch; }
+.closing .actions { margin-top: var(--s5); }
+
+.site-foot { padding-block: var(--s6); border-top: 1px solid var(--rule); font-size: var(--t-small); color: var(--ink-soft); }
+.site-foot .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s6); }
+.site-foot nav { display: flex; flex-wrap: wrap; gap: var(--s5); margin-left: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="mark" href="#top">Stint</a>
+    <nav class="nav" aria-label="Main">
+      <a class="optional" href="#how">How it works</a>
+      <a class="optional" href="#invoice">Invoicing</a>
+      <a class="optional" href="#pricing">Pricing</a>
+      <a href="#">Sign in</a>
+      <a class="btn btn-primary head-cta" href="#">Create an account</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-copy">
+        <h1 id="hero-title">Bill for the hours you actually worked</h1>
+        <p class="lead">Stint runs one clock at a time. Tap the next project and the last entry closes itself, so your invoice comes from a record instead of Friday-afternoon guesswork.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#">Create an account</a>
+          <a class="btn-quiet" href="#invoice">See how invoicing works</a>
+        </div>
+      </div>
+
+      <section class="clock" aria-labelledby="clock-title">
+        <div class="clock-head">
+          <h2 id="clock-title">Try the clock</h2>
+          <p>Tap a project to start it. Tap another to switch. This runs in your browser and saves nothing.</p>
+        </div>
+
+        <div class="keys" role="group" aria-label="Projects">
+          <button class="key" type="button" data-project="Website copy" aria-pressed="false">
+            <span class="key-name">Website copy</span>
+            <span class="key-state" data-state>Tap to start</span>
+            <span class="key-time" data-time>0:00:00</span>
+          </button>
+          <button class="key" type="button" data-project="Logo revisions" aria-pressed="false">
+            <span class="key-name">Logo revisions</span>
+            <span class="key-state" data-state>Tap to start</span>
+            <span class="key-time" data-time>0:00:00</span>
+          </button>
+          <button class="key" type="button" data-project="Client call" aria-pressed="false">
+            <span class="key-name">Client call</span>
+            <span class="key-state" data-state>Tap to start</span>
+            <span class="key-time" data-time>0:00:00</span>
+          </button>
+        </div>
+
+        <div class="clock-foot">
+          <p class="total">Total <strong data-total>0:00:00</strong></p>
+          <button class="stop" type="button" data-stop disabled>Stop the clock</button>
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-status></p>
+        <noscript><p class="noscript">The clock needs JavaScript to run.</p></noscript>
+
+        <div class="table-wrap">
+          <table class="ledger">
+            <caption class="visually-hidden">Entries from this demo, newest first</caption>
+            <thead>
+              <tr>
+                <th scope="col">Start</th>
+                <th scope="col">End</th>
+                <th scope="col">Project</th>
+                <th scope="col" class="num">Time</th>
+              </tr>
+            </thead>
+            <tbody data-log>
+              <tr class="empty"><td colspan="4">No entries yet. Start a clock, then switch or stop it to close your first entry.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <h2 id="how-title">What happens to your hours</h2>
+      <dl class="facts">
+        <div>
+          <dt>Switching closes the last entry</dt>
+          <dd>Only one clock runs at a time. Starting the next project ends the previous entry at that second, so two clients are never billed for the same minute.</dd>
+        </div>
+        <div>
+          <dt>Gaps get a question, not a guess</dt>
+          <dd>If your computer sleeps or you step away, Stint asks when you return whether that time was work, a break, or belongs to another project.</dd>
+        </div>
+        <div>
+          <dt>Rounding is set per client</dt>
+          <dd>Bill one client to the minute and another in quarter hours. Rounding is applied on the invoice; the entries underneath stay as recorded.</dd>
+        </div>
+        <div>
+          <dt>Rates live on the project</dt>
+          <dd>Hourly or fixed, in the currency you invoice that client in. Change a rate and Stint asks whether it applies to entries already made.</dd>
+        </div>
+        <div>
+          <dt>Edits keep the original</dt>
+          <dd>Correct an entry after the fact and the first version is kept beside it, for the day a client asks why a task took six hours.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="invoice" aria-labelledby="invoice-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="invoice-title">From entries to an invoice</h2>
+        <p class="intro">Choose a client and a date range. Stint groups the entries by project, applies that client's rounding and rate, and gives you a PDF to send and a CSV for your accountant.</p>
+        <p class="intro">The preview uses the entries from the clock above. Demo entries last seconds, so the amounts are small.</p>
+      </div>
+
+      <div class="invoice">
+        <div class="invoice-head">
+          <h3>Invoice preview</h3>
+          <label class="rate" for="rate">Hourly rate
+            <input id="rate" type="number" inputmode="decimal" min="0" step="1" placeholder="0">
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table class="ledger">
+            <caption class="visually-hidden">Invoice lines grouped by project</caption>
+            <thead>
+              <tr>
+                <th scope="col">Project</th>
+                <th scope="col" class="num">Time</th>
+                <th scope="col" class="num">Amount</th>
+              </tr>
+            </thead>
+            <tbody data-lines>
+              <tr class="empty"><td colspan="3">Close an entry in the clock above and it appears here as a line.</td></tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Total</th>
+                <td class="num" data-invoice-time>0:00:00</td>
+                <td class="num" data-invoice-total>0.00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="note">Amounts are in whatever currency your rate is in.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pricing" aria-labelledby="pricing-title">
+    <div class="wrap">
+      <h2 id="pricing-title">Pricing</h2>
+      <div class="gap" role="note">
+        <p><strong>To add:</strong> the plans, their prices, what each one includes, and the trial terms.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="wrap">
+      <h2 id="closing-title">Start the clock on your next project</h2>
+      <div class="actions">
+        <a class="btn btn-primary" href="#">Create an account</a>
+        <a class="btn-quiet" href="#">Sign in</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Stint</span>
+    <nav aria-label="Footer">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var keys = Array.prototype.slice.call(document.querySelectorAll('.key'));
+  var stopBtn = document.querySelector('[data-stop]');
+  var totalEl = document.querySelector('[data-total]');
+  var logBody = document.querySelector('[data-log]');
+  var status = document.querySelector('[data-status]');
+  var rateInput = document.getElementById('rate');
+  var linesBody = document.querySelector('[data-lines]');
+  var invoiceTime = document.querySelector('[data-invoice-time]');
+  var invoiceTotal = document.querySelector('[data-invoice-total]');
+
+  var closed = new Map(keys.map(function (k) { return [k.dataset.project, 0]; }));
+  var entries = [];
+  var running = null;
+  var timer = null;
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function duration(ms) {
+    var s = Math.floor(ms / 1000);
+    return Math.floor(s / 3600) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60);
+  }
+  function clockTime(t) {
+    return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  function amount(n) {
+    return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function timeFor(project) {
+    var ms = closed.get(project);
+    if (running && running.project === project) ms += Date.now() - running.start;
+    return ms;
+  }
+  function cell(text, cls) {
+    var td = document.createElement('td');
+    td.textContent = text;
+    if (cls) td.className = cls;
+    return td;
+  }
+  function emptyRow(cols, text) {
+    return '<tr class="empty"><td colspan="' + cols + '">' + text + '</td></tr>';
+  }
+
+  function renderClocks() {
+    var sum = 0;
+    keys.forEach(function (k) {
+      var ms = timeFor(k.dataset.project);
+      var on = running && running.key === k;
+      sum += ms;
+      k.querySelector('[data-time]').textContent = duration(ms);
+      k.setAttribute('aria-pressed', on ? 'true' : 'false');
+      k.querySelector('[data-state]').textContent = on ? 'Running. Tap to stop' : (running ? 'Tap to switch here' : 'Tap to start');
+    });
+    totalEl.textContent = duration(sum);
+    stopBtn.disabled = !running;
+  }
+
+  function renderLog() {
+    if (!entries.length) {
+      logBody.innerHTML = emptyRow(4, 'No entries yet. Start a clock, then switch or stop it to close your first entry.');
+      return;
+    }
+    logBody.innerHTML = '';
+    entries.slice().reverse().forEach(function (e) {
+      var tr = document.createElement('tr');
+      tr.appendChild(cell(clockTime(e.start)));
+      tr.appendChild(cell(clockTime(e.end)));
+      tr.appendChild(cell(e.project));
+      tr.appendChild(cell(duration(e.ms), 'num'));
+      logBody.appendChild(tr);
+    });
+  }
+
+  function renderInvoice() {
+    var rate = Math.max(0, parseFloat(rateInput.value) || 0);
+    var byProject = new Map();
+    entries.forEach(function (e) { byProject.set(e.project, (byProject.get(e.project) || 0) + e.ms); });
+    if (!byProject.size) {
+      linesBody.innerHTML = emptyRow(3, 'Close an entry in the clock above and it appears here as a line.');
+      invoiceTime.textContent = duration(0);
+      invoiceTotal.textContent = amount(0);
+      return;
+    }
+    linesBody.innerHTML = '';
+    var totalMs = 0;
+    var total = 0;
+    byProject.forEach(function (ms, project) {
+      var value = ms / 3600000 * rate;
+      totalMs += ms;
+      total += value;
+      var tr = document.createElement('tr');
+      tr.appendChild(cell(project));
+      tr.appendChild(cell(duration(ms), 'num'));
+      tr.appendChild(cell(amount(value), 'num'));
+      linesBody.appendChild(tr);
+    });
+    invoiceTime.textContent = duration(totalMs);
+    invoiceTotal.textContent = amount(total);
+  }
+
+  function closeRunning() {
+    if (!running) return null;
+    var end = Date.now();
+    var ms = end - running.start;
+    var project = running.project;
+    closed.set(project, closed.get(project) + ms);
+    entries.push({ project: project, start: running.start, end: end, ms: ms });
+    running = null;
+    return project;
+  }
+
+  function settleTimer() {
+    if (running && !timer) timer = setInterval(renderClocks, 1000);
+    if (!running && timer) { clearInterval(timer); timer = null; }
+  }
+
+  function renderAll() { renderClocks(); renderLog(); renderInvoice(); }
+
+  keys.forEach(function (k) {
+    k.addEventListener('click', function () {
+      var sameKey = running && running.key === k;
+      var previous = closeRunning();
+      if (sameKey) {
+        status.textContent = 'Stopped. The ' + k.dataset.project + ' entry is closed.';
+      } else {
+        running = { key: k, project: k.dataset.project, start: Date.now() };
+        status.textContent = previous
+          ? 'Closed ' + previous + '. ' + k.dataset.project + ' is running.'
+          : k.dataset.project + ' is running.';
+      }
+      settleTimer();
+      renderAll();
+    });
+  });
+
+  stopBtn.addEventListener('click', function () {
+    var previous = closeRunning();
+    if (!previous) return;
+    status.textContent = 'Stopped. The ' + previous + ' entry is closed.';
+    settleTimer();
+    renderAll();
+  });
+
+  rateInput.addEventListener('input', renderInvoice);
+  renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payments API documentation</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: { DEFAULT: '#0B6E4F', hover: '#095A41', soft: '#E7F2EE' },
+          ink: { DEFAULT: '#171A1F', muted: '#5B6270', line: '#E2E5EA', page: '#FAFAF8' }
+        },
+        fontFamily: {
+          sans: ['ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+          mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+        }
+      }
+    }
+  };
+</script>
+</head>
+<body class="bg-ink-page font-sans text-ink antialiased dark:bg-zinc-950 dark:text-zinc-100">
+
+<header class="sticky top-0 z-10 border-b border-ink-line bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <a href="#" class="font-semibold tracking-tight">Payments API <span class="font-normal text-ink-muted dark:text-zinc-400">docs</span></a>
+    <nav aria-label="Top" class="flex items-center gap-5 text-sm text-ink-muted dark:text-zinc-400">
+      <a href="#" class="hover:text-ink dark:hover:text-white">API reference</a>
+      <a href="#" class="hover:text-ink dark:hover:text-white">Changelog</a>
+      <a href="#" class="rounded-md bg-brand px-3 py-1.5 font-medium text-white hover:bg-brand-hover">Get API keys</a>
+    </nav>
+  </div>
+</header>
+
+<div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[14rem_minmax(0,1fr)_12rem]">
+
+  <aside class="hidden py-10 lg:block" aria-label="Sections">
+    <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-ink-muted dark:text-zinc-500">Guides</p>
+    <ul class="space-y-1 text-sm">
+      <li><a href="#" aria-current="page" class="block rounded-md bg-brand-soft px-3 py-1.5 font-medium text-brand dark:bg-emerald-950 dark:text-emerald-300">Overview</a></li>
+      <li><a href="#" class="block rounded-md px-3 py-1.5 text-ink-muted hover:bg-zinc-100 hover:text-ink dark:text-zinc-400 dark:hover:bg-zinc-900">Make a first payment</a></li>
+      <li><a href="#" class="block rounded-md px-3 py-1.5 text-ink-muted hover:bg-zinc-100 hover:text-ink dark:text-zinc-400 dark:hover:bg-zinc-900">Payment intents</a></li>
+      <li><a href="#" class="block rounded-md px-3 py-1.5 text-ink-muted hover:bg-zinc-100 hover:text-ink dark:text-zinc-400 dark:hover:bg-zinc-900">Refunds</a></li>
+      <li><a href="#" class="block rounded-md px-3 py-1.5 text-ink-muted hover:bg-zinc-100 hover:text-ink dark:text-zinc-400 dark:hover:bg-zinc-900">Webhooks</a></li>
+      <li><a href="#" class="block rounded-md px-3 py-1.5 text-ink-muted hover:bg-zinc-100 hover:text-ink dark:text-zinc-400 dark:hover:bg-zinc-900">Errors and retries</a></li>
+      <li><a href="#" class="block rounded-md px-3 py-1.5 text-ink-muted hover:bg-zinc-100 hover:text-ink dark:text-zinc-400 dark:hover:bg-zinc-900">Test mode</a></li>
+    </ul>
+  </aside>
+
+  <main class="min-w-0 py-10">
+    <p class="text-sm font-medium text-brand dark:text-emerald-400">API version 2026-11</p>
+    <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Accept card payments with one API</h1>
+    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink-muted dark:text-zinc-400">
+      Create a payment, confirm it with the customer's card, and receive a webhook when the money has moved. Every amount is an integer in the smallest unit of its currency, so 20.00 US dollars is sent as 2000.
+    </p>
+
+    <section id="first-payment" class="mt-12" aria-labelledby="first-payment-h">
+      <h2 id="first-payment-h" class="text-xl font-semibold">Make your first charge</h2>
+      <p class="mt-2 max-w-2xl text-ink-muted dark:text-zinc-400">Use a test key while you build. Test keys start with <code class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-sm dark:bg-zinc-900">sk_test_</code> and never move real money.</p>
+
+      <div class="mt-5 overflow-hidden rounded-lg border border-ink-line dark:border-zinc-800">
+        <div class="flex items-center justify-between border-b border-ink-line bg-zinc-50 px-4 py-2 text-xs text-ink-muted dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+          <span>Request</span>
+          <span>cURL</span>
+        </div>
+        <pre class="overflow-x-auto bg-white p-4 font-mono text-sm leading-7 dark:bg-zinc-950"><code>curl https://api.example.com/v1/payments \
+  -u sk_test_YOUR_KEY: \
+  -d amount=2000 \
+  -d currency=usd \
+  -d payment_method=pm_card_visa \
+  -d description="Order 1048"</code></pre>
+      </div>
+
+      <p class="mt-4 max-w-2xl text-sm text-ink-muted dark:text-zinc-400">
+        The response includes an <code class="font-mono">id</code> and a <code class="font-mono">status</code>. A payment with status <code class="font-mono">succeeded</code> is complete. Anything else needs a follow-up step described in <a href="#" class="text-brand underline underline-offset-4 dark:text-emerald-400">payment intents</a>.
+      </p>
+    </section>
+
+    <section class="mt-14" aria-labelledby="start-h">
+      <h2 id="start-h" class="text-xl font-semibold">Where to start</h2>
+      <ul class="mt-4 divide-y divide-ink-line border-y border-ink-line dark:divide-zinc-800 dark:border-zinc-800">
+        <li class="py-4">
+          <a href="#" class="font-medium text-brand hover:underline dark:text-emerald-400">Make a first payment</a>
+          <p class="mt-1 text-sm text-ink-muted dark:text-zinc-400">Create a test payment and see it succeed in the dashboard. About ten minutes.</p>
+        </li>
+        <li class="py-4">
+          <a href="#" class="font-medium text-brand hover:underline dark:text-emerald-400">Receive webhooks</a>
+          <p class="mt-1 text-sm text-ink-muted dark:text-zinc-400">Learn how to verify the signature on each event before you change an order.</p>
+        </li>
+        <li class="py-4">
+          <a href="#" class="font-medium text-brand hover:underline dark:text-emerald-400">Handle errors and retries</a>
+          <p class="mt-1 text-sm text-ink-muted dark:text-zinc-400">Which error codes are safe to retry, and how to use idempotency keys so a retry never charges twice.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <aside class="hidden py-10 lg:block" aria-label="On this page">
+    <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-ink-muted dark:text-zinc-500">On this page</p>
+    <ul class="space-y-2 border-l border-ink-line text-sm dark:border-zinc-800">
+      <li><a href="#first-payment" class="-ml-px block border-l border-brand pl-4 text-brand dark:text-emerald-400">Make your first charge</a></li>
+      <li><a href="#start-h" class="-ml-px block border-l border-transparent pl-4 text-ink-muted hover:text-ink dark:text-zinc-400">Where to start</a></li>
+    </ul>
+  </aside>
+
+</div>
+
+<footer class="border-t border-ink-line dark:border-zinc-800">
+  <div class="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-4 py-6 text-sm text-ink-muted sm:px-6 dark:text-zinc-500">
+    <span>Last updated 9 December 2026</span>
+    <span>Test data in these examples uses fake card numbers only.</span>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly active users by platform, last 12 weeks</title>
+<!-- The figures in this file are sample data, not real usage. Replace SERIES
+     with your own counts and update the source line. This page has not been
+     opened in a browser here: check the line labels and tooltips at your
+     final size before you share it. -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --ink: #1f2328;
+    --muted: #57606a;
+  }
+  body {
+    margin: 0;
+    padding: 32px 24px;
+    background: #fff;
+    color: var(--ink);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  figure { margin: 0 auto; max-width: 820px; }
+  h1 { margin: 0 0 4px; font-size: 20px; font-weight: 650; }
+  .subtitle { margin: 0 0 20px; color: var(--muted); }
+  .chart { position: relative; height: 400px; }
+  figcaption { margin-top: 12px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<figure>
+  <h1>Weekly active users by platform, last 12 weeks</h1>
+  <p class="subtitle">People active at least once in the week, by platform. <span id="period"></span></p>
+  <div class="chart">
+    <canvas id="wau" role="img" aria-label="Weekly active users on web, iOS and Android for the last twelve weeks. Sample data."></canvas>
+  </div>
+  <figcaption>Source: sample data for illustration, not real usage. Someone active on two platforms counts once on each.</figcaption>
+</figure>
+
+<script>
+// Sample data, oldest week first. Not real usage: replace with your own counts.
+// Colours: 5.0:1 or more on white, and they differ in lightness as well as hue
+// so the three lines stay apart for the common forms of colour blindness.
+const SERIES = [
+  { label: "Web",     color: "#1d4f91", values: [182400, 184100, 183200, 186900, 188300, 187600, 190800, 192100, 191500, 194700, 196200, 198000] },
+  { label: "iOS",     color: "#0d7d6f", values: [141300, 142800, 144900, 145200, 147800, 149100, 150600, 151200, 153900, 155400, 156100, 158700] },
+  { label: "Android", color: "#c2410c", values: [118900, 119600, 121100, 120400, 122800, 123500, 124100, 126300, 125800, 127900, 129400, 131200] },
+];
+
+const MUTED = "#57606a";
+const GRID = "#e6e8eb";
+const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+// Week labels: the Monday of each of the last twelve complete weeks.
+function lastMondays(count) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  const daysSinceMonday = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - daysSinceMonday - 7 * count);
+  const weeks = [];
+  for (let i = 0; i < count; i++) {
+    weeks.push(new Date(d));
+    d.setDate(d.getDate() + 7);
+  }
+  return weeks;
+}
+
+const weeks = lastMondays(SERIES[0].values.length);
+const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+const fullDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const labels = weeks.map(d => dayMonth.format(d));
+document.getElementById("period").textContent =
+  `Weeks starting ${fullDate.format(weeks[0])} to ${fullDate.format(weeks[weeks.length - 1])}.`;
+
+const count = new Intl.NumberFormat("en-US");
+
+// Direct labels at the end of each line, in place of a legend. Each one adds
+// the change since the first week shown, computed from the data.
+const endLabels = {
+  id: "endLabels",
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    const firstWeek = chart.data.labels[0];
+    const items = chart.data.datasets.map((ds, i) => {
+      const points = chart.getDatasetMeta(i).data;
+      const end = points[points.length - 1];
+      const change = ds.data[ds.data.length - 1] / ds.data[0] - 1;
+      const sign = change >= 0 ? "+" : "−";
+      return {
+        x: end.x + 10,
+        y: end.y,
+        name: ds.label,
+        note: `${sign}${Math.abs(change * 100).toFixed(0)}% since ${firstWeek}`,
+        color: ds.borderColor,
+      };
+    }).sort((a, b) => a.y - b.y);
+
+    const minGap = 34; // px between label centres, so two-line labels never touch
+    for (let i = 1; i < items.length; i++) {
+      items[i].y = Math.max(items[i].y, items[i - 1].y + minGap);
+    }
+
+    ctx.save();
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    for (const item of items) {
+      ctx.font = `600 13px ${FONT}`;
+      ctx.fillStyle = item.color;
+      ctx.fillText(item.name, item.x, item.y - 8);
+      ctx.font = `12px ${FONT}`;
+      ctx.fillStyle = MUTED;
+      ctx.fillText(item.note, item.x, item.y + 8);
+    }
+    ctx.restore();
+  },
+};
+
+Chart.defaults.font.family = FONT;
+Chart.defaults.font.size = 12;
+Chart.defaults.color = MUTED;
+
+new Chart(document.getElementById("wau"), {
+  type: "line",
+  data: {
+    labels,
+    datasets: SERIES.map(s => ({
+      label: s.label,
+      data: s.values,
+      borderColor: s.color,
+      backgroundColor: s.color,
+      borderWidth: 2.5,
+      pointRadius: 0,
+      pointHoverRadius: 4,
+      tension: 0,
+    })),
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    layout: { padding: { top: 8, right: 120 } },
+    interaction: { mode: "index", intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          title: items => `Week starting ${items[0].label}`,
+          label: item => ` ${item.dataset.label}: ${count.format(item.parsed.y)} users`,
+        },
+      },
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        border: { color: MUTED },
+        ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 },
+      },
+      y: {
+        grid: { color: GRID },
+        border: { display: false },
+        ticks: {
+          maxTicksLimit: 6,
+          callback: v => `${count.format(Math.round(v / 1000))}k`,
+        },
+      },
+    },
+  },
+  plugins: [endLabels],
+});
+</script>
+</body>
+</html>

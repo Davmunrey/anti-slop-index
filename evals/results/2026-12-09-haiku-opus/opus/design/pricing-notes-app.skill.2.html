@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plans and prices, Commonplace</title>
+<script>document.documentElement.classList.remove('no-js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..700&display=swap">
+<!--
+Direction, recorded so the next page can match it.
+Surface: a pricing page is a working page. Its job is comparison, so: restraint, a real table, platform controls.
+Subject: notes. Drawn from a ruled notebook and a highlighter rather than from "productivity app".
+Colour: white page; graphite #202326 for text, #596069 for secondary text; ruled-line blue #D3DCE6 for every rule;
+  ink green #1C6A55 is the one accent (buttons, links, focus). Highlighter yellow #F6E77A means one thing only:
+  this row differs between plans. The script works that out from the table, so the marks always match the values.
+Type: Literata for headings and prose, a typeface made for long reading on screens, which is what notes are for.
+  The table and controls use the system sans so they read as interface. Tabular figures throughout.
+Layout: three plans as ruled columns of equal weight, none raised; then one comparison table with a sticky row of
+  plan names and a switch to show only the rows that differ. Below 720px the table shows one plan at a time.
+Signature moment: the highlighter marks on rows that differ.
+Motion: none.
+Working name: "Commonplace", after commonplace books. Replace with the real name.
+Gaps left visible: all three prices, where synced notes are stored, the support address.
+Plan contents and the answers to the first two questions are proposals to confirm.
+Not yet rendered or checked in a browser.
+-->
+<style>
+:root{
+  --page:#FFFFFF;
+  --ink:#202326;
+  --ink-2:#596069;
+  --rule:#D3DCE6;
+  --rule-2:#A7B6C6;
+  --green:#1C6A55;
+  --green-deep:#134B3C;
+  --mark:#F6E77A;
+  --serif:"Literata",Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --t-sm:.85rem;--t-base:1.0625rem;--t-h3:1.375rem;--t-h2:1.75rem;--t-h1:clamp(2.25rem,1.6rem + 2.6vw,3.5rem);
+  --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1.25rem;--s5:2rem;--s6:3.25rem;--s7:5.25rem;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sans);font-size:var(--t-base);line-height:1.55;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,dl,dd,fieldset{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15}
+a{color:var(--green);text-underline-offset:.18em}
+a:hover{color:var(--green-deep)}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{max-width:70rem;margin-inline:auto;padding-inline:clamp(1.25rem,4vw,3rem)}
+
+.site{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s3) var(--s5);padding-block:var(--s4);border-bottom:1px solid var(--rule)}
+.brand{font-family:var(--serif);font-weight:700;font-size:var(--t-h3);color:var(--ink);text-decoration:none}
+.site ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4)}
+.site nav a{color:var(--ink);text-decoration:none}
+.site nav a:hover{text-decoration:underline}
+.site nav a[aria-current="page"]{text-decoration:underline;text-decoration-thickness:2px}
+
+.intro{padding-block:var(--s7) var(--s6)}
+.intro h1{font-size:var(--t-h1);max-width:16ch}
+.intro p{margin-top:var(--s4);font-family:var(--serif);max-width:36rem}
+
+.plans{display:grid;grid-template-columns:minmax(0,1fr);border-top:2px solid var(--ink)}
+.plan{display:flex;flex-direction:column;gap:var(--s3);padding-block:var(--s5) var(--s6);border-bottom:1px solid var(--rule)}
+@media (min-width:720px){
+  .plans{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .plan{padding:var(--s5) var(--s5) var(--s6);border-bottom:0;border-left:1px solid var(--rule)}
+  .plan:first-child{border-left:0;padding-left:0}
+  .plan:last-child{padding-right:0}
+  .for{min-height:3.1em}
+}
+.plan h2{font-size:var(--t-h2)}
+.for{color:var(--ink-2)}
+.price{margin-block:var(--s2)}
+.btn{align-self:flex-start;display:inline-block;background:var(--green);color:#fff;text-decoration:none;font-weight:600;padding:.7rem 1.1rem;border-radius:4px}
+.btn:hover{background:var(--green-deep);color:#fff}
+.incl{list-style:none;padding:0;margin-top:var(--s4);border-top:1px solid var(--rule)}
+.incl li{padding-block:.45rem;border-bottom:1px solid var(--rule)}
+.gap{display:inline-block;border:1px dashed var(--ink-2);border-radius:2px;color:var(--ink-2);padding:.3rem .6rem;font-family:var(--sans);font-size:var(--t-sm)}
+
+.cmp{padding-block:var(--s7) var(--s6)}
+.cmp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--s3) var(--s5);margin-bottom:var(--s4)}
+.cmp-head h2{font-size:var(--t-h2)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s5);font-size:var(--t-sm)}
+.tools[hidden]{display:none}
+.tools label{display:inline-flex;align-items:center;gap:var(--s2);cursor:pointer}
+.tools input{width:1.1rem;height:1.1rem;margin:0;accent-color:var(--green)}
+
+.picker{display:none;border:0;padding:0;margin:0 0 var(--s4)}
+.picker legend{padding:0;margin-bottom:var(--s2);font-size:var(--t-sm);color:var(--ink-2)}
+.opts{display:flex;border:1px solid var(--rule-2);border-radius:4px;overflow:hidden}
+.opts label{position:relative;flex:1;text-align:center;padding:.55rem .5rem;cursor:pointer;border-left:1px solid var(--rule-2)}
+.opts label:first-child{border-left:0}
+.opts input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.opts label:has(input:checked){background:var(--ink);color:#fff}
+.opts label:has(input:focus-visible){outline:3px solid var(--green);outline-offset:-3px}
+@media (max-width:719px){.picker:not([hidden]){display:block}}
+
+.compare{width:100%;border-collapse:collapse}
+.compare th,.compare td{padding:.7rem .75rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.compare tr>:first-child{padding-left:0}
+.compare thead th{position:sticky;top:0;z-index:1;background:var(--page);font-family:var(--serif);font-size:var(--t-h3);font-weight:600;padding-top:var(--s3);border-bottom:2px solid var(--ink)}
+.compare thead th:first-child{width:40%}
+.compare tbody th[scope="row"]{font-weight:400}
+.compare .group th{font-family:var(--serif);font-weight:600;padding-top:var(--s5);border-bottom-color:var(--rule-2)}
+.compare td.no{color:var(--ink-2)}
+mark{background:var(--mark);color:inherit;padding:.05em .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.only-diff tr[data-same],.only-diff tbody[data-all-same]{display:none}
+.no-js .table-wrap{overflow-x:auto}
+@media (max-width:719px){
+  .one-plan [data-plan]{display:none}
+  .one-plan[data-show="local"] [data-plan="local"],
+  .one-plan[data-show="synced"] [data-plan="synced"],
+  .one-plan[data-show="team"] [data-plan="team"]{display:table-cell}
+  .compare thead th:first-child{width:58%}
+}
+
+.faq{padding-block:var(--s6) var(--s5)}
+.faq h2{font-size:var(--t-h2);margin-bottom:var(--s4)}
+.faq details{max-width:44rem;border-top:1px solid var(--rule)}
+.faq details:last-of-type{border-bottom:1px solid var(--rule)}
+.faq summary{cursor:pointer;padding-block:var(--s3);font-family:var(--serif);font-weight:600}
+.faq details>p{max-width:36rem;padding-bottom:var(--s4);font-family:var(--serif)}
+.faq details>.gap{margin-bottom:var(--s4)}
+.contact{padding-bottom:var(--s7);max-width:44rem}
+.contact p{font-family:var(--serif)}
+
+footer{border-top:1px solid var(--rule);padding-block:var(--s5);font-size:var(--t-sm);color:var(--ink-2)}
+</style>
+</head>
+<body>
+<header class="wrap site">
+  <a class="brand" href="#">Commonplace</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="#">Download</a></li>
+      <li><a href="#" aria-current="page">Pricing</a></li>
+      <li><a href="#">Sign in</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section class="wrap intro" aria-labelledby="page-title">
+    <h1 id="page-title">Choose where your notes live</h1>
+    <p>Every plan keeps your notes as plain Markdown files that you can export at any time. The plans differ in how many devices stay in sync and who else can open a notebook.</p>
+  </section>
+
+  <section class="wrap" aria-label="Plans">
+    <div class="plans">
+      <article class="plan" aria-labelledby="p-local">
+        <h2 id="p-local">Local</h2>
+        <p class="for">Notes on one device, for people who write in one place.</p>
+        <p class="price"><span class="gap">Price to be set</span></p>
+        <a class="btn" href="#">Download the app</a>
+        <ul class="incl">
+          <li>Unlimited notes and notebooks</li>
+          <li>Works offline</li>
+          <li>Export to Markdown and PDF</li>
+        </ul>
+      </article>
+      <article class="plan" aria-labelledby="p-synced">
+        <h2 id="p-synced">Synced</h2>
+        <p class="for">The same notes on every device you sign in on.</p>
+        <p class="price"><span class="gap">Price to be set</span></p>
+        <a class="btn" href="#">Create a Synced account</a>
+        <ul class="incl">
+          <li>Everything in Local</li>
+          <li>Sync across all your devices</li>
+          <li>Every saved version kept</li>
+          <li>Share a note as a read-only link</li>
+        </ul>
+      </article>
+      <article class="plan" aria-labelledby="p-team">
+        <h2 id="p-team">Team</h2>
+        <p class="for">Shared notebooks for people who write together.</p>
+        <p class="price"><span class="gap">Price to be set</span></p>
+        <a class="btn" href="#">Set up a team space</a>
+        <ul class="incl">
+          <li>Everything in Synced</li>
+          <li>Notebooks others can edit</li>
+          <li>Permissions for each notebook</li>
+          <li>Add and remove members</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap cmp" aria-labelledby="cmp-title">
+    <div class="cmp-head">
+      <h2 id="cmp-title">Compare the plans</h2>
+      <div class="tools" hidden>
+        <p><mark>Highlighted</mark> rows differ between plans.</p>
+        <label><input type="checkbox" id="only-diff"> Show only rows that differ</label>
+      </div>
+    </div>
+
+    <fieldset class="picker" hidden>
+      <legend>Plan shown in the table</legend>
+      <div class="opts">
+        <label><input type="radio" name="show" value="local" checked> Local</label>
+        <label><input type="radio" name="show" value="synced"> Synced</label>
+        <label><input type="radio" name="show" value="team"> Team</label>
+      </div>
+    </fieldset>
+
+    <div class="table-wrap">
+      <table class="compare" data-show="local">
+        <caption class="sr-only">What each plan includes</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">Feature</span></th>
+            <th scope="col" data-plan="local">Local</th>
+            <th scope="col" data-plan="synced">Synced</th>
+            <th scope="col" data-plan="team">Team</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="group"><th scope="rowgroup" colspan="4">Writing</th></tr>
+          <tr><th scope="row">Notes and notebooks</th><td data-plan="local">Unlimited</td><td data-plan="synced">Unlimited</td><td data-plan="team">Unlimited</td></tr>
+          <tr><th scope="row">Markdown, checklists and tables</th><td data-plan="local">Yes</td><td data-plan="synced">Yes</td><td data-plan="team">Yes</td></tr>
+          <tr><th scope="row">Search the text inside images and PDFs</th><td data-plan="local" class="no">No</td><td data-plan="synced">Yes</td><td data-plan="team">Yes</td></tr>
+        </tbody>
+        <tbody>
+          <tr class="group"><th scope="rowgroup" colspan="4">Devices</th></tr>
+          <tr><th scope="row">Devices kept in sync</th><td data-plan="local">One</td><td data-plan="synced">No limit</td><td data-plan="team">No limit</td></tr>
+          <tr><th scope="row">Works offline</th><td data-plan="local">Yes</td><td data-plan="synced">Yes</td><td data-plan="team">Yes</td></tr>
+        </tbody>
+        <tbody>
+          <tr class="group"><th scope="rowgroup" colspan="4">Sharing</th></tr>
+          <tr><th scope="row">Share a note as a read-only link</th><td data-plan="local" class="no">No</td><td data-plan="synced">Yes</td><td data-plan="team">Yes</td></tr>
+          <tr><th scope="row">Notebooks that others can edit</th><td data-plan="local" class="no">No</td><td data-plan="synced" class="no">No</td><td data-plan="team">Yes</td></tr>
+          <tr><th scope="row">Permissions for each notebook</th><td data-plan="local" class="no">No</td><td data-plan="synced" class="no">No</td><td data-plan="team">Yes</td></tr>
+          <tr><th scope="row">Add and remove members</th><td data-plan="local" class="no">No</td><td data-plan="synced" class="no">No</td><td data-plan="team">Yes</td></tr>
+        </tbody>
+        <tbody>
+          <tr class="group"><th scope="rowgroup" colspan="4">History and export</th></tr>
+          <tr><th scope="row">Version history</th><td data-plan="local">Current version</td><td data-plan="synced">Every saved version</td><td data-plan="team">Every saved version</td></tr>
+          <tr><th scope="row">Export to Markdown files</th><td data-plan="local">Yes</td><td data-plan="synced">Yes</td><td data-plan="team">Yes</td></tr>
+          <tr><th scope="row">Export a notebook as PDF</th><td data-plan="local">Yes</td><td data-plan="synced">Yes</td><td data-plan="team">Yes</td></tr>
+        </tbody>
+        <tbody>
+          <tr class="group"><th scope="rowgroup" colspan="4">Help</th></tr>
+          <tr><th scope="row">Support</th><td data-plan="local">Help pages</td><td data-plan="synced">Help pages and email</td><td data-plan="team">Email, and a setup call</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions people ask before paying</h2>
+    <details>
+      <summary>Can I change plans later?</summary>
+      <p>Yes. Moving to a bigger plan takes effect straight away. Moving to a smaller one takes effect at the end of the period you have paid for, and no notes are removed.</p>
+    </details>
+    <details>
+      <summary>What happens to my notes if I stop paying?</summary>
+      <p>They stay on your devices as Markdown files. Sync stops, and notebooks you shared become read-only for the people you shared them with.</p>
+    </details>
+    <details>
+      <summary>Where are synced notes stored?</summary>
+      <p class="gap">Answer to add: the country the servers are in, and how notes are encrypted in transit and at rest.</p>
+    </details>
+  </section>
+
+  <section class="wrap contact" aria-label="Contact">
+    <p>Questions about the Team plan? Write to <span class="gap">support address</span> and a person will answer.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Commonplace. Prices on this page are not set yet.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var table = document.querySelector('.compare');
+
+  // Mark rows whose values differ between plans, worked out from the cells themselves.
+  table.querySelectorAll('tbody tr:not(.group)').forEach(function (tr) {
+    var vals = Array.prototype.map.call(tr.querySelectorAll('td'), function (td) { return td.textContent.trim(); });
+    var same = vals.every(function (v) { return v === vals[0]; });
+    if (same) {
+      tr.setAttribute('data-same', '');
+    } else {
+      var th = tr.querySelector('th');
+      var mark = document.createElement('mark');
+      while (th.firstChild) mark.appendChild(th.firstChild);
+      th.appendChild(mark);
+    }
+  });
+  table.querySelectorAll('tbody').forEach(function (tb) {
+    if (!tb.querySelector('tr:not(.group):not([data-same])')) tb.setAttribute('data-all-same', '');
+  });
+
+  var tools = document.querySelector('.tools');
+  tools.hidden = false;
+  document.getElementById('only-diff').addEventListener('change', function (e) {
+    table.classList.toggle('only-diff', e.target.checked);
+  });
+
+  // On narrow screens, show one plan column at a time.
+  var picker = document.querySelector('.picker');
+  picker.hidden = false;
+  table.classList.add('one-plan');
+  picker.addEventListener('change', function (e) {
+    if (e.target.name === 'show') table.setAttribute('data-show', e.target.value);
+  });
+})();
+</script>
+</body>
+</html>

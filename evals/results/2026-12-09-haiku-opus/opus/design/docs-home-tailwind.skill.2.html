@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remit API documentation</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --color-accent: #1d4ed8;
+    --color-accent-dark: #93b4ff;
+  }
+  @layer base {
+    :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+    @media (prefers-color-scheme: dark) { :focus-visible { outline-color: var(--color-accent-dark); } }
+    code, pre, kbd, table { font-variant-numeric: tabular-nums; }
+  }
+</style>
+<!--
+Direction, recorded so the guide and reference pages can match it.
+Surface: a reading and working page for developers. Restraint and the conventions of documentation sites: a top bar
+  with search, left-aligned text, code that can be copied, one language choice that applies to every example.
+Subject: payments. The one picture on the page is the life of a payment, the states a payment moves through, because
+  that is what people most need to understand before they write code against a payments API.
+Colour: Tailwind's zinc neutrals carry all structure. One blue (#1d4ed8, #93b4ff in dark mode) for links, the
+  selected language and focus. Green, amber and red appear only on payment states, where they mean succeeded,
+  waiting on the customer, and failed.
+Type: the system sans and system monospace, the fonts developers' own tools use; nothing to download. Sizes step by
+  about 1.25: 13, 16, 20, 25, 36 px. Tabular figures in code and tables.
+Layout: short introduction with the two ways in (a test payment, the reference); the quick start as ordered steps,
+  numbered because the requests must run in that order; the payment lifecycle; guides grouped by task; the core
+  endpoints as a table.
+Motion: none.
+Working name: "Remit". The endpoints, package names, state names, test payment method and the base URL
+  api.remit.example are proposals; replace them with the real ones.
+Gaps left visible: current API version, support address.
+Not yet rendered or checked in a browser.
+-->
+</head>
+<body class="bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-zinc-900 focus:px-3 focus:py-2 focus:text-white">Skip to content</a>
+
+<header class="sticky top-0 z-40 border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3 sm:px-6">
+    <a href="#" class="font-semibold">Remit <span class="font-normal text-zinc-600 dark:text-zinc-400">docs</span></a>
+    <nav aria-label="Documentation sections" class="order-3 w-full md:order-none md:w-auto">
+      <ul class="flex flex-wrap gap-x-5 gap-y-1">
+        <li><a class="hover:underline" href="#guides">Guides</a></li>
+        <li><a class="hover:underline" href="#reference">API reference</a></li>
+        <li><a class="hover:underline" href="#">Changelog</a></li>
+        <li><a class="hover:underline" href="#">System status</a></li>
+      </ul>
+    </nav>
+    <div class="relative ml-auto w-full max-w-xs sm:w-72">
+      <label for="q" class="sr-only">Search the docs</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Search the docs" aria-describedby="q-hint" aria-controls="q-panel" aria-expanded="false"
+        class="w-full rounded-md border border-zinc-300 bg-white py-1.5 pl-3 pr-8 placeholder:text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900">
+      <kbd id="q-hint" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-zinc-300 px-1.5 font-mono text-[0.8125rem] text-zinc-500 dark:border-zinc-700" aria-label="Press slash to search">/</kbd>
+      <div id="q-panel" hidden class="absolute right-0 top-full z-50 mt-1 w-full min-w-72 rounded-md border border-zinc-200 bg-white p-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
+        <p id="q-status" class="px-2 py-1 text-[0.8125rem] text-zinc-600 dark:text-zinc-400" aria-live="polite"></p>
+        <ul id="q-results" class="max-h-80 overflow-auto"></ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="mx-auto max-w-6xl px-4 sm:px-6">
+
+  <section class="pb-12 pt-12 sm:pt-16" aria-labelledby="page-title">
+    <h1 id="page-title" class="text-4xl font-semibold tracking-tight">Remit API documentation</h1>
+    <p class="mt-4 max-w-prose leading-relaxed text-zinc-700 dark:text-zinc-300">Take card and bank payments, refund them, and pay the money out to your bank account. Requests go over HTTPS with JSON bodies, and every account has a test mode that moves no real money.</p>
+    <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <a href="#quickstart" class="rounded-md bg-accent px-4 py-2 font-medium text-white hover:bg-blue-800 dark:bg-accent-dark dark:text-zinc-950 dark:hover:bg-blue-300">Make a test payment</a>
+      <a href="#reference" class="font-medium text-accent underline-offset-4 hover:underline dark:text-accent-dark">Go to the API reference</a>
+    </div>
+  </section>
+
+  <section id="quickstart" aria-labelledby="qs-title" class="border-t border-zinc-200 py-12 dark:border-zinc-800">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 id="qs-title" class="text-[1.5625rem] font-semibold tracking-tight">Make a test payment</h2>
+        <p class="mt-2 max-w-prose leading-relaxed text-zinc-700 dark:text-zinc-300">Three steps, in this order. Test keys start with <code class="font-mono text-[0.9em]">sk_test_</code> and never touch a real card.</p>
+      </div>
+      <div role="group" aria-label="Language for code examples" class="inline-flex rounded-md border border-zinc-300 p-0.5 text-[0.8125rem] dark:border-zinc-700">
+        <button type="button" data-lang-btn="curl" aria-pressed="true" class="rounded px-3 py-1 aria-pressed:bg-zinc-900 aria-pressed:text-white dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-900">cURL</button>
+        <button type="button" data-lang-btn="node" aria-pressed="false" class="rounded px-3 py-1 aria-pressed:bg-zinc-900 aria-pressed:text-white dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-900">Node.js</button>
+        <button type="button" data-lang-btn="python" aria-pressed="false" class="rounded px-3 py-1 aria-pressed:bg-zinc-900 aria-pressed:text-white dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-900">Python</button>
+      </div>
+    </div>
+
+    <ol class="mt-10 space-y-12">
+      <li class="grid gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-10">
+        <div>
+          <h3 class="text-xl font-semibold"><span class="text-zinc-500 dark:text-zinc-400">1.</span> Copy your test key</h3>
+          <p class="mt-2 leading-relaxed text-zinc-700 dark:text-zinc-300">In the dashboard, open Developers, then API keys, and copy the key that starts with <code class="font-mono text-[0.9em]">sk_test_</code>. Keep it on your server, never in a browser or an app.</p>
+        </div>
+        <div data-code class="min-w-0 rounded-md border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
+          <div class="flex items-center justify-between border-b border-zinc-200 px-3 py-1.5 text-[0.8125rem] text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
+            <span>Shell</span>
+            <button type="button" data-copy class="rounded px-2 py-0.5 hover:bg-zinc-200 dark:hover:bg-zinc-800">Copy</button>
+          </div>
+<pre tabindex="0" class="overflow-x-auto p-4 font-mono text-sm leading-6"><code>export REMIT_KEY="sk_test_your_key"</code></pre>
+        </div>
+      </li>
+
+      <li class="grid gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-10">
+        <div>
+          <h3 class="text-xl font-semibold"><span class="text-zinc-500 dark:text-zinc-400">2.</span> Create and confirm a payment</h3>
+          <p class="mt-2 leading-relaxed text-zinc-700 dark:text-zinc-300">Amounts are in the smallest unit of the currency, so <code class="font-mono text-[0.9em]">2500</code> is €25.00. The idempotency key makes a retry safe: send the same key twice and you get the first payment back, not a second charge.</p>
+        </div>
+        <div data-code class="min-w-0 rounded-md border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
+          <div class="flex items-center justify-between border-b border-zinc-200 px-3 py-1.5 text-[0.8125rem] text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
+            <span>Request</span>
+            <button type="button" data-copy class="rounded px-2 py-0.5 hover:bg-zinc-200 dark:hover:bg-zinc-800">Copy</button>
+          </div>
+<pre tabindex="0" data-lang="curl" class="overflow-x-auto p-4 font-mono text-sm leading-6"><code>curl https://api.remit.example/v1/payments \
+  -H "Authorization: Bearer $REMIT_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: order-1042" \
+  -d '{
+    "amount": 2500,
+    "currency": "eur",
+    "payment_method": "pm_test_card_success",
+    "confirm": true
+  }'</code></pre>
+<pre tabindex="0" data-lang="node" hidden class="overflow-x-auto p-4 font-mono text-sm leading-6"><code>import Remit from "@remit/node";
+
+const remit = new Remit(process.env.REMIT_KEY);
+
+const payment = await remit.payments.create(
+  {
+    amount: 2500,
+    currency: "eur",
+    payment_method: "pm_test_card_success",
+    confirm: true,
+  },
+  { idempotencyKey: "order-1042" }
+);
+
+console.log(payment.status);</code></pre>
+<pre tabindex="0" data-lang="python" hidden class="overflow-x-auto p-4 font-mono text-sm leading-6"><code>import os
+import remit
+
+client = remit.Client(os.environ["REMIT_KEY"])
+
+payment = client.payments.create(
+    amount=2500,
+    currency="eur",
+    payment_method="pm_test_card_success",
+    confirm=True,
+    idempotency_key="order-1042",
+)
+
+print(payment.status)</code></pre>
+          <div class="border-t border-zinc-200 px-3 py-1.5 text-[0.8125rem] text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">Response</div>
+<pre tabindex="0" class="overflow-x-auto p-4 font-mono text-sm leading-6"><code>{
+  "id": "pay_test_8Jq2mV",
+  "object": "payment",
+  "amount": 2500,
+  "currency": "eur",
+  "status": "succeeded",
+  "livemode": false
+}</code></pre>
+        </div>
+      </li>
+
+      <li class="grid gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-10">
+        <div>
+          <h3 class="text-xl font-semibold"><span class="text-zinc-500 dark:text-zinc-400">3.</span> Act on the webhook, not the response</h3>
+          <p class="mt-2 leading-relaxed text-zinc-700 dark:text-zinc-300">Some payments finish later, after a bank transfer clears or a customer approves in their banking app. Mark an order as paid when your endpoint receives <code class="font-mono text-[0.9em]">payment.succeeded</code>, and check the signature first.</p>
+        </div>
+        <div data-code class="min-w-0 rounded-md border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
+          <div class="flex items-center justify-between border-b border-zinc-200 px-3 py-1.5 text-[0.8125rem] text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
+            <span>Webhook</span>
+            <button type="button" data-copy class="rounded px-2 py-0.5 hover:bg-zinc-200 dark:hover:bg-zinc-800">Copy</button>
+          </div>
+<pre tabindex="0" data-lang="curl" class="overflow-x-auto p-4 font-mono text-sm leading-6"><code># The event your endpoint receives, as a POST with a Remit-Signature header
+{
+  "type": "payment.succeeded",
+  "created": "2026-12-09T10:24:31Z",
+  "data": {
+    "id": "pay_test_8Jq2mV",
+    "amount": 2500,
+    "currency": "eur",
+    "status": "succeeded"
+  }
+}</code></pre>
+<pre tabindex="0" data-lang="node" hidden class="overflow-x-auto p-4 font-mono text-sm leading-6"><code>app.post("/webhooks/remit", express.raw({ type: "application/json" }), (req, res) => {
+  const event = remit.webhooks.verify(
+    req.body,
+    req.get("Remit-Signature"),
+    process.env.REMIT_WEBHOOK_SECRET
+  );
+
+  if (event.type === "payment.succeeded") {
+    markOrderPaid(event.data.id);
+  }
+
+  res.sendStatus(200);
+});</code></pre>
+<pre tabindex="0" data-lang="python" hidden class="overflow-x-auto p-4 font-mono text-sm leading-6"><code>@app.post("/webhooks/remit")
+def remit_webhook():
+    event = client.webhooks.verify(
+        request.get_data(),
+        request.headers["Remit-Signature"],
+        os.environ["REMIT_WEBHOOK_SECRET"],
+    )
+
+    if event.type == "payment.succeeded":
+        mark_order_paid(event.data.id)
+
+    return "", 200</code></pre>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="lifecycle" aria-labelledby="life-title" class="border-t border-zinc-200 py-12 dark:border-zinc-800">
+    <h2 id="life-title" class="text-[1.5625rem] font-semibold tracking-tight">The life of a payment</h2>
+    <p class="mt-2 max-w-prose leading-relaxed text-zinc-700 dark:text-zinc-300">Every payment has a <code class="font-mono text-[0.9em]">status</code>. Most reach <code class="font-mono text-[0.9em]">succeeded</code> in seconds; some wait on the customer or the bank. Build your order logic around these states, and treat the webhook as the final word.</p>
+
+    <ol aria-label="Usual path" class="mt-8 grid gap-8 lg:grid-cols-4 lg:gap-10">
+      <li class="relative rounded-md border border-zinc-300 p-4 dark:border-zinc-700">
+        <code class="break-words font-mono text-sm font-semibold">requires_payment_method</code>
+        <p class="mt-2 text-[0.8125rem] leading-snug text-zinc-600 dark:text-zinc-400">Created. No card or bank account attached yet.</p>
+        <svg aria-hidden="true" class="absolute -bottom-7 left-6 h-5 w-5 rotate-90 text-zinc-400 lg:-right-8 lg:bottom-auto lg:left-auto lg:top-1/2 lg:-translate-y-1/2 lg:rotate-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+      </li>
+      <li class="relative rounded-md border border-zinc-300 p-4 dark:border-zinc-700">
+        <code class="break-words font-mono text-sm font-semibold">requires_confirmation</code>
+        <p class="mt-2 text-[0.8125rem] leading-snug text-zinc-600 dark:text-zinc-400">Has a payment method. Waiting for you to confirm it.</p>
+        <svg aria-hidden="true" class="absolute -bottom-7 left-6 h-5 w-5 rotate-90 text-zinc-400 lg:-right-8 lg:bottom-auto lg:left-auto lg:top-1/2 lg:-translate-y-1/2 lg:rotate-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+      </li>
+      <li class="relative rounded-md border border-zinc-300 p-4 dark:border-zinc-700">
+        <code class="break-words font-mono text-sm font-semibold">processing</code>
+        <p class="mt-2 text-[0.8125rem] leading-snug text-zinc-600 dark:text-zinc-400">Sent to the card network or the bank. Usually seconds; bank transfers can take days.</p>
+        <svg aria-hidden="true" class="absolute -bottom-7 left-6 h-5 w-5 rotate-90 text-zinc-400 lg:-right-8 lg:bottom-auto lg:left-auto lg:top-1/2 lg:-translate-y-1/2 lg:rotate-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+      </li>
+      <li class="relative rounded-md border border-zinc-300 p-4 dark:border-zinc-700">
+        <code class="break-words font-mono text-sm font-semibold text-green-700 dark:text-green-400">succeeded</code>
+        <p class="mt-2 text-[0.8125rem] leading-snug text-zinc-600 dark:text-zinc-400">The money is captured. Refunds and disputes are separate objects that point back to this payment.</p>
+      </li>
+    </ol>
+
+    <h3 class="mt-12 text-xl font-semibold">When it leaves the usual path</h3>
+    <dl class="mt-4 grid gap-x-10 gap-y-6 border-t border-zinc-200 pt-6 md:grid-cols-3 dark:border-zinc-800">
+      <div>
+        <dt><code class="font-mono text-sm font-semibold text-amber-700 dark:text-amber-400">requires_action</code></dt>
+        <dd class="mt-1 text-[0.8125rem] text-zinc-600 dark:text-zinc-400">After confirmation, when the customer has to approve the payment, usually in their banking app. Send them to <code class="font-mono">next_action.url</code>.</dd>
+      </div>
+      <div>
+        <dt><code class="font-mono text-sm font-semibold text-red-700 dark:text-red-400">failed</code></dt>
+        <dd class="mt-1 text-[0.8125rem] text-zinc-600 dark:text-zinc-400">From processing, when the bank declines or the customer does not approve in time. The reason is in <code class="font-mono">failure_code</code>.</dd>
+      </div>
+      <div>
+        <dt><code class="font-mono text-sm font-semibold">canceled</code></dt>
+        <dd class="mt-1 text-[0.8125rem] text-zinc-600 dark:text-zinc-400">From any state before succeeded, when you cancel it. Nothing is charged.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section id="guides" aria-labelledby="guides-title" class="border-t border-zinc-200 py-12 dark:border-zinc-800">
+    <h2 id="guides-title" class="text-[1.5625rem] font-semibold tracking-tight">Guides by task</h2>
+    <div class="mt-8 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <h3 class="text-xl font-semibold">Take payments</h3>
+        <ul class="mt-3 space-y-2 text-accent dark:text-accent-dark">
+          <li><a class="hover:underline" href="#">Accept a card payment</a></li>
+          <li><a class="hover:underline" href="#">Take a bank transfer</a></li>
+          <li><a class="hover:underline" href="#">Handle customer approval (3-D Secure)</a></li>
+          <li><a class="hover:underline" href="#">Save a card for later charges</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-xl font-semibold">After the payment</h3>
+        <ul class="mt-3 space-y-2 text-accent dark:text-accent-dark">
+          <li><a class="hover:underline" href="#">Refund all or part of a payment</a></li>
+          <li><a class="hover:underline" href="#">Respond to a dispute</a></li>
+          <li><a class="hover:underline" href="#">Send receipts</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-xl font-semibold">Money out</h3>
+        <ul class="mt-3 space-y-2 text-accent dark:text-accent-dark">
+          <li><a class="hover:underline" href="#">Pay out to your bank account</a></li>
+          <li><a class="hover:underline" href="#">Change your payout schedule</a></li>
+          <li><a class="hover:underline" href="#">Match payouts to payments</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-xl font-semibold">Build and test</h3>
+        <ul class="mt-3 space-y-2 text-accent dark:text-accent-dark">
+          <li><a class="hover:underline" href="#">Test cards and bank accounts</a></li>
+          <li><a class="hover:underline" href="#">Webhooks and signatures</a></li>
+          <li><a class="hover:underline" href="#">Retries and idempotency keys</a></li>
+          <li><a class="hover:underline" href="#">Errors and decline codes</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="reference" aria-labelledby="ref-title" class="border-t border-zinc-200 py-12 dark:border-zinc-800">
+    <div class="flex flex-wrap items-baseline justify-between gap-4">
+      <h2 id="ref-title" class="text-[1.5625rem] font-semibold tracking-tight">API reference</h2>
+      <a href="#" class="font-medium text-accent hover:underline dark:text-accent-dark">Full reference</a>
+    </div>
+    <p class="mt-2 max-w-prose leading-relaxed text-zinc-700 dark:text-zinc-300">Base URL <code class="font-mono text-[0.9em]">https://api.remit.example/v1</code>. Send your secret key as a bearer token. Current API version: <span class="rounded border border-dashed border-zinc-400 px-1.5 text-zinc-600 dark:border-zinc-600 dark:text-zinc-400">version to add</span>.</p>
+    <div class="mt-6 overflow-x-auto">
+      <table class="w-full min-w-[34rem] border-collapse text-left">
+        <caption class="sr-only">Core endpoints</caption>
+        <thead>
+          <tr class="border-b border-zinc-300 text-[0.8125rem] text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+            <th scope="col" class="py-2 pr-4 font-medium">Method</th>
+            <th scope="col" class="py-2 pr-4 font-medium">Path</th>
+            <th scope="col" class="py-2 font-medium">What it does</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-200 dark:divide-zinc-800">
+          <tr><td class="py-2.5 pr-4 font-mono text-sm font-semibold">POST</td><td class="py-2.5 pr-4"><a href="#" class="font-mono text-sm text-accent hover:underline dark:text-accent-dark">/payments</a></td><td class="py-2.5">Create a payment</td></tr>
+          <tr><td class="py-2.5 pr-4 font-mono text-sm font-semibold">GET</td><td class="py-2.5 pr-4"><a href="#" class="font-mono text-sm text-accent hover:underline dark:text-accent-dark">/payments/{id}</a></td><td class="py-2.5">Retrieve a payment and its current status</td></tr>
+          <tr><td class="py-2.5 pr-4 font-mono text-sm font-semibold">POST</td><td class="py-2.5 pr-4"><a href="#" class="font-mono text-sm text-accent hover:underline dark:text-accent-dark">/payments/{id}/confirm</a></td><td class="py-2.5">Confirm a payment that has a payment method</td></tr>
+          <tr><td class="py-2.5 pr-4 font-mono text-sm font-semibold">POST</td><td class="py-2.5 pr-4"><a href="#" class="font-mono text-sm text-accent hover:underline dark:text-accent-dark">/payments/{id}/cancel</a></td><td class="py-2.5">Cancel a payment before it succeeds</td></tr>
+          <tr><td class="py-2.5 pr-4 font-mono text-sm font-semibold">POST</td><td class="py-2.5 pr-4"><a href="#" class="font-mono text-sm text-accent hover:underline dark:text-accent-dark">/refunds</a></td><td class="py-2.5">Refund all or part of a payment</td></tr>
+          <tr><td class="py-2.5 pr-4 font-mono text-sm font-semibold">GET</td><td class="py-2.5 pr-4"><a href="#" class="font-mono text-sm text-accent hover:underline dark:text-accent-dark">/payouts</a></td><td class="py-2.5">List payouts to your bank account</td></tr>
+          <tr><td class="py-2.5 pr-4 font-mono text-sm font-semibold">POST</td><td class="py-2.5 pr-4"><a href="#" class="font-mono text-sm text-accent hover:underline dark:text-accent-dark">/webhook_endpoints</a></td><td class="py-2.5">Register a URL to receive events</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t border-zinc-200 dark:border-zinc-800">
+  <div class="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-8 gap-y-3 px-4 py-6 text-[0.8125rem] text-zinc-600 sm:px-6 dark:text-zinc-400">
+    <p>Stuck? Email <span class="rounded border border-dashed border-zinc-400 px-1.5 dark:border-zinc-600">support address</span> with the request ID from the response headers.</p>
+    <nav aria-label="Footer" class="flex gap-5">
+      <a class="hover:underline" href="#">Changelog</a>
+      <a class="hover:underline" href="#">System status</a>
+      <a class="hover:underline" href="#">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Language choice for every code example on the page.
+  var langButtons = document.querySelectorAll('[data-lang-btn]');
+  function setLang(lang) {
+    langButtons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang-btn') === lang)); });
+    document.querySelectorAll('pre[data-lang]').forEach(function (el) { el.hidden = el.getAttribute('data-lang') !== lang; });
+    try { localStorage.setItem('remit-docs-lang', lang); } catch (e) {}
+  }
+  langButtons.forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-lang-btn')); });
+  });
+  var saved = null;
+  try { saved = localStorage.getItem('remit-docs-lang'); } catch (e) {}
+  if (saved && document.querySelector('[data-lang-btn="' + saved + '"]')) setLang(saved);
+
+  // Copy buttons copy the request shown, in the chosen language.
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var box = btn.closest('[data-code]');
+      var pre = Array.prototype.find.call(box.querySelectorAll('pre'), function (p) { return !p.hidden; });
+      var text = pre ? pre.innerText : '';
+      var done = function (label) {
+        btn.textContent = label;
+        setTimeout(function () { btn.textContent = 'Copy'; }, 2000);
+      };
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { done('Copy failed'); });
+      } else {
+        done('Copy failed');
+      }
+    });
+  });
+
+  // Search over the pages linked from this home page.
+  var PAGES = [
+    ['Make a test payment', '#quickstart', 'Get started'],
+    ['The life of a payment', '#lifecycle', 'Concepts'],
+    ['Payment statuses', '#lifecycle', 'Concepts'],
+    ['Accept a card payment', '#guides', 'Take payments'],
+    ['Take a bank transfer', '#guides', 'Take payments'],
+    ['Handle customer approval (3-D Secure)', '#guides', 'Take payments'],
+    ['Save a card for later charges', '#guides', 'Take payments'],
+    ['Refund all or part of a payment', '#guides', 'After the payment'],
+    ['Respond to a dispute', '#guides', 'After the payment'],
+    ['Send receipts', '#guides', 'After the payment'],
+    ['Pay out to your bank account', '#guides', 'Money out'],
+    ['Change your payout schedule', '#guides', 'Money out'],
+    ['Match payouts to payments', '#guides', 'Money out'],
+    ['Test cards and bank accounts', '#guides', 'Build and test'],
+    ['Webhooks and signatures', '#guides', 'Build and test'],
+    ['Retries and idempotency keys', '#guides', 'Build and test'],
+    ['Errors and decline codes', '#guides', 'Build and test'],
+    ['Create a payment', '#reference', 'API reference'],
+    ['Retrieve a payment', '#reference', 'API reference'],
+    ['Cancel a payment', '#reference', 'API reference'],
+    ['Create a refund', '#reference', 'API reference'],
+    ['List payouts', '#reference', 'API reference'],
+    ['Webhook endpoints', '#reference', 'API reference']
+  ];
+  var input = document.getElementById('q');
+  var panel = document.getElementById('q-panel');
+  var status = document.getElementById('q-status');
+  var results = document.getElementById('q-results');
+
+  function close() { panel.hidden = true; input.setAttribute('aria-expanded', 'false'); }
+  function search() {
+    var words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    if (!words.length) { close(); return; }
+    var hits = PAGES.filter(function (p) {
+      var hay = (p[0] + ' ' + p[2]).toLowerCase();
+      return words.every(function (w) { return hay.indexOf(w) !== -1; });
+    }).slice(0, 8);
+    results.innerHTML = '';
+    hits.forEach(function (p) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = p[1];
+      a.className = 'block rounded px-2 py-1.5 hover:bg-zinc-100 focus:bg-zinc-100 dark:hover:bg-zinc-800 dark:focus:bg-zinc-800';
+      a.innerHTML = '<span class="block"></span><span class="block text-[0.8125rem] text-zinc-600 dark:text-zinc-400"></span>';
+      a.children[0].textContent = p[0];
+      a.children[1].textContent = p[2];
+      a.addEventListener('click', close);
+      li.appendChild(a);
+      results.appendChild(li);
+    });
+    status.textContent = hits.length ? hits.length + (hits.length === 1 ? ' page' : ' pages') : 'No pages match “' + input.value.trim() + '”.';
+    panel.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+  input.addEventListener('input', search);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { input.value = ''; close(); }
+    if (e.key === 'ArrowDown') {
+      var first = results.querySelector('a');
+      if (first) { e.preventDefault(); first.focus(); }
+    }
+  });
+  panel.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { close(); input.focus(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    var typing = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable;
+    if (e.key === '/' && !typing) { e.preventDefault(); input.focus(); }
+  });
+  document.addEventListener('click', function (e) {
+    if (!panel.contains(e.target) && e.target !== input) close();
+  });
+})();
+</script>
+</body>
+</html>

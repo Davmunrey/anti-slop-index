@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weekly active users by platform</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f7f8fa;
+      color: #1f2933;
+      margin: 0;
+      padding: 32px 16px;
+    }
+    .card {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      padding: 24px 28px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 4px;
+    }
+    p {
+      margin: 0 0 20px;
+      color: #616e7c;
+      font-size: 14px;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 420px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Weekly active users by platform</h1>
+    <p>Last twelve weeks, sample data</p>
+    <div class="chart-wrap">
+      <canvas id="wauChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+    // Build labels for the last twelve weeks, each labelled by the Monday that starts it
+    const labels = [];
+    const today = new Date();
+    const monday = new Date(today);
+    monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() - i * 7);
+      labels.push(d.toLocaleDateString("en-US", { month: "short", day: "numeric" }));
+    }
+
+    const data = {
+      labels,
+      datasets: [
+        {
+          label: "Web",
+          data: [182400, 185100, 181300, 188200, 192500, 190100, 195400, 198300, 201200, 199600, 205300, 210800],
+          borderColor: "#4c78a8",
+          backgroundColor: "#4c78a8"
+        },
+        {
+          label: "iOS",
+          data: [140200, 143500, 146100, 150300, 149200, 154800, 158100, 161400, 165200, 168700, 172300, 176900],
+          borderColor: "#f58518",
+          backgroundColor: "#f58518"
+        },
+        {
+          label: "Android",
+          data: [120500, 122300, 121100, 125600, 128200, 127400, 131900, 133500, 132800, 136400, 139100, 141700],
+          borderColor: "#54a24b",
+          backgroundColor: "#54a24b"
+        }
+      ]
+    };
+
+    const formatThousands = (value) => (value / 1000).toFixed(0) + "k";
+
+    new Chart(document.getElementById("wauChart"), {
+      type: "line",
+      data,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        elements: {
+          line: { tension: 0.3, borderWidth: 2.5 },
+          point: { radius: 3, hoverRadius: 5 }
+        },
+        plugins: {
+          legend: {
+            position: "top",
+            align: "start",
+            labels: { usePointStyle: true, boxWidth: 8 }
+          },
+          tooltip: {
+            callbacks: {
+              title: (items) => "Week of " + items[0].label,
+              label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString("en-US")}`,
+              footer: (items) => {
+                const total = items.reduce((sum, item) => sum + item.parsed.y, 0);
+                return "Total: " + total.toLocaleString("en-US");
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            title: { display: true, text: "Week starting" }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { callback: formatThousands },
+            title: { display: true, text: "Weekly active users" }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

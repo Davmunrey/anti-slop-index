@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tillpoint API documentation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef4ff',
+              100: '#dbe6fe',
+              600: '#2f54d4',
+              700: '#2643ad',
+              900: '#16245c'
+            }
+          },
+          fontFamily: {
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-white text-slate-800 antialiased">
+
+  <!-- Top bar -->
+  <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4 sm:px-6">
+      <a href="#" class="flex items-center gap-2 font-semibold text-slate-900">
+        <span class="grid h-7 w-7 place-items-center rounded-md bg-slate-900 text-xs font-bold text-white">T</span>
+        Tillpoint <span class="font-normal text-slate-500">Docs</span>
+      </a>
+
+      <nav class="hidden items-center gap-5 text-sm text-slate-600 md:flex" aria-label="Sections">
+        <a href="#" class="font-medium text-slate-900">Guides</a>
+        <a href="#" class="hover:text-slate-900">API reference</a>
+        <a href="#" class="hover:text-slate-900">SDKs</a>
+        <a href="#" class="hover:text-slate-900">Changelog</a>
+      </nav>
+
+      <div class="ml-auto flex items-center gap-3">
+        <label class="relative hidden sm:block">
+          <span class="sr-only">Search the documentation</span>
+          <input type="search" placeholder="Search docs" class="w-64 rounded-md border border-slate-300 bg-slate-50 py-1.5 pl-3 pr-12 text-sm placeholder:text-slate-400 focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-100">
+          <kbd class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-slate-300 bg-white px-1.5 text-[11px] font-medium text-slate-500">/</kbd>
+        </label>
+        <a href="#" class="hidden text-sm text-slate-600 hover:text-slate-900 sm:inline">Dashboard</a>
+        <a href="#" class="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700">Get API keys</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="border-b border-slate-200 bg-slate-50">
+      <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20">
+        <div>
+          <p class="mb-3 text-sm font-medium text-brand-700">Documentation · API version 2026-10-01</p>
+          <h1 class="text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">Accept payments with a few API calls</h1>
+          <p class="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
+            Guides, references and examples for taking card and bank payments, issuing refunds and paying out to your users with the Tillpoint API.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="#quickstart" class="rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Start the quickstart</a>
+            <a href="#" class="rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-slate-400">Browse the API reference</a>
+          </div>
+          <p class="mt-6 text-sm text-slate-500">
+            Test mode is on by default. Nothing is charged until you switch to live keys.
+          </p>
+        </div>
+
+        <!-- Code sample -->
+        <div class="overflow-hidden rounded-lg border border-slate-800 bg-slate-900 shadow-sm">
+          <div class="flex items-center justify-between border-b border-slate-800 px-4 py-2">
+            <div class="flex gap-1 text-xs" role="tablist" aria-label="Language">
+              <button role="tab" aria-selected="true" class="rounded px-2 py-1 font-medium text-white bg-slate-800">cURL</button>
+              <button role="tab" aria-selected="false" class="rounded px-2 py-1 text-slate-400 hover:text-white">Node.js</button>
+              <button role="tab" aria-selected="false" class="rounded px-2 py-1 text-slate-400 hover:text-white">Python</button>
+              <button role="tab" aria-selected="false" class="rounded px-2 py-1 text-slate-400 hover:text-white">Go</button>
+            </div>
+            <span class="text-xs text-slate-500">Create a payment</span>
+          </div>
+          <pre class="overflow-x-auto p-5 font-mono text-[13px] leading-6 text-slate-300"><code><span class="text-slate-500"># Charge 25.00 EUR to a test card</span>
+<span class="text-emerald-400">curl</span> https://api.tillpoint.example/v1/payments \
+  -u <span class="text-amber-300">sk_test_[removed]</span>: \
+  -H <span class="text-sky-300">"Idempotency-Key: 8f14e45f-ceea"</span> \
+  -d amount=<span class="text-violet-300">2500</span> \
+  -d currency=<span class="text-sky-300">eur</span> \
+  -d payment_method=<span class="text-sky-300">pm_card_visa</span> \
+  -d confirm=<span class="text-violet-300">true</span></code></pre>
+          <div class="border-t border-slate-800 px-5 py-4">
+            <p class="mb-2 text-xs font-medium uppercase tracking-wide text-slate-500">Response · 201 Created</p>
+            <pre class="overflow-x-auto font-mono text-[13px] leading-6 text-slate-300"><code>{
+  <span class="text-sky-300">"id"</span>: <span class="text-amber-300">"pay_1Q8xLm2eZvKYlo2C"</span>,
+  <span class="text-sky-300">"status"</span>: <span class="text-amber-300">"succeeded"</span>,
+  <span class="text-sky-300">"amount"</span>: <span class="text-violet-300">2500</span>,
+  <span class="text-sky-300">"currency"</span>: <span class="text-amber-300">"eur"</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+
+      <!-- Quickstart steps -->
+      <section id="quickstart" class="py-14" aria-labelledby="qs-title">
+        <h2 id="qs-title" class="text-2xl font-semibold text-slate-900">Quickstart</h2>
+        <p class="mt-2 max-w-2xl text-slate-600">Most teams take their first test payment in under 15 minutes.</p>
+
+        <ol class="mt-8 grid gap-4 md:grid-cols-3">
+          <li class="rounded-lg border border-slate-200 p-5">
+            <span class="text-sm font-medium text-slate-500">1</span>
+            <h3 class="mt-1 font-semibold text-slate-900">Get your test keys</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">Create an account and copy the secret key that starts with <code class="rounded bg-slate-100 px-1 font-mono text-[13px]">sk_test_</code> from the dashboard.</p>
+            <a href="#" class="mt-3 inline-block text-sm font-medium text-brand-600 hover:underline">API keys guide</a>
+          </li>
+          <li class="rounded-lg border border-slate-200 p-5">
+            <span class="text-sm font-medium text-slate-500">2</span>
+            <h3 class="mt-1 font-semibold text-slate-900">Create a payment</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">Send a <code class="rounded bg-slate-100 px-1 font-mono text-[13px]">POST /v1/payments</code> request from your server with an amount, a currency and a payment method.</p>
+            <a href="#" class="mt-3 inline-block text-sm font-medium text-brand-600 hover:underline">Accept a payment</a>
+          </li>
+          <li class="rounded-lg border border-slate-200 p-5">
+            <span class="text-sm font-medium text-slate-500">3</span>
+            <h3 class="mt-1 font-semibold text-slate-900">Listen for webhooks</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">Register an endpoint and handle <code class="rounded bg-slate-100 px-1 font-mono text-[13px]">payment.succeeded</code> to fulfil orders reliably, even if the customer closes the page.</p>
+            <a href="#" class="mt-3 inline-block text-sm font-medium text-brand-600 hover:underline">Set up webhooks</a>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Guides by task -->
+      <section class="border-t border-slate-200 py-14" aria-labelledby="guides-title">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="guides-title" class="text-2xl font-semibold text-slate-900">Guides by task</h2>
+          <a href="#" class="text-sm font-medium text-brand-600 hover:underline">All guides</a>
+        </div>
+
+        <div class="mt-8 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <h3 class="font-semibold text-slate-900">Take payments</h3>
+            <ul class="mt-3 space-y-2 text-sm">
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Hosted checkout page</a></li>
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Embedded card form</a></li>
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Apple Pay and Google Pay</a></li>
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">SEPA Direct Debit</a></li>
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">3D Secure authentication</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="font-semibold text-slate-900">Subscriptions and invoices</h3>
+            <ul class="mt-3 space-y-2 text-sm">
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Create a recurring plan</a></li>
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Trials and proration</a></li>
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Retry failed renewals</a></li>
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Send an invoice by email</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="font-semibold text-slate-900">Refunds and disputes</h3>
+            <ul class="mt-3 space-y-2 text-sm">
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Full and partial refunds</a></li>
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Respond to a dispute</a></li>
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Evidence you can submit</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="font-semibold text-slate-900">Payouts and platforms</h3>
+            <ul class="mt-3 space-y-2 text-sm">
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Onboard connected accounts</a></li>
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Split a payment</a></li>
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Payout schedules</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="font-semibold text-slate-900">Testing</h3>
+            <ul class="mt-3 space-y-2 text-sm">
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Test card numbers</a></li>
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Simulate declines and errors</a></li>
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Trigger webhooks from the CLI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="font-semibold text-slate-900">Going live</h3>
+            <ul class="mt-3 space-y-2 text-sm">
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Launch checklist</a></li>
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">PCI compliance</a></li>
+              <li><a href="#" class="text-slate-600 hover:text-brand-600">Rotate API keys</a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reference + SDKs -->
+      <section class="grid gap-6 border-t border-slate-200 py-14 lg:grid-cols-5" aria-label="Reference and libraries">
+        <div class="lg:col-span-3">
+          <h2 class="text-2xl font-semibold text-slate-900">API reference</h2>
+          <p class="mt-2 text-slate-600">A REST API with JSON responses. Authenticate with a secret key over HTTPS.</p>
+
+          <div class="mt-6 overflow-hidden rounded-lg border border-slate-200">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th scope="col" class="px-4 py-2.5 font-medium">Resource</th>
+                  <th scope="col" class="px-4 py-2.5 font-medium">Endpoint</th>
+                  <th scope="col" class="hidden px-4 py-2.5 font-medium sm:table-cell">Used for</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3"><a href="#" class="font-medium text-brand-600 hover:underline">Payments</a></td>
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-600">/v1/payments</td>
+                  <td class="hidden px-4 py-3 text-slate-600 sm:table-cell">Charge a card or bank account</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3"><a href="#" class="font-medium text-brand-600 hover:underline">Customers</a></td>
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-600">/v1/customers</td>
+                  <td class="hidden px-4 py-3 text-slate-600 sm:table-cell">Save payment details for reuse</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3"><a href="#" class="font-medium text-brand-600 hover:underline">Refunds</a></td>
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-600">/v1/refunds</td>
+                  <td class="hidden px-4 py-3 text-slate-600 sm:table-cell">Return all or part of a payment</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3"><a href="#" class="font-medium text-brand-600 hover:underline">Subscriptions</a></td>
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-600">/v1/subscriptions</td>
+                  <td class="hidden px-4 py-3 text-slate-600 sm:table-cell">Bill customers on a schedule</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3"><a href="#" class="font-medium text-brand-600 hover:underline">Payouts</a></td>
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-600">/v1/payouts</td>
+                  <td class="hidden px-4 py-3 text-slate-600 sm:table-cell">Send funds to a bank account</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3"><a href="#" class="font-medium text-brand-600 hover:underline">Webhook endpoints</a></td>
+                  <td class="px-4 py-3 font-mono text-[13px] text-slate-600">/v1/webhook_endpoints</td>
+                  <td class="hidden px-4 py-3 text-slate-600 sm:table-cell">Receive events at your server</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2">
+          <h2 class="text-2xl font-semibold text-slate-900">Server libraries</h2>
+          <p class="mt-2 text-slate-600">Official SDKs handle retries, pagination and webhook signature checks.</p>
+
+          <ul class="mt-6 divide-y divide-slate-200 rounded-lg border border-slate-200 text-sm">
+            <li class="flex items-center justify-between gap-4 px-4 py-3">
+              <span class="font-medium text-slate-900">Node.js</span>
+              <code class="truncate font-mono text-[13px] text-slate-600">npm install tillpoint</code>
+            </li>
+            <li class="flex items-center justify-between gap-4 px-4 py-3">
+              <span class="font-medium text-slate-900">Python</span>
+              <code class="truncate font-mono text-[13px] text-slate-600">pip install tillpoint</code>
+            </li>
+            <li class="flex items-center justify-between gap-4 px-4 py-3">
+              <span class="font-medium text-slate-900">Ruby</span>
+              <code class="truncate font-mono text-[13px] text-slate-600">gem install tillpoint</code>
+            </li>
+            <li class="flex items-center justify-between gap-4 px-4 py-3">
+              <span class="font-medium text-slate-900">Go</span>
+              <code class="truncate font-mono text-[13px] text-slate-600">go get tillpoint.example/go</code>
+            </li>
+            <li class="flex items-center justify-between gap-4 px-4 py-3">
+              <span class="font-medium text-slate-900">PHP</span>
+              <code class="truncate font-mono text-[13px] text-slate-600">composer require tillpoint/php</code>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Changelog + status -->
+      <section class="grid gap-6 border-t border-slate-200 py-14 md:grid-cols-2" aria-label="Updates">
+        <div>
+          <div class="flex items-baseline justify-between">
+            <h2 class="text-lg font-semibold text-slate-900">Recent changes</h2>
+            <a href="#" class="text-sm font-medium text-brand-600 hover:underline">Changelog</a>
+          </div>
+          <ul class="mt-4 space-y-4 text-sm">
+            <li class="flex gap-4">
+              <time datetime="2026-11-27" class="w-20 shrink-0 text-slate-500">27 Nov</time>
+              <p class="text-slate-700"><span class="mr-1 rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-700">New</span> Payouts can now be sent in PLN and CZK.</p>
+            </li>
+            <li class="flex gap-4">
+              <time datetime="2026-11-12" class="w-20 shrink-0 text-slate-500">12 Nov</time>
+              <p class="text-slate-700"><span class="mr-1 rounded bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-700">Changed</span> <code class="font-mono text-[13px]">refund.updated</code> now includes the failure reason.</p>
+            </li>
+            <li class="flex gap-4">
+              <time datetime="2026-10-01" class="w-20 shrink-0 text-slate-500">1 Oct</time>
+              <p class="text-slate-700"><span class="mr-1 rounded bg-brand-50 px-1.5 py-0.5 text-xs font-medium text-brand-700">Version</span> API version 2026-10-01 released. <a href="#" class="text-brand-600 hover:underline">Upgrade guide</a></p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-6">
+          <h2 class="text-lg font-semibold text-slate-900">Need help?</h2>
+          <ul class="mt-4 space-y-3 text-sm text-slate-700">
+            <li>
+              <span class="inline-flex items-center gap-2">
+                <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                All systems operational.
+              </span>
+              <a href="#" class="ml-1 text-brand-600 hover:underline">Status page</a>
+            </li>
+            <li>Search the <a href="#" class="text-brand-600 hover:underline">error code reference</a> for the code in your API response.</li>
+            <li>Ask a question in the <a href="#" class="text-brand-600 hover:underline">developer forum</a>.</li>
+            <li>Email <a href="#" class="text-brand-600 hover:underline">developer support</a>. We reply within one business day, or one hour on Scale plans.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-200">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-slate-500 sm:px-6">
+      <p>&copy; 2026 Tillpoint. Example documentation.</p>
+      <nav class="flex flex-wrap gap-5" aria-label="Footer">
+        <a href="#" class="hover:text-slate-800">Privacy</a>
+        <a href="#" class="hover:text-slate-800">Terms</a>
+        <a href="#" class="hover:text-slate-800">Security</a>
+        <a href="#" class="hover:text-slate-800">Edit on GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+</body>
+</html>

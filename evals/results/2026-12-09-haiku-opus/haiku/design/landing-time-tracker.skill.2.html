@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tallyhour: time tracking for freelancers</title>
+<style>
+:root{
+  --ink:#17202a;
+  --muted:#4a5664;
+  --paper:#f3f6f5;
+  --surface:#ffffff;
+  --line:#d5dedb;
+  --accent:#0b6e6a;
+  --accent-deep:#085652;
+  --unbilled:#8a5300;
+  --unbilled-bg:#fbf1de;
+  --billed:#2f6b3a;
+  --billed-bg:#e4f1e6;
+  --g1:8px; --g2:16px; --g3:24px; --g4:40px; --g5:72px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper);font-size:17px;line-height:1.55}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:var(--g2);flex-wrap:wrap;padding-top:20px;padding-bottom:20px}
+.mark{font-weight:700;font-size:19px;letter-spacing:-0.01em;text-decoration:none;color:var(--ink)}
+nav ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--ink);text-decoration:underline}
+.btn{display:inline-block;padding:12px 20px;border-radius:6px;font-weight:600;text-decoration:none;border:2px solid var(--accent);transition:background-color .15s,color .15s,border-color .15s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-deep);border-color:var(--accent-deep)}
+.btn-quiet{color:var(--ink);border-color:var(--line);background:var(--surface)}
+.btn-quiet:hover{border-color:var(--ink)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:var(--g4);align-items:center;padding:var(--g5) 0 var(--g4)}
+.hero h1{font-size:clamp(2.2rem,4.6vw,3.4rem);line-height:1.08;letter-spacing:-0.025em;margin:0 0 var(--g3);max-width:14ch}
+.lede{font-size:1.15rem;color:var(--muted);max-width:44ch;margin:0 0 var(--g3)}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px}
+.timer-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.clock{font-size:2.4rem;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-0.02em;line-height:1.1}
+.muted{color:var(--muted);font-size:.95rem;margin:0}
+.tag{font-size:.85rem;font-weight:600;padding:2px 8px;border-radius:4px;color:var(--unbilled);background:var(--unbilled-bg)}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:20px 0 14px;background:var(--line)}
+.stack span{display:block;height:100%}
+.legend{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:.95rem}
+.legend li{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.legend li::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;background:var(--sw);flex:none;align-self:center}
+.legend .name{flex:1}
+.sample{font-size:.85rem;color:var(--muted);margin:16px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.section{padding:var(--g4) 0;border-top:1px solid var(--line)}
+.section h2{font-size:1.7rem;letter-spacing:-0.015em;line-height:1.2;margin:0 0 var(--g3);max-width:30ch}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:minmax(160px,.4fr) 1fr;gap:var(--g3);padding:20px 0;border-top:1px solid var(--line)}
+.rows li:last-child{border-bottom:1px solid var(--line)}
+.rows h3{font-size:1.05rem;margin:0}
+.rows p{margin:0;color:var(--muted)}
+.quote{margin:0;padding-left:var(--g3);border-left:3px solid var(--accent);max-width:60ch;font-size:1.2rem}
+.quote cite{display:block;margin-top:12px;font-size:.95rem;font-style:normal;color:var(--muted)}
+.pending{color:var(--muted);font-style:italic;margin:0}
+footer.wrap{display:flex;justify-content:space-between;gap:var(--g2);flex-wrap:wrap;padding-top:var(--g3);padding-bottom:var(--g4);color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);margin-top:var(--g4)}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;gap:var(--g4);padding-top:var(--g4)}
+  .rows li{grid-template-columns:1fr;gap:8px}
+  nav ul{gap:14px}
+}
+@media (max-width:420px){
+  .clock{font-size:2rem}
+  .wrap{padding:0 16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <a class="mark" href="#">Tallyhour</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#features">Settings</a></li>
+      <li><a href="#stories">Stories</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <h1 id="hero-title">Track the hours. Send the invoice the same day.</h1>
+      <p class="lede">Tallyhour is a timer for freelancers who bill by the hour. Start a timer on any client, see what is still unbilled, and turn the week into an invoice without rebuilding it from notes.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#start">Start tracking</a>
+        <a class="btn btn-quiet" href="#how">See how an invoice is built</a>
+      </div>
+    </div>
+
+    <div class="panel" aria-label="Example week">
+      <div class="timer-row">
+        <div>
+          <p class="muted">Running now: Harbour Cafe website</p>
+          <div class="clock" aria-label="2 hours 14 minutes 37 seconds">02:14:37</div>
+        </div>
+        <span class="tag">Unbilled</span>
+      </div>
+      <p class="muted" style="margin-top:20px">This week, by client</p>
+      <div class="stack" role="img" aria-label="Example week: Harbour Cafe 14 hours, Lark Studio 9 hours, Northwind Legal 6 hours, Mabel Print 4.5 hours">
+        <span style="width:42%;background:#0b6e6a"></span>
+        <span style="width:27%;background:#5aa39f"></span>
+        <span style="width:18%;background:#8a5300"></span>
+        <span style="width:13%;background:#c9a24a"></span>
+      </div>
+      <ul class="legend">
+        <li style="--sw:#0b6e6a"><span class="name">Harbour Cafe</span><span>14.0 h</span></li>
+        <li style="--sw:#5aa39f"><span class="name">Lark Studio</span><span>9.0 h</span></li>
+        <li style="--sw:#8a5300"><span class="name">Northwind Legal</span><span>6.0 h</span></li>
+        <li style="--sw:#c9a24a"><span class="name">Mabel Print</span><span>4.5 h</span></li>
+      </ul>
+      <p class="sample">Example data. Your own hours appear here once you start a timer.</p>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-title">
+    <h2 id="how-title">From a running timer to a sent invoice</h2>
+    <ul class="rows">
+      <li>
+        <h3>Start a timer on the client</h3>
+        <p>Pick the client and the task. The timer keeps counting while you work in other apps.</p>
+      </li>
+      <li>
+        <h3>Check the week before it goes out</h3>
+        <p>Every entry is listed by client and day. Split, merge or round an entry in place, and the total updates.</p>
+      </li>
+      <li>
+        <h3>Invoice only the unbilled hours</h3>
+        <p>Hours already sent on an invoice are marked billed, so nothing is charged twice and nothing is missed.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section" id="features" aria-labelledby="feat-title">
+    <h2 id="feat-title">Settings that match how you bill</h2>
+    <ul class="rows">
+      <li>
+        <h3>Rates per client or per task</h3>
+        <p>Set one hourly rate for a client, or different rates for research, design and calls.</p>
+      </li>
+      <li>
+        <h3>Rounding you choose</h3>
+        <p>Round up to the quarter hour, or bill exact minutes. The rule applies to the invoice, and the raw time stays in the log.</p>
+      </li>
+      <li>
+        <h3>Unbilled hours at a glance</h3>
+        <p>See what each client owes you before the month ends, not when you come to write the invoice.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section" id="stories" aria-labelledby="stories-title">
+    <h2 id="stories-title">What freelancers say</h2>
+    <blockquote class="quote">
+      <p class="pending">[Quote from a freelancer who uses Tallyhour, added with their permission]</p>
+      <cite>[Name, trade, city]</cite>
+    </blockquote>
+  </section>
+
+  <section class="section" id="start" aria-labelledby="start-title">
+    <h2 id="start-title">Start your first timer</h2>
+    <p class="lede">Add one client and start the timer. You can change every setting later.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="#">Start tracking</a>
+      <a class="btn btn-quiet" href="#features">Look at the settings first</a>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Tallyhour</span>
+  <span>Time tracking for freelancers</span>
+</footer>
+</body>
+</html>

@@ -4,6 +4,7 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+- An eval of the skills with two more models, Claude Haiku 5.5 and Claude Opus 5.5: 46 text prompts, three runs per arm, 552 replies. The skills lowered the score for both in every area but design, from a lower start than Sonnet's, and a blind rubric found the same changes from the shipping skill as before. Reading the replies found two problems with Haiku and three design rules that count the gaps the design skill asks for, each with an issue. Results in `evals/results/2026-12-09-haiku-opus/`.
 - [A comparison page](https://davmunrey.github.io/anti-slop-index/compare/) on the project site, where anyone can say which of two replies they would rather receive without knowing which had the skill. It holds 35 pairs from the evals: writing, chat replies, code, web pages, a chart and slide decks. Prose and decks are drawn from their Markdown, and web pages run in a sandboxed frame. Each rater gets the pairs and the two sides in a random order, answers stay in the browser, and they reach the project as an issue. `evals/blind_sheet.py --tally evals/compare.json` counts them.
 
 ## 0.6.0 (2026-12-09)

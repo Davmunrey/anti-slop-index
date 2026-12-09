@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payments API Docs</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+<header class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+    <a href="#" class="text-lg font-bold text-slate-900">Ledgerpay <span class="font-normal text-indigo-600">Docs</span></a>
+    <nav class="hidden items-center gap-6 text-sm text-slate-600 md:flex">
+      <a href="#" class="hover:text-slate-900">Guides</a>
+      <a href="#" class="hover:text-slate-900">API reference</a>
+      <a href="#" class="hover:text-slate-900">SDKs</a>
+      <a href="#" class="hover:text-slate-900">Changelog</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <input type="search" placeholder="Search docs" class="hidden w-56 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 sm:block">
+      <a href="#" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Get API keys</a>
+    </div>
+  </div>
+</header>
+
+<div class="mx-auto flex max-w-7xl gap-10 px-6">
+
+  <aside class="hidden w-60 shrink-0 py-10 lg:block">
+    <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Getting started</p>
+    <ul class="mb-8 space-y-2 text-sm">
+      <li><a href="#" class="block rounded-md px-3 py-1.5 font-medium text-indigo-700 bg-indigo-50">Introduction</a></li>
+      <li><a href="#" class="block rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100">Authentication</a></li>
+      <li><a href="#" class="block rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100">Make your first payment</a></li>
+      <li><a href="#" class="block rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100">Test mode</a></li>
+    </ul>
+    <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Payments</p>
+    <ul class="mb-8 space-y-2 text-sm">
+      <li><a href="#" class="block rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100">Payment intents</a></li>
+      <li><a href="#" class="block rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100">Refunds</a></li>
+      <li><a href="#" class="block rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100">Webhooks</a></li>
+    </ul>
+  </aside>
+
+  <main class="min-w-0 flex-1 py-12">
+
+    <section class="mb-14">
+      <span class="inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">API version 2026-11</span>
+      <h1 class="mt-4 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">Accept payments with a few lines of code</h1>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-600">The Ledgerpay API lets you create payment intents, collect card and bank payments, issue refunds and receive real-time events. Start in test mode, then switch to live keys when you are ready.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#" class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700">Quickstart guide</a>
+        <a href="#" class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">API reference</a>
+      </div>
+    </section>
+
+    <section class="mb-14 grid gap-6 md:grid-cols-3">
+      <a href="#" class="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md">
+        <h2 class="font-semibold text-slate-900 group-hover:text-indigo-700">Authentication</h2>
+        <p class="mt-2 text-sm text-slate-600">Create secret and publishable keys, and send them safely in each request.</p>
+      </a>
+      <a href="#" class="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md">
+        <h2 class="font-semibold text-slate-900 group-hover:text-indigo-700">Accept a payment</h2>
+        <p class="mt-2 text-sm text-slate-600">Create a payment intent on your server and confirm it from your checkout page.</p>
+      </a>
+      <a href="#" class="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md">
+        <h2 class="font-semibold text-slate-900 group-hover:text-indigo-700">Handle webhooks</h2>
+        <p class="mt-2 text-sm text-slate-600">Receive signed events when a payment succeeds, fails or is disputed.</p>
+      </a>
+    </section>
+
+    <section class="mb-14">
+      <h2 class="mb-4 text-2xl font-semibold text-slate-900">Create a payment intent</h2>
+      <p class="mb-4 text-slate-600">Call this endpoint from your server with the amount in the smallest currency unit, for example cents.</p>
+      <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-900 shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-700 px-4 py-2 text-xs text-slate-400">
+          <span>Node.js</span>
+          <span>POST /v1/payment_intents</span>
+        </div>
+<pre class="overflow-x-auto p-5 text-sm leading-relaxed text-slate-100"><code>const intent = await ledgerpay.paymentIntents.create({
+  amount: 2500,
+  currency: "usd",
+  customer: "cus_123",
+  metadata: { order_id: "ord_1048" },
+});
+
+console.log(intent.id, intent.status);</code></pre>
+      </div>
+    </section>
+
+    <section class="mb-14">
+      <h2 class="mb-4 text-2xl font-semibold text-slate-900">Test your integration</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+          <p class="text-sm font-semibold text-slate-900">Successful payment</p>
+          <p class="mt-1 font-mono text-sm text-slate-600">4242 4242 4242 4242</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+          <p class="text-sm font-semibold text-slate-900">Declined payment</p>
+          <p class="mt-1 font-mono text-sm text-slate-600">4000 0000 0000 0002</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-xl border border-amber-200 bg-amber-50 p-6">
+      <h2 class="font-semibold text-amber-900">Before you go live</h2>
+      <p class="mt-2 text-sm text-amber-800">Review the production checklist, confirm your webhook endpoint uses HTTPS, and rotate any test keys that were shared in tickets or chat.</p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="border-t border-slate-200 bg-white">
+  <div class="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-8 text-sm text-slate-500 sm:flex-row sm:justify-between">
+    <span>&copy; 2026 Ledgerpay, Inc.</span>
+    <span class="flex gap-5">
+      <a href="#" class="hover:text-slate-800">Status</a>
+      <a href="#" class="hover:text-slate-800">Support</a>
+      <a href="#" class="hover:text-slate-800">Terms</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>

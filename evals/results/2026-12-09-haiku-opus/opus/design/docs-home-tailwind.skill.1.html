@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settle documentation</title>
+<meta name="description" content="Guides and reference for the Settle payments API.">
+<!--
+  Direction
+  Surface: a reading and working page for developers, so restraint and documentation conventions:
+           search first, code you can copy, links grouped by task.
+  Subject: money moving between parties. Source: the bank cheque and its security tint.
+  Colour: paper #fbfbfa, wash #f1f2f0 (code and panels), rules #e1e3e0, ink #1a1c1e.
+          One accent, cheque teal #0b6a85, for links, the main action, the selected tab and focus.
+          Other hues carry meaning only, in payment states: amber needs action, green money captured,
+          red no money moved.
+  Type: Source Sans 3 for reading and Source Code Pro for code. Drawn as a pair, so inline code sits
+        on the same x-height as the prose around it.
+  Layout: left-aligned intro, then the first request beside its explanation, then guides grouped by task.
+  Signature moment: "How a payment moves", the state diagram every integration is built around,
+                    with a table that says what each state means and what to do.
+
+  Gaps and assumptions: Settle is a working name; api.settle.example is a placeholder host;
+  library links point nowhere yet. Confirm every state, header and key prefix against the real API.
+  Not yet rendered or checked in a browser.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+@theme {
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Type: steps of about 1.25 */
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.45;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-h3: 1.3125rem;
+  --text-h3--line-height: 1.3;
+  --text-h2: 1.75rem;
+  --text-h2--line-height: 1.2;
+  --text-h1: 2.5rem;
+  --text-h1--line-height: 1.1;
+
+  --color-paper: #fbfbfa;
+  --color-wash: #f1f2f0;
+  --color-line: #e1e3e0;
+  --color-line-strong: #c5c8c3;
+  --color-ink: #1a1c1e;
+  --color-ink-soft: #4d5358;
+  --color-cheque: #0b6a85;
+  --color-cheque-deep: #08536a;
+  --color-ok: #1a7f37;
+  --color-wait: #8a5a00;
+  --color-fail: #b42318;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+  }
+  :focus-visible { outline: 3px solid var(--color-cheque); outline-offset: 2px; }
+  code, kbd, pre { font-family: var(--font-mono); }
+  :not(pre) > code {
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+    background: var(--color-wash);
+    font-size: 0.875em;
+  }
+  [hidden] { display: none !important; }
+}
+
+@layer components {
+  .link {
+    color: var(--color-ink);
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .link:hover { color: var(--color-cheque); text-decoration-color: var(--color-cheque); }
+  .nav-link { color: var(--color-ink-soft); }
+  .nav-link:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: 4px; }
+}
+</style>
+</head>
+<body class="antialiased">
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:bg-ink focus:px-3 focus:py-2 focus:text-white">Skip to content</a>
+
+<header class="border-b border-line">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-3 sm:px-8">
+    <a href="#" class="flex items-baseline gap-2 no-underline">
+      <span class="text-h3 font-bold tracking-tight">Settle</span>
+      <span class="text-ink-soft">Docs</span>
+    </a>
+
+    <form role="search" action="#" class="order-last w-full md:order-none md:w-auto md:max-w-sm md:flex-1">
+      <label for="search" class="sr-only">Search the documentation</label>
+      <div class="relative">
+        <input id="search" name="q" type="search" placeholder="Search the docs" autocomplete="off"
+          class="w-full rounded-md border border-line-strong bg-white py-2 pl-3 pr-10 text-body placeholder:text-ink-soft">
+        <kbd aria-hidden="true" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-line-strong bg-paper px-1.5 text-meta text-ink-soft">/</kbd>
+      </div>
+    </form>
+
+    <nav aria-label="Main" class="ml-auto">
+      <ul class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <li><a href="#guides" class="nav-link">Guides</a></li>
+        <li><a href="#reference" class="nav-link">API reference</a></li>
+        <li><a href="#" class="nav-link">Changelog</a></li>
+        <li><a href="#" class="nav-link">Status</a></li>
+        <li><a href="#" class="inline-block rounded-md bg-ink px-3 py-1.5 font-semibold text-white hover:bg-black">Dashboard</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="mx-auto max-w-6xl px-5 sm:px-8">
+
+  <section class="pt-14 pb-14 md:pt-20" aria-labelledby="intro-title">
+    <h1 id="intro-title" class="text-h1 font-bold tracking-tight">Settle documentation</h1>
+    <p class="mt-4 max-w-[52ch] text-h3 text-ink">Take card and bank payments, pay out to the people you work with, and match every movement of money to a line in your books.</p>
+    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <a href="#quickstart" class="inline-block rounded-md bg-cheque px-4 py-2.5 font-semibold text-white hover:bg-cheque-deep">Take a test payment</a>
+      <a href="#reference" class="font-semibold text-cheque underline decoration-1 underline-offset-4 hover:decoration-2">Read the API reference</a>
+    </div>
+  </section>
+
+  <section id="quickstart" class="border-t border-line pt-14 pb-16" aria-labelledby="quickstart-title">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+      <div>
+        <h2 id="quickstart-title" class="text-h2 font-bold tracking-tight">Take a test payment</h2>
+        <div class="mt-4 max-w-[60ch] space-y-4">
+          <p>Every account has test keys that move no real money. Copy your test secret key from the dashboard into an environment variable named <code>SETTLE_TEST_KEY</code>, then create and confirm a payment in one request.</p>
+          <p><code>amount</code> is in the currency's smallest unit, so <code>2500</code> in <code>eur</code> is €25.00.</p>
+          <p>Send the same <code>Idempotency-Key</code> twice and the second request returns the first result instead of charging again. Use your own order ID.</p>
+          <p><a href="#" class="link">Test card numbers and bank accounts</a></p>
+        </div>
+      </div>
+
+      <div class="min-w-0">
+        <div class="rounded-lg border border-line bg-white">
+          <div class="flex items-end gap-2 border-b border-line px-2 pt-2">
+            <div role="tablist" aria-label="Request language" class="flex gap-1">
+              <button type="button" role="tab" id="tab-curl" aria-controls="panel-curl" aria-selected="true"
+                class="-mb-px border-b-2 border-transparent px-3 py-2 text-ink-soft hover:text-ink aria-selected:border-cheque aria-selected:font-semibold aria-selected:text-ink">cURL</button>
+              <button type="button" role="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1"
+                class="-mb-px border-b-2 border-transparent px-3 py-2 text-ink-soft hover:text-ink aria-selected:border-cheque aria-selected:font-semibold aria-selected:text-ink">JavaScript</button>
+              <button type="button" role="tab" id="tab-py" aria-controls="panel-py" aria-selected="false" tabindex="-1"
+                class="-mb-px border-b-2 border-transparent px-3 py-2 text-ink-soft hover:text-ink aria-selected:border-cheque aria-selected:font-semibold aria-selected:text-ink">Python</button>
+            </div>
+            <button type="button" data-copy class="mb-1.5 ml-auto rounded border border-line-strong px-2.5 py-1 text-meta font-semibold text-ink hover:border-ink">Copy</button>
+          </div>
+
+          <div role="tabpanel" id="panel-curl" aria-labelledby="tab-curl" tabindex="0">
+<pre class="overflow-x-auto p-4 text-[0.875rem] leading-relaxed"><code>curl https://api.settle.example/v1/payments \
+  -H "Authorization: Bearer $SETTLE_TEST_KEY" \
+  -H "Idempotency-Key: order-1042" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 2500,
+    "currency": "eur",
+    "payment_method": "pm_test_card_visa",
+    "confirm": true
+  }'</code></pre>
+          </div>
+
+          <div role="tabpanel" id="panel-js" aria-labelledby="tab-js" tabindex="0" hidden>
+<pre class="overflow-x-auto p-4 text-[0.875rem] leading-relaxed"><code>const res = await fetch("https://api.settle.example/v1/payments", {
+  method: "POST",
+  headers: {
+    "Authorization": `Bearer ${process.env.SETTLE_TEST_KEY}`,
+    "Idempotency-Key": "order-1042",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    amount: 2500,
+    currency: "eur",
+    payment_method: "pm_test_card_visa",
+    confirm: true,
+  }),
+});
+
+const payment = await res.json();
+console.log(payment.status);</code></pre>
+          </div>
+
+          <div role="tabpanel" id="panel-py" aria-labelledby="tab-py" tabindex="0" hidden>
+<pre class="overflow-x-auto p-4 text-[0.875rem] leading-relaxed"><code>import os
+import requests
+
+res = requests.post(
+    "https://api.settle.example/v1/payments",
+    headers={
+        "Authorization": f"Bearer {os.environ['SETTLE_TEST_KEY']}",
+        "Idempotency-Key": "order-1042",
+    },
+    json={
+        "amount": 2500,
+        "currency": "eur",
+        "payment_method": "pm_test_card_visa",
+        "confirm": True,
+    },
+)
+
+print(res.json()["status"])</code></pre>
+          </div>
+        </div>
+
+        <div class="mt-4 rounded-lg border border-line bg-wash">
+          <p class="border-b border-line px-4 py-2 text-meta font-semibold text-ink-soft">Response</p>
+<pre class="overflow-x-auto p-4 text-[0.875rem] leading-relaxed"><code>{
+  "id": "pay_test_9Xk2Lr",
+  "object": "payment",
+  "amount": 2500,
+  "currency": "eur",
+  "status": "succeeded",
+  "payment_method": "pm_test_card_visa",
+  "livemode": false
+}</code></pre>
+        </div>
+        <p class="sr-only" aria-live="polite" data-copy-status></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="lifecycle" class="border-t border-line pt-14 pb-16" aria-labelledby="lifecycle-title">
+    <h2 id="lifecycle-title" class="text-h2 font-bold tracking-tight">How a payment moves</h2>
+    <p class="mt-4 max-w-[64ch]">A payment's <code>status</code> only moves forward, along these paths. Each change sends a webhook named after the new state, such as <code>payment.succeeded</code>, so your server can act on it without polling.</p>
+
+    <figure class="mt-10 hidden md:block" aria-hidden="true">
+      <svg viewBox="0 0 720 210" class="h-auto w-full max-w-3xl" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="#8b9096"/>
+          </marker>
+        </defs>
+        <g fill="none" stroke="#8b9096" stroke-width="1.5">
+          <path d="M120 110 H181" marker-end="url(#arrow)"/>
+          <path d="M65 90 V40 H166" marker-end="url(#arrow)"/>
+          <path d="M250 60 V86" marker-end="url(#arrow)"/>
+          <path d="M315 110 H376" marker-end="url(#arrow)"/>
+          <path d="M250 130 V180 H376" marker-end="url(#arrow)"/>
+          <path d="M500 110 H540 V70 H576" marker-end="url(#arrow)"/>
+          <path d="M500 110 H540 V150 H576" marker-end="url(#arrow)"/>
+        </g>
+        <g font-family="Source Code Pro, ui-monospace, monospace" font-size="14" text-anchor="middle" fill="#1a1c1e">
+          <rect x="10" y="90" width="110" height="40" rx="5" fill="#ffffff" stroke="#c5c8c3" stroke-width="1.5"/>
+          <text x="65" y="115">created</text>
+          <rect x="170" y="20" width="160" height="40" rx="5" fill="#ffffff" stroke="#8a5a00" stroke-width="2"/>
+          <text x="250" y="45">requires_action</text>
+          <rect x="185" y="90" width="130" height="40" rx="5" fill="#ffffff" stroke="#c5c8c3" stroke-width="1.5"/>
+          <text x="250" y="115">processing</text>
+          <rect x="380" y="90" width="120" height="40" rx="5" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+          <text x="440" y="115">succeeded</text>
+          <rect x="380" y="160" width="120" height="40" rx="5" fill="#ffffff" stroke="#b42318" stroke-width="2"/>
+          <text x="440" y="185">failed</text>
+          <rect x="580" y="50" width="120" height="40" rx="5" fill="#ffffff" stroke="#c5c8c3" stroke-width="1.5"/>
+          <text x="640" y="75">refunded</text>
+          <rect x="580" y="130" width="120" height="40" rx="5" fill="#ffffff" stroke="#8a5a00" stroke-width="2"/>
+          <text x="640" y="155">disputed</text>
+        </g>
+      </svg>
+      <figcaption class="mt-3 text-meta text-ink-soft">Amber: needs action from you or your customer. Green: money captured. Red: no money moved.</figcaption>
+    </figure>
+
+    <table class="mt-10 w-full border-collapse text-left max-md:block">
+      <caption class="sr-only">Payment states, what they mean and what to do</caption>
+      <thead class="max-md:hidden">
+        <tr class="border-b border-line-strong text-meta text-ink-soft">
+          <th scope="col" class="w-48 py-2 pr-6 font-semibold">State</th>
+          <th scope="col" class="py-2 pr-6 font-semibold">What it means</th>
+          <th scope="col" class="py-2 font-semibold">What you do</th>
+        </tr>
+      </thead>
+      <tbody class="max-md:block">
+        <tr class="border-b border-line align-top max-md:block max-md:py-3">
+          <th scope="row" class="py-3 pr-6 font-normal max-md:block max-md:py-1"><span class="mr-2 inline-block size-2.5 rounded-sm bg-line-strong" aria-hidden="true"></span><code>created</code></th>
+          <td class="py-3 pr-6 max-md:block max-md:py-1"><span class="block text-meta text-ink-soft md:hidden">What it means</span>The payment exists; nothing has been charged.</td>
+          <td class="py-3 max-md:block max-md:py-1"><span class="block text-meta text-ink-soft md:hidden">What you do</span>Confirm it with a payment method.</td>
+        </tr>
+        <tr class="border-b border-line align-top max-md:block max-md:py-3">
+          <th scope="row" class="py-3 pr-6 font-normal max-md:block max-md:py-1"><span class="mr-2 inline-block size-2.5 rounded-sm bg-wait" aria-hidden="true"></span><code>requires_action</code></th>
+          <td class="py-3 pr-6 max-md:block max-md:py-1"><span class="block text-meta text-ink-soft md:hidden">What it means</span>The customer's bank wants them to authenticate, usually with 3-D Secure.</td>
+          <td class="py-3 max-md:block max-md:py-1"><span class="block text-meta text-ink-soft md:hidden">What you do</span>Send the customer to <code>next_action.url</code>. The payment moves on by itself once they finish.</td>
+        </tr>
+        <tr class="border-b border-line align-top max-md:block max-md:py-3">
+          <th scope="row" class="py-3 pr-6 font-normal max-md:block max-md:py-1"><span class="mr-2 inline-block size-2.5 rounded-sm bg-line-strong" aria-hidden="true"></span><code>processing</code></th>
+          <td class="py-3 pr-6 max-md:block max-md:py-1"><span class="block text-meta text-ink-soft md:hidden">What it means</span>The card network or bank is deciding. Cards take seconds; bank debits can take days.</td>
+          <td class="py-3 max-md:block max-md:py-1"><span class="block text-meta text-ink-soft md:hidden">What you do</span>Wait for the <code>payment.succeeded</code> or <code>payment.failed</code> webhook rather than polling.</td>
+        </tr>
+        <tr class="border-b border-line align-top max-md:block max-md:py-3">
+          <th scope="row" class="py-3 pr-6 font-normal max-md:block max-md:py-1"><span class="mr-2 inline-block size-2.5 rounded-sm bg-ok" aria-hidden="true"></span><code>succeeded</code></th>
+          <td class="py-3 pr-6 max-md:block max-md:py-1"><span class="block text-meta text-ink-soft md:hidden">What it means</span>The money is captured and on its way to your balance.</td>
+          <td class="py-3 max-md:block max-md:py-1"><span class="block text-meta text-ink-soft md:hidden">What you do</span>Fulfil the order. Funds reach your bank on your payout schedule.</td>
+        </tr>
+        <tr class="border-b border-line align-top max-md:block max-md:py-3">
+          <th scope="row" class="py-3 pr-6 font-normal max-md:block max-md:py-1"><span class="mr-2 inline-block size-2.5 rounded-sm bg-fail" aria-hidden="true"></span><code>failed</code></th>
+          <td class="py-3 pr-6 max-md:block max-md:py-1"><span class="block text-meta text-ink-soft md:hidden">What it means</span>The bank declined, or the customer didn't finish authenticating.</td>
+          <td class="py-3 max-md:block max-md:py-1"><span class="block text-meta text-ink-soft md:hidden">What you do</span>Read <code>failure_code</code> and ask for another payment method.</td>
+        </tr>
+        <tr class="border-b border-line align-top max-md:block max-md:py-3">
+          <th scope="row" class="py-3 pr-6 font-normal max-md:block max-md:py-1"><span class="mr-2 inline-block size-2.5 rounded-sm bg-line-strong" aria-hidden="true"></span><code>refunded</code></th>
+          <td class="py-3 pr-6 max-md:block max-md:py-1"><span class="block text-meta text-ink-soft md:hidden">What it means</span>Some or all of the amount went back to the customer.</td>
+          <td class="py-3 max-md:block max-md:py-1"><span class="block text-meta text-ink-soft md:hidden">What you do</span>Nothing. The refund appears in your balance transactions.</td>
+        </tr>
+        <tr class="align-top max-md:block max-md:py-3">
+          <th scope="row" class="py-3 pr-6 font-normal max-md:block max-md:py-1"><span class="mr-2 inline-block size-2.5 rounded-sm bg-wait" aria-hidden="true"></span><code>disputed</code></th>
+          <td class="py-3 pr-6 max-md:block max-md:py-1"><span class="block text-meta text-ink-soft md:hidden">What it means</span>The customer asked their bank to reverse the payment.</td>
+          <td class="py-3 max-md:block max-md:py-1"><span class="block text-meta text-ink-soft md:hidden">What you do</span>Submit evidence before the date in <code>dispute.respond_by</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="guides" class="border-t border-line pt-14 pb-16" aria-labelledby="guides-title">
+    <h2 id="guides-title" class="text-h2 font-bold tracking-tight">Guides</h2>
+    <div class="mt-8 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      <div>
+        <h3 class="text-h3 font-semibold">Accept payments</h3>
+        <ul class="mt-3 space-y-2">
+          <li><a href="#" class="link">Cards</a></li>
+          <li><a href="#" class="link">Bank debits</a></li>
+          <li><a href="#" class="link">Saving a payment method for later</a></li>
+          <li><a href="#" class="link">Authentication and 3-D Secure</a></li>
+          <li><a href="#" class="link">A hosted checkout page</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-h3 font-semibold">Pay out</h3>
+        <ul class="mt-3 space-y-2">
+          <li><a href="#" class="link">Payouts to your bank account</a></li>
+          <li><a href="#" class="link">Paying sellers on your platform</a></li>
+          <li><a href="#" class="link">Payout schedules and timing</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-h3 font-semibold">Build it to last</h3>
+        <ul class="mt-3 space-y-2">
+          <li><a href="#" class="link">Webhooks</a></li>
+          <li><a href="#" class="link">Verifying webhook signatures</a></li>
+          <li><a href="#" class="link">Idempotency keys</a></li>
+          <li><a href="#" class="link">Errors and retries</a></li>
+          <li><a href="#" class="link">API versions and upgrades</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-h3 font-semibold">Reconcile</h3>
+        <ul class="mt-3 space-y-2">
+          <li><a href="#" class="link">Your balance and its transactions</a></li>
+          <li><a href="#" class="link">Fees</a></li>
+          <li><a href="#" class="link">Reports for your accountant</a></li>
+          <li><a href="#" class="link">Currencies and conversion</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-h3 font-semibold">Test and go live</h3>
+        <ul class="mt-3 space-y-2">
+          <li><a href="#" class="link">Test cards and bank accounts</a></li>
+          <li><a href="#" class="link">Simulating declines and disputes</a></li>
+          <li><a href="#" class="link">Checklist before going live</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="reference" class="border-t border-line pt-14 pb-16" aria-labelledby="reference-title">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-14">
+      <div>
+        <h2 id="reference-title" class="text-h2 font-bold tracking-tight">API reference</h2>
+        <p class="mt-4 max-w-[44ch]">Every endpoint, parameter and error, with a request and response for each.</p>
+        <a href="#" class="mt-6 inline-block rounded-md border border-ink px-4 py-2 font-semibold hover:bg-ink hover:text-white">Open the API reference</a>
+      </div>
+      <dl class="grid gap-x-8 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-y-6">
+        <dt class="font-semibold">Base URL</dt>
+        <dd class="mb-6 sm:mb-0"><code>https://api.settle.example/v1</code></dd>
+        <dt class="font-semibold">Authentication</dt>
+        <dd class="mb-6 max-w-[60ch] sm:mb-0">A bearer token holding your secret key. Test keys begin <code>sk_test_</code> and live keys <code>sk_live_</code>. Keep both on your server.</dd>
+        <dt class="font-semibold">Versions</dt>
+        <dd class="mb-6 max-w-[60ch] sm:mb-0">Send a dated <code>Settle-Version</code> header to pin a request. Without it, your account's default version applies.</dd>
+        <dt class="font-semibold">Errors</dt>
+        <dd class="mb-6 max-w-[60ch] sm:mb-0">Every error has a <code>type</code>, a machine-readable <code>code</code> and a <code>message</code> you can log. The HTTP status tells you whether a retry can succeed.</dd>
+        <dt class="font-semibold">Libraries</dt>
+        <dd class="max-w-[60ch]">
+          <ul class="flex flex-wrap gap-x-5 gap-y-1">
+            <li><a href="#" class="link">Node.js</a></li>
+            <li><a href="#" class="link">Python</a></li>
+            <li><a href="#" class="link">Ruby</a></li>
+            <li><a href="#" class="link">PHP</a></li>
+            <li><a href="#" class="link">Java</a></li>
+            <li><a href="#" class="link">Go</a></li>
+            <li><a href="#" class="link">.NET</a></li>
+          </ul>
+        </dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="border-t border-line pt-12 pb-16" aria-labelledby="help-title">
+    <h2 id="help-title" class="text-h3 font-semibold">Can't find what you need?</h2>
+    <p class="mt-2 max-w-[62ch]">Search covers the guides and the reference. For a question about your own account or a specific payment, <a href="#" class="link">contact support from the dashboard</a> so they can see the payment ID.</p>
+  </section>
+</main>
+
+<footer class="border-t border-line">
+  <div class="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-5 py-6 text-meta text-ink-soft sm:px-8">
+    <span>Settle</span>
+    <a href="#" class="hover:text-ink hover:underline">System status</a>
+    <a href="#" class="hover:text-ink hover:underline">Changelog</a>
+    <a href="#" class="hover:text-ink hover:underline">Privacy</a>
+    <a href="#" class="hover:text-ink hover:underline">Terms</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+
+  function select(tab, focus) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(t); });
+    t.addEventListener('keydown', function (e) {
+      var j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+      if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+      if (e.key === 'Home') j = 0;
+      if (e.key === 'End') j = tabs.length - 1;
+      if (j !== null) { e.preventDefault(); select(tabs[j], true); }
+    });
+  });
+
+  var copy = document.querySelector('[data-copy]');
+  var copyStatus = document.querySelector('[data-copy-status]');
+  copy.addEventListener('click', function () {
+    var code = document.querySelector('[role="tabpanel"]:not([hidden]) code');
+    var done = function (msg) {
+      copy.textContent = msg;
+      copyStatus.textContent = msg === 'Copied' ? 'Request copied to the clipboard.' : msg;
+      setTimeout(function () { copy.textContent = 'Copy'; }, 2000);
+    };
+    if (!navigator.clipboard) { done('Select the code to copy'); return; }
+    navigator.clipboard.writeText(code.textContent).then(
+      function () { done('Copied'); },
+      function () { done('Select the code to copy'); }
+    );
+  });
+
+  var search = document.getElementById('search');
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+    var el = document.activeElement;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+    e.preventDefault();
+    search.focus();
+  });
+})();
+</script>
+</body>
+</html>

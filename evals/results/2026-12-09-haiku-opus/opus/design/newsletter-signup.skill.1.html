@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ledge: growing notes for balconies, sills and rooftops</title>
+<meta name="description" content="A letter every other Sunday for people growing food and flowers without a garden.">
+<!--
+  Direction
+  Subject: growing in the city, where the limits are pots, wind and the sun the buildings leave you.
+  Colour: concrete #d8d7d2 (page: the balcony floor), label white #fff (the sign-up form, like a plant label),
+          ink #1e221f (text), new-shoot green #2f7a2a (the one accent: the button, the chosen answer, focus).
+          Sun #b98200 carries meaning only: hours of direct sun in the light question.
+  Type: Archivo, one family on its width axis. Narrow widths for headings, like the condensed
+        lettering on plant labels and seed packets; normal width for reading.
+  Layout: copy on the left, the form on the right as a white label that stays in view on wide screens.
+          On phones the form comes straight after the opening paragraph.
+  Signature moment: the "how much direct sun" question, with each answer drawn as hours of daylight.
+
+  Gaps to fill: the writer (name, where they grow) and the link to past issues.
+  Confirm the cadence ("every other Sunday"), the privacy line, and that issues can be sorted by light;
+  drop the sun question if they can't. Wire the form to your email provider.
+  Not yet rendered or checked in a browser.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --concrete: #d8d7d2;
+  --concrete-deep: #bdbcb5;
+  --label: #ffffff;
+  --ink: #1e221f;
+  --ink-soft: #444a45;
+  --control: #8c8f88;
+  --shoot: #2f7a2a;
+  --shoot-deep: #245f20;
+  --shoot-wash: #eef5ec;
+  --sun: #b98200;
+  --error: #b3261e;
+
+  --font: "Archivo", "Arial Narrow", Arial, sans-serif;
+
+  /* Type: steps of 1.25 or more */
+  --t-small: 0.875rem;
+  --t-body: 1.125rem;
+  --t-h3: 1.4375rem;
+  --t-h2: 1.875rem;
+  --t-lead: 1.4375rem;
+  --t-h1: clamp(2.75rem, 1.7rem + 4.4vw, 5.25rem);
+
+  /* Space: one scale, uneven on purpose */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2.25rem;
+  --s7: 3.5rem;
+  --s8: 5rem;
+  --s9: 7rem;
+
+  --radius: 2px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--concrete);
+  color: var(--ink);
+  font: 400 var(--t-body)/1.55 var(--font);
+  font-stretch: 100%;
+}
+
+[hidden] { display: none !important; }
+
+a { color: inherit; text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--shoot); outline-offset: 2px; }
+
+h1, h2, h3 { margin: 0; font-stretch: 72%; font-weight: 700; line-height: 1.02; letter-spacing: -0.005em; }
+p { margin: 0; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  left: var(--s4);
+  top: -4rem;
+  z-index: 10;
+  padding: var(--s2) var(--s4);
+  background: var(--ink);
+  color: var(--label);
+}
+.skip:focus { top: var(--s4); }
+
+.wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+
+/* Header */
+.site-head .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s5);
+  padding-block: var(--s4);
+  border-bottom: 1px solid var(--concrete-deep);
+}
+.mark { font-size: 1.75rem; font-stretch: 68%; font-weight: 800; text-decoration: none; line-height: 1; }
+
+/* Page grid */
+.page {
+  display: grid;
+  grid-template-areas: "intro" "form" "more";
+  gap: var(--s7);
+  padding-block: var(--s7) var(--s9);
+}
+@media (min-width: 64rem) {
+  .page {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: "intro form" "more form";
+    gap: var(--s7) var(--s8);
+    align-items: start;
+    padding-top: var(--s8);
+  }
+}
+.intro { grid-area: intro; }
+.more { grid-area: more; }
+.signup { grid-area: form; }
+
+.intro h1 { font-size: var(--t-h1); font-stretch: 65%; font-weight: 800; line-height: 0.98; max-width: 13ch; }
+.lead { margin-top: var(--s5); max-width: 40ch; font-size: var(--t-lead); line-height: 1.45; }
+
+/* What's in an issue */
+.more section + section { margin-top: var(--s8); }
+.more h2 { font-size: var(--t-h2); }
+.contents { margin: var(--s5) 0 0; border-top: 2px solid var(--ink); }
+.contents > div { padding-block: var(--s4) var(--s5); border-bottom: 1px solid var(--concrete-deep); }
+.contents dt { font-size: var(--t-h3); font-stretch: 80%; font-weight: 700; line-height: 1.2; }
+.contents dd { margin: var(--s2) 0 0; max-width: 56ch; }
+
+.gap-block {
+  margin-top: var(--s5);
+  max-width: 40rem;
+  padding: var(--s5);
+  border: 2px dashed var(--control);
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+}
+.gap-block strong { color: var(--ink); }
+
+/* The label: sign-up form */
+.signup { padding: var(--s6) var(--s5) var(--s5); background: var(--label); border-radius: var(--radius); }
+@media (min-width: 64rem) { .signup { position: sticky; top: var(--s5); padding: var(--s6); } }
+.signup h2 { font-size: var(--t-h2); }
+
+.field { margin-top: var(--s5); }
+.field label, legend { display: block; font-weight: 600; line-height: 1.35; }
+.optional { font-weight: 400; color: var(--ink-soft); }
+.field input {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  margin-top: var(--s2);
+  padding: var(--s2) var(--s3);
+  background: var(--label);
+  border: 1.5px solid var(--control);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font: inherit;
+}
+.field input:focus-visible { border-color: var(--ink); outline-offset: 1px; }
+.field input[aria-invalid="true"] { border-color: var(--error); }
+.error { margin-top: var(--s2); font-size: var(--t-small); font-weight: 600; color: var(--error); }
+
+fieldset { margin: var(--s6) 0 0; padding: 0; border: 0; min-width: 0; }
+.hint { margin-top: var(--s1); font-size: var(--t-small); color: var(--ink-soft); }
+.sun-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); margin-top: var(--s3); }
+.sun-option {
+  position: relative;
+  display: block;
+  padding: var(--s3);
+  border: 1.5px solid #c3c5be;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.sun-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.sun-option:hover { border-color: var(--control); }
+.sun-option:has(input:checked) { border-color: var(--shoot); box-shadow: inset 0 0 0 1.5px var(--shoot); background: var(--shoot-wash); }
+.sun-option:has(input:focus-visible) { outline: 3px solid var(--shoot); outline-offset: 2px; }
+.sun-amount { display: block; font-weight: 600; line-height: 1.3; }
+.sun-kind { display: block; font-size: var(--t-small); color: var(--ink-soft); }
+.hours { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; height: 0.5rem; margin-top: var(--s2); }
+.hours i { display: block; background: var(--concrete); }
+.sun-option[data-sun="2"] .hours i:nth-child(-n+2),
+.sun-option[data-sun="5"] .hours i:nth-child(-n+5),
+.sun-option[data-sun="8"] .hours i:nth-child(-n+8) { background: var(--sun); }
+.sun-option[data-sun="0"] .hours i { background: none; box-shadow: inset 0 0 0 1px var(--concrete-deep); }
+
+.submit {
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: var(--s6);
+  padding: 0 var(--s4);
+  background: var(--shoot);
+  color: #fff;
+  border: 0;
+  border-radius: var(--radius);
+  font: 700 var(--t-body)/1.2 var(--font);
+  font-stretch: 90%;
+  cursor: pointer;
+}
+.submit:hover { background: var(--shoot-deep); }
+.small { margin-top: var(--s3); font-size: var(--t-small); color: var(--ink-soft); }
+
+.done h2 { font-size: var(--t-h2); }
+.done p { margin-top: var(--s3); }
+.done:focus { outline: none; }
+
+.site-foot .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+  padding-block: var(--s5);
+  border-top: 1px solid var(--concrete-deep);
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+.site-foot nav { display: flex; gap: var(--s5); margin-left: auto; }
+</style>
+</head>
+<body>
+<a class="skip" href="#signup-title">Skip to the sign-up form</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="mark" href="#">The Ledge</a>
+    <a href="#">Read past issues</a>
+  </div>
+</header>
+
+<main class="wrap page">
+  <div class="intro">
+    <h1>Growing notes for balconies, sills and rooftops</h1>
+    <p class="lead">A letter every other Sunday for people growing food and flowers without a garden: what to sow, move or pick that fortnight, in pots, in wind, and in whatever sun the buildings leave you.</p>
+  </div>
+
+  <section class="signup" aria-labelledby="signup-title">
+    <form data-form action="#" method="post" novalidate>
+      <h2 id="signup-title">Get the next issue</h2>
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+        <p class="error" id="email-error" hidden>Enter an email address, like name@example.com.</p>
+      </div>
+
+      <div class="field">
+        <label for="first-name">First name <span class="optional">(optional)</span></label>
+        <input id="first-name" name="first_name" type="text" autocomplete="given-name">
+      </div>
+
+      <fieldset aria-describedby="sun-hint">
+        <legend>How much direct sun does your space get on a summer day? <span class="optional">(optional)</span></legend>
+        <p class="hint" id="sun-hint">Each issue leads with what grows in your light.</p>
+        <div class="sun-options">
+          <label class="sun-option" data-sun="2">
+            <input type="radio" name="sun" value="shade">
+            <span class="sun-amount">Under 3 hours</span>
+            <span class="sun-kind">Shade</span>
+            <span class="hours" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </label>
+          <label class="sun-option" data-sun="5">
+            <input type="radio" name="sun" value="part">
+            <span class="sun-amount">3 to 6 hours</span>
+            <span class="sun-kind">Part sun</span>
+            <span class="hours" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </label>
+          <label class="sun-option" data-sun="8">
+            <input type="radio" name="sun" value="full">
+            <span class="sun-amount">More than 6 hours</span>
+            <span class="sun-kind">Full sun</span>
+            <span class="hours" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </label>
+          <label class="sun-option" data-sun="0">
+            <input type="radio" name="sun" value="unsure">
+            <span class="sun-amount">Not sure yet</span>
+            <span class="sun-kind">You'll get all three</span>
+            <span class="hours" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <button class="submit" type="submit">Send me the next issue</button>
+      <p class="small">One email every other Sunday. Every issue has a one-click unsubscribe link, and your address is used for this letter only.</p>
+    </form>
+
+    <!-- Shown after a successful submit. Replace the script's handler with a call to your email provider. -->
+    <div class="done" data-done tabindex="-1" hidden>
+      <h2>Check your inbox</h2>
+      <p>A confirmation link is on its way to <strong data-done-email></strong>. Open it and the next issue is yours.</p>
+    </div>
+  </section>
+
+  <div class="more">
+    <section aria-labelledby="issue-title">
+      <h2 id="issue-title">What's in an issue</h2>
+      <dl class="contents">
+        <div>
+          <dt>This fortnight's jobs</dt>
+          <dd>Two or three things worth doing now, sized for containers rather than allotment beds.</dd>
+        </div>
+        <div>
+          <dt>A plant that earns its pot</dt>
+          <dd>Something that crops or flowers for months in a small space, and how to keep it going.</dd>
+        </div>
+        <div>
+          <dt>A reader's problem, worked through</dt>
+          <dd>Yellowing leaves, a corner the wind never leaves alone, a landlord with rules about railings. Send yours by replying to any issue.</dd>
+        </div>
+        <div>
+          <dt>Notes for your light</dt>
+          <dd>Every tip is marked for shade, part sun or full sun, so you can skip what won't grow where you are.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="writer-title">
+      <h2 id="writer-title">Who writes it</h2>
+      <p class="gap-block"><strong>To add:</strong> the writer's name, where they grow, and a line on what they learned the hard way. A photo of the actual balcony or roof would say more than a portrait.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>The Ledge</span>
+    <nav aria-label="Footer">
+      <a href="#">Privacy</a>
+      <a href="#">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var form = document.querySelector('[data-form]');
+  var email = document.getElementById('email');
+  var error = document.getElementById('email-error');
+  var done = document.querySelector('[data-done]');
+
+  function showError(show) {
+    error.hidden = !show;
+    if (show) email.setAttribute('aria-invalid', 'true');
+    else email.removeAttribute('aria-invalid');
+  }
+
+  email.addEventListener('input', function () {
+    if (!error.hidden && email.validity.valid) showError(false);
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!email.value.trim() || !email.validity.valid) {
+      showError(true);
+      email.focus();
+      return;
+    }
+    showError(false);
+    /* Send the form to your email provider here, then show the confirmation. */
+    document.querySelector('[data-done-email]').textContent = email.value.trim();
+    form.hidden = true;
+    done.hidden = false;
+    done.focus();
+  });
+})();
+</script>
+</body>
+</html>

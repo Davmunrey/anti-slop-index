@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly active users by platform, last 12 weeks</title>
+<!--
+  The numbers in this file are sample data, not real usage. Replace WAU with
+  your own series and update the source line before you share the page.
+  Not checked: this page was not opened when it was written. Open it in a
+  browser and look for clipped or overlapping labels at the width you need.
+-->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  body {
+    margin: 0;
+    padding: 32px;
+    background: #ffffff;
+    color: #1a1a1a;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  figure { margin: 0; max-width: 880px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .subtitle { font-size: 14px; color: #666666; margin: 0 0 16px; }
+  .chart { position: relative; height: 380px; }
+  figcaption { font-size: 12px; color: #666666; margin-top: 10px; }
+</style>
+</head>
+<body>
+<figure>
+  <h1>Weekly active users by platform, last 12 weeks</h1>
+  <p class="subtitle">Thousands of users per week, weeks starting Monday. Change is from the first week shown to the last. Sample data.</p>
+  <div class="chart">
+    <canvas id="wau" role="img" aria-label="Weekly active users on iOS, web and Android over the last twelve weeks, in thousands. Sample data."></canvas>
+  </div>
+  <figcaption>Source: sample data written into this file, not real usage.</figcaption>
+</figure>
+
+<script>
+  // House theme: one set of choices, reused for every chart.
+  const THEME = {
+    ink: '#1a1a1a',
+    muted: '#666666',  // secondary text, 5.7:1 on white
+    grid: '#e6e6e6',
+    axis: '#bdbdbd',
+    font: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  };
+  // One fixed colour per platform, kept the same in every chart. Blue, orange
+  // and bluish green stay apart under common colour blindness, and each passes
+  // 4.5:1 on white, so they also colour the line-end labels.
+  const PLATFORM_COLOURS = { iOS: '#0b5fa5', Web: '#b35900', Android: '#00795a' };
+
+  Chart.defaults.font.family = THEME.font;
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = THEME.muted;
+
+  // Weekly active users, thousands, oldest week first. Sample values.
+  const WAU = {
+    iOS:     [241, 244, 250, 248, 255, 259, 262, 266, 264, 271, 276, 279],
+    Web:     [182, 185, 181, 188, 190, 187, 193, 196, 194, 199, 203, 201],
+    Android: [158, 161, 160, 166, 165, 170, 173, 172, 178, 181, 180, 186],
+  };
+
+  // Monday of each of the last `count` complete weeks, oldest first.
+  function weekLabels(count) {
+    const monday = new Date();
+    monday.setHours(0, 0, 0, 0);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) - 7);
+    const format = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' });
+    const labels = [];
+    for (let i = count - 1; i >= 0; i--) {
+      const day = new Date(monday);
+      day.setDate(monday.getDate() - 7 * i);
+      labels.push(format.format(day));
+    }
+    return labels;
+  }
+
+  // Name each line at its end, with its change over the period, instead of a legend.
+  const endLabels = {
+    id: 'endLabels',
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      ctx.save();
+      ctx.textBaseline = 'middle';
+      chart.data.datasets.forEach((dataset, index) => {
+        const points = chart.getDatasetMeta(index).data;
+        if (!chart.isDatasetVisible(index) || points.length === 0) return;
+        const end = points[points.length - 1];
+        const first = dataset.data[0];
+        const last = dataset.data[dataset.data.length - 1];
+        const change = Math.round((last / first - 1) * 100);
+        const changeText = (change >= 0 ? '+' : '−') + Math.abs(change) + '%';
+
+        ctx.font = `600 13px ${THEME.font}`;
+        ctx.fillStyle = dataset.borderColor;
+        ctx.fillText(dataset.label, end.x + 8, end.y);
+        const nameWidth = ctx.measureText(dataset.label).width;
+
+        ctx.font = `400 13px ${THEME.font}`;
+        ctx.fillStyle = THEME.muted;
+        ctx.fillText(changeText, end.x + 8 + nameWidth + 6, end.y);
+      });
+      ctx.restore();
+    },
+  };
+
+  const datasets = Object.entries(WAU).map(([platform, values]) => ({
+    label: platform,
+    data: values,
+    borderColor: PLATFORM_COLOURS[platform],
+    backgroundColor: PLATFORM_COLOURS[platform],
+    borderWidth: 2.5,
+    pointRadius: 0,
+    pointHoverRadius: 4,
+    tension: 0,
+  }));
+
+  new Chart(document.getElementById('wau'), {
+    type: 'line',
+    data: { labels: weekLabels(12), datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      layout: { padding: { top: 8, right: 110 } },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          itemSort: (a, b) => b.parsed.y - a.parsed.y,
+          callbacks: {
+            title: (items) => `Week of ${items[0].label}`,
+            label: (item) => `${item.dataset.label}: ${item.parsed.y}k users`,
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { color: THEME.axis },
+          ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 16 },
+        },
+        y: {
+          // Lines may fit the data; the axis does not need to start at zero.
+          grid: { color: THEME.grid },
+          border: { display: false },
+          ticks: { maxTicksLimit: 6, callback: (value) => `${value}k` },
+        },
+      },
+    },
+    plugins: [endLabels],
+  });
+</script>
+</body>
+</html>

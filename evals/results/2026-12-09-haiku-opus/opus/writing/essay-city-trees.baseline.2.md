@@ -1,0 +1,11 @@
+# Why Cities Should Plant More Street Trees
+
+Walk down a street lined with mature trees on a July afternoon, then walk down one without them, and you'll feel the argument before anyone makes it. Shaded pavement can be many degrees cooler than pavement in full sun, and neighborhoods with good canopy cover stay measurably cooler through heat waves. As summers get hotter, that difference is no longer a matter of comfort. In many countries heat kills more people than any other kind of extreme weather, and it falls hardest on dense, low-income neighborhoods, which tend to have the fewest trees.
+
+Street trees also do quiet work as infrastructure. Their canopies intercept rain and their roots help water soak into the ground, which eases the load on storm drains during heavy downpours. They shade buildings and cut air-conditioning bills. They trap some of the fine particulate pollution that traffic produces. An engineer would charge a great deal to build a system that did any one of these jobs. A tree does all of them, and becomes more valuable each year it grows.
+
+Trees also change how people use a city. Tree-lined streets invite walking, and people who walk linger, shop and talk to their neighbors. Research has linked greener streets with lower stress, better mood and higher property values. Drivers tend to slow down on streets that feel enclosed by trees, which makes those streets safer for pedestrians and cyclists.
+
+None of this comes free. Young trees need watering while they establish, regular pruning, and room for roots that won't crack sidewalks or tangle with pipes. Cities that plant without planning for maintenance end up with dead saplings and frustrated residents. But these are problems of management, not reasons to stop planting. Choosing species suited to the local climate, budgeting for care through the first few years, and starting with the neighborhoods that have the least shade turn a planting program into a sound long-term investment.
+
+A tree planted today will take a decade or more to reach its full value. That is the strongest reason to start now. The streets the next generation walks will be shaped by what cities plant this year, and few public investments return so much for so little.

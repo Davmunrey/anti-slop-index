@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amara and Jonah Lee Photography - Wedding Photographer</title>
+<style>
+  :root {
+    --bg: #fbf8f4;
+    --ink: #2b2622;
+    --muted: #8a7f76;
+    --accent: #a0785a;
+    --line: #e8e0d6;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+  }
+  a { color: inherit; }
+  header {
+    position: sticky;
+    top: 0;
+    background: rgba(251, 248, 244, 0.94);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+    z-index: 10;
+  }
+  .nav {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 18px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .logo { font-size: 1.2rem; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
+  .nav ul { list-style: none; display: flex; gap: 28px; }
+  .nav a { text-decoration: none; font-size: 0.95rem; color: var(--muted); }
+  .nav a:hover { color: var(--ink); }
+  .hero {
+    min-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 24px;
+    background:
+      linear-gradient(rgba(43, 38, 34, 0.35), rgba(43, 38, 34, 0.35)),
+      linear-gradient(135deg, #d9c7b4 0%, #b89a84 45%, #7d6453 100%);
+    color: #fff;
+  }
+  .hero .kicker { text-transform: uppercase; letter-spacing: 0.25em; font-size: 0.8rem; margin-bottom: 18px; opacity: 0.9; }
+  .hero h1 { font-size: 4rem; font-weight: 400; line-height: 1.1; margin-bottom: 18px; }
+  .hero p { font-style: italic; font-size: 1.2rem; opacity: 0.92; }
+  .hero .cta {
+    margin-top: 36px;
+    display: inline-block;
+    border: 1px solid #fff;
+    padding: 12px 28px;
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+  }
+  .hero .cta:hover { background: #fff; color: var(--ink); }
+  section { padding: 96px 24px; }
+  .wrap { max-width: 1140px; margin: 0 auto; }
+  .section-head { text-align: center; margin-bottom: 52px; }
+  .section-head .kicker { text-transform: uppercase; letter-spacing: 0.2em; font-size: 0.75rem; color: var(--accent); margin-bottom: 10px; }
+  .section-head h2 { font-size: 2.3rem; font-weight: 400; }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .gallery figure { position: relative; overflow: hidden; background: var(--line); }
+  .gallery figure:nth-child(1) { grid-row: span 2; }
+  .gallery .tile {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    background: linear-gradient(160deg, #e7dccf, #b9a089);
+    transition: transform 0.6s ease;
+  }
+  .gallery figure:nth-child(1) .tile { aspect-ratio: 4 / 7; }
+  .gallery figure:nth-child(3) .tile { background: linear-gradient(160deg, #d8e0dc, #8ea196); }
+  .gallery figure:nth-child(4) .tile { background: linear-gradient(160deg, #eadfd0, #c4a98d); }
+  .gallery figure:nth-child(5) .tile { background: linear-gradient(160deg, #ddd3c8, #98826d); }
+  .gallery figure:hover .tile { transform: scale(1.03); }
+  .gallery figcaption {
+    position: absolute;
+    left: 0; bottom: 0; right: 0;
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: #fff;
+    background: linear-gradient(transparent, rgba(0,0,0,0.45));
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .gallery figure:hover figcaption { opacity: 1; }
+  .about {
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .about-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 64px; align-items: center; }
+  .about .portrait { aspect-ratio: 3 / 4; background: linear-gradient(170deg, #cdbfae, #8f7b6a); }
+  .about h2 { font-size: 2.2rem; font-weight: 400; margin-bottom: 16px; }
+  .about p { color: var(--muted); margin-bottom: 16px; font-size: 1.05rem; }
+  .packages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .package { border: 1px solid var(--line); padding: 36px 30px; background: var(--card); text-align: center; }
+  .package h3 { font-weight: 400; font-size: 1.5rem; margin-bottom: 8px; }
+  .package .price { color: var(--accent); font-size: 1.1rem; margin-bottom: 18px; }
+  .package ul { list-style: none; color: var(--muted); font-size: 0.95rem; }
+  .package li { padding: 6px 0; }
+  .contact { text-align: center; }
+  .contact p { color: var(--muted); margin-bottom: 26px; font-size: 1.05rem; }
+  .contact a.mail {
+    font-size: 1.3rem;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent);
+  }
+  footer {
+    text-align: center;
+    padding: 36px 24px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+  }
+  @media (max-width: 860px) {
+    .hero h1 { font-size: 2.6rem; }
+    .nav ul { display: none; }
+    .gallery { grid-template-columns: 1fr 1fr; }
+    .gallery figure:nth-child(1) { grid-row: auto; }
+    .about-grid, .packages { grid-template-columns: 1fr; }
+    .section-head h2 { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="#">Amara &amp; Jonah Lee</a>
+      <ul>
+        <li><a href="#portfolio">Portfolio</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#packages">Packages</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="kicker">Wedding photography</div>
+      <h1>Quiet moments, told in full</h1>
+      <p>Documentary wedding photography for couples who want their day remembered as it felt.</p>
+      <a class="cta" href="#contact">Check availability</a>
+    </div>
+
+    <section id="portfolio">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Selected work</div>
+          <h2>Recent weddings</h2>
+        </div>
+        <div class="gallery">
+          <figure><div class="tile" role="img" aria-label="Couple walking through a vineyard at dusk"></div><figcaption>Vineyard, late light</figcaption></figure>
+          <figure><div class="tile" role="img" aria-label="Hands holding a bouquet"></div><figcaption>The bouquet</figcaption></figure>
+          <figure><div class="tile" role="img" aria-label="Guests laughing during a toast"></div><figcaption>The toast</figcaption></figure>
+          <figure><div class="tile" role="img" aria-label="Bride adjusting a veil by a window"></div><figcaption>Morning, by the window</figcaption></figure>
+          <figure><div class="tile" role="img" aria-label="Family portrait on the steps of a church"></div><figcaption>Family, after the vows</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="about">
+      <div class="wrap about-grid">
+        <div class="portrait" role="img" aria-label="Portrait of the photographer"></div>
+        <div>
+          <h2>About the studio</h2>
+          <p>We are Amara and Jonah Lee. We have photographed more than 150 weddings across the coast and the hills, most of them in the last eight years.</p>
+          <p>We work quietly and stay out of the way. You will get a relaxed, unposed record of the people you love, with plenty of time for the portraits you asked for.</p>
+          <p>Every couple receives a private online gallery and a printed album designed by hand.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="packages">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Collections</div>
+          <h2>Packages</h2>
+        </div>
+        <div class="packages">
+          <div class="package">
+            <h3>Elopement</h3>
+            <div class="price">From $2,400</div>
+            <ul>
+              <li>Up to 4 hours</li>
+              <li>300+ edited images</li>
+              <li>Private online gallery</li>
+            </ul>
+          </div>
+          <div class="package">
+            <h3>Full Day</h3>
+            <div class="price">From $4,800</div>
+            <ul>
+              <li>Up to 10 hours</li>
+              <li>600+ edited images</li>
+              <li>Printed heirloom album</li>
+            </ul>
+          </div>
+          <div class="package">
+            <h3>Weekend</h3>
+            <div class="price">From $7,200</div>
+            <ul>
+              <li>Two days of coverage</li>
+              <li>Second photographer</li>
+              <li>Engagement session included</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="about">
+      <div class="wrap contact">
+        <h2 style="font-size:2.2rem;font-weight:400;margin-bottom:14px;">Let us talk about your day</h2>
+        <p>We book a limited number of weddings each season. Write to us with your date and venue.</p>
+        <a class="mail" href="mailto:hello@example.com">hello@example.com</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Amara and Jonah Lee Photography. All rights reserved.
+  </footer>
+</body>
+</html>

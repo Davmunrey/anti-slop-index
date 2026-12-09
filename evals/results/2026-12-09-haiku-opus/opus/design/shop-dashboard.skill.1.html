@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Overview · Shop admin</title>
+<!--
+  Direction
+  Surface: a working tool the owner opens every day, so restraint and platform conventions.
+  Subject: a small shop's day. The owner comes to see what sold and what still needs packing.
+  Colour: warm grey #f5f4f1 (sidebar), white #fff (work area), ink #1c1b18, rules #e3e1db.
+          One accent, link blue #1d5c96: links, the chosen period, today's bar.
+          Other hues carry meaning only: amber for orders waiting too long and for low stock,
+          green and red for up and down. A dark theme follows the system setting.
+  Type: the system UI face. It is what the owner reads all day on their own machine, it stays crisp
+        at small sizes and costs nothing to load. Tabular figures throughout.
+  Layout: one sentence that answers "how is it going?", then money, then the packing queue
+          beside the top products. Sections are separated by rules and space, not boxed in cards.
+  Signature moment: the opening sentence, written from the data.
+
+  Data: everything shown is sample data generated in the page, and the page says so.
+  Add ?empty to the address to see the empty states.
+  Not yet rendered or checked in a browser.
+-->
+<style>
+:root {
+  --bg: #f5f4f1;
+  --surface: #ffffff;
+  --line: #e3e1db;
+  --line-strong: #c9c6bd;
+  --ink: #1c1b18;
+  --ink-2: #5a5852;
+  --bar: #8b887e;
+  --accent: #1d5c96;
+  --accent-wash: #e6eef7;
+  --warn: #8f5400;
+  --warn-wash: #fbefdc;
+  --up: #1e7a3c;
+  --down: #b42318;
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Type: steps of about 1.25 */
+  --t-small: 0.8125rem;
+  --t-body: 1rem;
+  --t-h2: 1.25rem;
+  --t-lead: 1.25rem;
+  --t-figure: 1.875rem;
+  --t-h1: 1.875rem;
+
+  /* Space: one scale */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4rem;
+
+  --radius: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151513;
+    --surface: #1d1d1a;
+    --line: #33322e;
+    --line-strong: #4a4943;
+    --ink: #ecebe6;
+    --ink-2: #a9a69d;
+    --bar: #85827a;
+    --accent: #84b4e8;
+    --accent-wash: #1e2a38;
+    --warn: #f0b35a;
+    --warn-wash: #352712;
+    --up: #63c48a;
+    --down: #f28b7f;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--t-body)/1.5 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+[hidden] { display: none !important; }
+
+a { color: var(--accent); text-underline-offset: 0.18em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+h1, h2 { margin: 0; }
+p { margin: 0; }
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  left: var(--s4);
+  top: -4rem;
+  z-index: 10;
+  padding: var(--s2) var(--s4);
+  background: var(--ink);
+  color: var(--surface);
+}
+.skip:focus { top: var(--s4); }
+
+/* Frame */
+.app { display: grid; min-height: 100vh; }
+@media (min-width: 60rem) { .app { grid-template-columns: 13.5rem minmax(0, 1fr); } }
+
+.side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  padding: var(--s3) var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 60rem) {
+  .side {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--s5);
+    padding: var(--s5) var(--s3);
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+}
+.shop { display: flex; flex-direction: column; padding: 0 var(--s3); }
+.shop-name { font-weight: 600; }
+.shop a { font-size: var(--t-small); }
+.side ul { display: flex; flex-wrap: wrap; gap: var(--s1); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 60rem) { .side ul { flex-direction: column; } }
+.nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+}
+.nav-link:hover { background: var(--surface); }
+.nav-link[aria-current="page"] { background: var(--surface); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
+
+.count {
+  min-width: 1.5rem;
+  padding: 0 var(--s2);
+  border-radius: 999px;
+  background: var(--warn-wash);
+  color: var(--warn);
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+main { min-width: 0; padding: var(--s5) var(--s4) var(--s8); background: var(--surface); }
+@media (min-width: 40rem) { main { padding-inline: var(--s6); } }
+@media (min-width: 60rem) { main { padding: var(--s6) var(--s7) var(--s8); } }
+.inner { max-width: 72rem; }
+
+.sample-note {
+  margin-bottom: var(--s5);
+  padding: var(--s2) var(--s3);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4); }
+h1 { font-size: var(--t-h1); font-weight: 650; line-height: 1.15; letter-spacing: -0.01em; }
+
+/* Period switch */
+.period {
+  display: inline-flex;
+  gap: 2px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+.period label { position: relative; }
+.period input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.period span {
+  display: block;
+  padding: var(--s1) var(--s3);
+  border-radius: 4px;
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.period input:checked + span { background: var(--accent-wash); color: var(--accent); font-weight: 600; }
+.period input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.summary { margin: var(--s5) 0 var(--s7); max-width: 62ch; font-size: var(--t-lead); line-height: 1.45; }
+.summary strong { font-weight: 650; }
+
+/* Sales */
+.money { padding-top: var(--s5); border-top: 1px solid var(--line); }
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--s5) var(--s6);
+  margin: 0;
+}
+.figures dt { font-size: var(--t-small); font-weight: 500; color: var(--ink-2); }
+.figures dd { margin: var(--s1) 0 0; }
+.figure-value { display: block; font-size: var(--t-figure); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
+.delta { display: block; margin-top: var(--s1); font-size: var(--t-small); color: var(--ink-2); }
+.delta[data-dir="up"] { color: var(--up); }
+.delta[data-dir="down"] { color: var(--down); }
+
+.chart { margin: var(--s6) 0 0; overflow-x: clip; }
+.chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2) var(--s4); font-size: var(--t-small); color: var(--ink-2); }
+.chart-head .title { font-weight: 600; color: var(--ink); }
+.key-now::before {
+  content: "";
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: var(--s2);
+  border-radius: 2px;
+  background: var(--accent);
+}
+.plot { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); margin-top: var(--s4); }
+.y { position: relative; height: 11rem; font-size: var(--t-small); color: var(--ink-2); }
+.y span { position: absolute; right: var(--s2); transform: translateY(-50%); white-space: nowrap; }
+.bars {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  align-items: end;
+  height: 11rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+.bars::before, .bars::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--line);
+}
+.bars::before { top: 0; }
+.bars::after { top: 50%; }
+.bar { position: relative; height: calc(var(--h) * 100%); min-height: 1px; background: var(--bar); border-radius: 2px 2px 0 0; }
+.bar.zero { min-height: 0; background: transparent; }
+.bar.now { background: var(--accent); }
+.x {
+  grid-column: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  margin-top: var(--s1);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+.x span { white-space: nowrap; }
+.chart details { margin-top: var(--s4); font-size: var(--t-small); }
+.chart summary { cursor: pointer; color: var(--accent); }
+.chart details table { margin-top: var(--s3); max-width: 28rem; }
+
+/* Queue and products */
+.lower { display: grid; gap: var(--s7); margin-top: var(--s7); }
+@media (min-width: 68rem) { .lower { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.lower > section { padding-top: var(--s5); border-top: 1px solid var(--line); }
+h2 { display: flex; align-items: center; gap: var(--s2); font-size: var(--t-h2); font-weight: 600; line-height: 1.3; }
+.section-note { margin: var(--s1) 0 var(--s4); font-size: var(--t-small); color: var(--ink-2); }
+
+.pack { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.pack li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s1) var(--s4);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.order { font-weight: 600; text-decoration: none; }
+.order:hover { text-decoration: underline; }
+.age { margin-left: var(--s2); font-size: var(--t-small); color: var(--ink-2); }
+.age.late { padding: 0 var(--s2); border-radius: 4px; background: var(--warn-wash); color: var(--warn); font-weight: 600; }
+.pack .total { font-weight: 600; text-align: right; }
+.pack .items { grid-column: 1 / -1; font-size: var(--t-small); color: var(--ink-2); }
+.more { display: inline-block; margin-top: var(--s3); font-size: var(--t-small); }
+.empty { padding: var(--s4) 0; color: var(--ink-2); }
+
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: var(--s2); border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; }
+.table th:first-child, .table td:first-child { padding-left: 0; }
+.table th:last-child, .table td:last-child { padding-right: 0; }
+.table thead th { font-size: var(--t-small); font-weight: 500; color: var(--ink-2); border-bottom-color: var(--line-strong); }
+.table tbody th { font-weight: 500; }
+.table .num { text-align: right; white-space: nowrap; }
+.stock-low { color: var(--warn); font-weight: 600; }
+.muted { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to overview</a>
+
+<div class="app">
+  <aside class="side">
+    <div class="shop">
+      <span class="shop-name">Sample shop</span>
+      <a href="#">View storefront</a>
+    </div>
+    <nav aria-label="Admin">
+      <ul>
+        <li><a class="nav-link" href="#" aria-current="page">Overview</a></li>
+        <li><a class="nav-link" href="#">Orders <span class="count" data-nav-count hidden></span></a></li>
+        <li><a class="nav-link" href="#">Products</a></li>
+        <li><a class="nav-link" href="#">Customers</a></li>
+        <li><a class="nav-link" href="#">Discounts</a></li>
+        <li><a class="nav-link" href="#">Settings</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main id="main">
+    <div class="inner">
+      <p class="sample-note" role="note">Sample data. These orders are generated in the page to show the layout; connect your store to see your own figures.</p>
+
+      <div class="page-head">
+        <h1>Overview</h1>
+        <fieldset class="period">
+          <legend class="vh">Period</legend>
+          <label><input type="radio" name="period" value="1"><span>Today</span></label>
+          <label><input type="radio" name="period" value="7" checked><span>Last 7 days</span></label>
+          <label><input type="radio" name="period" value="30"><span>Last 30 days</span></label>
+        </fieldset>
+      </div>
+
+      <p class="summary" data-summary aria-live="polite"></p>
+
+      <section class="money" aria-labelledby="money-title">
+        <h2 id="money-title" class="vh">Sales</h2>
+        <dl class="figures">
+          <div>
+            <dt>Revenue, after refunds</dt>
+            <dd><span class="figure-value" data-revenue></span><span class="delta" data-revenue-delta></span></dd>
+          </div>
+          <div>
+            <dt>Orders</dt>
+            <dd><span class="figure-value" data-orders></span><span class="delta" data-orders-delta></span></dd>
+          </div>
+          <div>
+            <dt>Average order</dt>
+            <dd><span class="figure-value" data-average></span><span class="delta" data-average-delta></span></dd>
+          </div>
+        </dl>
+
+        <figure class="chart">
+          <figcaption class="chart-head">
+            <span class="title" data-chart-title>Revenue by day</span>
+            <span class="key-now" data-chart-key>Today, so far</span>
+          </figcaption>
+          <div class="plot" role="img" data-plot>
+            <div class="y" aria-hidden="true" data-y></div>
+            <div class="bars" aria-hidden="true" data-bars></div>
+            <div class="x" aria-hidden="true" data-x></div>
+          </div>
+          <p class="empty" data-chart-empty hidden>No sales in this period.</p>
+          <details data-chart-details>
+            <summary>Show these figures as a table</summary>
+            <table class="table">
+              <thead><tr><th scope="col" data-chart-col>Day</th><th scope="col" class="num">Revenue</th></tr></thead>
+              <tbody data-chart-table></tbody>
+            </table>
+          </details>
+        </figure>
+      </section>
+
+      <div class="lower">
+        <section aria-labelledby="pack-title">
+          <h2 id="pack-title">To pack <span class="count" data-pack-count hidden></span></h2>
+          <p class="section-note">Paid orders not yet shipped, oldest first.</p>
+          <ol class="pack" data-pack></ol>
+          <p class="empty" data-pack-empty hidden>Nothing to pack. Paid orders that need shipping will appear here.</p>
+          <a class="more" href="#" data-pack-more hidden></a>
+        </section>
+
+        <section aria-labelledby="top-title">
+          <h2 id="top-title">Top products</h2>
+          <p class="section-note" data-top-note></p>
+          <table class="table" data-top-table>
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col" class="num">Sold</th>
+                <th scope="col" class="num">Revenue</th>
+                <th scope="col" class="num">In stock</th>
+              </tr>
+            </thead>
+            <tbody data-top-body></tbody>
+          </table>
+          <p class="empty" data-top-empty hidden>No products sold in this period.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Store settings: replace with the shop's own. */
+  var CONFIG = { currency: 'EUR', locale: 'en-GB', lowStock: 5, lateAfterHours: 48 };
+
+  var money = new Intl.NumberFormat(CONFIG.locale, { style: 'currency', currency: CONFIG.currency });
+  var money0 = new Intl.NumberFormat(CONFIG.locale, { style: 'currency', currency: CONFIG.currency, maximumFractionDigits: 0, minimumFractionDigits: 0 });
+  var int = new Intl.NumberFormat(CONFIG.locale);
+  var weekday = new Intl.DateTimeFormat(CONFIG.locale, { weekday: 'short' });
+  var shortDate = new Intl.DateTimeFormat(CONFIG.locale, { day: 'numeric', month: 'short' });
+  var longDate = new Intl.DateTimeFormat(CONFIG.locale, { weekday: 'short', day: 'numeric', month: 'short' });
+
+  var HOUR = 36e5;
+  var now = Date.now();
+  var midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+  function dayStart(back) { var d = new Date(midnight); d.setDate(d.getDate() - back); return d.getTime(); }
+
+  /* Sample catalogue and orders. Replace with the store's API. */
+  var PRODUCTS = [
+    { name: 'Speckled stoneware mug', price: 24, stock: 31, weight: 30 },
+    { name: 'Linen tea towel', price: 16, stock: 58, weight: 18 },
+    { name: 'Beeswax pillar candle', price: 18, stock: 12, weight: 16 },
+    { name: 'Ramen bowl', price: 32, stock: 4, weight: 14 },
+    { name: 'Olive wood spoon', price: 12, stock: 40, weight: 12 },
+    { name: 'Bud vase in ash glaze', price: 28, stock: 2, weight: 8 },
+    { name: 'Gift card', price: 25, stock: null, weight: 6 }
+  ];
+
+  function seeded(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var rand = seeded(1209);
+  var weightSum = PRODUCTS.reduce(function (s, p) { return s + p.weight; }, 0);
+  function pickProduct() {
+    var r = rand() * weightSum;
+    for (var i = 0; i < PRODUCTS.length; i++) { r -= PRODUCTS[i].weight; if (r <= 0) return PRODUCTS[i]; }
+    return PRODUCTS[0];
+  }
+
+  function sampleOrders() {
+    var list = [];
+    for (var back = 61; back >= 0; back--) {
+      var start = dayStart(back);
+      var dow = new Date(start).getDay();
+      var base = dow === 0 || dow === 6 ? 7 : 4;
+      var n = Math.max(0, Math.round(base + (rand() - 0.5) * 6));
+      for (var i = 0; i < n; i++) {
+        var time = start + (7 + rand() * 16) * HOUR;
+        var lines = [];
+        var count = rand() < 0.6 ? 1 : (rand() < 0.75 ? 2 : 3);
+        for (var j = 0; j < count; j++) {
+          var product = pickProduct();
+          var same = lines.filter(function (l) { return l.product === product; })[0];
+          if (same) same.qty += 1;
+          else lines.push({ product: product, qty: rand() < 0.85 ? 1 : 2 });
+        }
+        var roll = rand();
+        if (time <= now) list.push({ time: time, lines: lines, roll: roll });
+      }
+    }
+    list.sort(function (a, b) { return a.time - b.time; });
+    list.forEach(function (o, i) {
+      var age = (now - o.time) / HOUR;
+      o.number = 1001 + i;
+      o.total = o.lines.reduce(function (s, l) { return s + l.qty * l.product.price; }, 0);
+      if (o.roll < 0.03) o.status = 'refunded';
+      else if (age < 24) o.status = o.roll < 0.85 ? 'unfulfilled' : 'shipped';
+      else if (age < 72) o.status = o.roll < 0.2 ? 'unfulfilled' : 'shipped';
+      else o.status = 'shipped';
+    });
+    return list;
+  }
+
+  var EMPTY = new URLSearchParams(location.search).has('empty');
+  var ORDERS = EMPTY ? [] : sampleOrders();
+
+  var PERIODS = {
+    '1': { days: 1, name: 'Today so far', short: 'today', compare: 'yesterday at this time', hourly: true },
+    '7': { days: 7, name: 'Last 7 days', short: 'the last 7 days', compare: 'the 7 days before' },
+    '30': { days: 30, name: 'Last 30 days', short: 'the last 30 days', compare: 'the 30 days before' }
+  };
+
+  var $ = function (sel) { return document.querySelector(sel); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function plural(n, one, many) { return n === 1 ? one : many; }
+  function joinList(items) {
+    if (items.length < 2) return items.join('');
+    return items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
+  }
+  function age(t) {
+    var mins = Math.max(1, Math.round((now - t) / 6e4));
+    if (mins < 60) return mins + ' ' + plural(mins, 'minute', 'minutes');
+    var hours = Math.round(mins / 60);
+    if (hours < 24) return hours + ' ' + plural(hours, 'hour', 'hours');
+    var days = Math.floor(hours / 24);
+    return days + ' ' + plural(days, 'day', 'days');
+  }
+  function kept(list) { return list.filter(function (o) { return o.status !== 'refunded'; }); }
+  function totals(list) {
+    var k = kept(list);
+    var revenue = k.reduce(function (s, o) { return s + o.total; }, 0);
+    return { revenue: revenue, orders: k.length, average: k.length ? revenue / k.length : null };
+  }
+  function change(cur, prev, compare) {
+    if (cur === null) return { text: 'No orders to average', dir: 'flat' };
+    if (!prev) return { text: cur ? 'No sales in ' + compare + ' to compare with' : 'Same as ' + compare, dir: 'flat' };
+    var pct = Math.round((cur - prev) / prev * 100);
+    if (pct === 0) return { text: 'Level with ' + compare, dir: 'flat', pct: 0 };
+    return { text: (pct > 0 ? 'Up ' : 'Down ') + Math.abs(pct) + '% on ' + compare, dir: pct > 0 ? 'up' : 'down', pct: Math.abs(pct) };
+  }
+  function setDelta(el, c) { el.textContent = c.text; el.dataset.dir = c.dir; }
+
+  function niceMax(v) {
+    var p = Math.pow(10, Math.floor(Math.log10(v)));
+    var n = v / p;
+    var step = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+    return step * p;
+  }
+
+  function buckets(p) {
+    var out = [];
+    if (p.hourly) {
+      var hourNow = new Date(now).getHours();
+      for (var h = 0; h < 24; h++) {
+        var a = midnight.getTime() + h * HOUR;
+        var hh = String(h).padStart(2, '0') + ':00';
+        out.push({ a: a, b: a + HOUR, label: hh, tick: h % 6 === 0 ? hh : '', now: h === hourNow, future: h > hourNow });
+      }
+    } else {
+      for (var i = p.days - 1; i >= 0; i--) {
+        var start = dayStart(i);
+        var end = i === 0 ? now + 1 : dayStart(i - 1);
+        var d = new Date(start);
+        var fromOldest = p.days - 1 - i;
+        var tick = p.days <= 7 ? weekday.format(d) : (fromOldest % 7 === 0 && i >= 7 ? shortDate.format(d) : '');
+        out.push({ a: start, b: end, label: longDate.format(d), tick: tick, now: i === 0, future: false });
+      }
+    }
+    var k = kept(ORDERS);
+    out.forEach(function (bk) {
+      bk.value = k.filter(function (o) { return o.time >= bk.a && o.time < bk.b; })
+                  .reduce(function (s, o) { return s + o.total; }, 0);
+    });
+    return out;
+  }
+
+  function renderChart(p) {
+    var bks = buckets(p);
+    var max = Math.max.apply(null, bks.map(function (b) { return b.value; }));
+    var title = p.hourly ? 'Revenue by hour, today' : 'Revenue by day, ' + p.short;
+    $('[data-chart-title]').textContent = title;
+    $('[data-chart-key]').textContent = p.hourly ? 'This hour' : 'Today, so far';
+    $('[data-chart-col]').textContent = p.hourly ? 'Hour' : 'Day';
+
+    var plot = $('[data-plot]');
+    var empty = max <= 0;
+    plot.hidden = empty;
+    $('[data-chart-key]').hidden = empty;
+    $('[data-chart-details]').hidden = empty;
+    $('[data-chart-empty]').hidden = !empty;
+    if (empty) return;
+
+    var top = niceMax(max);
+    $('[data-y]').innerHTML =
+      '<span style="top:0">' + money0.format(top) + '</span>' +
+      '<span style="top:50%">' + money0.format(top / 2) + '</span>' +
+      '<span style="top:100%">' + money0.format(0) + '</span>';
+    $('[data-bars]').innerHTML = bks.map(function (b) {
+      var cls = 'bar' + (b.value === 0 ? ' zero' : '') + (b.now ? ' now' : '');
+      return '<div class="' + cls + '" style="--h:' + (b.value / top).toFixed(4) + '" title="' + esc(b.label) + ': ' + money.format(b.value) + '"></div>';
+    }).join('');
+    $('[data-x]').innerHTML = bks.map(function (b) { return '<span>' + esc(b.tick) + '</span>'; }).join('');
+
+    var best = bks.reduce(function (a, b) { return b.value > a.value ? b : a; });
+    plot.setAttribute('aria-label', title + '. Highest: ' + best.label + ', ' + money.format(best.value) + '. A table of every value follows.');
+    $('[data-chart-table]').innerHTML = bks.filter(function (b) { return !b.future; }).map(function (b) {
+      return '<tr><td>' + esc(b.label) + '</td><td class="num">' + money.format(b.value) + '</td></tr>';
+    }).join('');
+  }
+
+  function renderPack(queue) {
+    var list = $('[data-pack]');
+    var more = $('[data-pack-more]');
+    var badge = $('[data-pack-count]');
+    var nav = $('[data-nav-count]');
+    [badge, nav].forEach(function (el) { el.textContent = int.format(queue.length); el.hidden = !queue.length; });
+    nav.setAttribute('aria-label', queue.length + ' to pack');
+    $('[data-pack-empty]').hidden = queue.length > 0;
+    list.hidden = !queue.length;
+    list.innerHTML = queue.slice(0, 6).map(function (o) {
+      var late = now - o.time > CONFIG.lateAfterHours * HOUR;
+      var when = late ? 'Waiting ' + age(o.time) : 'Paid ' + age(o.time) + ' ago';
+      var items = o.lines.map(function (l) { return l.qty + ' × ' + esc(l.product.name); }).join(', ');
+      return '<li>' +
+        '<div><a class="order" href="#">#' + o.number + '</a><span class="age' + (late ? ' late' : '') + '">' + when + '</span></div>' +
+        '<span class="total">' + money.format(o.total) + '</span>' +
+        '<span class="items">' + items + '</span>' +
+        '</li>';
+    }).join('');
+    more.hidden = queue.length <= 6;
+    more.textContent = 'See all ' + int.format(queue.length) + ' in Orders';
+  }
+
+  function renderTop(list, p) {
+    var map = new Map();
+    kept(list).forEach(function (o) {
+      o.lines.forEach(function (l) {
+        var e = map.get(l.product) || { product: l.product, units: 0, revenue: 0 };
+        e.units += l.qty;
+        e.revenue += l.qty * l.product.price;
+        map.set(l.product, e);
+      });
+    });
+    var rows = Array.from(map.values()).sort(function (a, b) { return b.revenue - a.revenue; }).slice(0, 5);
+    $('[data-top-note]').textContent = 'By revenue, ' + p.short + '.';
+    $('[data-top-table]').hidden = !rows.length;
+    $('[data-top-empty]').hidden = rows.length > 0;
+    $('[data-top-body]').innerHTML = rows.map(function (r) {
+      var s = r.product.stock;
+      var stock = s === null ? '<span class="muted">Not tracked</span>'
+        : s <= CONFIG.lowStock ? '<span class="stock-low">' + int.format(s) + ' left</span>'
+        : int.format(s);
+      return '<tr><th scope="row">' + esc(r.product.name) + '</th>' +
+        '<td class="num">' + int.format(r.units) + '</td>' +
+        '<td class="num">' + money.format(r.revenue) + '</td>' +
+        '<td class="num">' + stock + '</td></tr>';
+    }).join('');
+  }
+
+  function render(key) {
+    var p = PERIODS[key];
+    var start = dayStart(p.days - 1);
+    var end = now + 1;
+    var prevStart = dayStart(2 * p.days - 1);
+    var prevEnd = prevStart + (end - start);
+    var cur = ORDERS.filter(function (o) { return o.time >= start && o.time < end; });
+    var prev = ORDERS.filter(function (o) { return o.time >= prevStart && o.time < prevEnd; });
+    var a = totals(cur);
+    var b = totals(prev);
+    var queue = ORDERS.filter(function (o) { return o.status === 'unfulfilled'; }).sort(function (x, y) { return x.time - y.time; });
+
+    $('[data-revenue]').textContent = money.format(a.revenue);
+    $('[data-orders]').textContent = int.format(a.orders);
+    $('[data-average]').textContent = a.average === null ? 'None' : money.format(a.average);
+    setDelta($('[data-revenue-delta]'), change(a.revenue, b.revenue, p.compare));
+    setDelta($('[data-orders-delta]'), change(a.orders, b.orders, p.compare));
+    setDelta($('[data-average-delta]'), change(a.average, b.average, p.compare));
+
+    var parts = [];
+    if (a.orders) {
+      var c = change(a.revenue, b.revenue, p.compare);
+      var s = p.name + ': <strong>' + money.format(a.revenue) + '</strong> from ' + int.format(a.orders) + ' ' + plural(a.orders, 'order', 'orders');
+      if (c.dir === 'up' || c.dir === 'down') s += ', ' + c.pct + '% ' + c.dir + ' on ' + p.compare;
+      parts.push(s + '.');
+    } else {
+      parts.push(p.name + ': no orders.');
+    }
+    if (queue.length) {
+      parts.push((queue.length === 1 ? 'One order is' : int.format(queue.length) + ' orders are') +
+        ' waiting to be packed; the oldest was paid ' + age(queue[0].time) + ' ago.');
+    } else {
+      parts.push('Nothing is waiting to be packed.');
+    }
+    var low = PRODUCTS.filter(function (x) { return x.stock !== null && x.stock <= CONFIG.lowStock; });
+    if (low.length) {
+      parts.push('Running low: ' + joinList(low.map(function (x) { return esc(x.name) + ' (' + x.stock + ' left)'; })) + '.');
+    }
+    $('[data-summary]').innerHTML = parts.join(' ');
+
+    renderChart(p);
+    renderPack(queue);
+    renderTop(cur, p);
+  }
+
+  document.querySelectorAll('input[name="period"]').forEach(function (input) {
+    input.addEventListener('change', function () { render(input.value); });
+  });
+  render(document.querySelector('input[name="period"]:checked').value);
+})();
+</script>
+</body>
+</html>

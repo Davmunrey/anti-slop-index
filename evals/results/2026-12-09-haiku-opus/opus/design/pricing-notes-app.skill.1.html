@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing · Quire</title>
+<meta name="description" content="Quire plans compared: Free, Personal and Team.">
+<!--
+  Direction
+  Subject: notes. Sources: the ruled index card, and the highlighter people use on it.
+  Colour: desk grey #e8eaee (page), card white #fff (the comparison sheet), ballpoint ink #1b2340
+          (text and buttons), card blue #a8c5e6 (row rules), card red #d6474b (the header rule only),
+          highlighter #fff06b (the one accent: what you marked, and the plan that fits your answers).
+  Type: Libre Franklin, one family. The plain gothic of library labels and index tabs, with sturdy
+        figures for prices and enough weights that no second face is needed.
+  Layout: one ruled card holds all three plans as columns of a single table. No raised middle plan;
+          two questions above the card decide which column gets marked.
+  Signature moment: answer the two questions and the matching column is highlighted, as you would
+                    with a pen.
+
+  Gaps to fill: the prices for Personal and Team. Confirm every limit in the table and every answer
+  under "Questions about paying". Quire is a working name.
+  Not yet rendered or checked in a browser.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --desk: #e8eaee;
+  --card: #ffffff;
+  --rule-blue: #a8c5e6;
+  --rule-red: #d6474b;
+  --ink: #1b2340;
+  --ink-deep: #0f1530;
+  --ink-soft: #4a5170;
+  --control: #b9bfcd;
+  --highlight: #fff06b;
+  --highlight-pale: #fffad1;
+
+  --font: "Libre Franklin", "Franklin Gothic Book", "Helvetica Neue", Arial, sans-serif;
+
+  /* Type: steps of 1.25 or more */
+  --t-small: 0.8125rem;
+  --t-body: 1.0625rem;
+  --t-h3: 1.375rem;
+  --t-h2: 1.75rem;
+  --t-price: 2.25rem;
+  --t-h1: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+
+  /* Space: one scale */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2.25rem;
+  --s7: 3.5rem;
+  --s8: 5.5rem;
+
+  --radius: 3px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font: 400 var(--t-body)/1.55 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+[hidden] { display: none !important; }
+
+a { color: inherit; text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+h1, h2, h3 { margin: 0; line-height: 1.15; letter-spacing: -0.01em; }
+p { margin: 0; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  left: var(--s4);
+  top: -4rem;
+  z-index: 10;
+  padding: var(--s2) var(--s4);
+  background: var(--ink);
+  color: #fff;
+}
+.skip:focus { top: var(--s4); }
+
+.wrap { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
+
+/* Header */
+.site-head .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  min-height: 4.25rem;
+}
+.mark { font-size: 1.375rem; font-weight: 700; text-decoration: none; }
+.site-head nav { display: flex; gap: var(--s5); margin-left: auto; }
+.site-head nav a { text-decoration: none; color: var(--ink-soft); }
+.site-head nav a:hover { color: var(--ink); text-decoration: underline; }
+.site-head nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+
+/* Intro */
+.intro { padding-top: var(--s8); max-width: 44rem; }
+.intro h1 { font-size: var(--t-h1); font-weight: 700; }
+.lead { margin-top: var(--s4); font-size: var(--t-h3); line-height: 1.4; max-width: 36ch; }
+.includes { margin-top: var(--s5); max-width: 60ch; }
+
+/* Plan finder */
+.finder { margin-top: var(--s7); }
+.finder h2 { font-size: var(--t-h3); font-weight: 700; }
+.questions { display: flex; flex-wrap: wrap; gap: var(--s5) var(--s7); margin-top: var(--s4); }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: var(--s2); font-weight: 600; }
+.choices { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 2.75rem;
+  padding: 0 var(--s4);
+  background: var(--card);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.choice input { margin: 0; accent-color: var(--ink); }
+.choice:has(input:checked) { background: var(--highlight); border-color: var(--ink); }
+.choice:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.finder-result { margin-top: var(--s4); min-height: 1.55em; max-width: 62ch; }
+
+/* The index card */
+.sheet {
+  margin-top: var(--s5);
+  padding: var(--s4) var(--s5) var(--s3);
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgb(27 35 64 / 0.08), 0 10px 28px rgb(27 35 64 / 0.07);
+}
+.plans { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.plans th, .plans td { padding: var(--s3) var(--s4); text-align: left; vertical-align: top; font-weight: 400; }
+.plans .corner, .plans tbody th { width: 23%; }
+.plans thead th, .plans thead td { padding-top: var(--s4); padding-bottom: var(--s5); border-bottom: 2px solid var(--rule-red); }
+.plans tbody th, .plans tbody td { border-bottom: 1px solid var(--rule-blue); }
+.plans tbody tr:last-child > * { border-bottom: 0; }
+.plans tbody th { font-weight: 600; }
+
+.plan-name { font-size: var(--t-h3); font-weight: 700; padding: 0 0.1em; }
+.fit-note { display: block; margin-top: var(--s1); font-size: var(--t-small); font-weight: 600; }
+.plan-for { display: block; margin-top: var(--s2); color: var(--ink-soft); }
+.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s2); margin-top: var(--s5); min-height: 2.75rem; }
+.price-value { font-size: var(--t-price); font-weight: 700; line-height: 1; }
+.price-unit { font-size: var(--t-small); color: var(--ink-soft); }
+.gap {
+  display: inline-block;
+  padding: 0.35em 0.6em;
+  border: 1.5px dashed var(--ink-soft);
+  border-radius: var(--radius);
+  font-size: var(--t-body);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 15rem;
+  min-height: 2.75rem;
+  margin-top: var(--s4);
+  padding: var(--s2) var(--s4);
+  background: var(--ink);
+  color: #fff;
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+.btn:hover { background: var(--ink-deep); }
+
+.none { color: var(--ink-soft); }
+
+.plans .is-match { background: var(--highlight-pale); }
+.plans thead .is-match .plan-name { background: var(--highlight); }
+
+/* Narrow: each plan header stacks, then each feature lists the three plans */
+@media (max-width: 47.99rem) {
+  .sheet { padding-inline: var(--s4); }
+  .plans, .plans thead, .plans tbody, .plans tr, .plans th, .plans td { display: block; width: auto; }
+  .plans .corner { display: none; }
+  .plans thead tr { border-bottom: 2px solid var(--rule-red); }
+  .plans thead th { padding: var(--s4) var(--s3) var(--s5); border-bottom: 1px solid var(--rule-blue); }
+  .plans thead th:last-child { border-bottom: 0; }
+  .plans tbody tr { padding-block: var(--s3); border-bottom: 1px solid var(--rule-blue); }
+  .plans tbody tr:last-child { border-bottom: 0; }
+  .plans tbody th, .plans tbody td { padding: var(--s1) var(--s3); border: 0; }
+  .plans tbody th { padding-top: var(--s2); padding-bottom: var(--s2); }
+  .plans tbody td { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--s3); }
+  .plans tbody td::before { content: attr(data-label); font-weight: 600; }
+}
+
+/* Questions */
+.faq-section {
+  display: grid;
+  gap: var(--s5) var(--s7);
+  margin-top: var(--s8);
+  padding-top: var(--s6);
+  border-top: 1px solid var(--control);
+}
+@media (min-width: 56rem) { .faq-section { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); } }
+.faq-section h2 { font-size: var(--t-h2); font-weight: 700; }
+.faq h3 { font-size: var(--t-body); font-weight: 700; line-height: 1.4; }
+.faq h3:not(:first-child) { margin-top: var(--s6); }
+.faq p { margin-top: var(--s2); max-width: 62ch; }
+
+.site-foot { margin-top: var(--s8); padding-block: var(--s6); border-top: 1px solid var(--control); font-size: var(--t-small); color: var(--ink-soft); }
+.site-foot .wrap { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s5); }
+.site-foot nav { display: flex; gap: var(--s5); margin-left: auto; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="mark" href="#">Quire</a>
+    <nav aria-label="Main">
+      <a href="#">Features</a>
+      <a href="#" aria-current="page">Pricing</a>
+      <a href="#">Sign in</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <div class="intro">
+    <h1>Quire pricing</h1>
+    <p class="lead">Notes are free to write and always yours to export. You pay when you want them on more devices, kept longer, or edited with other people.</p>
+    <p class="includes"><strong>Every plan includes</strong> unlimited notes and notebooks, writing offline, and export to Markdown or PDF whenever you like.</p>
+  </div>
+
+  <form class="finder" aria-labelledby="finder-title">
+    <h2 id="finder-title">Which plan fits?</h2>
+    <div class="questions">
+      <fieldset>
+        <legend>Where do you write?</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="devices" value="one"> On one device</label>
+          <label class="choice"><input type="radio" name="devices" value="many"> On more than one</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Does anyone else edit your notebooks?</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="share" value="no"> No, only me</label>
+          <label class="choice"><input type="radio" name="share" value="yes"> Yes</label>
+        </div>
+      </fieldset>
+    </div>
+    <p class="finder-result" id="finder-result" aria-live="polite">Answer both and the plan that fits is marked in the table.</p>
+  </form>
+
+  <div class="sheet">
+    <table class="plans" role="table">
+      <caption class="visually-hidden">Quire plans compared</caption>
+      <thead role="rowgroup">
+        <tr role="row">
+          <td class="corner" role="cell"></td>
+          <th scope="col" role="columnheader" data-plan="free">
+            <span class="plan-name">Free</span>
+            <span class="fit-note" hidden>Fits your answers</span>
+            <span class="plan-for">For notes on one device</span>
+            <span class="price"><span class="price-value">No charge</span></span>
+            <a class="btn" href="#">Create a free account</a>
+          </th>
+          <th scope="col" role="columnheader" data-plan="personal">
+            <span class="plan-name">Personal</span>
+            <span class="fit-note" hidden>Fits your answers</span>
+            <span class="plan-for">For one person on phone, tablet and computer</span>
+            <span class="price"><span class="gap">Price to set</span><span class="price-unit">per month</span></span>
+            <a class="btn" href="#">Subscribe to Personal</a>
+          </th>
+          <th scope="col" role="columnheader" data-plan="team">
+            <span class="plan-name">Team</span>
+            <span class="fit-note" hidden>Fits your answers</span>
+            <span class="plan-for">For groups who keep notebooks together</span>
+            <span class="price"><span class="gap">Price to set</span><span class="price-unit">per member, per month</span></span>
+            <a class="btn" href="#">Set up a team</a>
+          </th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        <tr role="row">
+          <th scope="row" role="rowheader">Devices</th>
+          <td role="cell" data-plan="free" data-label="Free">One device, plus the web app</td>
+          <td role="cell" data-plan="personal" data-label="Personal">Every device you own</td>
+          <td role="cell" data-plan="team" data-label="Team">Every device, for each member</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Version history</th>
+          <td role="cell" data-plan="free" data-label="Free">The last 30 days</td>
+          <td role="cell" data-plan="personal" data-label="Personal">One year</td>
+          <td role="cell" data-plan="team" data-label="Team">For as long as the team subscribes</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Attachments</th>
+          <td role="cell" data-plan="free" data-label="Free">Images and PDFs</td>
+          <td role="cell" data-plan="personal" data-label="Personal">Any file type</td>
+          <td role="cell" data-plan="team" data-label="Team">Any file type, in storage the team shares</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Search</th>
+          <td role="cell" data-plan="free" data-label="Free">The text of your notes</td>
+          <td role="cell" data-plan="personal" data-label="Personal">Note text, plus words inside PDFs and photos</td>
+          <td role="cell" data-plan="team" data-label="Team">As Personal, across every shared notebook</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Sharing</th>
+          <td role="cell" data-plan="free" data-label="Free">Read-only links to single notes</td>
+          <td role="cell" data-plan="personal" data-label="Personal">Read-only links, and comments from people you invite</td>
+          <td role="cell" data-plan="team" data-label="Team">Shared notebooks, with edit, comment or read access per person</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Managing people</th>
+          <td role="cell" data-plan="free" data-label="Free"><span class="none">Not included</span></td>
+          <td role="cell" data-plan="personal" data-label="Personal"><span class="none">Not included</span></td>
+          <td role="cell" data-plan="team" data-label="Team">Add and remove members; notebooks stay with the team when someone leaves</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Support</th>
+          <td role="cell" data-plan="free" data-label="Free">Help articles</td>
+          <td role="cell" data-plan="personal" data-label="Personal">Email</td>
+          <td role="cell" data-plan="team" data-label="Team">Email, and help moving a team's notes in from another app</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="faq-section" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions about paying</h2>
+    <div class="faq">
+      <h3>What happens to my notes if I stop paying?</h3>
+      <p>They stay where they are. Your account moves to Free: every note stays readable and exportable, and sync drops back to one device plus the web app.</p>
+      <h3>Can I change plans later?</h3>
+      <p>Yes, from Settings, at any time. Moving up takes effect straight away. Moving down takes effect at the end of the period you have already paid for.</p>
+      <h3>How is Team billed?</h3>
+      <p>Per member, each month. Someone added mid-month is charged for the days that are left; someone removed is credited on the next bill.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Quire</span>
+    <nav aria-label="Footer">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var form = document.querySelector('.finder');
+  var result = document.getElementById('finder-result');
+  var cells = document.querySelectorAll('.plans [data-plan]');
+  var notes = document.querySelectorAll('.fit-note');
+  var copy = {
+    free: 'Free covers that: one device plus the web app, and read-only links when you want to show someone a note.',
+    personal: 'Personal fits: your notes on every device you own, with a year of history.',
+    team: 'Team fits: shared notebooks that everyone you invite can edit.'
+  };
+
+  function pick() {
+    var devices = form.elements.devices.value;
+    var share = form.elements.share.value;
+    var plan = '';
+    if (share === 'yes') plan = 'team';
+    else if (share === 'no' && devices === 'one') plan = 'free';
+    else if (share === 'no' && devices === 'many') plan = 'personal';
+
+    cells.forEach(function (el) { el.classList.toggle('is-match', el.dataset.plan === plan); });
+    notes.forEach(function (el) { el.hidden = el.closest('[data-plan]').dataset.plan !== plan; });
+
+    if (plan) result.textContent = copy[plan];
+    else if (devices || share) result.textContent = 'One more answer and the plan that fits is marked in the table.';
+    else result.textContent = 'Answer both and the plan that fits is marked in the table.';
+  }
+
+  form.addEventListener('change', pick);
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+})();
+</script>
+</body>
+</html>

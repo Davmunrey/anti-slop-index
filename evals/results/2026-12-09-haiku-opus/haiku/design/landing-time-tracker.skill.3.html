@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hourly: time tracking for freelancers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f6f6;
+  --surface:#ffffff;
+  --ink:#141a22;
+  --muted:#4f5866;
+  --rule:#d5dbdf;
+  --accent:#1d6b58;
+  --accent-ink:#0f4a3c;
+  --flag:#7a4209;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--sans)}
+a{color:var(--accent-ink)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:20px 0;border-bottom:1px solid var(--rule)}
+.logo{font-weight:700;font-size:19px;text-decoration:none;color:var(--ink)}
+nav.links a{margin-left:24px;text-decoration:none;color:var(--muted);font-size:15px}
+nav.links a:hover{color:var(--ink);text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:72px 0 80px}
+h1{font-size:clamp(2.1rem,4.2vw,3.25rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 20px;font-weight:600;max-width:16ch}
+.lede{font-size:19px;color:var(--muted);max-width:44ch;margin:0 0 32px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-block;padding:13px 20px;border-radius:6px;font:600 16px var(--sans);text-decoration:none;border:1px solid var(--accent)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.quiet{color:var(--accent-ink);border-color:transparent;padding-left:4px;text-decoration:underline;text-underline-offset:4px}
+.note{font-size:14px;color:var(--muted);margin-top:16px}
+.gap{background:#fdf1d8;color:var(--flag);padding:0 4px;border-radius:3px}
+.sheet{margin:0;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:22px 22px 18px}
+.sheet header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:14px}
+.sheet h2{font-size:15px;margin:0;font-weight:600}
+.sheet .label{font-size:13px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 6px;text-align:right;font-size:14px;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-weight:500;color:var(--muted);font-size:13px}
+tr.total td{font-weight:600;border-bottom:0;border-top:1px solid var(--ink)}
+td.empty{color:#8b95a0}
+.timer{font:500 15px var(--mono);color:var(--accent-ink);margin:14px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+section{padding:72px 0;border-top:1px solid var(--rule)}
+h2.sec{font-size:clamp(1.6rem,2.6vw,2.1rem);line-height:1.2;margin:0 0 12px;letter-spacing:-.015em;font-weight:600}
+.intro{color:var(--muted);max-width:60ch;margin:0 0 40px}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px;margin:0;padding:0;list-style:none}
+.steps li{padding:24px 0;border-top:1px solid var(--rule)}
+.steps h3{margin:0 0 6px;font-size:18px;font-weight:600}
+.steps p{margin:0;color:var(--muted)}
+ul.plain{padding-left:20px;color:var(--muted);max-width:70ch}
+ul.plain li{margin-bottom:8px}
+details{border-bottom:1px solid var(--rule);padding:16px 0}
+summary{cursor:pointer;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+details p{color:var(--muted);margin:10px 0 0;max-width:70ch}
+.cta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;padding:48px 0;border-top:1px solid var(--rule)}
+.cta h2{margin:0;font-size:clamp(1.4rem,2.4vw,1.8rem);font-weight:600;letter-spacing:-.01em}
+footer{padding:32px 0 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--rule)}
+.enter{animation:rise .24s ease-out both}
+.sheet.enter{animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;gap:40px;padding-top:48px}
+  .steps{grid-template-columns:1fr}
+  nav.links a{margin-left:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#">Hourly</a>
+    <nav class="links" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#invoices">Invoices</a>
+      <a href="#questions">Questions</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="enter">
+        <h1>Log hours as you work. Invoice from the same record.</h1>
+        <p class="lede">Hourly is a timer for freelancers who bill by the hour. Start it per client, see what is still unbilled, and turn a week of entries into an invoice without rebuilding the week from memory.</p>
+        <div class="actions">
+          <a class="btn primary" href="#">Start a free trial</a>
+          <a class="btn quiet" href="#how">See how it works</a>
+        </div>
+        <p class="note">Trial length: <span class="gap">[to confirm]</span>. Card needed to start: <span class="gap">[to confirm]</span>.</p>
+      </div>
+
+      <figure class="sheet enter" aria-label="Example week of tracked time">
+        <header>
+          <h2>Example week</h2>
+          <span class="label">2 to 8 March. Clients and hours are example data.</span>
+        </header>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Client</th><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Northwind Studio</td><td>2:00</td><td>1:30</td><td class="empty">–</td><td>3:15</td><td class="empty">–</td><td>6:45</td></tr>
+              <tr><td>Harbor Dental</td><td class="empty">–</td><td>3:00</td><td>4:00</td><td class="empty">–</td><td>2:30</td><td>9:30</td></tr>
+              <tr><td>Ferris &amp; Co</td><td>1:15</td><td class="empty">–</td><td>2:00</td><td>1:00</td><td>0:45</td><td>5:00</td></tr>
+              <tr class="total"><td>Total</td><td>3:15</td><td>4:30</td><td>6:00</td><td>4:15</td><td>3:15</td><td>21:15</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="timer"><span class="dot" aria-hidden="true"></span>Running: Harbor Dental, booking flow, 0:42:10</p>
+      </figure>
+    </div>
+
+    <section id="how">
+      <h2 class="sec">Start a timer where the work happens</h2>
+      <p class="intro">One timer per client and task. Stop it when you switch, and each entry keeps its start time, its length and a note you wrote while you still remembered the work.</p>
+      <ol class="steps">
+        <li><h3>Start it from the menu bar or browser</h3><p>Pick a client and a task. The timer keeps running if the app closes.</p></li>
+        <li><h3>Write the note while it is fresh</h3><p>A short note on each entry is what a client reads when they question an invoice.</p></li>
+        <li><h3>Round or fix entries before you bill</h3><p>Set a rounding rule per client. Correct a forgotten timer by editing its start time. The change is recorded.</p></li>
+        <li><h3>See what is unbilled</h3><p>Each client shows the hours and amount not yet invoiced, so nothing waits in a notebook.</p></li>
+      </ol>
+    </section>
+
+    <section id="invoices">
+      <h2 class="sec">Invoices from the hours you logged</h2>
+      <p class="intro">Choose a client and a date range. Hourly drafts the invoice from the entries in that range, with your notes as line descriptions. Review it, then send it or download a PDF.</p>
+      <ul class="plain">
+        <li>Each line keeps the hours it came from, so you can answer a question with the entries.</li>
+        <li>Export formats and payment links: <span class="gap">[confirm which ship at launch]</span>.</li>
+      </ul>
+    </section>
+
+    <section id="questions">
+      <h2 class="sec">Questions</h2>
+      <details>
+        <summary>Can I use it offline?</summary>
+        <p>The timer keeps working without a connection and syncs when you are back online. <span class="gap">[confirm sync limits]</span></p>
+      </details>
+      <details>
+        <summary>Can I take my data with me?</summary>
+        <p>Yes. Export all clients, entries and invoices as CSV. <span class="gap">[confirm export formats]</span></p>
+      </details>
+      <details>
+        <summary>Who is it for?</summary>
+        <p>Freelancers and small studios who bill by the hour and send their own invoices.</p>
+      </details>
+    </section>
+
+    <section class="cta" aria-label="Get started">
+      <h2>Start with one client. Add the rest when you are ready.</h2>
+      <a class="btn primary" href="#">Start a free trial</a>
+    </section>
+  </main>
+
+  <footer>
+    Hourly. Pricing: <span class="gap">[to confirm before launch]</span>. Contact: <span class="gap">[support address]</span>.
+  </footer>
+</div>
+</body>
+</html>

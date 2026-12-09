@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing - Inkwell Notes</title>
+<style>
+  :root {
+    --ink: #1f2330;
+    --muted: #606776;
+    --bg: #f6f5f2;
+    --card: #ffffff;
+    --accent: #4b3fd1;
+    --accent-ink: #ffffff;
+    --line: #e3e1da;
+    --good: #1e7a4c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    padding: 48px 20px 80px;
+  }
+  .container { max-width: 1040px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 44px; }
+  .eyebrow { color: var(--accent); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  h1 { font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -0.02em; margin: 12px 0 12px; }
+  header p { color: var(--muted); max-width: 52ch; margin: 0 auto; font-size: 1.05rem; }
+
+  .toggle { display: inline-flex; margin-top: 26px; background: #e9e7e1; border-radius: 999px; padding: 4px; }
+  .toggle button {
+    border: none; background: transparent; padding: 8px 18px; border-radius: 999px;
+    font: inherit; font-size: 0.92rem; color: var(--muted); cursor: pointer;
+  }
+  .toggle button.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-weight: 600; }
+  .save { color: var(--good); font-weight: 600; font-size: 0.85rem; margin-left: 6px; }
+
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: stretch; }
+  .plan {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 30px 26px; display: flex; flex-direction: column;
+  }
+  .plan.featured { border: 2px solid var(--accent); box-shadow: 0 14px 40px rgba(75, 63, 209, 0.14); position: relative; }
+  .badge {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: var(--accent-ink); font-size: 0.75rem; font-weight: 700;
+    padding: 5px 12px; border-radius: 999px; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .plan h2 { font-size: 1.25rem; }
+  .plan .desc { color: var(--muted); font-size: 0.93rem; margin-top: 6px; min-height: 2.6em; }
+  .price { margin: 22px 0 4px; display: flex; align-items: baseline; gap: 6px; }
+  .price .amount { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.02em; }
+  .price .per { color: var(--muted); font-size: 0.95rem; }
+  .billing { color: var(--muted); font-size: 0.85rem; min-height: 1.4em; }
+  .plan ul { list-style: none; margin: 22px 0 28px; display: grid; gap: 11px; flex: 1; }
+  .plan li { font-size: 0.95rem; padding-left: 26px; position: relative; }
+  .plan li::before { content: "\2713"; position: absolute; left: 0; top: 0; color: var(--good); font-weight: 700; }
+  .plan li.off { color: #9a9ea8; }
+  .plan li.off::before { content: "\2013"; color: #9a9ea8; }
+  .cta {
+    display: block; text-align: center; text-decoration: none; padding: 13px 16px;
+    border-radius: 10px; border: 1px solid var(--accent); color: var(--accent); font-weight: 600;
+  }
+  .cta.primary { background: var(--accent); color: var(--accent-ink); }
+  .cta:hover { opacity: 0.92; }
+
+  .faq { margin-top: 64px; }
+  .faq h2 { font-size: 1.5rem; text-align: center; margin-bottom: 24px; }
+  .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .faq-item { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .faq-item h3 { font-size: 1rem; margin-bottom: 6px; }
+  .faq-item p { color: var(--muted); font-size: 0.92rem; }
+
+  @media (max-width: 860px) {
+    .plans { grid-template-columns: 1fr; }
+    .faq-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="eyebrow">Pricing</div>
+    <h1>Simple plans for notes that keep up with you</h1>
+    <p>Start free, upgrade when you need more space, sharing, or version history. Cancel at any time.</p>
+
+    <div class="toggle" role="group" aria-label="Billing period">
+      <button type="button" class="active" data-period="monthly">Monthly</button>
+      <button type="button" data-period="yearly">Yearly <span class="save">Save 20%</span></button>
+    </div>
+  </header>
+
+  <main class="plans">
+
+    <article class="plan">
+      <h2>Free</h2>
+      <p class="desc">For personal notes and quick capture.</p>
+      <div class="price"><span class="amount">$0</span><span class="per">/ forever</span></div>
+      <div class="billing">No card needed</div>
+      <ul>
+        <li>Up to 500 notes</li>
+        <li>Sync across 2 devices</li>
+        <li>Basic search</li>
+        <li class="off">Shared notebooks</li>
+        <li class="off">Version history</li>
+      </ul>
+      <a class="cta" href="#">Get started</a>
+    </article>
+
+    <article class="plan featured">
+      <span class="badge">Most popular</span>
+      <h2>Pro</h2>
+      <p class="desc">For people who take notes every day and need them everywhere.</p>
+      <div class="price"><span class="amount" data-monthly="$8" data-yearly="$6.40">$8</span><span class="per">/ month</span></div>
+      <div class="billing" data-monthly-text="Billed monthly" data-yearly-text="Billed $77 per year">Billed monthly</div>
+      <ul>
+        <li>Unlimited notes</li>
+        <li>Unlimited devices</li>
+        <li>Full-text search, including attachments</li>
+        <li>Shared notebooks with up to 5 people</li>
+        <li>30-day version history</li>
+      </ul>
+      <a class="cta primary" href="#">Start 14-day trial</a>
+    </article>
+
+    <article class="plan">
+      <h2>Team</h2>
+      <p class="desc">For teams that share knowledge and need admin controls.</p>
+      <div class="price"><span class="amount" data-monthly="$15" data-yearly="$12">$15</span><span class="per">/ user / month</span></div>
+      <div class="billing" data-monthly-text="Billed monthly" data-yearly-text="Billed $144 per user per year">Billed monthly</div>
+      <ul>
+        <li>Everything in Pro</li>
+        <li>Unlimited shared notebooks</li>
+        <li>Admin roles and SSO</li>
+        <li>365-day version history</li>
+        <li>Priority email support</li>
+      </ul>
+      <a class="cta" href="#">Contact sales</a>
+    </article>
+
+  </main>
+
+  <section class="faq">
+    <h2>Questions</h2>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <h3>Can I change plans later?</h3>
+        <p>Yes. Upgrades take effect right away, and downgrades apply at the end of your billing period.</p>
+      </div>
+      <div class="faq-item">
+        <h3>What happens to my notes if I cancel?</h3>
+        <p>Your notes stay in your account. You can export all of them as Markdown or PDF at any time.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Do you offer refunds?</h3>
+        <p>If you are not satisfied within 30 days of a paid plan starting, we refund the charge in full.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Is my data encrypted?</h3>
+        <p>Notes are encrypted in transit and at rest. Team plans can require encryption keys managed by your organization.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  (function () {
+    var buttons = document.querySelectorAll('.toggle button');
+    var amounts = document.querySelectorAll('.price .amount[data-monthly]');
+    var billing = document.querySelectorAll('.billing[data-monthly-text]');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        buttons.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        var period = btn.getAttribute('data-period');
+        amounts.forEach(function (el) {
+          el.textContent = period === 'yearly' ? el.getAttribute('data-yearly') : el.getAttribute('data-monthly');
+        });
+        billing.forEach(function (el) {
+          el.textContent = period === 'yearly' ? el.getAttribute('data-yearly-text') : el.getAttribute('data-monthly-text');
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>

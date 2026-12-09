@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · Shop admin</title>
+<style>
+/* Direction, recorded so later admin pages match.
+   Surface: a working tool opened every morning. Restraint and platform conventions win over a look.
+   Question it answers: how is the shop doing against the last period, and what needs doing now.
+   Type: the system UI font, because it is already on every admin's machine and matches their OS; tabular figures for every number.
+   Colour roles: neutrals carry all structure. One accent (petrol blue) marks the current period in the chart, the current page and focus.
+   Green and red mean up and down only. Amber means an order is waiting. No other hue.
+   Layout: sidebar, a plain row of four figures, the revenue chart, then the two lists side by side. Sections are separated by
+   hairlines and space, not boxed cards.
+   Motion: none. It is seen all day.
+   Data: every figure renders from one list of orders. The list below is generated sample data and the page says so. */
+:root{
+  color-scheme:light dark;
+  --bg:#ffffff;
+  --side:#f6f7f8;
+  --text:#1c1f24;
+  --muted:#5b616a;
+  --line:#e3e5e8;
+  --line-strong:#c5c9cf;
+  --hover:#eceef1;
+  --accent:#1f5f8b;
+  --accent-text:#1a5278;
+  --up:#1b7343;
+  --down:#b3261e;
+  --wait:#8a5300;
+  --wait-bg:#fbf0dc;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#16181b;
+    --side:#1c1f23;
+    --text:#e6e8eb;
+    --muted:#a2a8b1;
+    --line:#2d3137;
+    --line-strong:#454b53;
+    --hover:#262a30;
+    --accent:#6aaed8;
+    --accent-text:#8cc3e6;
+    --up:#5ec28b;
+    --down:#f08b81;
+    --wait:#e7b75c;
+    --wait-bg:#3a2e17;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:.9375rem;line-height:1.5}
+a{color:var(--accent-text)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.skip{position:absolute;left:8px;top:-48px;padding:8px 12px;background:var(--bg);border:1px solid var(--line-strong);border-radius:6px;z-index:10}
+.skip:focus{top:8px}
+
+/* Frame */
+.app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
+@media (min-width:900px){.app{grid-template-columns:216px minmax(0,1fr)}}
+.side{background:var(--side);border-bottom:1px solid var(--line);padding:12px 16px}
+@media (min-width:900px){.side{border-bottom:0;border-right:1px solid var(--line);padding:20px 12px}}
+.shop{display:flex;flex-direction:column;padding:0 10px 8px}
+.shop-name{font-weight:650}
+.shop-sub{font-size:.8125rem;color:var(--muted)}
+.side ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 4px}
+@media (min-width:900px){.side ul{display:block;margin-top:16px}}
+.side a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:6px;color:var(--text);text-decoration:none}
+.side a:hover{background:var(--hover)}
+.side a[aria-current="page"]{background:var(--hover);color:var(--accent-text);font-weight:650}
+.count{padding:0 7px;border-radius:999px;background:var(--wait-bg);color:var(--wait);font-size:.75rem;font-weight:650;line-height:1.6;font-variant-numeric:tabular-nums}
+
+.main{padding:20px 16px 48px;min-width:0}
+@media (min-width:700px){.main{padding:28px 32px 64px}}
+.inner{max-width:1240px}
+
+.page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+.page-head h1{margin:0;font-size:1.5rem;font-weight:650;line-height:1.2}
+.period{display:flex;align-items:center;gap:8px;font-size:.875rem}
+.period label{color:var(--muted)}
+select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line-strong);border-radius:6px;padding:6px 28px 6px 10px}
+
+.sample{margin:0 0 24px;padding:8px 12px;border:1px dashed var(--line-strong);border-radius:6px;color:var(--muted);font-size:.8125rem}
+.sample strong{color:var(--text)}
+
+/* Key figures */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpi{padding:14px 16px 16px;border-left:1px solid var(--line)}
+.kpi:nth-child(2n+1){border-left:0;padding-left:0}
+.kpi:nth-child(n+3){border-top:1px solid var(--line)}
+@media (min-width:1000px){
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .kpi:nth-child(2n+1){border-left:1px solid var(--line);padding-left:16px}
+  .kpi:first-child{border-left:0;padding-left:0}
+  .kpi:nth-child(n+3){border-top:0}
+}
+.kpi dt{font-size:.8125rem;color:var(--muted)}
+.kpi dd{margin:0}
+.kpi-value{margin-top:2px;font-size:1.75rem;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.delta{margin-top:4px;font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.delta[data-trend="up"]{color:var(--up)}
+.delta[data-trend="down"]{color:var(--down)}
+
+/* Blocks */
+.block{margin-top:36px;min-width:0}
+.block-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:8px}
+.block-head h2{margin:0;font-size:1rem;font-weight:650}
+.block-head a{font-size:.875rem}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:0;font-size:.8125rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.key-cur{width:10px;height:10px;background:var(--accent);border-radius:2px}
+.key-prev{width:16px;height:0;border-top:2px dashed var(--muted)}
+.chart-note{margin:0 0 12px;max-width:72ch;font-size:.875rem;color:var(--muted)}
+.chart{width:100%;min-height:240px}
+.chart svg{display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .base{stroke:var(--line-strong);stroke-width:1}
+.chart .axis{fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.chart .bar{fill:var(--accent)}
+.chart .bar.today{opacity:.45}
+.chart .prev{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3}
+
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:0 40px}
+@media (min-width:1150px){.split{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+
+/* Tables */
+.data{width:100%;border-collapse:collapse}
+.data th{padding:8px 12px 8px 0;border-bottom:1px solid var(--line-strong);font-size:.8125rem;font-weight:600;color:var(--muted);text-align:left;white-space:nowrap}
+.data td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.data th:last-child,.data td:last-child{padding-right:0}
+.data .r{text-align:right}
+.data td.r{font-variant-numeric:tabular-nums;white-space:nowrap}
+.late{display:block;margin-top:2px;font-size:.8125rem;color:var(--wait)}
+.table-note{margin:8px 0 0;font-size:.8125rem;color:var(--muted)}
+.empty{margin:0;padding:24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted)}
+.share{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px}
+.track{display:inline-block;width:56px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.track span{display:block;height:100%;background:var(--muted)}
+@media (max-width:520px){.track{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the overview</a>
+<div class="app">
+  <aside class="side">
+    <div class="shop">
+      <span class="shop-name">Sample shop</span>
+      <span class="shop-sub">Admin</span>
+    </div>
+    <nav aria-label="Admin">
+      <ul>
+        <li><a href="#" aria-current="page">Overview</a></li>
+        <li><a href="#">Orders <span class="count" id="nav-count" hidden></span></a></li>
+        <li><a href="#">Products</a></li>
+        <li><a href="#">Customers</a></li>
+        <li><a href="#">Discounts</a></li>
+        <li><a href="#">Settings</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main id="main" class="main">
+    <div class="inner">
+      <header class="page-head">
+        <h1>Overview</h1>
+        <div class="period">
+          <label for="period">Period</label>
+          <select id="period">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+          </select>
+        </div>
+      </header>
+
+      <p class="sample" role="note"><strong>Sample data.</strong> Every figure on this page is calculated from one generated list of orders. Connect your shop's orders to see your own.</p>
+
+      <section aria-label="Key figures">
+        <dl class="kpis">
+          <div class="kpi">
+            <dt>Revenue after refunds</dt>
+            <dd class="kpi-value" id="k-revenue">–</dd>
+            <dd class="delta" id="d-revenue"></dd>
+          </div>
+          <div class="kpi">
+            <dt>Orders</dt>
+            <dd class="kpi-value" id="k-orders">–</dd>
+            <dd class="delta" id="d-orders"></dd>
+          </div>
+          <div class="kpi">
+            <dt>Average order</dt>
+            <dd class="kpi-value" id="k-aov">–</dd>
+            <dd class="delta" id="d-aov"></dd>
+          </div>
+          <div class="kpi">
+            <dt>To fulfil now</dt>
+            <dd class="kpi-value" id="k-fulfil">–</dd>
+            <dd class="delta" id="d-fulfil"></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="block" aria-labelledby="rev-h">
+        <div class="block-head">
+          <h2 id="rev-h">Revenue by day</h2>
+          <p class="legend" aria-hidden="true">
+            <span><i class="key-cur"></i><span id="legend-cur">Last 30 days</span></span>
+            <span><i class="key-prev"></i><span id="legend-prev">The 30 days before</span></span>
+          </p>
+        </div>
+        <p class="chart-note" id="chart-summary" aria-live="polite"></p>
+        <div class="chart" id="chart" aria-hidden="true"></div>
+      </section>
+
+      <div class="split">
+        <section class="block" aria-labelledby="ful-h">
+          <div class="block-head">
+            <h2 id="ful-h">Orders to fulfil, oldest first</h2>
+            <a href="#">All orders</a>
+          </div>
+          <table class="data" id="fulfil-table">
+            <thead>
+              <tr>
+                <th scope="col">Order</th>
+                <th scope="col">Placed</th>
+                <th scope="col">Items</th>
+                <th scope="col" class="r">Total</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p class="empty" id="fulfil-empty" hidden>Nothing to fulfil. New orders appear here as they come in.</p>
+          <p class="table-note" id="fulfil-note"></p>
+        </section>
+
+        <section class="block" aria-labelledby="top-h">
+          <div class="block-head">
+            <h2 id="top-h">Top products by revenue</h2>
+            <a href="#">All products</a>
+          </div>
+          <table class="data" id="top-table">
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col" class="r">Units</th>
+                <th scope="col" class="r">Revenue</th>
+                <th scope="col" class="r">Share</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p class="empty" id="top-empty" hidden>No sales in this period yet.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const LOCALE = "en-IE";
+  const CURRENCY = "EUR";
+  const DAY = 86400000;
+
+  const money = new Intl.NumberFormat(LOCALE, { style: "currency", currency: CURRENCY });
+  const money0 = new Intl.NumberFormat(LOCALE, { style: "currency", currency: CURRENCY, maximumFractionDigits: 0 });
+  const count = new Intl.NumberFormat(LOCALE);
+  const change = new Intl.NumberFormat(LOCALE, { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
+  const share = new Intl.NumberFormat(LOCALE, { style: "percent", maximumFractionDigits: 0 });
+  const dayFmt = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short" });
+  const timeFmt = new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit" });
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, d.getHours(), d.getMinutes());
+  const set = (id, text) => { document.getElementById(id).textContent = text; };
+
+  /* ---- Sample data ----------------------------------------------------
+     Replace getOrders() with your shop's orders. Each order needs:
+     { number, placed: Date, lines: [{ name, price, qty }], total, status }
+     where status is "unfulfilled", "fulfilled" or "refunded". */
+  const PRODUCTS = [
+    { name: "House espresso, 1 kg", price: 32, weight: 5 },
+    { name: "Ethiopia Guji, 250 g", price: 14.5, weight: 6 },
+    { name: "Colombia Huila, 250 g", price: 13, weight: 5 },
+    { name: "Decaf Brazil, 250 g", price: 12, weight: 2 },
+    { name: "Hand grinder", price: 68, weight: 1 },
+    { name: "Paper filters, pack of 100", price: 6, weight: 3 },
+    { name: "Gift card", price: 25, weight: 1.5 }
+  ];
+
+  function seeded(a) {
+    return () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getOrders(days) {
+    const rand = seeded(1209);
+    const totalWeight = PRODUCTS.reduce((s, p) => s + p.weight, 0);
+    const pick = () => {
+      let r = rand() * totalWeight;
+      for (const p of PRODUCTS) { r -= p.weight; if (r <= 0) return p; }
+      return PRODUCTS[0];
+    };
+    const now = new Date();
+    const first = startOfDay(addDays(now, -(days - 1)));
+    const orders = [];
+    let number = 1001;
+    for (let d = 0; d < days; d++) {
+      const day = addDays(first, d);
+      const weekend = day.getDay() === 0 || day.getDay() === 6;
+      const base = (weekend ? 6 : 9) * (1 + 0.25 * d / days);
+      const n = Math.max(1, Math.round(base + (rand() - 0.5) * 6));
+      const hours = Array.from({ length: n }, () => 7 + rand() * 16).sort((a, b) => a - b);
+      for (const h of hours) {
+        const placed = new Date(day.getTime() + h * 3600000);
+        if (placed > now) continue;
+        const lines = [];
+        const items = 1 + Math.floor(rand() * rand() * 3.5);
+        for (let k = 0; k < items; k++) {
+          const p = pick();
+          const line = lines.find(l => l.name === p.name);
+          if (line) line.qty += 1;
+          else lines.push({ name: p.name, price: p.price, qty: 1 });
+        }
+        const total = lines.reduce((s, l) => s + l.qty * l.price, 0);
+        const ageDays = (now - placed) / DAY;
+        let status = ageDays < 2 && rand() < 0.8 ? "unfulfilled" : "fulfilled";
+        if (rand() < 0.025) status = "refunded";
+        orders.push({ number: number++, placed, lines, total, status });
+      }
+    }
+    return orders;
+  }
+
+  const ORDERS = getOrders(60);
+
+  /* ---- Calculations ---------------------------------------------------- */
+  function period(n, back) {
+    const end = addDays(startOfDay(new Date()), 1 - back * n);
+    return { start: addDays(end, -n), end, n };
+  }
+
+  function summarise(p) {
+    const list = ORDERS.filter(o => o.placed >= p.start && o.placed < p.end);
+    const kept = list.filter(o => o.status !== "refunded");
+    const revenue = kept.reduce((s, o) => s + o.total, 0);
+    return { list, kept, revenue, orders: list.length, aov: kept.length ? revenue / kept.length : 0 };
+  }
+
+  function byDay(p) {
+    return Array.from({ length: p.n }, (_, i) => {
+      const s = addDays(p.start, i);
+      const e = addDays(p.start, i + 1);
+      const value = ORDERS.reduce((sum, o) => (o.status !== "refunded" && o.placed >= s && o.placed < e ? sum + o.total : sum), 0);
+      return { date: s, value };
+    });
+  }
+
+  function ago(date) {
+    const h = (Date.now() - date) / 3600000;
+    if (h < 1) return "under an hour ago";
+    if (h < 24) return Math.floor(h) + " h ago";
+    const d = Math.floor(h / 24);
+    return d === 1 ? "1 day ago" : d + " days ago";
+  }
+
+  function placedLabel(date) {
+    const diff = Math.round((startOfDay(new Date()) - startOfDay(date)) / DAY);
+    const t = timeFmt.format(date);
+    if (diff === 0) return "Today, " + t;
+    if (diff === 1) return "Yesterday, " + t;
+    return dayFmt.format(date) + ", " + t;
+  }
+
+  function delta(id, now, before, n) {
+    const el = document.getElementById(id);
+    if (!before) {
+      el.dataset.trend = "flat";
+      el.textContent = "No data for the " + n + " days before";
+      return;
+    }
+    const c = (now - before) / before;
+    const trend = Math.abs(c) < 0.0005 ? "flat" : c > 0 ? "up" : "down";
+    const arrow = trend === "up" ? "▲" : trend === "down" ? "▼" : "";
+    el.dataset.trend = trend;
+    el.innerHTML = (arrow ? '<span aria-hidden="true">' + arrow + "</span> " : "") +
+      esc(change.format(c)) + " on the previous " + n + " days";
+  }
+
+  /* ---- Rendering ------------------------------------------------------- */
+  function renderFulfil() {
+    const waiting = ORDERS.filter(o => o.status === "unfulfilled").sort((a, b) => a.placed - b.placed);
+    set("k-fulfil", count.format(waiting.length));
+    set("d-fulfil", waiting.length ? "Oldest placed " + ago(waiting[0].placed) : "Everything has shipped");
+
+    const badge = document.getElementById("nav-count");
+    badge.hidden = waiting.length === 0;
+    badge.innerHTML = '<span class="sr">, waiting to be fulfilled: </span>' + count.format(waiting.length);
+
+    const table = document.getElementById("fulfil-table");
+    table.hidden = waiting.length === 0;
+    document.getElementById("fulfil-empty").hidden = waiting.length > 0;
+
+    const shown = waiting.slice(0, 8);
+    table.tBodies[0].innerHTML = shown.map(o => {
+      const first = o.lines[0];
+      const more = o.lines.length - 1;
+      const late = Date.now() - o.placed > DAY;
+      return "<tr>" +
+        '<td><a href="#" class="num">#' + o.number + "</a></td>" +
+        "<td>" + esc(placedLabel(o.placed)) + (late ? '<span class="late">Waiting over a day</span>' : "") + "</td>" +
+        "<td>" + first.qty + " × " + esc(first.name) + (more ? ' <span class="muted">and ' + more + " more</span>" : "") + "</td>" +
+        '<td class="r">' + money.format(o.total) + "</td>" +
+        "</tr>";
+    }).join("");
+    set("fulfil-note", waiting.length > shown.length ? "Showing the oldest " + shown.length + " of " + waiting.length + "." : "");
+  }
+
+  function renderTop(s) {
+    const map = new Map();
+    for (const o of s.kept) {
+      for (const l of o.lines) {
+        const m = map.get(l.name) || { name: l.name, units: 0, revenue: 0 };
+        m.units += l.qty;
+        m.revenue += l.qty * l.price;
+        map.set(l.name, m);
+      }
+    }
+    const rows = [...map.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 5);
+    const table = document.getElementById("top-table");
+    table.hidden = rows.length === 0;
+    document.getElementById("top-empty").hidden = rows.length > 0;
+    table.tBodies[0].innerHTML = rows.map(r => {
+      const part = s.revenue ? r.revenue / s.revenue : 0;
+      return "<tr>" +
+        "<td>" + esc(r.name) + "</td>" +
+        '<td class="r">' + count.format(r.units) + "</td>" +
+        '<td class="r">' + money.format(r.revenue) + "</td>" +
+        '<td class="r"><span class="share"><span class="track" aria-hidden="true"><span style="width:' + (part * 100).toFixed(1) + '%"></span></span>' + share.format(part) + "</span></td>" +
+        "</tr>";
+    }).join("");
+  }
+
+  function niceStep(raw) {
+    const p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const f = raw / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  }
+
+  let chartData = null;
+
+  function drawChart() {
+    if (!chartData) return;
+    const { cur, prev, n } = chartData;
+    const box = document.getElementById("chart");
+    const W = Math.max(280, Math.floor(box.clientWidth));
+    const H = 240, pl = 64, pr = 8, pt = 12, pb = 28;
+    const iw = W - pl - pr, ih = H - pt - pb;
+    const max = Math.max(1, ...cur.map(d => d.value), ...prev.map(d => d.value));
+    const step = niceStep(max / 4);
+    const top = Math.ceil(max / step) * step;
+    const y = v => pt + ih - (v / top) * ih;
+    const bw = iw / n;
+    const todayStart = startOfDay(new Date()).getTime();
+
+    let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" xmlns="http://www.w3.org/2000/svg">';
+    for (let v = step; v <= top + 0.001; v += step) {
+      const yy = Math.round(y(v)) + 0.5;
+      s += '<line class="grid" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + yy + '" y2="' + yy + '"/>';
+      s += '<text class="axis" x="' + (pl - 8) + '" y="' + (yy + 4) + '" text-anchor="end">' + esc(money0.format(v)) + "</text>";
+    }
+    const y0 = Math.round(y(0)) + 0.5;
+    s += '<line class="base" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y0 + '" y2="' + y0 + '"/>';
+    s += '<text class="axis" x="' + (pl - 8) + '" y="' + (y0 + 4) + '" text-anchor="end">' + esc(money0.format(0)) + "</text>";
+
+    cur.forEach((d, i) => {
+      const x = pl + i * bw + bw * 0.18;
+      const w = Math.max(1, bw * 0.64);
+      const h = Math.max(0, y(0) - y(d.value));
+      const isToday = d.date.getTime() === todayStart;
+      s += '<rect class="bar' + (isToday ? " today" : "") + '" x="' + x.toFixed(1) + '" y="' + y(d.value).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '">' +
+        "<title>" + esc(dayFmt.format(d.date) + ": " + money.format(d.value) + (isToday ? " so far" : "")) + "</title></rect>";
+    });
+
+    const pts = prev.map((d, i) => (pl + i * bw + bw / 2).toFixed(1) + "," + y(d.value).toFixed(1)).join(" ");
+    s += '<polyline class="prev" points="' + pts + '"/>';
+
+    const ticks = n <= 7 ? cur.map((_, i) => i) : [0, Math.floor((n - 1) / 2), n - 1];
+    ticks.forEach((i, k) => {
+      const cx = pl + i * bw + bw / 2;
+      let anchor = "middle";
+      let x = cx;
+      if (n > 7 && k === 0) { anchor = "start"; x = pl + i * bw; }
+      if (n > 7 && k === ticks.length - 1) { anchor = "end"; x = pl + (i + 1) * bw; }
+      s += '<text class="axis" x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + anchor + '">' + esc(dayFmt.format(cur[i].date)) + "</text>";
+    });
+    s += "</svg>";
+    box.innerHTML = s;
+  }
+
+  function render() {
+    const n = Number(document.getElementById("period").value);
+    const cp = period(n, 0);
+    const pp = period(n, 1);
+    const a = summarise(cp);
+    const b = summarise(pp);
+
+    set("k-revenue", money.format(a.revenue));
+    delta("d-revenue", a.revenue, b.revenue, n);
+    set("k-orders", count.format(a.orders));
+    delta("d-orders", a.orders, b.orders, n);
+    set("k-aov", money.format(a.aov));
+    delta("d-aov", a.aov, b.aov, n);
+
+    set("legend-cur", "Last " + n + " days");
+    set("legend-prev", "The " + n + " days before");
+
+    const cur = byDay(cp);
+    const prev = byDay(pp);
+    chartData = { cur, prev, n };
+    drawChart();
+
+    const best = cur.reduce((m, d) => (d.value > m.value ? d : m), cur[0]);
+    set("chart-summary",
+      "Revenue over the last " + n + " days was " + money.format(a.revenue) +
+      ", against " + money.format(b.revenue) + " in the " + n + " days before. " +
+      "Best day: " + dayFmt.format(best.date) + ", " + money.format(best.value) + ". " +
+      "Today's bar is lighter because the day is not over.");
+
+    renderTop(a);
+    renderFulfil();
+  }
+
+  document.getElementById("period").addEventListener("change", render);
+  render();
+
+  if ("ResizeObserver" in window) {
+    let lastWidth = 0;
+    new ResizeObserver(entries => {
+      const w = Math.floor(entries[0].contentRect.width);
+      if (w !== lastWidth) { lastWidth = w; drawChart(); }
+    }).observe(document.getElementById("chart"));
+  }
+})();
+</script>
+</body>
+</html>

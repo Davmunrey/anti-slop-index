@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly active users by platform, last 12 weeks</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  body {
+    margin: 0;
+    padding: 24px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #1A1A1A;
+    background: #FFFFFF;
+  }
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+  }
+  .sub {
+    font-size: 14px;
+    color: #5F6368;
+    margin: 0 0 16px 0;
+  }
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    height: 420px;
+  }
+  .source {
+    font-size: 12px;
+    color: #5F6368;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+  <h1>Weekly active users by platform, last 12 weeks</h1>
+  <p class="sub">Users per week, web, iOS and Android. Sample data.</p>
+  <div class="chart-wrap">
+    <canvas id="wau-chart" role="img" aria-label="Line chart of weekly active users on web, iOS and Android for the last 12 weeks. Web is highest in every week."></canvas>
+  </div>
+  <p class="source">Source: sample figures written for this page, not measured usage.</p>
+
+<script>
+  const weeks = ["Wk 1", "Wk 2", "Wk 3", "Wk 4", "Wk 5", "Wk 6",
+                 "Wk 7", "Wk 8", "Wk 9", "Wk 10", "Wk 11", "Wk 12"];
+
+  const ACCENT = "#1F6FB4";
+  const GREY = "#5F6368";
+  const LIGHT_GREY = "#9AA0A6";
+
+  // Direct labels at the end of each line. The legend is off.
+  const endLabels = {
+    id: "endLabels",
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      chart.data.datasets.forEach((ds, i) => {
+        const meta = chart.getDatasetMeta(i);
+        const pt = meta.data[meta.data.length - 1];
+        const last = ds.data[ds.data.length - 1];
+        ctx.save();
+        ctx.fillStyle = ds.borderColor;
+        ctx.font = "600 13px system-ui, sans-serif";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ds.label + "  " + last.toLocaleString("en-US"), pt.x + 8, pt.y);
+        ctx.restore();
+      });
+    }
+  };
+
+  new Chart(document.getElementById("wau-chart"), {
+    type: "line",
+    data: {
+      labels: weeks,
+      datasets: [
+        {
+          label: "Web",
+          data: [41200, 41850, 42100, 41700, 42900, 43400,
+                 43150, 44000, 44600, 44320, 45100, 45800],
+          borderColor: ACCENT,
+          backgroundColor: ACCENT,
+          borderWidth: 3,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          tension: 0.25
+        },
+        {
+          label: "iOS",
+          data: [18950, 19200, 19010, 19500, 19720, 19880,
+                 20110, 20400, 20230, 20650, 20900, 21150],
+          borderColor: GREY,
+          backgroundColor: GREY,
+          borderWidth: 2,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          tension: 0.25
+        },
+        {
+          label: "Android",
+          data: [26300, 26550, 26120, 26800, 27100, 26990,
+                 27350, 27600, 27480, 27900, 28200, 28450],
+          borderColor: LIGHT_GREY,
+          backgroundColor: LIGHT_GREY,
+          borderWidth: 2,
+          borderDash: [6, 4],
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          tension: 0.25
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { right: 170 } },
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => ctx.dataset.label + ": " + ctx.parsed.y.toLocaleString("en-US") + " users"
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { display: false },
+          ticks: { color: GREY }
+        },
+        y: {
+          beginAtZero: true,
+          border: { display: false },
+          grid: { color: "#E5E7EB" },
+          ticks: {
+            color: GREY,
+            callback: (v) => v.toLocaleString("en-US")
+          }
+        }
+      }
+    },
+    plugins: [endLabels]
+  });
+</script>
+</body>
+</html>

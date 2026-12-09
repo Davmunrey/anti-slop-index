@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hannah & Jonas Photography - Wedding Photographer</title>
+<style>
+  :root {
+    --ink: #2a2622;
+    --muted: #7a7068;
+    --paper: #faf7f2;
+    --sand: #efe7dc;
+    --accent: #9c7a5b;
+    --line: #e2d9cc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  a { color: inherit; }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(250, 247, 242, 0.95);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav {
+    max-width: 1180px; margin: 0 auto; padding: 18px 28px;
+    display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  }
+  .logo { font-size: 1.15rem; letter-spacing: 0.04em; text-decoration: none; }
+  .nav ul { list-style: none; display: flex; gap: 28px; }
+  .nav a.link { text-decoration: none; font-family: system-ui, sans-serif; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .nav a.link:hover { color: var(--ink); }
+
+  .hero {
+    min-height: 88vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 60px 24px;
+    background:
+      linear-gradient(rgba(42, 38, 34, 0.25), rgba(42, 38, 34, 0.45)),
+      linear-gradient(135deg, #d8c6b0 0%, #b9a089 45%, #7d6a58 100%);
+    color: #fdfaf5;
+  }
+  .hero .kicker { font-family: system-ui, sans-serif; font-size: 0.8rem; letter-spacing: 0.25em; text-transform: uppercase; opacity: 0.9; }
+  .hero h1 { font-weight: normal; font-size: clamp(2.6rem, 6vw, 4.8rem); line-height: 1.05; margin: 18px 0 14px; letter-spacing: 0.01em; }
+  .hero p { font-style: italic; font-size: 1.2rem; opacity: 0.95; }
+  .hero .btn {
+    margin-top: 34px; display: inline-block; padding: 13px 30px; border: 1px solid #fdfaf5; color: #fdfaf5;
+    text-decoration: none; font-family: system-ui, sans-serif; font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .hero .btn:hover { background: #fdfaf5; color: var(--ink); }
+
+  section { padding: 96px 24px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .section-head { text-align: center; margin-bottom: 52px; }
+  .section-head .kicker { font-family: system-ui, sans-serif; font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); }
+  .section-head h2 { font-weight: normal; font-size: 2.2rem; margin-top: 10px; }
+
+  .gallery {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+  .shot {
+    position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--sand);
+    display: flex; align-items: flex-end;
+  }
+  .shot.wide { grid-column: span 2; aspect-ratio: 16 / 10; }
+  .shot .tone { position: absolute; inset: 0; transition: transform 0.6s ease; }
+  .shot:hover .tone { transform: scale(1.04); }
+  .shot figcaption {
+    position: relative; z-index: 1; width: 100%; padding: 18px 20px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.45)); color: #fdfaf5;
+    font-family: system-ui, sans-serif; font-size: 0.85rem; letter-spacing: 0.04em;
+  }
+  .t1 { background: linear-gradient(160deg, #e7d9c7, #b59a7f); }
+  .t2 { background: linear-gradient(200deg, #cfd6cc, #7f8e7a); }
+  .t3 { background: linear-gradient(120deg, #f1e6dc, #c8a994); }
+  .t4 { background: linear-gradient(180deg, #d9d1c8, #6d6258); }
+  .t5 { background: linear-gradient(140deg, #eadfce, #a88c72); }
+  .t6 { background: linear-gradient(220deg, #dfe3e0, #8a958b); }
+
+  .about { background: var(--sand); }
+  .about .wrap { display: grid; grid-template-columns: 1fr 1.2fr; gap: 64px; align-items: center; }
+  .portrait { aspect-ratio: 3 / 4; background: linear-gradient(170deg, #cdb9a2, #8f7660); }
+  .about h2 { font-weight: normal; font-size: 2rem; margin-bottom: 18px; }
+  .about p { color: #4d463f; margin-bottom: 16px; font-size: 1.05rem; }
+  .about .signature { font-style: italic; color: var(--accent); margin-top: 8px; }
+
+  .packages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .package { border: 1px solid var(--line); padding: 40px 32px; text-align: center; background: #fff; }
+  .package h3 { font-weight: normal; font-size: 1.5rem; margin-bottom: 6px; }
+  .package .price { font-family: system-ui, sans-serif; color: var(--accent); font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .package ul { list-style: none; margin: 24px 0; color: var(--muted); font-size: 0.97rem; }
+  .package li { padding: 8px 0; border-bottom: 1px solid #f0ebe3; }
+  .package li:last-child { border-bottom: none; }
+
+  .testimonial { text-align: center; max-width: 720px; margin: 0 auto; }
+  .testimonial blockquote { font-size: 1.5rem; font-style: italic; line-height: 1.5; }
+  .testimonial cite { display: block; margin-top: 20px; font-family: system-ui, sans-serif; font-style: normal; font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+
+  .contact { background: var(--ink); color: #efe9df; text-align: center; }
+  .contact h2 { font-weight: normal; font-size: 2.2rem; }
+  .contact p { margin: 14px auto 30px; max-width: 46ch; color: #cfc6b9; }
+  .contact a.btn {
+    display: inline-block; padding: 14px 32px; border: 1px solid #efe9df; color: #efe9df; text-decoration: none;
+    font-family: system-ui, sans-serif; font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .contact a.btn:hover { background: #efe9df; color: var(--ink); }
+
+  footer {
+    padding: 28px 24px; text-align: center; font-family: system-ui, sans-serif;
+    font-size: 0.8rem; color: var(--muted); letter-spacing: 0.05em;
+  }
+
+  @media (max-width: 860px) {
+    .nav ul { display: none; }
+    .gallery { grid-template-columns: 1fr 1fr; }
+    .shot.wide { grid-column: span 2; }
+    .packages { grid-template-columns: 1fr; }
+    .about .wrap { grid-template-columns: 1fr; gap: 36px; }
+    section { padding: 72px 20px; }
+  }
+  @media (max-width: 520px) {
+    .gallery { grid-template-columns: 1fr; }
+    .shot.wide { grid-column: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="#top">Hannah &amp; Jonas</a>
+    <ul>
+      <li><a class="link" href="#gallery">Gallery</a></li>
+      <li><a class="link" href="#about">About</a></li>
+      <li><a class="link" href="#collections">Collections</a></li>
+      <li><a class="link" href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="kicker">Wedding &amp; Elopement Photography</div>
+    <h1>Hannah &amp; Jonas</h1>
+    <p>Quiet moments, honest light, and the laughter in between.</p>
+    <a class="btn" href="#contact">Check availability</a>
+  </div>
+
+  <section id="gallery">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Selected work</div>
+        <h2>Recent weddings</h2>
+      </div>
+      <div class="gallery">
+        <figure class="shot wide"><div class="tone t1"></div><figcaption>Vineyard, late September</figcaption></figure>
+        <figure class="shot"><div class="tone t2"></div><figcaption>First look</figcaption></figure>
+        <figure class="shot"><div class="tone t3"></div><figcaption>Rain under the arches</figcaption></figure>
+        <figure class="shot"><div class="tone t4"></div><figcaption>Evening, candlelight</figcaption></figure>
+        <figure class="shot"><div class="tone t5"></div><figcaption>The long table</figcaption></figure>
+        <figure class="shot"><div class="tone t6"></div><figcaption>Coastal elopement</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="wrap">
+      <div class="portrait" role="img" aria-label="Portrait of the photographer"></div>
+      <div>
+        <div class="section-head" style="text-align:left; margin-bottom:24px;">
+          <div class="kicker">About</div>
+          <h2>Hello, we are Hannah and Jonas</h2>
+        </div>
+        <p>We have photographed more than 140 weddings across the coast and the countryside. We arrive early, we stay late, and we spend most of the day quietly in the background.</p>
+        <p>Our approach is documentary at heart. We want the photographs to feel the way the day felt, with room for the small things that are easy to forget.</p>
+        <p class="signature">Hannah &amp; Jonas</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="collections">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Collections</div>
+        <h2>Ways to work together</h2>
+      </div>
+      <div class="packages">
+        <div class="package">
+          <h3>The Half Day</h3>
+          <div class="price">From $2,400</div>
+          <ul>
+            <li>Up to 5 hours of coverage</li>
+            <li>One photographer</li>
+            <li>400 edited images</li>
+            <li>Online gallery</li>
+          </ul>
+        </div>
+        <div class="package">
+          <h3>The Full Day</h3>
+          <div class="price">From $4,200</div>
+          <ul>
+            <li>Up to 10 hours of coverage</li>
+            <li>Two photographers</li>
+            <li>700 edited images</li>
+            <li>Printed album</li>
+          </ul>
+        </div>
+        <div class="package">
+          <h3>Elopement</h3>
+          <div class="price">From $1,600</div>
+          <ul>
+            <li>Up to 3 hours of coverage</li>
+            <li>One photographer</li>
+            <li>150 edited images</li>
+            <li>Travel within 80 km</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background: var(--sand);">
+    <div class="testimonial">
+      <blockquote>"They made us feel like ourselves all day, and the photographs look exactly like how it felt to be there."</blockquote>
+      <cite>Amara and Lukas, June wedding</cite>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <h2>Let us talk about your day</h2>
+      <p>Tell us the date, the place, and a little about how you imagine the day. We reply within two days.</p>
+      <a class="btn" href="mailto:hello@example.com">Get in touch</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  &copy; 2026 Hannah &amp; Jonas Photography &middot; Instagram &middot; Journal
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing · Folio</title>
+<style>
+:root {
+  --page: #FBFAF7;
+  --ink: #1E1E1C;
+  --muted: #62625C;
+  --rule: #DEDBD2;
+  --accent: #2B4C7E;
+  --accent-hover: #1F3A62;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 1rem/1.6 var(--sans); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrap { width: min(1040px, 100% - 2.5rem); margin-inline: auto; }
+
+header.top { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 0; border-bottom: 1px solid var(--rule); gap: 1rem; flex-wrap: wrap; }
+.logo { font: 600 1.2rem var(--serif); text-decoration: none; color: var(--ink); }
+header.top nav a { color: var(--muted); text-decoration: none; margin-left: 1.5rem; font-size: 0.95rem; }
+header.top nav a:hover { color: var(--ink); }
+
+.intro { padding: 4.5rem 0 2.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: end; }
+.intro h1 { font: 500 clamp(2.1rem, 4vw, 3rem)/1.1 var(--serif); margin: 0; letter-spacing: -0.01em; }
+.intro p { color: var(--muted); margin: 0; max-width: 42ch; }
+
+.period { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 3px; margin: 2.5rem 0 1.5rem; background: #fff; }
+.period input { position: absolute; opacity: 0; pointer-events: none; }
+.period label { padding: 0.4rem 1rem; border-radius: 999px; cursor: pointer; font-size: 0.92rem; color: var(--muted); }
+.period input:checked + label { background: var(--ink); color: var(--page); }
+.period input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
+.plan { padding: 2rem 2rem 2.25rem 0; border-right: 1px solid var(--rule); }
+.plan + .plan { padding-left: 2rem; }
+.plan:last-child { border-right: 0; }
+.plan h2 { font: 600 1.2rem var(--sans); margin: 0 0 0.5rem; }
+.plan .desc { color: var(--muted); font-size: 0.95rem; min-height: 4.5em; margin: 0 0 1.5rem; }
+.price { font: 500 2.6rem/1 var(--serif); margin: 0; }
+.price small { font: 400 0.95rem var(--sans); color: var(--muted); margin-left: 0.25rem; }
+.plan ul { list-style: none; padding: 0; margin: 1.75rem 0 2rem; }
+.plan li { padding: 0.5rem 0; border-top: 1px solid var(--rule); font-size: 0.95rem; }
+.btn { display: inline-block; padding: 0.7rem 1.1rem; border-radius: 4px; border: 1px solid var(--ink); color: var(--ink); text-decoration: none; font: 600 0.92rem var(--sans); background: transparent; }
+.btn:hover { background: var(--ink); color: var(--page); }
+.btn.filled { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.filled:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+.compare { padding: 4rem 0 2rem; }
+.compare h2 { font: 500 1.6rem var(--serif); margin: 0 0 1.5rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+th, td { text-align: left; padding: 0.85rem 0.5rem 0.85rem 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+th { font-weight: 600; font-size: 0.85rem; color: var(--muted); }
+th:not(:first-child), td:not(:first-child) { width: 22%; }
+
+.faq { padding: 3rem 0 5rem; display: grid; grid-template-columns: 1fr 2fr; gap: 3rem; }
+.faq h2 { font: 500 1.6rem var(--serif); margin: 0; }
+details { border-bottom: 1px solid var(--rule); padding: 1rem 0; }
+details:first-of-type { border-top: 1px solid var(--rule); }
+summary { cursor: pointer; font-weight: 600; }
+details p { color: var(--muted); margin: 0.6rem 0 0; max-width: 60ch; }
+
+@media (max-width: 760px) {
+  .intro, .faq { grid-template-columns: 1fr; gap: 1rem; }
+  .plans { grid-template-columns: 1fr; }
+  .plan, .plan + .plan { padding: 1.75rem 0; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .plan .desc { min-height: 0; }
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <a class="logo" href="#">Folio</a>
+  <nav aria-label="Main">
+    <a href="#">Notes</a>
+    <a href="#">Sync</a>
+    <a href="#">Sign in</a>
+  </nav>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>Pricing for people who write things down and need to find them later.</h1>
+    <p>Folio is free for one device and a few notebooks. Paid plans add sync across your devices, longer version history and shared notebooks. Prices are in US dollars and exclude tax, which is added at checkout where it applies.</p>
+  </section>
+
+  <div class="period" role="radiogroup" aria-label="Billing period">
+    <input type="radio" name="billing" id="monthly" value="monthly" checked>
+    <label for="monthly">Monthly</label>
+    <input type="radio" name="billing" id="yearly" value="yearly">
+    <label for="yearly">Yearly, save two months</label>
+  </div>
+
+  <div class="plans">
+    <article class="plan">
+      <h2>Free</h2>
+      <p class="desc">One device, up to three notebooks, and 30 days of version history for each note.</p>
+      <p class="price">$0<small>forever</small></p>
+      <ul>
+        <li>Notebooks: 3</li>
+        <li>Devices: 1</li>
+        <li>Version history: 30 days</li>
+        <li>Shared notebooks: No</li>
+      </ul>
+      <a class="btn" href="#">Keep using Free</a>
+    </article>
+
+    <article class="plan">
+      <h2>Plus</h2>
+      <p class="desc">For one person who uses several devices and wants every note in every place.</p>
+      <p class="price" data-monthly="$6" data-yearly="$60"><span class="amt">$6</span><small class="per">per month</small></p>
+      <ul>
+        <li>Notebooks: unlimited</li>
+        <li>Devices: 5</li>
+        <li>Version history: 1 year</li>
+        <li>Shared notebooks: 2 people</li>
+      </ul>
+      <a class="btn filled" href="#">Get Plus</a>
+    </article>
+
+    <article class="plan">
+      <h2>Team</h2>
+      <p class="desc">For a small group that keeps shared project notes and needs admin control.</p>
+      <p class="price"><span class="amt">$12</span><small>per person per month</small></p>
+      <ul>
+        <li>Everything in Plus</li>
+        <li>Shared notebooks: unlimited</li>
+        <li>Admin roles and removal of members</li>
+        <li>Invoice billing for 10 people or more</li>
+      </ul>
+      <a class="btn" href="#">Set up Team</a>
+    </article>
+  </div>
+
+  <section class="compare">
+    <h2>Compare the details</h2>
+    <table>
+      <thead>
+        <tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Plus</th><th scope="col">Team</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row" style="font-weight:400;color:var(--ink)">Offline editing</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><th scope="row" style="font-weight:400;color:var(--ink)">Devices</th><td>1</td><td>5</td><td>5 each</td></tr>
+        <tr><th scope="row" style="font-weight:400;color:var(--ink)">Version history</th><td>30 days</td><td>1 year</td><td>1 year</td></tr>
+        <tr><th scope="row" style="font-weight:400;color:var(--ink)">Export to Markdown and PDF</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><th scope="row" style="font-weight:400;color:var(--ink)">Single sign-on</th><td>No</td><td>No</td><td>Yes</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="faq">
+    <h2>Questions about billing</h2>
+    <div>
+      <details>
+        <summary>What happens to my notes if I stop paying?</summary>
+        <p>Your notes stay on your devices and remain readable and editable. Sync pauses and the extra notebooks become read-only until you resubscribe. Nothing is deleted.</p>
+      </details>
+      <details>
+        <summary>Can I switch between monthly and yearly billing?</summary>
+        <p>Yes. A change takes effect at the next billing date, and we pro-rate any unused time on the old plan as a credit.</p>
+      </details>
+      <details>
+        <summary>Do you offer refunds?</summary>
+        <p>If you cancel within 14 days of your first payment, we refund it in full. After that, we do not refund partial months.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+</div>
+<script>
+  // Switches the Plus price between monthly and yearly.
+  (function () {
+    var price = document.querySelector('.plan .price[data-monthly]');
+    var amt = price.querySelector('.amt');
+    var per = price.querySelector('.per');
+    document.querySelectorAll('input[name="billing"]').forEach(function (input) {
+      input.addEventListener('change', function () {
+        var yearly = input.value === 'yearly';
+        amt.textContent = yearly ? price.dataset.yearly : price.dataset.monthly;
+        per.textContent = yearly ? 'per year' : 'per month';
+      });
+    });
+  })();
+</script>
+</body>
+</html>

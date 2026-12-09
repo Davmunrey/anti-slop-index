@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayFlow API Docs</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <aside class="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 p-6 shrink-0">
+      <a href="#" class="block text-lg font-bold text-indigo-600 mb-8">PayFlow API</a>
+      <nav class="space-y-1 text-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-4 mb-2">Getting started</p>
+        <a href="#" class="block rounded-md px-3 py-2 bg-indigo-50 text-indigo-700 font-medium">Introduction</a>
+        <a href="#" class="block rounded-md px-3 py-2 hover:bg-slate-100">Authentication</a>
+        <a href="#" class="block rounded-md px-3 py-2 hover:bg-slate-100">Quickstart</a>
+        <a href="#" class="block rounded-md px-3 py-2 hover:bg-slate-100">Test mode</a>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-6 mb-2">Resources</p>
+        <a href="#" class="block rounded-md px-3 py-2 hover:bg-slate-100">Payments</a>
+        <a href="#" class="block rounded-md px-3 py-2 hover:bg-slate-100">Refunds</a>
+        <a href="#" class="block rounded-md px-3 py-2 hover:bg-slate-100">Customers</a>
+        <a href="#" class="block rounded-md px-3 py-2 hover:bg-slate-100">Webhooks</a>
+        <a href="#" class="block rounded-md px-3 py-2 hover:bg-slate-100">Errors</a>
+      </nav>
+    </aside>
+
+    <main class="flex-1 min-w-0">
+      <header class="border-b border-slate-200 bg-white">
+        <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
+          <input type="search" placeholder="Search the docs" class="w-full sm:w-80 rounded-lg border border-slate-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <div class="flex items-center gap-3 text-sm">
+            <a href="#" class="text-slate-600 hover:text-slate-900">Dashboard</a>
+            <a href="#" class="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">Get API keys</a>
+          </div>
+        </div>
+      </header>
+
+      <div class="max-w-5xl mx-auto px-6 py-12">
+        <section class="mb-16">
+          <p class="text-sm font-semibold text-indigo-600 mb-3">Version 2026-11</p>
+          <h1 class="text-4xl font-bold tracking-tight mb-4">Accept payments with a few API calls</h1>
+          <p class="text-lg text-slate-600 max-w-3xl mb-8">The PayFlow API lets you create payments, store customers, issue refunds, and receive events in real time. Every request uses JSON over HTTPS.</p>
+          <div class="flex flex-wrap gap-3">
+            <a href="#" class="rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white hover:bg-indigo-700">Read the quickstart</a>
+            <a href="#" class="rounded-lg border border-slate-300 bg-white px-5 py-3 font-medium text-slate-800 hover:bg-slate-100">View API reference</a>
+          </div>
+        </section>
+
+        <section class="mb-16">
+          <h2 class="text-2xl font-semibold mb-6">Explore the API</h2>
+          <div class="grid gap-6 md:grid-cols-3">
+            <a href="#" class="block rounded-xl border border-slate-200 bg-white p-6 hover:border-indigo-300 hover:shadow-md transition">
+              <h3 class="font-semibold mb-2">Payments</h3>
+              <p class="text-sm text-slate-600">Create, capture, and list payment intents in any supported currency.</p>
+            </a>
+            <a href="#" class="block rounded-xl border border-slate-200 bg-white p-6 hover:border-indigo-300 hover:shadow-md transition">
+              <h3 class="font-semibold mb-2">Customers</h3>
+              <p class="text-sm text-slate-600">Save payment methods and reuse them for subscriptions and repeat orders.</p>
+            </a>
+            <a href="#" class="block rounded-xl border border-slate-200 bg-white p-6 hover:border-indigo-300 hover:shadow-md transition">
+              <h3 class="font-semibold mb-2">Webhooks</h3>
+              <p class="text-sm text-slate-600">Receive signed events when a payment succeeds, fails, or is disputed.</p>
+            </a>
+          </div>
+        </section>
+
+        <section class="mb-16">
+          <h2 class="text-2xl font-semibold mb-4">Make your first request</h2>
+          <p class="text-slate-600 mb-6">Authenticate with a secret key in the header. Keys that start with <code class="rounded bg-slate-200 px-1.5 py-0.5 text-sm">sk_test_</code> only touch test data.</p>
+          <div class="rounded-xl bg-slate-900 text-slate-100 p-6 overflow-x-auto text-sm">
+<pre class="font-mono leading-relaxed"><code>curl https://api.payflow.example/v1/payments \
+  -u sk_test_xxxxxxxxxxxxx: \
+  -H "Idempotency-Key: 4f9c2a" \
+  -d amount=2500 \
+  -d currency=usd \
+  -d customer=cus_123</code></pre>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="text-2xl font-semibold mb-6">Status and support</h2>
+          <div class="grid gap-6 md:grid-cols-2">
+            <div class="rounded-xl border border-slate-200 bg-white p-6">
+              <h3 class="font-semibold mb-2">API status</h3>
+              <p class="text-sm text-slate-600 mb-3">All systems are operating normally. Check the status page for incident history.</p>
+              <a href="#" class="text-sm font-medium text-indigo-600 hover:underline">Open status page</a>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-6">
+              <h3 class="font-semibold mb-2">Need help?</h3>
+              <p class="text-sm text-slate-600 mb-3">Our engineers answer questions about integrations and error codes on business days.</p>
+              <a href="#" class="text-sm font-medium text-indigo-600 hover:underline">Contact support</a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="border-t border-slate-200 bg-white">
+        <div class="max-w-5xl mx-auto px-6 py-6 text-sm text-slate-500 flex flex-wrap justify-between gap-3">
+          <span>PayFlow, Inc.</span>
+          <span>Changelog - Terms - Privacy</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

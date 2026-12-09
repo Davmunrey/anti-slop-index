@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Billable — Time tracking for freelancers</title>
+<style>
+  :root {
+    --ink: #1c1b19;
+    --ink-soft: #55524c;
+    --paper: #faf8f4;
+    --card: #ffffff;
+    --line: #e6e1d8;
+    --accent: #d9542b;
+    --accent-dark: #b8421d;
+    --green: #2f7d5b;
+    --radius: 10px;
+    --max: 1120px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.6;
+    font-size: 17px;
+  }
+
+  a { color: inherit; }
+
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header {
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+  .logo {
+    font-weight: 700;
+    font-size: 20px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    position: relative;
+  }
+  .logo-mark::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    width: 2px;
+    height: 6px;
+    background: var(--accent);
+    transform: translateX(-50%);
+  }
+  .nav-links { display: flex; gap: 28px; align-items: center; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--ink-soft); font-size: 15px; }
+  .nav-links a:hover { color: var(--ink); }
+
+  .btn {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-ghost { border-color: var(--line); background: var(--card); }
+  .btn-ghost:hover { border-color: var(--ink-soft); }
+  .btn-small { padding: 8px 16px; }
+
+  /* Hero */
+  .hero {
+    padding: 80px 0 64px;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .hero h1 {
+    font-size: 52px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+  .hero p.lead {
+    font-size: 19px;
+    color: var(--ink-soft);
+    margin-bottom: 32px;
+    max-width: 30em;
+  }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .hero-note { font-size: 14px; color: var(--ink-soft); }
+
+  /* Timer mock */
+  .mock {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 12px 32px rgba(28,27,25,0.08);
+    overflow: hidden;
+  }
+  .mock-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mock-task { flex: 1; }
+  .mock-task strong { display: block; font-size: 15px; }
+  .mock-task span { font-size: 13px; color: var(--ink-soft); }
+  .mock-clock {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stop {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: grid;
+    place-items: center;
+  }
+  .stop::before {
+    content: "";
+    width: 12px; height: 12px;
+    background: #fff;
+    border-radius: 2px;
+  }
+  .entries { list-style: none; }
+  .entries li {
+    display: grid;
+    grid-template-columns: 10px 1fr auto auto;
+    gap: 12px;
+    align-items: center;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .entries li:last-child { border-bottom: 0; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .entries .client { color: var(--ink-soft); }
+  .entries .time { font-family: "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .entries .amount { color: var(--green); font-weight: 600; min-width: 64px; text-align: right; }
+  .mock-foot {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: #f6f3ee;
+    font-size: 14px;
+  }
+  .mock-foot strong { font-size: 16px; }
+
+  /* Logos strip */
+  .proof {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 28px 0;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 15px;
+  }
+
+  /* Features */
+  section { padding: 88px 0; }
+  .section-head { max-width: 640px; margin-bottom: 48px; }
+  .section-head h2 {
+    font-size: 36px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin-bottom: 12px;
+  }
+  .section-head p { color: var(--ink-soft); font-size: 18px; }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .feature {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+  .feature h3 { font-size: 19px; margin-bottom: 8px; }
+  .feature p { color: var(--ink-soft); font-size: 15px; }
+  .feature .num {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  /* How it works */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    counter-reset: step;
+  }
+  .step { border-top: 2px solid var(--ink); padding-top: 20px; }
+  .step h3 { font-size: 19px; margin-bottom: 8px; }
+  .step p { color: var(--ink-soft); font-size: 15px; }
+
+  /* Quote */
+  .quote {
+    background: var(--ink);
+    color: #f3efe8;
+    border-radius: 16px;
+    padding: 56px;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .quote blockquote {
+    font-size: 24px;
+    line-height: 1.45;
+  }
+  .quote cite {
+    display: block;
+    margin-top: 20px;
+    font-style: normal;
+    font-size: 15px;
+    color: #bdb7ad;
+  }
+  .stat { border-left: 1px solid #45423d; padding-left: 32px; }
+  .stat strong { display: block; font-size: 44px; line-height: 1; margin-bottom: 8px; color: #fff; }
+  .stat span { color: #bdb7ad; font-size: 15px; }
+
+  /* Pricing */
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    max-width: 800px;
+  }
+  .plan {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 32px;
+  }
+  .plan.featured { border: 2px solid var(--accent); }
+  .plan h3 { font-size: 20px; margin-bottom: 4px; }
+  .plan .price { font-size: 40px; font-weight: 700; margin: 16px 0 4px; }
+  .plan .price small { font-size: 16px; font-weight: 400; color: var(--ink-soft); }
+  .plan .desc { color: var(--ink-soft); font-size: 15px; }
+  .plan ul { list-style: none; margin: 24px 0 28px; }
+  .plan li {
+    padding: 8px 0 8px 26px;
+    position: relative;
+    font-size: 15px;
+    border-bottom: 1px solid var(--line);
+  }
+  .plan li:last-child { border-bottom: 0; }
+  .plan li::before {
+    content: "";
+    position: absolute;
+    left: 2px; top: 15px;
+    width: 10px; height: 5px;
+    border-left: 2px solid var(--green);
+    border-bottom: 2px solid var(--green);
+    transform: rotate(-45deg);
+  }
+
+  /* FAQ */
+  .faq { max-width: 760px; }
+  .faq details {
+    border-bottom: 1px solid var(--line);
+    padding: 20px 0;
+  }
+  .faq summary {
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; color: var(--ink-soft); font-weight: 400; font-size: 22px; line-height: 1; }
+  .faq details[open] summary::after { content: "−"; }
+  .faq details p { color: var(--ink-soft); margin-top: 10px; font-size: 16px; }
+
+  /* CTA */
+  .cta {
+    text-align: center;
+    padding: 96px 0;
+    border-top: 1px solid var(--line);
+  }
+  .cta h2 { font-size: 40px; letter-spacing: -0.01em; margin-bottom: 12px; }
+  .cta p { color: var(--ink-soft); font-size: 18px; margin-bottom: 28px; }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 32px 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .foot ul { display: flex; gap: 24px; list-style: none; }
+  .foot a { text-decoration: none; }
+  .foot a:hover { color: var(--ink); }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding-top: 56px; }
+    .hero h1 { font-size: 40px; }
+    .features, .steps { grid-template-columns: 1fr; }
+    .quote { grid-template-columns: 1fr; padding: 36px; }
+    .stat { border-left: 0; padding-left: 0; border-top: 1px solid #45423d; padding-top: 24px; }
+    .plans { grid-template-columns: 1fr; }
+    .nav-links li:not(:last-child) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="logo"><span class="logo-mark" aria-hidden="true"></span>Billable</a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#signup" class="btn btn-primary btn-small">Start free</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1>Track your hours. Send the invoice. Get back to work.</h1>
+      <p class="lead">Billable is a timer, timesheet and invoicing tool built for people who work alone. Start a timer in one click, and turn a week of tracked time into an invoice your client can pay online.</p>
+      <div class="hero-actions">
+        <a href="#signup" class="btn btn-primary">Start tracking for free</a>
+        <a href="#how" class="btn btn-ghost">See how it works</a>
+      </div>
+      <p class="hero-note">Free for up to 3 clients. No card needed.</p>
+    </div>
+
+    <div class="mock" aria-label="Example of the Billable timer">
+      <div class="mock-top">
+        <div class="mock-task">
+          <strong>Homepage redesign — wireframes</strong>
+          <span>Northwind Bakery · $85/h</span>
+        </div>
+        <div class="mock-clock">01:42:18</div>
+        <div class="stop" aria-hidden="true"></div>
+      </div>
+      <ul class="entries">
+        <li>
+          <span class="dot" style="background:#d9542b"></span>
+          <span>Client call <span class="client">· Northwind Bakery</span></span>
+          <span class="time">0:45</span>
+          <span class="amount">$63.75</span>
+        </li>
+        <li>
+          <span class="dot" style="background:#3a6fb0"></span>
+          <span>Logo revisions <span class="client">· Ortega Law</span></span>
+          <span class="time">2:10</span>
+          <span class="amount">$195.00</span>
+        </li>
+        <li>
+          <span class="dot" style="background:#7a5bb5"></span>
+          <span>Copy edits <span class="client">· Fern &amp; Co.</span></span>
+          <span class="time">1:20</span>
+          <span class="amount">$80.00</span>
+        </li>
+      </ul>
+      <div class="mock-foot">
+        <span>This week · 23h 40m</span>
+        <strong>$1,912.50 unbilled</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="proof">
+    <div class="wrap">Used by 14,000 designers, developers, writers and consultants in 60 countries.</div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Everything between "I started work" and "I got paid"</h2>
+        <p>Most time trackers are built for teams and managers. Billable is built for one person with several clients.</p>
+      </div>
+      <div class="features">
+        <div class="feature">
+          <span class="num">01</span>
+          <h3>One-click timer</h3>
+          <p>Start a timer from the browser, the desktop app or your phone. Forgot to start it? Add the time afterwards and it lands in the right week.</p>
+        </div>
+        <div class="feature">
+          <span class="num">02</span>
+          <h3>Rates per client and project</h3>
+          <p>Set an hourly rate for each client, or override it for a single project. Billable shows what every entry is worth as you work.</p>
+        </div>
+        <div class="feature">
+          <span class="num">03</span>
+          <h3>Invoices from your timesheet</h3>
+          <p>Pick a client and a date range. Billable groups the entries, applies your rate and tax, and builds a PDF with your logo on it.</p>
+        </div>
+        <div class="feature">
+          <span class="num">04</span>
+          <h3>Online payment</h3>
+          <p>Clients pay by card or bank transfer from the invoice link. You see when they opened it and when the money arrived.</p>
+        </div>
+        <div class="feature">
+          <span class="num">05</span>
+          <h3>Budgets and caps</h3>
+          <p>Agreed to 20 hours on a fixed-fee job? Set a cap and get a warning at 80%, before you start working for free.</p>
+        </div>
+        <div class="feature">
+          <span class="num">06</span>
+          <h3>Reports for tax time</h3>
+          <p>See hours and income by client, month or year, and export a CSV your accountant can open.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How it works</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>1. Add your clients</h3>
+          <p>Enter a name, an hourly rate and a currency. Import from a CSV if you already keep a list.</p>
+        </div>
+        <div class="step">
+          <h3>2. Track as you work</h3>
+          <p>Press start when you begin a task and stop when you finish. Entries sync across all your devices.</p>
+        </div>
+        <div class="step">
+          <h3>3. Invoice at month end</h3>
+          <p>Review the unbilled hours, adjust anything that looks wrong, and send the invoice by email.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="quote">
+        <div>
+          <blockquote>"I used to rebuild my week from my calendar and browser history every Friday. Now I send invoices on the 1st and most clients pay within a week."</blockquote>
+          <cite>Maya Lindqvist, freelance product designer</cite>
+        </div>
+        <div class="stat">
+          <strong>9 days</strong>
+          <span>average time from invoice to payment for Billable users, down from 27 before they switched</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Pricing</h2>
+        <p>Start free. Upgrade when you have more clients than fit on one hand.</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3>Free</h3>
+          <p class="desc">For getting started</p>
+          <div class="price">$0 <small>/ month</small></div>
+          <ul>
+            <li>Up to 3 active clients</li>
+            <li>Unlimited time entries</li>
+            <li>5 invoices per month</li>
+            <li>Web, desktop and mobile apps</li>
+          </ul>
+          <a href="#signup" class="btn btn-ghost">Start free</a>
+        </div>
+        <div class="plan featured">
+          <h3>Pro</h3>
+          <p class="desc">For a full client list</p>
+          <div class="price">$9 <small>/ month, billed yearly</small></div>
+          <ul>
+            <li>Unlimited clients and invoices</li>
+            <li>Online card and bank payments</li>
+            <li>Budgets, caps and alerts</li>
+            <li>Custom invoice branding</li>
+            <li>CSV and PDF reports</li>
+          </ul>
+          <a href="#signup" class="btn btn-primary">Try Pro free for 14 days</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Questions</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Can I import my data from another time tracker?</summary>
+          <p>Yes. Billable imports CSV exports from Toggl, Harvest and Clockify, and maps clients and projects for you.</p>
+        </details>
+        <details>
+          <summary>Does it work offline?</summary>
+          <p>The desktop and mobile apps keep running without a connection and sync your entries when you are back online.</p>
+        </details>
+        <details>
+          <summary>Which currencies and tax rates are supported?</summary>
+          <p>You can invoice in any of 135 currencies and add one or more tax lines, such as VAT or GST, to each invoice.</p>
+        </details>
+        <details>
+          <summary>What happens if I cancel Pro?</summary>
+          <p>Your account moves to the Free plan. You keep all your entries and past invoices, and you can export everything at any time.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta" id="signup">
+    <div class="wrap">
+      <h2>Know where your hours go</h2>
+      <p>Set up takes about two minutes. Your first invoice can go out today.</p>
+      <a href="#" class="btn btn-primary">Create a free account</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 Billable</span>
+    <ul>
+      <li><a href="#">Privacy</a></li>
+      <li><a href="#">Terms</a></li>
+      <li><a href="#">Help</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

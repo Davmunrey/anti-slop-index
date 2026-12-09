@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overview - Shop Admin</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --ink: #1c2330;
+    --muted: #6b7385;
+    --line: #e5e9f0;
+    --accent: #2563eb;
+    --up: #15803d;
+    --down: #b91c1c;
+    --sidebar: #161c2a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: 100vh;
+  }
+  aside {
+    background: var(--sidebar);
+    color: #c9d1de;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .brand { color: #fff; font-weight: 700; font-size: 1.05rem; padding: 4px 10px 20px; }
+  aside a {
+    color: #c9d1de; text-decoration: none; padding: 9px 12px; border-radius: 8px; font-size: 0.93rem;
+  }
+  aside a.active, aside a:hover { background: #222b3d; color: #fff; }
+
+  main { padding: 28px 32px 48px; min-width: 0; }
+  header.top {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap;
+  }
+  header.top h1 { font-size: 1.5rem; letter-spacing: -0.01em; }
+  header.top p { color: var(--muted); margin-top: 2px; }
+  .controls { display: flex; gap: 10px; }
+  select, input[type="search"] {
+    font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink);
+  }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .kpi .label { color: var(--muted); font-size: 0.85rem; }
+  .kpi .value { font-size: 1.7rem; font-weight: 700; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .delta { font-size: 0.85rem; font-weight: 600; }
+  .delta.up { color: var(--up); }
+  .delta.down { color: var(--down); }
+
+  .grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .panel h2 { font-size: 1rem; margin-bottom: 4px; }
+  .panel .hint { color: var(--muted); font-size: 0.85rem; margin-bottom: 16px; }
+
+  .chart { position: relative; height: 240px; display: flex; align-items: flex-end; gap: 10px; padding-top: 10px; border-bottom: 1px solid var(--line); }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+  .bar {
+    width: 100%; max-width: 46px; background: var(--accent); border-radius: 6px 6px 0 0; opacity: 0.9;
+  }
+  .bar-wrap:last-child .bar { opacity: 1; }
+  .bar-label { font-size: 0.75rem; color: var(--muted); margin-top: 8px; }
+  .bar-value { font-size: 0.75rem; color: var(--ink); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 11px 8px; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .status { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+  .status.paid { background: #dcfce7; color: #166534; }
+  .status.pending { background: #fef3c7; color: #92400e; }
+  .status.refunded { background: #fee2e2; color: #991b1b; }
+
+  .products { list-style: none; }
+  .products li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .products li:last-child { border-bottom: none; }
+  .products .name { font-weight: 600; }
+  .products .meta { color: var(--muted); font-size: 0.85rem; }
+  .products .sales { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .progress { grid-column: 1 / -1; height: 6px; background: #eef1f6; border-radius: 999px; overflow: hidden; }
+  .progress span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+
+  .table-panel { margin-top: 18px; }
+
+  @media (max-width: 1000px) {
+    body { grid-template-columns: 1fr; }
+    aside { flex-direction: row; overflow-x: auto; padding: 12px; }
+    .brand { padding: 4px 8px; white-space: nowrap; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">Corner Shop</div>
+  <a class="active" href="#">Overview</a>
+  <a href="#">Orders</a>
+  <a href="#">Products</a>
+  <a href="#">Customers</a>
+  <a href="#">Discounts</a>
+  <a href="#">Settings</a>
+</aside>
+
+<main>
+  <header class="top">
+    <div>
+      <h1>Overview</h1>
+      <p>Last 30 days, compared with the previous 30 days</p>
+    </div>
+    <div class="controls">
+      <select aria-label="Date range">
+        <option>Last 30 days</option>
+        <option>Last 7 days</option>
+        <option>This year</option>
+      </select>
+      <input type="search" placeholder="Search orders" aria-label="Search orders">
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="label">Revenue</div>
+      <div class="value">$18,420</div>
+      <div class="delta up">&uarr; 12.4% vs previous period</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Orders</div>
+      <div class="value">316</div>
+      <div class="delta up">&uarr; 8.1% vs previous period</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Average order value</div>
+      <div class="value">$58.29</div>
+      <div class="delta down">&darr; 3.2% vs previous period</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Conversion rate</div>
+      <div class="value">2.6%</div>
+      <div class="delta up">&uarr; 0.3 pts vs previous period</div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Revenue by week</h2>
+      <p class="hint">Gross revenue after discounts, in USD</p>
+      <div class="chart" role="img" aria-label="Bar chart of weekly revenue">
+        <div class="bar-wrap"><span class="bar-value">$3.9k</span><div class="bar" style="height: 62%"></div><span class="bar-label">Wk 1</span></div>
+        <div class="bar-wrap"><span class="bar-value">$4.6k</span><div class="bar" style="height: 74%"></div><span class="bar-label">Wk 2</span></div>
+        <div class="bar-wrap"><span class="bar-value">$4.1k</span><div class="bar" style="height: 66%"></div><span class="bar-label">Wk 3</span></div>
+        <div class="bar-wrap"><span class="bar-value">$5.8k</span><div class="bar" style="height: 92%"></div><span class="bar-label">Wk 4</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Top products</h2>
+      <p class="hint">By revenue, last 30 days</p>
+      <ul class="products">
+        <li><span class="name">Ceramic pour-over set</span><span class="sales">$4,215</span><span class="meta">84 units</span><div class="progress"><span style="width: 100%"></span></div></li>
+        <li><span class="name">Linen tote bag</span><span class="sales">$3,060</span><span class="meta">102 units</span><div class="progress"><span style="width: 73%"></span></div></li>
+        <li><span class="name">Hand-poured candle</span><span class="sales">$2,480</span><span class="meta">124 units</span><div class="progress"><span style="width: 59%"></span></div></li>
+        <li><span class="name">Walnut cutting board</span><span class="sales">$1,890</span><span class="meta">21 units</span><div class="progress"><span style="width: 45%"></span></div></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="panel table-panel">
+    <h2>Recent orders</h2>
+    <p class="hint">Latest five orders</p>
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Customer</th><th>Date</th><th>Status</th><th class="num">Total</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>#1048</td><td>Elena Ruiz</td><td>Dec 6</td><td><span class="status paid">Paid</span></td><td class="num">$84.00</td></tr>
+        <tr><td>#1047</td><td>Tom Okafor</td><td>Dec 6</td><td><span class="status pending">Pending</span></td><td class="num">$32.50</td></tr>
+        <tr><td>#1046</td><td>Priya Nair</td><td>Dec 5</td><td><span class="status paid">Paid</span></td><td class="num">$126.90</td></tr>
+        <tr><td>#1045</td><td>Liam Chen</td><td>Dec 5</td><td><span class="status refunded">Refunded</span></td><td class="num">$45.00</td></tr>
+        <tr><td>#1044</td><td>Sara Holm</td><td>Dec 4</td><td><span class="status paid">Paid</span></td><td class="num">$61.75</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+</body>
+</html>

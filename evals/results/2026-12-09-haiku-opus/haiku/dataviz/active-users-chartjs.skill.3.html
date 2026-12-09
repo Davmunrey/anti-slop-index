@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly active users by platform (sample data)</title>
+<style>
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #333;
+    margin: 32px;
+    background: #fff;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.note { font-size: 13px; color: #666; margin: 0 0 16px; }
+  .chart-wrap { max-width: 900px; height: 440px; }
+</style>
+</head>
+<body>
+<h1>Weekly active users by platform, last 12 weeks</h1>
+<p class="note">Unit: thousands of weekly active users. Source: sample data defined in this file. Replace the arrays in the script with your figures.</p>
+<div class="chart-wrap"><canvas id="wau"></canvas></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+  // Sample data for illustration. Oldest week first.
+  const weeks = ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6",
+                 "Week 7", "Week 8", "Week 9", "Week 10", "Week 11", "Week 12"];
+  const data = {
+    web:     [118, 121, 126, 124, 131, 135, 133, 138, 142, 140, 146, 151],
+    ios:     [84, 85, 87, 86, 88, 90, 91, 90, 93, 94, 94, 96],
+    android: [102, 101, 104, 106, 105, 108, 107, 110, 111, 112, 114, 113]
+  };
+
+  // Direct labels at the end of each line. The chart has no legend.
+  const endLabels = {
+    id: "endLabels",
+    afterDatasetsDraw(chart) {
+      const ctx = chart.ctx;
+      chart.data.datasets.forEach((ds, i) => {
+        const meta = chart.getDatasetMeta(i);
+        const last = meta.data[meta.data.length - 1];
+        if (!last) return;
+        ctx.save();
+        ctx.fillStyle = ds.borderColor;
+        ctx.font = "600 13px system-ui, Arial, sans-serif";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ds.label, last.x + 8, last.y);
+        ctx.restore();
+      });
+    }
+  };
+
+  new Chart(document.getElementById("wau"), {
+    type: "line",
+    data: {
+      labels: weeks,
+      datasets: [
+        { label: "Web", data: data.web, borderColor: "#1f5fa8",
+          backgroundColor: "#1f5fa8", borderWidth: 2.6, pointRadius: 0, tension: 0.25 },
+        { label: "iOS", data: data.ios, borderColor: "#4d4d4d",
+          backgroundColor: "#4d4d4d", borderWidth: 2, pointRadius: 0, tension: 0.25 },
+        { label: "Android", data: data.android, borderColor: "#8a8a8a",
+          backgroundColor: "#8a8a8a", borderWidth: 2, borderDash: [6, 4],
+          pointRadius: 0, tension: 0.25 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { right: 80 } },
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { color: "#444444" },
+          ticks: { color: "#333333" }
+        },
+        y: {
+          beginAtZero: true,
+          title: { display: true, text: "Weekly active users (thousands)", color: "#333333" },
+          grid: { color: "#e6e6e6" },
+          border: { display: false },
+          ticks: { color: "#333333" }
+        }
+      }
+    },
+    plugins: [endLabels]
+  });
+</script>
+</body>
+</html>

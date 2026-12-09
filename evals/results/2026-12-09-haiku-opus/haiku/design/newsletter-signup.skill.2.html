@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up | [Newsletter name]</title>
+<style>
+:root{
+  --bg:#f1f5f0;
+  --surface:#ffffff;
+  --ink:#1c2a20;
+  --muted:#4d5f52;
+  --line:#c9d6cb;
+  --accent:#1e6b45;
+  --accent-deep:#164f33;
+  --focus:#c25e00;
+  --error:#a1260d;
+  --sans:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.wrap{max-width:640px;margin:0 auto;padding:0 24px}
+header.site{padding:28px 0 0}
+.name{font-weight:700;font-size:1.05rem;color:var(--ink);text-decoration:none}
+main{padding:48px 0 56px}
+h1{font-size:clamp(1.9rem,4.5vw,2.5rem);line-height:1.18;letter-spacing:-0.015em;margin:0 0 20px}
+.lede{margin:0 0 28px;color:var(--muted);max-width:44ch}
+.issue{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 36px;padding:0;list-style:none;font-size:.9rem;color:var(--muted)}
+.issue li{border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--surface)}
+.issue li[aria-current="true"]{border-color:var(--accent);color:var(--accent);font-weight:700}
+.whats{margin:0 0 40px;padding:0;list-style:none;border-top:1px solid var(--line)}
+.whats li{padding:14px 0;border-bottom:1px solid var(--line)}
+.whats strong{display:block;font-weight:700}
+.whats span{color:var(--muted)}
+form{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:28px}
+form h2{font-size:1.25rem;margin:0 0 18px}
+.field{margin:0 0 18px}
+label{display:block;font-weight:700;margin-bottom:6px}
+label .opt{font-weight:400;color:var(--muted)}
+input[type="email"],input[type="text"]{width:100%;font:inherit;padding:12px 14px;border:2px solid #8ea596;border-radius:6px;background:#fff;color:var(--ink)}
+input:focus{border-color:var(--accent);outline:3px solid var(--focus);outline-offset:1px}
+input[aria-invalid="true"]{border-color:var(--error)}
+.hint{display:block;margin-top:6px;font-size:.92rem;color:var(--muted)}
+.error{color:var(--error);font-weight:700;margin:0 0 14px;min-height:0}
+.check{display:flex;gap:12px;align-items:flex-start;margin:0 0 22px}
+.check input{margin-top:6px;width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.check label{font-weight:400;margin:0}
+.btn{width:100%;font:inherit;font-weight:700;font-size:1.05rem;padding:14px 20px;border:0;border-radius:6px;background:var(--accent);color:#fff;cursor:pointer}
+.btn:hover{background:var(--accent-deep)}
+.small{margin:18px 0 0;font-size:.92rem;color:var(--muted)}
+.small a{color:var(--accent)}
+footer.site{padding:0 0 40px;color:var(--muted);font-size:.9rem}
+@media (max-width:480px){
+  form{padding:20px}
+  .wrap{padding:0 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <a class="name" href="#">[Newsletter name]</a>
+  </header>
+
+  <main>
+    <h1>A monthly letter for growing food in small spaces</h1>
+    <p class="lede">Balconies, windowsills, shared plots and back steps. Each issue covers one month of work for a small urban garden, in plain language.</p>
+
+    <ul class="issue" aria-label="Issue schedule">
+      <li>Jan</li><li>Feb</li><li>Mar</li><li>Apr</li><li>May</li><li>Jun</li>
+      <li>Jul</li><li>Aug</li><li>Sep</li><li>Oct</li><li>Nov</li><li aria-current="true">Dec</li>
+    </ul>
+
+    <ul class="whats">
+      <li><strong>A short list of jobs for the month</strong><span>What to sow, feed, prune or clear, and what can wait.</span></li>
+      <li><strong>One project for a small space</strong><span>A window box, a self-watering pot or a vertical bed, with the materials listed.</span></li>
+      <li><strong>Answers from readers</strong><span>Questions about pests, soil and light, answered without names attached.</span></li>
+    </ul>
+
+    <form action="#" method="post" novalidate>
+      <h2>Get the next issue</h2>
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-hint email-error">
+        <span class="hint" id="email-hint">We will only use this address for the newsletter.</span>
+      </div>
+      <p class="error" id="email-error" role="alert" aria-live="assertive"></p>
+
+      <div class="field">
+        <label for="first-name">First name <span class="opt">(optional)</span></label>
+        <input id="first-name" name="first_name" type="text" autocomplete="given-name">
+      </div>
+
+      <div class="check">
+        <input id="consent" name="consent" type="checkbox">
+        <label for="consent">Send me the monthly letter. I can unsubscribe from any email.</label>
+      </div>
+
+      <button class="btn" type="submit">Subscribe to the monthly letter</button>
+      <p class="small">Already subscribed? <a href="#">Manage your subscription</a>.</p>
+    </form>
+  </main>
+
+  <footer class="site">[Newsletter name] is written by [your name]. Sent from [city].</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Photographer name] | Wedding photography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f1f1ee;
+  --ink:#16181b;
+  --muted:#5c6168;
+  --rule:#cfd1cc;
+  --frame:#d7d9d4;
+  --focus:#2f4a5c;
+  --display:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --text:"Hanken Grotesk",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--text)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+a{color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+header.site{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:26px 0}
+.mark{font-family:var(--display);font-size:22px;text-decoration:none}
+nav.site a{margin-left:26px;font-size:15px;text-decoration:none;color:var(--muted)}
+nav.site a:hover{color:var(--ink)}
+.name{font-family:var(--display);font-weight:400;font-size:clamp(3.4rem,11vw,9.5rem);line-height:.9;letter-spacing:-.03em;margin:28px 0 36px}
+.name em{font-style:italic}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:40px;align-items:end;margin-bottom:56px}
+.intro p{margin:0;max-width:46ch;font-size:18px;color:var(--ink)}
+.intro .meta{color:var(--muted);font-size:14px;margin:0}
+.frame{position:relative;background:var(--frame);border:1px solid var(--rule);display:flex;align-items:flex-end;padding:14px;color:#4a4f56;font-size:13px}
+.frame span{background:var(--paper);padding:2px 8px}
+.hero{aspect-ratio:16/8;margin-bottom:14px}
+.gallery{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px 20px;margin:24px 0 72px}
+.gallery figure{margin:0}
+.gallery .frame{width:100%}
+.s-7{grid-column:span 7}.s-5{grid-column:span 5}.s-4{grid-column:span 4}.s-8{grid-column:span 8}.s-6{grid-column:span 6}.s-12{grid-column:span 12}
+.r-43{aspect-ratio:4/3}.r-45{aspect-ratio:4/5}.r-169{aspect-ratio:16/10}.r-11{aspect-ratio:1/1}.r-32{aspect-ratio:3/2}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+.gap{background:#f8efd6;color:#6b4a10;padding:0 4px}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(2rem,4vw,3rem);line-height:1.1;margin:0 0 20px}
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;padding:72px 0;border-top:1px solid var(--rule)}
+.about p{margin:0 0 16px;max-width:60ch}
+.quote{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.25;margin:0;max-width:24ch}
+.book{padding:72px 0 96px;border-top:1px solid var(--rule)}
+.book dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 28px;margin:0;font-size:16px}
+.book dt{color:var(--muted)}
+.book dd{margin:0}
+.book a{text-underline-offset:4px}
+footer{border-top:1px solid var(--rule);padding:24px 0 36px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media (max-width:860px){
+  .intro,.about{grid-template-columns:1fr;gap:24px}
+  .s-7,.s-5,.s-4,.s-8,.s-6{grid-column:span 12}
+  nav.site a{margin-left:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <a class="mark" href="#">[Photographer name]</a>
+    <nav class="site" aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#book">Booking</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1 class="name">[Photographer] <em>weddings</em></h1>
+
+    <section class="intro" aria-label="Introduction">
+      <p>Documentary wedding photography in <span class="gap">[city and region]</span>, for couples who want the day kept as it happened: the nerves, the speeches, the rain and the dancing that went on too long.</p>
+      <p class="meta">Weddings booked from <span class="gap">[month]</span>. Typically <span class="gap">[number]</span> weddings a year. Travel for <span class="gap">[to confirm]</span>.</p>
+    </section>
+
+    <div class="frame hero" role="img" aria-label="Placeholder for a full-width photograph"><span>[Photo: couple at dusk, full width. Replace with a final image.]</span></div>
+
+    <section id="work" aria-labelledby="work-title">
+      <h2 id="work-title" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Selected work</h2>
+      <div class="gallery">
+        <figure class="s-7">
+          <div class="frame r-32" role="img" aria-label="Placeholder photograph"><span>[Photo 1: ceremony, wide]</span></div>
+          <figcaption><span class="gap">[Venue]</span>, <span class="gap">[month year]</span></figcaption>
+        </figure>
+        <figure class="s-5">
+          <div class="frame r-45" role="img" aria-label="Placeholder photograph"><span>[Photo 2: portrait, tight]</span></div>
+          <figcaption><span class="gap">[Venue]</span>, <span class="gap">[month year]</span></figcaption>
+        </figure>
+        <figure class="s-4">
+          <div class="frame r-11" role="img" aria-label="Placeholder photograph"><span>[Photo 3: details]</span></div>
+          <figcaption><span class="gap">[Venue]</span></figcaption>
+        </figure>
+        <figure class="s-8">
+          <div class="frame r-169" role="img" aria-label="Placeholder photograph"><span>[Photo 4: speeches, low light]</span></div>
+          <figcaption><span class="gap">[Venue]</span>, <span class="gap">[month year]</span></figcaption>
+        </figure>
+        <figure class="s-6">
+          <div class="frame r-43" role="img" aria-label="Placeholder photograph"><span>[Photo 5: first dance]</span></div>
+          <figcaption><span class="gap">[Venue]</span></figcaption>
+        </figure>
+        <figure class="s-6">
+          <div class="frame r-43" role="img" aria-label="Placeholder photograph"><span>[Photo 6: family group]</span></div>
+          <figcaption><span class="gap">[Venue]</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="about" class="about" aria-labelledby="about-title">
+      <div>
+        <h2 id="about-title">How I work</h2>
+        <p><span class="gap">[Two or three sentences about your approach: how much you direct, how much you wait, how you work with a second shooter.]</span></p>
+        <p><span class="gap">[Where you trained or what you did before, if it matters to the couple.]</span></p>
+      </div>
+      <blockquote style="margin:0">
+        <p class="quote">“<span class="gap">[A short line from a couple, with their permission]</span>”</p>
+        <footer style="border:0;padding:16px 0 0;display:block"><span class="gap">[Couple names, year]</span></footer>
+      </blockquote>
+    </section>
+
+    <section id="book" class="book" aria-labelledby="book-title">
+      <h2 id="book-title">Availability and enquiries</h2>
+      <dl>
+        <dt>Email</dt><dd><a href="mailto:[address]"><span class="gap">[email address]</span></a></dd>
+        <dt>Phone</dt><dd><span class="gap">[phone, optional]</span></dd>
+        <dt>Replies</dt><dd><span class="gap">[typical reply time]</span></dd>
+        <dt>Packages</dt><dd><a href="#"><span class="gap">[link to packages and prices]</span></a></dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer>
+    <span>© <span class="gap">[year]</span> [Photographer name]</span>
+    <span><a href="#">Instagram</a> · <a href="#">Email</a></span>
+  </footer>
+</div>
+</body>
+</html>

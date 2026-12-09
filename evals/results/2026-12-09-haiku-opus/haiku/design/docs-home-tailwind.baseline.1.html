@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payments API Docs</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="h-full bg-white text-slate-900 font-sans antialiased">
+
+<header class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-4">
+    <div class="flex items-center gap-8">
+      <a href="#" class="text-lg font-bold tracking-tight text-slate-900">Ledgerpay <span class="font-normal text-slate-500">Docs</span></a>
+      <nav class="hidden items-center gap-6 text-sm text-slate-600 md:flex">
+        <a href="#" class="hover:text-slate-900">Guides</a>
+        <a href="#" class="hover:text-slate-900">API reference</a>
+        <a href="#" class="hover:text-slate-900">SDKs</a>
+        <a href="#" class="hover:text-slate-900">Changelog</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-3">
+      <input type="search" placeholder="Search docs" aria-label="Search docs"
+             class="hidden w-64 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 sm:block">
+      <a href="#" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Get API key</a>
+    </div>
+  </div>
+</header>
+
+<div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+
+  <aside class="hidden py-10 lg:block">
+    <nav class="sticky top-24 space-y-6 text-sm">
+      <div>
+        <p class="mb-2 font-semibold uppercase tracking-wide text-xs text-slate-500">Get started</p>
+        <ul class="space-y-2">
+          <li><a href="#" class="block rounded px-2 py-1 text-indigo-700 bg-indigo-50 font-medium">Overview</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 text-slate-700 hover:bg-slate-100">Authentication</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 text-slate-700 hover:bg-slate-100">Test mode</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 text-slate-700 hover:bg-slate-100">Webhooks</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="mb-2 font-semibold uppercase tracking-wide text-xs text-slate-500">Core resources</p>
+        <ul class="space-y-2">
+          <li><a href="#" class="block rounded px-2 py-1 text-slate-700 hover:bg-slate-100">Payments</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 text-slate-700 hover:bg-slate-100">Refunds</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 text-slate-700 hover:bg-slate-100">Customers</a></li>
+          <li><a href="#" class="block rounded px-2 py-1 text-slate-700 hover:bg-slate-100">Payment methods</a></li>
+        </ul>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="min-w-0 py-12">
+    <p class="text-sm font-semibold text-indigo-600">Documentation</p>
+    <h1 class="mt-2 text-4xl font-bold tracking-tight text-slate-900">Payments API</h1>
+    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">
+      Accept card and bank payments, issue refunds, and track every transaction from one REST API.
+      Start in test mode with no real money moving, then go live when you are ready.
+    </p>
+
+    <div class="mt-10 grid gap-6 sm:grid-cols-2">
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <h2 class="font-semibold text-slate-900 group-hover:text-indigo-600">Quickstart</h2>
+        <p class="mt-2 text-sm text-slate-600">Create a test payment in under five minutes with our client library of your choice.</p>
+      </a>
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <h2 class="font-semibold text-slate-900 group-hover:text-indigo-600">Authentication</h2>
+        <p class="mt-2 text-sm text-slate-600">Use secret keys on the server and publishable keys in the browser. Rotate keys without downtime.</p>
+      </a>
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <h2 class="font-semibold text-slate-900 group-hover:text-indigo-600">Webhooks</h2>
+        <p class="mt-2 text-sm text-slate-600">Receive signed events when a payment succeeds, fails, or is refunded.</p>
+      </a>
+      <a href="#" class="group rounded-xl border border-slate-200 p-6 transition hover:border-indigo-300 hover:shadow-md">
+        <h2 class="font-semibold text-slate-900 group-hover:text-indigo-600">API reference</h2>
+        <p class="mt-2 text-sm text-slate-600">Every endpoint, parameter, and response object, with copy-ready examples.</p>
+      </a>
+    </div>
+
+    <section class="mt-14">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900">Create your first payment</h2>
+      <p class="mt-2 text-slate-600">Send a single request with an amount, a currency, and a payment method. The response includes an ID you can use to track the payment.</p>
+      <div class="mt-6 overflow-hidden rounded-xl bg-slate-900 shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-700 px-4 py-2 text-xs text-slate-400">
+          <span>POST /v1/payments</span>
+          <span>curl</span>
+        </div>
+        <pre class="overflow-x-auto p-5 text-sm leading-6 text-slate-100"><code>curl https://api.ledgerpay.example/v1/payments \
+  -u sk_test_xxxxxxxxxxxx: \
+  -d amount=2500 \
+  -d currency=usd \
+  -d payment_method=pm_card_visa \
+  -d description="Order 1042"</code></pre>
+      </div>
+      <p class="mt-4 text-sm text-slate-500">Amounts are in the smallest currency unit, so 2500 means 25.00 USD.</p>
+    </section>
+
+    <section class="mt-14">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900">Popular guides</h2>
+      <ul class="mt-6 divide-y divide-slate-200 border-y border-slate-200">
+        <li class="flex items-center justify-between py-4">
+          <a href="#" class="font-medium text-slate-900 hover:text-indigo-600">Accept 3-D Secure payments</a>
+          <span class="text-sm text-slate-500">5 min read</span>
+        </li>
+        <li class="flex items-center justify-between py-4">
+          <a href="#" class="font-medium text-slate-900 hover:text-indigo-600">Handle failed payments and retries</a>
+          <span class="text-sm text-slate-500">8 min read</span>
+        </li>
+        <li class="flex items-center justify-between py-4">
+          <a href="#" class="font-medium text-slate-900 hover:text-indigo-600">Verify webhook signatures</a>
+          <span class="text-sm text-slate-500">4 min read</span>
+        </li>
+        <li class="flex items-center justify-between py-4">
+          <a href="#" class="font-medium text-slate-900 hover:text-indigo-600">Move from test mode to live mode</a>
+          <span class="text-sm text-slate-500">6 min read</span>
+        </li>
+      </ul>
+    </section>
+
+    <div class="mt-14 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
+      <p class="font-semibold">Keep secret keys off the client.</p>
+      <p class="mt-1">Secret keys grant full access to your account. Call the API from your server only, and never ship a secret key in a web or mobile app.</p>
+    </div>
+  </main>
+</div>
+
+<footer class="border-t border-slate-200">
+  <div class="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-8 text-sm text-slate-500 sm:flex-row sm:justify-between">
+    <span>&copy; 2026 Ledgerpay, Inc.</span>
+    <span class="flex gap-6">
+      <a href="#" class="hover:text-slate-900">Status</a>
+      <a href="#" class="hover:text-slate-900">Support</a>
+      <a href="#" class="hover:text-slate-900">Terms</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>

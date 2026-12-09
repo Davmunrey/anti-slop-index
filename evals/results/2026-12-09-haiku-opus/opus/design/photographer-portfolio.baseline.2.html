@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elena Varga Photography · Weddings in Lisbon and beyond</title>
+<style>
+  :root {
+    --cream: #f6f1ea;
+    --paper: #fbf8f3;
+    --ink: #2a2622;
+    --soft: #6e655c;
+    --line: #ddd3c6;
+    --rose: #9c5b4b;
+    --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  a { color: inherit; }
+
+  img { display: block; max-width: 100%; }
+
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  /* Photo placeholders: replace each .ph background with a real image */
+  .ph {
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+  }
+
+  .ph-1 { background-image: linear-gradient(160deg, #d8c3ad 0%, #a68a73 55%, #6f5a4b 100%); }
+  .ph-2 { background-image: linear-gradient(200deg, #e9e1d6 0%, #c6b6a1 60%, #8f7d6b 100%); }
+  .ph-3 { background-image: linear-gradient(180deg, #b7c0b0 0%, #7f8c78 60%, #4e5a4a 100%); }
+  .ph-4 { background-image: linear-gradient(140deg, #efe4d8 0%, #d7b9a5 50%, #a7735f 100%); }
+  .ph-5 { background-image: linear-gradient(170deg, #c9cdd3 0%, #9aa3ab 55%, #5d6670 100%); }
+  .ph-6 { background-image: linear-gradient(210deg, #e4d4c0 0%, #b99f84 55%, #7e6650 100%); }
+  .ph-7 { background-image: linear-gradient(150deg, #3a3531 0%, #5b524b 50%, #8c7f73 100%); }
+  .ph-8 { background-image: linear-gradient(190deg, #f1e9df 0%, #d8c7b3 60%, #b49a80 100%); }
+
+  /* Header */
+  .site-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    color: #fff;
+  }
+
+  .site-header .wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 84px;
+  }
+
+  .name {
+    font-family: var(--serif);
+    font-size: 26px;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+  }
+
+  .site-header nav ul {
+    display: flex;
+    gap: 30px;
+    list-style: none;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .site-header nav a {
+    text-decoration: none;
+    opacity: 0.9;
+  }
+
+  .site-header nav a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 6px; }
+
+  /* Hero */
+  .hero {
+    height: 92vh;
+    min-height: 560px;
+    display: flex;
+    align-items: flex-end;
+    color: #fff;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(20, 16, 12, 0.35) 0%, rgba(20, 16, 12, 0) 30%, rgba(20, 16, 12, 0.5) 100%);
+  }
+
+  .hero .wrap {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding-bottom: 72px;
+  }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(42px, 6vw, 76px);
+    line-height: 1.05;
+    max-width: 13em;
+    margin-bottom: 18px;
+  }
+
+  .hero p {
+    max-width: 30em;
+    font-size: 17px;
+    opacity: 0.92;
+  }
+
+  .hero .caption {
+    position: absolute;
+    right: 28px;
+    bottom: 76px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  /* Intro */
+  .intro {
+    padding: 110px 0 90px;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 18px;
+  }
+
+  .intro h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 42px;
+    line-height: 1.15;
+  }
+
+  .intro p + p { margin-top: 16px; }
+
+  .intro .text { color: var(--soft); font-size: 17px; }
+
+  .signature {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 26px;
+    color: var(--ink);
+    margin-top: 26px;
+  }
+
+  /* Gallery */
+  .gallery {
+    padding-bottom: 100px;
+  }
+
+  .gallery-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 30px;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .gallery-head h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 36px;
+  }
+
+  .link-line {
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 3px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 16px;
+  }
+
+  .story {
+    text-decoration: none;
+    display: block;
+  }
+
+  .story .ph {
+    aspect-ratio: 4 / 5;
+    transition: opacity 0.3s ease;
+  }
+
+  .story:hover .ph { opacity: 0.88; }
+
+  .story h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 24px;
+    margin-top: 14px;
+    line-height: 1.2;
+  }
+
+  .story p {
+    font-size: 13px;
+    color: var(--soft);
+    letter-spacing: 0.04em;
+  }
+
+  .g-a { grid-column: 1 / span 7; }
+  .g-a .ph { aspect-ratio: 7 / 6; }
+  .g-b { grid-column: 8 / span 5; }
+  .g-b .ph { aspect-ratio: 5 / 6.05; }
+  .g-c { grid-column: 1 / span 4; }
+  .g-d { grid-column: 5 / span 4; }
+  .g-e { grid-column: 9 / span 4; }
+
+  /* Approach */
+  .approach {
+    background: var(--cream);
+    padding: 100px 0;
+  }
+
+  .approach .wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 72px;
+    align-items: center;
+  }
+
+  .approach .ph {
+    aspect-ratio: 3 / 4;
+  }
+
+  .approach h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 40px;
+    line-height: 1.15;
+    margin-bottom: 26px;
+  }
+
+  .approach ol {
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .approach li {
+    counter-increment: step;
+    padding: 18px 0 18px 52px;
+    border-top: 1px solid var(--line);
+    position: relative;
+  }
+
+  .approach li:last-child { border-bottom: 1px solid var(--line); }
+
+  .approach li::before {
+    content: counter(step, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 18px;
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--rose);
+  }
+
+  .approach li strong {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .approach li span {
+    color: var(--soft);
+    font-size: 15px;
+  }
+
+  /* Kind words */
+  .words {
+    padding: 110px 0;
+    text-align: center;
+  }
+
+  .words blockquote {
+    font-family: var(--serif);
+    font-size: clamp(26px, 3vw, 34px);
+    line-height: 1.35;
+    max-width: 30em;
+    margin: 0 auto;
+  }
+
+  .words cite {
+    display: block;
+    margin-top: 24px;
+    font-style: normal;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+
+  /* Collections */
+  .collections {
+    border-top: 1px solid var(--line);
+    padding: 90px 0 100px;
+  }
+
+  .collections .head {
+    max-width: 36em;
+    margin-bottom: 44px;
+  }
+
+  .collections h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 38px;
+    margin-bottom: 10px;
+  }
+
+  .collections .head p { color: var(--soft); }
+
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--ink);
+  }
+
+  .tier {
+    padding: 28px 28px 8px 0;
+  }
+
+  .tier + .tier {
+    padding-left: 28px;
+    border-left: 1px solid var(--line);
+  }
+
+  .tier h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 28px;
+  }
+
+  .tier .from {
+    font-size: 14px;
+    color: var(--rose);
+    margin-bottom: 14px;
+  }
+
+  .tier ul {
+    list-style: none;
+    font-size: 15px;
+    color: var(--soft);
+  }
+
+  .tier li { padding: 4px 0; }
+
+  /* Enquiry */
+  .enquire {
+    position: relative;
+    color: #fff;
+    padding: 120px 0;
+  }
+
+  .enquire::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(26, 22, 18, 0.55);
+  }
+
+  .enquire .wrap {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: start;
+  }
+
+  .enquire h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 46px;
+    line-height: 1.1;
+    margin-bottom: 18px;
+  }
+
+  .enquire p { opacity: 0.9; }
+
+  .enquire .dates {
+    margin-top: 24px;
+    font-size: 14px;
+    opacity: 0.85;
+  }
+
+  form {
+    background: var(--paper);
+    color: var(--ink);
+    padding: 34px;
+  }
+
+  .field { margin-bottom: 18px; }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--soft);
+    margin-bottom: 6px;
+  }
+
+  input, textarea {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    padding: 8px 0;
+    font: inherit;
+    color: var(--ink);
+  }
+
+  input:focus, textarea:focus {
+    outline: none;
+    border-bottom-color: var(--ink);
+  }
+
+  textarea { resize: vertical; min-height: 90px; }
+
+  button {
+    margin-top: 8px;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    padding: 14px 28px;
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  button:hover { background: var(--rose); }
+
+  footer {
+    padding: 40px 0;
+    font-size: 13px;
+    color: var(--soft);
+  }
+
+  footer .wrap {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  footer nav { display: flex; gap: 22px; }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+
+  @media (max-width: 900px) {
+    .site-header nav ul { gap: 18px; font-size: 12px; }
+    .intro, .approach .wrap, .enquire .wrap { grid-template-columns: 1fr; gap: 40px; }
+    .intro { padding: 72px 0 60px; }
+    .g-a, .g-b { grid-column: 1 / -1; }
+    .g-a .ph, .g-b .ph { aspect-ratio: 4 / 3; }
+    .g-c, .g-d, .g-e { grid-column: span 6; }
+    .tiers { grid-template-columns: 1fr; }
+    .tier, .tier + .tier { padding: 24px 0; border-left: none; border-bottom: 1px solid var(--line); }
+  }
+
+  @media (max-width: 600px) {
+    .site-header nav { display: none; }
+    .g-c, .g-d, .g-e { grid-column: 1 / -1; }
+    .hero .caption { display: none; }
+    .field-row { grid-template-columns: 1fr; gap: 0; }
+    form { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a href="#" class="name">Elena Varga</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#stories">Weddings</a></li>
+        <li><a href="#approach">Approach</a></li>
+        <li><a href="#collections">Collections</a></li>
+        <li><a href="#enquire">Enquire</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero ph ph-7" role="img" aria-label="A couple walking hand in hand through an olive grove at dusk">
+    <div class="wrap">
+      <h1>Wedding photographs that feel like the day did</h1>
+      <p>Documentary wedding photography in Lisbon, the Alentejo and wherever you are getting married. Around twenty weddings a year, so each one gets my full attention.</p>
+    </div>
+    <span class="caption">Inês &amp; Rafael, Évora</span>
+  </section>
+
+  <section class="wrap intro">
+    <div>
+      <p class="eyebrow">Hello</p>
+      <h2>I&rsquo;m Elena. I photograph what happens, not what I set up.</h2>
+    </div>
+    <div class="text">
+      <p>Most of the pictures you will treasure are the ones nobody planned: your father fixing his tie for the third time, a friend laughing halfway through a speech, the quiet minute after the ceremony.</p>
+      <p>I spend the day close by and mostly unnoticed. We set aside about twenty minutes for portraits, somewhere with good light, and the rest of the time you get to be at your own wedding.</p>
+      <p>I have photographed weddings since 2014, in chapels, courtyards, on beaches and once in a laundrette.</p>
+      <p class="signature">Elena</p>
+    </div>
+  </section>
+
+  <section class="wrap gallery" id="stories" aria-labelledby="stories-title">
+    <div class="gallery-head">
+      <h2 id="stories-title">Recent weddings</h2>
+      <a href="#" class="link-line">See all stories</a>
+    </div>
+
+    <div class="grid">
+      <a href="#" class="story g-a">
+        <div class="ph ph-1" role="img" aria-label="Bride and groom laughing under a stone archway"></div>
+        <h3>Marta &amp; Joaquim</h3>
+        <p>Quinta da Regaleira, Sintra · September</p>
+      </a>
+      <a href="#" class="story g-b">
+        <div class="ph ph-4" role="img" aria-label="Bride getting ready by a tall window"></div>
+        <h3>Hannah &amp; Leo</h3>
+        <p>Comporta · June</p>
+      </a>
+      <a href="#" class="story g-c">
+        <div class="ph ph-3" role="img" aria-label="Guests at a long table in a garden"></div>
+        <h3>Sofia &amp; Daniel</h3>
+        <p>Douro Valley · October</p>
+      </a>
+      <a href="#" class="story g-d">
+        <div class="ph ph-5" role="img" aria-label="Couple on a windy beach in winter coats"></div>
+        <h3>Ana &amp; Mei</h3>
+        <p>Cascais · February</p>
+      </a>
+      <a href="#" class="story g-e">
+        <div class="ph ph-6" role="img" aria-label="First dance in a candlelit courtyard"></div>
+        <h3>Clara &amp; Tom&aacute;s</h3>
+        <p>Lisbon, Alfama · May</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="approach" id="approach" aria-labelledby="approach-title">
+    <div class="wrap">
+      <div class="ph ph-8" role="img" aria-label="Close-up of hands holding a small bouquet of wildflowers"></div>
+      <div>
+        <p class="eyebrow">How we work together</p>
+        <h2 id="approach-title">From the first call to the album on your shelf</h2>
+        <ol>
+          <li><strong>A call to get to know each other</strong><span>Thirty minutes, by video or over coffee in Lisbon. You tell me about the day and I answer every question.</span></li>
+          <li><strong>Planning the timeline</strong><span>A month before, we go through the schedule together so the portraits fall in the best light.</span></li>
+          <li><strong>The wedding day</strong><span>I arrive for the preparations and stay until after the first dance, or longer if you choose.</span></li>
+          <li><strong>Your gallery</strong><span>A preview within a week, and the full edited gallery of 500 to 800 images within six weeks.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap words" aria-label="What couples say">
+    <p class="eyebrow">Kind words</p>
+    <blockquote>&ldquo;We barely noticed Elena all day, and then the gallery arrived and there was my grandmother dancing, my brother crying, our dog stealing the bouquet. She saw everything.&rdquo;</blockquote>
+    <cite>Hannah &amp; Leo, married in Comporta</cite>
+  </section>
+
+  <section class="collections" id="collections" aria-labelledby="collections-title">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Collections</p>
+        <h2 id="collections-title">Three ways to book</h2>
+        <p>All collections include an online gallery, print rights and a second look at your timeline before the day. Travel within Portugal is included.</p>
+      </div>
+      <div class="tiers">
+        <div class="tier">
+          <h3>Elopement</h3>
+          <p class="from">From &euro;1,400</p>
+          <ul>
+            <li>Up to 3 hours of coverage</li>
+            <li>Ceremony and portraits</li>
+            <li>200 or more edited images</li>
+          </ul>
+        </div>
+        <div class="tier">
+          <h3>The day</h3>
+          <p class="from">From &euro;2,900</p>
+          <ul>
+            <li>Up to 9 hours of coverage</li>
+            <li>Preparations to first dance</li>
+            <li>500 or more edited images</li>
+          </ul>
+        </div>
+        <div class="tier">
+          <h3>The weekend</h3>
+          <p class="from">From &euro;4,200</p>
+          <ul>
+            <li>Welcome dinner and wedding day</li>
+            <li>Second photographer</li>
+            <li>Linen-bound 30-page album</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="enquire ph ph-1" id="enquire" aria-labelledby="enquire-title">
+    <div class="wrap">
+      <div>
+        <h2 id="enquire-title">Tell me about your wedding</h2>
+        <p>Send me the date and the place, and a few words about the two of you. I reply to every enquiry within two days, usually sooner.</p>
+        <p class="dates">Now booking 2027 and 2028. Six Saturdays left in 2027.</p>
+      </div>
+      <form action="#" method="post">
+        <div class="field-row">
+          <div class="field">
+            <label for="names">Your names</label>
+            <input id="names" name="names" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="date">Wedding date</label>
+            <input id="date" name="date" type="date">
+          </div>
+          <div class="field">
+            <label for="venue">Venue or town</label>
+            <input id="venue" name="venue" type="text">
+          </div>
+        </div>
+        <div class="field">
+          <label for="message">A little about your day</label>
+          <textarea id="message" name="message"></textarea>
+        </div>
+        <button type="submit">Send enquiry</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Elena Varga Photography · Lisbon, Portugal</span>
+    <nav aria-label="Footer">
+      <a href="#">Instagram</a>
+      <a href="#">Journal</a>
+      <a href="mailto:hello@example.com">hello@example.com</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

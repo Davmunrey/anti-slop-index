@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Your name] · Wedding photography</title>
+<style>
+:root {
+  --bone: #F2EEE7;
+  --ink: #26231F;
+  --muted: #6B645B;
+  --line: #D8D1C5;
+  --sage: #5F6F58;
+  --frame: #E4DDD1;
+  --serif: "Cormorant Garamond", "Iowan Old Style", Garamond, Georgia, serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bone); color: var(--ink); font: 400 1rem/1.65 var(--sans); }
+a { color: inherit; }
+:focus-visible { outline: 1px solid var(--sage); outline-offset: 4px; }
+.wrap { width: min(1200px, 100% - 3rem); margin-inline: auto; }
+
+header.site { display: flex; justify-content: space-between; align-items: baseline; padding: 1.75rem 0; gap: 1rem; flex-wrap: wrap; }
+.name { font: 500 1.5rem var(--serif); letter-spacing: 0.02em; text-decoration: none; }
+nav.main { display: flex; gap: 2rem; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: lowercase; }
+nav.main a { text-decoration: none; color: var(--muted); }
+nav.main a:hover { color: var(--ink); }
+
+.hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3.5rem; align-items: end; padding: 2.5rem 0 5rem; }
+.hero .photo { aspect-ratio: 4 / 5; background: var(--frame); position: relative; animation: fade 1.2s ease-out both; }
+.hero .intro { padding-bottom: 1rem; }
+.hero h1 { font: 400 clamp(2.4rem, 5vw, 4rem)/1.05 var(--serif); margin: 0 0 1.5rem; letter-spacing: -0.005em; }
+.hero p { color: var(--muted); max-width: 40ch; margin: 0 0 2rem; }
+.link { color: var(--sage); font-size: 0.95rem; text-decoration: underline; text-underline-offset: 5px; }
+
+.placeholder {
+  position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-start;
+  padding: 1rem; font-size: 0.78rem; color: var(--muted);
+}
+
+.works { padding: 2rem 0 4rem; }
+.works-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 0.75rem; margin-bottom: 2.5rem; }
+.works-head h2 { font: 400 1.8rem var(--serif); margin: 0; }
+.works-head span { color: var(--muted); font-size: 0.9rem; }
+.gallery { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.25rem 1.5rem; }
+.frame { position: relative; background: var(--frame); margin: 0; }
+.frame figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.6rem; }
+.f1 { grid-column: 1 / span 7; aspect-ratio: 3 / 2; }
+.f2 { grid-column: 8 / span 5; aspect-ratio: 4 / 5; margin-top: 4rem; }
+.f3 { grid-column: 2 / span 4; aspect-ratio: 4 / 5; }
+.f4 { grid-column: 7 / span 6; aspect-ratio: 16 / 10; margin-top: 2rem; }
+.f5 { grid-column: 1 / span 12; aspect-ratio: 21 / 9; }
+
+.about { display: grid; grid-template-columns: 1fr 1.2fr; gap: 4rem; padding: 4rem 0; border-top: 1px solid var(--line); }
+.about h2 { font: 400 2rem var(--serif); margin: 0; }
+.about p { margin: 0 0 1.1rem; max-width: 56ch; }
+
+.book { padding: 4rem 0 5rem; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap; }
+.book h2 { font: 400 clamp(2rem, 4vw, 2.8rem)/1.1 var(--serif); margin: 0; max-width: 18ch; }
+.book .contact { font-size: 1.05rem; }
+.book .contact a { color: var(--sage); }
+
+footer.site { padding: 1.5rem 0 2.5rem; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; border-top: 1px solid var(--line); }
+
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 820px) {
+  .hero, .about { grid-template-columns: 1fr; gap: 2rem; }
+  .hero { padding-bottom: 3rem; }
+  .gallery { grid-template-columns: 1fr; }
+  .f1, .f2, .f3, .f4, .f5 { grid-column: 1 / -1; margin-top: 0; aspect-ratio: 4 / 5; }
+  nav.main { gap: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero .photo { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="site">
+  <a class="name" href="#">[Your name]</a>
+  <nav class="main" aria-label="Main">
+    <a href="#work">work</a>
+    <a href="#about">about</a>
+    <a href="#book">availability</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="top">
+    <figure class="photo" style="margin:0">
+      <div class="placeholder">Photograph: the first look, [venue, season]</div>
+    </figure>
+    <div class="intro">
+      <h1 id="top">Weddings, told quietly and in order.</h1>
+      <p>I photograph the parts of the day people remember later: the hands while the vows are read, the walk to the car, the meal that nobody sits down for. Most of the work is made with natural light.</p>
+      <a class="link" href="#work">See selected weddings</a>
+    </div>
+  </section>
+
+  <section class="works" id="work" aria-labelledby="work-h">
+    <div class="works-head">
+      <h2 id="work-h">Selected weddings</h2>
+      <span>[Years], [locations]</span>
+    </div>
+    <div class="gallery">
+      <figure class="frame f1">
+        <div class="placeholder">Photograph: ceremony, [venue]</div>
+        <figcaption>[Couple names], [month year], [venue]</figcaption>
+      </figure>
+      <figure class="frame f2">
+        <div class="placeholder">Photograph: portrait, [venue]</div>
+        <figcaption>[Couple names], [month year]</figcaption>
+      </figure>
+      <figure class="frame f3">
+        <div class="placeholder">Photograph: details</div>
+        <figcaption>[Couple names], [month year]</figcaption>
+      </figure>
+      <figure class="frame f4">
+        <div class="placeholder">Photograph: dinner, [venue]</div>
+        <figcaption>[Couple names], [month year], [venue]</figcaption>
+      </figure>
+      <figure class="frame f5">
+        <div class="placeholder">Photograph: wide view of the setting</div>
+        <figcaption>[Couple names], [month year], [venue]</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="about" id="about" aria-labelledby="about-h">
+    <h2 id="about-h">About</h2>
+    <div>
+      <p>I have photographed [number] weddings since [year], mostly across [region]. I work alone, with one camera body and two lenses, so I can stay out of the way during the ceremony.</p>
+      <p>Every couple receives the full set of edited images within [number] weeks, with a printed book included in the Full Day package. Other packages are listed on request.</p>
+    </div>
+  </section>
+
+  <section class="book" id="book" aria-labelledby="book-h">
+    <h2 id="book-h">Check whether I am free on your date.</h2>
+    <p class="contact">Email <a href="mailto:hello@example.com">hello@example.com</a> with your date and venue. I reply within two working days.</p>
+  </section>
+</main>
+
+<footer class="site">
+  <span>&copy; [Your name], [year]</span>
+  <span>Photographs are not to be reused without written permission.</span>
+</footer>
+
+</div>
+</body>
+</html>

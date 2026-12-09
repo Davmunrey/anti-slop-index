@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly active users by platform (sample data)</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; color: #333333; margin: 24px; background: #ffffff; }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  .sub { font-size: 13px; color: #666666; margin: 0 0 16px; }
+  .chart-wrap { position: relative; width: 100%; max-width: 900px; height: 460px; }
+  .source { font-size: 12px; color: #666666; margin-top: 12px; }
+</style>
+</head>
+<body>
+<h1>Weekly active users by platform, weeks 1 to 12</h1>
+<p class="sub">Users per week (count). Sample data for illustration, not measured usage.</p>
+<div class="chart-wrap"><canvas id="wau"></canvas></div>
+<p class="source">Source: sample data defined in this file, not product analytics.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+  const weeks = Array.from({ length: 12 }, (_, i) => `Week ${i + 1}`);
+
+  const web     = [4120, 4180, 4095, 4260, 4310, 4285, 4400, 4375, 4460, 4520, 4490, 4610];
+  const ios     = [2310, 2350, 2290, 2405, 2380, 2440, 2475, 2460, 2510, 2530, 2560, 2605];
+  const android = [3050, 3010, 3090, 3120, 3080, 3150, 3110, 3190, 3170, 3240, 3215, 3290];
+
+  const ACCENT = "#1F6FB2";
+  const DARK_GREY = "#4D4D4D";
+  const MID_GREY = "#9A9A9A";
+
+  // Direct labels at the end of each line replace the legend (three series).
+  const endLabels = {
+    id: "endLabels",
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      chart.data.datasets.forEach((ds, i) => {
+        const meta = chart.getDatasetMeta(i);
+        const last = meta.data[meta.data.length - 1];
+        if (!last) return;
+        ctx.save();
+        ctx.font = "13px Arial";
+        ctx.fillStyle = ds.borderColor;
+        ctx.textBaseline = "middle";
+        ctx.fillText(ds.label, last.x + 8, last.y);
+        ctx.restore();
+      });
+    }
+  };
+
+  new Chart(document.getElementById("wau"), {
+    type: "line",
+    data: {
+      labels: weeks,
+      datasets: [
+        { label: "Web", data: web, borderColor: ACCENT, backgroundColor: ACCENT,
+          borderWidth: 2.6, pointRadius: 3, tension: 0 },
+        { label: "iOS", data: ios, borderColor: DARK_GREY, backgroundColor: DARK_GREY,
+          borderWidth: 2, pointRadius: 3, tension: 0 },
+        { label: "Android", data: android, borderColor: MID_GREY, backgroundColor: MID_GREY,
+          borderWidth: 2, pointRadius: 3, tension: 0 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { right: 80 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: { mode: "index", intersect: false }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: "#333333" }
+        },
+        y: {
+          beginAtZero: true,
+          title: { display: true, text: "Users per week" },
+          grid: { color: "#E6E6E6" },
+          ticks: { color: "#333333", callback: (v) => v.toLocaleString() }
+        }
+      }
+    },
+    plugins: [endLabels]
+  });
+</script>
+</body>
+</html>

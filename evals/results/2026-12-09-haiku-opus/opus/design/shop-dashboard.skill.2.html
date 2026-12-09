@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview, shop admin</title>
+<!--
+Direction, recorded so the other admin screens can match it.
+Surface: a working tool, opened every day. Restraint and platform conventions: system font, no motion, no decoration.
+The owner comes here with three questions: are sales up or down, what still has to ship, and what is selling or
+  running out. The screen answers them in that order.
+Colour: grey and white neutrals carry structure. One blue (#1F5FBF, lighter in dark mode) for the bars, links and
+  focus. Green, amber and red appear only for state: change against the previous period, late or unpaid orders,
+  low or sold-out stock. Dark theme follows the system setting.
+Type: the system UI font, because this is an app screen and should feel native and load at once. One scale with
+  steps of 1.25. Tabular figures for every number.
+Layout: sidebar navigation; one band of four figures; revenue by day against the previous period's daily average,
+  with a sentence that says what the chart shows; orders not yet shipped, oldest first; top products with stock left.
+  No cards: sections are separated by space and single rules.
+Data: every figure, mark, state and count is drawn by the script from the DATA object. The values in it are examples
+  and the page says so. Replace DATA with the shop's own figures. Customer names are left out on purpose.
+Gaps left visible: the shop name, and the example-data notice until real data is connected.
+Not yet rendered or checked in a browser.
+-->
+<style>
+:root{
+  color-scheme:light dark;
+  --side:#F3F4F6;
+  --surface:#FFFFFF;
+  --ink:#1A1D21;
+  --ink-2:#596069;
+  --line:#E2E5E9;
+  --line-2:#C9CED5;
+  --accent:#1F5FBF;
+  --good:#1D7A45;
+  --warn:#9A5A00;
+  --bad:#B42318;
+  --t-xs:.75rem;--t-base:.9375rem;--t-h2:1.1875rem;--t-h1:1.5rem;--t-fig:1.875rem;
+  --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2.5rem;--s7:4rem;
+}
+@media (prefers-color-scheme:dark){
+  :root{--side:#121418;--surface:#1A1D22;--ink:#E8EAED;--ink-2:#A2A9B2;--line:#2B3037;--line-2:#3C434C;--accent:#6FA1F2;--good:#56B97F;--warn:#E3A54F;--bad:#F07B6F}
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--t-base);line-height:1.5;font-variant-numeric:tabular-nums}
+h1,h2,p,dl,dd{margin:0}
+a{color:var(--accent);text-underline-offset:.15em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:var(--s4);top:-4rem;z-index:5;background:var(--ink);color:var(--surface);padding:var(--s2) var(--s3)}
+.skip:focus{top:var(--s3)}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
+@media (min-width:900px){.app{grid-template-columns:13.5rem minmax(0,1fr)}}
+
+.side{background:var(--side);border-bottom:1px solid var(--line);padding:var(--s4) var(--s5)}
+@media (min-width:900px){.side{border-bottom:0;border-right:1px solid var(--line);padding:var(--s5) var(--s4)}}
+.side ul{list-style:none;margin:var(--s3) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2)}
+@media (min-width:900px){.side ul{flex-direction:column;margin-top:var(--s6)}}
+.side a{display:flex;justify-content:space-between;gap:var(--s3);padding:.4rem .6rem;border-radius:5px;color:var(--ink);text-decoration:none}
+.side a:hover{background:var(--line)}
+.side a[aria-current="page"]{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2);font-weight:600}
+.count{color:var(--ink-2);font-weight:400}
+
+.gap{display:inline-block;border:1px dashed var(--ink-2);border-radius:3px;padding:.1rem .45rem;color:var(--ink-2)}
+
+main{padding:var(--s5) clamp(1rem,3vw,2.5rem) var(--s7);max-width:84rem;min-width:0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:var(--s3) var(--s5);padding-bottom:var(--s5)}
+h1{font-size:var(--t-h1);line-height:1.2}
+.range{margin-top:var(--s1);color:var(--ink-2)}
+.example{font-size:var(--t-xs);color:var(--warn);border:1px dashed currentColor;border-radius:3px;padding:.3rem .55rem}
+
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+@media (min-width:1100px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--surface);padding:var(--s4) var(--s4) var(--s5)}
+.kpi dt{color:var(--ink-2)}
+.kpi .val{margin-top:var(--s1);font-size:var(--t-fig);font-weight:600;line-height:1.15;letter-spacing:-.01em}
+.kpi .note{margin-top:var(--s2);font-size:var(--t-xs)}
+.chg.good{color:var(--good)}
+.chg.bad{color:var(--bad)}
+.chg.flat{color:var(--ink-2)}
+
+.block{padding-top:var(--s6)}
+.block-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--s2) var(--s4);margin-bottom:var(--s3)}
+h2{font-size:var(--t-h2);line-height:1.25}
+.chart-note{margin-bottom:var(--s4);color:var(--ink-2);max-width:62ch}
+.key{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-size:var(--t-xs);color:var(--ink-2)}
+.key-bar{display:inline-block;width:.7rem;height:.7rem;background:var(--accent)}
+.key-line{display:inline-block;width:1.1rem;border-top:2px dashed var(--ink-2);margin-left:var(--s3)}
+.chart{min-height:200px}
+.chart svg{display:block;max-width:100%}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .bar{fill:var(--accent)}
+.chart .bar.partial{fill-opacity:.4}
+.chart .avg{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:5 4}
+.chart text{fill:var(--ink-2);font-size:12px}
+.chart .avglab{fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.daily{margin-top:var(--s4)}
+.daily summary{cursor:pointer;color:var(--accent);width:max-content}
+.daily table{margin-top:var(--s3);max-width:30rem}
+
+.split{display:grid;grid-template-columns:minmax(0,1fr);column-gap:var(--s6)}
+@media (min-width:1200px){.split{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+
+.data{width:100%;border-collapse:collapse}
+.data th,.data td{padding:.55rem .5rem;text-align:left;vertical-align:baseline;border-bottom:1px solid var(--line)}
+.data tr>:first-child{padding-left:0}
+.data tr>:last-child{padding-right:0}
+.data thead th{font-size:var(--t-xs);font-weight:600;color:var(--ink-2);border-bottom-color:var(--line-2)}
+.data tbody th{font-weight:500}
+.data .num{text-align:right}
+.state{white-space:nowrap}
+.state::before{content:"";display:inline-block;width:.5rem;height:.5rem;margin-right:.4rem;border-radius:50%;background:currentColor;vertical-align:.08em}
+.state.ok{color:var(--ink)}
+.state.ok::before{background:var(--ink-2)}
+.state.warn{color:var(--warn)}
+.state.bad{color:var(--bad)}
+.empty{padding:var(--s5) 0;border-block:1px solid var(--line);color:var(--ink-2)}
+@media (max-width:640px){.opt{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="side">
+    <p><span class="gap">Shop name</span></p>
+    <nav aria-label="Admin">
+      <ul>
+        <li><a href="#" aria-current="page">Overview</a></li>
+        <li><a href="#orders">Orders <span class="count" id="nav-count"></span></a></li>
+        <li><a href="#products">Products</a></li>
+        <li><a href="#">Customers</a></li>
+        <li><a href="#">Discounts</a></li>
+        <li><a href="#">Settings</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main id="main">
+    <header class="top">
+      <div>
+        <h1>Overview</h1>
+        <p class="range" id="range"></p>
+      </div>
+      <p class="example">Example data, not your shop’s</p>
+    </header>
+
+    <noscript><p class="empty">This overview draws its figures with JavaScript. Turn JavaScript on to see them.</p></noscript>
+
+    <section aria-labelledby="kpi-title">
+      <h2 id="kpi-title" class="sr-only">The last 30 days in figures</h2>
+      <dl class="kpis" id="kpis"></dl>
+    </section>
+
+    <section class="block" aria-labelledby="rev-title">
+      <div class="block-head">
+        <h2 id="rev-title">Revenue by day</h2>
+        <p class="key"><span class="key-bar" aria-hidden="true"></span>This period, today so far <span class="key-line" aria-hidden="true"></span>Previous 30 days, daily average</p>
+      </div>
+      <p class="chart-note" id="chart-note"></p>
+      <div class="chart" id="chart">
+        <svg id="chart-svg" role="img" aria-labelledby="chart-desc"></svg>
+        <p class="sr-only" id="chart-desc"></p>
+      </div>
+      <details class="daily">
+        <summary>Show daily figures</summary>
+        <table class="data">
+          <thead><tr><th scope="col">Day</th><th scope="col" class="num">Revenue</th><th scope="col" class="num">Orders</th></tr></thead>
+          <tbody id="daily-rows"></tbody>
+        </table>
+      </details>
+    </section>
+
+    <div class="split">
+      <section class="block" id="orders" aria-labelledby="ord-title">
+        <div class="block-head">
+          <h2 id="ord-title">Not shipped yet</h2>
+          <a href="#">All orders</a>
+        </div>
+        <div id="orders-body"></div>
+      </section>
+
+      <section class="block" id="products" aria-labelledby="prod-title">
+        <div class="block-head">
+          <h2 id="prod-title">Top products</h2>
+          <a href="#">All products</a>
+        </div>
+        <div id="products-body"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+// Example data. Replace with the shop's figures from your backend.
+// revenue and orders: one value per day for the last 30 days, oldest first; the last value is today so far.
+const DATA = {
+  currency: 'EUR',
+  revenue:     [412, 388, 520, 610, 702, 455, 398, 430, 365, 498, 655, 731, 470, 402, 380, 445, 512, 690, 812, 488, 420, 395, 468, 530, 702, 765, 510, 437, 401, 289],
+  orders:      [9, 8, 11, 13, 15, 10, 9, 9, 8, 11, 14, 16, 10, 9, 8, 10, 11, 15, 17, 11, 9, 9, 10, 12, 15, 16, 11, 10, 9, 6],
+  prevRevenue: [380, 350, 470, 560, 640, 420, 372, 401, 340, 455, 600, 680, 430, 380, 350, 402, 470, 640, 720, 450, 390, 360, 420, 480, 650, 700, 470, 400, 370, 355],
+  prevOrders:  [8, 8, 10, 12, 14, 9, 8, 9, 8, 10, 13, 15, 9, 8, 8, 9, 10, 14, 16, 10, 8, 8, 9, 11, 14, 15, 10, 9, 8, 8],
+  notShipped: [
+    { id: '1181', hoursAgo: 53, items: 3, total: 91.00,  delivery: 'Standard',   paid: true },
+    { id: '1186', hoursAgo: 26, items: 1, total: 24.00,  delivery: 'Collection', paid: false },
+    { id: '1189', hoursAgo: 7,  items: 4, total: 126.50, delivery: 'Standard',   paid: true },
+    { id: '1190', hoursAgo: 5,  items: 1, total: 32.00,  delivery: 'Express',    paid: true },
+    { id: '1192', hoursAgo: 1,  items: 2, total: 58.00,  delivery: 'Standard',   paid: true }
+  ],
+  products: [
+    { name: 'Stoneware mug, oat glaze',   units: 64, revenue: 1792, stock: 21 },
+    { name: 'Pour-over dripper',          units: 31, revenue: 1209, stock: 4 },
+    { name: 'Linen napkins, set of four', units: 27, revenue: 972,  stock: 38 },
+    { name: 'Serving bowl, 24 cm',        units: 15, revenue: 885,  stock: 9 },
+    { name: 'Bud vase, small',            units: 33, revenue: 726,  stock: 0 }
+  ]
+};
+const LATE_AFTER_HOURS = 48;
+const LOW_STOCK = 9;
+
+const sum = a => a.reduce((t, v) => t + v, 0);
+const moneyFormats = {};
+function money(v, digits = 0) {
+  if (!moneyFormats[digits]) {
+    moneyFormats[digits] = new Intl.NumberFormat(undefined, { style: 'currency', currency: DATA.currency, minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+  return moneyFormats[digits].format(v);
+}
+const count = new Intl.NumberFormat();
+const dayFmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
+const longDayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+
+const n = DATA.revenue.length;
+const days = DATA.revenue.map((_, i) => {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() - (n - 1 - i));
+  return d;
+});
+
+function ago(h) {
+  if (h < 1) return 'under an hour ago';
+  if (h < 24) return h + ' h ago';
+  const d = Math.floor(h / 24);
+  return d + (d === 1 ? ' day ago' : ' days ago');
+}
+function pctChange(now, before) { return before ? (now - before) / before * 100 : null; }
+function changeLine(pct) {
+  if (pct === null) return '<span class="chg flat">No earlier period to compare</span>';
+  if (Math.abs(pct) < 0.5) return '<span class="chg flat">Level with the previous 30 days</span>';
+  const a = Math.abs(pct).toFixed(1);
+  return pct > 0
+    ? `<span class="chg good"><span aria-hidden="true">▲ </span>Up ${a}% on the previous 30 days</span>`
+    : `<span class="chg bad"><span aria-hidden="true">▼ </span>Down ${a}% on the previous 30 days</span>`;
+}
+
+// Period
+document.getElementById('range').textContent =
+  `Last 30 days, ${dayFmt.format(days[0])} to ${dayFmt.format(days[n - 1])}. Today counts as far as it has gone.`;
+
+// Figures
+const rev = sum(DATA.revenue), prevRev = sum(DATA.prevRevenue);
+const ord = sum(DATA.orders), prevOrd = sum(DATA.prevOrders);
+const aov = ord ? rev / ord : 0, prevAov = prevOrd ? prevRev / prevOrd : 0;
+const paidWaiting = DATA.notShipped.filter(o => o.paid);
+const oldestPaid = paidWaiting.reduce((m, o) => Math.max(m, o.hoursAgo), 0);
+
+const figures = [
+  ['Revenue', money(rev), changeLine(pctChange(rev, prevRev))],
+  ['Orders', count.format(ord), changeLine(pctChange(ord, prevOrd))],
+  ['Average order', money(aov, 2), changeLine(pctChange(aov, prevAov))],
+  ['Paid, not shipped', count.format(paidWaiting.length),
+    paidWaiting.length
+      ? `<span class="chg ${oldestPaid > LATE_AFTER_HOURS ? 'bad' : 'flat'}">Oldest paid ${ago(oldestPaid)}</span>`
+      : '<span class="chg flat">Nothing waiting</span>']
+];
+document.getElementById('kpis').innerHTML = figures.map(([label, value, note]) =>
+  `<div class="kpi"><dt>${label}</dt><dd class="val">${value}</dd><dd class="note">${note}</dd></div>`
+).join('');
+
+// Navigation count
+if (DATA.notShipped.length) {
+  document.getElementById('nav-count').innerHTML = `${DATA.notShipped.length}<span class="sr-only"> not shipped</span>`;
+}
+
+// Chart summary
+const prevAvg = sum(DATA.prevRevenue) / DATA.prevRevenue.length;
+const bestValue = Math.max(...DATA.revenue);
+const bestIndex = DATA.revenue.indexOf(bestValue);
+const daysAbove = DATA.revenue.filter(v => v > prevAvg).length;
+const summary = `${daysAbove} of ${n} days beat the previous period’s daily average of ${money(prevAvg)}. Best day: ${longDayFmt.format(days[bestIndex])}, ${money(bestValue)}.`;
+document.getElementById('chart-note').textContent = summary;
+document.getElementById('chart-desc').textContent =
+  `Bar chart of revenue for each of the last ${n} days, with a dashed line at the previous period’s daily average. ${summary}`;
+
+// Chart
+const chartBox = document.getElementById('chart');
+const svg = document.getElementById('chart-svg');
+function niceStep(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const f = raw / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+}
+function drawChart(W) {
+  if (!W) return;
+  const H = W < 560 ? 200 : 260;
+  const m = { t: 16, r: 8, b: 28, l: 56 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const max = Math.max(...DATA.revenue, prevAvg) || 1;
+  const step = niceStep(max / 4);
+  const top = Math.ceil(max / step) * step;
+  const y = v => m.t + ih - (v / top) * ih;
+  const bw = iw / n;
+  const gap = Math.min(4, bw * 0.3);
+  let s = '';
+  for (let v = 0; v <= top + 1e-9; v += step) {
+    s += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/>`;
+    s += `<text x="${m.l - 8}" y="${y(v).toFixed(1)}" dy="0.32em" text-anchor="end">${money(v)}</text>`;
+  }
+  DATA.revenue.forEach((v, i) => {
+    const today = i === n - 1;
+    const x = m.l + i * bw + gap / 2;
+    s += `<rect class="bar${today ? ' partial' : ''}" x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${Math.max(1, bw - gap).toFixed(1)}" height="${(y(0) - y(v)).toFixed(1)}">` +
+         `<title>${longDayFmt.format(days[i])}${today ? ', so far' : ''}: ${money(v)} from ${DATA.orders[i]} orders</title></rect>`;
+  });
+  s += `<line class="avg" x1="${m.l}" x2="${W - m.r}" y1="${y(prevAvg).toFixed(1)}" y2="${y(prevAvg).toFixed(1)}"/>`;
+  s += `<text class="avglab" x="${W - m.r}" y="${(y(prevAvg) - 7).toFixed(1)}" text-anchor="end">${money(prevAvg)} a day before</text>`;
+  const every = W < 560 ? 14 : 7;
+  for (let i = n - 1; i >= 0; i -= every) {
+    const today = i === n - 1;
+    const x = today ? m.l + n * bw : m.l + i * bw + bw / 2;
+    s += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="${today ? 'end' : 'middle'}">${today ? 'Today' : dayFmt.format(days[i])}</text>`;
+  }
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', H);
+  svg.innerHTML = s;
+}
+let lastWidth = 0;
+new ResizeObserver(() => {
+  const w = Math.round(chartBox.clientWidth);
+  if (w !== lastWidth) { lastWidth = w; drawChart(w); }
+}).observe(chartBox);
+
+// Daily figures, newest first
+document.getElementById('daily-rows').innerHTML = days.map((d, i) => i).reverse().map(i =>
+  `<tr><th scope="row">${longDayFmt.format(days[i])}${i === n - 1 ? ', so far' : ''}</th><td class="num">${money(DATA.revenue[i])}</td><td class="num">${count.format(DATA.orders[i])}</td></tr>`
+).join('');
+
+// Orders not shipped, oldest first
+const open = [...DATA.notShipped].sort((a, b) => b.hoursAgo - a.hoursAgo);
+document.getElementById('orders-body').innerHTML = !open.length
+  ? '<p class="empty">Nothing waiting. Every order has shipped.</p>'
+  : `<table class="data"><thead><tr><th scope="col">Order</th><th scope="col">Placed</th><th scope="col" class="num opt">Items</th><th scope="col" class="num">Total</th><th scope="col" class="opt">Delivery</th><th scope="col">State</th></tr></thead><tbody>${
+      open.map(o => {
+        const [cls, label] = !o.paid ? ['warn', 'Awaiting payment']
+          : o.hoursAgo > LATE_AFTER_HOURS ? ['bad', 'Late'] : ['ok', 'Ready to ship'];
+        return `<tr><th scope="row"><a href="#order-${o.id}">#${o.id}</a></th><td>${ago(o.hoursAgo)}</td><td class="num opt">${o.items}</td><td class="num">${money(o.total, 2)}</td><td class="opt">${o.delivery}</td><td><span class="state ${cls}">${label}</span></td></tr>`;
+      }).join('')
+    }</tbody></table>`;
+
+// Top products by revenue
+const top = [...DATA.products].sort((a, b) => b.revenue - a.revenue);
+document.getElementById('products-body').innerHTML = !top.length
+  ? '<p class="empty">No sales in this period yet.</p>'
+  : `<table class="data"><thead><tr><th scope="col">Product</th><th scope="col" class="num opt">Sold</th><th scope="col" class="num">Revenue</th><th scope="col" class="num">In stock</th></tr></thead><tbody>${
+      top.map(p => {
+        const stock = p.stock === 0 ? '<span class="state bad">Sold out</span>'
+          : p.stock <= LOW_STOCK ? `<span class="state warn">${p.stock} left</span>`
+          : count.format(p.stock);
+        return `<tr><th scope="row"><a href="#">${p.name}</a></th><td class="num opt">${count.format(p.units)}</td><td class="num">${money(p.revenue)}</td><td class="num">${stock}</td></tr>`;
+      }).join('')
+    }</tbody></table>`;
+</script>
+</body>
+</html>

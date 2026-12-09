@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elena Marsh Photography - Wedding Photographer</title>
+<style>
+  :root {
+    --ink: #2b2623;
+    --muted: #7a6f67;
+    --cream: #faf6f0;
+    --sand: #efe6da;
+    --rose: #b98a7a;
+    --line: #e6dccf;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.7;
+  }
+  a { color: inherit; }
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 22px 48px;
+    background: rgba(250, 246, 240, 0.9);
+    backdrop-filter: blur(4px);
+  }
+  .logo { font-size: 1.1rem; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; }
+  .nav-links { display: flex; gap: 30px; font-family: system-ui, sans-serif; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .nav-links a { text-decoration: none; color: var(--muted); }
+  .nav-links a:hover { color: var(--ink); }
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 120px 24px 80px;
+    background: linear-gradient(180deg, var(--sand) 0%, var(--cream) 100%);
+  }
+  .hero .kicker {
+    font-family: system-ui, sans-serif; font-size: 0.75rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--rose); margin-bottom: 22px;
+  }
+  .hero h1 {
+    font-weight: 400; font-size: clamp(2.8rem, 7vw, 5.4rem); line-height: 1.05;
+    letter-spacing: -0.01em; margin-bottom: 18px;
+  }
+  .hero h1 em { color: var(--rose); }
+  .hero p { font-style: italic; color: var(--muted); font-size: 1.15rem; max-width: 520px; margin: 0 auto 36px; }
+  .hero .cta {
+    display: inline-block; padding: 14px 32px; border: 1px solid var(--ink);
+    text-decoration: none; font-family: system-ui, sans-serif; font-size: 0.8rem;
+    letter-spacing: 0.15em; text-transform: uppercase; transition: all 0.3s;
+  }
+  .hero .cta:hover { background: var(--ink); color: var(--cream); }
+  .gallery {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 12px;
+  }
+  .tile {
+    position: relative; overflow: hidden; aspect-ratio: 4 / 5;
+    background: linear-gradient(135deg, #d9c7b5, #b89b86);
+  }
+  .tile:nth-child(2) { background: linear-gradient(135deg, #e7dbcc, #c8a998); }
+  .tile:nth-child(3) { background: linear-gradient(135deg, #cdbba9, #9d8170); }
+  .tile:nth-child(4) { background: linear-gradient(135deg, #f0e6da, #c9b09b); }
+  .tile:nth-child(5) { background: linear-gradient(135deg, #bfa48f, #8c6e5d); }
+  .tile:nth-child(6) { background: linear-gradient(135deg, #e3d3c2, #b48f7c); }
+  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile figcaption {
+    position: absolute; left: 14px; bottom: 12px; color: #fff;
+    font-family: system-ui, sans-serif; font-size: 0.72rem; letter-spacing: 0.12em;
+    text-transform: uppercase; text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+  .tile:hover { filter: brightness(1.04); }
+  .intro {
+    max-width: 680px; margin: 110px auto; padding: 0 24px; text-align: center;
+  }
+  .intro h2 { font-weight: 400; font-size: 2.2rem; margin-bottom: 22px; }
+  .intro p { color: var(--muted); font-size: 1.05rem; margin-bottom: 14px; }
+  .divider { width: 48px; height: 1px; background: var(--rose); margin: 36px auto; }
+  .services {
+    background: var(--sand); padding: 96px 24px; text-align: center;
+  }
+  .services h2 { font-weight: 400; font-size: 2rem; margin-bottom: 52px; }
+  .service-grid {
+    max-width: 960px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px;
+  }
+  .service h3 { font-weight: 400; font-size: 1.35rem; margin-bottom: 10px; }
+  .service p { color: var(--muted); font-size: 0.97rem; }
+  .service .price {
+    font-family: system-ui, sans-serif; font-size: 0.8rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--rose); margin-top: 12px; display: block;
+  }
+  .quote {
+    padding: 110px 24px; text-align: center;
+  }
+  .quote blockquote {
+    font-size: 1.6rem; font-style: italic; max-width: 760px; margin: 0 auto 18px; line-height: 1.5;
+  }
+  .quote cite {
+    font-family: system-ui, sans-serif; font-style: normal; font-size: 0.8rem;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted);
+  }
+  .contact {
+    background: var(--ink); color: var(--cream); text-align: center; padding: 100px 24px;
+  }
+  .contact h2 { font-weight: 400; font-size: 2.2rem; margin-bottom: 14px; }
+  .contact p { color: #cbbfb3; margin-bottom: 34px; }
+  .contact a.button {
+    display: inline-block; padding: 14px 34px; border: 1px solid var(--cream);
+    color: var(--cream); text-decoration: none; font-family: system-ui, sans-serif;
+    font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  .contact a.button:hover { background: var(--cream); color: var(--ink); }
+  .contact .email { margin-top: 28px; font-family: system-ui, sans-serif; font-size: 0.9rem; color: #cbbfb3; }
+  footer {
+    text-align: center; padding: 28px; font-family: system-ui, sans-serif;
+    font-size: 0.75rem; letter-spacing: 0.1em; color: var(--muted); background: var(--ink);
+    border-top: 1px solid #3d3530;
+  }
+  @media (max-width: 760px) {
+    nav { padding: 18px 22px; }
+    .nav-links { gap: 16px; font-size: 0.7rem; }
+    .nav-links a:nth-child(n+3) { display: none; }
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .tile:nth-child(n+5) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#top" class="logo">Elena Marsh</a>
+  <div class="nav-links">
+    <a href="#gallery">Portfolio</a>
+    <a href="#about">About</a>
+    <a href="#services">Collections</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="kicker">Wedding &amp; Elopement Photography</div>
+  <h1>Quiet moments, <em>told</em> in light</h1>
+  <p>Documentary wedding photography for couples who want their day to feel like their own.</p>
+  <a href="#contact" class="cta">Check availability</a>
+</header>
+
+<section class="gallery" id="gallery" aria-label="Selected work">
+  <figure class="tile"><figcaption>Vineyard, Sonoma</figcaption></figure>
+  <figure class="tile"><figcaption>First look</figcaption></figure>
+  <figure class="tile"><figcaption>The vows</figcaption></figure>
+  <figure class="tile"><figcaption>Golden hour</figcaption></figure>
+  <figure class="tile"><figcaption>Reception</figcaption></figure>
+  <figure class="tile"><figcaption>Last dance</figcaption></figure>
+</section>
+
+<section class="intro" id="about">
+  <h2>Hello, I am Elena</h2>
+  <p>I have spent the last twelve years photographing weddings across the coast and the hills beyond. I am most interested in the small, unposed moments: a grandmother fixing a collar, two friends laughing before the first dance.</p>
+  <p>I work quietly and stay out of the way, so you can enjoy the day while I keep an honest record of it.</p>
+  <div class="divider"></div>
+  <p>Based in Northern California, travelling worldwide.</p>
+</section>
+
+<section class="services" id="services">
+  <h2>Collections</h2>
+  <div class="service-grid">
+    <div class="service">
+      <h3>The Intimate Day</h3>
+      <p>Six hours of coverage, a second shooter for the ceremony, and a curated gallery of 300 images.</p>
+      <span class="price">From $3,600</span>
+    </div>
+    <div class="service">
+      <h3>The Full Weekend</h3>
+      <p>Coverage from the rehearsal dinner through the morning after, with a printed album and online gallery.</p>
+      <span class="price">From $6,800</span>
+    </div>
+    <div class="service">
+      <h3>Elopement</h3>
+      <p>A relaxed two-hour session in the location of your choice, delivered as 80 edited images.</p>
+      <span class="price">From $1,400</span>
+    </div>
+  </div>
+</section>
+
+<section class="quote">
+  <blockquote>She made us forget the camera was there, and then gave us photos we still cannot stop looking at.</blockquote>
+  <cite>Hannah and Daniel, June wedding</cite>
+</section>
+
+<section class="contact" id="contact">
+  <h2>Let us talk about your day</h2>
+  <p>Tell me your date, your location and a few words about the day you imagine.</p>
+  <a href="#" class="button">Send an enquiry</a>
+  <div class="email">hello@elenamarsh.example</div>
+</section>
+
+<footer>
+  &copy; 2026 Elena Marsh Photography
+</footer>
+
+</body>
+</html>
