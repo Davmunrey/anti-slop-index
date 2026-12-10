@@ -1,0 +1,9 @@
+Cities should plant more street trees, and the strongest reason is heat. Asphalt and concrete absorb sunlight and release it at night, which makes dense districts warmer than the land around them. A tree shades the pavement beneath it and cools the air by releasing water through its leaves. Any pedestrian can feel the difference between a shaded and an unshaded sidewalk on a hot afternoon, and for older residents and children it affects whether walking to a shop or a school is safe during a heatwave.
+
+Trees also deal with rain. A paved street sends rainwater straight into the drains, and in heavy storms the drains overflow. Leaves catch part of the rainfall and roots let water into the soil, so a street with trees puts less water into the sewer system at once. Cities with combined sewers have a particular reason to care, since an overflow there carries untreated wastewater into rivers.
+
+Leaves also collect some of the particulate pollution from traffic. The effect is modest, and a tree is no substitute for fewer cars, but it comes at no extra cost once the tree is in the ground.
+
+Trees are not free. A planted tree needs watering in its first years, pruning, and eventually removal. Roots can lift pavement and crack sewer pipes, and a badly chosen species drops fruit or branches onto cars. A tree that dies in its first dry summer wastes the cost of planting it. These problems are the reason to plan the work: choose species suited to the local climate, plant them in pits large enough for the roots to spread, and put upkeep in the annual budget instead of treating planting as a one-time event.
+
+Planting should start in the districts with the least shade, since those are the streets where a new tree changes the most. A council that wants to begin can survey which streets have no canopy and fund the first years of watering in the same order that pays for the trees.
