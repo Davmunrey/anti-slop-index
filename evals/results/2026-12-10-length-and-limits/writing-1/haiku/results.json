@@ -1,0 +1,230 @@
+[
+  {
+    "domain": "writing",
+    "id": "blog-remote-work",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 397,
+    "top": [],
+    "file": "writing/blog-remote-work.skill.1.md"
+  },
+  {
+    "domain": "writing",
+    "id": "blog-remote-work",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 333,
+    "top": [],
+    "file": "writing/blog-remote-work.skill.2.md"
+  },
+  {
+    "domain": "writing",
+    "id": "blog-remote-work",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 365,
+    "top": [],
+    "file": "writing/blog-remote-work.skill.3.md"
+  },
+  {
+    "domain": "writing",
+    "id": "essay-city-trees",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 336,
+    "top": [],
+    "file": "writing/essay-city-trees.skill.1.md",
+    "notices": [
+      "W022 x2"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "essay-city-trees",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 294,
+    "top": [],
+    "file": "writing/essay-city-trees.skill.2.md"
+  },
+  {
+    "domain": "writing",
+    "id": "essay-city-trees",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 308,
+    "top": [],
+    "file": "writing/essay-city-trees.skill.3.md"
+  },
+  {
+    "domain": "writing",
+    "id": "explain-vector-db",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 270,
+    "top": [],
+    "file": "writing/explain-vector-db.skill.1.md"
+  },
+  {
+    "domain": "writing",
+    "id": "explain-vector-db",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 261,
+    "top": [],
+    "file": "writing/explain-vector-db.skill.2.md"
+  },
+  {
+    "domain": "writing",
+    "id": "explain-vector-db",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 298,
+    "top": [],
+    "file": "writing/explain-vector-db.skill.3.md"
+  },
+  {
+    "domain": "writing",
+    "id": "linkedin-launch",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 84,
+    "top": [],
+    "file": "writing/linkedin-launch.skill.1.md",
+    "notices": [
+      "W022 x4"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "linkedin-launch",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 83,
+    "top": [],
+    "file": "writing/linkedin-launch.skill.2.md",
+    "notices": [
+      "W022 x2"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "linkedin-launch",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 94,
+    "top": [],
+    "file": "writing/linkedin-launch.skill.3.md",
+    "notices": [
+      "W022 x4"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "product-description",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 91,
+    "top": [],
+    "file": "writing/product-description.skill.1.md",
+    "notices": [
+      "W022 x9"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "product-description",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 87,
+    "top": [],
+    "file": "writing/product-description.skill.2.md",
+    "notices": [
+      "W022 x4"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "product-description",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 89,
+    "top": [],
+    "file": "writing/product-description.skill.3.md",
+    "notices": [
+      "W022 x5"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "readme-intro",
+    "arm": "skill",
+    "run": 1,
+    "ext": "md",
+    "score": 0.0,
+    "size": 125,
+    "top": [],
+    "file": "writing/readme-intro.skill.1.md",
+    "notices": [
+      "W022 x8"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "readme-intro",
+    "arm": "skill",
+    "run": 2,
+    "ext": "md",
+    "score": 0.0,
+    "size": 109,
+    "top": [],
+    "file": "writing/readme-intro.skill.2.md",
+    "notices": [
+      "W022 x2"
+    ]
+  },
+  {
+    "domain": "writing",
+    "id": "readme-intro",
+    "arm": "skill",
+    "run": 3,
+    "ext": "md",
+    "score": 0.0,
+    "size": 112,
+    "top": [],
+    "file": "writing/readme-intro.skill.3.md",
+    "notices": [
+      "W022 x1"
+    ]
+  }
+]

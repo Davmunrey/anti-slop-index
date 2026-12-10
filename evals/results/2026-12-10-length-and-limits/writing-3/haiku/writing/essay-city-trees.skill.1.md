@@ -1,0 +1,11 @@
+Street trees are among the few pieces of infrastructure that get better with age. A water main wears down and a bus shelter gets tired, but a healthy tree planted along a curb shades more pavement each year it grows. Cities should plant more of them, and they should plan the planting as carefully as they plan the roads.
+
+The most direct benefit is shade. Asphalt and concrete absorb heat through the day and release it at night, which is one reason the centre of a dense district can run warmer than its outskirts. A canopy blocks sunlight from pavement and walls, and trees release water vapour through their leaves, which cools the air around them. The effect is local. A row of trees along a bus route helps the people waiting at the stop, while a park with no trees beside it does little for them.
+
+Trees also manage rain. Leaves and bark catch some rainfall before it reaches the ground, and roots open the soil so water can soak in rather than run into the drains. A street with mature trees sends less water into the sewer during a heavy storm. In an older city, where drains already run close to capacity, that reduces the load on the whole system.
+
+Trees also change how a street feels to the people who use it. Pedestrians walk further on a block that is cool and shaded. A tree-lined road gives drivers a visual edge that narrows the space and encourages slower speeds.
+
+The objection is cost. Trees need planting, watering in their first years, pruning, and eventually removal when they fail. Those costs are real, and a city that plants without budgeting for them will lose most of the trees within a few years. Planting is a one-time expense; maintenance is not. The answer is to choose species suited to each site and to work out soil volume and clearance from underground utilities before the first tree goes in, so that the tree survives the decades that make it worth having.
+
+Cities should start with the streets that have the least shade now and the most people on foot. Each tree added to that network is a small, lasting improvement. The city gets a cooler street, a drainage system under less strain and a place people want to walk, from a purchase that pays back slowly and keeps paying.
