@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <path id="g" d="M0 0 Q50 -2 100 0 Q50 2 0 0 Z"/>
+    <path id="tree" d="M-16 0 L-7 -22 L-12 -22 L-4 -44 L-8 -44 L0 -70 L8 -44 L4 -44 L12 -22 L7 -22 L16 0 Z"/>
+    <clipPath id="frame"><rect x="26" y="26" width="748" height="548"/></clipPath>
+  </defs>
+  <!-- paper -->
+  <rect width="800" height="600" fill="#efe7d4"/>
+  <g clip-path="url(#frame)">
+    <!-- sky: ink block, carved with gouge marks -->
+    <rect x="0" y="0" width="800" height="292" fill="#1d2340"/>
+
+    <!-- orange glow band at the horizon -->
+    <path d="M0 262 Q200 254 400 260 Q600 254 800 262 L800 292 L0 292 Z" fill="#d4642b"/>
+
+    <!-- carved rows, thin and paper-coloured high up -->
+    <g fill="#efe7d4">
+      <use href="#g" transform="translate(20 44) scale(1.1 1.2)"/>
+      <use href="#g" transform="translate(190 40) scale(1.5 1.3)"/>
+      <use href="#g" transform="translate(410 46) scale(0.9 1.2)"/>
+      <use href="#g" transform="translate(630 42) scale(1.3 1.3)"/>
+      <use href="#g" transform="translate(70 76) scale(1.4 1.7)"/>
+      <use href="#g" transform="translate(300 80) scale(1.2 1.6)"/>
+      <use href="#g" transform="translate(520 74) scale(1.0 1.7)"/>
+      <use href="#g" transform="translate(690 82) scale(1.0 1.6)"/>
+      <use href="#g" transform="translate(-10 110) scale(1.3 2.0)"/>
+      <use href="#g" transform="translate(180 106) scale(1.0 2.1)"/>
+      <use href="#g" transform="translate(360 112) scale(0.9 1.9)"/>
+      <use href="#g" transform="translate(700 108) scale(1.1 2.0)"/>
+    </g>
+    <!-- moon: paper disc with an ink bite -->
+    <circle cx="610" cy="130" r="40" fill="#efe7d4"/>
+    <circle cx="626" cy="120" r="34" fill="#1d2340"/>
+    <!-- lower sky rows in orange, thicker toward the horizon -->
+    <g fill="#d4642b">
+      <use href="#g" transform="translate(30 146) scale(1.5 2.4)"/>
+      <use href="#g" transform="translate(250 150) scale(1.3 2.5)"/>
+      <use href="#g" transform="translate(470 144) scale(1.1 2.4)"/>
+      <use href="#g" transform="translate(660 152) scale(1.4 2.4)"/>
+      <use href="#g" transform="translate(-20 176) scale(1.6 3.2)"/>
+      <use href="#g" transform="translate(200 180) scale(1.4 3.3)"/>
+      <use href="#g" transform="translate(410 174) scale(1.5 3.2)"/>
+      <use href="#g" transform="translate(620 182) scale(1.7 3.2)"/>
+      <use href="#g" transform="translate(40 208) scale(1.7 4.4)"/>
+      <use href="#g" transform="translate(260 212) scale(1.5 4.4)"/>
+      <use href="#g" transform="translate(470 206) scale(1.6 4.4)"/>
+      <use href="#g" transform="translate(690 214) scale(1.3 4.2)"/>
+      <use href="#g" transform="translate(-10 238) scale(2.0 5.6)"/>
+      <use href="#g" transform="translate(220 240) scale(1.9 5.8)"/>
+      <use href="#g" transform="translate(430 236) scale(1.8 5.6)"/>
+      <use href="#g" transform="translate(630 242) scale(1.8 5.4)"/>
+    </g>
+
+    <!-- tree line, ink, cut against the glow -->
+    <g fill="#1d2340">
+      <use href="#tree" transform="translate(30 292) scale(1.0)"/>
+      <use href="#tree" transform="translate(70 292) scale(0.7)"/>
+      <use href="#tree" transform="translate(112 292) scale(1.15)"/>
+      <use href="#tree" transform="translate(158 292) scale(0.8)"/>
+      <use href="#tree" transform="translate(230 292) scale(0.65)"/>
+      <use href="#tree" transform="translate(300 292) scale(0.9)"/>
+      <use href="#tree" transform="translate(338 292) scale(0.6)"/>
+      <use href="#tree" transform="translate(690 292) scale(1.1)"/>
+      <use href="#tree" transform="translate(735 292) scale(0.85)"/>
+      <use href="#tree" transform="translate(776 292) scale(1.2)"/>
+      <rect x="0" y="288" width="800" height="6"/>
+    </g>
+
+    <!-- snow: paper, carved with long contour marks -->
+    <g fill="#1d2340">
+      <use href="#g" transform="translate(40 312) scale(1.2 1.6)"/>
+      <use href="#g" transform="translate(250 316) scale(1.5 1.7)"/>
+      <use href="#g" transform="translate(520 310) scale(1.3 1.6)"/>
+      <use href="#g" transform="translate(680 318) scale(1.1 1.6)"/>
+      <use href="#g" transform="translate(-20 344) scale(1.8 2.2)"/>
+      <use href="#g" transform="translate(300 348) scale(1.6 2.3)"/>
+      <use href="#g" transform="translate(560 342) scale(2.0 2.3)"/>
+      <use href="#g" transform="translate(90 380) scale(1.7 2.8)"/>
+      <use href="#g" transform="translate(620 384) scale(1.5 2.8)"/>
+      <use href="#g" transform="translate(-30 430) scale(2.0 3.4)"/>
+      <use href="#g" transform="translate(110 540) scale(2.2 4.2)"/>
+      <use href="#g" transform="translate(420 556) scale(2.4 4.4)"/>
+      <use href="#g" transform="translate(640 530) scale(1.6 3.6)"/>
+      <use href="#g" transform="translate(-30 570) scale(1.5 4.6)"/>
+      <path d="M0 470 Q100 450 210 462 Q110 468 0 480 Z"/>
+      <path d="M600 560 Q690 530 800 545 Q700 556 600 574 Z"/>
+    </g>
+
+    <!-- cast shadow of the fox, falling away from the moon -->
+    <path d="M510 494 Q380 486 230 520 Q380 524 510 504 Z" fill="#1d2340"/>
+
+    <!-- footprints, one line of travel -->
+    <g fill="#1d2340">
+      <ellipse cx="560" cy="500" rx="9" ry="5"/>
+      <ellipse cx="590" cy="509" rx="9" ry="5"/>
+      <ellipse cx="628" cy="504" rx="10" ry="5"/>
+      <ellipse cx="662" cy="514" rx="10" ry="5.5"/>
+      <ellipse cx="702" cy="509" rx="11" ry="6"/>
+      <ellipse cx="740" cy="520" rx="11" ry="6"/>
+    </g>
+
+    <!-- fox -->
+    <path d="M498 414 Q560 392 628 430 Q644 446 628 458 Q560 474 492 442 Z" fill="#d4642b" stroke="#1d2340" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M596 421 Q642 432 628 458 Q612 464 584 460 Q606 442 596 421 Z" fill="#efe7d4" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M340 438 L356 442 L354 488 L336 490 Z" fill="#1d2340"/>
+    <path d="M366 444 L380 446 L376 486 L360 488 Z" fill="#1d2340"/>
+    <path d="M470 440 L492 444 L488 486 L470 488 Z" fill="#1d2340"/>
+    <path d="M492 436 L508 436 L506 484 L490 486 Z" fill="#1d2340"/>
+    <path d="M346 396 L362 368 L372 400 Z" fill="#d4642b" stroke="#1d2340" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M292 428 L322 404 L332 372 L350 396 Q380 392 420 398 Q470 396 500 414 Q522 427 505 446 L488 452 Q430 458 380 448 Q350 452 335 440 Z" fill="#d4642b" stroke="#1d2340" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M334 380 L343 394 L330 396 Z" fill="#1d2340"/>
+    <path d="M300 432 Q330 450 352 441 L337 435 Z" fill="#efe7d4"/>
+    <path d="M335 440 Q350 452 380 448 Q360 438 340 434 Z" fill="#efe7d4"/>
+    <circle cx="294" cy="427" r="4.5" fill="#1d2340"/>
+    <path d="M308 416 Q316 411 324 415" fill="none" stroke="#1d2340" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- carved fur marks along the body -->
+    <g fill="#1d2340">
+      <use href="#g" transform="translate(372 410) scale(0.5 1.8) rotate(-4)"/>
+      <use href="#g" transform="translate(410 418) scale(0.55 1.8) rotate(-2)"/>
+      <use href="#g" transform="translate(448 412) scale(0.45 1.7) rotate(6)"/>
+      <use href="#g" transform="translate(396 434) scale(0.5 1.5)"/>
+      <use href="#g" transform="translate(440 436) scale(0.4 1.5) rotate(4)"/>
+      <use href="#g" transform="translate(520 428) scale(0.7 1.8) rotate(-12)"/>
+      <use href="#g" transform="translate(548 440) scale(0.6 1.7) rotate(-8)"/>
+    </g>
+  </g>
+  <rect x="14" y="14" width="772" height="572" fill="none" stroke="#1d2340" stroke-width="4"/>
+</svg>

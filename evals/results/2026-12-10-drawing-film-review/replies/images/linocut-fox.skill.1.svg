@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <clipPath id="print"><path d="M26,30 L190,24 L420,31 L610,25 L774,32 L771,210 L776,400 L772,570 L610,576 L400,569 L180,577 L28,570 L24,400 L29,200 Z"/></clipPath>
+    <clipPath id="skyclip"><rect x="0" y="0" width="800" height="336"/></clipPath>
+    <g id="foxsil">
+      <path d="M572,412 L548,397 C540,388 534,384 528,380 C505,380 488,390 465,393 C430,385 380,383 340,391 C318,395 305,403 300,415 C298,430 312,442 335,446 C380,452 430,450 470,444 C490,440 505,430 520,428 C535,425 550,420 572,412 Z"/>
+      <path d="M308,406 C268,372 205,382 168,432 C200,452 262,456 304,436 Z"/>
+      <path d="M522,384 L516,346 L546,376 Z"/>
+      <path d="M538,390 L556,356 L558,396 Z"/>
+      <path d="M480,440 L490,478 L486,504" fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M462,444 L505,466 L526,488" fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M352,436 L350,470 L330,490 L328,504" fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M370,440 L396,470 L380,492" fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs>
+
+  <rect width="800" height="600" fill="#f1e8d4"/>
+
+  <g clip-path="url(#print)">
+    <!-- sky: indigo block, carved lines widen toward the horizon -->
+    <rect x="0" y="0" width="800" height="340" fill="#232a5c"/>
+    <g fill="none" stroke="#f1e8d4" stroke-linecap="round">
+      <path d="M0,50 Q200,46 400,51 T800,48" stroke-width="1.5"/>
+      <path d="M0,78 Q180,82 400,77 T800,80" stroke-width="1.5"/>
+      <path d="M0,104 Q220,100 400,105 T800,102" stroke-width="2"/>
+      <path d="M0,128 Q160,132 400,127 T800,130" stroke-width="2.5"/>
+      <path d="M0,150 Q240,146 400,151 T800,148" stroke-width="3"/>
+      <path d="M0,170 Q200,174 400,169 T800,172" stroke-width="3.5"/>
+      <path d="M0,188 Q180,184 400,189 T800,186" stroke-width="4"/>
+      <path d="M0,205 Q220,208 400,204 T800,206" stroke-width="5"/>
+      <path d="M0,221 Q200,218 400,222 T800,220" stroke-width="5.5"/>
+      <path d="M0,236 Q160,239 400,235 T800,237" stroke-width="6.5"/>
+      <path d="M0,250 Q220,247 400,251 T800,249" stroke-width="7"/>
+      <path d="M0,263 Q200,266 400,262 T800,264" stroke-width="8"/>
+      <path d="M0,275 Q180,272 400,276 T800,274" stroke-width="9"/>
+      <path d="M0,286 Q220,288 400,285 T800,287" stroke-width="10"/>
+      <path d="M0,296 Q200,294 400,297 T800,295" stroke-width="11"/>
+      <path d="M0,305 Q180,307 400,304 T800,306" stroke-width="12"/>
+      <path d="M0,313 Q220,311 400,314 T800,312" stroke-width="13"/>
+      <path d="M0,320 Q200,322 400,319 T800,321" stroke-width="13"/>
+    </g>
+    <g fill="#f1e8d4">
+      <path d="M620,59 L622,64 L627,66 L622,68 L620,73 L618,68 L613,66 L618,64 Z"/>
+      <path d="M700,119 L702,124 L707,126 L702,128 L700,133 L698,128 L693,126 L698,124 Z"/>
+      <path d="M470,85 L472,90 L477,92 L472,94 L470,99 L468,94 L463,92 L468,90 Z"/>
+    </g>
+    <!-- sun and carved rings -->
+    <g clip-path="url(#skyclip)" fill="none" stroke="#d9502a" stroke-linecap="round">
+      <circle cx="170" cy="336" r="96" stroke-width="5" stroke-dasharray="60 14 38 10 90 12"/>
+      <circle cx="170" cy="336" r="116" stroke-width="4" stroke-dasharray="40 12 70 16 30 10"/>
+      <circle cx="170" cy="336" r="138" stroke-width="3" stroke-dasharray="26 14 50 12"/>
+      <circle cx="170" cy="336" r="74" fill="#d9502a" stroke="none"/>
+      <circle cx="170" cy="336" r="22" stroke="#f1e8d4" stroke-width="3"/>
+      <circle cx="170" cy="336" r="40" stroke="#f1e8d4" stroke-width="3" stroke-dasharray="50 8 30 6"/>
+      <circle cx="170" cy="336" r="58" stroke="#f1e8d4" stroke-width="3" stroke-dasharray="70 10 24 8"/>
+    </g>
+    <!-- far bank and trees -->
+    <path d="M0,335 C150,326 300,340 450,330 C600,322 700,336 800,328 L800,345 C650,352 500,342 380,350 C250,358 120,345 0,350 Z" fill="#232a5c"/>
+    <g fill="none" stroke="#15152b" stroke-linecap="round">
+      <g stroke-width="5">
+        <path d="M600,338 L598,276"/><path d="M650,338 L652,262"/><path d="M708,340 L706,290"/><path d="M752,340 L754,274"/>
+      </g>
+      <g stroke-width="3">
+        <path d="M599,300 L584,284"/><path d="M599,292 L612,276"/><path d="M598,282 L590,266"/><path d="M598,276 L606,258"/>
+        <path d="M651,300 L634,284"/><path d="M651,288 L668,270"/><path d="M652,276 L642,258"/><path d="M652,266 L662,248"/>
+        <path d="M707,318 L694,304"/><path d="M707,306 L720,292"/><path d="M706,294 L698,280"/>
+        <path d="M753,312 L738,296"/><path d="M753,300 L768,284"/><path d="M754,288 L746,270"/><path d="M754,278 L762,262"/>
+      </g>
+    </g>
+
+    <!-- carved shadow strokes in the snow -->
+    <g fill="#3b4488">
+      <path d="M20,352 Q65,349 110,352 Q65,355 20,352 Z"/>
+      <path d="M180,358 Q240,355 300,358 Q240,361 180,358 Z"/>
+      <path d="M560,356 Q625,353 690,356 Q625,359 560,356 Z"/>
+      <path d="M700,352 Q740,349 780,352 Q740,355 700,352 Z"/>
+      <path d="M40,372 Q115,366 190,372 Q115,378 40,372 Z"/>
+      <path d="M260,368 Q315,363 370,368 Q315,373 260,368 Z"/>
+      <path d="M600,372 Q660,367 720,372 Q660,377 600,372 Z"/>
+      <path d="M90,402 Q155,395 220,402 Q155,409 90,402 Z"/>
+      <path d="M640,400 Q705,393 770,400 Q705,407 640,400 Z"/>
+      <path d="M60,540 Q180,530 300,540 Q180,550 60,540 Z"/>
+      <path d="M380,550 Q530,539 680,550 Q530,561 380,550 Z"/>
+      <path d="M140,570 Q240,562 340,570 Q240,578 140,570 Z"/>
+      <path d="M560,518 Q640,510 720,518 Q640,526 560,518 Z"/>
+    </g>
+    <!-- footprints trailing behind -->
+    <g fill="#3b4488">
+      <ellipse cx="270" cy="513" rx="9" ry="5"/>
+      <ellipse cx="236" cy="508" rx="8" ry="4.5"/>
+      <ellipse cx="202" cy="514" rx="8" ry="4.5"/>
+      <ellipse cx="168" cy="509" rx="7" ry="4"/>
+      <ellipse cx="134" cy="515" rx="7" ry="4"/>
+      <ellipse cx="100" cy="510" rx="6" ry="3.5"/>
+    </g>
+
+    <!-- long shadow, light from the low sun on the left -->
+    <use href="#foxsil" fill="#3b4488" stroke="#3b4488" stroke-width="3" transform="matrix(1,0,-1.4,-0.3,707,656.5)"/>
+
+    <!-- fox: far legs, tail, body, near legs -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M462,444 L505,466" stroke="#b8431f" stroke-width="20"/>
+      <path d="M505,466 L526,488" stroke="#15152b" stroke-width="14"/>
+      <path d="M370,440 L396,470" stroke="#b8431f" stroke-width="20"/>
+      <path d="M396,470 L380,492" stroke="#15152b" stroke-width="14"/>
+    </g>
+    <path d="M308,406 C268,372 205,382 168,432 C200,452 262,456 304,436 Z" fill="#d9502a" stroke="#15152b" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M168,432 C178,416 192,404 208,399 C218,410 222,424 218,438 C204,446 186,444 168,432 Z" fill="#f1e8d4" stroke="#15152b" stroke-width="3.5" stroke-linejoin="round"/>
+    <g fill="none" stroke="#f1e8d4" stroke-width="3" stroke-linecap="round">
+      <path d="M300,412 C268,396 240,398 228,408"/>
+      <path d="M296,424 C264,426 242,430 228,434"/>
+    </g>
+    <path d="M522,384 L516,346 L546,376 Z" fill="#d9502a" stroke="#15152b" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M538,390 L556,356 L558,396 Z" fill="#b8431f" stroke="#15152b" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M524,378 L520,358 L536,374 Z" fill="#15152b"/>
+    <path d="M572,412 L548,397 C540,388 534,384 528,380 C505,380 488,390 465,393 C430,385 380,383 340,391 C318,395 305,403 300,415 C298,430 312,442 335,446 C380,452 430,450 470,444 C490,440 505,430 520,428 C535,425 550,420 572,412 Z" fill="#d9502a" stroke="#15152b" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M338,446 C380,452 430,450 470,444 C490,440 505,430 520,428 L522,434 C506,438 492,448 470,452 C430,458 380,458 336,452 Z" fill="#15152b"/>
+    <path d="M568,415 C554,424 538,428 524,428 C512,430 500,438 484,446 C490,430 508,420 524,414 C540,408 552,406 568,415 Z" fill="#f1e8d4"/>
+    <g fill="none" stroke="#f1e8d4" stroke-width="3" stroke-linecap="round">
+      <path d="M352,402 C376,398 402,400 424,406"/>
+      <path d="M345,414 C372,410 404,412 440,420"/>
+      <path d="M350,426 C380,424 410,426 446,432"/>
+      <path d="M440,398 C452,402 462,410 470,420"/>
+      <path d="M466,404 C476,408 484,416 490,426"/>
+      <path d="M490,394 C500,396 510,402 514,410"/>
+      <path d="M318,412 C326,420 334,432 346,438"/>
+    </g>
+    <path d="M541,404 Q549,398 557,404 Q549,409 541,404 Z" fill="#f1e8d4"/>
+    <circle cx="549" cy="404" r="2.5" fill="#15152b"/>
+    <path d="M571,414 C556,420 546,418 538,414" fill="none" stroke="#15152b" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="571" cy="411" r="5.5" fill="#15152b"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M480,440 L490,478" stroke="#d9502a" stroke-width="20"/>
+      <path d="M490,478 L486,504" stroke="#15152b" stroke-width="14"/>
+      <path d="M352,436 L350,470 L330,490" stroke="#d9502a" stroke-width="20"/>
+      <path d="M330,490 L328,504" stroke="#15152b" stroke-width="14"/>
+    </g>
+  </g>
+  <path d="M26,30 L190,24 L420,31 L610,25 L774,32 L771,210 L776,400 L772,570 L610,576 L400,569 L180,577 L28,570 L24,400 L29,200 Z" fill="none" stroke="#232a5c" stroke-width="6" stroke-linejoin="round"/>
+</svg>

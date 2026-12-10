@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hash table collision with separate chaining</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #0e1621; overflow: hidden; font-family: "Segoe UI", -apple-system, Helvetica, Arial, sans-serif; color: #e8eef7; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center; }
+  h1 { position: absolute; left: 60px; top: 30px; margin: 0; font-size: 34px; font-weight: 600; }
+  #caption { position: absolute; left: 60px; right: 60px; bottom: 36px; height: 70px; font-size: 28px; color: #bcd; transition: opacity .3s; }
+  #caption b { color: #fbbf24; }
+  #key { position: absolute; left: 60px; top: 110px; width: 260px; }
+  #keybox { border: 2px solid #3b82f6; border-radius: 10px; padding: 14px 18px; font-size: 22px; color: #9cc3ff; opacity: 0; transition: opacity .4s; }
+  #keybox .k { font-size: 44px; color: #fff; font-weight: 700; }
+  #hashbox { margin-top: 22px; border: 2px dashed #64748b; border-radius: 10px; padding: 14px 18px; font-size: 22px; color: #cbd5e1; opacity: 0; transition: opacity .4s; }
+  #hashbox .r { font-size: 38px; color: #34d399; font-weight: 700; }
+  #table { position: absolute; left: 400px; top: 110px; }
+  .row { display: flex; align-items: center; height: 76px; }
+  .idx { width: 50px; font-size: 22px; color: #94a3b8; text-align: right; margin-right: 14px; }
+  .slot { width: 90px; height: 56px; border: 2px solid #475569; border-radius: 8px; background: #16202e; transition: all .4s; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #64748b; }
+  .slot.hit { border-color: #34d399; box-shadow: 0 0 0 4px rgba(52,211,153,.25); }
+  .slot.bad { border-color: #f87171; box-shadow: 0 0 0 4px rgba(248,113,113,.3); }
+  .chain { display: flex; align-items: center; }
+  .arrow { width: 40px; height: 4px; background: #94a3b8; position: relative; opacity: 0; transition: opacity .4s; margin-left: 2px; }
+  .arrow::after { content: ""; position: absolute; right: -2px; top: -6px; border-left: 12px solid #94a3b8; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+  .arrow.show { opacity: 1; }
+  .node { min-width: 90px; height: 56px; box-sizing: border-box; border: 2px solid #3b82f6; border-radius: 8px; background: #1e3a6a; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; opacity: 0; transform: scale(.6); transition: all .45s; padding: 0 10px; }
+  .node.show { opacity: 1; transform: none; }
+  .node.hit { border-color: #34d399; background: #14532d; }
+  .node.chk { border-color: #fbbf24; background: #5b4310; }
+  .node.col { background: #7c2d12; border-color: #f97316; }
+  .slot .t, .node .t { color: inherit; }
+  #flyer { position: absolute; padding: 10px 18px; border-radius: 8px; background: #2563eb; font-size: 24px; font-weight: 700; opacity: 0; z-index: 5; transition: all 1s ease; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <h1>Hash table with separate chaining</h1>
+  <div id="key">
+    <div id="keybox">key<br><span class="k" id="kv"></span></div>
+    <div id="hashbox">hash(key) mod 5<br><span class="r" id="hv"></span></div>
+  </div>
+  <div id="table"></div>
+  <div id="flyer"></div>
+  <div id="caption"></div>
+</div>
+<script>
+  var stage = document.getElementById('stage');
+  function fit() { var s = Math.min(innerWidth / 1280, innerHeight / 720); stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')'; }
+  fit(); addEventListener('resize', fit);
+
+  var N = 5, table = document.getElementById('table');
+  var slots = [], chains = [];
+  for (var i = 0; i < N; i++) {
+    var row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = '<div class="idx">' + i + '</div><div class="slot">empty</div><div class="chain"></div>';
+    table.appendChild(row);
+    slots.push(row.children[1]); chains.push(row.children[2]);
+  }
+  var cap = document.getElementById('caption'), kb = document.getElementById('keybox'), hb = document.getElementById('hashbox');
+  var kv = document.getElementById('kv'), hv = document.getElementById('hv');
+  function say(h) { cap.innerHTML = h; }
+  function key(k) { kv.textContent = k; kb.style.opacity = 1; }
+  function hash(v) { hv.textContent = v; hb.style.opacity = 1; }
+  function addNode(i, txt, cls) {
+    var c = chains[i];
+    var a = document.createElement('div'); a.className = 'arrow';
+    var n = document.createElement('div'); n.className = 'node'; n.textContent = txt;
+    c.appendChild(a); c.appendChild(n);
+    // slot itself is the head pointer
+    setTimeout(function () { a.classList.add('show'); n.classList.add('show'); if (cls) n.classList.add(cls); }, 30);
+    return n;
+  }
+  function setSlot(i, txt) { slots[i].textContent = txt; slots[i].style.color = '#e8eef7'; slots[i].style.background = '#1e3a6a'; slots[i].style.borderColor = '#3b82f6'; }
+  function mark(el, cls, on) { el.classList[on ? 'add' : 'remove'](cls); }
+
+  // Hashes (pre-computed): cat->2, dog->0, fox->2 (collision), owl->4
+  var steps = [
+    [300,  function () { say('A hash table has 5 buckets, numbered 0 to 4.'); }],
+    [2500, function () { key('"cat"'); say('Insert <b>"cat"</b>. First, hash the key.'); }],
+    [4000, function () { hash('2'); mark(slots[2], 'hit', 1); say('hash("cat") mod 5 = <b>2</b>. Bucket 2 is empty.'); }],
+    [5500, function () { setSlot(2, 'cat'); mark(slots[2], 'hit', 0); say('Store "cat" in bucket 2.'); }],
+    [7000, function () { key('"dog"'); hash('0'); mark(slots[0], 'hit', 1); say('"dog" hashes to <b>0</b>. Also empty.'); }],
+    [8500, function () { setSlot(0, 'dog'); mark(slots[0], 'hit', 0); }],
+    [9500, function () { key('"fox"'); hash('2'); mark(slots[2], 'bad', 1); say('Insert <b>"fox"</b>. It also hashes to <b>2</b>. Bucket 2 is taken: a collision.'); }],
+    [12000, function () { say('Separate chaining: do not overwrite. Link the new item after the old one.'); }],
+    [13500, function () { mark(slots[2], 'bad', 0); addNode(2, 'fox', 'col'); say('"fox" joins bucket 2 as the next node in its chain.'); }],
+    [15500, function () { key('"fox"'); say('Now look up <b>"fox"</b>. Hash it: bucket 2 again.'); mark(slots[2], 'hit', 1); }],
+    [17000, function () { mark(slots[2], 'hit', 0); mark(slots[2], 'bad', 1); say('First item is "cat". Not a match, so follow the link.'); }],
+    [18300, function () { mark(slots[2], 'bad', 0); var n = chains[2].querySelector('.node'); n.classList.remove('col'); n.classList.add('hit'); say('"fox" found. Cost: one hash plus a short walk down the chain.'); }]
+  ];
+  steps.forEach(function (s) { setTimeout(s[1], s[0]); });
+</script>
+</body>
+</html>

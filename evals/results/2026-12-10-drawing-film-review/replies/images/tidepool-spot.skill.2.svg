@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="water" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#6cc0b6"/>
+      <stop offset="1" stop-color="#1f6d78"/>
+    </linearGradient>
+    <clipPath id="poolclip">
+      <path d="M120,170 C150,90 330,70 470,95 C640,110 720,200 690,330 C670,450 560,520 410,520 C250,525 140,470 110,360 C95,300 100,230 120,170Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Rock shelf, lit from the upper left -->
+  <rect width="800" height="600" fill="#3a444e"/>
+  <polygon points="0,0 260,0 190,70 90,120 0,160" fill="#4d5964"/>
+  <polygon points="500,0 800,0 800,120 700,70" fill="#475360"/>
+  <polygon points="0,600 0,420 80,470 120,560 60,600" fill="#2a3239"/>
+  <polygon points="800,600 800,380 740,450 700,540 640,600" fill="#2a3239"/>
+  <g stroke="#1f262c" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M190,70 L250,40 L270,0"/>
+    <path d="M700,70 L740,100 L800,110"/>
+    <path d="M120,560 L170,590 L180,600"/>
+    <path d="M640,600 L670,560 L720,555"/>
+  </g>
+
+  <!-- Barnacle clusters, uneven -->
+  <g fill="#e9dfc6">
+    <circle cx="60" cy="72" r="9"/><circle cx="78" cy="60" r="7"/><circle cx="88" cy="80" r="11"/><circle cx="68" cy="90" r="6"/><circle cx="104" cy="66" r="5"/>
+    <circle cx="715" cy="62" r="8"/><circle cx="731" cy="74" r="11"/><circle cx="702" cy="80" r="6"/>
+    <circle cx="90" cy="506" r="10"/><circle cx="108" cy="520" r="7"/><circle cx="76" cy="524" r="6"/><circle cx="95" cy="534" r="5"/>
+    <circle cx="738" cy="520" r="9"/><circle cx="720" cy="538" r="6"/><circle cx="752" cy="540" r="7"/>
+  </g>
+  <g fill="#2c343c">
+    <circle cx="88" cy="80" r="4"/><circle cx="60" cy="72" r="3"/><circle cx="731" cy="74" r="4"/><circle cx="90" cy="506" r="3.5"/><circle cx="738" cy="520" r="3"/>
+  </g>
+
+  <!-- Limpets -->
+  <ellipse cx="618" cy="562" rx="26" ry="16" fill="#1f262c" opacity="0.6"/>
+  <ellipse cx="612" cy="555" rx="26" ry="18" fill="#9a8f7a"/>
+  <path d="M594,548 Q612,538 628,544" stroke="#d8cdb4" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="748" cy="176" rx="20" ry="13" fill="#1f262c" opacity="0.6"/>
+  <ellipse cx="742" cy="170" rx="20" ry="14" fill="#8a806c"/>
+  <path d="M728,165 Q742,157 754,162" stroke="#d8cdb4" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+  <!-- Pool -->
+  <path d="M120,170 C150,90 330,70 470,95 C640,110 720,200 690,330 C670,450 560,520 410,520 C250,525 140,470 110,360 C95,300 100,230 120,170Z" fill="url(#water)"/>
+
+  <g clip-path="url(#poolclip)">
+    <!-- shadow thrown by the upper-left rim into the water -->
+    <path d="M-50,-50 H850 V650 H-50Z M120,170 C150,90 330,70 470,95 C640,110 720,200 690,330 C670,450 560,520 410,520 C250,525 140,470 110,360 C95,300 100,230 120,170Z" fill="#0f3a45" opacity="0.55" fill-rule="evenodd" transform="translate(18,20)"/>
+    <!-- stones on the floor -->
+    <ellipse cx="170" cy="300" rx="26" ry="17" fill="#2c6d75"/>
+    <ellipse cx="615" cy="300" rx="30" ry="18" fill="#2c6d75"/>
+    <ellipse cx="420" cy="470" rx="24" ry="14" fill="#2c6d75"/>
+    <!-- starfish shadow -->
+    <polygon points="340,170 362,259 454,253 376,302 410,387 340,328 270,387 304,302 226,253 318,259" fill="#0f3a45" stroke="#0f3a45" stroke-width="12" stroke-linejoin="round" opacity="0.45" transform="translate(10,12)"/>
+    <!-- anemone shadow -->
+    <ellipse cx="566" cy="414" rx="58" ry="42" fill="#0f3a45" opacity="0.35"/>
+    <!-- crab shadow -->
+    <ellipse cx="224" cy="436" rx="68" ry="44" fill="#0f3a45" opacity="0.35"/>
+  </g>
+
+  <!-- Crab -->
+  <g stroke="#55602b" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M190,420 L165,435"/><path d="M192,430 L170,455"/><path d="M200,440 L185,465"/>
+    <path d="M240,420 L263,435"/><path d="M238,430 L260,455"/><path d="M230,440 L245,465"/>
+    <path d="M195,408 L180,386" stroke-width="7"/><path d="M235,408 L252,386" stroke-width="7"/>
+  </g>
+  <ellipse cx="177" cy="376" rx="13" ry="9" fill="#6d7436"/>
+  <ellipse cx="256" cy="376" rx="13" ry="9" fill="#6d7436"/>
+  <ellipse cx="215" cy="425" rx="30" ry="22" fill="#6d7436"/>
+  <ellipse cx="208" cy="419" rx="17" ry="11" fill="#8c9347"/>
+  <circle cx="207" cy="404" r="3" fill="#1f262c"/><circle cx="223" cy="404" r="3" fill="#1f262c"/>
+
+  <!-- Anemone -->
+  <g stroke="#d9577f" stroke-width="9" stroke-linecap="round">
+    <path d="M555,400 L601,400"/><path d="M555,400 L589,418"/><path d="M555,400 L587,438"/><path d="M555,400 L564,441"/>
+    <path d="M555,400 L549,435"/><path d="M555,400 L525,438"/><path d="M555,400 L520,419"/><path d="M555,400 L503,400"/>
+    <path d="M555,400 L521,384"/><path d="M555,400 L527,364"/><path d="M555,400 L546,367"/><path d="M555,400 L568,352"/>
+    <path d="M555,400 L582,368"/><path d="M555,400 L595,381"/>
+  </g>
+  <circle cx="555" cy="400" r="18" fill="#a63a5e"/>
+  <circle cx="551" cy="396" r="8" fill="#c24e72"/>
+
+  <!-- Starfish: the subject -->
+  <polygon points="340,170 362,259 454,253 376,302 410,387 340,328 270,387 304,302 226,253 318,259" fill="#e8742c" stroke="#e8742c" stroke-width="12" stroke-linejoin="round"/>
+  <g fill="#c95d1e" opacity="0.9">
+    <polygon points="340,290 340,170 362,259"/>
+    <polygon points="340,290 454,253 376,302"/>
+    <polygon points="340,290 410,387 340,328"/>
+    <polygon points="340,290 270,387 304,302"/>
+    <polygon points="340,290 226,253 318,259"/>
+  </g>
+  <g stroke="#8f3d10" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 6 5 6 12 6" fill="none">
+    <path d="M340,290 L340,185"/><path d="M340,290 L445,257"/><path d="M340,290 L404,372"/><path d="M340,290 L276,372"/><path d="M340,290 L235,257"/>
+  </g>
+
+  <!-- Surface ripples -->
+  <g stroke="#d6f0e6" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7">
+    <path d="M450,130 q40,-14 80,0"/>
+    <path d="M520,152 q30,-10 60,0"/>
+  </g>
+
+  <!-- Pool rim -->
+  <path d="M120,170 C150,90 330,70 470,95 C640,110 720,200 690,330 C670,450 560,520 410,520 C250,525 140,470 110,360 C95,300 100,230 120,170Z" fill="none" stroke="#1d262c" stroke-width="6"/>
+</svg>

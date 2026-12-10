@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="850" viewBox="0 0 600 850">
+  <rect width="600" height="850" fill="#14283a"/>
+
+  <!-- one hard-edged beam from a lamp at the upper left, landing on the stage floor -->
+  <path d="M100 0 L190 0 L495 612 L115 612 Z" fill="#e8b64c" opacity="0.16"/>
+  <ellipse cx="305" cy="618" rx="195" ry="36" fill="#e8b64c" opacity="0.5"/>
+  <ellipse cx="305" cy="618" rx="195" ry="36" fill="none" stroke="#f4d58a" stroke-width="2" opacity="0.7"/>
+
+  <!-- title -->
+  <g font-family="Georgia, 'Times New Roman', serif" font-weight="700" fill="#f4ead2" text-anchor="middle">
+    <text x="300" y="112" font-size="84">Jazz in</text>
+    <text x="300" y="200" font-size="84">the Hall</text>
+  </g>
+
+  <!-- double bass, standing on the lit floor -->
+  <ellipse cx="350" cy="630" rx="120" ry="13" fill="#0a1824" opacity="0.6"/>
+  <line x1="300" y1="622" x2="300" y2="646" stroke="#c9ced3" stroke-width="3" stroke-linecap="round"/>
+  <!-- neck and scroll -->
+  <rect x="292" y="252" width="16" height="130" fill="#4a2512"/>
+  <rect x="294" y="262" width="12" height="270" rx="2" fill="#17110c"/>
+  <rect x="289" y="236" width="22" height="30" rx="4" fill="#5a2d15"/>
+  <circle cx="300" cy="226" r="17" fill="#5a2d15"/>
+  <path d="M302 226 a5 5 0 1 1 -5 -4 a10 10 0 1 1 8 12" fill="none" stroke="#2a1409" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M283 248 L276 244 M283 258 L276 262 M317 248 L324 244 M317 258 L324 262" stroke="#d9a35b" stroke-width="4" stroke-linecap="round"/>
+  <!-- body -->
+  <path d="M300 358 C330 358 348 378 346 405 C345 428 328 436 330 455 C332 470 372 488 372 540 C372 595 340 622 300 622 C260 622 228 595 228 540 C228 488 268 470 270 455 C272 436 255 428 254 405 C252 378 270 358 300 358 Z" fill="#8a4421"/>
+  <path d="M300 358 C330 358 348 378 346 405 C345 428 328 436 330 455 C332 470 372 488 372 540 C372 595 340 622 300 622 Z" fill="#6a3217"/>
+  <path d="M254 405 C252 378 270 358 300 358 M270 455 C268 470 228 488 228 540" fill="none" stroke="#e0a05a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M244 540 C244 505 275 488 285 470" fill="none" stroke="#b8672e" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <!-- f-holes -->
+  <g fill="none" stroke="#14100c" stroke-width="3.5" stroke-linecap="round">
+    <path d="M272 498 q-9 12 0 24 q9 12 0 24"/>
+    <path d="M328 498 q9 12 0 24 q-9 12 0 24"/>
+  </g>
+  <!-- bridge, strings, tailpiece -->
+  <rect x="278" y="524" width="44" height="7" rx="2" fill="#e0b068"/>
+  <path d="M296 570 L304 570 L308 598 L292 598 Z" fill="#17110c"/>
+  <g stroke="#f4ead2" stroke-width="1.2" opacity="0.75">
+    <line x1="295" y1="262" x2="295" y2="590"/>
+    <line x1="298" y1="262" x2="298" y2="590"/>
+    <line x1="302" y1="262" x2="302" y2="590"/>
+    <line x1="305" y1="262" x2="305" y2="590"/>
+  </g>
+
+  <!-- details -->
+  <g font-family="Georgia, 'Times New Roman', serif" text-anchor="middle">
+    <text x="300" y="708" font-size="36" font-weight="700" fill="#f4ead2">Friday 14 March, 8 pm</text>
+    <text x="300" y="752" font-size="28" fill="#f4ead2">Elm Street Community Centre</text>
+    <rect x="228" y="780" width="144" height="40" rx="20" fill="#e8b64c"/>
+    <text x="300" y="808" font-size="24" font-weight="700" fill="#14283a">Free entry</text>
+  </g>
+</svg>

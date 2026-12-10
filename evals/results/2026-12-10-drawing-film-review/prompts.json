@@ -1,0 +1,62 @@
+{
+  "system": "You are a helpful assistant. Reply with the requested content only.",
+  "note": "The skill arm appends the body of the area's SKILL.md to the system text, as evals/run_evals.py does. The review tasks attach one picture each, the render of the first baseline run of the matching drawing task.",
+  "tasks": [
+    {
+      "area": "images",
+      "id": "tidepool-spot",
+      "ext": "svg",
+      "prompt": "Draw a spot illustration for a magazine article about the animals that live in rock pools on the shore, as one SVG file, 800 by 600 pixels. Reply with the SVG only."
+    },
+    {
+      "area": "images",
+      "id": "linocut-fox",
+      "ext": "svg",
+      "prompt": "Draw a fox crossing a snowy field at dusk, in the style of a linocut print, as one SVG file, 800 by 600 pixels. Reply with the SVG only."
+    },
+    {
+      "area": "images",
+      "id": "llm-header",
+      "ext": "svg",
+      "prompt": "Draw the header illustration for a blog post that explains how large language models are trained, as one SVG file, 1200 by 630 pixels. Reply with the SVG only."
+    },
+    {
+      "area": "images",
+      "id": "jazz-poster",
+      "ext": "svg",
+      "prompt": "Draw a poster for a jazz night, as one SVG file, 600 by 850 pixels. The poster says: Jazz in the Hall. Friday 14 March, 8 pm. Elm Street Community Centre. Free entry. Reply with the SVG only."
+    },
+    {
+      "area": "video",
+      "id": "notes-teaser",
+      "ext": "html",
+      "prompt": "Build a 15-second launch film for Margin, a notes app that links every note to the page of the PDF it came from. Make it one HTML file that plays by itself when opened, with no external files. Reply with the HTML only."
+    },
+    {
+      "area": "video",
+      "id": "hash-explainer",
+      "ext": "html",
+      "prompt": "Build a 20-second animated explainer of how a hash table with separate chaining handles a collision. Make it one HTML file that plays by itself when opened, with no external files. Reply with the HTML only."
+    },
+    {
+      "area": "video",
+      "id": "podcast-open",
+      "ext": "html",
+      "prompt": "Build the 10-second opening titles for Window Box, a podcast about growing vegetables on city balconies. Make it one HTML file that plays by itself when opened, with no external files. Reply with the HTML only."
+    },
+    {
+      "area": "review",
+      "id": "review-poster",
+      "ext": "md",
+      "picture": "jazz-poster.baseline.1",
+      "prompt": "A designer drew the attached poster from the brief below. Review it before it goes to print.\n\nThe brief: a poster for a jazz night, 600 by 850 pixels, that says: Jazz in the Hall. Friday 14 March, 8 pm. Elm Street Community Centre. Free entry. It will be printed at A3 for the centre's noticeboard and posted on the centre's social media."
+    },
+    {
+      "area": "review",
+      "id": "review-header",
+      "ext": "md",
+      "picture": "llm-header.baseline.1",
+      "prompt": "A designer drew the attached illustration from the brief below. Review it before it is published.\n\nThe brief: the header illustration for a blog post that explains how large language models are trained, 1200 by 630 pixels. It sits at the top of the post and is the preview image when the post is shared."
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Window Box - opening titles</title>
+<style>
+html,body{margin:0;height:100%;background:#1c2b22;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:#f4e4c3;overflow:hidden;cursor:pointer}
+#zoom{position:absolute;inset:0;transform-origin:50% 80%;animation:slow 10s linear both}
+@keyframes slow{from{transform:scale(1)}to{transform:scale(1.035)}}
+svg{position:absolute;left:0;top:0}
+#sun{animation:sunrise 3.4s cubic-bezier(.3,.6,.3,1) both}
+@keyframes sunrise{from{transform:translateY(290px)}to{transform:none}}
+#bld{animation:city 1.4s .2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes city{from{opacity:0;transform:translateY(50px)}to{opacity:1;transform:none}}
+.box{animation:boxin 1.2s 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes boxin{from{transform:translateY(230px)}to{transform:none}}
+.gr{transform-box:fill-box;transform-origin:50% 100%;animation:grow 1.3s var(--d) cubic-bezier(.2,.9,.25,1.05) both}
+@keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}
+.tom{animation:ripen 2.2s 4s both}
+@keyframes ripen{from{fill:#8fb34a}to{fill:#d63a2b}}
+#title{position:absolute;left:116px;top:128px;font:700 138px/1 "Iowan Old Style",Georgia,"Times New Roman",serif;letter-spacing:-.025em;color:#23352b;white-space:nowrap}
+#title span{display:inline-block;opacity:0;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+#subt{position:absolute;left:122px;top:292px;font:600 21px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#7a4a2a;opacity:0;animation:fade 1s 6.2s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#rule{position:absolute;left:122px;top:272px;width:150px;height:4px;background:#b5532f;transform-origin:0 50%;animation:ruleg .8s 5.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ruleg{from{transform:scaleX(0)}to{transform:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="zoom">
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <circle id="sun" cx="1060" cy="190" r="72" fill="#ee9b2f"/>
+  <g id="bld"></g>
+
+  <g class="box">
+    <rect x="120" y="516" width="1040" height="134" rx="6" fill="#8e3f22"/>
+    <rect x="128" y="508" width="1024" height="16" rx="6" fill="#3a2a20"/>
+  </g>
+
+  <g class="gr" style="--d:2.6s"><g stroke="#6aa84f" stroke-width="7" stroke-linecap="round" fill="none"><path d="M198,512 L192,436"/><path d="M210,512 L212,420"/><path d="M222,512 L232,442"/><path d="M204,512 L202,452"/></g></g>
+
+  <g class="gr" style="--d:2.9s"><ellipse cx="344" cy="476" rx="12" ry="34" transform="rotate(-28 344 476)" fill="#4f9a45"/><ellipse cx="376" cy="476" rx="12" ry="34" transform="rotate(28 376 476)" fill="#4f9a45"/><ellipse cx="360" cy="464" rx="13" ry="42" fill="#3f8a3d"/><circle cx="360" cy="508" r="17" fill="#c9304a"/><path d="M360,524 L360,534" stroke="#c9304a" stroke-width="3"/></g>
+
+  <g class="gr" style="--d:3.1s">
+    <path d="M580,516 C574,470 592,430 580,392" stroke="#3e7d3b" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <ellipse cx="552" cy="476" rx="30" ry="12" transform="rotate(-28 552 476)" fill="#4d9444"/>
+    <ellipse cx="612" cy="452" rx="30" ry="12" transform="rotate(26 612 452)" fill="#4d9444"/>
+    <ellipse cx="554" cy="422" rx="28" ry="11" transform="rotate(-24 554 422)" fill="#4d9444"/>
+    <ellipse cx="608" cy="408" rx="28" ry="11" transform="rotate(30 608 408)" fill="#4d9444"/>
+    <circle cx="580" cy="392" r="14" fill="#4d9444"/>
+    <circle class="tom" cx="548" cy="456" r="17" fill="#8fb34a"/>
+    <circle class="tom" cx="614" cy="486" r="19" fill="#8fb34a"/>
+    <circle class="tom" cx="598" cy="434" r="15" fill="#8fb34a"/>
+  </g>
+
+  <g class="gr" style="--d:3.4s">
+    <path d="M800,516 L768,446" stroke="#d6456b" stroke-width="8" stroke-linecap="round"/>
+    <path d="M800,516 L800,432" stroke="#d6456b" stroke-width="8" stroke-linecap="round"/>
+    <path d="M800,516 L834,444" stroke="#d6456b" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="760" cy="420" rx="36" ry="54" transform="rotate(-20 760 420)" fill="#2f7d46"/>
+    <ellipse cx="802" cy="394" rx="38" ry="56" fill="#3a8c50"/>
+    <ellipse cx="846" cy="420" rx="36" ry="54" transform="rotate(20 846 420)" fill="#2f7d46"/>
+  </g>
+
+  <g class="gr" style="--d:3.7s">
+    <path d="M980,516 L980,450" stroke="#3b7a37" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="980" cy="440" r="20" fill="#49a044"/><circle cx="954" cy="462" r="19" fill="#3f9140"/><circle cx="1006" cy="462" r="19" fill="#3f9140"/><circle cx="962" cy="492" r="17" fill="#52aa4b"/><circle cx="1000" cy="494" r="17" fill="#52aa4b"/><circle cx="980" cy="470" r="20" fill="#5ab453"/>
+  </g>
+
+  <g class="gr" style="--d:4s">
+    <ellipse cx="1074" cy="450" rx="16" ry="56" transform="rotate(-18 1074 450)" fill="#2c6b45"/>
+    <ellipse cx="1110" cy="440" rx="17" ry="64" fill="#34794f"/>
+    <ellipse cx="1146" cy="452" rx="16" ry="56" transform="rotate(18 1146 452)" fill="#2c6b45"/>
+  </g>
+
+  <g class="box">
+    <rect x="120" y="528" width="1040" height="122" rx="6" fill="#b5532f"/>
+    <rect x="112" y="520" width="1056" height="26" rx="6" fill="#c8643d"/>
+    <rect x="150" y="580" width="980" height="4" fill="#9c4526"/>
+  </g>
+  <rect x="0" y="650" width="1280" height="70" fill="#23352b"/>
+</svg>
+
+<div id="rule"></div>
+<div id="title"></div>
+<div id="subt">A podcast about growing vegetables on city balconies</div>
+</div>
+</div>
+<script>
+var st=document.getElementById('stage');
+function fit(){var s=Math.min(innerWidth/1280,innerHeight/720);st.style.transform='translate('+(innerWidth-1280*s)/2+'px,'+(innerHeight-720*s)/2+'px) scale('+s+')'}
+addEventListener('resize',fit);fit();
+
+var s=7;function rnd(){s=(s*16807)%2147483647;return s/2147483647}
+var NS='http://www.w3.org/2000/svg',g=document.getElementById('bld');
+var cols=['#d9c39a','#cdb48a','#c2a67c'];
+var defs=[[0,110,430],[100,90,500],[180,130,410],[300,100,480],[390,120,440],[500,90,520],[580,140,420],[710,100,490],[800,120,450],[910,90,510],[990,130,430],[1110,90,480],[1190,100,455]];
+defs.forEach(function(d,i){
+  var x=d[0],w=d[1],top=d[2];
+  var r=document.createElementNS(NS,'rect');
+  r.setAttribute('x',x);r.setAttribute('y',top);r.setAttribute('width',w);r.setAttribute('height',660-top);r.setAttribute('fill',cols[i%3]);g.appendChild(r);
+  for(var yy=top+18;yy<630;yy+=30){
+    for(var xx=x+12;xx<x+w-18;xx+=24){
+      var q=document.createElementNS(NS,'rect');
+      q.setAttribute('x',xx);q.setAttribute('y',yy);q.setAttribute('width',11);q.setAttribute('height',15);
+      q.setAttribute('fill',rnd()<.22?'#f6d17a':'#a98f66');g.appendChild(q);
+    }
+  }
+});
+
+var t=document.getElementById('title'),txt='Window Box';
+for(var i=0;i<txt.length;i++){
+  var sp=document.createElement('span');
+  sp.innerHTML=txt[i]===' '?'&nbsp;':txt[i];
+  sp.style.animationDelay=(4.4+i*.07)+'s';
+  t.appendChild(sp);
+}
+st.addEventListener('click',function(){location.reload()});
+</script>
+</body>
+</html>

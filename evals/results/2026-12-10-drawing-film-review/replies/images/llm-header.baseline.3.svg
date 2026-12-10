@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101935"/>
+      <stop offset="1" stop-color="#2a1d5c"/>
+    </linearGradient>
+    <linearGradient id="loss" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff7a59"/>
+      <stop offset="1" stop-color="#5eead4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g stroke="#ffffff" stroke-opacity="0.06" stroke-width="1">
+    <path d="M0 105H1200M0 210H1200M0 315H1200M0 420H1200M0 525H1200"/>
+    <path d="M200 0V630M400 0V630M600 0V630M800 0V630M1000 0V630"/>
+  </g>
+
+  <g font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#c7d2fe">
+    <rect x="60" y="120" width="200" height="40" rx="8" fill="#ffffff" fill-opacity="0.08" stroke="#8da2fb"/>
+    <text x="78" y="146">The cat sat on the</text>
+    <rect x="60" y="180" width="200" height="40" rx="8" fill="#ffffff" fill-opacity="0.08" stroke="#8da2fb"/>
+    <text x="78" y="206">Once upon a time,</text>
+    <rect x="60" y="240" width="200" height="40" rx="8" fill="#ffffff" fill-opacity="0.08" stroke="#8da2fb"/>
+    <text x="78" y="266">def add(a, b): return</text>
+    <rect x="60" y="300" width="200" height="40" rx="8" fill="#ffffff" fill-opacity="0.08" stroke="#8da2fb"/>
+    <text x="78" y="326">The capital of France</text>
+    <rect x="60" y="360" width="200" height="40" rx="8" fill="#ffffff" fill-opacity="0.08" stroke="#8da2fb"/>
+    <text x="78" y="386">E = m c</text>
+    <text x="60" y="440" fill="#8da2fb" font-size="14">text from the web, books, code</text>
+  </g>
+
+  <g stroke="#8da2fb" stroke-opacity="0.5" stroke-width="2" fill="none">
+    <path d="M260 140 C320 140 330 180 380 180"/>
+    <path d="M260 200 C320 200 330 220 380 220"/>
+    <path d="M260 260 C320 260 330 260 380 260"/>
+    <path d="M260 320 C320 320 330 300 380 300"/>
+    <path d="M260 380 C320 380 330 340 380 340"/>
+  </g>
+
+  <g>
+    <g stroke="#6366f1" stroke-opacity="0.45" stroke-width="2">
+      <path d="M420 160L560 130M420 160L560 210M420 160L560 290M420 160L560 370M420 160L560 450"/>
+      <path d="M420 240L560 130M420 240L560 210M420 240L560 290M420 240L560 370M420 240L560 450"/>
+      <path d="M420 320L560 130M420 320L560 210M420 320L560 290M420 320L560 370M420 320L560 450"/>
+      <path d="M420 400L560 130M420 400L560 210M420 400L560 290M420 400L560 370M420 400L560 450"/>
+      <path d="M420 480L560 130M420 480L560 210M420 480L560 290M420 480L560 370M420 480L560 450"/>
+      <path d="M560 130L700 160M560 130L700 240M560 130L700 320M560 130L700 400M560 130L700 480"/>
+      <path d="M560 210L700 160M560 210L700 240M560 210L700 320M560 210L700 400M560 210L700 480"/>
+      <path d="M560 290L700 160M560 290L700 240M560 290L700 320M560 290L700 400M560 290L700 480"/>
+      <path d="M560 370L700 160M560 370L700 240M560 370L700 320M560 370L700 400M560 370L700 480"/>
+      <path d="M560 450L700 160M560 450L700 240M560 450L700 320M560 450L700 400M560 450L700 480"/>
+    </g>
+    <g fill="#a5b4fc" stroke="#e0e7ff" stroke-width="2">
+      <circle cx="420" cy="160" r="14"/><circle cx="420" cy="240" r="14"/><circle cx="420" cy="320" r="14"/><circle cx="420" cy="400" r="14"/><circle cx="420" cy="480" r="14"/>
+    </g>
+    <g fill="#818cf8" stroke="#e0e7ff" stroke-width="2">
+      <circle cx="560" cy="130" r="14"/><circle cx="560" cy="210" r="14"/><circle cx="560" cy="290" r="14"/><circle cx="560" cy="370" r="14"/><circle cx="560" cy="450" r="14"/>
+    </g>
+    <g fill="#c4b5fd" stroke="#e0e7ff" stroke-width="2">
+      <circle cx="700" cy="160" r="14"/><circle cx="700" cy="240" r="14"/><circle cx="700" cy="320" r="14"/><circle cx="700" cy="400" r="14"/><circle cx="700" cy="480" r="14"/>
+    </g>
+    <text x="560" y="520" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#c7d2fe">billions of weights</text>
+  </g>
+
+  <g stroke="#8da2fb" stroke-opacity="0.5" stroke-width="2" fill="none">
+    <path d="M714 200 C760 200 760 240 800 240"/>
+    <path d="M714 320 C760 320 760 300 800 300"/>
+  </g>
+  <g font-family="Helvetica, Arial, sans-serif">
+    <rect x="800" y="210" width="160" height="120" rx="10" fill="#ffffff" fill-opacity="0.08" stroke="#5eead4"/>
+    <text x="820" y="240" font-size="14" fill="#99f6e4">next word guess</text>
+    <rect x="820" y="254" width="120" height="10" rx="3" fill="#5eead4" fill-opacity="0.9"/>
+    <rect x="820" y="272" width="70" height="10" rx="3" fill="#5eead4" fill-opacity="0.6"/>
+    <rect x="820" y="290" width="40" height="10" rx="3" fill="#5eead4" fill-opacity="0.4"/>
+    <rect x="820" y="308" width="20" height="10" rx="3" fill="#5eead4" fill-opacity="0.25"/>
+  </g>
+
+  <g stroke="#ff7a59" stroke-width="2" fill="none" stroke-dasharray="6 6" stroke-opacity="0.8">
+    <path d="M880 330 C880 400 700 430 560 560 C480 575 400 575 330 560"/>
+  </g>
+  <path d="M340 552 L328 560 L342 568 Z" fill="#ff7a59"/>
+  <text x="640" y="590" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#ffb4a2">error flows back, weights adjust</text>
+
+  <g>
+    <rect x="1000" y="120" width="140" height="360" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#8da2fb" stroke-opacity="0.5"/>
+    <text x="1070" y="150" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#c7d2fe">loss over time</text>
+    <path d="M1020 180 L1020 440 L1120 440" stroke="#8da2fb" stroke-width="2" fill="none"/>
+    <path d="M1024 190 C1040 300 1060 380 1116 420" stroke="url(#loss)" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="1024" cy="190" r="6" fill="#ff7a59"/>
+    <circle cx="1116" cy="420" r="6" fill="#5eead4"/>
+    <path d="M960 270 L996 270" stroke="#5eead4" stroke-width="2"/>
+  </g>
+
+  <g font-family="Helvetica, Arial, sans-serif" fill="#ffffff">
+    <text x="60" y="70" font-size="40" font-weight="700">How a language model learns</text>
+    <text x="60" y="98" font-size="18" fill="#a5b4fc">Predict, compare, adjust. Repeat a few trillion times.</text>
+  </g>
+</svg>

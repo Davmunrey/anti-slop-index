@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="850" viewBox="0 0 600 850">
+  <defs>
+    <radialGradient id="spot" cx="0.5" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#2d3f7a"/>
+      <stop offset="1" stop-color="#0f1530"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="850" fill="url(#spot)"/>
+  <rect x="24" y="24" width="552" height="802" fill="none" stroke="#f2b134" stroke-width="4"/>
+  <rect x="36" y="36" width="528" height="778" fill="none" stroke="#f2b134" stroke-width="1.5"/>
+
+  <g opacity="0.9">
+    <path d="M300 0 L130 330 L470 330 Z" fill="#ffe9a8" fill-opacity="0.07"/>
+  </g>
+
+  <g transform="translate(300 270)">
+    <circle r="150" fill="#f2b134"/>
+    <circle r="150" fill="none" stroke="#c7861a" stroke-width="3"/>
+    <g fill="#0f1530">
+      <path d="M-100 150 L-70 -20 Q-60 -60 -20 -70 L-10 -110 Q-10 -140 20 -140 Q50 -140 50 -110 L50 -90 L110 -90 L110 -76 L50 -76 L50 -60 Q80 -50 90 -10 L130 150 Z"/>
+      <circle cx="30" cy="-165" r="0"/>
+    </g>
+    <g fill="#0f1530">
+      <circle cx="-5" cy="-120" r="26"/>
+      <path d="M-34 -132 Q-5 -165 24 -132 L26 -120 L-36 -120 Z"/>
+      <rect x="-48" y="-128" width="86" height="8" rx="3"/>
+    </g>
+    <g stroke="#0f1530" stroke-width="12" stroke-linecap="round" fill="none">
+      <path d="M-20 -60 L40 -10 L100 -50"/>
+    </g>
+    <g stroke="#0f1530" stroke-width="10" stroke-linecap="round" fill="none">
+      <path d="M100 -50 L146 -96"/>
+    </g>
+    <path d="M146 -96 Q166 -120 190 -112 Q176 -90 160 -84 Z" fill="#0f1530"/>
+  </g>
+
+  <g fill="#f2b134" fill-opacity="0.85">
+    <circle cx="90" cy="110" r="8"/><rect x="95" y="60" width="4" height="52"/><path d="M99 60 q14 6 14 20 q-8 -6 -14 -4 z"/>
+    <circle cx="500" cy="130" r="8"/><rect x="505" y="80" width="4" height="52"/><path d="M509 80 q14 6 14 20 q-8 -6 -14 -4 z"/>
+    <circle cx="510" cy="400" r="6"/><rect x="514" y="360" width="3" height="42"/>
+    <circle cx="80" cy="420" r="6"/><rect x="84" y="380" width="3" height="42"/>
+  </g>
+
+  <g text-anchor="middle" font-family="Georgia, 'Times New Roman', serif">
+    <text x="300" y="520" font-size="74" font-weight="700" fill="#f7ecd0" letter-spacing="2">Jazz in</text>
+    <text x="300" y="598" font-size="74" font-weight="700" fill="#f7ecd0" letter-spacing="2">the Hall</text>
+  </g>
+  <path d="M120 626 L480 626" stroke="#f2b134" stroke-width="3"/>
+  <g text-anchor="middle" font-family="Helvetica, Arial, sans-serif">
+    <text x="300" y="676" font-size="30" font-weight="700" fill="#f2b134">Friday 14 March, 8 pm</text>
+    <text x="300" y="722" font-size="24" fill="#f7ecd0">Elm Street Community Centre</text>
+  </g>
+  <rect x="210" y="750" width="180" height="42" rx="21" fill="#f2b134"/>
+  <text x="300" y="779" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0f1530" letter-spacing="3">FREE ENTRY</text>
+</svg>

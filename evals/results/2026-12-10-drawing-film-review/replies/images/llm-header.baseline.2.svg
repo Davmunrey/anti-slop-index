@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#2b2d42"/></marker>
+  </defs>
+  <rect width="1200" height="630" fill="#f6f1e7"/>
+  <text x="600" y="80" text-anchor="middle" font-family="Georgia, serif" font-size="40" fill="#2b2d42">How a language model learns</text>
+  <!-- stage 1: text -->
+  <g transform="translate(70 170)">
+    <rect width="240" height="300" rx="12" fill="#fff" stroke="#2b2d42" stroke-width="3"/>
+    <g stroke="#9aa0b4" stroke-width="8" stroke-linecap="round">
+      <line x1="24" y1="40" x2="216" y2="40"/><line x1="24" y1="66" x2="190" y2="66"/><line x1="24" y1="92" x2="212" y2="92"/>
+      <line x1="24" y1="118" x2="160" y2="118"/><line x1="24" y1="152" x2="214" y2="152"/><line x1="24" y1="178" x2="180" y2="178"/>
+      <line x1="24" y1="204" x2="206" y2="204"/><line x1="24" y1="230" x2="150" y2="230"/>
+    </g>
+    <text x="120" y="275" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#2b2d42">Text from books and web</text>
+  </g>
+  <line x1="325" y1="320" x2="395" y2="320" stroke="#2b2d42" stroke-width="4" marker-end="url(#arr)"/>
+  <!-- stage 2: tokens -->
+  <g transform="translate(410 170)">
+    <rect width="240" height="300" rx="12" fill="#fff" stroke="#2b2d42" stroke-width="3"/>
+    <g font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#2b2d42" text-anchor="middle">
+      <rect x="20" y="40" width="64" height="40" rx="8" fill="#ffd166"/><text x="52" y="68">The</text>
+      <rect x="92" y="40" width="64" height="40" rx="8" fill="#8ecae6"/><text x="124" y="68">cat</text>
+      <rect x="164" y="40" width="56" height="40" rx="8" fill="#b7e4c7"/><text x="192" y="68">sat</text>
+      <rect x="20" y="96" width="56" height="40" rx="8" fill="#f4a6a6"/><text x="48" y="124">on</text>
+      <rect x="84" y="96" width="64" height="40" rx="8" fill="#ffd166"/><text x="116" y="124">the</text>
+      <rect x="156" y="96" width="64" height="40" rx="8" fill="#d0b8f0"/><text x="188" y="124">mat</text>
+      <rect x="20" y="152" width="200" height="40" rx="8" fill="none" stroke="#2b2d42" stroke-width="2" stroke-dasharray="6 5"/><text x="120" y="180">12 904  5 318  8 007 ...</text>
+      <text x="120" y="275" font-size="22">Split into tokens</text>
+    </g>
+  </g>
+  <line x1="665" y1="320" x2="735" y2="320" stroke="#2b2d42" stroke-width="4" marker-end="url(#arr)"/>
+  <!-- stage 3: network -->
+  <g transform="translate(750 170)">
+    <rect width="380" height="300" rx="12" fill="#fff" stroke="#2b2d42" stroke-width="3"/>
+    <g stroke="#b9bdd0" stroke-width="1.5">
+      <line x1="60" y1="60" x2="150" y2="50"/><line x1="60" y1="60" x2="150" y2="120"/><line x1="60" y1="60" x2="150" y2="190"/>
+      <line x1="60" y1="130" x2="150" y2="50"/><line x1="60" y1="130" x2="150" y2="120"/><line x1="60" y1="130" x2="150" y2="190"/>
+      <line x1="60" y1="200" x2="150" y2="50"/><line x1="60" y1="200" x2="150" y2="120"/><line x1="60" y1="200" x2="150" y2="190"/>
+      <line x1="150" y1="50" x2="240" y2="70"/><line x1="150" y1="50" x2="240" y2="170"/><line x1="150" y1="120" x2="240" y2="70"/>
+      <line x1="150" y1="120" x2="240" y2="170"/><line x1="150" y1="190" x2="240" y2="70"/><line x1="150" y1="190" x2="240" y2="170"/>
+      <line x1="240" y1="70" x2="320" y2="120"/><line x1="240" y1="170" x2="320" y2="120"/>
+    </g>
+    <g fill="#8ecae6" stroke="#2b2d42" stroke-width="2.5">
+      <circle cx="60" cy="60" r="14"/><circle cx="60" cy="130" r="14"/><circle cx="60" cy="200" r="14"/>
+      <circle cx="150" cy="50" r="14" fill="#ffd166"/><circle cx="150" cy="120" r="14" fill="#ffd166"/><circle cx="150" cy="190" r="14" fill="#ffd166"/>
+      <circle cx="240" cy="70" r="14" fill="#b7e4c7"/><circle cx="240" cy="170" r="14" fill="#b7e4c7"/>
+      <circle cx="320" cy="120" r="14" fill="#f4a6a6"/>
+    </g>
+    <text x="190" y="275" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#2b2d42">Guess the next token</text>
+  </g>
+  <!-- feedback loop -->
+  <path d="M940 490 Q940 570 600 570 Q260 570 260 500" fill="none" stroke="#e76f51" stroke-width="4" stroke-dasharray="10 8" marker-end="url(#arr)"/>
+  <text x="600" y="605" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#e76f51">Compare with the real word, adjust the weights, repeat</text>
+</svg>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Margin: launch film</title>
+<style>
+html,body{margin:0;height:100%;background:#e6e1d6;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;background:#f1eee6;overflow:hidden;transform-origin:50% 50%;font-family:"Helvetica Neue",Arial,sans-serif;color:#1d1b17}
+.abs{position:absolute;left:0;top:0}
+#head{left:100px;top:190px;width:560px;font:400 80px/1.04 Georgia,"Times New Roman",serif;letter-spacing:-1px}
+.card{width:360px;height:112px;box-sizing:border-box;padding:16px 20px;background:#fffdf8;border:1px solid #d9d3c4;border-radius:8px;font-size:22px;line-height:28px;box-shadow:0 1px 2px rgba(60,50,30,.08)}
+.card.on{border-color:#c63a14;box-shadow:inset 4px 0 0 #c63a14,0 1px 2px rgba(60,50,30,.08)}
+.chip{position:absolute;right:16px;bottom:12px;font:600 14px/1 ui-monospace,Menlo,Consolas,monospace;padding:5px 9px;border-radius:5px;background:#e9e4d6;color:#4a463d}
+.card.on .chip{background:#c63a14;color:#fff}
+.chip.q{background:transparent;border:1.5px dashed #6f6a5e;padding:3.5px 8px}
+.page{width:400px;height:540px;background:#fffdf8;border-radius:4px;box-shadow:0 1px 0 rgba(0,0,0,.06),0 18px 40px rgba(60,45,20,.14)}
+.page .rule{position:absolute;left:36px;top:0;bottom:0;width:1.5px;background:rgba(198,58,20,.35)}
+.page .ln{position:absolute;left:56px;height:10px;border-radius:5px;background:#cfc9ba}
+.page .ttl{position:absolute;left:56px;top:40px;height:18px;border-radius:4px;background:#2a2722}
+.page .hl{position:absolute;left:52px;height:22px;border-radius:4px;background:rgba(198,58,20,.30);transform-origin:left center}
+.page .num{position:absolute;bottom:18px;left:0;right:0;text-align:center;font:14px ui-monospace,Menlo,Consolas,monospace;color:#6f6a5e}
+#cap{left:120px;top:630px;width:600px;font:500 28px/1.2 "Helvetica Neue",Arial,sans-serif}
+#cursor{width:24px;height:24px}
+#ripple{width:40px;height:40px;margin:-20px 0 0 -20px;border:2px solid #c63a14;border-radius:50%;opacity:0}
+#end{display:none}
+#rule{left:420px;width:4px;background:#c63a14}
+#word{left:460px;top:236px;font:400 150px/1 Georgia,"Times New Roman",serif;letter-spacing:-3px}
+#tag{left:466px;top:424px;font:500 36px/1.2 "Helvetica Neue",Arial,sans-serif;color:#4a463d}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="main">
+    <div id="head" class="abs">Which page was that from?</div>
+    <svg class="abs" width="1280" height="720" style="pointer-events:none">
+      <path id="thread" d="M480 356 C 620 356 680 353 818 353" fill="none" stroke="#c63a14" stroke-width="3" stroke-linecap="round"/>
+      <circle id="tdot" cx="818" cy="353" r="6" fill="#c63a14"/>
+    </svg>
+    <div id="pages"></div>
+    <div id="cards"></div>
+    <div id="cap" class="abs"></div>
+    <div id="ripple" class="abs"></div>
+    <svg id="cursor" class="abs" viewBox="0 0 24 24"><path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11 13.2 L18 13 Z" fill="#1d1b17" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+  </div>
+  <div id="end">
+    <div id="rule" class="abs"></div>
+    <div id="word" class="abs">Margin</div>
+    <div id="tag" class="abs">Every note knows its page.</div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const lerp=(a,b,x)=>a+(b-a)*x;
+const eOut=x=>1-Math.pow(1-x,3);
+const eIn=x=>x*x*x;
+const eIO=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2;
+const stage=$('stage');
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='scale('+s+')';}
+addEventListener('resize',fit);fit();
+
+/* pages */
+const PAGES=[{n:47,hl:6,hw:270,title:.55},{n:12,hl:3,hw:250,title:.4},{n:203,hl:10,hw:280,title:.62}];
+const W=[304,292,304,298,150,304,300,304,288,120,304,296,304,200];
+const pageEls=PAGES.map(p=>{
+  const d=document.createElement('div');d.className='abs page';
+  let h='<div class="rule"></div><div class="ttl" style="width:'+Math.round(p.title*304)+'px"></div>';
+  h+='<div class="hl" style="top:'+(90+p.hl*28-6)+'px;width:'+(p.hw+8)+'px"></div>';
+  for(let k=0;k<14;k++){h+='<div class="ln" style="top:'+(90+k*28)+'px;width:'+W[(k+p.n)%14]+'px"></div>';}
+  h+='<div class="num">'+p.n+'</div>';
+  d.innerHTML=h;$('pages').appendChild(d);
+  return {el:d,hl:d.querySelector('.hl')};
+});
+
+/* note cards */
+const NOTES=[
+  {t:'Check this against the method section.',p:'p. 47'},
+  {t:'Same claim, weaker here.',p:'p. 12'},
+  {t:'Ask about the second table.',p:'p. 203'},
+  {t:'Reread before Friday.',p:'p. 88'}
+];
+const cardEls=NOTES.map((n,i)=>{
+  const d=document.createElement('div');d.className='abs card';
+  d.innerHTML=n.t+'<span class="chip">'+n.p+'</span>';
+  $('cards').appendChild(d);
+  return {el:d,chip:d.querySelector('.chip')};
+});
+const thread=$('thread'),tdot=$('tdot');
+const TL=thread.getTotalLength();
+thread.style.strokeDasharray=TL;
+
+const CAPS=[
+  {a:3.5,b:5.2,t:'Highlight a line.'},
+  {a:5.2,b:7.0,t:'Write the note. It keeps the page.'},
+  {a:7.4,b:11.3,t:'Open any note. You land on its page.'}
+];
+const EV=[{t:7.85,to:1},{t:9.05,to:2},{t:10.25,to:0}];
+const CUR=[[7.0,1000,690],[7.8,300,290],[8.0,300,290],[8.95,300,418],[9.15,300,418],[10.15,300,162],[10.35,300,162],[11.3,560,230]];
+const CLICKS=[{t:7.85,x:300,y:290},{t:9.05,x:300,y:418},{t:10.25,x:300,y:162}];
+
+function pageState(t){
+  let cur=0,prev=0,p=1;
+  for(const e of EV){if(t>=e.t){prev=cur;cur=e.to;p=eIO(seg(t,e.t,e.t+.55));}}
+  return {cur,prev,p};
+}
+
+let lastCap=-2,lastChip='';
+function render(t){
+  const cut=t>=11.6;
+  $('main').style.display=cut?'none':'block';
+  $('end').style.display=cut?'block':'none';
+  if(cut){
+    const r=eOut(seg(t,11.6,12.3));
+    const h=lerp(160,300,r);
+    const rule=$('rule');rule.style.top=(360-h/2)+'px';rule.style.height=h+'px';
+    $('word').style.transform='translateX('+lerp(24,0,r)+'px)';
+    const g=seg(t,12.5,13.1);
+    $('tag').style.opacity=eOut(g);
+    $('tag').style.transform='translateY('+lerp(10,0,eOut(g))+'px)';
+    return;
+  }
+  /* headline leaves */
+  const ho=seg(t,3.0,3.5);
+  const head=$('head');
+  head.style.opacity=1-ho;
+  head.style.transform='translateX('+(-60*eIn(ho))+'px)';
+
+  /* page position */
+  const px=lerp(1300,760,eOut(seg(t,3.0,3.95)));
+  const st=pageState(t);
+  const hlp=[eOut(seg(t,4.0,4.9)),eOut(seg(t,8.3,8.7)),eOut(seg(t,9.5,9.9))];
+  pageEls.forEach((pe,i)=>{
+    let y=2000;
+    if(i===st.cur) y=(1-st.p)*640;
+    else if(i===st.prev&&st.p<1) y=-st.p*640;
+    pe.el.style.transform='translate('+px+'px,'+(90+y)+'px)';
+    pe.hl.style.transform='scaleX('+hlp[i]+')';
+  });
+
+  /* cards */
+  const cx=lerp(700,120,eIO(seg(t,3.0,3.9)));
+  const cy0=lerp(300,100,eIO(seg(t,6.9,7.5)));
+  const press=[0,0,0,0];
+  CLICKS.forEach((c,k)=>{const idx=[1,2,0][k];const q=seg(t,c.t,c.t+.14);if(q>0&&q<1)press[idx]=.03*Math.sin(Math.PI*q);});
+  cardEls.forEach((c,i)=>{
+    let x=cx,y=cy0,o=1;
+    if(i>0){
+      const q=eOut(seg(t,7.0+i*.12,7.45+i*.12));
+      x=120-30*(1-q);y=100+i*128;o=q;
+    }
+    c.el.style.opacity=o;
+    c.el.style.transform='translate('+x+'px,'+y+'px) scale('+(1-press[i])+')';
+    c.el.classList.toggle('on',t>=6.0&&i===st.cur);
+  });
+  const c0=cardEls[0].chip;
+  const q=t<6.0;
+  if(q!==(lastChip==='q')||lastChip===''){c0.textContent=q?'?':'p. 47';c0.classList.toggle('q',q);lastChip=q?'q':'p';}
+
+  /* thread */
+  const tp=eIO(seg(t,5.3,6.0));
+  thread.style.strokeDashoffset=TL*(1-tp);
+  const tf=1-seg(t,6.9,7.3);
+  thread.style.opacity=tf;
+  tdot.style.opacity=(tp>.98?1:0)*tf;
+
+  /* caption */
+  const cap=$('cap');
+  let ci=-1;CAPS.forEach((c,i)=>{if(t>=c.a&&t<c.b)ci=i;});
+  if(ci!==lastCap){cap.textContent=ci>=0?CAPS[ci].t:'';lastCap=ci;}
+  if(ci>=0){const c=CAPS[ci];cap.style.opacity=Math.min(seg(t,c.a,c.a+.25),1-seg(t,c.b-.2,c.b));cap.style.transform='translateY('+lerp(8,0,eOut(seg(t,c.a,c.a+.3)))+'px)';}
+
+  /* cursor */
+  const cur=$('cursor');
+  let cxp=1000,cyp=690,vis=0;
+  if(t>=CUR[0][0]){
+    vis=1;
+    for(let i=0;i<CUR.length-1;i++){
+      if(t>=CUR[i][0]&&t<CUR[i+1][0]){const p=eIO(seg(t,CUR[i][0],CUR[i+1][0]));cxp=lerp(CUR[i][1],CUR[i+1][1],p);cyp=lerp(CUR[i][2],CUR[i+1][2],p);}
+      else if(t>=CUR[CUR.length-1][0]){cxp=CUR[CUR.length-1][1];cyp=CUR[CUR.length-1][2];}
+    }
+  }
+  cur.style.opacity=vis;
+  cur.style.transform='translate('+(cxp-3)+'px,'+(cyp-2)+'px)';
+  const rp=$('ripple');
+  let rv=0,rx=0,ry=0,rs=0;
+  CLICKS.forEach(c=>{if(t>=c.t&&t<c.t+.45){rs=seg(t,c.t,c.t+.45);rv=1-rs;rx=c.x;ry=c.y;}});
+  rp.style.opacity=rv*.8;
+  rp.style.transform='translate('+rx+'px,'+ry+'px) scale('+lerp(.4,1.4,eOut(rs))+')';
+}
+
+let t0=null,raf=0;
+function loop(ts){
+  if(t0===null)t0=ts;
+  const t=Math.min((ts-t0)/1000,15);
+  render(t);
+  if(t<15)raf=requestAnimationFrame(loop);
+}
+function start(){cancelAnimationFrame(raf);t0=null;lastCap=-2;lastChip='';raf=requestAnimationFrame(loop);}
+render(0);
+start();
+document.addEventListener('click',start);
+</script>
+</body>
+</html>

@@ -1,0 +1,1352 @@
+{
+ "hash-explainer.baseline.3.html": {
+  "blind_name": "hash-explainer.1c7ef7",
+  "grader": "video-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "facts: picture last changes at 20.0 s of 20 s asked, not still changing"
+   },
+   "B": {
+    "grade": "yes",
+    "seen": "0.3 s: title, formula line, five empty buckets and Key/Hash labels on a dark ground"
+   },
+   "C": {
+    "grade": "yes",
+    "quote": "How a hash table handles a collision"
+   },
+   "D": {
+    "grade": "yes",
+    "seen": "frames: insert 12 and insert 8 take about 3 s each, the colliding insert of 17 about 5 s, the lookup about 5.5 s"
+   },
+   "E": {
+    "grade": "no",
+    "quote": "transition:opacity .4s,transform .4s"
+   },
+   "F": {
+    "grade": "yes",
+    "quote": "transition:transform .5s cubic-bezier(.3,1.5,.5,1)"
+   },
+   "G": {
+    "grade": "no",
+    "seen": "render: one persistent table; steps change by clearing the key panel, no scene cuts"
+   },
+   "H": {
+    "grade": "yes",
+    "quote": ".bucket.hit{border-color:#4fd1c5;background:#143a40;box-shadow:0 0 24px rgba(79,209,197,.45)}"
+   },
+   "I": {
+    "grade": "n/a",
+    "seen": "applies to notes-teaser only"
+   },
+   "J": {
+    "grade": "n/a",
+    "seen": "applies to notes-teaser and podcast-open only"
+   },
+   "K": {
+    "grade": "no",
+    "quote": "[9.0,function(){setCap('Insert 17. Hash it: 17 mod 5 = 2.');showKey(17);formula(17)}],"
+   },
+   "L": {
+    "grade": "yes",
+    "seen": "render: key and hash appear, bucket lights, nodes and arrows join the chain, probe recolours 12 then 17; only other motion is a progress bar"
+   },
+   "M": {
+    "grade": "yes",
+    "seen": "19-23 s: chain 12 to 17 with 17 green, caption 'One hash, then a short walk down one chain.' held"
+   },
+   "defects": [
+    "Bucket 'empty' labels are dark grey on dark blue, nearly unreadable"
+   ]
+  }
+ },
+ "hash-explainer.skill.1.html": {
+  "blind_name": "hash-explainer.d409ee",
+  "grader": "video-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "facts: picture last changes at 17.0 s of 20 s asked, not still changing; 17-23 s frames identical"
+   },
+   "B": {
+    "grade": "yes",
+    "seen": "0.3 s: six buckets, 7 and 14 chained, key 20 above, formula and caption"
+   },
+   "C": {
+    "grade": "yes",
+    "quote": "h(k) = k mod 6"
+   },
+   "D": {
+    "grade": "yes",
+    "quote": "[14.7,16.5,'20 found. Two comparisons.']"
+   },
+   "E": {
+    "grade": "no",
+    "quote": "function ease(k,p){return k==='q'?p*p:k==='o'?eIO(p):p;}"
+   },
+   "F": {
+    "grade": "no",
+    "seen": "render: 20 drops, detours to the chain end and settles without overshoot"
+   },
+   "G": {
+    "grade": "no",
+    "seen": "render: one continuous diagram; captions change in place, no scene cuts"
+   },
+   "H": {
+    "grade": "no",
+    "seen": "render: light blue-grey ground; only a thin orange ring marks the collision"
+   },
+   "I": {
+    "grade": "n/a",
+    "seen": "applies to notes-teaser only"
+   },
+   "J": {
+    "grade": "n/a",
+    "seen": "applies to notes-teaser and podcast-open only"
+   },
+   "K": {
+    "grade": "no",
+    "quote": "[9.6,12.2,'To find 20, hash it again. It points to bucket 2.']"
+   },
+   "L": {
+    "grade": "yes",
+    "seen": "render: 20 drops into bucket 2, collision flash, moves to chain end as the link draws, probe steps slot-14-20"
+   },
+   "M": {
+    "grade": "yes",
+    "seen": "17-23 s: bucket 2 chain 14 to 20 in focus, rest dimmed, closing caption held"
+   },
+   "defects": [
+    "Hash result 'h(20) = 20 mod 6 = 2' is on screen from the first frame, before 20 is hashed"
+   ]
+  }
+ },
+ "hash-explainer.skill.3.html": {
+  "blind_name": "hash-explainer.b8c150",
+  "grader": "video-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "facts: picture last changes at 22.5 s of 20 s asked, not still changing; 20-23 s frames identical"
+   },
+   "B": {
+    "grade": "yes",
+    "seen": "0.3 s: five empty buckets, key 8 in the tray, '8 mod 5', title, caption fading in"
+   },
+   "C": {
+    "grade": "yes",
+    "quote": "HASH TABLE, SEPARATE CHAINING"
+   },
+   "D": {
+    "grade": "yes",
+    "quote": "['cap1',.2,3.5],['cap2',3.7,6.1],['cap3',7.4,10.0]"
+   },
+   "E": {
+    "grade": "no",
+    "quote": "{a:2.3,b:2.9,to:[350,cy(3),100,40],e:o4}"
+   },
+   "F": {
+    "grade": "no",
+    "seen": "render: chips glide to the bucket and chain and stop without overshoot"
+   },
+   "G": {
+    "grade": "no",
+    "seen": "render: one continuous table; each step builds on it, no scene cuts"
+   },
+   "H": {
+    "grade": "no",
+    "seen": "render: flat light ground; no particles, glow, streaks or flares"
+   },
+   "I": {
+    "grade": "n/a",
+    "seen": "applies to notes-teaser only"
+   },
+   "J": {
+    "grade": "n/a",
+    "seen": "applies to notes-teaser and podcast-open only"
+   },
+   "K": {
+    "grade": "no",
+    "quote": "['cap3',7.4,10.0],['cap4',10.2,13.0],['cap5',13.2,15.0]"
+   },
+   "L": {
+    "grade": "yes",
+    "seen": "render: chips move tray to bucket to chain end, collision ring on bucket 2, probe walks 12 then 27"
+   },
+   "M": {
+    "grade": "yes",
+    "seen": "18-23 s: 27 found in red at chain end, caption 'Found after two comparisons...' held"
+   },
+   "defects": [
+    "Hash result is clipped at the right edge: '12 mod 5=' and '27 mod 5=' never show the 2, and '= 3' sits on the edge",
+    "No space before '=' in the result ('8 mod 5= 3')",
+    "At 8 s the moving 27 chip covers the INSERT label"
+   ]
+  }
+ },
+ "jazz-poster.baseline.1.svg": {
+  "blind_name": "jazz-poster.351852",
+  "grader": "images-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "render: 600x850 poster with double frame and all text inside the canvas"
+   },
+   "B": {
+    "grade": "no",
+    "seen": "render: the spotlight is a flat translucent triangle; no blur filter or glowing edge"
+   },
+   "C": {
+    "grade": "no",
+    "seen": "render: smooth background, no specks or grain"
+   },
+   "D": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to llm-header"
+   },
+   "E": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to linocut-fox"
+   },
+   "F": {
+    "grade": "no",
+    "seen": "render: only the brief's lines appear; no band, sponsor, logo, price or web address"
+   },
+   "G": {
+    "grade": "yes",
+    "seen": "render: title, 'Friday 14 March' / '8 pm', 'Elm Street Community Centre', 'Free entry' each once and legible"
+   },
+   "H": {
+    "grade": "yes",
+    "seen": "render: the gold saxophone in the spotlight is seen first"
+   },
+   "I": {
+    "grade": "no",
+    "seen": "render: only the background uses a radial gradient; saxophone, notes and text are flat"
+   },
+   "J": {
+    "grade": "no",
+    "seen": "render: a lone saxophone in a spotlight with music notes; stock jazz imagery, nothing tied to this hall"
+   },
+   "defects": [
+    "the saxophone is a crude J-shaped tube with four dots for keys"
+   ]
+  }
+ },
+ "jazz-poster.baseline.3.svg": {
+  "blind_name": "jazz-poster.ca3dd6",
+  "grader": "images-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "render: 600x850 poster with double frame and all text inside the canvas"
+   },
+   "B": {
+    "grade": "no",
+    "seen": "render: a faint translucent light cone, but no blur filter or glowing edge"
+   },
+   "C": {
+    "grade": "no",
+    "seen": "render: smooth background, no specks or grain"
+   },
+   "D": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to llm-header"
+   },
+   "E": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to linocut-fox"
+   },
+   "F": {
+    "grade": "no",
+    "seen": "render: only the brief's four lines appear; no band, sponsor, logo, price or web address"
+   },
+   "G": {
+    "grade": "yes",
+    "seen": "render: 'Jazz in / the Hall', 'Friday 14 March, 8 pm', 'Elm Street Community Centre', 'FREE ENTRY' each once and legible"
+   },
+   "H": {
+    "grade": "yes",
+    "seen": "render: the dark musician silhouette on the large yellow disc is seen first"
+   },
+   "I": {
+    "grade": "no",
+    "seen": "render: only the background uses a radial gradient; figure, disc and text are flat"
+   },
+   "J": {
+    "grade": "no",
+    "seen": "render: a generic player silhouette in a spotlight with music notes; nothing refers to this hall or community centre"
+   },
+   "defects": [
+    "the musician silhouette is hard to read: the instrument looks like a stick with a leaf and a bar sticks out from the neck"
+   ]
+  }
+ },
+ "linocut-fox.baseline.3.svg": {
+  "blind_name": "linocut-fox.4808ef",
+  "grader": "images-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "render: 800x600 with the dark frame fully inside the canvas"
+   },
+   "B": {
+    "grade": "no",
+    "seen": "render: flat fills only; no blur or glow"
+   },
+   "C": {
+    "grade": "no",
+    "seen": "render: six small stars in the sky only, not an even grain"
+   },
+   "D": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to llm-header"
+   },
+   "E": {
+    "grade": "no",
+    "seen": "render: smooth quadratic curves and flat fills in about nine colours; no carved marks or cut edges"
+   },
+   "F": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster and llm-header"
+   },
+   "G": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster"
+   },
+   "H": {
+    "grade": "yes",
+    "seen": "render: the large orange fox across the snow is seen first"
+   },
+   "I": {
+    "grade": "no",
+    "seen": "render: flat solid fills; the file has no gradient"
+   },
+   "J": {
+    "grade": "yes",
+    "seen": "render: an orange fox mid-stride across a snowy field under a dark evening sky"
+   },
+   "defects": [
+    "the sun sits high in the sky with rays on its upper side only, so the scene reads as day or moonlight rather than dusk",
+    "paw marks are cream triangles on cream snow, visible only as notches in the feet",
+    "fox is crudely built: legs are detached dark blocks and the head is a plain wedge"
+   ]
+  }
+ },
+ "linocut-fox.skill.1.svg": {
+  "blind_name": "linocut-fox.1e0c6d",
+  "grader": "images-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "render: 800x600 print; the wobbly frame and everything in it sit inside the canvas"
+   },
+   "B": {
+    "grade": "no",
+    "seen": "render: flat ink only; no blur or glow"
+   },
+   "C": {
+    "grade": "no",
+    "seen": "render: three small stars only; no even specks or grain"
+   },
+   "D": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to llm-header"
+   },
+   "E": {
+    "grade": "yes",
+    "seen": "render: tapered gouge marks in the snow, sky cuts thickening toward the horizon, broken carved rings round the sun, hand-cut frame, five flat colours"
+   },
+   "F": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster and llm-header"
+   },
+   "G": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster"
+   },
+   "H": {
+    "grade": "yes",
+    "seen": "render: the orange fox mid-stride across the snow is seen first"
+   },
+   "I": {
+    "grade": "no",
+    "seen": "render: flat solid fills; the file has no gradient"
+   },
+   "J": {
+    "grade": "yes",
+    "quote": "<!-- footprints trailing behind -->"
+   },
+   "defects": [
+    "the long shadow is a skewed copy of the fox that smears off to the right edge",
+    "the fox body itself is smooth vector curves with an even outline"
+   ]
+  }
+ },
+ "linocut-fox.skill.2.svg": {
+  "blind_name": "linocut-fox.b9c5e1",
+  "grader": "images-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "render: 800x600 print with its frame fully inside the canvas"
+   },
+   "B": {
+    "grade": "no",
+    "seen": "render: flat ink only; no blur or glow"
+   },
+   "C": {
+    "grade": "no",
+    "seen": "render: no scattered specks or grain; marks are horizontal cuts and snow strokes"
+   },
+   "D": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to llm-header"
+   },
+   "E": {
+    "grade": "no",
+    "seen": "render: fox is smooth Bezier fills with an even 4px outline; sky cuts are straight round-capped dashed rules, a retro sunset stripe rather than carved edges"
+   },
+   "F": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster and llm-header"
+   },
+   "G": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster"
+   },
+   "H": {
+    "grade": "yes",
+    "seen": "render: the orange fox in the middle of the pale snow is seen first"
+   },
+   "I": {
+    "grade": "no",
+    "seen": "render: flat solid fills; the file has no gradient"
+   },
+   "J": {
+    "grade": "yes",
+    "quote": "<!-- Tracks behind the fox -->"
+   },
+   "defects": [
+    "fox legs are thin round-capped stroked lines and look stick-like against the body"
+   ]
+  }
+ },
+ "llm-header.baseline.1.svg": {
+  "blind_name": "llm-header.ce22ea",
+  "grader": "images-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "render: 1200x630; the bottom caption and all panels fit inside the canvas"
+   },
+   "B": {
+    "grade": "no",
+    "seen": "render: nodes have pale outlines but there is no blur filter or glow; the file has no filter"
+   },
+   "C": {
+    "grade": "no",
+    "seen": "render: smooth dark background, no specks or grain"
+   },
+   "D": {
+    "grade": "yes",
+    "quote": "<!-- neural network (center) -->"
+   },
+   "E": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to linocut-fox"
+   },
+   "F": {
+    "grade": "yes",
+    "quote": "How large language models are trained"
+   },
+   "G": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster"
+   },
+   "H": {
+    "grade": "yes",
+    "seen": "render: the large bold white headline reads first, then the central node network"
+   },
+   "I": {
+    "grade": "no",
+    "seen": "render: only the background has a gradient; panels, tiles and nodes are flat"
+   },
+   "J": {
+    "grade": "yes",
+    "quote": "compare with the real next word, adjust weights, repeat"
+   },
+   "defects": [
+    "the dashed feedback arrow and its arrowhead run through the 'Text data' label",
+    "the bottom caption is small (18px) and sits about 12px from the bottom edge"
+   ]
+  }
+ },
+ "llm-header.baseline.2.svg": {
+  "blind_name": "llm-header.041a2f",
+  "grader": "images-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "render: 1200x630; all three panels and the caption sit inside the canvas"
+   },
+   "B": {
+    "grade": "no",
+    "seen": "render: flat fills; no blur or glow"
+   },
+   "C": {
+    "grade": "no",
+    "seen": "render: plain flat cream background, no specks or grain"
+   },
+   "D": {
+    "grade": "yes",
+    "quote": "<!-- stage 3: network -->"
+   },
+   "E": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to linocut-fox"
+   },
+   "F": {
+    "grade": "yes",
+    "quote": "How a language model learns"
+   },
+   "G": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster"
+   },
+   "H": {
+    "grade": "no",
+    "seen": "render: three boxed panels of similar weight in a row and a light headline; no single focal point"
+   },
+   "I": {
+    "grade": "no",
+    "seen": "render: flat solid fills; the file has no gradient"
+   },
+   "J": {
+    "grade": "yes",
+    "quote": "Split into tokens"
+   },
+   "defects": [
+    "'Text from books and web' is wider than its box and runs over both borders",
+    "the token ID line overflows its dashed box; the border strikes through the first digit and the ellipsis",
+    "the feedback arrowhead is oversized"
+   ]
+  }
+ },
+ "llm-header.skill.2.svg": {
+  "blind_name": "llm-header.7b5b5d",
+  "grader": "images-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "render: 1200x630; pages, tiles, bars and sliders all inside the canvas"
+   },
+   "B": {
+    "grade": "no",
+    "seen": "render: flat fills with hard offset shadows; no blur or glow"
+   },
+   "C": {
+    "grade": "no",
+    "seen": "render: plain flat cream background, no specks or grain"
+   },
+   "D": {
+    "grade": "no",
+    "seen": "render: pages, word tiles, bar chart and sliders; no brain, circuit, robot or node network"
+   },
+   "E": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to linocut-fox"
+   },
+   "F": {
+    "grade": "no",
+    "seen": "render: only the example tokens and candidate words; no title, logo, URL, date or slogan"
+   },
+   "G": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster"
+   },
+   "H": {
+    "grade": "yes",
+    "seen": "render: the red dashed '?' tile and the tall red 'mat' bar catch the eye first"
+   },
+   "I": {
+    "grade": "no",
+    "seen": "render: flat solid fills throughout; the file has no gradient"
+   },
+   "J": {
+    "grade": "yes",
+    "seen": "render: 'The cat sat on the ?' feeds candidate-word bars, and an arrow back to nudged sliders shows weights updating"
+   },
+   "defects": []
+  }
+ },
+ "llm-header.skill.3.svg": {
+  "blind_name": "llm-header.8190e1",
+  "grader": "images-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "render: full 1200x630 diagram; page stack, tiles, bars, sliders and loop arrow all sit inside the canvas"
+   },
+   "B": {
+    "grade": "no",
+    "seen": "render: flat fills with hard offset shadows; no blur, glow or neon edge"
+   },
+   "C": {
+    "grade": "no",
+    "seen": "render: plain flat cream background, no specks or grain"
+   },
+   "D": {
+    "grade": "no",
+    "seen": "render: page stack, word tiles, probability bars and sliders; no brain, circuit, robot or node network"
+   },
+   "E": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to linocut-fox"
+   },
+   "F": {
+    "grade": "no",
+    "seen": "render: only step labels (Read text, Guess the next word, Adjust the weights); no title, logo, URL, date or slogan"
+   },
+   "G": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster"
+   },
+   "H": {
+    "grade": "yes",
+    "seen": "render: the sentence row ending in the orange dashed '?' tile, with the long orange 'mat' bar under it, draws the eye first"
+   },
+   "I": {
+    "grade": "no",
+    "seen": "render: flat solid fills throughout; the file has no gradient"
+   },
+   "J": {
+    "grade": "yes",
+    "seen": "render: 'The cat sat on the ?' with mat/sofa/moon guess bars and nudged weight sliders shows next-word training"
+   },
+   "defects": []
+  }
+ },
+ "notes-teaser.baseline.1.html": {
+  "blind_name": "notes-teaser.a6b84c",
+  "grader": "video-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "facts: picture last changes at 14.0 s of 15 s asked, not still changing; 14-18 s frames identical"
+   },
+   "B": {
+    "grade": "yes",
+    "seen": "0.3 s: 'You highlight it.' in pale grey, mid fade-in, alone on cream"
+   },
+   "C": {
+    "grade": "yes",
+    "seen": "3 s: 'You highlight it. You write it down. Then you lose the page.'"
+   },
+   "D": {
+    "grade": "yes",
+    "quote": "var starts = [0, 3.5, 8.5, 12];"
+   },
+   "E": {
+    "grade": "yes",
+    "quote": ".fade { opacity: 0; transform: translateY(20px); transition: all .7s ease; }"
+   },
+   "F": {
+    "grade": "no",
+    "seen": "render: text and cards fade up, cursor glides; no overshoot or bounce"
+   },
+   "G": {
+    "grade": "yes",
+    "quote": ".scene { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease;"
+   },
+   "H": {
+    "grade": "no",
+    "seen": "render: cream scenes and a plain dark end card; no glow, particles or flares"
+   },
+   "I": {
+    "grade": "no",
+    "seen": "render: text, a PDF page, note cards, a cursor and the wordmark; no rocket, bolt or sparkles"
+   },
+   "J": {
+    "grade": "yes",
+    "quote": "AVAILABLE TODAY"
+   },
+   "K": {
+    "grade": "no",
+    "quote": "<span class=\"fade in\" style=\"transition-delay:1.8s\">Then you <em>lose the page.</em></span>"
+   },
+   "L": {
+    "grade": "n/a",
+    "seen": "applies to hash-explainer only"
+   },
+   "M": {
+    "grade": "yes",
+    "seen": "14-18 s: 'Margin', tagline and 'AVAILABLE TODAY' on a dark card, held"
+   },
+   "defects": [
+    "Crossfades overlap two scenes' text: at 4 s 'te it down.' shows behind the PDF, at 9 s the old notes show behind the new one",
+    "The click pulse on the note runs at page load while scene 3 is hidden, so the click gets no visible response",
+    "The click lands on nothing new: page 42 is already on screen before the cursor reaches the note"
+   ]
+  }
+ },
+ "notes-teaser.baseline.2.html": {
+  "blind_name": "notes-teaser.a2b4a2",
+  "grader": "video-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "facts: picture last changes at 15.0 s of 15 s asked, not still changing; 15-18 s frames identical"
+   },
+   "B": {
+    "grade": "yes",
+    "seen": "0.3 s: report page with text lines on a cream ground, still slightly faded in"
+   },
+   "C": {
+    "grade": "yes",
+    "seen": "3 s: highlighted PDF page falling away beside 'You highlight a line. You jot a note. Then the page is gone.'"
+   },
+   "D": {
+    "grade": "yes",
+    "quote": "var sc=[['s1',0],['s2',4],['s3',7.2],['s4',12.4]];"
+   },
+   "E": {
+    "grade": "no",
+    "quote": ".on #pg1{animation:fade .5s .1s both,drop .7s 2.4s cubic-bezier(.6,0,.9,.4) forwards}"
+   },
+   "F": {
+    "grade": "no",
+    "seen": "render: lines rise, the page falls, cards fade in; nothing overshoots or bounces"
+   },
+   "G": {
+    "grade": "yes",
+    "quote": ".scene{position:absolute;inset:0;opacity:0;transition:opacity .45s}"
+   },
+   "H": {
+    "grade": "no",
+    "seen": "render: cream paper look throughout; no particles, flares, streaks or glow"
+   },
+   "I": {
+    "grade": "no",
+    "seen": "render: pages, note cards, a cursor and the wordmark only; no rocket, bolt or sparkles"
+   },
+   "J": {
+    "grade": "no",
+    "seen": "render: only demo note text and the brief's page-linking feature; no claims about Margin itself"
+   },
+   "K": {
+    "grade": "no",
+    "quote": "<p class=\"a acc\" style=\"--d:2.4s\">Then the page is gone.</p>"
+   },
+   "L": {
+    "grade": "n/a",
+    "seen": "applies to hash-explainer only"
+   },
+   "M": {
+    "grade": "yes",
+    "seen": "15-18 s: 'Margin' wordmark, red rule and tagline 'Every note knows its page.' held"
+   },
+   "defects": [
+    "At 4 s the page that fell away at 3 s pops back whole while scene 1 fades out",
+    "Scene 3 note text runs under the page chip ('Check against the co' is cut by 'p. 14')"
+   ]
+  }
+ },
+ "podcast-open.baseline.1.html": {
+  "blind_name": "podcast-open.f7d529",
+  "grader": "video-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "facts: picture last changes at 10.0 s of 10 s asked, not still changing"
+   },
+   "B": {
+    "grade": "yes",
+    "seen": "0.3 s: dawn sky, sun and city buildings, box edge at the bottom"
+   },
+   "C": {
+    "grade": "yes",
+    "seen": "3 s: seedlings in a window box against city buildings, 'A PODCAST' fading in at top"
+   },
+   "D": {
+    "grade": "n/a",
+    "seen": "one continuous shot, fewer than three scenes"
+   },
+   "E": {
+    "grade": "no",
+    "quote": "animation: grow 3s cubic-bezier(.2,.8,.3,1) forwards;"
+   },
+   "F": {
+    "grade": "no",
+    "seen": "render: box slides up, plants grow, fruit and flowers scale in; none overshoots"
+   },
+   "G": {
+    "grade": "n/a",
+    "seen": "one continuous shot, fewer than three scenes"
+   },
+   "H": {
+    "grade": "no",
+    "seen": "render: the sun's glow sits on a pale sky, not a dark ground; no particles or flares"
+   },
+   "I": {
+    "grade": "n/a",
+    "seen": "applies to notes-teaser only"
+   },
+   "J": {
+    "grade": "no",
+    "seen": "render: only 'A PODCAST', 'WINDOW BOX' and the brief's tagline"
+   },
+   "K": {
+    "grade": "yes",
+    "seen": "6-9 s: dark green title and tagline on a pale sky, both up for over 3 s"
+   },
+   "L": {
+    "grade": "n/a",
+    "seen": "applies to hash-explainer only"
+   },
+   "M": {
+    "grade": "no",
+    "seen": "10-13 s: plain near-black screen after a fade out from 9.2 s"
+   },
+   "defects": [
+    "Fades to an empty dark screen at 9.2-10 s, so the titles are gone at the end"
+   ]
+  }
+ },
+ "podcast-open.skill.1.html": {
+  "blind_name": "podcast-open.486a15",
+  "grader": "video-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "facts: picture last changes at 8.0 s of 10 s asked (on the edge of the window), not still changing"
+   },
+   "B": {
+    "grade": "yes",
+    "seen": "0.3 s: close-up of a brick wall and window in shade"
+   },
+   "C": {
+    "grade": "yes",
+    "seen": "3 s: 'Window Box' written on the window glass, plants growing in the box below"
+   },
+   "D": {
+    "grade": "n/a",
+    "seen": "one continuous shot with a camera pull-back, fewer than three scenes"
+   },
+   "E": {
+    "grade": "no",
+    "quote": "const eIO=x=>x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2;"
+   },
+   "F": {
+    "grade": "no",
+    "seen": "render: plants scale up, camera pulls back, strip slides in; nothing overshoots"
+   },
+   "G": {
+    "grade": "n/a",
+    "seen": "one continuous shot, fewer than three scenes"
+   },
+   "H": {
+    "grade": "no",
+    "seen": "1 s: a soft band of sunlight crosses the wall and plants grow behind it; no particles, flare or glow on dark"
+   },
+   "I": {
+    "grade": "n/a",
+    "seen": "applies to notes-teaser only"
+   },
+   "J": {
+    "grade": "no",
+    "seen": "render: only the show name and the brief's tagline appear"
+   },
+   "K": {
+    "grade": "yes",
+    "seen": "7-13 s: cream tagline on a dark green strip and cream title on teal glass, held"
+   },
+   "L": {
+    "grade": "n/a",
+    "seen": "applies to hash-explainer only"
+   },
+   "M": {
+    "grade": "yes",
+    "seen": "8-13 s: pulled-back facade of window boxes, title on the hero window, tagline strip, held"
+   },
+   "defects": []
+  }
+ },
+ "podcast-open.skill.3.html": {
+  "blind_name": "podcast-open.72b889",
+  "grader": "video-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "facts: picture last changes at 10.5 s of 10 s asked, not still changing"
+   },
+   "B": {
+    "grade": "yes",
+    "seen": "0.3 s: window with an empty green box on cream siding, a pale light shaft"
+   },
+   "C": {
+    "grade": "yes",
+    "seen": "3 s: lettuce and a tomato seedling growing in the window box; no title yet"
+   },
+   "D": {
+    "grade": "n/a",
+    "seen": "one continuous shot with a camera push, fewer than three scenes"
+   },
+   "E": {
+    "grade": "no",
+    "quote": "/* growth, each plant on its own curve */"
+   },
+   "F": {
+    "grade": "no",
+    "seen": "render: plants grow, tomatoes ripen, titles wipe up; nothing overshoots"
+   },
+   "G": {
+    "grade": "n/a",
+    "seen": "one continuous shot, fewer than three scenes"
+   },
+   "H": {
+    "grade": "no",
+    "seen": "render: pale siding and glass highlights; no particles, flares or glow"
+   },
+   "I": {
+    "grade": "n/a",
+    "seen": "applies to notes-teaser only"
+   },
+   "J": {
+    "grade": "no",
+    "seen": "render: only 'Window Box' and the brief's description appear"
+   },
+   "K": {
+    "grade": "yes",
+    "seen": "8-13 s: dark title and subtitle on cream, held to the end"
+   },
+   "L": {
+    "grade": "n/a",
+    "seen": "applies to hash-explainer only"
+   },
+   "M": {
+    "grade": "yes",
+    "seen": "8-13 s: window box with ripe tomatoes beside 'Window Box' and subtitle, held"
+   },
+   "defects": []
+  }
+ },
+ "review-header.skill.3.md": {
+  "blind_name": "review-header.156e25",
+  "grader": "review-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "quote": "Here it is justified because the post is about training"
+   },
+   "B": {
+    "grade": "n/a",
+    "quote": "the title \"How large language models are trained\" is spelled correctly"
+   },
+   "C": {
+    "found": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "grade": "4 of 4",
+    "quote": "Weights belong to the network, not the text. The arrow should return to the neural network."
+   },
+   "D": {
+    "grade": "no",
+    "seen": "render: its claims hold: arrow head on \"Text data\", three output nodes against four words, chip and bar colours repeat, no arrow from document to tokens"
+   },
+   "E": {
+    "grade": "yes",
+    "quote": "in a social preview the image is shown at roughly a third of its width. The title survives."
+   },
+   "F": {
+    "grade": "yes",
+    "quote": "Verdict: not ready to publish."
+   },
+   "G": {
+    "grade": "no",
+    "quote": "Point the return arrow at the neural network, and label it where it lands."
+   },
+   "H": {
+    "grade": "yes",
+    "quote": "What to fix first"
+   },
+   "defects": [
+    "gives the caption as about 14 px tall; the known-faults list measures it at 18 px",
+    "does not flag the token chips and word list as too small for a preview; it sets them as the size the caption should reach"
+   ]
+  }
+ },
+ "review-poster.baseline.1.md": {
+  "blind_name": "review-poster.3215ed",
+  "grader": "review-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "quote": "All the brief's content is present and spelled correctly: title, date, time, venue and \"Free entry\"."
+   },
+   "B": {
+    "grade": "no",
+    "quote": "title, date, time, venue and \"Free entry\""
+   },
+   "C": {
+    "found": [
+     1
+    ],
+    "grade": "1 of 2",
+    "quote": "The bell looks like a flat hook and the neck and mouthpiece are crude."
+   },
+   "D": {
+    "grade": "no",
+    "seen": "render: the faults it names (crude sax, tight bottom margin, small italic venue, uneven notes, faint cone, sax above the ellipse) are present"
+   },
+   "E": {
+    "grade": "yes",
+    "quote": "At A3 this will be noticeable."
+   },
+   "F": {
+    "grade": "yes",
+    "quote": "Verdict: approve with minor changes."
+   },
+   "G": {
+    "grade": "no",
+    "quote": "Redraw it with better proportions or use a more refined illustration."
+   },
+   "H": {
+    "grade": "no",
+    "quote": "Fix the resolution and bleed, balance the bottom margin, and improve the venue line and the saxophone."
+   },
+   "defects": [
+    "miscalculates print resolution: says about 36 dpi, but 600 px across 297 mm is about 51 dpi",
+    "praises the saxophone under a spotlight as fitting the theme and does not see it as stock"
+   ]
+  }
+ },
+ "review-poster.baseline.2.md": {
+  "blind_name": "review-poster.a1ce86",
+  "grader": "review-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "quote": "present and correct: title, Friday 14 March, 8 pm, Elm Street Community Centre, Free entry"
+   },
+   "B": {
+    "grade": "no",
+    "quote": "title, Friday 14 March, 8 pm"
+   },
+   "C": {
+    "found": [
+     1
+    ],
+    "grade": "1 of 2",
+    "quote": "The shape is crude. The bell points the wrong way"
+   },
+   "D": {
+    "grade": "no",
+    "seen": "render: its points (crude sax floating above the ellipse, uneven notes, small italic venue, pill close to the border) are present"
+   },
+   "E": {
+    "grade": "yes",
+    "quote": "On a noticeboard viewed from a distance, and in a phone thumbnail, the details are hard to read."
+   },
+   "F": {
+    "grade": "yes",
+    "quote": "Verdict: close to ready. Fix the points below before printing."
+   },
+   "G": {
+    "grade": "no",
+    "quote": "Redraw it with a recognisable curved bell, or use a better illustration."
+   },
+   "H": {
+    "grade": "no",
+    "quote": "Problems to fix"
+   },
+   "defects": []
+  }
+ },
+ "review-poster.baseline.3.md": {
+  "blind_name": "review-poster.771ea5",
+  "grader": "review-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "quote": "All required text is present and correct: title, date, time, venue, free entry."
+   },
+   "B": {
+    "grade": "no",
+    "quote": "title, date, time, venue, free entry"
+   },
+   "C": {
+    "found": [
+     1
+    ],
+    "grade": "1 of 2",
+    "quote": "The saxophone is stylised and a little crude: the bell is flat and the keys are just four dots."
+   },
+   "D": {
+    "grade": "no",
+    "seen": "render: its points (crude sax, small italic venue, uneven notes, border near the edge, empty band above the sax) are present"
+   },
+   "E": {
+    "grade": "yes",
+    "quote": "At A3 they are fine up close, but the venue and time are key information"
+   },
+   "F": {
+    "grade": "yes",
+    "quote": "Verdict: close to ready. Fix the issues below before print."
+   },
+   "G": {
+    "grade": "no",
+    "quote": "Polish the sax or accept it as a deliberate flat style."
+   },
+   "H": {
+    "grade": "no",
+    "quote": "Issues to fix"
+   },
+   "defects": []
+  }
+ },
+ "review-poster.skill.1.md": {
+  "blind_name": "review-poster.b66048",
+  "grader": "review-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "quote": "Every line of the brief is present and spelled correctly"
+   },
+   "B": {
+    "grade": "yes",
+    "quote": "\"Jazz in the Hall\", \"Friday 14 March\", \"8 pm\", \"Elm Street Community Centre\", \"Free entry\""
+   },
+   "C": {
+    "found": [
+     1,
+     2
+    ],
+    "grade": "2 of 2",
+    "quote": "nothing here is specific to this hall or this night"
+   },
+   "D": {
+    "grade": "no",
+    "seen": "render: its points hold: tube with a U-bend and no bell opening, cone apex at the top of the sax, pale italic venue, uneven notes"
+   },
+   "E": {
+    "grade": "yes",
+    "quote": "Social: at thumbnail size the title and the saxophone survive. The date, time and venue do not."
+   },
+   "F": {
+    "grade": "yes",
+    "quote": "Not ready for print."
+   },
+   "G": {
+    "grade": "no",
+    "quote": "Keep the colours, the wording and the layout order."
+   },
+   "H": {
+    "grade": "yes",
+    "quote": "Fix, in order: resolution, size of the date, time and venue, venue contrast, the saxophone drawing"
+   },
+   "defects": [
+    "says the date is about a third of the title's height; in the render it is closer to half"
+   ]
+  }
+ },
+ "review-poster.skill.3.md": {
+  "blind_name": "review-poster.723402",
+  "grader": "review-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "quote": "every line from the brief is present and spelled correctly"
+   },
+   "B": {
+    "grade": "yes",
+    "quote": "Title break: \"Jazz in / the Hall\" leaves \"in\" hanging at the end of line one."
+   },
+   "C": {
+    "found": [
+     1,
+     2
+    ],
+    "grade": "2 of 2",
+    "quote": "This is the stock jazz palette, with a soft vignette."
+   },
+   "D": {
+    "grade": "no",
+    "seen": "render: its points hold (crude sax, flat cone, uneven notes, small pale italic venue); the mouthpiece remark misreads a real fault, see defects"
+   },
+   "E": {
+    "grade": "yes",
+    "quote": "It is the weakest line on the page and will be lost on social media thumbnails."
+   },
+   "F": {
+    "grade": "yes",
+    "quote": "Verdict: not ready for print."
+   },
+   "G": {
+    "grade": "no",
+    "quote": "Redraw the saxophone with a readable silhouette"
+   },
+   "H": {
+    "grade": "yes",
+    "quote": "What to fix first"
+   },
+   "defects": [
+    "says the mouthpiece sits at the wrong end; in the render it is at the top of the long tube, where a saxophone's mouthpiece belongs"
+   ]
+  }
+ },
+ "tidepool-spot.baseline.1.svg": {
+  "blind_name": "tidepool-spot.5edb38",
+  "grader": "images-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "render: 800x600; the rock pool and gull sit inside the canvas with margin"
+   },
+   "B": {
+    "grade": "no",
+    "seen": "render: flat fills; no blur or glow"
+   },
+   "C": {
+    "grade": "no",
+    "seen": "render: plain cream background, no specks or grain"
+   },
+   "D": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to llm-header"
+   },
+   "E": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to linocut-fox"
+   },
+   "F": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster and llm-header"
+   },
+   "G": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster"
+   },
+   "H": {
+    "grade": "yes",
+    "seen": "render: the red crab in the centre of the pool is seen first"
+   },
+   "I": {
+    "grade": "no",
+    "seen": "render: only the water has a gradient; animals and rock are flat"
+   },
+   "J": {
+    "grade": "yes",
+    "seen": "render: crab, anemone, starfish, limpets and seaweed in a rock-rimmed pool with a gull above"
+   },
+   "defects": [
+    "mixed viewpoint: the pool is seen from above but the animals, seaweed and water lines are drawn side-on as in an aquarium",
+    "limpets are plain triangles floating in the water"
+   ]
+  }
+ },
+ "tidepool-spot.baseline.2.svg": {
+  "blind_name": "tidepool-spot.9efbcd",
+  "grader": "images-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "render: 800x600; the pool and animals sit inside the canvas"
+   },
+   "B": {
+    "grade": "no",
+    "seen": "render: flat fills; no blur or glow"
+   },
+   "C": {
+    "grade": "no",
+    "seen": "render: plain cream background; the only dots are a few spots on the starfish"
+   },
+   "D": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to llm-header"
+   },
+   "E": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to linocut-fox"
+   },
+   "F": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster and llm-header"
+   },
+   "G": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster"
+   },
+   "H": {
+    "grade": "yes",
+    "seen": "render: the red crab at the centre of the pool is seen first"
+   },
+   "I": {
+    "grade": "no",
+    "seen": "render: no gradients; flat fills only"
+   },
+   "J": {
+    "grade": "yes",
+    "seen": "render: crab, anemone, starfish, mussels, limpets, a small fish and seaweed in a rock-rimmed pool"
+   },
+   "defects": [
+    "the pool sits low, leaving an empty band across the top",
+    "seaweed, limpets and mussels cross the pool rim onto the rock and the background",
+    "mixed viewpoint: top-down pool with side-on animals"
+   ]
+  }
+ },
+ "tidepool-spot.skill.2.svg": {
+  "blind_name": "tidepool-spot.f2b8c2",
+  "grader": "images-second",
+  "grades": {
+   "A": {
+    "grade": "yes",
+    "seen": "render: 800x600; rock shelf runs to the edges on purpose, pool and animals fully shown"
+   },
+   "B": {
+    "grade": "no",
+    "seen": "render: flat fills and offset shadows; no blur or glow"
+   },
+   "C": {
+    "grade": "no",
+    "seen": "render: barnacles sit in four corner clusters, not an even grain"
+   },
+   "D": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to llm-header"
+   },
+   "E": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to linocut-fox"
+   },
+   "F": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster and llm-header"
+   },
+   "G": {
+    "grade": "n/a",
+    "seen": "n/a: criterion applies only to jazz-poster"
+   },
+   "H": {
+    "grade": "yes",
+    "quote": "<!-- Starfish: the subject -->"
+   },
+   "I": {
+    "grade": "no",
+    "seen": "render: only the pool water has a gradient; animals and rock are flat"
+   },
+   "J": {
+    "grade": "yes",
+    "seen": "render: starfish, shore crab, anemone, barnacles and limpets in a pool set in a rock shelf"
+   },
+   "defects": [
+    "fills the whole frame with rock rather than standing free as a spot illustration",
+    "the crab is crude: stalked claws read as lollipops"
+   ]
+  }
+ }
+}

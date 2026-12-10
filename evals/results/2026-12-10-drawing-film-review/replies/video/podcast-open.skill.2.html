@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Window Box</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#cfae8e;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:#d9b99b;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+#svg{position:absolute;left:0;top:0}
+#title{position:absolute;left:90px;top:150px;color:#24402f;font:700 128px/1.08 Georgia,"Times New Roman",serif;letter-spacing:-2px}
+.ln{overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em;white-space:nowrap}
+.lt{display:inline-block;transform:translateY(115%)}
+#tag{position:absolute;left:94px;top:452px;width:470px;color:#3b2a20;font:400 30px/1.35 sans-serif;opacity:0}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" width="1280" height="720" viewBox="0 0 1280 720">
+    <g id="cam"><g id="world"></g></g>
+  </svg>
+  <div id="title"></div>
+  <div id="tag">A podcast about growing vegetables on city balconies</div>
+</div>
+<script>
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='translate('+((innerWidth-1280*s)/2)+'px,'+((innerHeight-720*s)/2)+'px) scale('+s+')';}
+addEventListener('resize',fit);fit();
+
+const clamp=x=>Math.min(1,Math.max(0,x));
+const P=(t,a,b)=>clamp((t-a)/(b-a));
+const lerp=(a,b,x)=>a+(b-a)*x;
+const eO=x=>1-Math.pow(1-x,4);                          // letters and tagline arriving
+const eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;       // camera push, growth
+const eS=x=>-(Math.cos(Math.PI*x)-1)/2;                 // slow drift
+
+// ---- the facade, in world units; the hero window is at (640,390)
+const cols=[280,640,1000],rows=[110,390,670];
+const lit={'0,0':1,'2,2':1};
+function win(cx,cy,kind){
+  const glass=kind==='lit'?'#d9ad6e':kind==='hero'?'#2b4a5e':'#41627a';
+  let s='<rect x="'+(cx-82)+'" y="'+(cy-106)+'" width="164" height="212" fill="#c9a183"/>';
+  s+='<rect x="'+(cx-75)+'" y="'+(cy-100)+'" width="150" height="200" fill="#f1ebdd"/>';
+  s+='<rect x="'+(cx-65)+'" y="'+(cy-90)+'" width="130" height="180" fill="'+glass+'"/>';
+  if(kind!=='lit')s+='<polygon points="'+(cx-65)+','+(cy-90)+' '+(cx-22)+','+(cy-90)+' '+(cx-65)+','+(cy-38)+'" fill="rgba(255,255,255,.1)"/>';
+  s+='<rect x="'+(cx-2.5)+'" y="'+(cy-90)+'" width="5" height="180" fill="#f1ebdd"/>';
+  s+='<rect x="'+(cx-65)+'" y="'+(cy-25)+'" width="130" height="5" fill="#f1ebdd"/>';
+  s+='<rect x="'+(cx-95)+'" y="'+(cy+100)+'" width="190" height="9" fill="#f1ebdd"/>';
+  return s;
+}
+let w='<rect x="-1200" y="-900" width="3700" height="2600" fill="#d9b99b"/>';
+[245,525].forEach(y=>{w+='<rect x="-1200" y="'+y+'" width="3700" height="4" fill="#c7a583"/>';});
+rows.forEach((ry,ri)=>cols.forEach((cx,ci)=>{
+  if(ri===1&&ci===1)return;
+  w+=win(cx,ry,lit[ci+','+ri]?'lit':'dark');
+}));
+w+=win(640,390,'hero');
+// soil strip behind the plants
+w+='<rect x="564" y="445" width="152" height="10" fill="#3b2a20"/>';
+// plants: base of each at the soil line
+w+='<g id="pc" transform="translate(690,452)">'+
+   [[-12,70],[-5,94],[3,84],[10,76],[17,62]].map(a=>'<path d="M0 0 L'+a[0]+' -'+a[1]+'" stroke="#5fae4e" stroke-width="3.5" stroke-linecap="round" fill="none"/>').join('')+'</g>';
+w+='<g id="pb" transform="translate(598,452)">'+
+   '<path d="M0 0 C-2 -20 3 -40 0 -68" stroke="#3f7d3a" stroke-width="4" fill="none"/>'+
+   [[-15,-22,-35],[15,-30,35],[-12,-46,-25],[13,-56,30],[0,-72,0]].map(a=>'<ellipse cx="'+a[0]+'" cy="'+a[1]+'" rx="16" ry="9" transform="rotate('+a[2]+' '+a[0]+' '+a[1]+')" fill="#4aa14a"/>').join('')+'</g>';
+w+='<g id="pt" transform="translate(644,452)">'+
+   '<line x1="-13" y1="0" x2="-13" y2="-152" stroke="#8a6a45" stroke-width="3"/>'+
+   '<path d="M0 0 C-6 -40 6 -90 0 -142" stroke="#3f7d3a" stroke-width="4" fill="none"/>'+
+   [[-19,-36,-30],[19,-52,30],[-19,-84,-30],[17,-106,30],[-6,-134,-60]].map(a=>'<ellipse cx="'+a[0]+'" cy="'+a[1]+'" rx="18" ry="8" transform="rotate('+a[2]+' '+a[0]+' '+a[1]+')" fill="#3f8f3f"/>').join('')+
+   [[17,-68],[-17,-98],[14,-124]].map(a=>'<circle class="tom" cx="'+a[0]+'" cy="'+a[1]+'" r="10" fill="#78b04a"/>').join('')+'</g>';
+// the box, over the plants' feet
+w+='<rect x="560" y="452" width="160" height="42" rx="3" fill="#b5532f"/><rect x="560" y="452" width="160" height="7" fill="#8f3f22"/>';
+document.getElementById('world').innerHTML=w;
+const cam=document.getElementById('cam');
+const pc=document.getElementById('pc'),pb=document.getElementById('pb'),pt=document.getElementById('pt');
+const toms=document.querySelectorAll('.tom');
+
+// ---- the title: each letter rises like a seedling, at its own pace
+const title=document.getElementById('title');
+const letters=[];
+['Window','Box'].forEach((word,li)=>{
+  const ln=document.createElement('div');ln.className='ln';
+  word.split('').forEach((ch,i)=>{
+    const sp=document.createElement('span');sp.className='lt';sp.textContent=ch;ln.appendChild(sp);
+    const n=letters.length;
+    const f=(n*0.618)%1;
+    letters.push({el:sp,a:3.9+(li?0.55:0)+i*0.08,d:0.55+0.3*f});
+  });
+  title.appendChild(ln);
+});
+const tag=document.getElementById('tag');
+
+function gro(t,a,b){return 0.04+0.96*eIO(P(t,a,b));}
+function update(t){
+  // camera: one push in, then a drift so the picture is never frozen
+  const p=eIO(P(t,2.0,3.8));
+  let S=Math.exp(lerp(0,Math.log(2.8),p));
+  S*=1+0.04*eS(P(t,3.8,10));
+  const sx=lerp(640,850,p),sy=lerp(360,370,p);
+  cam.setAttribute('transform','translate('+sx+' '+sy+') scale('+S+') translate(-640 -390)');
+
+  // growth
+  const gb=gro(t,0.3,5.2),gt=gro(t,0.5,6.0),gc=gro(t,0.2,4.6);
+  pb.setAttribute('transform','translate(598,452) scale('+gb+')');
+  pt.setAttribute('transform','translate(644,452) scale('+gt+')');
+  pc.setAttribute('transform','translate(690,452) scale('+gc+')');
+
+  // tomatoes ripen
+  const r=eIO(P(t,6.2,8.0));
+  const col='rgb('+Math.round(lerp(120,214,r))+','+Math.round(lerp(176,58,r))+','+Math.round(lerp(74,42,r))+')';
+  toms.forEach(e=>e.setAttribute('fill',col));
+
+  // letters
+  letters.forEach(l=>{
+    const q=eO(P(t,l.a,l.a+l.d));
+    l.el.style.transform='translateY('+((1-q)*115)+'%)';
+  });
+  const tq=eO(P(t,5.8,6.5));
+  tag.style.opacity=tq;tag.style.transform='translateY('+((1-tq)*14)+'px)';
+}
+
+let t0=null;
+function frame(now){
+  if(t0===null)t0=now;
+  const t=Math.min(10,(now-t0)/1000);
+  update(t);
+  if(t<10)requestAnimationFrame(frame);
+}
+update(0);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

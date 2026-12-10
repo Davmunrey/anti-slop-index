@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hash table collisions with separate chaining</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#05080d;overflow:hidden}
+  #stage{position:absolute;left:0;top:0;width:1280px;height:720px;background:#0f1722;transform-origin:0 0;overflow:hidden;
+    font-family:system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#e8edf3}
+  .abs{position:absolute}
+  h1{position:absolute;left:48px;top:30px;margin:0;font-size:34px;font-weight:700}
+  #sub{position:absolute;left:48px;top:80px;font-size:20px;color:#8fa1b5}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .bucket{position:absolute;left:330px;width:90px;height:64px;box-sizing:border-box;border:3px solid #3a4a5e;border-radius:10px;background:#16212f;
+    display:flex;align-items:center;justify-content:center;font-size:15px;color:#51657c;transition:border-color .3s,background .3s,box-shadow .3s}
+  .bucket.hit{border-color:#4fd1c5;background:#143a40;box-shadow:0 0 24px rgba(79,209,197,.45)}
+  .bucket.bad{border-color:#ff6b5b;background:#40201f;box-shadow:0 0 24px rgba(255,107,91,.5)}
+  .bucket.has span{display:none}
+  .idx{position:absolute;left:280px;width:40px;text-align:right;font-size:22px;color:#8fa1b5;line-height:64px}
+  .node{position:absolute;width:110px;height:64px;box-sizing:border-box;border:3px solid #6aa7ff;border-radius:10px;background:#172b49;
+    display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;
+    transform:scale(0);opacity:0;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s,border-color .25s,background .25s}
+  .node.in{transform:scale(1);opacity:1}
+  .node.probe{border-color:#ffd166;background:#4a3d14}
+  .node.hit{border-color:#5be38a;background:#143d25}
+  .arrow{position:absolute;height:64px;line-height:64px;text-align:center;font-size:28px;color:#6aa7ff;opacity:0;transition:opacity .4s}
+  .arrow.in{opacity:1}
+  #keyLabel{left:60px;top:200px;font-size:18px;color:#8fa1b5;letter-spacing:.1em;text-transform:uppercase}
+  #key{left:60px;top:235px;width:150px;height:84px;box-sizing:border-box;border:3px solid #ffd166;border-radius:14px;background:#2b2410;
+    display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;color:#ffd166;opacity:0;transform:translateY(-14px);transition:opacity .4s,transform .4s}
+  #key.on{opacity:1;transform:none}
+  #fLabel{left:60px;top:370px;font-size:18px;color:#8fa1b5;letter-spacing:.1em;text-transform:uppercase}
+  #f{left:60px;top:405px;width:200px;font-size:30px;line-height:1.3;color:#4fd1c5;opacity:0;transition:opacity .4s}
+  #f.on{opacity:1}
+  #cap{position:absolute;left:48px;right:48px;bottom:46px;height:60px;font-size:34px;font-weight:600;text-align:center;line-height:60px;transition:opacity .35s}
+  #bar{position:absolute;left:0;bottom:0;height:6px;background:#4fd1c5;width:0}
+  #hdr{left:330px;top:110px;font-size:16px;color:#8fa1b5;letter-spacing:.1em;text-transform:uppercase}
+  #hdr2{left:450px;top:110px;font-size:16px;color:#8fa1b5;letter-spacing:.1em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div id="stage">
+  <h1>How a hash table handles a collision</h1>
+  <div id="sub" class="mono">5 buckets &nbsp;·&nbsp; hash(k) = k mod 5</div>
+  <div id="hdr" class="abs">Buckets</div>
+  <div id="hdr2" class="abs">Chains</div>
+  <div id="keyLabel" class="abs">Key</div>
+  <div id="key" class="abs mono"></div>
+  <div id="fLabel" class="abs">Hash</div>
+  <div id="f" class="abs mono"></div>
+  <div id="cap"></div>
+  <div id="bar"></div>
+</div>
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  function fit(){
+    var s=Math.min(innerWidth/1280,innerHeight/720);
+    stage.style.transform='translate('+((innerWidth-1280*s)/2)+'px,'+((innerHeight-720*s)/2)+'px) scale('+s+')';
+  }
+  addEventListener('resize',fit);fit();
+
+  var $=function(id){return document.getElementById(id)};
+  var Y=function(i){return 150+i*88};
+  var buckets=[],added=[],chains;
+  for(var i=0;i<5;i++){
+    var ix=document.createElement('div');ix.className='idx mono';ix.style.top=Y(i)+'px';ix.textContent=i;stage.appendChild(ix);
+    var b=document.createElement('div');b.className='bucket mono';b.style.top=Y(i)+'px';b.innerHTML='<span>empty</span>';stage.appendChild(b);
+    buckets.push(b);
+  }
+  var key=$('key'),f=$('f'),cap=$('cap'),bar=$('bar');
+
+  function setCap(t){
+    cap.style.opacity=0;
+    setTimeout(function(){cap.textContent=t;cap.style.opacity=1},180);
+  }
+  function showKey(k){key.textContent=k;key.classList.add('on')}
+  function formula(k){f.innerHTML=k+' mod 5<br>= '+(k%5);f.classList.add('on')}
+  function mark(i,c){buckets[i].classList.add(c)}
+  function clear(){
+    key.classList.remove('on');f.classList.remove('on');
+    buckets.forEach(function(b){b.classList.remove('hit','bad')});
+    added.forEach(function(n){n.classList.remove('probe','hit')});
+  }
+  function addNode(i,k){
+    var j=chains[i].length;
+    var x=450+j*160;
+    var a=document.createElement('div');
+    a.className='arrow';a.style.top=Y(i)+'px';
+    a.style.left=(j===0?422:x-48)+'px';a.style.width=(j===0?28:46)+'px';a.textContent='→';
+    var n=document.createElement('div');
+    n.className='node mono';n.style.left=x+'px';n.style.top=Y(i)+'px';n.textContent=k;
+    stage.appendChild(a);stage.appendChild(n);added.push(a,n);
+    requestAnimationFrame(function(){requestAnimationFrame(function(){a.classList.add('in');n.classList.add('in')})});
+    chains[i].push(n);
+    buckets[i].classList.add('has');
+  }
+  function probe(i,j,c){chains[i][j].classList.add(c)}
+
+  var ev=[
+    [0.2,function(){setCap('A hash table turns a key into a bucket number.')}],
+    [2.4,function(){setCap('Insert 12. Hash it: 12 mod 5 = 2.');showKey(12);formula(12)}],
+    [3.4,function(){mark(2,'hit')}],
+    [4.2,function(){addNode(2,12)}],
+    [5.4,clear],
+    [5.7,function(){setCap('Insert 8. Hash it: 8 mod 5 = 3.');showKey(8);formula(8)}],
+    [6.7,function(){mark(3,'hit')}],
+    [7.5,function(){addNode(3,8)}],
+    [8.6,clear],
+    [9.0,function(){setCap('Insert 17. Hash it: 17 mod 5 = 2.');showKey(17);formula(17)}],
+    [10.2,function(){mark(2,'bad');setCap('Bucket 2 already holds 12. That is a collision.')}],
+    [12.0,function(){setCap('Separate chaining: keep both, in a linked list.')}],
+    [12.6,function(){addNode(2,17)}],
+    [14.2,clear],
+    [14.5,function(){setCap('Look up 17. Same hash: 17 mod 5 = 2.');showKey(17);formula(17)}],
+    [15.6,function(){mark(2,'hit')}],
+    [16.2,function(){probe(2,0,'probe');setCap('Check 12. Not 17, so follow the arrow.')}],
+    [17.6,function(){chains[2][0].classList.remove('probe');probe(2,1,'hit');setCap('Check 17. Match. Found.')}],
+    [19.0,function(){setCap('One hash, then a short walk down one chain.')}]
+  ];
+
+  var t0,i;
+  function reset(){
+    added.forEach(function(n){n.remove()});added=[];
+    chains=[[],[],[],[],[]];
+    buckets.forEach(function(b){b.classList.remove('has','hit','bad')});
+    key.classList.remove('on');f.classList.remove('on');cap.textContent='';
+    ev.forEach(function(e){e.done=false});
+    t0=performance.now();
+  }
+  function frame(now){
+    var t=(now-t0)/1000;
+    ev.forEach(function(e){if(!e.done&&t>=e[0]){e.done=true;e[1]()}});
+    bar.style.width=(Math.min(t/20,1)*100)+'%';
+    requestAnimationFrame(frame);
+  }
+  document.addEventListener('click',reset);
+  reset();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

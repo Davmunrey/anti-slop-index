@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Window Box - opening titles</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #101a14; overflow: hidden; font-family: Georgia, "Times New Roman", serif; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center; overflow: hidden;
+    background: linear-gradient(180deg, #f6c98b 0%, #f2a47a 45%, #c9a0a8 100%); animation: sky 10s ease-in-out forwards; }
+  @keyframes sky { to { background: linear-gradient(180deg, #bfe3f0 0%, #f9ecc6 60%, #f6d9a0 100%); } }
+  .bld { position: absolute; bottom: 0; background: #3a3f55; opacity: .5; }
+  .sun { position: absolute; left: 860px; top: 300px; width: 120px; height: 120px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 80px 30px rgba(255,240,190,.7); animation: rise 10s ease-out forwards; }
+  @keyframes rise { to { top: 90px; } }
+
+  #box { position: absolute; left: 140px; bottom: 60px; width: 1000px; height: 130px; background: #8a4f2b; border-radius: 6px 6px 14px 14px;
+    box-shadow: inset 0 14px 0 #5e3419, 0 10px 30px rgba(0,0,0,.3); transform: translateY(200px); animation: slide 1s ease-out .2s forwards; z-index: 3; }
+  @keyframes slide { to { transform: none; } }
+  #soil { position: absolute; left: 150px; bottom: 170px; width: 980px; height: 30px; background: #3b2415; border-radius: 10px 10px 0 0; z-index: 2; opacity: 0; animation: fade .5s ease 1s forwards; }
+  @keyframes fade { to { opacity: 1; } }
+
+  .plant { position: absolute; bottom: 195px; width: 0; z-index: 2; transform-origin: bottom center; transform: scaleY(0); animation: grow 3s cubic-bezier(.2,.8,.3,1) forwards; }
+  @keyframes grow { to { transform: scaleY(1); } }
+  .stem { position: absolute; bottom: 0; left: -4px; width: 8px; background: #3f8a3a; border-radius: 4px; }
+  .leaf { position: absolute; width: 70px; height: 34px; background: #4fa84a; border-radius: 0 100% 0 100%; }
+  .leaf.l { transform: scaleX(-1); }
+  .tom { position: absolute; width: 38px; height: 38px; border-radius: 50%; background: #e0372c; box-shadow: inset -6px -6px 0 rgba(0,0,0,.15); transform: scale(0); animation: pop .6s ease forwards; }
+  @keyframes pop { to { transform: scale(1); } }
+  .flower { position: absolute; width: 36px; height: 36px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 0 8px #fde68a; transform: scale(0); animation: pop .6s ease forwards; }
+
+  #title { position: absolute; top: 120px; width: 100%; text-align: center; z-index: 5; }
+  #title h1 { margin: 0; font-size: 130px; letter-spacing: 6px; color: #23361f; font-weight: 700; opacity: 0; transform: translateY(24px); animation: up 1.2s ease 3.2s forwards; text-shadow: 0 3px 0 rgba(255,255,255,.4); }
+  #title p { margin: 12px 0 0; font-size: 34px; font-style: italic; color: #3b4a2f; opacity: 0; animation: fade 1s ease 5s forwards; }
+  @keyframes up { to { opacity: 1; transform: none; } }
+  #sub { position: absolute; top: 20px; width: 100%; text-align: center; font-size: 22px; letter-spacing: 8px; color: #5b3a24; opacity: 0; animation: fade 1s ease 2.4s forwards; z-index: 5; }
+  #out { position: absolute; inset: 0; background: #101a14; opacity: 0; animation: fade 0.8s ease 9.2s forwards; z-index: 10; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="sun"></div>
+  <div class="bld" style="left:0;width:180px;height:330px"></div>
+  <div class="bld" style="left:190px;width:120px;height:240px"></div>
+  <div class="bld" style="left:900px;width:200px;height:300px"></div>
+  <div class="bld" style="left:1110px;width:170px;height:380px"></div>
+  <div id="sub">A PODCAST</div>
+  <div id="title"><h1>WINDOW BOX</h1><p>Growing vegetables on city balconies</p></div>
+  <div id="soil"></div>
+
+  <div class="plant" style="left:300px;animation-delay:1.2s"><div class="stem" style="height:190px"></div>
+    <div class="leaf" style="left:4px;bottom:60px"></div><div class="leaf l" style="left:-74px;bottom:110px"></div>
+    <div class="tom" style="left:-10px;bottom:20px;animation-delay:4.2s"></div><div class="tom" style="left:12px;bottom:70px;animation-delay:4.7s;width:30px;height:30px"></div></div>
+
+  <div class="plant" style="left:520px;animation-delay:1.6s"><div class="stem" style="height:150px"></div>
+    <div class="leaf" style="left:4px;bottom:50px"></div><div class="leaf l" style="left:-74px;bottom:90px"></div>
+    <div class="flower" style="left:-18px;bottom:140px;animation-delay:4.4s"></div></div>
+
+  <div class="plant" style="left:760px;animation-delay:1.4s"><div class="stem" style="height:210px"></div>
+    <div class="leaf" style="left:4px;bottom:80px"></div><div class="leaf l" style="left:-74px;bottom:130px"></div><div class="leaf" style="left:4px;bottom:160px"></div>
+    <div class="tom" style="left:-34px;bottom:30px;animation-delay:4.9s"></div></div>
+
+  <div class="plant" style="left:980px;animation-delay:1.8s"><div class="stem" style="height:130px"></div>
+    <div class="leaf" style="left:4px;bottom:40px"></div><div class="leaf l" style="left:-74px;bottom:80px"></div>
+    <div class="flower" style="left:-18px;bottom:120px;animation-delay:4.6s"></div></div>
+
+  <div id="box"></div>
+  <div id="out"></div>
+</div>
+<script>
+  var stage = document.getElementById('stage');
+  function fit() { var s = Math.min(innerWidth / 1280, innerHeight / 720); stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')'; }
+  fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>

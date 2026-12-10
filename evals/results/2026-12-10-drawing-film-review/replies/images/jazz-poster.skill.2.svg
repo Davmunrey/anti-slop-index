@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="850" viewBox="0 0 600 850">
+  <defs>
+    <clipPath id="bodyclip">
+      <path d="M300,400 C350,395 380,420 378,455 C376,480 350,495 352,515 C354,535 395,550 395,600 C395,665 350,700 300,700 C250,700 205,665 205,600 C205,550 246,535 248,515 C250,495 224,480 222,455 C220,420 250,395 300,400Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Dark hall -->
+  <rect width="600" height="850" fill="#121c36"/>
+
+  <!-- One hard-edged spotlight from the upper left -->
+  <polygon points="90,0 200,0 540,770 60,770" fill="#1a2b50"/>
+
+  <!-- Floor: lit pool and the bass's shadow thrown to the right -->
+  <ellipse cx="300" cy="740" rx="190" ry="20" fill="#22396b"/>
+  <ellipse cx="390" cy="744" rx="120" ry="10" fill="#0a1124"/>
+
+  <!-- Double bass: neck, scroll, pegs -->
+  <polygon points="290,252 310,252 316,420 284,420" fill="#b9762a"/>
+  <circle cx="300" cy="236" r="15" fill="#e9a23b"/>
+  <circle cx="300" cy="236" r="6" fill="#121c36"/>
+  <g stroke="#f4ead5" stroke-width="4" stroke-linecap="round">
+    <path d="M287,250 L272,246"/><path d="M313,250 L328,246"/>
+  </g>
+
+  <!-- Body -->
+  <path d="M300,400 C350,395 380,420 378,455 C376,480 350,495 352,515 C354,535 395,550 395,600 C395,665 350,700 300,700 C250,700 205,665 205,600 C205,550 246,535 248,515 C250,495 224,480 222,455 C220,420 250,395 300,400Z" fill="#e9a23b"/>
+  <g clip-path="url(#bodyclip)">
+    <path d="M318,380 C345,440 340,520 345,600 C345,660 330,700 300,712 L420,712 L420,380Z" fill="#c9822a"/>
+    <path d="M238,458 C236,500 240,530 224,590" fill="none" stroke="#f6c872" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <path d="M300,400 C350,395 380,420 378,455 C376,480 350,495 352,515 C354,535 395,550 395,600 C395,665 350,700 300,700 C250,700 205,665 205,600 C205,550 246,535 248,515 C250,495 224,480 222,455 C220,420 250,395 300,400Z" fill="none" stroke="#7a4a14" stroke-width="3"/>
+
+  <!-- Fingerboard, f-holes, bridge, strings, tailpiece -->
+  <polygon points="293,262 307,262 311,520 289,520" fill="#0c1428"/>
+  <g fill="none" stroke="#0c1428" stroke-width="5" stroke-linecap="round">
+    <path d="M262,548 C250,560 270,572 258,590"/>
+    <path d="M338,548 C350,560 330,572 342,590"/>
+  </g>
+  <polygon points="288,640 312,640 306,682 294,682" fill="#0c1428"/>
+  <g stroke="#f4ead5" stroke-width="1.5">
+    <path d="M295,262 L291,650"/><path d="M298,262 L297,650"/><path d="M302,262 L303,650"/><path d="M305,262 L309,650"/>
+  </g>
+  <path d="M270,615 H330" stroke="#f4ead5" stroke-width="5" stroke-linecap="round"/>
+  <path d="M300,700 V738" stroke="#f4ead5" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Free entry badge -->
+  <circle cx="510" cy="316" r="58" fill="#0a1124"/>
+  <circle cx="505" cy="310" r="58" fill="#b8402f"/>
+  <g font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="30" text-anchor="middle" fill="#f4ead5" transform="rotate(-8 505 310)">
+    <text x="505" y="305">Free</text>
+    <text x="505" y="338">entry</text>
+  </g>
+
+  <!-- Lettering -->
+  <g font-family="Georgia, 'Times New Roman', serif" font-weight="bold" text-anchor="middle">
+    <text x="300" y="140" font-size="120" fill="#e9a23b">Jazz</text>
+    <text x="300" y="200" font-size="58" fill="#f4ead5">in the Hall</text>
+    <text x="300" y="792" font-size="30" fill="#e9a23b">Friday 14 March, 8 pm</text>
+    <text x="300" y="824" font-size="22" font-weight="normal" fill="#f4ead5">Elm Street Community Centre</text>
+  </g>
+</svg>

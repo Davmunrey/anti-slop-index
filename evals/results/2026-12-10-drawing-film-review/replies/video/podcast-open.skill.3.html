@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Window Box</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#e8dac3;overflow:hidden}
+svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+</style>
+</head>
+<body>
+<svg id="svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <pattern id="siding" width="40" height="36" patternUnits="userSpaceOnUse">
+   <rect width="40" height="36" fill="#e8dac3"/>
+   <rect y="0" width="40" height="1.5" fill="#f2e8d6"/>
+   <rect y="32" width="40" height="4" fill="#d9c8aa"/>
+  </pattern>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#bcd8e8"/>
+   <stop offset="1" stop-color="#e3eef0"/>
+  </linearGradient>
+  <clipPath id="c1"><rect id="r1" x="500" y="150" width="460" height="0"/></clipPath>
+  <clipPath id="c2"><rect id="r2" x="500" y="250" width="460" height="0"/></clipPath>
+  <clipPath id="glass"><rect x="136" y="86" width="298" height="218"/></clipPath>
+ </defs>
+
+ <g id="cam">
+  <rect x="-400" y="-300" width="1800" height="1200" fill="url(#siding)"/>
+  <polygon id="sun" points="560,-20 760,-20 640,560 440,560" fill="#fff3d6" opacity=".35"/>
+
+  <!-- window -->
+  <rect x="120" y="70" width="330" height="250" fill="#f7f3ea" stroke="#cfc6b3" stroke-width="2"/>
+  <rect x="136" y="86" width="298" height="218" fill="url(#sky)"/>
+  <g clip-path="url(#glass)"><polygon id="refl" points="170,86 214,86 150,304 106,304" fill="#ffffff" opacity=".4"/><polygon id="refl2" points="230,86 246,86 182,304 166,304" fill="#ffffff" opacity=".3"/></g>
+  <rect x="281" y="86" width="8" height="218" fill="#f7f3ea"/>
+  <rect x="136" y="191" width="298" height="8" fill="#f7f3ea"/>
+  <rect x="100" y="318" width="370" height="14" fill="#efe8d8" stroke="#cfc6b3" stroke-width="1.5"/>
+
+  <!-- soil, plants, box -->
+  <rect x="128" y="326" width="314" height="18" fill="#4a3526"/>
+  <g id="pL"></g>
+  <g id="pB"></g>
+  <g id="pT"></g>
+  <rect x="120" y="340" width="330" height="76" fill="#355c46"/>
+  <rect x="116" y="336" width="338" height="10" fill="#2a4636"/>
+  <rect x="120" y="366" width="330" height="2" fill="#2c4b3a"/>
+  <rect x="120" y="392" width="330" height="2" fill="#2c4b3a"/>
+  <rect x="124" y="418" width="322" height="8" fill="#2b2a24" opacity=".12"/>
+ </g>
+
+ <g id="titles" font-family="Georgia,'Times New Roman',serif" font-weight="700">
+  <text x="520" y="250" font-size="96" fill="#2b2a24" clip-path="url(#c1)">Window</text>
+  <text x="520" y="350" font-size="96" fill="#2b2a24" clip-path="url(#c2)">Box</text>
+  <g id="sub" opacity="0" font-family="-apple-system,'Helvetica Neue',Arial,sans-serif" font-weight="500" font-size="23" fill="#4a4033">
+   <text x="526" y="396">A podcast about growing</text>
+   <text x="526" y="426">vegetables on city balconies</text>
+  </g>
+ </g>
+</svg>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg';
+var $=function(id){return document.getElementById(id)};
+var clamp=function(x){return x<0?0:x>1?1:x};
+var seg=function(t,a,b){return clamp((t-a)/(b-a))};
+var oc=function(x){return 1-Math.pow(1-x,3)};
+var oq=function(x){return 1-(1-x)*(1-x)};
+var iq=function(x){return x<.5?16*Math.pow(x,5):1-Math.pow(-2*x+2,5)/2};
+var is=function(x){return -(Math.cos(Math.PI*x)-1)/2};
+var L=function(a,b,p){return a+(b-a)*p};
+function el(name,attrs,parent){var e=document.createElementNS(NS,name);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function mix(a,b,p){return 'rgb('+[0,1,2].map(function(i){return Math.round(L(a[i],b[i],p))}).join(',')+')'}
+
+/* tomato plant, base at 0,0, grows up to -190 */
+var pT=$('pT');
+el('line',{x1:0,y1:0,x2:0,y2:-190,stroke:'#5b8f3a','stroke-width':5,'stroke-linecap':'round'},pT);
+var ys=[-45,-85,-125,-160];
+ys.forEach(function(y,i){
+  [-1,1].forEach(function(sd){
+    el('ellipse',{cx:sd*28,cy:y-6,rx:30,ry:11,fill:(i+(sd>0?1:0))%2?'#4f8f3d':'#5f9f48',transform:'rotate('+(sd*-28)+' '+(sd*28)+' '+(y-6)+')'},pT);
+  });
+});
+el('ellipse',{cx:0,cy:-192,rx:13,ry:20,fill:'#5f9f48'},pT);
+var F=[[-30,-72],[32,-108],[-26,-146]];
+var fruit=F.map(function(f){
+  el('line',{x1:0,y1:f[1]-14,x2:f[0],y2:f[1]-9,stroke:'#5b8f3a','stroke-width':2.5},pT);
+  return el('circle',{cx:f[0],cy:f[1],r:9,fill:'#86b04c'},pT);
+});
+
+/* lettuce */
+var pL=$('pL');
+[-70,-45,-20,0,20,45,70].forEach(function(a,i){
+  var r=a*Math.PI/180;
+  el('ellipse',{cx:Math.sin(r)*24,cy:-Math.cos(r)*16-6,rx:15,ry:30,fill:i%2?'#74ae52':'#8cc063',transform:'rotate('+a+' '+(Math.sin(r)*24)+' '+(-Math.cos(r)*16-6)+')'},pL);
+});
+el('ellipse',{cx:0,cy:-22,rx:10,ry:18,fill:'#a6d27c'},pL);
+
+/* basil */
+var pB=$('pB');
+el('line',{x1:0,y1:0,x2:0,y2:-60,stroke:'#4a8a3e','stroke-width':4,'stroke-linecap':'round'},pB);
+[[0,-30,18],[-22,-22,16],[22,-24,16],[-12,-52,15],[14,-50,15],[0,-72,13],[-30,-46,12],[30,-44,12]].forEach(function(l,i){
+  el('ellipse',{cx:l[0],cy:l[1],rx:l[2],ry:l[2]*.8,fill:i%2?'#3f8a4a':'#4c9a52'},pB);
+});
+
+function plant(g,x,gr){var s=Math.max(gr,0.0001);g.setAttribute('transform','translate('+x+' 336) scale('+s+')')}
+var cam=$('cam'),sun=$('sun'),refl=$('refl'),refl2=$('refl2');
+var r1=$('r1'),r2=$('r2'),sub=$('sub');
+var GREEN=[134,176,76],RED=[214,60,37];
+
+function draw(t){
+  /* camera push toward the box */
+  var s=1+.3*iq(seg(t,4.0,6.4));
+  cam.setAttribute('transform','translate('+(280*(1-s))+' '+(330*(1-s))+') scale('+s+')');
+  /* light moves slowly across the wall and glass */
+  sun.setAttribute('transform','translate('+(50*t/10)+' 0)');
+  refl.setAttribute('transform','translate('+(30*t/10)+' 0)');
+  refl2.setAttribute('transform','translate('+(30*t/10)+' 0)');
+  /* growth, each plant on its own curve */
+  plant(pT,285,oq(seg(t,.3,5.2)));
+  plant(pL,185,oc(seg(t,1.4,3.8)));
+  plant(pB,385,is(seg(t,2.2,5.0)));
+  /* ripening */
+  fruit.forEach(function(f,i){
+    var p=is(seg(t,4.6+i*.35,5.8+i*.35));
+    f.setAttribute('fill',mix(GREEN,RED,p));
+    f.setAttribute('r',9+2*p);
+  });
+  /* titles grow upward from the baseline */
+  var p1=oc(seg(t,6.2,6.9)),p2=oc(seg(t,6.5,7.2));
+  r1.setAttribute('y',262-130*p1);r1.setAttribute('height',130*p1);
+  r2.setAttribute('y',362-130*p2);r2.setAttribute('height',130*p2);
+  var ps=oc(seg(t,7.5,7.9));
+  sub.setAttribute('opacity',ps);
+  sub.setAttribute('transform','translate(0 '+((1-ps)*10)+')');
+}
+
+var start=performance.now();
+function frame(now){
+  var t=Math.min(10,(now-start)/1000);
+  draw(t);
+  if(t<10)requestAnimationFrame(frame);
+}
+document.addEventListener('click',function(){start=performance.now();requestAnimationFrame(frame);});
+draw(0);
+requestAnimationFrame(function(n){start=n;frame(n);});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Margin launch film</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #0f1115; overflow: hidden; font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center; background: #f6f3ec; overflow: hidden; }
+  .scene { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; display: flex; align-items: center; justify-content: center; }
+  .scene.on { opacity: 1; }
+  .big { font-size: 72px; font-weight: 700; color: #1d1b16; letter-spacing: -1px; text-align: center; line-height: 1.1; }
+  .big em { font-style: normal; color: #c2410c; }
+  .fade { opacity: 0; transform: translateY(20px); transition: all .7s ease; }
+  .on .fade.in { opacity: 1; transform: none; }
+
+  /* scene 2 */
+  #s2 { gap: 90px; }
+  .pdf { width: 380px; height: 520px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.18); border-radius: 6px; padding: 36px; box-sizing: border-box; position: relative; }
+  .pdf .pg { position: absolute; bottom: 14px; right: 20px; font-size: 14px; color: #888; }
+  .line { height: 10px; background: #e3dfd5; border-radius: 5px; margin: 14px 0; }
+  .hl { background: #fde68a; height: 14px; border-radius: 3px; margin: 14px 0; width: 0; transition: width 1s ease .5s; }
+  .on .hl { width: 100%; }
+  .notes { width: 400px; }
+  .note { background: #fff; border-radius: 12px; padding: 22px 24px; box-shadow: 0 10px 30px rgba(0,0,0,.12); margin-bottom: 18px; font-size: 24px; color: #1d1b16; }
+  .chip { display: inline-block; margin-top: 12px; font-size: 16px; font-weight: 600; background: #c2410c; color: #fff; padding: 5px 12px; border-radius: 20px; }
+  .note.dim { opacity: .55; }
+  .note.dim .chip { background: #8a8578; }
+  svg.link { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; pointer-events: none; }
+  svg.link path { stroke: #c2410c; stroke-width: 3; fill: none; stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset 1s ease 1.3s; }
+  .on svg.link path { stroke-dashoffset: 0; }
+
+  /* scene 3 */
+  .pdf.flip { transition: transform .5s ease; }
+  #s3 .pdf .big2 { font-size: 20px; color: #1d1b16; margin-bottom: 18px; font-weight: 600; }
+  .cursor { position: absolute; width: 22px; height: 22px; left: 820px; top: 560px; transition: all 1s ease .3s; }
+  .on .cursor { left: 760px; top: 330px; }
+  .pulse { animation: pulse 1.2s ease 1.4s 2; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(194,65,12,.25); } }
+
+  /* scene 4 */
+  #s4 { flex-direction: column; background: #1d1b16; }
+  #s4 .logo { font-size: 120px; font-weight: 800; color: #f6f3ec; letter-spacing: -3px; }
+  #s4 .logo span { color: #f59e0b; }
+  #s4 .tag { font-size: 32px; color: #d6d0c0; margin-top: 12px; }
+  #s4 .url { font-size: 22px; color: #f59e0b; margin-top: 34px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="scene" id="s1">
+    <div class="big"><span class="fade in">You highlight it.</span><br><span class="fade in" style="transition-delay:.9s">You write it down.</span><br><span class="fade in" style="transition-delay:1.8s">Then you <em>lose the page.</em></span></div>
+  </div>
+
+  <div class="scene" id="s2">
+    <div class="pdf">
+      <div class="line" style="width:70%"></div><div class="line"></div><div class="line" style="width:90%"></div>
+      <div class="hl"></div>
+      <div class="line"></div><div class="line" style="width:60%"></div><div class="line"></div><div class="line" style="width:85%"></div>
+      <div class="pg">p. 42</div>
+    </div>
+    <div class="notes">
+      <div class="note fade in" style="transition-delay:.4s">Sample size too small to generalise.<br><span class="chip">p. 42</span></div>
+      <div class="note dim fade in" style="transition-delay:.8s">Check the method in section 3.<br><span class="chip">p. 17</span></div>
+    </div>
+    <svg class="link" viewBox="0 0 1280 720"><path d="M 540 330 C 640 330, 640 300, 730 300"/></svg>
+  </div>
+
+  <div class="scene" id="s3">
+    <div style="position:absolute;top:60px;font-size:44px;font-weight:700;color:#1d1b16" class="fade in">Click a note. Land on the page.</div>
+    <div style="display:flex;gap:90px;align-items:center;margin-top:60px">
+      <div class="pdf" style="width:380px">
+        <div class="big2">Results</div>
+        <div class="line" style="width:80%"></div><div class="line"></div><div class="hl"></div><div class="line" style="width:50%"></div><div class="line"></div>
+        <div class="pg">p. 42</div>
+      </div>
+      <div class="notes">
+        <div class="note pulse">Sample size too small to generalise.<br><span class="chip">p. 42</span></div>
+      </div>
+    </div>
+    <svg class="cursor" viewBox="0 0 24 24"><path d="M3 2 L3 19 L8 14 L11 21 L14 20 L11 13 L18 13 Z" fill="#1d1b16" stroke="#fff" stroke-width="1.5"/></svg>
+  </div>
+
+  <div class="scene" id="s4">
+    <div class="logo fade in">Mar<span>gin</span></div>
+    <div class="tag fade in" style="transition-delay:.6s">Every note, linked to its page.</div>
+    <div class="url fade in" style="transition-delay:1.2s">AVAILABLE TODAY</div>
+  </div>
+</div>
+<script>
+  var stage = document.getElementById('stage');
+  function fit() {
+    var s = Math.min(innerWidth / 1280, innerHeight / 720);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  fit(); addEventListener('resize', fit);
+  var ids = ['s1', 's2', 's3', 's4'];
+  var starts = [0, 3.5, 8.5, 12];
+  function show(i) {
+    ids.forEach(function (id, k) {
+      var el = document.getElementById(id);
+      if (k === i) { el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
+      else el.classList.remove('on');
+    });
+  }
+  starts.forEach(function (t, i) { setTimeout(function () { show(i); }, t * 1000 + 50); });
+</script>
+</body>
+</html>

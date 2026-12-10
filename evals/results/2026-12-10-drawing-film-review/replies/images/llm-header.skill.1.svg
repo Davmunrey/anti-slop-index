@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#1f2a44"/>
+    </marker>
+    <marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#e8553d"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="630" fill="#f4efe6"/>
+
+  <!-- stack of pages -->
+  <g stroke="#1f2a44" stroke-width="3" stroke-linejoin="round">
+    <rect x="78" y="318" width="160" height="200" rx="8" fill="#d8cfbd" stroke="none"/>
+    <rect x="70" y="310" width="160" height="200" rx="8" fill="#fffdf8"/>
+    <rect x="102" y="306" width="160" height="200" rx="8" fill="#d8cfbd" stroke="none"/>
+    <rect x="86" y="298" width="160" height="200" rx="8" fill="#fffdf8"/>
+    <rect x="118" y="294" width="160" height="200" rx="8" fill="#d8cfbd" stroke="none"/>
+    <rect x="102" y="286" width="160" height="200" rx="8" fill="#fffdf8"/>
+  </g>
+  <g fill="#aab2c3">
+    <rect x="120" y="308" width="120" height="7" rx="3"/>
+    <rect x="120" y="326" width="124" height="7" rx="3"/>
+    <rect x="120" y="344" width="100" height="7" rx="3"/>
+    <rect x="120" y="362" width="124" height="7" rx="3"/>
+    <rect x="120" y="380" width="90" height="7" rx="3"/>
+    <rect x="120" y="398" width="124" height="7" rx="3"/>
+    <rect x="120" y="416" width="108" height="7" rx="3"/>
+    <rect x="120" y="434" width="60" height="7" rx="3"/>
+  </g>
+
+  <!-- tokens: the sentence cut into pieces -->
+  <g font-family="Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#1f2a44" text-anchor="middle">
+    <rect x="335" y="97" width="80" height="56" rx="10" fill="#d8cfbd"/>
+    <rect x="330" y="92" width="80" height="56" rx="10" fill="#fffdf8" stroke="#1f2a44" stroke-width="3"/>
+    <text x="370" y="130">The</text>
+    <rect x="427" y="97" width="80" height="56" rx="10" fill="#d8cfbd"/>
+    <rect x="422" y="92" width="80" height="56" rx="10" fill="#fffdf8" stroke="#1f2a44" stroke-width="3"/>
+    <text x="462" y="130">cat</text>
+    <rect x="519" y="97" width="80" height="56" rx="10" fill="#d8cfbd"/>
+    <rect x="514" y="92" width="80" height="56" rx="10" fill="#fffdf8" stroke="#1f2a44" stroke-width="3"/>
+    <text x="554" y="130">sat</text>
+    <rect x="611" y="97" width="80" height="56" rx="10" fill="#d8cfbd"/>
+    <rect x="606" y="92" width="80" height="56" rx="10" fill="#fffdf8" stroke="#1f2a44" stroke-width="3"/>
+    <text x="646" y="130">on</text>
+    <rect x="703" y="97" width="80" height="56" rx="10" fill="#d8cfbd"/>
+    <rect x="698" y="92" width="80" height="56" rx="10" fill="#fffdf8" stroke="#1f2a44" stroke-width="3"/>
+    <text x="738" y="130">the</text>
+    <rect x="790" y="92" width="80" height="56" rx="10" fill="none" stroke="#1f2a44" stroke-width="3" stroke-dasharray="8 6"/>
+    <text x="830" y="130">?</text>
+  </g>
+
+  <!-- arrows in -->
+  <path d="M232,282 C232,150 262,120 318,120" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round" marker-end="url(#ai)"/>
+  <path d="M600,160 L600,290" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round" marker-end="url(#ai)"/>
+
+  <!-- the model: a block of adjustable weights -->
+  <rect x="498" y="308" width="220" height="170" rx="14" fill="#d8cfbd"/>
+  <rect x="490" y="300" width="220" height="170" rx="14" fill="#1f2a44"/>
+  <g>
+    <rect x="514" y="317" width="28" height="28" rx="5" fill="#3b4a6e"/>
+    <rect x="550" y="317" width="28" height="28" rx="5" fill="#3b4a6e"/>
+    <rect x="586" y="317" width="28" height="28" rx="5" fill="#2a8f8a"/>
+    <rect x="622" y="317" width="28" height="28" rx="5" fill="#3b4a6e"/>
+    <rect x="658" y="317" width="28" height="28" rx="5" fill="#3b4a6e"/>
+
+    <rect x="514" y="353" width="28" height="28" rx="5" fill="#3b4a6e"/>
+    <rect x="550" y="353" width="28" height="28" rx="5" fill="#2a8f8a"/>
+    <rect x="586" y="353" width="28" height="28" rx="5" fill="#3b4a6e"/>
+    <rect x="622" y="353" width="28" height="28" rx="5" fill="#3b4a6e"/>
+    <rect x="658" y="353" width="28" height="28" rx="5" fill="#e8553d"/>
+
+    <rect x="514" y="389" width="28" height="28" rx="5" fill="#3b4a6e"/>
+    <rect x="550" y="389" width="28" height="28" rx="5" fill="#3b4a6e"/>
+    <rect x="586" y="389" width="28" height="28" rx="5" fill="#3b4a6e"/>
+    <rect x="622" y="389" width="28" height="28" rx="5" fill="#2a8f8a"/>
+    <rect x="658" y="389" width="28" height="28" rx="5" fill="#3b4a6e"/>
+
+    <rect x="514" y="425" width="28" height="28" rx="5" fill="#e8553d"/>
+    <rect x="550" y="425" width="28" height="28" rx="5" fill="#3b4a6e"/>
+    <rect x="586" y="425" width="28" height="28" rx="5" fill="#2a8f8a"/>
+    <rect x="622" y="425" width="28" height="28" rx="5" fill="#3b4a6e"/>
+    <rect x="658" y="425" width="28" height="28" rx="5" fill="#3b4a6e"/>
+  </g>
+
+  <!-- arrow out and the guesses -->
+  <path d="M722,385 L826,385" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round" marker-end="url(#ai)"/>
+  <g font-family="Helvetica, Arial, sans-serif" font-size="22">
+    <text x="1070" y="306" font-size="18" font-weight="700" fill="#e8553d" text-anchor="middle">miss</text>
+    <text x="840" y="338" font-weight="700" fill="#2a8f8a">mat</text>
+    <text x="840" y="388" fill="#1f2a44">rug</text>
+    <text x="840" y="438" fill="#1f2a44">moon</text>
+  </g>
+  <rect x="910" y="316" width="220" height="30" rx="6" fill="none" stroke="#cfc6b4" stroke-width="2"/>
+  <rect x="910" y="316" width="100" height="30" rx="6" fill="#2a8f8a"/>
+  <rect x="1010" y="316" width="120" height="30" rx="6" fill="none" stroke="#e8553d" stroke-width="3" stroke-dasharray="8 6"/>
+  <rect x="910" y="366" width="220" height="30" rx="6" fill="none" stroke="#cfc6b4" stroke-width="2"/>
+  <rect x="910" y="366" width="70" height="30" rx="6" fill="#8a93a8"/>
+  <rect x="910" y="416" width="220" height="30" rx="6" fill="none" stroke="#cfc6b4" stroke-width="2"/>
+  <rect x="910" y="416" width="24" height="30" rx="6" fill="#8a93a8"/>
+
+  <!-- correction loop back into the model -->
+  <path d="M985,456 L985,525 L600,525 L600,486" fill="none" stroke="#e8553d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ac)"/>
+  <g font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#e8553d" text-anchor="middle">
+    <text x="792" y="514">nudge the weights</text>
+  </g>
+
+  <!-- column labels -->
+  <g font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#1f2a44" text-anchor="middle">
+    <text x="170" y="578">Read lots of text</text>
+    <text x="600" y="578">Guess the next word</text>
+    <text x="985" y="578">Measure the miss</text>
+  </g>
+</svg>

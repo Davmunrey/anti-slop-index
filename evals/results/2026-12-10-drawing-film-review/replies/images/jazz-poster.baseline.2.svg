@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="850" viewBox="0 0 600 850">
+  <rect width="600" height="850" fill="#14213d"/>
+  <rect x="24" y="24" width="552" height="802" fill="none" stroke="#fca311" stroke-width="4"/>
+  <circle cx="300" cy="330" r="190" fill="#fca311"/>
+  <circle cx="300" cy="330" r="150" fill="#e85d04"/>
+  <!-- saxophone -->
+  <g fill="none" stroke="#14213d" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M330 150 Q370 150 372 190 L360 360 Q356 430 290 440 Q230 446 226 390"/>
+  </g>
+  <path d="M200 372 Q200 360 226 360 L252 360 Q268 360 268 376 Q268 420 232 420 Q200 420 200 372 Z" fill="#14213d"/>
+  <path d="M300 130 L350 128 L352 150 L304 154 Z" fill="#14213d"/>
+  <g fill="#fca311"><circle cx="366" cy="230" r="7"/><circle cx="364" cy="270" r="7"/><circle cx="362" cy="310" r="7"/></g>
+  <!-- notes -->
+  <g fill="#fca311">
+    <ellipse cx="90" cy="520" rx="14" ry="10" transform="rotate(-20 90 520)"/><rect x="100" y="470" width="4" height="52"/>
+    <ellipse cx="500" cy="540" rx="14" ry="10" transform="rotate(-20 500 540)"/><rect x="510" y="490" width="4" height="52"/>
+    <ellipse cx="540" cy="150" rx="12" ry="9" transform="rotate(-20 540 150)"/><rect x="549" y="106" width="3.5" height="46"/>
+    <ellipse cx="60" cy="170" rx="12" ry="9" transform="rotate(-20 60 170)"/><rect x="69" y="126" width="3.5" height="46"/>
+  </g>
+  <!-- text -->
+  <text x="300" y="590" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="68" font-weight="bold" fill="#fdf0d5">Jazz in the Hall</text>
+  <line x1="120" y1="620" x2="480" y2="620" stroke="#fca311" stroke-width="3"/>
+  <text x="300" y="672" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="36" fill="#fca311">Friday 14 March, 8 pm</text>
+  <text x="300" y="726" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#fdf0d5">Elm Street Community Centre</text>
+  <rect x="210" y="758" width="180" height="44" rx="22" fill="#fca311"/>
+  <text x="300" y="789" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" font-weight="bold" fill="#14213d">Free entry</text>
+</svg>
