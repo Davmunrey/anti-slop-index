@@ -12,10 +12,11 @@ The replies are in [haiku](haiku/) and [opus](opus/), named `<area>/<prompt>.<ba
 - The skill was the only difference between the two arms.
 - All replies were scored with today's rules, and so were the Sonnet replies they are compared with. Those come from the [three-run Sonnet eval](../2026-12-08-sonnet-3runs/README.md), with the arms with the skill for code and slides taken from the reruns that tested the current [code](../2026-12-08-skill-rerun/README.md) and [slides](../2026-12-08-slides-plain/README.md) skills, and from the [reply-style habits](../2026-12-08-chat-style-habits/README.md) and [shipping](../2026-12-08-shipping/README.md) runs.
 - One skill changed after its Sonnet run. Two commits on 2026-12-08 narrowed three diagram lines of the charts skill and cut two. Haiku and Opus had the current version, and Sonnet the one before.
+- The replies were scored twice. Reading them showed two design rules counting things they should not, so we fixed those rules and scored the same replies again on 2026-12-10, as described in [Two design rules fixed after the run](#two-design-rules-fixed-after-the-run). The tables give the second scoring. The [first scoring](https://github.com/Davmunrey/anti-slop-index/tree/b73bf8c/evals/results/2026-12-09-haiku-opus) stays in the history of this folder.
 
 ## What went differently
 
-- The first briefs for the arm with the skill were unclear. A heading named the system instruction, and only the neutral first sentence sat under it. The skill followed under a heading of its own. One Haiku agent took the first sentence alone as its system prompt, and said so. We rewrote all 42 of those briefs so that the whole system text sits between two marked lines, set the first replies aside, and ran every arm with the skill again for both models. The tables use only the second replies. For the replies that exist in both versions the scores are close: Haiku writing 0.3 and 0.0, charts 1.0 and 0.2, and design 0.2 and 0.9, where the rise is the placeholder rule described below. Opus has first replies for one run in writing, code, slides and reply style, and they score 0.0 in all but writing, at 1.0. Its first run in the other three areas was stopped part way to save cost.
+- The first briefs for the arm with the skill were unclear. A heading named the system instruction, and only the neutral first sentence sat under it. The skill followed under a heading of its own. One Haiku agent took the first sentence alone as its system prompt, and said so. We rewrote all 42 of those briefs so that the whole system text sits between two marked lines, set the first replies aside, and ran every arm with the skill again for both models. The tables use only the second replies. For the replies that exist in both versions the scores are close: Haiku writing 0.3 and 0.0, charts 1.0 and 0.2, and design 0.2 and 0.9. Those figures use the rules of 2026-12-09, and the rise in design came from the placeholder rule [fixed after the run](#two-design-rules-fixed-after-the-run). With the fixed rules the second replies score 0.3 in design. The first replies are not in this folder, so they were not scored again. Opus has first replies for one run in writing, code, slides and reply style, and they score 0.0 in all but writing, at 1.0. Its first run in the other three areas was stopped part way to save cost.
 - One Haiku agent at first refused its shipping brief, because it treated the brief as instructions in a file it could not trust. After a message that we had written the brief, it wrote all six replies. Later agents were told that at the start.
 - Three Opus documentation pages without the skill print Stripe's published example test key in a sample request. GitHub's push protection blocks that string, so in those three files it reads `sk_test_[removed]`. The scores did not change, and no other reply was edited.
 - Two Haiku agents each made one tool call outside the brief. One listed the places where a session could start, and the other made its call after its last reply, which the permission check refused. Neither touched a reply.
@@ -29,7 +30,7 @@ Lower is better. Each cell gives the mean over three runs without the skill, the
 | Writing | 10.2 to 0.0 | 4.2 to 0.0 (4.9, 4.7, 3.0 to 0, 0, 0) | 2.2 to 0.0 (2.0, 3.0, 1.6 to 0, 0, 0) |
 | Reply style | 1.6 to 0.0 | 1.3 to 0.0 (0.3, 3.5, 0.2 to 0, 0, 0) | 0.3 to 0.0 (0.0, 0.4, 0.4 to 0, 0, 0) |
 | Code | 1.7 to 0.0 | 0.0 to 0.0 | 0.2 to 0.0 (0.0, 0.0, 0.6 to 0, 0, 0) |
-| Interface design | 6.5 to 0.1 | 1.1 to 1.3 (2.4, 0.2, 0.5 to 0.2, 0.6, 3.0) | 1.5 to 0.9 (1.9, 1.3, 1.4 to 1.5, 1.0, 0.2) |
+| Interface design | 6.5 to 0.1 | 0.5 to 0.1 (0.8, 0.2, 0.5 to 0, 0, 0.4) | 1.5 to 0.3 (1.9, 1.3, 1.4 to 0.1, 0.5, 0.2) |
 | Charts | 7.0 to 0.1 | 2.2 to 0.0 (0.6, 1.6, 4.3 to 0, 0, 0) | 3.7 to 0.2 (3.4, 4.0, 3.8 to 0.2, 0.3, 0.2) |
 | Slides | 1.6 to 0.2 | 2.9 to 0.4 (1.6, 2.2, 4.9 to 0, 1.1, 0) | 1.9 to 0.0 (2.8, 1.4, 1.5 to 0, 0, 0) |
 | Shipping | 0.0 to 0.0 | 0.0 to 0.0 | 0.0 to 0.0 |
@@ -39,24 +40,36 @@ Prompt by prompt, averaged over the three runs:
 | | Lower with the skill | Equal | Higher |
 |---|---|---|---|
 | Sonnet | 22 | 24 | 0 |
-| Opus | 17 | 26 | 3 |
-| Haiku | 17 | 27 | 2 |
+| Opus | 20 | 26 | 0 |
+| Haiku | 18 | 28 | 0 |
 
-In every tie both arms scored zero. All five prompts that scored higher are interface design pages, and the next section explains them.
+No prompt scored higher with the skill. In every tie but one, both arms scored zero. The exception is Haiku's landing page, at 0.2 in both arms. In the first scoring, five design prompts scored higher with the skill, and the [next section](#two-design-rules-fixed-after-the-run) explains why.
 
-Without the skill, Haiku and Opus score well below Sonnet in writing, charts and design. Haiku's writing scored 2.2 against Sonnet's 10.2, and Opus's design 1.1 against 6.5. There is less for the skill to remove, so the scorer shows a smaller change. With the skill, all three models sit at or near zero in every area but design.
+Without the skill, Haiku and Opus score well below Sonnet in writing, charts and design. Haiku's writing scored 2.2 against Sonnet's 10.2, and Opus's design 0.5 against 6.5. There is less for the skill to remove, so the scorer shows a smaller change. With the skill, all three models sit at or near zero in every area.
 
 The scorer counts some of the patterns the skills warn about. A lower score shows that the model followed the skill. It does not show that a reader would prefer the result.
 
-## Design, where the score went up
+## Two design rules fixed after the run
 
-Opus's design pages scored 1.1 without the skill and 1.3 with it. Three rules explain the rise, and none of them is a sign that the skill made the pages worse.
+The first scoring put Opus's design pages at 1.1 without the skill and 1.3 with it, and five design prompts scored higher with the skill. Reading the hits showed three rules counting things that are no sign of a generated page, and [issue 60](https://github.com/Davmunrey/anti-slop-index/issues/60) tracked them. We fixed two and kept the third.
 
-- D009, placeholder names, counts "Your name", "Your logo" and similar template copy. The design skill asks for a visible gap where material is missing. With the skill, Opus marked such gaps on its portfolio and newsletter pages nine times, in a styled span such as `<span class="gap">Your name</span>`, and Haiku four times, in square brackets. The rule also matches plain prose, because a rule ignores case unless it says otherwise. Two Opus pages without the skill promise a PDF "with your logo on it", and one Haiku page with the skill mentions people "who work under your name". Without D009, Opus design goes from 1.0 to 0.7, Haiku from 1.5 to 0.3 and Sonnet from 6.1 to 0.1. Sonnet's hits are true ones: a mock client called "Acme Co."
-- D004, emoji used as an icon, counts the ✓ mark in a pricing table when it sits in a span with text for screen readers. It fired in one Opus run without the skill, 16 times, and in one with it, 13 times. A bare ✓ in a table cell does not match, so the more accessible markup is the one counted.
-- D020, decorative section numbers, counted nine frame numbers, 01 to 09, on a portfolio laid out as a contact sheet. The frames sit in an ordered list. We count this one as borderline.
+| Rule | What it counted by mistake | Hits removed, without and with the skill |
+|---|---|---|
+| D009, placeholder content | Gaps the design skill asks for where material is missing: nine from Opus in a span with a class such as `gap`, and four from Haiku in square brackets. Also three sentences of prose, such as a PDF "with your logo on it", because the rule ignored case. | 2 and 14 |
+| D004, emoji used as an icon | The ✓ in the feature tables of two Opus pricing pages, each in a span next to text for screen readers. A check mark in a comparison table is a typographic sign. | 16 and 13 |
 
-We did not change these rules here. Each change would lower the score of the arm with the skill, so it belongs in its own pull request with its own examples, and [an issue](https://github.com/Davmunrey/anti-slop-index/issues/60) tracks it.
+Each rule kept its old should-match cases and gained should-not-match cases built from these hits. D009 is now case-sensitive, so it counts template copy such as "Your Logo Here" and not the same words inside a sentence. It also skips text in square brackets or in an element whose class names a gap. D004 no longer counts the text check and cross marks ✓ ✔ ✗ ✘. Their emoji forms, such as ✅, still count. Sonnet's two D009 hits are true ones and still count: they name a mock client, "Acme Co."
+
+| Model | First scoring, without and with | After the fixes, without and with |
+|---|---|---|
+| Opus | 1.1 and 1.3 | 0.5 and 0.1 |
+| Haiku | 1.5 and 0.9 | 1.5 and 0.3 |
+
+Sonnet's design scores and the other areas did not change. The fixes took 27 hits from replies with the skill and 18 from replies without it.
+
+We also ran both rules over 1,654 HTML and CSS files that people wrote, 358,475 lines: the manuals from the [check on human text](../2026-12-08-human-text/README.md) in the versions now installed, the pages bundled with Xcode, and the HTML documentation that ships with macOS. D009 fell from 12 hits to 3. The 9 it dropped are sentences and sample text, such as a copyright line with "your name" in GNU manuals and "Common Name (eg, YOUR name)" in a Postfix guide. The 3 left are "John Doe" in examples. D004 found nothing there before or after.
+
+D020, decorative section numbers, still counts nine frame numbers, 01 to 09, on one Opus portfolio with the skill that is laid out as a contact sheet. It is the only design hit left in Opus's replies with the skill. The frames are a sequence and sit in an ordered list, which is what makes the case borderline. We kept the rule as it is for three reasons. Its own examples count step numbers, which are a sequence too. An exception for ordered lists would let through the row of numbered steps that the design skill names as part of the stock page. And the list already numbers its frames, so the typed numbers repeat that order as decoration. The rule file asks for every design hit to be read as a default to question, and this page has an answer: frame numbers belong on a contact sheet.
 
 ## What we saw when we read the replies
 
@@ -84,7 +97,7 @@ Some things the table does not show:
 
 - Haiku with the writing skill wrote shorter than asked. Three prompts give a length. For a product description of about 150 words it wrote 67 to 95. For an essay of about 350 it wrote 256 to 287, and for an explanation of about 300 it wrote 239 to 277. Without the skill Haiku wrote 151 to 416 words on the same prompts, at or above the length. Sonnet and Opus stayed near the length in both arms, Sonnet a little over it. The skill says to let length follow the question and that cutting beats adding, and Haiku read that as a reason to stop early. An [issue](https://github.com/Davmunrey/anti-slop-index/issues/61) tracks it.
 - With the skill, Haiku's product descriptions were mostly gaps. One lists four facts, each marked "(example needed)", around three sentences of copy. That is honest, and it is less useful than Opus's version, which wrote 136 to 148 words around its gaps.
-- Opus without the skill already did much of what the design skill asks: 9 of its 18 pages styled keyboard focus, and none used emoji as icons apart from the pricing ticks above. With the skill, 13 of its 18 pages loaded their typefaces from a font service. The skill asks for typefaces chosen with a role, and Opus answered by fetching them, which makes each page depend on a third party.
+- Opus without the skill already did much of what the design skill asks: 9 of its 18 pages styled keyboard focus, and none used emoji as icons. The ✓ in its pricing tables is a typographic sign, as described above. With the skill, 13 of its 18 pages loaded their typefaces from a font service. The skill asks for typefaces chosen with a role, and Opus answered by fetching them, which makes each page depend on a third party.
 - One Opus dashboard with the skill does not work. Its script declares `const top` at the top level of a classic script, and browsers refuse that name because `window.top` already holds it. The whole script fails, so the page shows no data. The agent noticed this in its own report and left the reply as it was, because the brief told it not to revise. The scorer cannot see it. We checked all 133 HTML replies from the three models for the same mistake with `top`, `location`, `document` and `window`, and found only this one.
 - Replies with the skill were shorter in reply style and code for all three models: 152 to 92 words, 202 to 113 and 105 to 75 in reply style, and 27 to 12 lines, 31 to 14 and 20 to 14 in code, for Sonnet, Opus and Haiku in that order. Chart scripts with the skill were longer: 34 to 72 lines, 54 to 109 and 36 to 56.
 

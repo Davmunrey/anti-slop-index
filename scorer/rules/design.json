@@ -89,8 +89,8 @@
     {
       "id": "D004",
       "title": "Emoji used as an icon",
-      "why": "An emoji in front of a heading or inside a button stands in for an icon nobody chose.",
-      "regex": "<(?:h[1-6]|button|span|div|li|p|a|i)\\b[^>]*>\\s*[\\U0001F300-\\U0001FAFF\\u2600-\\u27BF\\u2B50\\u2705\\u2728]",
+      "why": "An emoji in front of a heading or inside a button stands in for an icon nobody chose. The text check and cross marks ✓ ✔ ✗ ✘ are typographic signs, as in a comparison table, and do not count. Their emoji forms, such as ✅ and ✔️, do.",
+      "regex": "<(?:h[1-6]|button|span|div|li|p|a|i)\\b[^>]*>\\s*(?:[\\U0001F300-\\U0001FAFF\\u2600-\\u2712\\u2715\\u2716\\u2719-\\u27BF\\u2B50]|\\u2714\\uFE0F)",
       "weight": 2,
       "sources": [
         "Leonxlnx/taste-skill",
@@ -107,11 +107,17 @@
       ],
       "should_match": [
         "<div class=\"icon\">🚀</div>",
-        "<h3>✨ Smart reports</h3>"
+        "<h3>✨ Smart reports</h3>",
+        "<li>✅ Unlimited notes</li>",
+        "<span class=\"tick\">✔️</span>"
       ],
       "should_not_match": [
         "<h3>Smart reports</h3>",
-        "<svg class=\"icon\" aria-hidden=\"true\">"
+        "<svg class=\"icon\" aria-hidden=\"true\">",
+        "<td><span aria-hidden=\"true\">✓</span><span class=\"sr\">Included</span></td>",
+        "<td><span class=\"yes\" aria-label=\"Included\">✓</span></td>",
+        "<td><span class=\"no\">✗</span></td>",
+        "<td><span class=\"yes\">✔</span></td>"
       ],
       "support": "14 of 19 sources"
     },
@@ -242,8 +248,10 @@
     {
       "id": "D009",
       "title": "Placeholder content",
-      "why": "Filler names, text and images that were never replaced with real content.",
-      "regex": "\\blorem ipsum\\b|\\bJohn Doe\\b|\\bJane (?:Doe|Smith)\\b|\\bAcme (?:Inc|Corp|Co)\\b|\\bexample@example\\.com\\b|\\bYour (?:Company|Brand|Logo|Name)(?: Here)?\\b|via\\.placeholder\\.com|placehold\\.co|picsum\\.photos|placekitten",
+      "why": "Filler names, text and images that were never replaced with real content. Template copy is capitalised, so the rule is case-sensitive and prose such as \"with your logo on it\" does not count. A gap marked on purpose, in square brackets or in an element whose class names a gap, is what the design skill asks for where material is missing, and does not count either.",
+      "regex": "\\b[Ll]orem [Ii]psum\\b|\\bJohn Doe\\b|\\bJane (?:Doe|Smith)\\b|\\bAcme (?:Inc|Corp|Co)\\b|\\bexample@example\\.com\\b|\\bYour (?:Company|Brand|Logo|Name)(?: Here)?\\b|\\bYOUR (?:COMPANY|BRAND|LOGO|NAME)\\b|via\\.placeholder\\.com|placehold\\.co|picsum\\.photos|placekitten",
+      "flags": "",
+      "ignore": "\\[[^\\[\\]\\n\"'<>{}=|]{1,80}\\]|\\bclass(?:Name)?=[\"'](?:[^\"']*\\s)?gap(?!-px\\b)(?:-[a-z]+)*[\"'\\s][^>]*>[^<]*",
       "weight": 3,
       "sources": [
         "Leonxlnx/taste-skill",
@@ -262,11 +270,20 @@
         "<div class=\"logo\">Your Logo Here</div>",
         "<img src=\"https://placehold.co/600x400\">",
         "<img src=\"https://picsum.photos/200\">",
-        "<img src=\"https://placekitten.com/200/300\">"
+        "<img src=\"https://placekitten.com/200/300\">",
+        "<span class=\"tag\">Acme Co.</span>",
+        "<div class=\"logo\">YOUR LOGO</div>",
+        "<div class=\"flex gap-4\">Your Company</div>"
       ],
       "should_not_match": [
         "<input placeholder=\"Email address\">",
-        "<cite>Ada Okafor, wedding client, June 2026</cite>"
+        "<cite>Ada Okafor, wedding client, June 2026</cite>",
+        "<p>It builds a PDF with your logo on it.</p>",
+        "<p>Add people who work under your name.</p>",
+        "<a class=\"name\" href=\"#\"><span class=\"gap\">Your name</span></a>",
+        "<p>&copy; [Your name], [year]</p>",
+        "<span class=\"gap-inline\">Your Name</span>",
+        "<title>[Your Company] · Wedding photography</title>"
       ],
       "support": "6 of 19 sources"
     },

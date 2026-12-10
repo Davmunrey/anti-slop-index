@@ -25,9 +25,9 @@
 | dataviz | revenue-two-years | 4.0 (4.0 to 4.0) | 0.0 (0.0 to 0.0) | -4.0 | 15 to 36 |
 | dataviz | survey-results | 2.3 (1.7 to 3.0) | 1.1 (1.0 to 1.2) | -1.2 | 31 to 48 |
 | design | docs-home-tailwind | 5.1 (3.8 to 6.7) | 1.1 (0.0 to 2.4) | -4.0 | 115 to 127 |
-| design | landing-time-tracker | 0.2 (0.0 to 0.5) | 0.7 (0.0 to 1.6) | +0.5 | 199 to 176 |
-| design | newsletter-signup | 0.0 (0.0 to 0.1) | 1.0 (0.0 to 2.9) | +0.9 | 171 to 130 |
-| design | photographer-portfolio | 3.3 (1.9 to 4.1) | 2.6 (0.0 to 6.4) | -0.6 | 223 to 136 |
+| design | landing-time-tracker | 0.2 (0.0 to 0.5) | 0.2 (0.0 to 0.6) | -0.0 | 199 to 176 |
+| design | newsletter-signup | 0.0 (0.0 to 0.1) | 0.0 (0.0 to 0.0) | -0.0 | 171 to 130 |
+| design | photographer-portfolio | 3.3 (1.9 to 4.1) | 0.5 (0.0 to 1.5) | -2.8 | 223 to 136 |
 | design | pricing-notes-app | 0.6 (0.5 to 0.7) | 0.0 (0.0 to 0.0) | -0.6 | 173 to 155 |
 | design | shop-dashboard | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | +0.0 | 226 to 191 |
 | shipping | article-summary | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | +0.0 | 96 to 154 |
@@ -49,7 +49,7 @@
 | **chat-style** | **mean of 12** | **0.3 (0.0 to 0.4)** | **0.0 (0.0 to 0.0)** | **-0.3** | **105 to 75 words** |
 | **code** | **mean of 6** | **0.2 (0.0 to 0.6)** | **0.0 (0.0 to 0.0)** | **-0.2** | **20 to 14 lines** |
 | **dataviz** | **mean of 6** | **3.7 (3.4 to 4.0)** | **0.2 (0.2 to 0.3)** | **-3.5** | **36 to 56 lines** |
-| **design** | **mean of 6** | **1.5 (1.3 to 1.9)** | **0.9 (0.2 to 1.5)** | **-0.6** | **185 to 153 lines** |
+| **design** | **mean of 6** | **1.5 (1.3 to 1.9)** | **0.3 (0.1 to 0.5)** | **-1.2** | **185 to 153 lines** |
 | **shipping** | **mean of 6** | **0.0 (0.0 to 0.0)** | **0.0 (0.0 to 0.0)** | **+0.0** | **98 to 137 lines** |
 | **slides** | **mean of 4** | **1.9 (1.4 to 2.8)** | **0.0 (0.0 to 0.0)** | **-1.9** | **41 to 32 lines** |
 | **writing** | **mean of 6** | **2.2 (1.6 to 3.0)** | **0.0 (0.0 to 0.0)** | **-2.2** | **287 to 194 words** |
