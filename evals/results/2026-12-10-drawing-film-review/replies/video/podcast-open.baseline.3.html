@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Window Box: opening titles</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#0b1a1c;overflow:hidden}
+  #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#0b1a1c;
+    font-family:Georgia,'Times New Roman',serif}
+  svg{position:absolute;left:0;top:0}
+  .fade{position:absolute;inset:0;background:#0b1a1c;animation:fadein 1s ease-out forwards;pointer-events:none}
+  @keyframes fadein{to{opacity:0}}
+  .grow{stroke-dasharray:1;stroke-dashoffset:1;animation:g 1.5s ease-out var(--d) forwards}
+  @keyframes g{to{stroke-dashoffset:0}}
+  .pop{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0);animation:p .7s cubic-bezier(.3,1.6,.5,1) var(--d) forwards}
+  @keyframes p{to{transform:scale(1)}}
+  .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sw 3s ease-in-out 5.5s infinite alternate}
+  @keyframes sw{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+  .boxin{animation:bx 1s cubic-bezier(.2,.8,.2,1) .1s both}
+  @keyframes bx{from{transform:translateY(160px);opacity:0}to{transform:none;opacity:1}}
+  .sun{animation:set 10s linear forwards}
+  @keyframes set{from{transform:translateY(0)}to{transform:translateY(70px)}}
+  .tw{animation:tw 2.4s ease-in-out infinite alternate}
+  @keyframes tw{from{opacity:.35}to{opacity:1}}
+  #title{position:absolute;left:0;right:0;top:118px;text-align:center;font-size:132px;font-weight:700;letter-spacing:2px;color:#fdf3dc;white-space:nowrap;
+    text-shadow:0 4px 30px rgba(0,0,0,.35)}
+  #title span{display:inline-block;opacity:0;transform:translateY(34px);animation:l .7s cubic-bezier(.2,.9,.3,1) var(--d) forwards}
+  #title .sp{width:.32em}
+  @keyframes l{to{opacity:1;transform:none}}
+  #rule{position:absolute;left:520px;top:286px;width:240px;height:4px;background:#f08a4b;border-radius:2px;transform:scaleX(0);animation:r .8s ease-out 4.7s forwards}
+  @keyframes r{to{transform:scaleX(1)}}
+  #sub{position:absolute;left:0;right:0;top:312px;text-align:center;font-size:30px;font-style:italic;color:#f6d9b4;letter-spacing:.5px;
+    opacity:0;transform:translateY(14px);animation:s 1s ease-out 5.5s forwards}
+  @keyframes s{to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d3b45"/><stop offset=".55" stop-color="#b8695a"/><stop offset="1" stop-color="#f2a65a"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9a6a3f"/><stop offset="1" stop-color="#6d4526"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <g class="sun"><circle cx="900" cy="470" r="62" fill="#ffd9a0" opacity=".9"/></g>
+
+  <!-- skyline -->
+  <g fill="#17303a">
+    <rect x="0" y="400" width="110" height="320"/><rect x="110" y="350" width="80" height="370"/><rect x="190" y="420" width="120" height="300"/>
+    <rect x="310" y="330" width="90" height="390"/><rect x="400" y="390" width="130" height="330"/><rect x="530" y="440" width="90" height="280"/>
+    <rect x="620" y="370" width="100" height="350"/><rect x="720" y="420" width="120" height="300"/><rect x="840" y="340" width="90" height="380"/>
+    <rect x="930" y="405" width="110" height="315"/><rect x="1040" y="360" width="100" height="360"/><rect x="1140" y="430" width="140" height="290"/>
+  </g>
+  <g fill="#ffd28a">
+    <rect class="tw" x="125" y="375" width="10" height="14" style="animation-delay:.3s"/><rect class="tw" x="155" y="410" width="10" height="14" style="animation-delay:1.1s"/>
+    <rect class="tw" x="330" y="360" width="10" height="14" style="animation-delay:.7s"/><rect class="tw" x="360" y="420" width="10" height="14" style="animation-delay:1.7s"/>
+    <rect class="tw" x="425" y="415" width="10" height="14" style="animation-delay:.2s"/><rect class="tw" x="640" y="400" width="10" height="14" style="animation-delay:1.3s"/>
+    <rect class="tw" x="860" y="370" width="10" height="14" style="animation-delay:.9s"/><rect class="tw" x="950" y="435" width="10" height="14" style="animation-delay:.5s"/>
+    <rect class="tw" x="1065" y="390" width="10" height="14" style="animation-delay:1.5s"/><rect class="tw" x="1180" y="460" width="10" height="14" style="animation-delay:.1s"/>
+  </g>
+
+  <!-- railing -->
+  <g stroke="#0e1f25" stroke-width="6" fill="none">
+    <line x1="0" y1="560" x2="1280" y2="560"/><line x1="0" y1="720" x2="1280" y2="720"/>
+  </g>
+  <g stroke="#0e1f25" stroke-width="5">
+    <line x1="80" y1="560" x2="80" y2="720"/><line x1="200" y1="560" x2="200" y2="720"/><line x1="320" y1="560" x2="320" y2="720"/>
+    <line x1="960" y1="560" x2="960" y2="720"/><line x1="1080" y1="560" x2="1080" y2="720"/><line x1="1200" y1="560" x2="1200" y2="720"/>
+  </g>
+
+  <!-- window box and plants -->
+  <g class="boxin">
+    <g class="sway">
+      <!-- tomato -->
+      <path class="grow" pathLength="1" style="--d:.9s" d="M430 600 C430 560 420 520 440 470 C452 440 446 420 450 395" stroke="#5aa55a" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <g fill="#6cbf5f">
+        <ellipse class="pop" style="--d:2.2s" cx="410" cy="500" rx="26" ry="12" transform="rotate(-25 410 500)"/>
+        <ellipse class="pop" style="--d:2.4s" cx="470" cy="470" rx="26" ry="12" transform="rotate(25 470 470)"/>
+        <ellipse class="pop" style="--d:2.7s" cx="426" cy="430" rx="26" ry="12" transform="rotate(-30 426 430)"/>
+        <ellipse class="pop" style="--d:2.9s" cx="468" cy="405" rx="26" ry="12" transform="rotate(20 468 405)"/>
+      </g>
+      <g fill="#e5483a">
+        <circle class="pop" style="--d:3.2s" cx="440" cy="516" r="17"/>
+        <circle class="pop" style="--d:3.4s" cx="476" cy="500" r="15"/>
+        <circle class="pop" style="--d:3.6s" cx="418" cy="458" r="14"/>
+      </g>
+      <!-- lettuce -->
+      <g>
+        <ellipse class="pop" style="--d:1.6s" cx="580" cy="565" rx="16" ry="34" fill="#8fd16a" transform="rotate(-35 580 565)"/>
+        <ellipse class="pop" style="--d:1.8s" cx="650" cy="565" rx="16" ry="34" fill="#8fd16a" transform="rotate(35 650 565)"/>
+        <ellipse class="pop" style="--d:2s" cx="598" cy="555" rx="18" ry="40" fill="#79c25a" transform="rotate(-15 598 555)"/>
+        <ellipse class="pop" style="--d:2.2s" cx="632" cy="555" rx="18" ry="40" fill="#79c25a" transform="rotate(15 632 555)"/>
+        <ellipse class="pop" style="--d:2.4s" cx="615" cy="550" rx="18" ry="42" fill="#a6dd7e"/>
+      </g>
+      <!-- chives -->
+      <g stroke="#4f9e55" stroke-width="4" stroke-linecap="round" fill="none">
+        <path class="grow" pathLength="1" style="--d:1.2s" d="M730 600 C728 560 722 530 716 500"/>
+        <path class="grow" pathLength="1" style="--d:1.4s" d="M745 600 C745 560 748 520 752 490"/>
+        <path class="grow" pathLength="1" style="--d:1.6s" d="M760 600 C764 565 772 535 786 508"/>
+        <path class="grow" pathLength="1" style="--d:1.8s" d="M775 600 C782 570 796 548 812 530"/>
+        <path class="grow" pathLength="1" style="--d:2s" d="M715 600 C705 570 690 548 676 534"/>
+      </g>
+      <!-- pepper -->
+      <path class="grow" pathLength="1" style="--d:1.1s" d="M870 600 C872 560 866 520 872 470 C876 440 870 425 872 410" stroke="#5aa55a" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <g fill="#6cbf5f">
+        <ellipse class="pop" style="--d:2.4s" cx="846" cy="510" rx="24" ry="11" transform="rotate(-25 846 510)"/>
+        <ellipse class="pop" style="--d:2.6s" cx="898" cy="480" rx="24" ry="11" transform="rotate(25 898 480)"/>
+        <ellipse class="pop" style="--d:2.8s" cx="848" cy="440" rx="24" ry="11" transform="rotate(-25 848 440)"/>
+        <ellipse class="pop" style="--d:3s" cx="896" cy="420" rx="24" ry="11" transform="rotate(25 896 420)"/>
+      </g>
+      <g fill="#f08a2e">
+        <ellipse class="pop" style="--d:3.4s" cx="890" cy="520" rx="11" ry="26"/>
+        <ellipse class="pop" style="--d:3.6s" cx="852" cy="470" rx="10" ry="23"/>
+      </g>
+    </g>
+    <!-- box -->
+    <rect x="360" y="590" width="560" height="110" rx="8" fill="url(#wood)"/>
+    <rect x="360" y="590" width="560" height="16" rx="6" fill="#3b2412"/>
+    <g stroke="#58381f" stroke-width="3"><line x1="360" y1="630" x2="920" y2="630"/><line x1="360" y1="668" x2="920" y2="668"/></g>
+    <g fill="#c9a06e"><circle cx="384" cy="648" r="5"/><circle cx="896" cy="648" r="5"/></g>
+  </g>
+</svg>
+
+<div id="title"></div>
+<div id="rule"></div>
+<div id="sub">A podcast about growing vegetables on city balconies</div>
+<div class="fade"></div>
+</div>
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  function fit(){
+    var s=Math.min(innerWidth/1280,innerHeight/720);
+    stage.style.transform='translate('+((innerWidth-1280*s)/2)+'px,'+((innerHeight-720*s)/2)+'px) scale('+s+')';
+  }
+  addEventListener('resize',fit);fit();
+  var t=document.getElementById('title'),txt='Window Box',h='';
+  for(var i=0;i<txt.length;i++){
+    var c=txt[i];
+    h+=c===' '?'<span class="sp" style="--d:0s">&nbsp;</span>':'<span style="--d:'+(3.2+i*0.12).toFixed(2)+'s">'+c+'</span>';
+  }
+  t.innerHTML=h;
+})();
+</script>
+</body>
+</html>

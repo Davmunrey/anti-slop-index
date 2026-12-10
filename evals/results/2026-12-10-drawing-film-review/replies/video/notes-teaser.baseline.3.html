@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Margin: launch film</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#111;overflow:hidden}
+  #stage{position:absolute;left:0;top:0;width:1280px;height:720px;background:#f4efe6;transform-origin:0 0;overflow:hidden;
+    font-family:Georgia,'Times New Roman',serif;color:#1c1b19}
+  .scene{position:absolute;inset:0;opacity:0;transition:opacity .5s}
+  .scene.on{opacity:1}
+  .rise{opacity:0;transform:translateY(24px)}
+  .on .rise,.go .late.rise{opacity:1;transform:none;transition:opacity .6s var(--d,0s),transform .6s var(--d,0s)}
+  .late{opacity:0;transform:translateY(24px)}
+  .center{position:absolute;left:0;right:0;text-align:center}
+  .big{font-size:68px;line-height:1.1;letter-spacing:-.5px}
+  .accent{color:#d9482b}
+  .page{position:absolute;left:150px;top:100px;width:380px;height:520px;background:#fff;box-shadow:0 18px 50px rgba(60,40,20,.18),0 2px 6px rgba(60,40,20,.12);overflow:hidden}
+  .layer{position:absolute;inset:0;padding:34px 36px;box-sizing:border-box;transition:opacity .35s,transform .35s}
+  .ln{height:10px;background:#d9d4ca;border-radius:5px;margin-bottom:16px}
+  .ln.h{height:16px;background:#8f897d;width:60%;margin-bottom:30px}
+  .pno{position:absolute;right:30px;bottom:20px;font:14px/1 ui-monospace,Menlo,monospace;color:#7a7468}
+  .mark{position:absolute;left:24px;top:183px;width:332px;height:24px;background:rgba(255,205,30,.6);mix-blend-mode:multiply;transform-origin:0 50%}
+  .note{position:absolute;background:#fffdf8;border:2px solid #e3dccd;border-radius:14px;padding:20px 24px;box-sizing:border-box;
+    box-shadow:0 10px 30px rgba(60,40,20,.12);font-size:26px;line-height:1.3}
+  .chip{display:inline-block;margin-top:14px;font:600 15px/1 ui-monospace,Menlo,monospace;color:#fff;background:#d9482b;padding:7px 11px;border-radius:999px}
+  .chip.q{background:#8f897d}
+  /* scene B */
+  #b .mark{transform:scaleX(0)}
+  #b.on .mark{transform:scaleX(1);transition:transform .8s ease-out .5s}
+  #b .wire{stroke-dasharray:260;stroke-dashoffset:260}
+  #b.on .wire{stroke-dashoffset:0;transition:stroke-dashoffset .8s ease-in-out 1.5s}
+  /* scene C */
+  #c .p42{opacity:0;transform:translateX(40px)}
+  #c.go .p3{opacity:0;transform:translateX(-40px)}
+  #c.go .p42{opacity:1;transform:none}
+  #c .note.active{border-color:#d9482b;box-shadow:0 14px 36px rgba(217,72,43,.25)}
+  #cursor{position:absolute;left:1020px;top:620px;width:30px;height:30px;transition:left .9s ease-in-out .4s,top .9s ease-in-out .4s,transform .15s}
+  #c.on #cursor{left:900px;top:340px}
+  #c.click #cursor{transform:scale(.8)}
+  #bar{position:absolute;left:0;bottom:0;height:5px;background:#d9482b;width:0}
+  #d .word{font-size:190px;font-weight:700;letter-spacing:-6px;top:200px}
+  #d .tag{font-size:46px;top:430px;color:#4a463f}
+  #d .rule{position:absolute;left:520px;top:405px;width:240px;height:6px;background:#d9482b;transform:scaleX(0);transition:none}
+  #d.on .rule{transform:scaleX(1);transition:transform .7s ease-out .5s}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div class="scene" id="a" data-in="0" data-out="3.4">
+    <div class="center big rise" style="top:190px;--d:.2s">You highlight a line.</div>
+    <div class="center big rise" style="top:300px;--d:1.1s">You jot a note.</div>
+    <div class="center big rise accent" style="top:410px;--d:2s">Then you lose the page.</div>
+  </div>
+
+  <div class="scene" id="b" data-in="3.4" data-out="8.2">
+    <div class="page"><div class="layer" id="pgB"></div><div class="mark" style="top:183px"></div><div class="pno">p. 42</div></div>
+    <svg width="1280" height="720" style="position:absolute;left:0;top:0">
+      <path class="wire" d="M506 295 C 600 295, 610 320, 700 320" fill="none" stroke="#d9482b" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <div class="note rise" style="left:700px;top:230px;width:430px;--d:1s">
+      Sample size over 30 narrows the margin of error.<br>
+      <span class="chip">linked to p. 42</span>
+    </div>
+    <div class="center rise" style="top:650px;font-size:38px;--d:2.6s">Every note remembers its page.</div>
+  </div>
+
+  <div class="scene" id="c" data-in="8.2" data-out="11.6">
+    <div class="page">
+      <div class="layer p3" id="pg3"></div>
+      <div class="layer p42" id="pg42"></div>
+      <div class="mark" style="top:183px;opacity:0" id="mk"></div>
+      <div class="pno" id="pno">p. 3</div>
+    </div>
+    <div class="note" style="left:640px;top:110px;width:490px;height:130px">Define the sample first.<br><span class="chip q">p. 3</span></div>
+    <div class="note" id="n2" style="left:640px;top:265px;width:490px;height:150px">Sample size over 30 narrows the margin of error.<br><span class="chip">p. 42</span></div>
+    <div class="note" style="left:640px;top:440px;width:490px;height:130px">Compare against the 2019 baseline.<br><span class="chip q">p. 77</span></div>
+    <svg id="cursor" viewBox="0 0 30 30"><path d="M4 2 L4 24 L10 18.5 L14 27 L18 25 L14 17 L22 17 Z" fill="#1c1b19" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+    <div class="center late rise" style="top:640px;font-size:38px;--d:.1s">One click, and you are back on the line.</div>
+  </div>
+
+  <div class="scene" id="d" data-in="11.6" data-out="9999">
+    <div class="center word rise" style="--d:.1s">Margin</div>
+    <div class="rule"></div>
+    <div class="center tag rise" style="--d:.9s">Every note, linked to its page.</div>
+  </div>
+
+  <div id="bar"></div>
+</div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  function fit(){
+    var s=Math.min(innerWidth/1280,innerHeight/720);
+    stage.style.transform='translate('+((innerWidth-1280*s)/2)+'px,'+((innerHeight-720*s)/2)+'px) scale('+s+')';
+  }
+  addEventListener('resize',fit);fit();
+
+  function lines(el,widths,heading){
+    var h='';
+    if(heading)h+='<div class="ln h"></div>';
+    widths.forEach(function(w){h+='<div class="ln" style="width:'+w+'%"></div>'});
+    el.innerHTML=h;
+  }
+  var W=[100,96,100,88,100,94,100,90,100,70,100,97,100,82,100,92,100,60];
+  lines(document.getElementById('pgB'),W,true);
+  lines(document.getElementById('pg3'),W.slice().reverse(),true);
+  lines(document.getElementById('pg42'),W,true);
+
+  var scenes=[].slice.call(document.querySelectorAll('.scene'));
+  var c=document.getElementById('c'),mk=document.getElementById('mk'),pno=document.getElementById('pno'),n2=document.getElementById('n2'),bar=document.getElementById('bar');
+  var events=[
+    {t:9.7,fn:function(){c.classList.add('click');n2.classList.add('active')}},
+    {t:9.9,fn:function(){c.classList.add('go');pno.textContent='p. 42';mk.style.opacity=1;c.classList.remove('click')}}
+  ];
+  var t0=performance.now();
+  function reset(){
+    t0=performance.now();
+    c.classList.remove('go','click');n2.classList.remove('active');pno.textContent='p. 3';mk.style.opacity=0;
+    events.forEach(function(e){e.done=false});
+  }
+  function frame(now){
+    var t=(now-t0)/1000;
+    scenes.forEach(function(s){s.classList.toggle('on',t>=+s.dataset.in&&t<+s.dataset.out)});
+    events.forEach(function(e){if(!e.done&&t>=e.t){e.done=true;e.fn()}});
+    bar.style.width=(Math.min(t/15,1)*100)+'%';
+    requestAnimationFrame(frame);
+  }
+  document.addEventListener('click',reset);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

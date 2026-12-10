@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f3eee3"/>
+
+  <!-- Training text: three sheets, shadows fall to the lower right -->
+  <g>
+    <rect x="86" y="106" width="170" height="200" fill="#d5ccb8" transform="rotate(-4 170 206) translate(8,8)"/>
+    <rect x="86" y="106" width="170" height="200" fill="#fffdf8" stroke="#22303c" stroke-width="3" transform="rotate(-4 170 206)"/>
+    <rect x="76" y="96" width="170" height="200" fill="#d5ccb8" transform="translate(8,8)"/>
+    <rect x="76" y="96" width="170" height="200" fill="#fffdf8" stroke="#22303c" stroke-width="3"/>
+    <g stroke="#a89f8b" stroke-width="5" stroke-linecap="round">
+      <path d="M96,124 H224"/><path d="M96,148 H206"/><path d="M96,172 H228"/><path d="M96,196 H190"/>
+      <path d="M96,220 H220"/><path d="M96,244 H200"/><path d="M96,268 H150"/>
+    </g>
+  </g>
+
+  <!-- Arrow: text to tokens -->
+  <path d="M262,170 H306" stroke="#22303c" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="324,170 306,159 306,181" fill="#22303c"/>
+
+  <!-- Token chips -->
+  <g stroke="#22303c" stroke-width="3">
+    <rect x="338" y="138" width="105" height="80" rx="10" fill="#d5ccb8" stroke="none"/>
+    <rect x="457" y="138" width="105" height="80" rx="10" fill="#d5ccb8" stroke="none"/>
+    <rect x="576" y="138" width="105" height="80" rx="10" fill="#d5ccb8" stroke="none"/>
+    <rect x="695" y="138" width="82" height="80" rx="10" fill="#d5ccb8" stroke="none"/>
+    <rect x="791" y="138" width="105" height="80" rx="10" fill="#d5ccb8" stroke="none"/>
+    <rect x="910" y="138" width="82" height="80" rx="10" fill="#d5ccb8" stroke="none"/>
+    <rect x="330" y="130" width="105" height="80" rx="10" fill="#fffdf8"/>
+    <rect x="449" y="130" width="105" height="80" rx="10" fill="#fffdf8"/>
+    <rect x="568" y="130" width="105" height="80" rx="10" fill="#fffdf8"/>
+    <rect x="687" y="130" width="82" height="80" rx="10" fill="#fffdf8"/>
+    <rect x="783" y="130" width="105" height="80" rx="10" fill="#fffdf8"/>
+    <rect x="902" y="130" width="82" height="80" rx="10" fill="#fffdf8" stroke="#d9482b" stroke-width="4" stroke-dasharray="12 7"/>
+  </g>
+  <g font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="40" text-anchor="middle" fill="#22303c">
+    <text x="382" y="184">The</text>
+    <text x="501" y="184">cat</text>
+    <text x="620" y="184">sat</text>
+    <text x="728" y="184">on</text>
+    <text x="835" y="184">the</text>
+    <text x="943" y="184" fill="#d9482b" font-weight="bold">?</text>
+  </g>
+
+  <!-- Bracket from the blank down to the candidate words -->
+  <g stroke="#22303c" stroke-width="3" fill="none" stroke-dasharray="8 6" stroke-linecap="round">
+    <path d="M943,222 V312"/>
+    <path d="M761,332 V312 H1125 V332"/>
+  </g>
+
+  <!-- Candidate words as bars -->
+  <rect x="761" y="350" width="70" height="185" fill="#d9482b"/>
+  <rect x="859" y="460" width="70" height="75" fill="#b9b09c"/>
+  <rect x="957" y="487" width="70" height="48" fill="#b9b09c"/>
+  <rect x="1055" y="507" width="70" height="28" fill="#b9b09c"/>
+  <path d="M740,535 H1145" stroke="#22303c" stroke-width="4" stroke-linecap="round"/>
+  <g font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="26" text-anchor="middle" fill="#22303c">
+    <text x="796" y="574">mat</text>
+    <text x="894" y="574">sofa</text>
+    <text x="992" y="574">floor</text>
+    <text x="1090" y="574">roof</text>
+  </g>
+
+  <!-- Arrow: guess back to the weights -->
+  <path d="M722,465 H466" stroke="#22303c" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="448,465 466,454 466,476" fill="#22303c"/>
+
+  <!-- Weights as sliders: ghost knob is where it was, solid knob is where it moved -->
+  <g stroke-linecap="round">
+    <path d="M90,400 H420" stroke="#c9c1b0" stroke-width="8"/>
+    <path d="M90,460 H420" stroke="#c9c1b0" stroke-width="8"/>
+    <path d="M90,520 H420" stroke="#c9c1b0" stroke-width="8"/>
+    <path d="M90,400 H230" stroke="#2f7f86" stroke-width="8"/>
+    <path d="M90,460 H340" stroke="#2f7f86" stroke-width="8"/>
+    <path d="M90,520 H160" stroke="#2f7f86" stroke-width="8"/>
+  </g>
+  <g fill="none" stroke="#2f7f86" stroke-width="3" stroke-dasharray="5 4">
+    <circle cx="190" cy="400" r="17"/>
+    <circle cx="360" cy="460" r="17"/>
+    <circle cx="130" cy="520" r="17"/>
+  </g>
+  <g fill="#d5ccb8">
+    <circle cx="233" cy="404" r="17"/>
+    <circle cx="343" cy="464" r="17"/>
+    <circle cx="163" cy="524" r="17"/>
+  </g>
+  <g fill="#fffdf8" stroke="#2f7f86" stroke-width="4">
+    <circle cx="230" cy="400" r="17"/>
+    <circle cx="340" cy="460" r="17"/>
+    <circle cx="160" cy="520" r="17"/>
+  </g>
+</svg>

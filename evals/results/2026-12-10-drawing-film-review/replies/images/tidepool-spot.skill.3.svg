@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#7cc2b8"/>
+      <stop offset="1" stop-color="#2c6a74"/>
+    </linearGradient>
+    <clipPath id="poolclip">
+      <path id="poolshape" d="M130 340 C120 270 220 225 330 235 C430 205 600 225 665 300 C720 360 690 470 600 505 C500 540 330 535 240 505 C160 480 140 420 130 340 Z"/>
+    </clipPath>
+  </defs>
+  <rect width="800" height="600" fill="#efe6d2"/>
+
+  <!-- rock mass, lit from the upper left -->
+  <path d="M60 330 C40 200 200 150 340 160 C480 130 700 150 745 290 C790 400 720 540 600 565 C480 590 280 590 170 550 C90 520 70 430 60 330 Z" fill="#6a645a"/>
+  <path d="M60 330 C40 200 200 150 340 160 C400 152 460 144 530 148" fill="none" stroke="#a89f8c" stroke-width="8" stroke-linecap="round"/>
+  <path d="M600 565 C480 590 280 590 170 550" fill="none" stroke="#3f3b34" stroke-width="8" stroke-linecap="round"/>
+  <g fill="none" stroke="#4d483f" stroke-width="2.5" stroke-linecap="round">
+    <path d="M300 190 C320 210 318 225 330 238"/>
+    <path d="M610 190 C640 215 650 240 668 262"/>
+    <path d="M120 470 C150 490 170 520 200 540"/>
+    <path d="M690 470 C680 500 660 520 630 545"/>
+  </g>
+
+  <!-- pool -->
+  <use href="#poolshape" fill="url(#water)"/>
+  <g clip-path="url(#poolclip)">
+    <use href="#poolshape" fill="none" stroke="#143f47" stroke-width="30" opacity="0.4" transform="translate(10 12)"/>
+    <ellipse cx="410" cy="470" rx="150" ry="40" fill="#1f5a62" opacity="0.35"/>
+
+    <!-- seaweed -->
+    <path d="M462 520 C448 482 482 462 466 424 C490 456 480 488 478 520 Z" fill="#7b6b2f" stroke="#4e4319" stroke-width="2"/>
+    <path d="M502 524 C518 492 494 470 512 438 C524 474 534 496 518 526 Z" fill="#8a7a38" stroke="#4e4319" stroke-width="2"/>
+
+    <!-- anemone -->
+    <ellipse cx="206" cy="406" rx="40" ry="14" fill="#1b4a52" opacity="0.5"/>
+    <g stroke="#b8403a" stroke-width="6" stroke-linecap="round" fill="none">
+      <path d="M200 400 L156 392"/><path d="M200 400 L146 375"/><path d="M200 400 L149 358"/>
+      <path d="M200 400 L160 343"/><path d="M200 400 L175 332"/><path d="M200 400 L194 328"/>
+      <path d="M200 400 L212 329"/><path d="M200 400 L230 337"/><path d="M200 400 L244 348"/>
+      <path d="M200 400 L251 364"/><path d="M200 400 L249 382"/><path d="M200 400 L240 396"/>
+    </g>
+    <g fill="#f2aaa0">
+      <circle cx="156" cy="392" r="4"/><circle cx="146" cy="375" r="4"/><circle cx="149" cy="358" r="4"/>
+      <circle cx="160" cy="343" r="4"/><circle cx="175" cy="332" r="4"/><circle cx="194" cy="328" r="4"/>
+      <circle cx="212" cy="329" r="4"/><circle cx="230" cy="337" r="4"/><circle cx="244" cy="348" r="4"/>
+      <circle cx="251" cy="364" r="4"/><circle cx="249" cy="382" r="4"/><circle cx="240" cy="396" r="4"/>
+    </g>
+    <path d="M178 404 C180 392 220 392 224 404 C222 418 182 418 178 404 Z" fill="#8f2d2d"/>
+
+    <!-- fish -->
+    <path d="M262 470 C285 450 340 450 372 470 C340 492 285 490 262 470 Z" fill="#8c9a52" stroke="#4d5a26" stroke-width="2"/>
+    <path d="M372 470 L402 452 L397 470 L402 490 Z" fill="#76833f" stroke="#4d5a26" stroke-width="2"/>
+    <path d="M296 457 C312 441 340 443 350 459 Z" fill="#76833f" stroke="#4d5a26" stroke-width="2"/>
+    <path d="M285 478 C320 490 350 486 366 474 C340 480 310 482 285 478 Z" fill="#c4c98a"/>
+    <path d="M308 456 L312 480 M326 454 L330 484 M344 458 L346 480" stroke="#4d5a26" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="277" cy="466" r="5" fill="#f2ecd6" stroke="#1f2a1a" stroke-width="2"/>
+    <circle cx="276" cy="466" r="2" fill="#1f2a1a"/>
+
+    <!-- starfish: the subject -->
+    <polygon points="400,245 422.3,309.3 490.3,310.6 436.1,351.7 455.8,416.9 400,378 344.2,416.9 363.9,351.7 309.7,310.6 377.7,309.3" fill="#17454c" opacity="0.55" stroke="#17454c" stroke-width="16" stroke-linejoin="round" transform="translate(9 11)"/>
+    <polygon points="400,245 422.3,309.3 490.3,310.6 436.1,351.7 455.8,416.9 400,378 344.2,416.9 363.9,351.7 309.7,310.6 377.7,309.3" fill="#dc6b2e" stroke="#dc6b2e" stroke-width="16" stroke-linejoin="round"/>
+    <g stroke="#a3441c" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M400 340 L400 256"/><path d="M400 340 L484 313"/><path d="M400 340 L451 410"/>
+      <path d="M400 340 L349 410"/><path d="M400 340 L316 313"/>
+    </g>
+    <g stroke="#f4b27c" stroke-width="3" stroke-linecap="round" fill="none">
+      <path d="M394 262 L394 318"/><path d="M370 316 L330 310"/><path d="M466 306 L426 322"/>
+    </g>
+
+    <!-- hermit crab -->
+    <ellipse cx="578" cy="436" rx="70" ry="10" fill="#17454c" opacity="0.45"/>
+    <path d="M520 420 C510 405 520 392 534 396 C530 406 536 414 540 420 Z" fill="#b65a35" stroke="#6e3016" stroke-width="2"/>
+    <path d="M540 420 C560 400 590 404 596 420 C590 432 556 436 540 420 Z" fill="#b65a35" stroke="#6e3016" stroke-width="2"/>
+    <path d="M552 432 L540 450 M566 434 L560 454 M580 434 L582 454" stroke="#8c3f1d" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M548 404 L544 388 M556 402 L558 386" stroke="#6e3016" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <circle cx="544" cy="386" r="4" fill="#1f1a14"/><circle cx="558" cy="384" r="4" fill="#1f1a14"/>
+    <ellipse cx="610" cy="388" rx="44" ry="38" fill="#e8d9b8" stroke="#6b5636" stroke-width="3" transform="rotate(-18 610 388)"/>
+    <path d="M618 388 a8 7 0 1 1 -10 -6 a16 14 0 1 1 14 18 a26 22 0 1 1 -30 -28" fill="none" stroke="#8c7048" stroke-width="3" stroke-linecap="round"/>
+    <path d="M572 372 C580 350 604 346 626 352" fill="none" stroke="#fff6dc" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+
+    <!-- light on the water, from the upper left -->
+    <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.55">
+      <path d="M170 300 Q205 262 280 250"/>
+      <path d="M200 322 Q225 296 262 288"/>
+      <path d="M345 252 Q390 238 440 242"/>
+    </g>
+  </g>
+  <use href="#poolshape" fill="none" stroke="#2c2a25" stroke-width="3"/>
+
+  <!-- barnacles, upper left rim -->
+  <g stroke="#4d483f" stroke-width="2">
+    <ellipse cx="144" cy="238" rx="13" ry="9" fill="#cfc7b2"/>
+    <ellipse cx="166" cy="224" rx="12" ry="9" fill="#d6cfbb"/>
+    <ellipse cx="188" cy="236" rx="14" ry="10" fill="#cfc7b2"/>
+    <ellipse cx="210" cy="222" rx="11" ry="8" fill="#d6cfbb"/>
+    <ellipse cx="226" cy="236" rx="12" ry="8" fill="#cfc7b2"/>
+  </g>
+  <g fill="#2f2c26">
+    <ellipse cx="144" cy="236" rx="5" ry="3"/><ellipse cx="166" cy="222" rx="5" ry="3"/>
+    <ellipse cx="188" cy="234" rx="6" ry="3"/><ellipse cx="210" cy="220" rx="4" ry="3"/>
+    <ellipse cx="226" cy="234" rx="5" ry="3"/>
+  </g>
+
+  <!-- limpets, right rim -->
+  <g>
+    <ellipse cx="727" cy="338" rx="22" ry="14" fill="#3d3a34" opacity="0.5"/>
+    <ellipse cx="722" cy="330" rx="20" ry="13" fill="#b9b09b" stroke="#4d483f" stroke-width="2"/>
+    <path d="M722 330 L706 322 M722 330 L738 322 M722 330 L702 332 M722 330 L742 332 M722 330 L710 340 M722 330 L734 340" stroke="#6a645a" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="710" cy="253" rx="18" ry="11" fill="#3d3a34" opacity="0.5"/>
+    <ellipse cx="705" cy="246" rx="17" ry="11" fill="#b9b09b" stroke="#4d483f" stroke-width="2"/>
+    <path d="M705 246 L692 240 M705 246 L718 240 M705 246 L690 248 M705 246 L720 248" stroke="#6a645a" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="744" cy="408" rx="20" ry="12" fill="#3d3a34" opacity="0.5"/>
+    <ellipse cx="739" cy="401" rx="19" ry="12" fill="#b9b09b" stroke="#4d483f" stroke-width="2"/>
+    <path d="M739 401 L724 394 M739 401 L754 394 M739 401 L722 403 M739 401 L756 403" stroke="#6a645a" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

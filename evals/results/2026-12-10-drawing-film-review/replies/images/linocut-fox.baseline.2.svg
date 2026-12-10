@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#1d2a44"/>
+  <!-- dusk sky bands -->
+  <rect y="0" width="800" height="120" fill="#1d2a44"/>
+  <rect y="120" width="800" height="60" fill="#2c3b5e"/>
+  <rect y="180" width="800" height="50" fill="#5a4a6a"/>
+  <rect y="230" width="800" height="30" fill="#c8704a"/>
+  <!-- sun -->
+  <circle cx="610" cy="250" r="46" fill="#f0b45a"/>
+  <rect x="560" y="250" width="100" height="20" fill="#c8704a"/>
+  <!-- carved sky lines -->
+  <g stroke="#f2ead8" stroke-width="3" stroke-linecap="round" opacity="0.8">
+    <line x1="60" y1="40" x2="140" y2="40"/><line x1="220" y1="70" x2="330" y2="70"/><line x1="420" y1="30" x2="500" y2="30"/>
+    <line x1="560" y1="90" x2="690" y2="90"/><line x1="100" y1="100" x2="170" y2="100"/><line x1="300" y1="150" x2="400" y2="150"/>
+    <line x1="80" y1="200" x2="180" y2="200"/><line x1="420" y1="205" x2="520" y2="205"/>
+  </g>
+  <!-- far hills -->
+  <path d="M0 270 L90 235 L170 262 L270 225 L380 265 L470 240 L800 280 L800 300 L0 300 Z" fill="#14192b"/>
+  <!-- trees -->
+  <g fill="#0e1220">
+    <path d="M70 300 L100 200 L130 300 Z"/><path d="M95 300 L130 175 L165 300 Z"/><path d="M150 300 L178 215 L206 300 Z"/>
+    <path d="M690 300 L718 210 L746 300 Z"/><path d="M730 300 L765 190 L800 300 Z"/>
+  </g>
+  <!-- snow field -->
+  <path d="M0 300 L800 300 L800 600 L0 600 Z" fill="#f2ead8"/>
+  <g stroke="#1d2a44" stroke-width="4" stroke-linecap="round" fill="none">
+    <path d="M30 340 Q120 330 210 342"/><path d="M450 330 Q560 320 670 335"/>
+    <path d="M60 400 Q200 385 330 402"/><path d="M500 410 Q640 395 770 410"/>
+    <path d="M20 480 Q150 465 280 482"/><path d="M420 500 Q560 485 700 502"/>
+    <path d="M120 550 Q260 538 380 552"/><path d="M560 560 Q680 548 780 562"/>
+  </g>
+  <!-- shadow of fox -->
+  <path d="M230 470 Q400 495 560 465 Q420 450 230 470 Z" fill="#8c93ad"/>
+  <!-- fox -->
+  <g stroke="#0e1220" stroke-width="5" stroke-linejoin="round">
+    <!-- tail -->
+    <path d="M200 380 Q120 350 90 400 Q70 440 120 450 Q170 450 230 420 Z" fill="#d9622b"/>
+    <path d="M90 400 Q70 440 120 450 Q100 430 98 410 Z" fill="#f2ead8" stroke="none"/>
+    <!-- back legs -->
+    <path d="M250 410 L240 470 L222 478 L262 480 L282 420 Z" fill="#0e1220"/>
+    <path d="M300 420 L310 468 L292 478 L336 478 L336 420 Z" fill="#0e1220"/>
+    <!-- body -->
+    <path d="M200 390 Q260 340 380 350 Q470 352 510 380 Q500 430 420 435 Q320 445 240 430 Q205 420 200 390 Z" fill="#e0702f"/>
+    <!-- front legs -->
+    <path d="M430 425 L452 468 L436 480 L486 478 L478 428 Z" fill="#0e1220"/>
+    <path d="M488 400 L540 440 L548 462 L572 458 L556 424 L510 380 Z" fill="#0e1220"/>
+    <!-- chest -->
+    <path d="M470 360 Q520 370 530 400 Q500 420 470 410 Z" fill="#f2ead8"/>
+    <!-- neck and head -->
+    <path d="M470 360 Q500 320 540 318 L610 340 L560 372 Q520 380 500 375 Z" fill="#e0702f"/>
+    <path d="M540 318 L548 276 L574 312 Z" fill="#e0702f"/>
+    <path d="M552 296 L556 286 L566 306 Z" fill="#0e1220" stroke="none"/>
+    <path d="M565 322 L610 340 L560 372 L540 350 Z" fill="#f2ead8"/>
+    <circle cx="612" cy="341" r="7" fill="#0e1220" stroke="none"/>
+    <circle cx="566" cy="330" r="4" fill="#0e1220" stroke="none"/>
+  </g>
+  <!-- carved fur lines -->
+  <g stroke="#f2ead8" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M250 380 Q300 365 350 372"/><path d="M270 400 Q330 388 390 394"/><path d="M300 418 Q350 410 400 414"/>
+    <path d="M110 405 Q140 392 175 400"/><path d="M110 425 Q145 415 185 424"/>
+  </g>
+  <!-- paw prints -->
+  <g fill="#8c93ad">
+    <circle cx="120" cy="530" r="7"/><circle cx="136" cy="522" r="4"/><circle cx="108" cy="520" r="4"/>
+    <circle cx="60" cy="505" r="7"/><circle cx="76" cy="497" r="4"/><circle cx="48" cy="495" r="4"/>
+  </g>
+</svg>

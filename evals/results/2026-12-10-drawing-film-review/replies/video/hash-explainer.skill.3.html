@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hash table: chaining a collision</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#dfe3dd;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:960px;height:540px;margin:-270px 0 0 -480px;background:#f1f3ef;overflow:hidden;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#1d2327;transform-origin:50% 50%}
+.abs{position:absolute}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.cell{position:absolute;box-sizing:border-box;border:2px solid #1d2327;background:#fff;border-radius:6px}
+.idx{position:absolute;width:40px;text-align:right;font:600 18px/20px ui-monospace,Menlo,monospace;color:#6b7377}
+.arr{position:absolute;height:2px;background:#1d2327}
+.arr:after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid #1d2327;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.chip{position:absolute;box-sizing:border-box;border:2px solid #1d2327;border-radius:8px;display:flex;align-items:center;justify-content:center;font:600 22px ui-monospace,Menlo,monospace}
+.cap{left:60px;top:462px;font-size:24px;line-height:32px;font-weight:600;opacity:0;white-space:nowrap}
+.tag{position:absolute;font:600 13px/14px ui-monospace,Menlo,monospace;color:#e4572e;opacity:0;white-space:nowrap}
+#ttl{left:60px;top:24px;font:600 14px/16px ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#6b7377}
+#tray{border:2px dashed #aab1b4;border-radius:8px;box-sizing:border-box}
+#mode{left:640px;top:96px;font:600 13px/14px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#6b7377}
+#rulet{left:640px;top:118px;font:16px/20px ui-monospace,Menlo,monospace;color:#1d2327}
+#big{left:640px;top:152px;font:600 54px/60px ui-monospace,Menlo,monospace;white-space:nowrap}
+#cmp{left:640px;top:250px;font:600 20px/24px ui-monospace,Menlo,monospace;color:#e4572e;opacity:0}
+#probe{position:absolute;box-sizing:border-box;border:3px solid #e4572e;border-radius:8px;opacity:0;display:flex;align-items:center;justify-content:center;font:600 22px ui-monospace,Menlo,monospace;color:#e4572e}
+#coll{position:absolute;box-sizing:border-box;border:3px solid #e4572e;border-radius:8px;opacity:0}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="ttl" class="abs">HASH TABLE, SEPARATE CHAINING</div>
+ <div id="tray" class="abs" style="left:738px;top:14px;width:84px;height:52px"></div>
+ <div id="mode" class="abs"></div>
+ <div id="rulet" class="abs">bucket = key mod 5</div>
+ <div id="big" class="abs"></div>
+ <div id="cmp" class="abs"></div>
+ <div id="cap1" class="cap abs">The bucket for a key is key mod 5.</div>
+ <div id="cap2" class="cap abs">Another key, another bucket.</div>
+ <div id="cap3" class="cap abs">27 mod 5 is also 2. Bucket 2 already holds 12.</div>
+ <div id="cap4" class="cap abs">Separate chaining: bucket 2 keeps a list, and 27 joins it.</div>
+ <div id="cap5" class="cap abs">To find 27, hash it again: bucket 2.</div>
+ <div id="cap6" class="cap abs">Walk the chain, comparing keys.</div>
+ <div id="cap7" class="cap abs">Found after two comparisons. Colliding keys share one list.</div>
+</div>
+<script>
+(function(){
+var clamp=function(x){return x<0?0:x>1?1:x};
+var seg=function(t,a,b){return clamp((t-a)/(b-a))};
+var oc=function(x){return 1-Math.pow(1-x,3)};
+var o4=function(x){return 1-Math.pow(1-x,4)};
+var ic=function(x){return x*x*x};
+var io=function(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+var is=function(x){return -(Math.cos(Math.PI*x)-1)/2};
+var lin=function(x){return x};
+var L=function(a,b,p){return a+(b-a)*p};
+var INK=[29,35,39],WHITE=[255,255,255],VERM=[228,87,46];
+function col(a,b,p){return 'rgb('+[0,1,2].map(function(i){return Math.round(L(a[i],b[i],p))}).join(',')+')'}
+var S=document.getElementById('stage');
+function mk(cls,html){var e=document.createElement('div');e.className=cls;if(html!=null)e.innerHTML=html;S.appendChild(e);return e}
+function place(e,cx,cy,w,h){e.style.width=w+'px';e.style.height=h+'px';e.style.left=(cx-w/2)+'px';e.style.top=(cy-h/2)+'px'}
+var cy=function(i){return 136+66*i};
+
+var cells=[];
+for(var i=0;i<5;i++){
+  var c=mk('cell');place(c,195,cy(i),90,56);cells.push(c);
+  var d=mk('idx',String(i));d.style.left='96px';d.style.top=(cy(i)-10)+'px';
+}
+function arrow(x,y){var a=mk('arr');a.style.left=x+'px';a.style.top=(y-1)+'px';a.style.width='0px';a.style.opacity=0;return a}
+function setArrow(a,w){a.style.width=w+'px';a.style.opacity=w>.5?1:0}
+var a8=arrow(240,cy(3)),a12=arrow(240,cy(2)),a27=arrow(400,cy(2));
+
+var c8=mk('chip','8'),c12=mk('chip','12'),c27=mk('chip','27');
+var coll=mk('');coll.id='coll';place(coll,195,cy(2),104,68);
+var pill=mk('tag','collision');pill.style.left='300px';pill.style.top='214px';
+var probe=mk('');probe.id='probe';probe.innerHTML='<span id="pl">27</span>';
+var lab1=mk('tag','12 &ne; 27');lab1.style.left='318px';lab1.style.top='215px';lab1.style.color='#6b7377';
+var lab2=mk('tag','27 = 27');lab2.style.left='466px';lab2.style.top='215px';lab2.style.fontSize='15px';
+var pl=document.getElementById('pl');
+
+function trav(t,s,legs){
+  var cur=s.slice();
+  for(var i=0;i<legs.length;i++){
+    var g=legs[i];
+    if(t<=g.a) break;
+    if(t>=g.b){cur=g.to.slice();continue;}
+    var p=g.e(seg(t,g.a,g.b));
+    return cur.map(function(v,k){return L(v,g.to[k],p)});
+  }
+  return cur;
+}
+var TRAY=[780,40,64,40];
+function setChip(e,st,fill,textFill,op){
+  place(e,st[0],st[1],st[2],st[3]);
+  e.style.background=fill;e.style.color=textFill;e.style.opacity=op;
+}
+
+var ops=[
+ {k:8,b:3,a:0,r:.7,mode:'INSERT'},
+ {k:12,b:2,a:3.6,r:4.1,mode:'INSERT'},
+ {k:27,b:2,a:6.2,r:7.2,mode:'INSERT'},
+ {k:27,b:2,a:13.1,r:14.0,mode:'FIND'}
+];
+var big=document.getElementById('big'),mode=document.getElementById('mode'),cmp=document.getElementById('cmp');
+var curOp=-1;
+var res;
+function setOp(i){
+  curOp=i;var o=ops[i];
+  mode.textContent=o.mode;
+  big.innerHTML=o.k+' mod 5<span id="res"> = '+o.b+'</span>';
+  res=document.getElementById('res');
+}
+
+var caps=[
+ ['cap1',.2,3.5],['cap2',3.7,6.1],['cap3',7.4,10.0],['cap4',10.2,13.0],['cap5',13.2,15.0],['cap6',15.1,17.4],['cap7',17.6,99]
+].map(function(c){return [document.getElementById(c[0]),c[1],c[2]]});
+function cap(el,a,b,t){
+  if(t<a){el.style.opacity=0;return;}
+  var p=oc(seg(t,a,a+.35)),q=ic(seg(t,b,b+.25));
+  el.style.opacity=p*(1-q);
+  el.style.transform='translateY('+((1-p)*14-q*14)+'px)';
+}
+
+function draw(t){
+  var oi=0;for(var i=0;i<ops.length;i++){if(t>=ops[i].a)oi=i}
+  if(oi!==curOp)setOp(oi);
+  var o=ops[oi];
+  var rp=oc(seg(t,o.r,o.r+.25));
+  res.style.opacity=rp;res.style.display='inline-block';res.style.transform='translateY('+((1-rp)*10)+'px)';
+  big.style.opacity=oc(seg(t,o.a,o.a+.2)+ (oi===0?1:0));
+
+  /* chip 8 */
+  var s8=trav(t,TRAY.concat(),[
+    {a:1.2,b:2.2,to:[195,cy(3),64,40],e:io},
+    {a:2.3,b:2.9,to:[350,cy(3),100,40],e:o4}
+  ]);
+  var f8=io(seg(t,2.7,3.0));
+  setChip(c8,s8,col(INK,WHITE,f8),col(WHITE,INK,f8),1);
+  setArrow(a8,60*lin(seg(t,2.6,2.9)));
+
+  /* chip 12 */
+  var en12=oc(seg(t,3.6,3.95));
+  var st12=[L(840,780,en12),40,64,40];
+  var s12=trav(t,st12,[
+    {a:4.4,b:5.2,to:[195,cy(2),64,40],e:io},
+    {a:5.3,b:5.8,to:[350,cy(2),100,40],e:o4}
+  ]);
+  var f12=io(seg(t,5.6,5.9));
+  var coll12=seg(t,8.7,8.95)*(1-seg(t,10.2,10.45));
+  var bc12=col(INK,VERM,coll12);
+  setChip(c12,s12,col(INK,WHITE,f12),col(WHITE,INK,f12),t<3.6?0:en12);
+  c12.style.borderColor=bc12;
+  setArrow(a12,60*lin(seg(t,5.5,5.8)));
+
+  /* chip 27 */
+  var en27=oc(seg(t,6.2,6.55));
+  var st27=[L(840,780,en27),40,64,40];
+  var s27=trav(t,st27,[
+    {a:7.5,b:8.7,to:[195,cy(2),64,40],e:io},
+    {a:10.2,b:11.2,to:[500,cy(2),100,40],e:o4}
+  ]);
+  var settle=io(seg(t,11.1,11.4)),found=io(seg(t,17.5,17.8));
+  var bg27=t<17.5?col(INK,WHITE,settle):col(WHITE,VERM,found);
+  var tx27=t<17.5?col(WHITE,INK,settle):col(INK,WHITE,found);
+  setChip(c27,s27,bg27,tx27,t<6.2?0:(t<12.9||true?en27:1));
+  c27.style.borderColor=found>0?col(INK,VERM,found):'#1d2327';
+  setArrow(a27,50*lin(seg(t,10.5,11.1)));
+
+  /* collision marks */
+  var cr=oc(seg(t,8.7,8.95))*(1-ic(seg(t,10.2,10.45)));
+  coll.style.opacity=cr;
+  pill.style.opacity=cr;pill.style.transform='translateY('+((1-oc(seg(t,8.7,8.95)))*8)+'px)';
+
+  /* tray occupant fades from tray when chip leaves is implicit */
+
+  /* probe ring for lookup */
+  var pen=oc(seg(t,13.2,13.5));
+  var sp=trav(t,[L(840,780,pen),40,64,40],[
+    {a:14.3,b:15.1,to:[195,cy(2),104,70],e:is},
+    {a:15.4,b:15.9,to:[350,cy(2),118,64],e:is},
+    {a:16.9,b:17.4,to:[500,cy(2),118,64],e:is}
+  ]);
+  place(probe,sp[0],sp[1],sp[2],sp[3]);
+  probe.style.opacity=t<13.2?0:pen;
+  pl.style.opacity=1-seg(t,14.3,14.7);
+
+  /* compare labels and counter */
+  lab1.style.opacity=oc(seg(t,15.9,16.15));
+  lab2.style.opacity=oc(seg(t,17.4,17.65));
+  var n=t>=17.5?2:(t>=15.9?1:0);
+  cmp.textContent='comparisons: '+n;
+  cmp.style.opacity=oc(seg(t,15.2,15.5));
+
+  for(var j=0;j<caps.length;j++)cap(caps[j][0],caps[j][1],caps[j][2],t);
+}
+
+var start=performance.now();
+function frame(now){
+  var t=Math.min(20,(now-start)/1000);
+  draw(t);
+  if(t<20)requestAnimationFrame(frame);
+}
+function fit(){var k=Math.min(innerWidth/960,innerHeight/540);S.style.transform='scale('+k+')';}
+addEventListener('resize',fit);fit();
+document.addEventListener('click',function(){start=performance.now();requestAnimationFrame(frame);});
+draw(0);
+requestAnimationFrame(function(n){start=n;frame(n);});
+})();
+</script>
+</body>
+</html>

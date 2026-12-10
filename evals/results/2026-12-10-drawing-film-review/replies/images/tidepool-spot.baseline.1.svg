@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fd0d6"/>
+      <stop offset="1" stop-color="#2f8fa3"/>
+    </linearGradient>
+    <clipPath id="pool">
+      <ellipse cx="400" cy="320" rx="300" ry="190"/>
+    </clipPath>
+  </defs>
+  <rect width="800" height="600" fill="#f3ead8"/>
+  <path d="M40 330 Q60 150 250 110 Q450 60 600 120 Q770 180 760 340 Q750 520 540 550 Q330 580 150 530 Q30 490 40 330 Z" fill="#6b6a66"/>
+  <path d="M70 340 Q90 190 260 140 Q450 95 590 150 Q735 200 725 340 Q715 490 535 520 Q340 545 170 500 Q60 470 70 340 Z" fill="#8a8982"/>
+  <ellipse cx="400" cy="320" rx="300" ry="190" fill="url(#water)"/>
+  <g clip-path="url(#pool)">
+    <path d="M120 250 Q200 230 280 250 T440 250 T600 250 T700 250" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3"/>
+    <path d="M140 300 Q220 280 300 300 T460 300 T620 300" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="3"/>
+    <path d="M100 480 Q250 400 400 470 T700 450 L700 520 L100 520 Z" fill="#d8b46a" opacity="0.6"/>
+    <!-- anemone -->
+    <g transform="translate(250 410)">
+      <ellipse cx="0" cy="10" rx="45" ry="16" fill="#b8325a"/>
+      <g stroke="#e0567f" stroke-width="7" stroke-linecap="round">
+        <line x1="-35" y1="5" x2="-48" y2="-30"/>
+        <line x1="-22" y1="0" x2="-28" y2="-38"/>
+        <line x1="-8" y1="-2" x2="-9" y2="-44"/>
+        <line x1="8" y1="-2" x2="10" y2="-44"/>
+        <line x1="22" y1="0" x2="30" y2="-38"/>
+        <line x1="35" y1="5" x2="50" y2="-30"/>
+      </g>
+    </g>
+    <!-- starfish -->
+    <g transform="translate(520 400) rotate(15)" fill="#f08a3c" stroke="#c4621f" stroke-width="2">
+      <path d="M0 -50 L12 -14 L48 -16 L18 6 L30 42 L0 20 L-30 42 L-18 6 L-48 -16 L-12 -14 Z"/>
+    </g>
+    <!-- crab -->
+    <g transform="translate(400 345)">
+      <ellipse cx="0" cy="0" rx="48" ry="32" fill="#d9543a"/>
+      <g stroke="#b53f28" stroke-width="6" stroke-linecap="round" fill="none">
+        <path d="M-44 -4 L-70 -10 L-82 6"/>
+        <path d="M-42 8 L-68 20 L-72 38"/>
+        <path d="M42 -4 L68 -10 L80 6"/>
+        <path d="M40 8 L66 20 L70 38"/>
+      </g>
+      <g fill="#d9543a" stroke="#b53f28" stroke-width="3">
+        <path d="M-30 -26 Q-60 -60 -44 -78 Q-30 -70 -24 -50 Z"/>
+        <path d="M30 -26 Q60 -60 44 -78 Q30 -70 24 -50 Z"/>
+      </g>
+      <line x1="-12" y1="-30" x2="-12" y2="-42" stroke="#b53f28" stroke-width="3"/>
+      <line x1="12" y1="-30" x2="12" y2="-42" stroke="#b53f28" stroke-width="3"/>
+      <circle cx="-12" cy="-44" r="5" fill="#222"/>
+      <circle cx="12" cy="-44" r="5" fill="#222"/>
+    </g>
+    <!-- seaweed -->
+    <g fill="none" stroke="#3f7a3a" stroke-width="8" stroke-linecap="round">
+      <path d="M160 470 Q140 410 170 360 Q190 320 165 280"/>
+      <path d="M185 475 Q210 420 190 380"/>
+      <path d="M650 470 Q675 410 650 360 Q630 320 655 290"/>
+    </g>
+    <!-- limpets -->
+    <g fill="#e8e0cc" stroke="#a89f88" stroke-width="2">
+      <path d="M330 450 L350 420 L370 450 Z"/>
+      <path d="M600 330 L616 306 L632 330 Z"/>
+      <path d="M455 440 L473 412 L491 440 Z"/>
+    </g>
+  </g>
+  <ellipse cx="400" cy="320" rx="300" ry="190" fill="none" stroke="#5a5954" stroke-width="6"/>
+  <!-- gull silhouette -->
+  <path d="M600 70 Q620 50 640 70 Q660 50 680 70" fill="none" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+</svg>

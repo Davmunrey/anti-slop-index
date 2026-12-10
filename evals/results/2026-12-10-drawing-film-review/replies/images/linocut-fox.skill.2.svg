@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <clipPath id="sunclip"><circle cx="120" cy="300" r="62"/></clipPath>
+  </defs>
+
+  <!-- Paper -->
+  <rect width="800" height="600" fill="#e6dcc4"/>
+
+  <!-- Dusk sky: one block, carved with horizontal gouges that widen toward the horizon -->
+  <path d="M30,28 L772,26 L772,300 L30,300Z" fill="#1c2547"/>
+  <g stroke="#f3ead6" stroke-linecap="round" fill="none">
+    <path d="M48,58 H760" stroke-width="2" stroke-dasharray="120 18 60 24 200 10 90 30"/>
+    <path d="M44,84 H756" stroke-width="2.5" stroke-dasharray="80 20 150 14 40 26 180 12"/>
+    <path d="M52,110 H762" stroke-width="3" stroke-dasharray="200 16 70 22 120 12 60 20"/>
+    <path d="M46,134 H758" stroke-width="3.5" stroke-dasharray="100 12 180 18 50 14 140 22"/>
+    <path d="M50,156 H764" stroke-width="4.5" stroke-dasharray="160 14 90 20 210 12 40 16"/>
+    <path d="M44,177 H760" stroke-width="5.5" stroke-dasharray="70 12 190 16 100 14 130 10"/>
+    <path d="M50,197 H762" stroke-width="6.5" stroke-dasharray="220 12 80 18 150 10 60 14"/>
+    <path d="M46,216 H758" stroke-width="7.5" stroke-dasharray="120 10 240 14 70 12 110 8"/>
+    <path d="M52,234 H764" stroke-width="8.5" stroke-dasharray="260 10 90 12 180 10 70 8"/>
+    <path d="M48,251 H760" stroke-width="9.5" stroke-dasharray="150 8 280 10 100 8 90 6"/>
+    <path d="M44,267 H762" stroke-width="10.5" stroke-dasharray="300 8 120 8 220 6 60 6"/>
+    <path d="M50,282 H758" stroke-width="11.5" stroke-dasharray="340 6 160 6 200 6 50 6"/>
+  </g>
+
+  <!-- Low sun, cut across with sky-coloured gouges -->
+  <circle cx="120" cy="300" r="62" fill="#e4682a"/>
+  <g clip-path="url(#sunclip)" stroke="#1c2547" fill="none" stroke-linecap="butt">
+    <path d="M50,246 H200" stroke-width="3"/>
+    <path d="M50,259 H200" stroke-width="4.5"/>
+    <path d="M50,272 H200" stroke-width="6"/>
+    <path d="M50,286 H200" stroke-width="8"/>
+  </g>
+
+  <!-- Treeline -->
+  <g fill="#1c2547">
+    <path d="M228,300 L236,265 L241,265 L250,230 L259,265 L264,265 L272,300Z"/>
+    <path d="M256,300 L265,250 L272,250 L282,200 L292,250 L299,250 L308,300Z"/>
+    <path d="M298,300 L305,270 L310,270 L318,240 L326,270 L331,270 L338,300Z"/>
+    <path d="M322,300 L330,258 L336,258 L345,215 L354,258 L360,258 L368,300Z"/>
+    <path d="M367,300 L373,272 L378,272 L385,245 L392,272 L397,272 L403,300Z"/>
+    <path d="M565,300 L574,260 L580,260 L590,220 L600,260 L606,260 L615,300Z"/>
+    <path d="M598,300 L608,245 L615,245 L626,190 L637,245 L644,245 L654,300Z"/>
+    <path d="M642,300 L650,265 L655,265 L664,230 L673,265 L678,265 L686,300Z"/>
+    <path d="M674,300 L683,253 L690,253 L700,205 L710,253 L717,253 L726,300Z"/>
+    <path d="M717,300 L725,267 L730,267 L738,235 L746,267 L751,267 L759,300Z"/>
+    <path d="M30,296 L772,294 L772,306 L30,304Z"/>
+  </g>
+
+  <!-- Snow -->
+  <rect x="30" y="300" width="742" height="272" fill="#f4eddc"/>
+  <g stroke="#1c2547" fill="none" stroke-linecap="round">
+    <path d="M60,330 Q200,318 340,332" stroke-width="3"/>
+    <path d="M430,326 Q560,314 740,330" stroke-width="3"/>
+    <path d="M50,372 Q180,352 300,368" stroke-width="4"/>
+    <path d="M580,362 Q680,346 760,366" stroke-width="4"/>
+    <path d="M40,500 Q200,478 380,500" stroke-width="5"/>
+    <path d="M60,540 Q240,520 420,542" stroke-width="6"/>
+    <path d="M520,520 Q640,498 760,520" stroke-width="6"/>
+    <path d="M450,556 Q600,540 750,557" stroke-width="6"/>
+  </g>
+
+  <!-- Long shadow thrown to the right by the low sun -->
+  <path d="M345,452 L520,452 L740,470 L600,486 L350,468Z" fill="#1c2547"/>
+  <g stroke="#f4eddc" stroke-width="2" stroke-linecap="round">
+    <path d="M410,460 H560"/><path d="M500,474 H650"/>
+  </g>
+
+  <!-- Tracks behind the fox -->
+  <g fill="#1c2547">
+    <ellipse cx="300" cy="458" rx="9" ry="5"/>
+    <ellipse cx="268" cy="452" rx="9" ry="5"/>
+    <ellipse cx="232" cy="460" rx="9" ry="5"/>
+    <ellipse cx="196" cy="454" rx="9" ry="5"/>
+    <ellipse cx="160" cy="462" rx="9" ry="5"/>
+    <ellipse cx="124" cy="456" rx="9" ry="5"/>
+    <ellipse cx="88" cy="464" rx="9" ry="5"/>
+  </g>
+
+  <!-- Fox legs -->
+  <g stroke="#1c2547" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M508,396 L498,425 L514,452"/>
+    <path d="M485,400 L476,430 L470,452"/>
+    <path d="M365,402 L350,430 L336,452"/>
+    <path d="M395,408 L405,432 L418,452"/>
+  </g>
+
+  <!-- Tail -->
+  <path d="M328,368 C285,340 215,352 180,415 C215,430 275,425 322,392 Z" fill="#e4682a" stroke="#1c2547" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M180,415 C190,392 205,376 222,366 C214,386 212,408 214,428 C202,428 190,424 180,415Z" fill="#f3ead6" stroke="#1c2547" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Body -->
+  <path d="M325,375 C345,345 440,338 510,352 L545,395 C510,405 480,398 450,405 C410,412 360,405 325,375Z" fill="#e4682a" stroke="#1c2547" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Head -->
+  <path d="M505,352 L515,322 L530,345 L548,326 L556,356 L600,392 L590,402 L552,400 L520,392Z" fill="#e4682a" stroke="#1c2547" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M530,380 L552,368 L574,388 L596,394 L552,400 L525,392Z" fill="#f3ead6"/>
+  <polygon points="516,340 518,328 526,342" fill="#1c2547"/>
+  <polygon points="544,340 548,330 552,344" fill="#1c2547"/>
+  <path d="M542,368 L558,364" stroke="#1c2547" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="598" cy="392" r="5" fill="#1c2547"/>
+
+  <!-- Fur cuts -->
+  <g stroke="#f3ead6" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M360,368 q30,-14 70,-12"/>
+    <path d="M420,372 q30,-6 60,2"/>
+    <path d="M345,385 q25,8 60,2"/>
+    <path d="M440,386 q25,6 55,-2"/>
+    <path d="M300,372 q-40,-16 -80,6"/>
+    <path d="M292,392 q-40,0 -70,16"/>
+    <path d="M286,360 q-30,-4 -56,10"/>
+  </g>
+
+  <!-- Printed frame -->
+  <path d="M30,28 L772,26 L774,572 L28,574 Z" fill="none" stroke="#1c2547" stroke-width="7" stroke-linejoin="miter"/>
+</svg>

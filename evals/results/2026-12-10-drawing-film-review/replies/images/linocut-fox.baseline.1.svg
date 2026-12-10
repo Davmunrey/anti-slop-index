@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#efe6d2"/>
+  <!-- sky bands -->
+  <rect x="30" y="30" width="740" height="540" fill="#1f2a44"/>
+  <rect x="30" y="30" width="740" height="70" fill="#141b30"/>
+  <g fill="#2b3a5e">
+    <rect x="30" y="110" width="740" height="8"/>
+    <rect x="30" y="135" width="740" height="6"/>
+    <rect x="30" y="160" width="740" height="5"/>
+  </g>
+  <g fill="#e07a3c">
+    <rect x="30" y="195" width="740" height="10"/>
+    <rect x="30" y="215" width="740" height="7"/>
+    <rect x="30" y="232" width="740" height="5"/>
+  </g>
+  <!-- moon -->
+  <circle cx="620" cy="130" r="38" fill="#efe6d2"/>
+  <circle cx="634" cy="122" r="32" fill="#1f2a44"/>
+  <!-- stars -->
+  <g fill="#efe6d2">
+    <path d="M110 70 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
+    <path d="M300 95 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/>
+    <path d="M470 60 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/>
+  </g>
+  <!-- distant trees -->
+  <g fill="#0f1526">
+    <path d="M60 300 L90 220 L120 300 Z"/>
+    <path d="M100 300 L135 200 L170 300 Z"/>
+    <path d="M150 300 L178 235 L206 300 Z"/>
+    <path d="M600 300 L632 215 L664 300 Z"/>
+    <path d="M650 300 L685 195 L720 300 Z"/>
+    <path d="M700 300 L728 240 L756 300 Z"/>
+  </g>
+  <!-- snowy field -->
+  <path d="M30 300 Q200 270 400 300 T770 290 L770 570 L30 570 Z" fill="#efe6d2"/>
+  <!-- carved shadow lines in snow -->
+  <g stroke="#1f2a44" stroke-width="4" stroke-linecap="round" fill="none">
+    <path d="M60 340 Q120 330 190 342"/>
+    <path d="M70 380 Q150 368 240 382"/>
+    <path d="M520 350 Q600 338 700 352"/>
+    <path d="M560 400 Q640 390 740 402"/>
+    <path d="M60 470 Q160 458 280 472"/>
+    <path d="M500 500 Q620 486 750 502"/>
+    <path d="M80 530 Q200 520 320 534"/>
+  </g>
+  <!-- footprints -->
+  <g fill="#1f2a44">
+    <ellipse cx="170" cy="505" rx="9" ry="5"/>
+    <ellipse cx="215" cy="490" rx="9" ry="5"/>
+    <ellipse cx="260" cy="505" rx="9" ry="5"/>
+    <ellipse cx="305" cy="490" rx="9" ry="5"/>
+  </g>
+  <!-- fox -->
+  <g transform="translate(0 0)">
+    <!-- tail -->
+    <path d="M200 380 Q120 350 100 400 Q90 450 160 440 Q230 430 270 410 Z" fill="#d9531e"/>
+    <path d="M100 400 Q90 450 160 440 Q120 430 110 405 Z" fill="#efe6d2"/>
+    <!-- back legs -->
+    <path d="M280 430 L262 495 L282 497 L305 445 Z" fill="#1a1a1a"/>
+    <path d="M320 440 L330 495 L350 493 L340 440 Z" fill="#1a1a1a"/>
+    <!-- body -->
+    <path d="M240 400 Q260 350 340 350 Q430 345 470 365 Q490 380 470 410 Q430 440 340 440 Q270 445 240 400 Z" fill="#d9531e"/>
+    <!-- belly white -->
+    <path d="M330 435 Q400 445 460 410 Q440 430 380 438 Z" fill="#efe6d2"/>
+    <!-- front legs -->
+    <path d="M430 420 L450 480 L470 476 L458 418 Z" fill="#1a1a1a"/>
+    <path d="M395 425 L385 485 L405 488 L418 430 Z" fill="#1a1a1a"/>
+    <!-- head -->
+    <path d="M460 345 Q480 320 520 330 L580 355 L525 385 Q490 395 465 380 Z" fill="#d9531e"/>
+    <path d="M525 385 L580 355 L560 372 Q540 388 525 385 Z" fill="#efe6d2"/>
+    <path d="M488 330 L492 290 L515 325 Z" fill="#d9531e"/>
+    <path d="M494 322 L494 300 L506 322 Z" fill="#1a1a1a"/>
+    <circle cx="580" cy="355" r="6" fill="#1a1a1a"/>
+    <path d="M520 348 L540 346" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <!-- grass tufts -->
+  <g stroke="#1f2a44" stroke-width="4" stroke-linecap="round">
+    <path d="M600 450 l-6 -22 M606 450 l0 -26 M612 450 l8 -22"/>
+    <path d="M120 540 l-6 -22 M126 540 l0 -26 M132 540 l8 -22"/>
+  </g>
+  <rect x="30" y="30" width="740" height="540" fill="none" stroke="#141b30" stroke-width="6"/>
+</svg>

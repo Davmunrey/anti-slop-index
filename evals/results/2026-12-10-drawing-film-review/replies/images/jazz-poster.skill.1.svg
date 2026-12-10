@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 850" width="600" height="850">
+  <defs>
+    <g id="tubes" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M104,440 H455"/>
+      <path d="M200,440 A30,30 0 0 0 200,500 H430 A30,30 0 0 0 430,440"/>
+    </g>
+  </defs>
+  <rect width="600" height="850" fill="#17263a"/>
+
+  <!-- title -->
+  <g font-family="'Arial Black', Impact, Helvetica, Arial, sans-serif" font-weight="900" text-anchor="middle">
+    <text x="300" y="178" font-size="150" fill="#e9b64a">Jazz</text>
+    <text x="300" y="246" font-size="62" fill="#f3ead7">in the Hall</text>
+  </g>
+
+  <!-- red disc behind the horn -->
+  <circle cx="300" cy="450" r="190" fill="#c8472f"/>
+
+  <!-- trumpet, shadow falls lower right -->
+  <g transform="rotate(-14 300 450)">
+    <g transform="translate(9,12)">
+      <use href="#tubes" stroke="#8f2f1f" stroke-width="18"/>
+      <path d="M452,430 C500,425 530,390 548,350 L548,530 C530,490 500,455 452,450 Z" fill="#8f2f1f"/>
+      <ellipse cx="548" cy="440" rx="26" ry="90" fill="#8f2f1f"/>
+    </g>
+    <use href="#tubes" stroke="#e9b64a" stroke-width="18"/>
+    <path d="M452,430 C500,425 530,390 548,350 L548,530 C530,490 500,455 452,450 Z" fill="#e9b64a"/>
+    <path d="M458,430 C500,425 528,392 546,356" fill="none" stroke="#f7d98a" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="548" cy="440" rx="26" ry="90" fill="#5b1d14" stroke="#e9b64a" stroke-width="6"/>
+    <use href="#tubes" stroke="#f7d98a" stroke-width="4" transform="translate(-2,-5)"/>
+    <ellipse cx="84" cy="440" rx="10" ry="16" fill="#f3ead7" stroke="#17263a" stroke-width="3"/>
+    <g fill="#f3ead7" stroke="#17263a" stroke-width="3">
+      <rect x="283" y="410" width="14" height="100" rx="5"/>
+      <rect x="325" y="410" width="14" height="100" rx="5"/>
+      <rect x="367" y="410" width="14" height="100" rx="5"/>
+    </g>
+    <g fill="#e9b64a" stroke="#17263a" stroke-width="3">
+      <circle cx="290" cy="400" r="11"/>
+      <circle cx="332" cy="400" r="11"/>
+      <circle cx="374" cy="400" r="11"/>
+    </g>
+  </g>
+
+  <!-- details block -->
+  <rect x="0" y="650" width="600" height="200" fill="#f3ead7"/>
+  <rect x="0" y="650" width="600" height="8" fill="#e9b64a"/>
+  <g font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#17263a">
+    <text x="300" y="712" font-size="40" font-weight="700">Friday 14 March, 8 pm</text>
+    <text x="300" y="758" font-size="30">Elm Street Community Centre</text>
+  </g>
+  <rect x="200" y="780" width="200" height="50" rx="25" fill="#c8472f"/>
+  <text x="300" y="815" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="700" text-anchor="middle" fill="#f3ead7">Free entry</text>
+</svg>

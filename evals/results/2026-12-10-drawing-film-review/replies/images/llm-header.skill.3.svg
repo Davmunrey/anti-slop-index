@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1f2a44"/>
+    </marker>
+    <marker id="ahc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#d2552e"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="630" fill="#f3ede0"/>
+
+  <!-- zone labels -->
+  <g font-size="24" font-weight="700" fill="#1f2a44">
+    <text x="70" y="125">Read text</text>
+    <text x="330" y="80">Guess the next word</text>
+    <text x="1040" y="125" text-anchor="middle">Adjust the weights</text>
+  </g>
+
+  <!-- stack of pages, shadows fall to the lower right -->
+  <g>
+    <rect x="80" y="172" width="210" height="280" fill="#1f2a44" opacity="0.14" transform="rotate(-4 185 312)"/>
+    <rect x="70" y="160" width="210" height="280" fill="#fffaf0" stroke="#1f2a44" stroke-width="2" transform="rotate(-4 175 300)"/>
+    <rect x="82" y="168" width="210" height="280" fill="#1f2a44" opacity="0.14" transform="rotate(3 187 308)"/>
+    <rect x="72" y="158" width="210" height="280" fill="#fffaf0" stroke="#1f2a44" stroke-width="2" transform="rotate(3 177 298)"/>
+    <rect x="90" y="176" width="210" height="280" fill="#1f2a44" opacity="0.16"/>
+    <rect x="80" y="166" width="210" height="280" fill="#fffaf0" stroke="#1f2a44" stroke-width="2"/>
+    <g fill="#1f2a44" opacity="0.55">
+      <rect x="100" y="190" width="170" height="7" rx="3"/>
+      <rect x="100" y="208" width="150" height="7" rx="3"/>
+      <rect x="100" y="226" width="172" height="7" rx="3"/>
+      <rect x="100" y="244" width="120" height="7" rx="3"/>
+      <rect x="100" y="272" width="168" height="7" rx="3"/>
+      <rect x="100" y="290" width="160" height="7" rx="3"/>
+      <rect x="100" y="308" width="174" height="7" rx="3"/>
+      <rect x="100" y="326" width="140" height="7" rx="3"/>
+      <rect x="100" y="344" width="90" height="7" rx="3"/>
+      <rect x="100" y="372" width="170" height="7" rx="3"/>
+      <rect x="100" y="390" width="150" height="7" rx="3"/>
+      <rect x="100" y="408" width="110" height="7" rx="3"/>
+    </g>
+  </g>
+
+  <!-- arrow: pages to sentence -->
+  <path d="M305 250 C320 200 305 160 322 150" fill="none" stroke="#1f2a44" stroke-width="3" marker-end="url(#ah)"/>
+
+  <!-- sentence as tiles -->
+  <g font-size="30" font-weight="700" fill="#1f2a44" text-anchor="middle">
+    <rect x="330" y="110" width="80" height="60" rx="8" fill="#fffaf0" stroke="#1f2a44" stroke-width="2"/>
+    <text x="370" y="150">The</text>
+    <rect x="422" y="110" width="70" height="60" rx="8" fill="#fffaf0" stroke="#1f2a44" stroke-width="2"/>
+    <text x="457" y="150">cat</text>
+    <rect x="504" y="110" width="70" height="60" rx="8" fill="#fffaf0" stroke="#1f2a44" stroke-width="2"/>
+    <text x="539" y="150">sat</text>
+    <rect x="586" y="110" width="60" height="60" rx="8" fill="#fffaf0" stroke="#1f2a44" stroke-width="2"/>
+    <text x="616" y="150">on</text>
+    <rect x="658" y="110" width="70" height="60" rx="8" fill="#fffaf0" stroke="#1f2a44" stroke-width="2"/>
+    <text x="693" y="150">the</text>
+    <rect x="740" y="110" width="90" height="60" rx="8" fill="#f3ede0" stroke="#d2552e" stroke-width="3" stroke-dasharray="9 6"/>
+    <text x="785" y="152" fill="#d2552e">?</text>
+  </g>
+
+  <!-- guesses as bars -->
+  <path d="M785 178 L785 232" fill="none" stroke="#d2552e" stroke-width="3" marker-end="url(#ahc)"/>
+  <g font-size="26" fill="#1f2a44" text-anchor="end">
+    <text x="440" y="274">mat</text>
+    <text x="440" y="324">sofa</text>
+    <text x="440" y="374">moon</text>
+  </g>
+  <g>
+    <rect x="456" y="250" width="330" height="34" rx="6" fill="#1f2a44" opacity="0.14" transform="translate(4 5)"/>
+    <rect x="456" y="250" width="330" height="34" rx="6" fill="#d2552e"/>
+    <rect x="456" y="300" width="190" height="34" rx="6" fill="#1f2a44" opacity="0.14" transform="translate(4 5)"/>
+    <rect x="456" y="300" width="190" height="34" rx="6" fill="#2f7f85"/>
+    <rect x="456" y="350" width="64" height="34" rx="6" fill="#1f2a44" opacity="0.14" transform="translate(4 5)"/>
+    <rect x="456" y="350" width="64" height="34" rx="6" fill="#2f7f85"/>
+  </g>
+
+  <!-- arrow: guesses to weights -->
+  <path d="M810 318 L920 318" fill="none" stroke="#1f2a44" stroke-width="3" marker-end="url(#ah)"/>
+
+  <!-- sliders: three weights nudged -->
+  <g>
+    <g fill="#1f2a44" opacity="0.25">
+      <rect x="972" y="170" width="6" height="240" rx="3"/>
+      <rect x="1037" y="170" width="6" height="240" rx="3"/>
+      <rect x="1102" y="170" width="6" height="240" rx="3"/>
+    </g>
+    <!-- earlier positions -->
+    <g fill="none" stroke="#1f2a44" stroke-width="2" stroke-dasharray="5 4">
+      <rect x="957" y="211" width="36" height="18" rx="5"/>
+      <rect x="1022" y="351" width="36" height="18" rx="5"/>
+      <rect x="1087" y="253" width="36" height="18" rx="5"/>
+    </g>
+    <!-- shifts -->
+    <g stroke="#d2552e" stroke-width="3" fill="none">
+      <path d="M975 232 L975 246" marker-end="url(#ahc)"/>
+      <path d="M1040 348 L1040 334" marker-end="url(#ahc)"/>
+      <path d="M1105 274 L1105 284" marker-end="url(#ahc)"/>
+    </g>
+    <!-- current positions -->
+    <g fill="#1f2a44" opacity="0.2">
+      <rect x="961" y="249" width="36" height="18" rx="5"/>
+      <rect x="1026" y="325" width="36" height="18" rx="5"/>
+      <rect x="1091" y="291" width="36" height="18" rx="5"/>
+    </g>
+    <g fill="#1f2a44">
+      <rect x="957" y="244" width="36" height="18" rx="5"/>
+      <rect x="1022" y="320" width="36" height="18" rx="5"/>
+      <rect x="1087" y="286" width="36" height="18" rx="5"/>
+    </g>
+  </g>
+
+  <!-- loop back to the text -->
+  <text x="610" y="528" font-size="24" font-weight="700" fill="#1f2a44" text-anchor="middle">Repeat on the next text</text>
+  <path d="M1040 440 C1040 560 180 620 180 468" fill="none" stroke="#1f2a44" stroke-width="3" stroke-dasharray="2 0" marker-end="url(#ah)"/>
+</svg>

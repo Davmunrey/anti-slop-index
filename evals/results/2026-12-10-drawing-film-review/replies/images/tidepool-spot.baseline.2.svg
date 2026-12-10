@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#f4efe4"/>
+  <path d="M60 330 Q40 200 160 170 Q300 120 440 150 Q620 140 720 220 Q770 300 740 400 Q700 520 540 540 Q380 560 220 540 Q80 510 60 330 Z" fill="#6b6a66"/>
+  <path d="M100 340 Q90 230 190 205 Q310 170 430 190 Q580 180 670 245 Q710 310 690 390 Q660 490 530 505 Q390 520 250 505 Q120 480 100 340 Z" fill="#3f8c9a"/>
+  <path d="M130 340 Q125 250 210 232 Q320 205 430 220 Q560 212 640 265 Q672 320 655 385 Q630 465 520 478 Q390 490 260 478 Q150 455 130 340 Z" fill="#5fb0b8" opacity="0.8"/>
+  <path d="M180 270 Q260 240 340 262" fill="none" stroke="#e8f6f4" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <path d="M450 250 Q520 232 590 256" fill="none" stroke="#e8f6f4" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <!-- sand -->
+  <ellipse cx="400" cy="460" rx="220" ry="22" fill="#d9c79b" opacity="0.7"/>
+  <!-- anemone -->
+  <g transform="translate(230 400)">
+    <ellipse cx="0" cy="30" rx="38" ry="14" fill="#a8324a"/>
+    <g stroke="#e0566f" stroke-width="7" stroke-linecap="round">
+      <line x1="-28" y1="24" x2="-40" y2="-18"/><line x1="-16" y1="20" x2="-22" y2="-32"/>
+      <line x1="-4" y1="18" x2="-2" y2="-38"/><line x1="10" y1="18" x2="18" y2="-34"/>
+      <line x1="22" y1="22" x2="36" y2="-22"/><line x1="32" y1="26" x2="50" y2="-6"/>
+    </g>
+    <g fill="#f7a8b4"><circle cx="-40" cy="-20" r="5"/><circle cx="-22" cy="-34" r="5"/><circle cx="-2" cy="-40" r="5"/><circle cx="18" cy="-36" r="5"/><circle cx="36" cy="-24" r="5"/><circle cx="50" cy="-8" r="5"/></g>
+  </g>
+  <!-- starfish -->
+  <g transform="translate(520 380) rotate(15)" fill="#e8873a" stroke="#b85c1c" stroke-width="2" stroke-linejoin="round">
+    <path d="M0 -50 L12 -14 L50 -14 L19 8 L31 44 L0 22 L-31 44 L-19 8 L-50 -14 L-12 -14 Z"/>
+    <g fill="#f6c27a" stroke="none"><circle cx="0" cy="-26" r="3"/><circle cx="0" cy="-10" r="3"/><circle cx="-28" cy="-12" r="3"/><circle cx="28" cy="-12" r="3"/><circle cx="-16" cy="28" r="3"/><circle cx="16" cy="28" r="3"/></g>
+  </g>
+  <!-- crab -->
+  <g transform="translate(400 330)">
+    <g stroke="#7a2f22" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M-34 6 L-58 18 L-64 36"/><path d="M-30 14 L-52 32 L-54 48"/><path d="M34 6 L58 18 L64 36"/><path d="M30 14 L52 32 L54 48"/>
+      <path d="M-30 -8 L-52 -26"/><path d="M30 -8 L52 -26"/>
+    </g>
+    <circle cx="-56" cy="-34" r="12" fill="#c04b34"/><circle cx="56" cy="-34" r="12" fill="#c04b34"/>
+    <ellipse cx="0" cy="6" rx="42" ry="30" fill="#c04b34" stroke="#7a2f22" stroke-width="3"/>
+    <line x1="-12" y1="-24" x2="-12" y2="-38" stroke="#7a2f22" stroke-width="4"/><line x1="12" y1="-24" x2="12" y2="-38" stroke="#7a2f22" stroke-width="4"/>
+    <circle cx="-12" cy="-40" r="6" fill="#fff"/><circle cx="12" cy="-40" r="6" fill="#fff"/>
+    <circle cx="-12" cy="-40" r="2.5" fill="#222"/><circle cx="12" cy="-40" r="2.5" fill="#222"/>
+  </g>
+  <!-- limpets and mussels -->
+  <g fill="#c9c2ae" stroke="#8d8672" stroke-width="2">
+    <path d="M70 450 Q95 420 120 450 Z"/><path d="M110 470 Q132 442 154 470 Z"/><path d="M680 440 Q702 412 724 440 Z"/>
+  </g>
+  <g fill="#2c3a57"><ellipse cx="600" cy="470" rx="14" ry="22" transform="rotate(-20 600 470)"/><ellipse cx="626" cy="474" rx="14" ry="22" transform="rotate(10 626 474)"/></g>
+  <!-- seaweed -->
+  <g fill="none" stroke="#3e6b3a" stroke-width="6" stroke-linecap="round">
+    <path d="M160 500 Q140 440 165 390 Q185 350 160 310"/><path d="M180 505 Q200 450 180 410"/>
+    <path d="M640 500 Q660 440 635 400 Q615 360 640 320"/>
+  </g>
+  <!-- small fish -->
+  <g transform="translate(330 270)">
+    <path d="M-24 0 Q0 -16 24 0 Q0 16 -24 0 Z" fill="#9fb8c4"/><path d="M24 0 L40 -10 L40 10 Z" fill="#9fb8c4"/><circle cx="-12" cy="-2" r="2.5" fill="#222"/>
+  </g>
+</svg>
