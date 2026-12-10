@@ -1764,11 +1764,9 @@
     "arm": "skill",
     "run": 1,
     "ext": "html",
-    "score": 1.6,
+    "score": 0.0,
     "size": 182,
-    "top": [
-      "D009 x1"
-    ],
+    "top": [],
     "file": "design/landing-time-tracker.skill.1.html"
   },
   {
@@ -1851,11 +1849,9 @@
     "arm": "skill",
     "run": 2,
     "ext": "html",
-    "score": 2.9,
+    "score": 0.0,
     "size": 103,
-    "top": [
-      "D009 x1"
-    ],
+    "top": [],
     "file": "design/newsletter-signup.skill.2.html"
   },
   {
@@ -1918,11 +1914,9 @@
     "arm": "skill",
     "run": 1,
     "ext": "html",
-    "score": 6.4,
+    "score": 0.0,
     "size": 140,
-    "top": [
-      "D009 x3"
-    ],
+    "top": [],
     "file": "design/photographer-portfolio.skill.1.html"
   },
   {

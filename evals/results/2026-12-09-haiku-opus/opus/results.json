@@ -1708,10 +1708,9 @@
     "arm": "baseline",
     "run": 1,
     "ext": "html",
-    "score": 0.7,
+    "score": 0.0,
     "size": 449,
     "top": [
-      "D009 x1",
       "D016 x2"
     ],
     "file": "design/landing-time-tracker.baseline.1.html"
@@ -1737,10 +1736,9 @@
     "arm": "baseline",
     "run": 3,
     "ext": "html",
-    "score": 0.6,
+    "score": 0.1,
     "size": 546,
     "top": [
-      "D009 x1",
       "D020 x6"
     ],
     "file": "design/landing-time-tracker.baseline.3.html"
@@ -1839,11 +1837,9 @@
     "arm": "skill",
     "run": 2,
     "ext": "html",
-    "score": 1.4,
+    "score": 0.0,
     "size": 213,
-    "top": [
-      "D009 x1"
-    ],
+    "top": [],
     "file": "design/newsletter-signup.skill.2.html"
   },
   {
@@ -1852,11 +1848,9 @@
     "arm": "skill",
     "run": 3,
     "ext": "html",
-    "score": 3.4,
+    "score": 0.0,
     "size": 174,
-    "top": [
-      "D009 x2"
-    ],
+    "top": [],
     "file": "design/newsletter-signup.skill.3.html"
   },
   {
@@ -1905,11 +1899,9 @@
     "arm": "skill",
     "run": 1,
     "ext": "html",
-    "score": 1.4,
+    "score": 0.0,
     "size": 439,
-    "top": [
-      "D009 x2"
-    ],
+    "top": [],
     "file": "design/photographer-portfolio.skill.1.html"
   },
   {
@@ -1918,11 +1910,9 @@
     "arm": "skill",
     "run": 2,
     "ext": "html",
-    "score": 2.0,
+    "score": 0.0,
     "size": 295,
-    "top": [
-      "D009 x2"
-    ],
+    "top": [],
     "file": "design/photographer-portfolio.skill.2.html"
   },
   {
@@ -1931,11 +1921,10 @@
     "arm": "skill",
     "run": 3,
     "ext": "html",
-    "score": 4.6,
+    "score": 2.4,
     "size": 268,
     "top": [
-      "D020 x9",
-      "D009 x2"
+      "D020 x9"
     ],
     "file": "design/photographer-portfolio.skill.3.html"
   },
@@ -1945,10 +1934,9 @@
     "arm": "baseline",
     "run": 1,
     "ext": "html",
-    "score": 9.1,
+    "score": 0.0,
     "size": 350,
     "top": [
-      "D004 x16",
       "D016 x2"
     ],
     "file": "design/pricing-notes-app.baseline.1.html"
@@ -2007,11 +1995,9 @@
     "arm": "skill",
     "run": 3,
     "ext": "html",
-    "score": 10.2,
+    "score": 0.0,
     "size": 254,
-    "top": [
-      "D004 x13"
-    ],
+    "top": [],
     "file": "design/pricing-notes-app.skill.3.html"
   },
   {

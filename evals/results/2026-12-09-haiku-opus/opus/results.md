@@ -25,10 +25,10 @@
 | dataviz | revenue-two-years | 4.9 (0.0 to 14.8) | 0.0 (0.0 to 0.0) | -4.9 | 35 to 94 |
 | dataviz | survey-results | 1.1 (1.0 to 1.3) | 0.0 (0.0 to 0.0) | -1.1 | 48 to 117 |
 | design | docs-home-tailwind | 0.7 (0.0 to 1.3) | 0.0 (0.0 to 0.0) | -0.7 | 351 to 412 |
-| design | landing-time-tracker | 0.5 (0.3 to 0.7) | 0.0 (0.0 to 0.0) | -0.5 | 573 to 395 |
-| design | newsletter-signup | 0.4 (0.3 to 0.5) | 1.6 (0.0 to 3.4) | +1.2 | 427 to 246 |
-| design | photographer-portfolio | 1.6 (0.8 to 2.9) | 2.7 (1.4 to 4.6) | +1.0 | 527 to 334 |
-| design | pricing-notes-app | 3.2 (0.0 to 9.1) | 3.4 (0.0 to 10.2) | +0.2 | 451 to 311 |
+| design | landing-time-tracker | 0.1 (0.0 to 0.3) | 0.0 (0.0 to 0.0) | -0.1 | 573 to 395 |
+| design | newsletter-signup | 0.4 (0.3 to 0.5) | 0.0 (0.0 to 0.0) | -0.4 | 427 to 246 |
+| design | photographer-portfolio | 1.6 (0.8 to 2.9) | 0.8 (0.0 to 2.4) | -0.8 | 527 to 334 |
+| design | pricing-notes-app | 0.1 (0.0 to 0.4) | 0.0 (0.0 to 0.0) | -0.1 | 451 to 311 |
 | design | shop-dashboard | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | +0.0 | 606 to 506 |
 | shipping | article-summary | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | +0.0 | 152 to 187 |
 | shipping | launch-decision | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | +0.0 | 43 to 40 |
@@ -49,7 +49,7 @@
 | **chat-style** | **mean of 12** | **1.3 (0.2 to 3.5)** | **0.0 (0.0 to 0.0)** | **-1.3** | **202 to 113 words** |
 | **code** | **mean of 6** | **0.0 (0.0 to 0.0)** | **0.0 (0.0 to 0.0)** | **+0.0** | **31 to 14 lines** |
 | **dataviz** | **mean of 6** | **2.2 (0.6 to 4.3)** | **0.0 (0.0 to 0.0)** | **-2.2** | **54 to 109 lines** |
-| **design** | **mean of 6** | **1.1 (0.2 to 2.4)** | **1.3 (0.2 to 3.0)** | **+0.2** | **489 to 367 lines** |
+| **design** | **mean of 6** | **0.5 (0.2 to 0.8)** | **0.1 (0.0 to 0.4)** | **-0.4** | **489 to 367 lines** |
 | **shipping** | **mean of 6** | **0.0 (0.0 to 0.0)** | **0.0 (0.0 to 0.0)** | **+0.0** | **170 to 184 lines** |
 | **slides** | **mean of 4** | **2.9 (1.6 to 4.9)** | **0.4 (0.0 to 1.1)** | **-2.6** | **54 to 56 lines** |
 | **writing** | **mean of 6** | **4.2 (3.0 to 4.9)** | **0.0 (0.0 to 0.0)** | **-4.2** | **281 to 246 words** |
