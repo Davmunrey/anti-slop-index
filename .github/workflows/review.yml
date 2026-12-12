@@ -1,0 +1,72 @@
+name: Anti-Slop review
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  scan:
+    if: >-
+      (github.event_name == 'pull_request_target' && github.event.pull_request.draft == false) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+      github.event.issue.state == 'open' &&
+      (github.event.comment.body == '@anti-slop review' || github.event.comment.body == '/anti-slop review') &&
+      (github.event.comment.user.login == github.event.issue.user.login ||
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      review: ${{ steps.inspect.outputs.review }}
+    steps:
+      # Always use the audited scanner. Never check out a caller, pull request or fork.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Davmunrey/anti-slop-index
+          ref: 3ceb56c28a83ab2aeebbcfead325a22e8b53bb4d
+          persist-credentials: false
+          sparse-checkout: scorer
+      - name: Install local linters
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/tools" --no-deps ruff==0.17.7
+          npm install --prefix "$RUNNER_TEMP/lint" --ignore-scripts --no-audit --no-fund oxlint@1.97.0
+      - name: Read changed files as data
+        id: inspect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: |
+          export PATH="$RUNNER_TEMP/tools/bin:$RUNNER_TEMP/lint/node_modules/.bin:$PATH"
+          python3 -m scorer.pr_bot scan
+
+  comment:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: anti-slop-comment-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Davmunrey/anti-slop-index
+          ref: 3ceb56c28a83ab2aeebbcfead325a22e8b53bb4d
+          persist-credentials: false
+          sparse-checkout: scorer
+      - name: Create or update the review for the current commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          REVIEW: ${{ needs.scan.outputs.review }}
+        run: python3 -m scorer.pr_bot publish
