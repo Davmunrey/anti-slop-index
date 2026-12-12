@@ -359,6 +359,29 @@ function findRule() {
   selected.querySelector('summary').focus();
 }
 
+// The landing page can ask for one of the bundled examples. Never pass draft text.
+if (window.parent !== window && location.protocol !== 'file:' && window.frameElement?.closest('#preview')) {
+  document.documentElement.classList.add('embedded');
+  for (const link of document.querySelectorAll('a[href^="https:"]')) {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  }
+  window.addEventListener('message', event => {
+    if (event.source !== window.parent || event.origin !== location.origin) return;
+    const area = event.data?.example;
+    if (typeof area !== 'string' || !Object.hasOwnProperty.call(samples, area)) return;
+    if (editor.value && !demo && !confirm(t('replace'))) return;
+    domain.value = area;
+    edit(samples[area], true);
+    editor.focus();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return;
+    event.preventDefault();
+    window.parent.postMessage({closeEditor:true}, location.origin);
+  });
+}
+
 loadDomains();
 const requested = byId.get(location.hash.slice(1).toUpperCase());
 const demoArea = location.hash.startsWith('#demo-') ? location.hash.slice(6) : '';

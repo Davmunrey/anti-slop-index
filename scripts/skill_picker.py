@@ -11,7 +11,7 @@ from common import REPO_URL, SKILLS_DIR, load_config
 from compare_page import markdown
 
 CSS = """
-#skills{margin-top:4rem;scroll-margin-top:1.75rem;min-width:0}
+#skills{margin-top:2rem;scroll-margin-top:1.75rem;min-width:0}
 #skills .sp-lead{max-width:65ch}
 #skills .sp-grid{margin-top:1.5rem;display:grid;align-items:start;gap:1.6rem 3.2%;
 grid-template-columns:21% minmax(0,1fr) 22%}
@@ -226,7 +226,7 @@ def build() -> str:
     payload = json.dumps(files, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     return f"""
 <style>{CSS}</style>
-<h2>Choose a skill</h2>
+<h1>Choose a skill</h1>
 <p class="sp-lead">Read the instructions, then copy them into a chat or save the file for your project.</p>
 <div class="sp-grid" id="sp-grid">
 <nav class="sp-entries" aria-label="Skills">

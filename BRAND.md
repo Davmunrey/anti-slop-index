@@ -44,7 +44,7 @@ Proof red is one colour on both grounds so the mark never changes. Where the str
 
 ## Type
 
-- **Text** is the reader's system face: `system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif`. The page requests no font, so it renders at once and matches the platform. The marks carry the identity, which lets the face stay quiet.
+- **Text** is the reader's system face: `system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif`. The homepage sets the proof and the word “slop” in the local serif face. The page requests no font, so it renders at once and matches the platform. The marks carry the identity, which lets the face stay quiet.
 - **Mono** is `ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace`, used for code and rule IDs because those are things a reader types or searches for.
 - **Figures** are tabular wherever numbers stack: star counts, word counts, entry counts.
 - **Italic** marks our verdict on an index entry, to separate our opinion from the description above it.
@@ -53,9 +53,9 @@ Proof red is one colour on both grounds so the mark never changes. Where the str
 ## Layout and motion
 
 - The index is a dense list: name, dot leader, star count, and the notes in a hanging indent below.
-- Rules are hairlines. Corners are 0 to 2 px. There are no shadows.
-- The homepage proof wraps with the page. A red stroke marks each match. Each marked phrase and the rule IDs below it link to that rule in the editor. An edit sits underneath with the change in length. In the editable draft, an underline keeps the words legible.
-- One motion: the strikes draw once on load, in 400 ms, and each loop follows. The text is visible from the start, and readers who ask for reduced motion get the finished marks.
+- Rules are hairlines. The directory keeps square corners. On the homepage a single sheet sits above a pale ground. Round the controls and use a soft shadow only to show depth.
+- The homepage proof wraps with the page. A red stroke marks each match. Rule IDs under the draft open the matching rule in the editor. The suggested edit takes the place of the draft without moving the controls. Show one example at a time. Keep the directory and skill reader on separate pages. In the editable draft, an underline keeps the words legible.
+- The headline carries the red pencil stroke. Scrolling marks each phrase and brings the retained words together. Show Edit works by touch and keyboard. Reduced motion keeps the marks and switches versions without animation.
 
 ## Badges
 

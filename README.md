@@ -11,7 +11,7 @@
 
 **An offline editor for AI drafts, nine skills for your assistant and an annotated index of tools.** Check prose in 32 languages, code, interface markup, prompts and more.
 
-[Review a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Copy a skill](https://davmunrey.github.io/anti-slop-index/#skills) · [Find a repository](https://davmunrey.github.io/anti-slop-index/#index) · [Compare replies blind](https://davmunrey.github.io/anti-slop-index/compare/)
+[Review a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Copy a skill](https://davmunrey.github.io/anti-slop-index/skills/) · [Find a repository](https://davmunrey.github.io/anti-slop-index/directory/#index) · [Compare replies blind](https://davmunrey.github.io/anti-slop-index/compare/)
 
 | Draft | Edit |
 | --- | --- |
@@ -27,7 +27,7 @@ Translations: [Español](i18n/README.es.md) · [Português](i18n/README.pt-BR.md
 
 ## The index
 
-Each area has its own page with every entry, what it does and our verdict on it. In the [searchable directory](https://davmunrey.github.io/anti-slop-index/#index?area=writing&tier=core), narrow the list by language, license or evidence. Share the search link or save individual entries in your browser and export the shortlist as Markdown.
+Each area has its own page with every entry, what it does and our verdict on it. In the [searchable directory](https://davmunrey.github.io/anti-slop-index/directory/#index?area=writing&tier=core), narrow the list by language, license or evidence. Share the search link or save individual entries in your browser and export the shortlist as Markdown.
 
 <!-- index:start -->
 
@@ -53,7 +53,13 @@ Each area has its own page with every entry, what it does and our verdict on it.
 
 ## Use the skills
 
-[Choose a skill](https://davmunrey.github.io/anti-slop-index/#skill-writing), read it and copy the instructions into a chat. You can also download the full `SKILL.md` or send a teammate a link to that skill.
+Run this in your project and choose the skills to install.
+
+```sh
+npx skills add Davmunrey/anti-slop-index
+```
+
+[Choose a skill](https://davmunrey.github.io/anti-slop-index/skills/#skill-writing), read it and copy the instructions into a chat. You can also download the full `SKILL.md` or send a teammate a link to that skill.
 
 <!-- skills:start -->
 

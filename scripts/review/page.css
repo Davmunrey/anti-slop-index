@@ -1,4 +1,7 @@
 .wrap{max-width:84rem}
+a.brand{color:inherit;text-decoration:none}
+.embedded .mast,.embedded .intro h1{display:none}
+.embedded .wrap .intro{padding:1rem 0;font-size:.95rem}
 .intro{padding:2.2rem 0 2rem}
 h1{font-size:clamp(2rem,4vw,3rem);line-height:1.13;letter-spacing:-.04em;font-weight:650;margin-bottom:.6rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

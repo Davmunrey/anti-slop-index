@@ -45,7 +45,7 @@ class DirectoryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.entries = [entry for _, entry in load_entries()]
-        cls.page = Directory(build_site.build())
+        cls.page = Directory(build_site.directory())
 
     def test_bookmark_keys_are_unique_and_independent_of_sort_order(self):
         self.assertCountEqual(self.page.entries, [entry_url(e) for e in self.entries])
@@ -78,7 +78,7 @@ class DirectoryTests(unittest.TestCase):
         for area in self.page.options["area"]:
             self.assertIn("nav-area-" + area, ids)
             self.assertIn("#area-" + area, self.page.anchors)
-        self.assertIn("review/", self.page.anchors)
+        self.assertIn("../review/", self.page.anchors)
 
     def test_metadata_cannot_insert_elements_or_attributes(self):
         license_name = 'mixed " onclick="alert(1) & <script>'
@@ -113,4 +113,28 @@ class ProofTests(unittest.TestCase):
                 for row in before["findings"]:
                     self.assertIn(f'href="review/#{row["id"]}"', section)
                 self.assertIn(f'href="review/#demo-{domain}"', section)
-                self.assertIn(f'{before["size"]} → {after["size"]} {before["unit"]}', section)
+                for result in (before, after):
+                    self.assertIn(f'{result["size"]} {result["unit"]}', section)
+
+    def test_home_defers_the_catalogue_skills_and_editor(self):
+        page = build_site.build()
+        home = Directory(page)
+        self.assertIn('<code>npx skills add Davmunrey/anti-slop-index</code>', page)
+        self.assertIn("review/#blank", home.anchors)
+        self.assertIn("directory/", home.anchors)
+        self.assertIn("skills/", home.anchors)
+        self.assertFalse(home.entries)
+        self.assertNotIn("sp-files", home.ids)
+        self.assertNotIn("worker", home.ids)
+        self.assertNotRegex(page, r"<iframe[^>]+src=")
+        self.assertEqual(page.count('aria-pressed="true"'), 1)
+
+    def test_example_links_reach_the_skill_and_editor(self):
+        from examples import EXAMPLES
+        home = Directory(build_site.build())
+        picker = Directory(build_site.skills())
+        for domain in EXAMPLES:
+            with self.subTest(domain=domain):
+                self.assertIn(f"skills/#skill-{domain}", home.anchors)
+                self.assertIn(f"skill-{domain}", picker.ids)
+                self.assertIn(f"review/#demo-{domain}", home.anchors)

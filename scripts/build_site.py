@@ -1,23 +1,21 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
-"""Build the directory, draft review and blind comparison pages in docs/ for GitHub Pages.
+"""Build the homepage, skill picker, directory, editor and comparison pages in docs/ for GitHub Pages.
 
     python3 scripts/build_site.py          # rewrite docs/
     python3 scripts/build_site.py --check  # exit 1 if docs/ is out of date
 
 The page is generated from the same files as the README: index/ for the entries,
-skills/ for the picker and scorer/rules/ for the rule counts. The homepage
+skills/ for the picker and scorer/rules/ for the editor. The homepage
 examples are scored at build time by scorer/slop_score.py. Design decisions are recorded in BRAND.md.
 Standard library only.
 """
 from __future__ import annotations
 
 import html
-import json
 import re
 import sys
-from pathlib import Path
 from urllib.parse import urlsplit
 
 from common import (REPO_URL, ROOT, RULES_DIR, SKILLS_DIR, entry_name, entry_url, load_config,
@@ -91,165 +89,14 @@ padding:1.1rem 0 .9rem;border-bottom:1px solid var(--rule)}
 .mast nav{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:.9375rem}
 """
 
-CSS = BASE_CSS + """
-.wrap{max-width:85rem}
-.mast{padding:1.3rem 0}
-.mast nav a{color:var(--ink);font-weight:500;text-decoration:none}
-.mast nav a:hover,.mast nav a:focus-visible{color:var(--blue);text-decoration:underline}
-.mast nav{gap:.65rem 1.65rem;align-items:center}
-.mast nav a:last-child{border-left:1px solid var(--rule);padding-left:1.6rem}
-.top{display:grid;gap:2.4rem clamp(2.2rem,6vw,6rem);padding:clamp(2rem,5vw,5rem) 0 1rem;align-items:center}
-.lead{font-size:clamp(3.05rem,6.35vw,5.7rem);line-height:1.035;font-weight:690;
-letter-spacing:-.061em;margin:0 0 1.5rem}
-.lead span{white-space:nowrap}
-.lead .cut{background-size:100% .066em}
-.lead .dele{width:.68em;height:.94em;margin-right:-.37em}
-.lead .dele path{stroke-width:2.8}
-.top .sub{max-width:32em;font-size:clamp(1.05rem,1.35vw,1.24rem);line-height:1.54}
-.start{display:flex;align-items:center;gap:1rem 1.6rem;margin:1.75rem 0 .85rem;flex-wrap:wrap;font-weight:600}
-.start .cta{display:inline-flex;align-items:center;gap:1.2rem;text-decoration:none;padding:.76rem 1.2rem;
-background:var(--ink);color:var(--paper);border-radius:2px}
-.start .cta:hover{ text-decoration:underline }
-.cta span{font-size:1.25rem;line-height:1}
-.proof{margin:0;border-top:2px solid var(--ink);min-width:0}
-.modes,.source-row,.revision summary{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
-.modes{gap:1.65rem;border-bottom:1px solid var(--rule)}
-.modes button{padding:.75rem 0;color:var(--grey);font:600 .94rem var(--text);border:0;
-background:none;border-bottom:2px solid transparent;cursor:pointer}
-.modes button:hover{text-decoration:underline;text-underline-offset:.2rem;color:var(--ink)}
-.modes button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
-.sample-text,.revision p:first-of-type{white-space:pre-wrap;overflow-wrap:anywhere}
-.sample-text{font-size:clamp(1.05rem,1.58vw,1.34rem);line-height:1.75;padding:1.2rem 0 .8rem}
-.sample-text a{color:inherit;text-decoration:none}
-.sample-text a:hover{color:var(--blue)}
-.source-row{font-size:.875rem;gap:.45rem 1rem;margin-bottom:1rem}
-.source-row span{color:var(--grey)}
-.source-row a{font:500 .825rem var(--mono)}
-.revision{border-top:1px solid var(--rule);padding:.8rem 0}
-.revision summary{font-weight:600;color:var(--blue);cursor:pointer}
-.revision summary:hover{text-decoration:underline}
-.revision summary::before{content:'+'}
-.revision[open] summary::before{content:'−'}
-.revision summary span{margin-left:auto;font-size:.875rem;color:var(--grey);font-weight:400}
-.revision p:first-of-type{margin-top:.65rem;font-size:1.12rem;font-weight:500}
-.revision .small{margin-top:.5rem;font-size:.92rem}
-.try-edit{font-size:.925rem;font-weight:550}
-#skills,#scorer{border-top:2px solid var(--ink);padding-top:2rem;scroll-margin-top:1.25rem}
-#scorer{margin-top:4rem;padding-top:2rem}
-#scorer .pair{padding-top:0}
-#scorer details{margin-top:1rem}
-#scorer summary{cursor:pointer}
-h2{font-size:clamp(1.65rem,2.4vw,2.2rem);letter-spacing:-.03em}
-@media(min-width:54rem){.top{grid-template-columns:minmax(0, .98fr) minmax(0,1.02fr)}}
-@media(max-width:53.99rem){
-.mast{gap:.85rem;padding:1rem 0}
-.mast nav{gap:.45rem 1rem;font-size:.875rem}
-.mast nav a:last-child{padding-left:0;border:0}
-.lead{font-size:clamp(2.55rem,10vw,4.6rem);margin-bottom:1rem}
-.lead br{display:none}
-.start{margin:1.25rem 0 .65rem;gap:.8rem 1.1rem}
-.start .cta{gap:.7rem;padding:.65rem .95rem}
-}
-.cut{color:inherit;text-decoration:none;background:var(--strike) no-repeat 0 61%/100% .13em}
-.dele{display:inline-block;width:.9em;height:1.2em;margin:0 0 0 -.1em;vertical-align:.07em;overflow:visible}
-.dele path{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-@media (prefers-reduced-motion:no-preference){
-.cut{animation:strike .4s cubic-bezier(.23,1,.32,1)}
-.dele path{stroke-dasharray:1;animation:loop .6s cubic-bezier(.23,1,.32,1)}
-}
-@keyframes strike{from{background-size:0 .13em}}
-@keyframes loop{from,55%{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+def asset(name):
+    return (ROOT / "scripts" / name).read_text(encoding="utf-8")
 
-.pair{display:grid;gap:3.25rem 4.5rem;padding-top:4rem}
-.pair>*{min-width:0;max-width:44rem}
-.index{padding-top:4.25rem}
-.index>p{max-width:44rem}
-.tools{margin-top:1.35rem}
-.fields,.actions{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:end}
-.fields label{display:grid;grid-template-columns:minmax(0,1fr);gap:.2rem;font-size:.8125rem;
-color:var(--grey);min-width:0;flex:1 1 11rem}
-.fields .search{flex:2 1 17rem}
-.tools input,.tools select,.tools button{font:inherit;font-size:.9375rem;color:var(--ink);
-background:var(--paper);border:1px solid var(--grey);border-radius:2px;padding:.4rem .6rem;min-height:2.5rem}
-.tools select,.tools input{width:100%;min-width:0}
-.tools button,.tools summary{cursor:pointer}
-.tools button:hover,.tools summary:hover{border-color:var(--ink);text-decoration:underline}
-.tools button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.tools summary{width:fit-content;padding:.55rem 0;font-size:.9375rem}
-.tools details[open]{margin-bottom:1rem}
-.actions{align-items:center;padding-top:.8rem;border-top:1px solid var(--rule);gap:.5rem}
-.actions output{margin-right:auto;min-width:9rem;font-variant-numeric:tabular-nums}
-.tools .small{margin-top:.65rem}
-.tools .empty{margin-top:1.5rem;font-weight:600}
-#share-link{display:block;margin-top:.7rem}
-#share-link input{margin-top:.25rem}
-#message{color:var(--ink)}
-.save{flex:none;padding:0;display:grid;place-items:center;cursor:pointer;background:none;
-border:0;color:var(--grey);width:1.65rem;min-height:1.65rem}
-.save svg{height:1.1rem;width:1.1rem;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round}
-.save:hover,.save[aria-pressed=true]{color:var(--blue)}
-.save[aria-pressed=true] svg{fill:currentColor}
-@media (max-width:36rem){
-.index{padding-top:2rem}
-.fields{gap:.65rem}.fields label{flex:1 1 38%}.fields .search{flex-basis:100%}
-.actions output{flex-basis:100%}.actions button{flex:auto}
-.tools input,.tools select{font-size:1rem}
-}
-@media (pointer:coarse){
-.save{width:2.75rem;min-height:2.75rem;margin-right:-.5rem}
-.tools button,.tools input,.tools select,.tools summary{min-height:2.75rem}
-}
-.areas{list-style:none;display:flex;flex-wrap:wrap;gap:.15rem 1.3rem;margin:1.3rem 0 0;padding:0;font-size:.9375rem}
-.areas span{color:var(--grey);font-variant-numeric:tabular-nums;margin-left:.3em}
-
-.area{padding-top:2.9rem}
-.area h3{display:flex;align-items:baseline;padding-top:.55rem;border-top:2px solid var(--ink);
-font-size:1.15rem;font-weight:650;letter-spacing:-.005em}
-.area h3 .n{font-weight:400;color:var(--grey);font-variant-numeric:tabular-nums}
-.area .back{margin-left:1rem;font-size:.8125rem;font-weight:400}
-.area .blurb{color:var(--grey);font-size:.9375rem;max-width:46rem;margin-top:.2rem}
-.area .blurb+.blurb{margin-top:.15rem}
-.entries{list-style:none;margin:1.15rem 0 0;padding:0;display:grid;
-grid-template-columns:repeat(auto-fill,minmax(min(100%,19.5rem),1fr));gap:.95rem 3rem;align-items:start}
-.head{display:flex;align-items:baseline}.head .save{align-self:flex-start;margin-left:auto}
-.head .stars+.save{margin-left:.5rem}.entry{min-width:0;overflow-wrap:anywhere}
-.name{min-width:0;padding-left:1em;text-indent:-1em;overflow-wrap:anywhere}
-.core .name{font-weight:650}
-.dots{flex:1 1 1.25rem;min-width:1.25rem;margin:0 .45rem;border-bottom:1px dotted var(--grey)}
-.stars{white-space:nowrap;font-variant-numeric:tabular-nums}
-.entry details{margin-left:1em}
-.entry summary{font-size:.8125rem;color:var(--grey);cursor:pointer;padding:.12rem 0}
-.entry summary:hover{color:var(--ink)}
-.entry details p{font-size:.9375rem;line-height:1.48;margin:.3rem 0 0;max-width:34rem}
-.entry .verdict{font-style:italic}
-
-footer{margin-top:4.5rem;padding-top:1rem;border-top:1px solid var(--rule);max-width:46rem}
-blockquote{margin:.8rem 0;padding:0 0 0 1.1rem;border-left:1px solid var(--grey)}
-@media (min-width:66rem){
-
-.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-}
-@media print{
-.save,.tools,.mast nav,.skip,.back{display:none}
-.cut{background:none;text-decoration:line-through;animation:none}
-details>*{display:block}
-}
-"""
 
 JS = r"""
 (function(){
 'use strict';
 const byId=id=>document.getElementById(id);
-const modes=document.querySelector('.modes');
-modes.hidden=false;
-for(const button of modes.children){
-  button.onclick=()=>{
-    for(const choice of modes.children){
-      choice.setAttribute('aria-pressed',String(choice===button));
-      byId(choice.getAttribute('aria-controls')).hidden=choice!==button;
-    }
-  };
-}
 const tools=byId('tools'), q=byId('q'), all=byId('open-all'), saved=byId('saved');
 const fields={q,area:byId('area'),kind:byId('kind'),order:byId('order'),
   evidence:byId('evidence'),license:byId('license-filter'),language:byId('language'),tier:byId('tier')};
@@ -468,6 +315,19 @@ window.addEventListener('storage',event=>{
   if(event.key===key||event.key===null){readBookmarks();updateButtons();filter(false);}
 });
 window.addEventListener('popstate',restore);
+if ('IntersectionObserver' in window) {
+  const active=new Map();
+  const observer=new IntersectionObserver(changes=>{
+    for(const entry of changes) active.set(entry.target,entry.isIntersecting);
+    const current=groups.find(group=>active.get(group));
+    for(const group of groups){
+      const anchor=byId('nav-'+group.id).querySelector('a');
+      if(group===current) anchor.setAttribute('aria-current','location');
+      else anchor.removeAttribute('aria-current');
+    }
+  },{rootMargin:'-10% 0px -30% 0px'});
+  for(const group of groups) observer.observe(group);
+}
 tools.hidden=false;
 restore();
 })();
@@ -567,78 +427,105 @@ def index_html() -> tuple[str, dict]:
     return "\n".join(sections), facts
 
 
-def build() -> str:
-    sections, facts = index_html()
-    rule_files = sorted(RULES_DIR.glob("*.json"))
-    rule_count = sum(len(json.loads(p.read_text(encoding="utf-8"))["rules"]) for p in rule_files)
-    description = ("Review a draft privately in your browser. Inspect each match, copy a skill for "
-                   "your AI assistant or search the annotated directory of anti-slop tools.")
+def start(title, description, area="", css=""):
+    prefix = "../" if area else ""
+    route = f"{area}/" if area else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anti-Slop Index</title>
+<title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
 <meta name="color-scheme" content="light dark">
-<link rel="canonical" href="{SITE_URL}">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="{SITE_URL}{route}">
+<link rel="icon" href="{prefix}favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Anti-Slop Index">
+<meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
-<meta property="og:url" content="{SITE_URL}">
+<meta property="og:url" content="{SITE_URL}{route}">
 <meta property="og:image" content="{SITE_URL}social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<style>{CSS}</style>
+<style>{BASE_CSS}{asset("navigation.css")}{css}</style>
 </head>
-<body>
-<a class="skip" href="#index">Skip to the index</a>
+<body class="{area or 'home'}">
+<a class="skip" href="#content">Skip to content</a>
 <div class="wrap">
 <header class="mast">
-<h1 class="brand">{MARK}Anti-Slop Index</h1>
-<nav aria-label="Sections">
-<a href="review/">Editor</a>
-<a href="#skills">Skills</a>
-<a href="#scorer">CLI</a>
-<a href="#index">Index</a>
-<a href="compare/">Compare</a>
-<a href="{REPO_URL}">GitHub</a>
+<a class="brand" href="{prefix or './'}">{MARK}Anti-Slop Index</a>
+<nav aria-label="Main">
+<a href="{prefix}skills/">Skills</a>
+<a href="{prefix}directory/">Directory</a>
+<a href="{prefix}review/">Editor</a>
+<a href="{prefix}compare/">Compare</a>
+<a href="{REPO_URL}">GitHub <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
+<path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
 </nav>
 </header>
-<main>
-<div class="top">
-<div>
-<p class="lead">What can you<br> <span><del class="cut">actually</del>{DELE} cut?</span></p>
-<p class="sub">Spot stock phrases in AI drafts, see why they stand out and decide what to keep. Review code, prompts and writing in 32 languages.</p>
-<p class="start"><a class="cta" href="review/#blank">Review a draft <span aria-hidden="true">→</span></a>
-<a href="#skills">Get a skill</a></p>
-<p class="small">Runs in your browser. No sign-in or upload.</p>
-</div>
-{examples.build(slop_score, DELE)}
-</div>
+<main id="content">
+"""
 
-<section id="skills">
+
+def footer():
+    return f"""</main>
+<footer class="foot">
+<span>Anti-Slop Index · <a href="{REPO_URL}/blob/HEAD/LICENSE">CC BY 4.0</a> /
+<a href="{REPO_URL}/blob/HEAD/LICENSE-CODE">Apache 2.0</a></span>
+<a href="{REPO_URL}/blob/HEAD/scorer/README.md">CLI guide</a>
+<a href="{REPO_URL}/tree/HEAD/evals">Evaluations</a>
+<a href="{REPO_URL}/tree/HEAD/i18n">Translations</a>
+<a href="{REPO_URL}/issues/new/choose">Feedback</a>
+</footer></div>"""
+
+
+def build() -> str:
+    page = start("Anti-Slop Index · Cut the AI slop",
+                 "Install nine editing skills for AI agents or check a draft in your browser. "
+                 "See each phrase the rules flag and compare your edits.", css=asset("landing.css"))
+    return page + f"""
+<section class="intro">
+<h1>Cut the AI <span class="inked">slop.<svg aria-hidden="true" viewBox="0 0 320 128" fill="none" preserveAspectRatio="none">
+<path pathLength="1" d="M5 84 Q102 74 223 73 C274 73 292 57 294 34 C295 1 257 1 259 32 C261 53 280 60 313 47"/>
+</svg></span></h1>
+<p>Nine free skills for AI agents that cut filler from writing, code, and design.</p>
+<div class="install">
+<a class="primary" href="review/#blank"><span id="start">Check a Draft</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></a>
+<button type="button" class="command" aria-label="Copy install command" disabled>
+<code>npx skills add Davmunrey/anti-slop-index</code>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5V3H3V15H5"/></svg>
+</button>
+</div>
+<output id="install-state" aria-live="polite"></output>
+</section>
+{examples.build(slop_score, DELE)}
+<dialog id="preview" aria-label="Draft editor">
+<div class="closebar"><span>Anti-Slop Index</span><button type="button">Close Editor ×</button></div>
+<iframe title="Check a draft" allow="clipboard-write"></iframe>
+</dialog>
+{footer()}
+<script>{asset("landing.js")}</script>
+</body></html>
+"""
+
+
+def skills():
+    page = start("Skills · Anti-Slop Index", "Read, copy or download the nine editing skills.", "skills")
+    return page + f"""<section id="skills">
 {skill_picker.build()}
 </section>
-<section id="scorer">
-<div class="pair">
-<div>
-<h2>Check a pull request</h2>
-<p>Scan the lines a branch adds, then look up a rule by ID. Run these commands from a checkout with Python 3.9 or later.</p>
-<pre><code>python3 scorer/slop_score.py docs/ --changed-since main
-python3 scorer/slop_score.py --explain W006</code></pre>
-<p>Use <code>--sarif</code> for line annotations. The <a href="{REPO_URL}/blob/HEAD/scorer/README.md">scorer guide</a> covers the GitHub Action, pre-commit hook and pip package.</p>
-</div>
-<div>
-<h2>Judge the edits yourself</h2>
-<p>A score counts surface patterns. A longer answer can score lower while saying less. It cannot tell who wrote a passage.</p>
-<p><a href="compare/">Compare two replies blind</a> before you see which used a skill. The <a href="{REPO_URL}/blob/HEAD/evals/GALLERY.md">gallery</a> includes edits that made an answer worse. You can also <a href="{REPO_URL}/blob/HEAD/evals/README.md#compare-saved-replies-offline">rerun the analysis</a> without calling a model.</p>
-<p class="small">Each of the {rule_count} rules includes sources and test cases. Read the <a href="{REPO_URL}/blob/HEAD/i18n/README.md">project guide in {len(list((ROOT / "i18n").glob("README.*.md")))} languages</a>.</p>
-</div>
-</div>
-</section>
+{footer()}
+</body></html>
+"""
+
+
+def directory():
+    sections, facts = index_html()
+    page = start("Directory · Anti-Slop Index", "Search reviewed tools, bookmark your picks and "
+                 "export a reading list.", "directory", asset("directory.css"))
+    return page + f"""
 <section class="index" id="index">
-<h2>Search the index</h2>
+<h1>Search the index</h1>
 <p>{facts["entries"]} entries in {facts["areas"]} areas. Start with the picks in bold. <a href="{REPO_URL}/issues/new/choose">Suggest a correction</a> or save a shortlist. Star counts as of {facts["checked"]}.</p>
 <form class="tools" id="tools" hidden autocomplete="off" role="search" aria-label="Index">
 <div class="fields">
@@ -650,7 +537,7 @@ python3 scorer/slop_score.py --explain W006</code></pre>
 </div>
 <details id="more"><summary>More filters<span id="active"></span></summary>
 <div class="fields">
-<label>Evidence <select id="evidence"><option value="">Any evidence level</option>{facts["evidence_options"]}</select></label>
+<label>Evidence <select id="evidence"><option value="">Any level</option>{facts["evidence_options"]}</select></label>
 <label>License <select id="license-filter"><option value="">All licenses</option>{facts["license_options"]}</select></label>
 <label>Language <select id="language"><option value="">All languages</option>{facts["language_options"]}</select></label>
 <label>Reading order <select id="tier"><option value="">All entries</option>{facts["tier_options"]}</select></label>
@@ -669,12 +556,14 @@ python3 scorer/slop_score.py --explain W006</code></pre>
 <label id="share-link" hidden>Copy this search link <input readonly></label>
 <p id="empty" class="empty" hidden></p>
 </form>
+<div class="catalogue">
 <ul class="areas">
 {facts["nav"]}
 </ul>
 <!-- slop-ignore-start: verdicts name the tells they describe -->
-{sections}
+<div class="catalogue-body">{sections}</div>
 <!-- slop-ignore-end -->
+</div>
 </section>
 
 <div class="pair">
@@ -691,11 +580,7 @@ python3 scorer/slop_score.py --explain W006</code></pre>
 <p>You owe no credit for text, code or designs you produce while using the skills or the scorer. The repositories in the index belong to their authors and keep their own licenses.</p>
 </section>
 </div>
-</main>
-<footer class="small">
-<p>This page is generated by <a href="{REPO_URL}/blob/HEAD/scripts/build_site.py"><code>scripts/build_site.py</code></a> from the files in <code>index/</code>, <code>skills/</code> and <code>scorer/rules/</code>. It makes no font, script or tracking requests. To add a repository or dispute a verdict, read <a href="{REPO_URL}/blob/HEAD/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
-</footer>
-</div>
+{footer()}
 <script>{JS}</script>
 </body>
 </html>
@@ -705,6 +590,8 @@ python3 scorer/slop_score.py --explain W006</code></pre>
 def stale_files() -> dict:
     """Files in docs/ that differ from what the builder would write, with the wanted bytes."""
     wanted = {DOCS / "index.html": build().encode("utf-8"), DOCS / ".nojekyll": b"",
+              DOCS / "directory" / "index.html": directory().encode("utf-8"),
+              DOCS / "skills" / "index.html": skills().encode("utf-8"),
               DOCS / "review" / "index.html": review_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8"),
               DOCS / "compare" / "index.html": compare_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8")}
     for name in COPIED:
