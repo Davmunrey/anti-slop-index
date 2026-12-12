@@ -6,7 +6,7 @@ Decks made of bullet walls, topic titles and stock layouts.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md), [`slides.json`](../scorer/rules/slides.json)
 
-15 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+17 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -83,6 +83,22 @@ skill · license: MIT · 43 stars
 Skill for single-file HTML decks, phrased almost entirely as what to do, with a separate file on visual direction.
 
 Our verdict: The best-written small slide skill. Created days before we read it, so untested by time.
+
+### [vstorm-co/content-skills: content-presentation](https://github.com/vstorm-co/content-skills/tree/HEAD/skills/content-presentation)
+
+skill · evidence: examples · license: MIT · 28 stars
+
+An HTML deck skill that pairs slide layouts with speaker notes, gives each slide a job and moves longer explanations into the talk.
+
+Our verdict: The pitch and sales templates separate what the speaker says from what appears on screen, though the sales outline still opens with a stock industry trend.
+
+### [jhuse25/anti-slop-design-skills: antislop-decks](https://github.com/jhuse25/anti-slop-design-skills/tree/HEAD/skills/antislop-decks)
+
+skill · license: MIT · 17 stars
+
+A presentation skill that sets limits on slide density, motion and repeated layouts before an agent builds a deck in PowerPoint, Google Slides or HTML.
+
+Our verdict: Reading just the titles in sequence exposes gaps in the argument, while the final checklist catches empty opening and closing slides.
 
 ## For a narrow case
 

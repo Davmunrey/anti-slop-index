@@ -1,0 +1,21 @@
+{
+  "repo": "vstorm-co/content-skills",
+  "path": "skills/content-presentation",
+  "domain": "slides",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "An HTML deck skill that pairs slide layouts with speaker notes, gives each slide a job and moves longer explanations into the talk.",
+  "verdict": "The pitch and sales templates separate what the speaker says from what appears on screen, though the sales outline still opens with a stock industry trend.",
+  "evidence": "examples",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 28,
+    "pushed": "2026-04-16",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

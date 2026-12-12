@@ -6,7 +6,7 @@ The component libraries, CSS frameworks, design systems, icon sets and typefaces
 
 [All areas](README.md)
 
-55 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+61 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -161,6 +161,16 @@ Tailwind CSS plugin that adds semantic component classes (btn, card, input) and 
 Our verdict: Theming is strong: every colour, radius and depth is a CSS variable. But the default light theme puts an indigo primary (hue 277, the Tailwind indigo-700 value) beside a pink secondary, so stock output looks generic.
 
 To make it yours: Write your own theme block and replace --color-primary, --color-secondary and --color-base-100/200/300. Setting --depth: 0 and a smaller --radius-box removes the soft, raised feel.
+
+### [tabler/tabler](https://github.com/tabler/tabler)
+
+ui-library · evidence: tests · license: MIT · 42.2k stars
+
+Tabler provides Bootstrap dashboard layouts, responsive tables and Sass components for admin interfaces.
+
+Our verdict: Its mobile table layout hides the header row, so each cell needs a data-label if readers are to tell which number belongs to which column.
+
+To make it yours: Tune $table-cell-padding-y to the number of rows people compare and set $card-box-shadow to none for a flatter table view.
 
 ### [vuetifyjs/vuetify](https://github.com/vuetifyjs/vuetify)
 
@@ -352,6 +362,16 @@ Our verdict: Its defaults hit three tells: an indigo accent, slate greys chosen 
 
 To make it yours: On Theme, set accentColor away from indigo, violet and iris, choose grayColor yourself, and set panelBackground to solid to remove the blur. Override --default-font-family and --heading-font-family.
 
+### [primer/octicons](https://github.com/primer/octicons)
+
+icon-set · evidence: tests · license: MIT · 8.8k stars
+
+GitHub’s Octicons library supplies SVG symbols for issues, branches and other developer workflows, with a React renderer that selects a drawing by size.
+
+Our verdict: The 16px and 24px issue icons both use a 1.5px ring, so the smaller drawing stays legible beside compact list text.
+
+To make it yours: Use size={16} in lists and size={24} in detail headers, then let currentColor pick up the status colour of the label beside the icon.
+
 ### [ariakit/ariakit](https://github.com/ariakit/ariakit)
 
 ui-library · license: MIT · 8.7k stars
@@ -361,6 +381,16 @@ Unstyled, accessible React components, with experimental Solid support and an ex
 Our verdict: Unstyled core with careful focus handling, so it adds none of the tells. The Tailwind plugin reads your own @theme tokens. Licences differ: packages are MIT, the site app and Plus examples are not.
 
 To make it yours: Style the core with your own CSS against data-focus-visible and ARIA attributes. With @ariakit/tailwind, set --color-*, --radius-* and --hue-* in your @theme. Plus examples need their own licence.
+
+### [kognise/water.css](https://github.com/kognise/water.css)
+
+css-framework · evidence: tests · license: MIT · 8.7k stars
+
+Water.css gives plain HTML articles, tables and forms a light or dark theme without adding classes to the markup.
+
+Our verdict: The default 800px body width makes a readable release note but wastes space on a page of wide comparison tables.
+
+To make it yours: Set the body max-width in ch to suit your copy and override --links after Water.css loads, checking the colour on both backgrounds.
 
 ### [uswds/uswds](https://github.com/uswds/uswds)
 
@@ -401,6 +431,16 @@ Tailwind-based design system with Svelte and React components and 24 bundled the
 Our verdict: Themes are its strength: 24 ship in the package, from Catppuccin to Vintage. Cerberus, the install default, is system-ui, bold headings, blue primary, 0.5rem radius, no card shadow. Pick or generate a theme.
 
 To make it yours: Pick or generate a theme other than Cerberus and set data-theme to it. Then set --typo-heading--font-family and --typo-base--font-family, which Cerberus leaves at system-ui.
+
+### [knadh/oat](https://github.com/knadh/oat)
+
+ui-library · evidence: examples · license: MIT · 5.7k stars
+
+Oat styles ordinary HTML controls with CSS and adds small web components for tabs, dropdowns and other interactions.
+
+Our verdict: Its tabs handle arrow keys in both reading directions and can remember the selected panel in a URL fragment, useful for sharing one settings pane.
+
+To make it yours: Set --primary and --primary-foreground together in a light-dark() pair for each property so the main buttons keep their contrast in both themes.
 
 ### [argyleink/open-props](https://github.com/argyleink/open-props)
 
@@ -544,6 +584,16 @@ Our verdict: Wider range than most kits (texture, neumorph, dither), but its hal
 
 To make it yours: Replace RIM_BLOB_GRADIENTS in halo-badge.tsx and its halo siblings with two brand hues, and drop backdrop-blur on opaque surfaces. Start with texture-card, the neumorph pieces and minimal-card.
 
+### [sakofchit/system.css](https://github.com/sakofchit/system.css)
+
+css-framework · evidence: examples · license: MIT · 4.0k stars
+
+System.css recreates the striped title bars, patterned scrollbars and monochrome windows of Macintosh System 6 in CSS.
+
+Our verdict: A good fit for a retro file browser, but the 320px minimum window width plus margins can push the controls off a narrow screen.
+
+To make it yours: Set --primary and --secondary to a paper and ink pair, then reduce the minimum width of .window in style.css for small screens.
+
 ### [tremorlabs/tremor](https://github.com/tremorlabs/tremor)
 
 ui-library · license: Apache-2.0 · 3.8k stars
@@ -563,6 +613,16 @@ Styled components for React, Solid and Vue built on Ark UI and Panda CSS, shippe
 Our verdict: Plain, well-structured defaults: grey palette, small radii (l1 to l3 map to xs, sm, md), solid black buttons, no font set. Little push toward the AI look. Tied to Panda CSS; last push April 2026.
 
 To make it yours: Set colorPalette on html in globalCss to one of the 31 scales (not violet or indigo) and define fonts.body in your panda.config. Change radii.l1 to l3 to set the corner style.
+
+### [nhsuk/nhsuk-frontend](https://github.com/nhsuk/nhsuk-frontend)
+
+design-system · evidence: tests · license: MIT · 690 stars
+
+The NHS frontend supplies Sass, Nunjucks templates and JavaScript for forms and other public health service screens.
+
+Our verdict: On a long form, an error link scrolls the question into view before focusing its input, so people can see what they need to correct.
+
+To make it yours: For a service outside the NHS, set $nhsuk-brand-colour and $nhsuk-link-colour independently in Sass and leave the focus treatment intact.
 
 ---
 

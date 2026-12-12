@@ -6,7 +6,7 @@ Agent-written code that is larger than the task: speculative abstractions, swall
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-code`](../skills/anti-slop-code/SKILL.md), [`code.json`](../scorer/rules/code.json)
 
-19 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+23 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -132,6 +132,14 @@ Sixteen code patterns in five tiers, with a scan mode and a guard mode.
 
 Our verdict: Good rules for a safe clean-up: report before rewriting, and report only when there are no tests. Python examples only, and one anecdote as evidence.
 
+### [MrSpideyNihal/FixMySlop](https://github.com/MrSpideyNihal/FixMySlop)
+
+scanner · evidence: tests · license: MIT · 66 stars
+
+Checks code and interfaces for unfinished functions, swallowed exceptions, comments that echo the next line and repeated visual effects.
+
+Our verdict: The comment check compares words in a short comment with nearby identifiers and skips many explanations. A comment over nine words escapes that check entirely.
+
 ## For a narrow case
 
 ### [obra/superpowers](https://github.com/obra/superpowers)
@@ -141,6 +149,22 @@ skill-pack · license: MIT · 334.6k stars
 General agent workflow library. Its verification skill forbids any claim of completion without fresh output from a command.
 
 Our verdict: Not an anti-slop project as a whole. Listed for that one 580-word skill, the clearest statement of the rule.
+
+### [elixir-vibe/ex_slop](https://github.com/elixir-vibe/ex_slop)
+
+linter · evidence: tests · license: MIT · 180 stars
+
+Credo plugin for Elixir that checks generated code for broad rescues, needless collection passes, queries in loops and comments that narrate each step.
+
+Our verdict: The query check spots Repo calls inside anonymous functions passed to Enum.map. It can miss a query hidden behind a named helper.
+
+### [antfu/eslint-plugin-slop](https://github.com/antfu/eslint-plugin-slop)
+
+linter · evidence: tests · license: MIT · 136 stars
+
+ESLint plugin for JavaScript and TypeScript that flags thin wrappers, needless type aliases and chains of type assertions.
+
+Our verdict: The wrapper check skips exported functions and counts outside references. Its default minimum of five can flag a useful local helper with four callers.
 
 ### [flamehaven01/AI-SLOP-Detector](https://github.com/flamehaven01/AI-SLOP-Detector)
 
@@ -157,6 +181,14 @@ scanner · evidence: tests · license: MIT · 60 stars
 Analyzer for JavaScript and TypeScript: unused files and exports, cycles, duplicate blocks, identity wrappers and type escape hatches.
 
 Our verdict: Solid and deterministic. It overlaps heavily with knip, so it matters most where knip is not already in use.
+
+### [scale-venture-partners/windbag](https://github.com/scale-venture-partners/windbag)
+
+linter · evidence: tests · license: MIT · 26 stars
+
+Scans comments in source files for a running history of edits, vague caveats and explanations that repeat the code.
+
+Our verdict: The ticket rule can spare tracked tasks while flagging old change notes. Tune its ticket pattern first if your team uses issue IDs to explain lasting constraints.
 
 ### [tarek-zy/anti-slopware](https://github.com/tarek-zy/anti-slopware)
 

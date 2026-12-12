@@ -1,0 +1,21 @@
+{
+  "repo": "nutllwhy/seedance-tvc-director",
+  "path": "seedance-tvc-director",
+  "domain": "video",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "zh"
+  ],
+  "summary": "A Chinese skill for planning short product adverts that ties camera cuts, action and sound to evidence for a single product claim.",
+  "verdict": "The test cases flag actors reacting before they touch the product and long gaps filled by repeated gestures, with expected fixes for each.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 376,
+    "pushed": "2026-09-03",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

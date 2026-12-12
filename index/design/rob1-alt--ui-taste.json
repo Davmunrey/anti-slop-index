@@ -1,0 +1,20 @@
+{
+  "repo": "rob1-alt/ui-taste",
+  "domain": "design",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A design skill with a searchable collection of desktop and mobile screens, measured type scales, colours and spacing, and a checklist for reviewing a build.",
+  "verdict": "Search by task to compare how different products handle the same screen. The project excludes third-party screenshots from its MIT licence.",
+  "evidence": "examples",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 80,
+    "pushed": "2026-12-09",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

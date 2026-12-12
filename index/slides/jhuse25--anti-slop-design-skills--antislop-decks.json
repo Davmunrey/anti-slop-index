@@ -1,0 +1,21 @@
+{
+  "repo": "jhuse25/anti-slop-design-skills",
+  "path": "skills/antislop-decks",
+  "domain": "slides",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A presentation skill that sets limits on slide density, motion and repeated layouts before an agent builds a deck in PowerPoint, Google Slides or HTML.",
+  "verdict": "Reading just the titles in sequence exposes gaps in the argument, while the final checklist catches empty opening and closing slides.",
+  "evidence": "none",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 17,
+    "pushed": "2026-08-23",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

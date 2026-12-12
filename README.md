@@ -15,9 +15,9 @@
 
 | Draft | Edit |
 | --- | --- |
-| ~~It’s worth noting that~~ search now takes 80 ms, down from 420 ms. | Search time fell from 420 ms to 80 ms. |
+| ~~In today’s fast-paced world, every second counts.~~ Search now takes 80 ms, down from 420 ms. | Search now takes 80 ms, down from 420 ms. |
 
-[Try the example](https://davmunrey.github.io/anti-slop-index/review/#demo-writing). Select an underlined phrase to inspect the rule, then set a baseline and edit. Share a score card or a [rule link](https://davmunrey.github.io/anti-slop-index/review/#W006) without sending your draft. A score measures patterns. It cannot tell who wrote a passage.
+[Try the example](https://davmunrey.github.io/anti-slop-index/review/#demo-writing). The homepage uses hand-edited examples. In your own draft, an underline marks a pattern to review. Read the whole sentence before making a cut. Share a score card or a [rule link](https://davmunrey.github.io/anti-slop-index/review/#W006) without sending your draft. A score measures patterns. It cannot tell who wrote a passage.
 
 To work offline, download [the standalone HTML file](docs/review/index.html) and open it in your browser. The editor runs without a server or API key.
 
@@ -27,27 +27,27 @@ Translations: [Español](i18n/README.es.md) · [Português](i18n/README.pt-BR.md
 
 ## The index
 
-Each area has its own page with every entry, what it does and our verdict on it. In the [searchable directory](https://davmunrey.github.io/anti-slop-index/directory/#index?area=writing&tier=core), narrow the list by language, license or evidence. Share the search link or save individual entries in your browser and export the shortlist as Markdown.
+Each area has its own page with every entry, what it does and our verdict on it. In the [searchable directory](https://davmunrey.github.io/anti-slop-index/directory/#index?area=writing&tier=core), narrow the list by language, license or evidence. See [the 46 projects added on December 12](https://davmunrey.github.io/anti-slop-index/directory/#index?added=2026-12-12). Share the search link or save individual entries in your browser and export the shortlist as Markdown.
 
 <!-- index:start -->
 
 | Area | Entries | Read first | Skill and scorer rules |
 |---|---|---|---|
-| [Writing](index/writing.md) | 37 | [blader/humanizer](https://github.com/blader/humanizer) | [`anti-slop-writing`](skills/anti-slop-writing/SKILL.md) · [`writing.json`](scorer/rules/writing.json) |
-| [Documentation](index/docs.md) | 12 | [evildmp/diataxis-documentation-framework](https://github.com/evildmp/diataxis-documentation-framework) | none yet |
-| [Code](index/code.md) | 19 | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | [`anti-slop-code`](skills/anti-slop-code/SKILL.md) · [`code.json`](scorer/rules/code.json) |
-| [Interface design](index/design.md) | 34 | [anthropics/skills: frontend-design](https://github.com/anthropics/skills/tree/HEAD/skills/frontend-design) | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) · [`design.json`](scorer/rules/design.json) |
-| [UI kits and design systems](index/ui-kits.md) | 55 | [twbs/bootstrap](https://github.com/twbs/bootstrap) | none yet |
-| [Shipping and launch](index/shipping.md) | 24 | [prodlint/prodlint](https://github.com/prodlint/prodlint) | [`anti-slop-shipping`](skills/anti-slop-shipping/SKILL.md) · [`shipping.json`](scorer/rules/shipping.json) |
-| [Charts and diagrams](index/dataviz.md) | 19 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) · [`dataviz.json`](scorer/rules/dataviz.json) |
-| [Slides](index/slides.md) | 15 | [anthropics/skills: pptx](https://github.com/anthropics/skills/tree/HEAD/skills/pptx) | [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) · [`slides.json`](scorer/rules/slides.json) |
-| [Images](index/images.md) | 9 | [yanliudesign/mono-color-skill](https://github.com/yanliudesign/mono-color-skill) | [`anti-slop-images`](skills/anti-slop-images/SKILL.md) · [`images.json`](scorer/rules/images.json) |
-| [Video and motion](index/video.md) | 12 | [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) | [`anti-slop-video`](skills/anti-slop-video/SKILL.md) · [`video.json`](scorer/rules/video.json) |
-| [Agent reply style](index/chat-style.md) | 16 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | [`anti-slop-chat-style`](skills/anti-slop-chat-style/SKILL.md) · [`chat-style.json`](scorer/rules/chat-style.json) |
-| [Measurement](index/measurement.md) | 18 | [sam-paech/slop-forensics](https://github.com/sam-paech/slop-forensics) | none yet |
+| [Writing](index/writing.md) | 42 | [blader/humanizer](https://github.com/blader/humanizer) | [`anti-slop-writing`](skills/anti-slop-writing/SKILL.md) · [`writing.json`](scorer/rules/writing.json) |
+| [Documentation](index/docs.md) | 14 | [evildmp/diataxis-documentation-framework](https://github.com/evildmp/diataxis-documentation-framework) | none yet |
+| [Code](index/code.md) | 23 | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | [`anti-slop-code`](skills/anti-slop-code/SKILL.md) · [`code.json`](scorer/rules/code.json) |
+| [Interface design](index/design.md) | 39 | [anthropics/skills: frontend-design](https://github.com/anthropics/skills/tree/HEAD/skills/frontend-design) | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) · [`design.json`](scorer/rules/design.json) |
+| [UI kits and design systems](index/ui-kits.md) | 61 | [twbs/bootstrap](https://github.com/twbs/bootstrap) | none yet |
+| [Shipping and launch](index/shipping.md) | 30 | [prodlint/prodlint](https://github.com/prodlint/prodlint) | [`anti-slop-shipping`](skills/anti-slop-shipping/SKILL.md) · [`shipping.json`](scorer/rules/shipping.json) |
+| [Charts and diagrams](index/dataviz.md) | 23 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) · [`dataviz.json`](scorer/rules/dataviz.json) |
+| [Slides](index/slides.md) | 17 | [anthropics/skills: pptx](https://github.com/anthropics/skills/tree/HEAD/skills/pptx) | [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) · [`slides.json`](scorer/rules/slides.json) |
+| [Images](index/images.md) | 11 | [yanliudesign/mono-color-skill](https://github.com/yanliudesign/mono-color-skill) | [`anti-slop-images`](skills/anti-slop-images/SKILL.md) · [`images.json`](scorer/rules/images.json) |
+| [Video and motion](index/video.md) | 16 | [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) | [`anti-slop-video`](skills/anti-slop-video/SKILL.md) · [`video.json`](scorer/rules/video.json) |
+| [Agent reply style](index/chat-style.md) | 18 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | [`anti-slop-chat-style`](skills/anti-slop-chat-style/SKILL.md) · [`chat-style.json`](scorer/rules/chat-style.json) |
+| [Measurement](index/measurement.md) | 22 | [sam-paech/slop-forensics](https://github.com/sam-paech/slop-forensics) | none yet |
 | [Defences](index/defences.md) | 21 | [llvm/llvm-project: AIToolPolicy.md](https://github.com/llvm/llvm-project/tree/HEAD/llvm/docs/AIToolPolicy.md) | none yet |
 
-291 entries in 13 areas, star counts from 2026-12-08. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
+337 entries in 13 areas, star counts from 2026-12-12. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
 
 <!-- index:end -->
 

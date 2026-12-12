@@ -53,11 +53,9 @@
   function draw(progress) {
     advance.style.setProperty('--remaining', 1-progress);
     const marks = [...article.querySelectorAll('.cut')];
-    const clamp = n => Math.max(0, Math.min(1,n));
     marks.forEach((mark,i) => {
-      const part = progress * marks.length - i;
-      mark.style.setProperty('--line', (100*clamp(part*1.35)) + '%');
-      mark.nextElementSibling.style.setProperty('--loop', 1-clamp((part-.68)*3.2));
+      // A paused scroll must never leave half a phrase marked for deletion.
+      mark.classList.toggle('marked', progress * marks.length >= i + .5);
     });
   }
 

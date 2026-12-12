@@ -1,0 +1,20 @@
+{
+  "repo": "DanRWilloughby/snifftest",
+  "domain": "writing",
+  "kind": "linter",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A paragraph linter that runs pattern checks locally and offers a model review for questions that need context.",
+  "verdict": "Its benchmark compares results on 54 clean paragraphs and 112 with deliberate faults. Use --dry-run to keep the draft on your machine.",
+  "evidence": "benchmark",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 38,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

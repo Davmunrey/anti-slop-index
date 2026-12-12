@@ -1,0 +1,20 @@
+{
+  "repo": "garris/BackstopJS",
+  "domain": "shipping",
+  "kind": "harness",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Compares screenshots of pages or selected elements with approved images across viewport sizes and saves visual differences for review.",
+  "verdict": "Wait for the element that marks a finished render. A fixed delay can capture a loading screen twice and let a broken mobile layout pass unnoticed.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 7208,
+    "pushed": "2026-10-10",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

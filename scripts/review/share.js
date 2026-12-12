@@ -89,28 +89,15 @@ function openCard(result, baseline) {
   text(url,1216,668,26,500,'#1F49B6','right',572);
 
   const dialog = document.createElement('dialog');
-  dialog.className = 'share-proof';
+  dialog.className = 'share-proof paper';
   dialog.setAttribute('aria-labelledby','share-title');
   dialog.innerHTML = `
-    <style>
-      .share-proof{box-sizing:border-box;width:min(46rem,96vw);max-width:96vw;
-        max-height:94vh;padding:clamp(.85rem,3vw,1.5rem);color:var(--ink);
-        background:var(--paper);border:1px solid var(--grey);border-radius:2px;overflow:auto}
-      .share-proof::backdrop{background:rgb(17 19 23 / .54)}
-      .share-proof div{display:flex;align-items:center;justify-content:space-between;
-        gap:.5rem 1rem;flex-wrap:wrap}
-      .share-proof img{display:block;width:100%;height:auto;border:1px solid var(--rule);margin:.8rem 0}
-      .share-proof button,.share-proof a{min-height:2.75rem;display:inline-flex;align-items:center}
-      .share-proof textarea{box-sizing:border-box;width:100%;color:inherit;background:inherit;
-        border:1px solid var(--grey);font:inherit;margin-top:.7rem;padding:.5rem}
-      .share-proof p{font-size:.92rem;margin:.5rem 0 0}
-    </style>
-    <div><h2 id="share-title">Share the score</h2><button type="button" autofocus>Close</button></div>
+    <div><h2 id="share-title">Share the score</h2><button type="button" class="text-action" autofocus>Close</button></div>
     <img width="1280" height="720">
-    <div><a class="primary" download="anti-slop-score.png">Download PNG</a>
-      <button type="button" class="copy">Copy summary and link</button></div>
+    <div><a class="action" download="anti-slop-score.png">Download PNG</a>
+      <button type="button" class="copy secondary">Copy summary and link</button></div>
     <p role="status">Both formats leave out the draft text.</p>
-    <textarea aria-label="Summary and link" rows="6" readonly hidden></textarea>`;
+    <textarea class="field" aria-label="Summary and link" rows="6" readonly hidden></textarea>`;
   const image = dialog.querySelector('img');
   image.alt = summary;
   image.src = canvas.toDataURL('image/png');

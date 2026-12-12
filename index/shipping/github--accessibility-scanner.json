@@ -1,0 +1,20 @@
+{
+  "repo": "github/accessibility-scanner",
+  "domain": "shipping",
+  "kind": "github-action",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Checks pages in Chromium for accessibility regressions and can group findings into GitHub issues, with optional screenshots and Copilot assignment.",
+  "verdict": "Start with a dry run to preview the issue volume. Set a selector to wait for on each dynamic page so the checks reach the actual interface.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 404,
+    "pushed": "2026-12-11",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

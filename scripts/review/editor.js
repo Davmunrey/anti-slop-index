@@ -1,5 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+// A downloaded editor has no sibling pages. Keep its header links usable
+// without making any requests until the reader chooses to follow one.
+if (location.protocol === 'file:') {
+  const canonical = document.querySelector('link[rel="canonical"]').href;
+  for (const link of document.querySelectorAll('.mast a[href^="../"]')) {
+    link.href = new URL(link.getAttribute('href'), canonical).href;
+  }
+}
+
 const $ = id => document.getElementById(id);
 const bundle = JSON.parse($('data').textContent);
 const editor = $('draft'), marks = $('marks'), domain = $('domain');
@@ -86,10 +95,10 @@ function ruleRow(rule, hit, suffix) {
   const [title, why] = display(rule);
   const el = node('details'), summary = node('summary'), body = node('div', undefined, 'body');
   el.dataset.id = rule.id;
-  summary.append(node('span', suffix, 'qty'), node('span', rule.id, 'id'), title);
+  summary.append(node('span', rule.id, 'id'), node('span', title), node('span', suffix, 'qty'));
   el.append(summary,body);
   for (const example of hit?.examples || []) {
-    const btn = node('button', 'L' + example.line + ' · ' + example.text);
+    const btn = node('button', 'L' + example.line + ' · ' + example.text, 'text-action');
     btn.dir = 'auto';
     btn.onclick = () => focusHit(example);
     body.append(btn);
@@ -108,9 +117,9 @@ function ruleRow(rule, hit, suffix) {
   body.append(node('p', rule.scored === false ? weights :
     weights + ' / ' + (unit === 'words' ? '1000' : '100') + ' ' + t(unit), 'small'));
   body.append(node('p', t('sources') + ' · ' + rule.sources.join(', '), 'small'));
-  const anchor = node('a', t('ruleLink') + ' ' + rule.id);
+  const anchor = node('a', t('ruleLink') + ' ' + rule.id, 'text-action');
   anchor.href = '#' + rule.id;
-  const copy = node('button', 'Copy rule link');
+  const copy = node('button', 'Copy rule link', 'text-action');
   copy.onclick = async () => {
     const url = 'https://davmunrey.github.io/anti-slop-index/review/#' + rule.id;
     try {
@@ -153,9 +162,6 @@ function showRows() {
     if (!hits.size) rows.append(node('p', t(editor.value.trim() ? 'none' : 'empty')));
   }
   rows.querySelectorAll('details').forEach(el => el.open = opened.has(el.dataset.id));
-  if (demo && tab === 'hits' && !opened.size && rows.firstElementChild?.matches('details')) {
-    rows.firstElementChild.open = true;
-  }
   list.replaceChildren(rows);
   list.scrollTop = top;
 }
@@ -215,6 +221,8 @@ function originalOffsets(result, original) {
 
 function check(delay = 0) {
   cancel();
+  // Keep the draft and its highlight layer in the same typeface.
+  editor.parentElement.classList.toggle('source', bundle[domain.value].unit === 'lines');
   current = null;
   $('alert').textContent = '';
   if (editor.value.length > 100000) return failed('large');

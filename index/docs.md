@@ -6,7 +6,7 @@ READMEs and guides that read as generated: a wall of badges, emoji on every head
 
 [All areas](README.md)
 
-12 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+14 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -84,6 +84,14 @@ A Python CLI that sends a repository to an LLM and assembles a README from fixed
 
 Our verdict: A clear record of the generated README, not a guide. Its prompts ask for a 10-row emoji features table, a 'Why X?' list of 4-6 emoji bullets and a tagline in a '10x Tech Leader' tone.
 
+### [danicat/speedgrapher](https://github.com/danicat/speedgrapher)
+
+tool · evidence: tests · license: Apache-2.0 · 53 stars
+
+A Markdown editor and MCP server that reports clichés, repetitive sentence lengths and readability problems by paragraph.
+
+Our verdict: The tests cover Hugo links, table separators and hyphenated words. Start with the paragraph findings to see which lines pushed up the score.
+
 ### [tommy0103/better-readme-skill](https://github.com/tommy0103/better-readme-skill)
 
 skill · license: MIT · 33 stars
@@ -109,6 +117,14 @@ list · license: CC0-1.0 · 21.8k stars
 A curated list of 111 READMEs judged good, plus articles, README tools and GIF recorders.
 
 Our verdict: Its praise follows decoration: 90 of 111 entries cite a logo, badge, GIF, banner or screenshot, and 60 cite badges. The Articles section points to better guidance than the list.
+
+### [jsath/simplified-technical-english](https://github.com/jsath/simplified-technical-english)
+
+skill · evidence: examples · license: MIT · 90 stars
+
+A writing skill that separates instructions from descriptions and checks technical English against a different word limit for each.
+
+Our verdict: Audit mode pairs each flagged sentence with a suggested edit. It leaves commands and error messages intact, which matters when a reader needs to copy them.
 
 ---
 

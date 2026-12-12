@@ -1,0 +1,20 @@
+{
+  "repo": "bhaumikkaji/art-direction",
+  "domain": "images",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A short image prompt guide that separates framing, surface wear, palette and light so an agent can vary one choice at a time.",
+  "verdict": "The camera and lighting prompts suit photographs, but requiring a lens and depth of field for a line drawing can steer it back towards a photo.",
+  "evidence": "none",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 1,
+    "pushed": "2026-10-19",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

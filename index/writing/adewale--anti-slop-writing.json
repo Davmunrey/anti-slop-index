@@ -1,0 +1,20 @@
+{
+  "repo": "adewale/anti-slop-writing",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A prose review skill that asks what evidence supports each claim and how the next paragraph follows from it.",
+  "verdict": "Useful for drafts where every paragraph reads well in isolation. The authors report longer answers and mixed judgments on factual fidelity in their 67-case study.",
+  "evidence": "evals",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 26,
+    "pushed": "2026-11-26",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

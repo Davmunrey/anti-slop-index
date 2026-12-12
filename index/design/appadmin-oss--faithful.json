@@ -1,0 +1,20 @@
+{
+  "repo": "appadmin-oss/faithful",
+  "domain": "design",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "A browser audit for clipped or overlapping text and clusters of generated design patterns such as glowing shadows and nested cards.",
+  "verdict": "The aggregate warning needs three signs together, including one strong sign, and the browser tests include a clean page to catch false alarms.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 0,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

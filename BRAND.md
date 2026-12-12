@@ -53,9 +53,9 @@ Proof red is one colour on both grounds so the mark never changes. Where the str
 ## Layout and motion
 
 - The index is a dense list: name, dot leader, star count, and the notes in a hanging indent below.
-- Rules are hairlines. The directory keeps square corners. On the homepage a single sheet sits above a pale ground. Round the controls and use a soft shadow only to show depth.
-- The homepage proof wraps with the page. A red stroke marks each match. Rule IDs under the draft open the matching rule in the editor. The suggested edit takes the place of the draft without moving the controls. Show one example at a time. Keep the directory and skill reader on separate pages. In the editable draft, an underline keeps the words legible.
-- The headline carries the red pencil stroke. Scrolling marks each phrase and brings the retained words together. Show Edit works by touch and keyboard. Reduced motion keeps the marks and switches versions without animation.
+- Use the same masthead, footer, type and controls on every page. Set the main task on a sheet with rounded corners and a soft shadow. Separate entries with hairlines.
+- The homepage proof wraps with the page. A red stroke crosses out a complete sentence or comment. Include the punctuation and surrounding space in the cut. In the editor, underline just the text that triggered a rule. Rule IDs under the draft open the matching rule in the editor. The suggested edit takes the place of the draft without moving the controls. Show one example at a time. Keep the directory and skill reader on separate pages. In the editable draft, an underline keeps the words legible.
+- The headline carries the red pencil stroke. Scrolling marks one complete cut at a time and brings the retained words together. Show Edit works by touch and keyboard. Reduced motion keeps the marks and switches versions without animation.
 
 ## Badges
 

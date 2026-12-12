@@ -1,0 +1,20 @@
+{
+  "repo": "tns-research/slopcheck-fr",
+  "domain": "writing",
+  "kind": "linter",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "fr"
+  ],
+  "summary": "A French prose checker with editable rules for stock phrases, formulaic headings and punctuation, plus a corpus for testing new rules.",
+  "verdict": "Repeated phrases can turn a warning into a blocking issue. Its authors also publish generated examples that pass every check yet still say very little.",
+  "evidence": "benchmark",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 12,
+    "pushed": "2026-10-10",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

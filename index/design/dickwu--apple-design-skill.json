@@ -7,15 +7,15 @@
   "languages": [
     "en"
   ],
-  "summary": "Reviews app interfaces against 123 bundled Apple guideline pages, citing each by file and heading.",
-  "verdict": "The only entry for native platforms, with a short craft section naming three dominant generated looks. It redistributes Apple's guideline text and has no tests.",
-  "evidence": "none",
-  "context_words": 4170,
+  "summary": "Reviews interfaces against Apple's guidelines and builds HTML prototypes with system fonts and light and dark themes.",
+  "verdict": "The contrast checker tests text colors in the stylesheet. A second script checks guideline citations. Neither test runs the interface with VoiceOver.",
+  "evidence": "tests",
+  "context_words": 4803,
   "added": "2026-12-07",
   "stats": {
-    "stars": 7095,
-    "pushed": "2026-12-04",
+    "stars": 7941,
+    "pushed": "2026-12-10",
     "archived": false,
-    "checked": "2026-12-08"
+    "checked": "2026-12-12"
   }
 }

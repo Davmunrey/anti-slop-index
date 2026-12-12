@@ -1,0 +1,21 @@
+{
+  "repo": "draftbit/mobile-taste-skill",
+  "domain": "design",
+  "kind": "skill-pack",
+  "tier": "niche",
+  "license": "MIT",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Six React Native and Expo skills for planning navigation, designing screens and reviewing an existing app for repeated layouts and stock interactions.",
+  "verdict": "The review calls for device checks that a code scan misses, including a submit button hidden by the keyboard and tab labels at larger text sizes.",
+  "evidence": "examples",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 56,
+    "pushed": "2026-07-02",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

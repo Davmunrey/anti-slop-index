@@ -1,0 +1,21 @@
+{
+  "repo": "knadh/oat",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Oat styles ordinary HTML controls with CSS and adds small web components for tabs, dropdowns and other interactions.",
+  "verdict": "Its tabs handle arrow keys in both reading directions and can remember the selected panel in a URL fragment, useful for sharing one settings pane.",
+  "make_it_yours": "Set --primary and --primary-foreground together in a light-dark() pair for each property so the main buttons keep their contrast in both themes.",
+  "evidence": "examples",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 5732,
+    "pushed": "2026-11-28",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

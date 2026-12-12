@@ -6,7 +6,7 @@ Apps an agent calls finished before they are: routes that never check who is ask
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md), [`shipping.json`](../scorer/rules/shipping.json)
 
-24 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+30 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -68,6 +68,14 @@ A Trail of Bits audit plugin for fail-open defaults: fallback secrets, default c
 
 Our verdict: Maps closely to the scorer's shipping rules, and its verifiers start from refuted. Its offline tests once found 8 of 18 documented examples matched no seed; live-model quality is untested.
 
+### [dequelabs/axe-core](https://github.com/dequelabs/axe-core)
+
+scanner · evidence: tests · license: MPL-2.0 · 8.0k stars
+
+Checks rendered pages for accessibility problems such as missing form labels and text that is hard to read against its background.
+
+Our verdict: Review the incomplete results as well as the violations. A gradient behind generated hero text can leave contrast undecided even when there are no reported failures.
+
 ### [anthropics/claude-code-security-review](https://github.com/anthropics/claude-code-security-review)
 
 github-action · evidence: tests · license: MIT · 7.3k stars
@@ -75,6 +83,22 @@ github-action · evidence: tests · license: MIT · 7.3k stars
 Anthropic's GitHub Action and slash command that reviews a pull request diff for security issues with Claude, reporting only findings above 80% confidence.
 
 Our verdict: Low noise by design, but its prompt tells the model to skip rate limits and DoS, which are core launch gaps. The README says it is not hardened against prompt injection in PRs.
+
+### [garris/BackstopJS](https://github.com/garris/BackstopJS)
+
+harness · evidence: tests · license: MIT · 7.2k stars
+
+Compares screenshots of pages or selected elements with approved images across viewport sizes and saves visual differences for review.
+
+Our verdict: Wait for the element that marks a finished render. A fixed delay can capture a loading screen twice and let a broken mobile layout pass unnoticed.
+
+### [GoogleChrome/lighthouse-ci](https://github.com/GoogleChrome/lighthouse-ci)
+
+harness · evidence: tests · license: Apache-2.0 · 7.2k stars
+
+Runs Lighthouse on a build and can fail a release when a page misses a performance target, exceeds a resource budget or falls below an accessibility score.
+
+Our verdict: The default aggregation picks the best result per standard assertion across runs. Use the median to see whether the faster build holds up on a typical visit.
 
 ### [supabase/agent-skills: supabase](https://github.com/supabase/agent-skills/tree/HEAD/skills/supabase)
 
@@ -91,6 +115,14 @@ list · license: MIT · 948 stars
 The production readiness checklist Mercari used for its Go microservices on Kubernetes, with the checks each service level must pass.
 
 Our verdict: Made for services with an on-call team, not a first app. Worth reading for one standard: a backup counts only once a restore has been defined and tested. Last changed in 2021.
+
+### [github/accessibility-scanner](https://github.com/github/accessibility-scanner)
+
+github-action · evidence: tests · license: MIT · 404 stars
+
+Checks pages in Chromium for accessibility regressions and can group findings into GitHub issues, with optional screenshots and Copilot assignment.
+
+Our verdict: Start with a dry run to preview the issue volume. Set a selector to wait for on each dynamic page so the checks reach the actual interface.
 
 ### [cyesuta/Code-Guardian-Aegis](https://github.com/cyesuta/Code-Guardian-Aegis)
 
@@ -157,6 +189,22 @@ A launch review written for an agent: 62 numbered checks from data and identity 
 Our verdict: The most complete of the agent checklists. A test file, a comment or a vendor's claim does not count as evidence, and nothing gets built just to tick a box. New, with few users.
 
 ## For a narrow case
+
+### [GoogleChrome/web-vitals](https://github.com/GoogleChrome/web-vitals)
+
+tool · evidence: tests · license: Apache-2.0 · 8.7k stars
+
+Measures page loading, layout shifts and interaction delays in visitors’ browsers, with optional details about the elements involved.
+
+Our verdict: Use the attribution build to find the button that reacted late and separate input delay from processing and painting. You supply the code that records those measurements.
+
+### [pa11y/pa11y-ci](https://github.com/pa11y/pa11y-ci)
+
+harness · evidence: tests · license: LGPL-3.0 · 650 stars
+
+Runs accessibility checks on a list of URLs or a sitemap, with shared settings and per-page overrides for a release build.
+
+Our verdict: The threshold applies to each page. A site with one error on every page can pass if you allow one error, so check the individual reports before launch.
 
 ### [kgoralski/microservice-production-readiness-checklist](https://github.com/kgoralski/microservice-production-readiness-checklist)
 

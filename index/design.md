@@ -6,7 +6,7 @@ Sites and apps with the default generated look: the same gradients, fonts, card 
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-design`](../skills/anti-slop-design/SKILL.md), [`design.json`](../scorer/rules/design.json)
 
-34 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+39 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -94,11 +94,11 @@ Our verdict: Clearest statement that a filter without a direction gives a steril
 
 ### [dickwu/apple-design-skill](https://github.com/dickwu/apple-design-skill)
 
-skill · license: MIT · 7.1k stars
+skill · evidence: tests · license: MIT · 7.9k stars
 
-Reviews app interfaces against 123 bundled Apple guideline pages, citing each by file and heading.
+Reviews interfaces against Apple's guidelines and builds HTML prototypes with system fonts and light and dark themes.
 
-Our verdict: The only entry for native platforms, with a short craft section naming three dominant generated looks. It redistributes Apple's guideline text and has no tests.
+Our verdict: The contrast checker tests text colors in the stylesheet. A second script checks guideline citations. Neither test runs the interface with VoiceOver.
 
 ### [erkamyaman/unslop-anything](https://github.com/erkamyaman/unslop-anything)
 
@@ -163,6 +163,38 @@ skill · evidence: tests · license: MIT · 189 stars
 Skill, detector and a cited catalogue of tells graded by who would notice them, with a section on what gets blamed too often.
 
 Our verdict: The best-cited catalogue, and candid: it records that its own demo overcorrected twice. The catalogue runs to about 10,000 words.
+
+### [rob1-alt/ui-taste](https://github.com/rob1-alt/ui-taste)
+
+skill · evidence: examples · license: MIT · 80 stars
+
+A design skill with a searchable collection of desktop and mobile screens, measured type scales, colours and spacing, and a checklist for reviewing a build.
+
+Our verdict: Search by task to compare how different products handle the same screen. The project excludes third-party screenshots from its MIT licence.
+
+### [phazurlabs/sumi](https://github.com/phazurlabs/sumi)
+
+skill-pack · evidence: tests · license: Apache-2.0 · 66 stars
+
+Sumi measures type, spacing and colour on reference sites, then asks a critic to grade a proposed interface alongside the strongest reference.
+
+Our verdict: The comparison flags layouts too close to a single source, but the routing tests check which skill loads and leave the visual judgement to the reviewer.
+
+### [gabelul/pixelslop](https://github.com/gabelul/pixelslop)
+
+scanner · evidence: tests · license: Apache-2.0 · 10 stars
+
+PixelSlop uses Playwright to inspect a page at three sizes for oversized headings, missing images, clipped text and body copy pressed against the edge.
+
+Our verdict: Its clipping check skips deliberate ellipses and line limits, which helps keep long labels on small screens from drowning out actual layout faults.
+
+### [appadmin-oss/faithful](https://github.com/appadmin-oss/faithful)
+
+tool · evidence: tests · license: Apache-2.0 · 0 stars
+
+A browser audit for clipped or overlapping text and clusters of generated design patterns such as glowing shadows and nested cards.
+
+Our verdict: The aggregate warning needs three signs together, including one strong sign, and the browser tests include a clean page to catch false alarms.
 
 ## For a narrow case
 
@@ -253,6 +285,14 @@ skill · license: MIT · 113 stars
 One house style for product interfaces, written as roles and ratios, with a decision order that starts from the single next action.
 
 Our verdict: Read it for the decision order. Its defaults, such as a 13 px body and half-pixel lines, are one look and can fail legibility checks.
+
+### [draftbit/mobile-taste-skill](https://github.com/draftbit/mobile-taste-skill)
+
+skill-pack · evidence: examples · license: MIT · 56 stars
+
+Six React Native and Expo skills for planning navigation, designing screens and reviewing an existing app for repeated layouts and stock interactions.
+
+Our verdict: The review calls for device checks that a code scan misses, including a submit button hidden by the keyboard and tab labels at larger text sizes.
 
 ### [febbhav/signs-of-ai-design](https://github.com/febbhav/signs-of-ai-design)
 

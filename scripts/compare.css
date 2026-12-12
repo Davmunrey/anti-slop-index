@@ -1,0 +1,107 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Selection, blind reading and export share the same sheet. */
+#app,.compare-notes{overflow-wrap:anywhere}
+#app :is(fieldset,legend){border:0;margin:0;padding:0;min-width:0}
+#app :is(input[type=checkbox],input[type=radio]){
+  accent-color:var(--label);width:1.1rem;height:1.1rem;flex:none;margin:0;cursor:pointer
+}
+#app label:has(input:is([type=checkbox],[type=radio])){
+  display:flex;align-items:center;gap:.6rem;min-height:44px;cursor:pointer
+}
+#app :is(input[type=text],textarea){min-width:0;width:100%}
+#app button:disabled{opacity:.55;cursor:default}
+#app .paper{padding:clamp(1.05rem,3vw,2.4rem)}
+#app .small,.compare-notes,.status{font-size:.91rem;line-height:1.5;color:var(--label-2)}
+#app :is(.setup,.export-sheet),.compare-notes{max-width:51rem;margin-inline:auto}
+#app :is(.bar,.actions,.view,.setup-row,.choices){
+  display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem
+}
+#app :is(.bar,.view){font-size:.94rem}
+#app .bar{border-bottom:1px solid var(--rule);padding-bottom:.8rem;font-variant-numeric:tabular-nums}
+#app .bar :is(h1,h2),#app legend{font-size:1.13rem;line-height:1.3;letter-spacing:-.03em;font-weight:650;margin:0}
+#app .bar .text-action{margin-left:auto}
+.areas-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2.5rem;padding-block:.85rem}
+.areas-pick label{padding:.8rem 0;letter-spacing:-.015em;font-weight:550}
+.areas-pick label:hover{color:var(--blue)}
+.areas-pick span{margin-left:auto;font-size:.95rem;font-weight:450;color:var(--label-2);font-variant-numeric:tabular-nums}
+#app .setup-row{align-items:flex-end;justify-content:space-between;border-top:1px solid var(--rule);padding-top:1.4rem}
+#app .caption{display:grid;gap:.45rem;min-width:0;font-size:.94rem;font-weight:600}
+#app .caption small{font-size:.9em;color:var(--label-2);font-weight:450}
+#app .identity{flex:1 1 13rem;max-width:22rem}
+#app .setup .small{margin-top:1.1rem;text-wrap:pretty}
+#app :is(.actions,.view){gap:.5rem 1.15rem}
+.compare-notes{margin-top:1.15rem;padding-inline:.15rem}
+.compare-notes summary,#app summary{cursor:pointer;line-height:1.45;padding:.7rem 0;min-height:44px;font-weight:600}
+.compare-notes summary:hover,#app summary:hover{text-decoration:underline;text-underline-offset:.18em}
+
+/* Keep the pair number and the prompt visible before the replies. */
+#app #pair{margin-top:1.5rem}
+#pair .request{padding-block:1.6rem .5rem;max-width:52rem}
+#pair .request h2,#pair .reply>h2{font-size:.97rem;font-weight:650;margin:0 0 .6rem}
+#pair .request p{white-space:pre-wrap;font-size:clamp(1.35rem,2.15vw,1.8rem);line-height:1.34;letter-spacing:-.022em}
+#pair .view{padding-bottom:.65rem}
+.replies{display:grid;grid-template-columns:minmax(0,1fr);border-block:1px solid var(--rule)}
+.reply{min-width:0;padding-block:1.35rem}
+.reply+.reply{border-top:1px solid var(--rule)}
+#pair .reply>h2{margin-bottom:1rem}
+@media(min-width:64rem){
+  body:not(.stacked) .replies{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body:not(.stacked) .reply:first-child{padding-right:clamp(1.5rem,2.65vw,2.5rem)}
+  body:not(.stacked) .reply+.reply{border:0;border-left:1px solid var(--rule);padding-left:clamp(1.5rem,2.65vw,2.5rem)}
+}
+@media(max-width:63.99rem){#pair .view .wide-only{display:none!important}}
+.doc{max-width:46rem;overflow-wrap:anywhere;font-size:1.18rem;line-height:1.52;letter-spacing:-.01em}
+.doc :is(h1,h2,h3,h4){margin:1.1rem 0 .4rem;line-height:1.25;font-weight:650;letter-spacing:0}
+.doc h1{font-size:1.45rem}.doc h2{font-size:1.25rem}.doc h3{font-size:1.1rem}.doc h4{font-size:1rem}
+.doc p{margin:.7rem 0}
+.doc ul,.doc ol{margin:.7rem 0;padding-left:1.5rem}.doc li+li{margin-top:.2rem}
+.doc blockquote{margin:.8rem 0;border-left:2px solid var(--rule);padding-left:1rem}
+.doc hr{border:0;border-top:1px solid var(--rule);margin:1.2rem 0}
+.doc .table{overflow-x:auto}
+.doc table{margin:.8rem 0;border-collapse:collapse;font-size:.93em}
+.doc td,.doc th{padding:.5rem .75rem;border:1px solid var(--rule)}
+.doc>:first-child{margin-top:0}
+.doc>:last-child{margin-bottom:0}
+.doc pre,pre.source{white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;border-radius:.75rem}
+pre.source{margin:0}
+.doc .link{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
+.frame{display:block;width:100%;border:1px solid var(--rule);border-radius:.5rem;background:#fff}
+.frame.page{height:80vh;min-height:30rem}
+#pair .answer{max-width:48rem;padding-top:1.7rem}
+#pair .choices{margin-top:.9rem;gap:.2rem;max-width:30rem;border-radius:1.65rem}
+#pair .choices label{position:relative;flex:1 1 auto;justify-content:center;min-width:44px;
+padding:.45rem 1rem;border-radius:2rem;color:var(--label-2);font-weight:550;font-size:.94rem}
+@supports selector(label:has(input:checked)){
+  @media(forced-colors:none){
+    #pair .choices input[type=radio]{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+    #pair .choices label:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:1px}
+  }
+}
+#pair .choices label:has(input:checked){background:var(--selected);color:var(--label);font-weight:650;box-shadow:0 1px 3px #0001}
+#pair .choices label:hover{text-decoration:underline;text-underline-offset:.18em}
+#pair .why,#pair .actions{margin-top:1.2rem}
+#app textarea{min-height:4.2rem;resize:vertical;font-weight:400}
+#done textarea{min-height:10rem;font:.875rem/1.5 var(--mono)}
+#done .actions{margin-top:1rem}
+#done-count{font-size:clamp(1.25rem,2.1vw,1.6rem)}
+#done .actions:last-child{padding-top:1rem;border-top:1px solid var(--rule)}
+#done #clear{margin-left:auto}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:46rem){
+  #app :is(.bar,.view){gap:.2rem .75rem}
+  .areas-pick{grid-template-columns:minmax(0,1fr);padding-block:.55rem}
+  .areas-pick label{padding:.4rem 0}
+  #app .setup-row{gap:1rem;padding-top:1rem}
+  #app .identity{max-width:none;flex-basis:100%}
+  #app .start{width:100%}
+  #app .start button{flex:1 1 auto}
+  #pair .choices label{padding:.35rem .55rem;font-size:.9rem}
+  #app .bar .text-action,#done #clear{margin-left:0}
+  #app .bar{justify-content:space-between;padding-bottom:.5rem}
+  #app .bar :is(h1,h2){font-size:1rem}
+  #pair .request{padding-top:1.2rem}
+}
+@media(max-width:23rem){
+  #app .setup .status{order:1;flex-basis:100%}
+}
+@media print{#app .actions,#pair .view{display:none}}

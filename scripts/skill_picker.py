@@ -11,85 +11,114 @@ from common import REPO_URL, SKILLS_DIR, load_config
 from compare_page import markdown
 
 CSS = """
-#skills{margin-top:2rem;scroll-margin-top:1.75rem;min-width:0}
-#skills .sp-lead{max-width:65ch}
-#skills .sp-grid{margin-top:1.5rem;display:grid;align-items:start;gap:1.6rem 3.2%;
-grid-template-columns:21% minmax(0,1fr) 22%}
-#skills .sp-grid>*{min-width:0;border-top:2px solid var(--ink)}
-#skills .sp-head{display:flex;align-items:baseline;gap:1rem;justify-content:space-between;
-padding:.6rem 0;border-bottom:1px solid var(--rule);font-size:.875rem;line-height:1.5}
-#skills .sp-entries a{display:flex;gap:.45rem;align-items:baseline;min-height:2.85rem;
-text-decoration:none;padding:.68rem 0;border-bottom:1px solid var(--rule);font-size:.94rem}
-#skills .sp-entries a:hover{text-decoration:underline}
-#skills .sp-entries span{margin-left:auto;color:var(--grey);font-size:.84rem;font-variant-numeric:tabular-nums}
-#skills .sp-entries a[aria-current]{color:var(--ink);font-weight:650}
-#skills .sp-entries a[aria-current] span{color:inherit}
-@media(min-width:64.01rem) and (min-height:36rem){
-#skills .sp-entries,#skills .sp-tools{position:sticky;top:.9rem}
-}
-#skills .sp-entries a[aria-current]::before{content:"";width:.44rem;height:.22rem;
-border-left:2px solid var(--blue);border-bottom:2px solid var(--blue);transform:translateY(-.22rem) rotate(-45deg)}
-#skills .sp-mobile{display:none}
-#skills article{scroll-margin-top:10rem}
-#skills .sp-head code{font-size:.8rem;overflow-wrap:anywhere}
-#skills .sp-read{max-width:70ch;overflow-wrap:anywhere;line-height:1.6;padding:1.1rem .75rem 1rem 0}
-#skills .sp-ready .sp-read{height:clamp(20rem,49vh,27rem);overflow:auto;scrollbar-gutter:stable}
-#skills .sp-ready article.sp-full .sp-read{height:auto;overflow:visible}
-#skills .sp-read h3{margin:0 0 .65rem;font-size:clamp(1.25rem,1rem + .55vw,1.52rem);
-line-height:1.2;font-weight:650;letter-spacing:-.02em}
-#skills .sp-read h4{margin:1.3rem 0 .5rem;font-size:1rem}
-#skills .sp-read ol,#skills .sp-read ul{margin:.5rem 0;padding-left:1.85rem}
-#skills .sp-read li{padding-left:.2rem;margin-bottom:.75rem}
-#skills .sp-read li::marker{font-size:.86rem;color:var(--grey);font-variant-numeric:tabular-nums}
-#skills .sp-read hr{border:0;border-top:1px solid var(--rule);margin:1.25rem 0 .8rem}
-#skills .sp-read hr+p{font-size:.875rem;color:var(--grey)}
-#skills .sp-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem .8rem;
-border-top:1px solid var(--rule);padding:.6rem 0;font-size:.875rem}
-#skills .sp-tools{overflow-wrap:anywhere;font-size:.94rem}
-#skills button{font:inherit;cursor:pointer;background:var(--paper);color:var(--blue);
-text-align:left;border:none;padding:.55rem 0;display:flex;align-items:center;gap:.55rem;min-height:2.65rem}
-#skills .sp-foot{align-items:center}
-#skills .sp-foot button{min-height:1.75rem;padding:0;text-decoration:underline;text-underline-offset:.18em}
-#skills button:hover{text-decoration:underline;text-underline-offset:.18em}
-#skills button svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.65;
+#skills{min-width:0;scroll-margin-top:1rem}
+.sp-grid{--pad:clamp(1.25rem,3vw,2.4rem);padding:0 var(--pad);overflow-wrap:anywhere;container-type:inline-size}
+.sp-grid .small{color:var(--label-2)}
+.sp-mobile{display:none}
+.sp-actions,.sp-foot,.sp-entries a,.sp-head{display:flex;align-items:center}
+.sp-actions{flex-wrap:wrap;gap:.45rem .7rem;padding:1rem 0}
+#sp-controls{border-bottom:1px solid var(--rule)}
+.sp-title{margin-right:auto;min-width:0}
+.sp-title code{font-size:.875rem;letter-spacing:0}
+#sp-status:not(:empty){margin:.18rem 0}
+#sp-fallback{display:block;font-size:.95rem;margin-bottom:1rem}
+#sp-fallback textarea{display:block;width:100%;margin-top:.35rem;resize:vertical}
+.sp-actions button svg{width:1.12rem;height:1.12rem;fill:none;stroke:currentColor;stroke-width:1.7;
 stroke-linecap:round;stroke-linejoin:round;flex:none}
-#skills #sp-copy{justify-content:center;text-align:center;padding:.65rem .6rem;width:100%;
-background:var(--ink);color:var(--paper);font-weight:600;border-radius:2px;margin:1.1rem 0 .3rem}
-#skills .sp-guide{border-top:1px solid var(--rule);margin:.55rem 0 0;padding-top:.85rem;font-size:.88rem}
-#skills .sp-guide strong{display:block;font-weight:620}
-#skills #sp-status:not(:empty){margin:.35rem 0 .65rem}
-#skills #sp-fallback textarea{display:block;width:100%;margin-top:.35rem;resize:vertical;
-padding:.4rem;border:1px solid var(--grey);font-size:1rem;color:var(--ink);background:var(--paper)}
-#skills details{border-top:1px solid var(--rule);margin-top:.95rem;padding-top:.65rem}
-#skills summary{cursor:pointer;font-size:.9rem}
-#skills pre{white-space:pre-wrap;overflow-wrap:anywhere}
-@media (max-width:64rem){
-#skills .sp-grid{grid-template-columns:28% minmax(0,1fr)}
-#skills .sp-tools{grid-column:1/-1}
-#skills .sp-actions,#skills .sp-guide{display:flex;gap:.6rem 1.4rem;align-items:baseline;flex-wrap:wrap}
-#skills #sp-copy{width:auto;padding-inline:1.1rem;margin:.75rem 0 .1rem}
-#skills .sp-guide p{margin:0;flex:1 1 11rem}
+.sp-body{display:grid;grid-template-columns:minmax(14rem,25%) minmax(0,1fr);
+gap:var(--pad);padding:1.65rem 0 1.15rem;align-items:start}
+.sp-entries{padding-right:var(--pad);border-right:1px solid var(--rule)}
+.sp-head,.sp-entries a{gap:.65rem;justify-content:space-between;padding:0 .9rem}
+.sp-head{margin:0 0 .55rem;min-height:1.9rem;font-size:.95rem;letter-spacing:-.02em}
+.sp-head span{font-weight:450}
+.sp-entries a{min-height:2.9rem;text-decoration:none;color:var(--label);padding-block:.55rem;
+font-size:.95rem;line-height:1.35;border-radius:1.5rem;font-weight:500}
+.sp-entries a:hover{text-decoration:underline}
+.sp-entries a[aria-current]{background:var(--fill);font-weight:650}
+.sp-entries a[aria-current]::before{content:"";width:.44rem;height:.22rem;flex:none;
+border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-.07rem) rotate(-45deg)}
+.sp-entries a span{margin-left:auto;color:var(--label-2);font-size:.84rem;font-variant-numeric:tabular-nums}
+.sp-entries a[aria-current] span{color:inherit}
+@media(min-height:36rem){.sp-entries{position:sticky;top:1rem}}
+.sp-pages article{scroll-margin-top:6rem}
+.sp-pages article:not([hidden])+article{border-top:1px solid var(--rule);padding-top:2rem}
+.sp-read{overflow-wrap:anywhere;line-height:1.6;letter-spacing:-.012em;font-size:1.0625rem;padding:0 .75rem 1rem 0}
+.sp-ready .sp-read{height:clamp(25rem,48svh,32rem);overflow:auto;scrollbar-gutter:stable;padding-bottom:2rem}
+.sp-ready article.sp-full .sp-read{height:auto;overflow:visible}
+.sp-read:focus-visible{outline-offset:3px}
+.sp-read h3{margin:0 0 1rem;font:400 clamp(1.8rem,2.9vw,2.6rem)/1.13 var(--serif);
+letter-spacing:-.035em;text-wrap:pretty}
+.sp-read h4{margin:1.5rem 0 .6rem;font-size:1.12rem;letter-spacing:-.02em;font-weight:650}
+.sp-read ol,.sp-read ul{margin:.5rem 0;padding-left:1.85rem}
+.sp-read li{padding-left:.2rem;margin-bottom:.75rem}
+.sp-read li::marker{font-size:.9rem;color:var(--label-2);font-variant-numeric:tabular-nums}
+.sp-read hr{border:0;border-top:1px solid var(--rule);margin:1.25rem 0 .8rem}
+.sp-read hr+p{font-size:.875rem;color:var(--label-2)}
+.sp-foot{flex-wrap:wrap;gap:0 1.15rem;border-top:1px solid var(--rule);padding-top:.5rem;font-size:.9rem}
+.sp-foot span{margin-right:auto}
+.sp-foot a{display:inline-flex;align-items:center;min-height:44px;font-weight:550;text-decoration:none}
+.sp-foot a:hover{text-decoration:underline}
+.sp-guide{border-top:1px solid var(--rule);padding:.55rem 0;font-size:.94rem}
+.sp-guide summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+min-height:44px;cursor:pointer;list-style:none;font-weight:600}
+.sp-guide summary::-webkit-details-marker{display:none}
+.sp-guide summary::after{content:"";height:.45rem;width:.45rem;flex:none;
+border-bottom:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin-right:.5rem}
+.sp-guide[open] summary::after{transform:rotate(225deg)}
+.sp-guide .sp-help{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));
+gap:1.25rem var(--pad);padding:.6rem 0 1rem}
+.sp-guide p{margin:0;color:var(--label-2)}
+.sp-guide strong{display:block;font-weight:620;color:var(--label);margin-bottom:.25rem}
+.sp-grid pre{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:.75rem;margin:.5rem 0 0}
+@media(prefers-reduced-motion:no-preference){
+.sp-entries a{transition:background .22s}
+.sp-ready article:not([hidden]){animation:sp-reveal .25s var(--curve)}
 }
-@media (max-width:42rem){
-#skills .sp-grid{grid-template-columns:minmax(0,1fr);margin-top:1rem;gap:.9rem}
-#skills .sp-ready .sp-entries{display:none}
-#skills .sp-ready .sp-mobile{display:block;border:none}
-#skills select{width:100%;min-height:2.75rem;padding:.45rem;font:inherit;color:var(--ink);
-background:var(--paper);border:1px solid var(--grey);border-radius:2px}
-#skills .sp-read{font-size:1rem;padding-right:.3rem}
-#skills .sp-ready .sp-read{height:clamp(14rem,37vh,21rem)}
-#skills .sp-ready .sp-tools{border:none}
-#skills .sp-ready .sp-tools h3{display:none}
-#skills .sp-actions{gap:0 1.25rem}
-#skills #sp-copy{margin:0;width:100%}
-#skills .sp-guide{display:block}
-#skills .sp-guide p+p{margin-top:.7rem}
-#skills article{scroll-margin-top:13rem}
+@keyframes sp-reveal{from{opacity:0;transform:translateY(4px)}}
+@media(max-width:56rem){
+.sp-actions{gap:.45rem}
+.sp-title{flex-basis:100%}
+.sp-entries{padding-right:1rem}
+.sp-entries a,.sp-head{padding-inline:.6rem}
+}
+@media(max-width:48rem){
+.sp-grid{--pad:min(5vw,1.25rem)}
+.sp-body{grid-template-columns:minmax(0,1fr);padding:1.15rem 0 .7rem}
+.sp-entries{position:static;border:0;padding:0}
+.sp-ready .sp-entries,.sp-ready #sp-current{display:none}
+.sp-ready .sp-mobile{display:block;padding-top:1.15rem}
+.sp-mobile select{width:100%}
+.sp-title{display:contents}
+#sp-status:empty{position:absolute}
+#sp-status:not(:empty){order:1;flex-basis:100%}
+.sp-actions{padding:.75rem 0;justify-content:space-between;gap:.25rem .4rem}
+.sp-actions .action{width:100%}
+.sp-actions .secondary,.sp-actions .text-action{font-size:.88rem}
+.sp-read{padding-right:.3rem}
+.sp-ready .sp-read{height:clamp(17rem,39svh,24rem)}
+.sp-foot{gap:0 .85rem}
+.sp-pages article{scroll-margin-top:13rem}
+}
+@media(max-width:34rem){
+.sp-foot span{flex-basis:100%}
+.sp-foot{justify-content:space-between}
+.sp-actions .sp-format{display:none}
+}
+@container(max-width:13rem){
+.sp-actions button{width:100%;padding-inline:.4rem;font-size:.875rem}
+.sp-actions button svg{display:none}
+}
+@media screen and (prefers-contrast:no-preference) and (forced-colors:none){
+.sp-ready article:not(.sp-full) .sp-read:not(:focus-within){
+mask-image:linear-gradient(to bottom,#000 calc(100% - 1.65rem),transparent)}
+}
+@media(forced-colors:active){
+.sp-entries a[aria-current]{outline:1px solid ButtonText}
 }
 @media print{
-#skills .sp-ready .sp-read{height:auto;overflow:visible}
-#skills .sp-entries,#skills .sp-tools,#skills .sp-mobile{display:none!important}
-#skills .sp-grid{display:block}
+.sp-ready .sp-read{height:auto;overflow:visible}
+.sp-entries,#sp-controls,.sp-mobile,.sp-guide,.sp-foot button{display:none!important}
+.sp-grid,.sp-body{display:block}
 }
 """
 
@@ -114,6 +143,7 @@ JS = r"""
       }else a.removeAttribute('aria-current');
     }
     get('pick').value=key;
+    get('current').textContent=document.getElementById(key).dataset.name;
     status.textContent='';
     manual.hidden=true;
   }
@@ -139,11 +169,12 @@ JS = r"""
       if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0) return;
       event.preventDefault();
       choose(a.hash.slice(1));
+      if(root.getBoundingClientRect().top<0) root.scrollIntoView({block:'start'});
     });
   }
   get('pick').addEventListener('change',event=>choose(event.target.value));
   window.addEventListener('hashchange',()=>{
-    if(location.hash.startsWith('#skill-')||location.hash==='#skills') show(location.hash.slice(1));
+    if(!location.hash||location.hash.startsWith('#skill-')||location.hash==='#skills') show(location.hash.slice(1));
   });
   async function copy(value,success){
     const key=active;
@@ -215,47 +246,44 @@ def build() -> str:
         anchor = html.escape(key)
         links.append(f'<a href="#{anchor}">{title}<span>{words}</span></a>')
         options.append(f'<option value="{anchor}">{title} · {words} words</option>')
-        articles.append(f"""<article id="{anchor}" aria-label="{title}">
-<div class="sp-head"><code>{name}</code><a href="{repo}/SOURCES.md">Sources</a></div>
+        articles.append(f"""<article id="{anchor}" aria-label="{title}" data-name="{name}">
 <div class="sp-read" id="read-{anchor}" role="region" aria-label="{title} instructions" tabindex="0">{preview(body)}</div>
 <div class="sp-foot"><span class="small">{words} words · CC BY 4.0</span>
-<button type="button" aria-controls="read-{anchor}" aria-expanded="false" hidden>Expand</button>
-<a href="{repo}/SKILL.md">GitHub</a></div>
+<button type="button" class="text-action" aria-controls="read-{anchor}" aria-expanded="false" hidden>Expand</button>
+<a href="{repo}/SOURCES.md">Sources</a><a href="{repo}/SKILL.md">GitHub</a></div>
 </article>""")
     # JSON inside a script is still HTML. A code example must never end the script element.
     payload = json.dumps(files, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     return f"""
-<style>{CSS}</style>
-<h1>Choose a skill</h1>
-<p class="sp-lead">Read the instructions, then copy them into a chat or save the file for your project.</p>
-<div class="sp-grid" id="sp-grid">
+<div class="sp-grid paper" id="sp-grid">
+<div class="sp-mobile"><select class="field" id="sp-pick" aria-label="Choose a skill">{''.join(options)}</select></div>
+<div id="sp-controls" hidden>
+<div class="sp-actions" role="group" aria-label="Use the selected skill">
+<div class="sp-title"><code id="sp-current"></code><div class="small" role="status" id="sp-status"></div></div>
+<button class="action" id="sp-copy" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5V3H3V15H5"/></svg>Copy Instructions</button>
+<button class="secondary" id="sp-download" type="button" aria-label="Download SKILL.md"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3V16M7 11L12 16L17 11M4 17V21H20V17"/></svg><span>Download<span class="sp-format"> SKILL.md</span></span></button>
+<button class="text-action" id="sp-share" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15L15 9M6 12L4 14A4 4 0 0 0 10 20L13 17M11 7L14 4A4 4 0 0 1 20 10L18 12"/></svg>Copy Link</button>
+</div>
+<label id="sp-fallback" hidden>Manual copy<textarea class="field" rows="4" readonly></textarea></label>
+</div>
+<div class="sp-body">
 <nav class="sp-entries" aria-label="Skills">
-<div class="sp-head"><strong>Task</strong><span class="small">Words</span></div>
+<h2 class="sp-head">Skill<span class="small">Words</span></h2>
 {''.join(links)}
 </nav>
-<div class="sp-mobile"><select id="sp-pick" aria-label="Choose a skill">{''.join(options)}</select></div>
 <div class="sp-pages">
 {''.join(articles)}
 </div>
-<aside class="sp-tools" aria-label="Use the selected skill">
-<h3 class="sp-head">Use this skill</h3>
-<div id="sp-controls" hidden>
-<div class="sp-actions">
-<button id="sp-copy" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="1"/><path d="M15 5V3H3V15H5"/></svg>Copy instructions</button>
-<button id="sp-download" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3V16M7 11L12 16L17 11M4 17V21H20V17"/></svg>Download SKILL.md</button>
-<button id="sp-share" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15L15 9M6 12L4 14A4 4 0 0 0 10 20L13 17M11 7L14 4A4 4 0 0 1 20 10L18 12"/></svg>Copy skill link</button>
 </div>
-<div class="small" role="status" id="sp-status"></div>
-<label id="sp-fallback" hidden>Manual copy<textarea rows="4" readonly></textarea></label>
-</div>
-<div class="sp-guide">
+<details class="sp-guide">
+<summary>How to use these skills</summary>
+<div class="sp-help">
 <p><strong>ChatGPT or Claude</strong>Paste the instructions before your task. Keep the credit line.</p>
 <p><strong>Codex</strong>Add the instructions to your project’s <code>AGENTS.md</code>. Check for conflicting rules first.</p>
+<div><strong>Install all in Claude Code</strong>
+<pre><code>/plugin install anti-slop --marketplace Davmunrey/anti-slop-index</code></pre></div>
 </div>
-<details><summary>Install all in Claude Code</summary>
-<pre><code>/plugin install anti-slop --marketplace Davmunrey/anti-slop-index</code></pre>
 </details>
-</aside>
 </div>
 <script type="application/json" id="sp-files">{payload}</script>
 <script>{JS}</script>

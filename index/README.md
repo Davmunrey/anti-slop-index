@@ -14,22 +14,22 @@ Repositories that help an agent avoid generic output, grouped by area. Each one 
 
 <!-- areas:start -->
 
-291 entries in 13 areas. Star counts last refreshed 2026-12-08.
+337 entries in 13 areas. Star counts last refreshed 2026-12-12.
 
 | Area | Entries | What it covers |
 |---|---|---|
-| [Writing](writing.md) | 37 | Prose that reads as machine-written: stock vocabulary, formula sentences, inflated significance, chat filler. |
-| [Documentation](docs.md) | 12 | READMEs and guides that read as generated: a wall of badges, emoji on every heading, a features list with no example, and pages that describe the code instead of the reader's task. |
-| [Code](code.md) | 19 | Agent-written code that is larger than the task: speculative abstractions, swallowed errors, comments that restate the line, tests that assert nothing. |
-| [Interface design](design.md) | 34 | Sites and apps with the default generated look: the same gradients, fonts, card grids and motion on every page. |
-| [UI kits and design systems](ui-kits.md) | 55 | The component libraries, CSS frameworks, design systems, icon sets and typefaces agents build with. Most look generic only because nobody changes the defaults, so each verdict names the defaults to change. |
-| [Shipping and launch](shipping.md) | 24 | Apps an agent calls finished before they are: routes that never check who is asking, keys in the browser bundle, screens with no error state, backups nobody restored, and readiness claimed without proof. |
-| [Charts and diagrams](dataviz.md) | 19 | Charts left on library defaults or crowded with decoration, and diagrams that are identical boxes joined by glowing arrows. |
-| [Slides](slides.md) | 15 | Decks made of bullet walls, topic titles and stock layouts. |
-| [Images](images.md) | 9 | Generated images with the familiar sheen, and field guides for spotting them. |
-| [Video and motion](video.md) | 12 | Generated video and motion graphics, and skills that give them direction. |
-| [Agent reply style](chat-style.md) | 16 | Prompts and output styles that make an agent's replies short and direct. |
-| [Measurement](measurement.md) | 18 | Tools that count slop: over-represented phrases, scores, samplers and benchmarks. Use them to check whether a rule changes anything. |
+| [Writing](writing.md) | 42 | Prose that reads as machine-written: stock vocabulary, formula sentences, inflated significance, chat filler. |
+| [Documentation](docs.md) | 14 | READMEs and guides that read as generated: a wall of badges, emoji on every heading, a features list with no example, and pages that describe the code instead of the reader's task. |
+| [Code](code.md) | 23 | Agent-written code that is larger than the task: speculative abstractions, swallowed errors, comments that restate the line, tests that assert nothing. |
+| [Interface design](design.md) | 39 | Sites and apps with the default generated look: the same gradients, fonts, card grids and motion on every page. |
+| [UI kits and design systems](ui-kits.md) | 61 | The component libraries, CSS frameworks, design systems, icon sets and typefaces agents build with. Most look generic only because nobody changes the defaults, so each verdict names the defaults to change. |
+| [Shipping and launch](shipping.md) | 30 | Apps an agent calls finished before they are: routes that never check who is asking, keys in the browser bundle, screens with no error state, backups nobody restored, and readiness claimed without proof. |
+| [Charts and diagrams](dataviz.md) | 23 | Charts left on library defaults or crowded with decoration, and diagrams that are identical boxes joined by glowing arrows. |
+| [Slides](slides.md) | 17 | Decks made of bullet walls, topic titles and stock layouts. |
+| [Images](images.md) | 11 | Generated images with the familiar sheen, and field guides for spotting them. |
+| [Video and motion](video.md) | 16 | Generated video and motion graphics, and skills that give them direction. |
+| [Agent reply style](chat-style.md) | 18 | Prompts and output styles that make an agent's replies short and direct. |
+| [Measurement](measurement.md) | 22 | Tools that count slop: over-represented phrases, scores, samplers and benchmarks. Use them to check whether a rule changes anything. |
 | [Defences](defences.md) | 21 | For people on the receiving end: triage for low-effort pull requests, blocklists and filters. |
 
 ## Best known

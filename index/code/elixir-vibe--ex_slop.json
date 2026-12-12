@@ -1,0 +1,20 @@
+{
+  "repo": "elixir-vibe/ex_slop",
+  "domain": "code",
+  "kind": "linter",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Credo plugin for Elixir that checks generated code for broad rescues, needless collection passes, queries in loops and comments that narrate each step.",
+  "verdict": "The query check spots Repo calls inside anonymous functions passed to Enum.map. It can miss a query hidden behind a named helper.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 180,
+    "pushed": "2026-09-22",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "phazurlabs/sumi",
+  "domain": "design",
+  "kind": "skill-pack",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Sumi measures type, spacing and colour on reference sites, then asks a critic to grade a proposed interface alongside the strongest reference.",
+  "verdict": "The comparison flags layouts too close to a single source, but the routing tests check which skill loads and leave the visual judgement to the reviewer.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 66,
+    "pushed": "2026-11-25",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

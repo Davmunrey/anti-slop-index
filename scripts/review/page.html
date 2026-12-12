@@ -1,91 +1,60 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Review a draft · Anti-Slop Index</title>
-<meta name="description" content="Check writing in 32 languages, code, interface markup and prompts in your browser. Inspect each rule and compare edits offline.">
-<link rel="canonical" href="https://davmunrey.github.io/anti-slop-index/review/">
-<meta property="og:title" content="Review a draft · Anti-Slop Index">
-<meta property="og:description" content="See the patterns in a draft. Compare revisions privately in your browser.">
-<meta property="og:image" content="https://davmunrey.github.io/anti-slop-index/social-preview.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:,">
-<style>$css</style>
-</head>
-<body>
-<a href="#draft" class="skip">Skip to draft</a>
-<div class="wrap">
-<header class="mast">
-<a class="brand" href="https://davmunrey.github.io/anti-slop-index/">$mark Anti-Slop Index</a>
-<nav>
-<a href="https://davmunrey.github.io/anti-slop-index/directory/">Directory</a>
-<a href="https://davmunrey.github.io/anti-slop-index/compare/">Blind comparison</a>
-<a href="$repo/tree/HEAD/scorer">Python scorer</a>
-<a href="https://davmunrey.github.io/anti-slop-index/skills/">Skills</a>
-</nav>
-</header>
-<main>
-<section class="intro">
-<h1>Review a draft</h1>
-<p>Click an underlined phrase to inspect it. Set a baseline to compare your edits as you type.</p>
-</section>
+$start$intro
 <noscript>Enable JavaScript to run the rules locally, or use the Python scorer.</noscript>
-<section class="work">
+<section class="work paper" aria-label="Draft editor">
 <div class="left">
 <div class="bar">
-<label for="domain">Rules</label>
-<select id="domain"></select>
-<button id="sample">Load example</button>
+<label class="sr" for="domain">Rules</label>
+<select id="domain" class="field"></select>
+<button id="sample" class="text-action">Load example</button>
 </div>
-<div class="sheet">
-<label class="sr" for="draft">Draft</label>
+<div class="draft-meta">
+<label for="draft">Draft</label>
+<span id="count"></span><span id="quickScore" aria-hidden="true"></span>
+<button id="clear" class="text-action">Clear</button>
+</div>
 <div class="editor">
 <div id="marks" aria-hidden="true"></div>
 <textarea id="draft" placeholder="Paste or type here…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="privacy"></textarea>
 </div>
-<div class="sheet-foot">
-<span id="count"></span><span id="quickScore" aria-hidden="true"></span>
-<button id="clear">Clear</button>
-</div>
-</div>
-<div class="buttons">
-<button id="pin" class="primary" disabled>Set baseline</button>
-<button id="restore" hidden>Restore baseline</button>
-<button id="drop" hidden>Forget baseline</button>
-<button id="card" disabled>Share results</button>
-<button id="export" disabled>Download JSON</button>
-</div>
-<p class="small" id="privacy">Your draft stays in this tab. Reports omit excerpts. Leaving or reloading this page clears both versions.</p>
 <p id="alert" role="alert"></p>
+<div class="buttons">
+<button id="pin" class="action" disabled>Set baseline</button>
+<button id="restore" class="action" hidden>Restore baseline</button>
+<button id="drop" class="text-action" hidden>Forget baseline</button>
+<button id="card" class="secondary" disabled>Share results</button>
+</div>
 </div>
 <div class="right">
-<div class="bar summary"><h2>Review</h2><output id="summary" aria-live="polite"></output></div>
-<p id="delta" hidden></p>
-<div class="tabs" role="group" aria-label="View" id="tabs">
+<div class="bar">
+<div class="segmented" role="group" aria-label="View" id="tabs">
 <button id="hits" aria-pressed="true">Findings</button>
 <button id="diff" aria-pressed="false" hidden>Changes</button>
 <button id="catalog" aria-pressed="false">All rules</button>
 </div>
+</div>
+<div class="summary"><h2>Review</h2><output id="summary" aria-live="polite"></output></div>
+<p id="delta" hidden></p>
 <div id="searchBox" hidden>
 <label for="search" class="sr">Search by rule ID, title or source</label>
-<input placeholder="Search by ID, title or source" type="search" id="search" autocomplete="off">
+<input class="field" placeholder="Search by ID, title or source" type="search" id="search" autocomplete="off">
 <span class="small" id="nRules" role="status"></span>
 </div>
 <div id="list"></div>
 </div>
+<div class="report">
+<p class="small" id="privacy">Your draft stays in this tab. Reports omit excerpts. Leaving or reloading this page clears both versions.</p>
+<button id="export" class="text-action" disabled>Download JSON</button>
+</div>
 </section>
 <details class="guide">
 <summary>How to read the score</summary>
-<p>A match is a reason to take a second look. Keep the phrase if it works. A score cannot identify an author, verify a claim or judge quality.</p><p>Each rule subtracts its allowance for the length of the draft, then multiplies the remaining hits by its weight. The score is the sum per 1,000 words or 100 nonblank lines. Short drafts use a minimum of 200 words or 20 lines. Notices carry no points.</p>
-<p>Choose one rule set at a time. Changing it also scores the baseline again. The editor marks up to 20 examples per rule and counts every hit. For large files, automatic language selection or a CI decision, use Python. Browser and Python Unicode handling can differ.</p>
+<p>An underline marks the words that triggered a rule. The editor leaves the wording up to you. If you remove a phrase, check the words on either side, the punctuation and the capitalization. Keep the phrase if it works. A score cannot identify an author, verify a claim or judge quality.</p>
+<p>Each rule subtracts its allowance for the length of the draft, then multiplies the remaining hits by its weight. The score is the sum per 1,000 words or 100 nonblank lines. Short drafts use a minimum of 200 words or 20 lines. Notices carry no points.</p>
+<p>Choose one rule set at a time. Changing it also scores the baseline again. The editor marks up to 20 examples per rule and counts every hit. For large files, automatic language selection or a CI decision, use <a href="$repo/tree/HEAD/scorer">the Python scorer</a>. Browser and Python Unicode handling can differ.</p>
 <p><a href="$repo/issues/new?template=false-positive.yml">Report a false positive</a></p>
+<p class="small">$credit</p>
 </details>
-</main>
-<footer class="small">$credit <a href="$repo/blob/HEAD/LICENSE-CODE">Apache 2.0</a></footer>
-</div>
+$footer
 <!-- slop-ignore-start: raw rule definitions -->
 <script id="data" type="application/json">$rules</script>
 <script id="worker" type="application/json">$worker</script>

@@ -1,0 +1,20 @@
+{
+  "repo": "quzhi-ai/tufte-viz",
+  "domain": "dataviz",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A chart design skill with separate layouts for phone reading, projected slides, dense desktop reports and portrait cards.",
+  "verdict": "The layout notes spell out what to move or drop when a chart changes format, with HTML examples you can inspect at actual size.",
+  "evidence": "examples",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 12,
+    "pushed": "2026-05-24",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

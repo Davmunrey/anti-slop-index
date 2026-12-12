@@ -1,0 +1,21 @@
+{
+  "repo": "tabler/tabler",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Tabler provides Bootstrap dashboard layouts, responsive tables and Sass components for admin interfaces.",
+  "verdict": "Its mobile table layout hides the header row, so each cell needs a data-label if readers are to tell which number belongs to which column.",
+  "make_it_yours": "Tune $table-cell-padding-y to the number of rows people compare and set $card-box-shadow to none for a flatter table view.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 42249,
+    "pushed": "2026-12-12",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

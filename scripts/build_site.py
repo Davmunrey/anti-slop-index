@@ -24,6 +24,7 @@ from common import (REPO_URL, ROOT, RULES_DIR, SKILLS_DIR, entry_name, entry_url
 sys.path.insert(0, str(ROOT / "scorer"))
 import slop_score  # noqa: E402
 
+from site_frame import BASE_CSS, MARK, asset, footer, intro, start  # noqa: E402
 import compare_page  # noqa: E402
 import review_page  # noqa: E402
 import examples  # noqa: E402
@@ -31,7 +32,6 @@ import skill_picker  # noqa: E402
 
 DOCS = ROOT / "docs"
 ASSETS = ROOT / "assets"
-SITE_URL = "https://davmunrey.github.io/anti-slop-index/"
 COPIED = ["favicon.svg", "social-preview.png"]   # assets the page links to
 TIER_ORDER = {"core": 0, "notable": 1, "niche": 2}
 LANGUAGES = {"en": "English", "cs": "Czech", "zh": "Chinese", "zh-TW": "Traditional Chinese",
@@ -45,59 +45,12 @@ CREDIT = ("Based on Anti-Slop Index by Davmunrey and contributors "
 DELE = ('<svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false">'
         '<path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg>')
 
-MARK = ('<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">'
-        '<rect class="mark-ink" x="3" y="36" width="38" height="18" rx="1.5"/>'
-        '<path class="mark-cut" d="M1 45H36C48 45 56 36 56 25C56 15 44 13 43 23C42 32 50 37 60 33"/>'
-        '</svg>')
-
-# The tokens and the masthead, shared with the comparison page.
-BASE_CSS = """
-:root{--paper:#fff;--ink:#16181d;--red:#e5321b;--red-text:#c4260f;--blue:#1f49b6;--grey:#6b7078;
---rule:#d9dbdf;--tint:#f5f6f7;
---strike:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='%23e5321b'/%3E%3C/svg%3E");
---text:system-ui,-apple-system,"Segoe UI","Noto Sans",sans-serif;
---mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
-@media (prefers-color-scheme:dark){:root{--paper:#111317;--ink:#e9eaec;--red-text:#f04a32;
---blue:#8fb0ff;--grey:#9ca2aa;--rule:#2e323a;--tint:#191c21}}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{color-scheme:light dark;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 var(--text)}
-.wrap{max-width:92rem;margin:0 auto;padding:0 clamp(1rem,4vw,3.5rem) 4rem}
-a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.18em}
-a:hover{text-decoration-thickness:2px}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.skip{position:absolute;left:-999rem}
-.skip:focus{left:1rem;top:1rem;background:var(--paper);padding:.5rem .75rem;z-index:1}
-code,pre,kbd{font-family:var(--mono);font-size:.875em}
-pre{margin:.6rem 0 1.1rem;padding:.8rem 1rem;background:var(--tint);border-radius:2px;overflow:auto;
-line-height:1.5;font-size:.8125rem}
-pre b{font-weight:inherit;color:var(--red-text)}
-h1,h2,h3,p{margin:0}
-h2{font-size:1.6rem;line-height:1.2;font-weight:650;letter-spacing:-.012em;margin:0 0 .7rem}
-p+p{margin-top:.7rem}
-.small{font-size:.8125rem;color:var(--grey)}
-.small code,.legend code{font-size:.75rem}
-pre code{font-size:inherit}
-
-.mast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem 2rem;
-padding:1.1rem 0 .9rem;border-bottom:1px solid var(--rule)}
-.brand{display:flex;align-items:center;gap:.55rem;font-size:1.2rem;font-weight:650;letter-spacing:-.01em}
-.brand svg{width:2.5rem;height:2.5rem;flex:none;margin-top:-.55rem}
-.mark-ink{fill:var(--ink)}
-.mark-cut{fill:none;stroke:var(--red);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
-.mast nav{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:.9375rem}
-"""
-
-def asset(name):
-    return (ROOT / "scripts" / name).read_text(encoding="utf-8")
-
-
 JS = r"""
 (function(){
 'use strict';
 const byId=id=>document.getElementById(id);
 const tools=byId('tools'), q=byId('q'), all=byId('open-all'), saved=byId('saved');
+const recent=byId('recent'), latest=recent.dataset.date;
 const fields={q,area:byId('area'),kind:byId('kind'),order:byId('order'),
   evidence:byId('evidence'),license:byId('license-filter'),language:byId('language'),tier:byId('tier')};
 const items=Array.from(document.querySelectorAll('.entry'));
@@ -106,7 +59,7 @@ const key='anti-slop-index:bookmarks:v1';
 const link=item=>item.querySelector('.name');
 const id=item=>link(item).getAttribute('href');
 const known=new Set(items.map(id));
-let bookmarks=new Set(), savedOnly=false, editing=false;
+let bookmarks=new Set(), savedOnly=false, added='', editing=false;
 function noStorage(){
   byId('storage-note').textContent='Storage unavailable. Export bookmarks before leaving this page.';
 }
@@ -125,6 +78,10 @@ function updateButtons(){
   byId('saved-count').textContent=bookmarks.size;
   byId('export').hidden=!bookmarks.size;
   saved.setAttribute('aria-pressed',String(savedOnly));
+  recent.setAttribute('aria-pressed',String(!!added));
+  byId('everything').setAttribute('aria-pressed',String(!savedOnly&&!added));
+  recent.title='Added '+(added||latest);
+  recent.textContent=added&&added!==latest?added:'Latest ('+recent.dataset.count+')';
 }
 function toggle(item){
   const url=id(item);
@@ -174,6 +131,7 @@ function fragment(target='index'){
   for(const [name,input] of Object.entries(fields)){
     if(input.value) params.set(name,input.value);
   }
+  if(added) params.set('added',added);
   const suffix=params.toString();
   return '#'+target+(suffix?'?'+suffix:'');
 }
@@ -185,7 +143,7 @@ function filter(resetNotes=true){
   let shown=0;
   for(const item of items){
     const data=item.dataset;
-    const ok=(!savedOnly||bookmarks.has(id(item)))&&
+    const ok=(!savedOnly||bookmarks.has(id(item)))&&(!added||data.added===added)&&
       (!lang||data.languages.split(' ').includes(lang))&&
       exact.every(k=>data[k]===fields[k].value)&&words.every(w=>data.text.includes(w));
     item.hidden=!ok;
@@ -202,6 +160,8 @@ function filter(resetNotes=true){
   }
   byId('count').textContent=(shown===items.length?'':shown+' of ')+items.length+' entries';
   byId('empty').hidden=shown>0;
+  byId('results').hidden=shown===0;
+  byId('reset').hidden=!savedOnly&&!added&&!Object.values(fields).some(field=>field.value);
   byId('empty').textContent=savedOnly&&!bookmarks.size?
     'No bookmarks yet. Turn off Saved and use the bookmark beside an entry.':
     'No entries match. Try fewer words or reset the filters.';
@@ -222,6 +182,7 @@ function restore(){
   editing=false;
   const [target,query]=location.hash.slice(1).split('?');
   if(target&&target!=='index'&&!target.startsWith('area-')){
+    if(target==='license'||target==='left-out') byId(target).open=true;
     updateButtons();
     return;
   }
@@ -231,6 +192,7 @@ function restore(){
     if(input.selectedIndex===-1) input.selectedIndex=0;
   }
   savedOnly=Boolean(history.state&&history.state.savedOnly);
+  added=!savedOnly&&items.some(item=>item.dataset.added===params.get('added'))?params.get('added'):'';
   byId('message').textContent='';
   updateButtons();
   sort();
@@ -293,19 +255,24 @@ document.addEventListener('keydown',event=>{
 all.addEventListener('click',()=>{
   const on=all.getAttribute('aria-pressed')!=='true';
   all.setAttribute('aria-pressed',String(on));
-  all.textContent=on?'Restore default notes':'Open all notes';
+  all.textContent=on?'Restore Default Notes':'Open All Notes';
   filter();
 });
-saved.addEventListener('click',()=>{
-  savedOnly=!savedOnly;
+function selectCollection(bookmarked, date){
+  savedOnly=bookmarked;
+  added=date;
   updateButtons();
   change();
-});
+}
+saved.addEventListener('click',()=>selectCollection(!savedOnly,''));
+recent.addEventListener('click',()=>selectCollection(false,added?'':latest));
+byId('everything').addEventListener('click',()=>selectCollection(false,''));
 byId('export').addEventListener('click',exportNotes);
 byId('share').addEventListener('click',share);
 byId('reset').addEventListener('click',()=>{
   for(const input of Object.values(fields)) input.value='';
   savedOnly=false;
+  added='';
   updateButtons();
   sort();
   change();
@@ -368,7 +335,7 @@ def entry_item(entry: dict, order: int, area_title: str) -> str:
              f'{stars}</span>') if stars else ""
     tier = esc(entry["tier"])
     return (f'<li class="entry {tier}" data-kind="{esc(entry["kind"])}" data-area="{esc(entry["domain"])}" '
-            f'data-tier="{tier}" data-languages="{esc(" ".join(languages))}" '
+            f'data-added="{esc(entry["added"])}" data-tier="{tier}" data-languages="{esc(" ".join(languages))}" '
             f'data-license="{esc(entry["license"])}" data-evidence="{esc(entry["evidence"])}" '
             f'data-stars="{stats.get("stars") or 0}" data-i="{order}" data-text="{esc(text)}">'
             f'<div class="head"><a class="name" href="{esc(url)}">{esc(name)}</a>{count}</div>'
@@ -395,17 +362,15 @@ def index_html() -> tuple[str, dict]:
                                      -((e.get("stats") or {}).get("stars") or 0), entry_name(e).lower()))
         links = []
         if (SKILLS_DIR / f"anti-slop-{domain['id']}" / "SKILL.md").exists():
-            links.append(f'distilled skill <a href="{REPO_URL}/blob/HEAD/skills/anti-slop-{domain["id"]}/SKILL.md">'
-                         f'<code>anti-slop-{domain["id"]}</code></a>')
+            links.append(f'<a href="../skills/#skill-{domain["id"]}">Read the skill</a>')
         if (RULES_DIR / f"{domain['id']}.json").exists():
-            links.append(f'scorer rules <a href="{REPO_URL}/blob/HEAD/scorer/rules/{domain["id"]}.json">'
-                         f'<code>{domain["id"]}.json</code></a>')
-        ours = f'<p class="blurb">Ours: {" and ".join(links)}.</p>' if links else ""
+            links.append(f'<a href="{REPO_URL}/blob/HEAD/scorer/rules/{domain["id"]}.json">View rules</a>')
+        ours = f'<p class="related">{"".join(links)}</p>' if links else ""
         items = "\n".join(entry_item(e, i, domain["title"]) for i, e in enumerate(mine))
         sections.append(
             f'<section class="area" tabindex="-1" id="area-{esc(domain["id"])}">\n'
-            f'<h3>{esc(domain["title"])}<span class="dots"></span><span class="n">{len(mine)}</span>'
-            f'<a class="back" href="#index" hidden>Filters</a></h3>\n'
+            f'<h2 class="serif">{esc(domain["title"])}<span class="n">{len(mine)}</span>'
+            f'<a class="back" href="#index" hidden>Filters</a></h2>\n'
             f'<p class="blurb">{esc(domain["blurb"])}</p>{ours}\n'
             f'<ol class="entries">\n{items}\n</ol>\n</section>')
         nav.append(f'<li id="nav-area-{esc(domain["id"])}"><a href="#area-{esc(domain["id"])}">{esc(domain["title"])}</a>'
@@ -413,7 +378,9 @@ def index_html() -> tuple[str, dict]:
     kinds = sorted({e["kind"] for e in entries})
     languages = {code for entry in entries for code in entry.get("languages", ["en"])}
     licenses = sorted({entry["license"] for entry in entries}, key=lambda v: (v.casefold(), v))
+    latest = max(e["added"] for e in entries)
     facts = {
+        "latest": latest, "latest_count": sum(e["added"] == latest for e in entries),
         "entries": len(entries), "areas": len(used),
         "checked": max(((e.get("stats") or {}).get("checked", "") for e in entries), default=""),
         "area_options": "".join(f'<option value="{esc(d["id"])}">{esc(d["title"])}</option>' for d in used),
@@ -427,57 +394,6 @@ def index_html() -> tuple[str, dict]:
     return "\n".join(sections), facts
 
 
-def start(title, description, area="", css=""):
-    prefix = "../" if area else ""
-    route = f"{area}/" if area else ""
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)}</title>
-<meta name="description" content="{esc(description)}">
-<meta name="color-scheme" content="light dark">
-<link rel="canonical" href="{SITE_URL}{route}">
-<link rel="icon" href="{prefix}favicon.svg" type="image/svg+xml">
-<meta property="og:type" content="website">
-<meta property="og:title" content="{esc(title)}">
-<meta property="og:description" content="{esc(description)}">
-<meta property="og:url" content="{SITE_URL}{route}">
-<meta property="og:image" content="{SITE_URL}social-preview.png">
-<meta name="twitter:card" content="summary_large_image">
-<style>{BASE_CSS}{asset("navigation.css")}{css}</style>
-</head>
-<body class="{area or 'home'}">
-<a class="skip" href="#content">Skip to content</a>
-<div class="wrap">
-<header class="mast">
-<a class="brand" href="{prefix or './'}">{MARK}Anti-Slop Index</a>
-<nav aria-label="Main">
-<a href="{prefix}skills/">Skills</a>
-<a href="{prefix}directory/">Directory</a>
-<a href="{prefix}review/">Editor</a>
-<a href="{prefix}compare/">Compare</a>
-<a href="{REPO_URL}">GitHub <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
-<path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
-</nav>
-</header>
-<main id="content">
-"""
-
-
-def footer():
-    return f"""</main>
-<footer class="foot">
-<span>Anti-Slop Index · <a href="{REPO_URL}/blob/HEAD/LICENSE">CC BY 4.0</a> /
-<a href="{REPO_URL}/blob/HEAD/LICENSE-CODE">Apache 2.0</a></span>
-<a href="{REPO_URL}/blob/HEAD/scorer/README.md">CLI guide</a>
-<a href="{REPO_URL}/tree/HEAD/evals">Evaluations</a>
-<a href="{REPO_URL}/tree/HEAD/i18n">Translations</a>
-<a href="{REPO_URL}/issues/new/choose">Feedback</a>
-</footer></div>"""
-
-
 def build() -> str:
     page = start("Anti-Slop Index · Cut the AI slop",
                  "Install nine editing skills for AI agents or check a draft in your browser. "
@@ -487,9 +403,9 @@ def build() -> str:
 <h1>Cut the AI <span class="inked">slop.<svg aria-hidden="true" viewBox="0 0 320 128" fill="none" preserveAspectRatio="none">
 <path pathLength="1" d="M5 84 Q102 74 223 73 C274 73 292 57 294 34 C295 1 257 1 259 32 C261 53 280 60 313 47"/>
 </svg></span></h1>
-<p>Nine free skills for AI agents that cut filler from writing, code, and design.</p>
+<p>Check a draft in your browser or install nine free skills for your AI agent.</p>
 <div class="install">
-<a class="primary" href="review/#blank"><span id="start">Check a Draft</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></a>
+<a class="primary action" href="review/#blank"><span id="start">Check a Draft</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></a>
 <button type="button" class="command" aria-label="Copy install command" disabled>
 <code>npx skills add Davmunrey/anti-slop-index</code>
 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -510,8 +426,9 @@ def build() -> str:
 
 
 def skills():
-    page = start("Skills · Anti-Slop Index", "Read, copy or download the nine editing skills.", "skills")
-    return page + f"""<section id="skills">
+    page = start("Skills · Anti-Slop Index", "Read, copy or download the nine editing skills.", "skills", skill_picker.CSS)
+    return page + f"""{intro("Choose a", "skill.", "Read the instructions, copy them into a chat, or download the file for your project.")}
+<section id="skills">
 {skill_picker.build()}
 </section>
 {footer()}
@@ -524,39 +441,47 @@ def directory():
     page = start("Directory · Anti-Slop Index", "Search reviewed tools, bookmark your picks and "
                  "export a reading list.", "directory", asset("directory.css"))
     return page + f"""
-<section class="index" id="index">
-<h1>Search the index</h1>
-<p>{facts["entries"]} entries in {facts["areas"]} areas. Start with the picks in bold. <a href="{REPO_URL}/issues/new/choose">Suggest a correction</a> or save a shortlist. Star counts as of {facts["checked"]}.</p>
+{intro("Explore the", "index.", f'Search {facts["entries"]} entries across {facts["areas"]} areas. Save your picks and share a shortlist.')}
+<section class="index paper" id="index" aria-label="Repository directory">
 <form class="tools" id="tools" hidden autocomplete="off" role="search" aria-label="Index">
-<div class="fields">
-<label class="search">Search repositories and notes
-<input id="q" type="search" maxlength="256" spellcheck="false" aria-keyshortcuts="Alt+/" placeholder="Try a name or topic"></label>
-<label>Area <select id="area"><option value="">All areas</option>{facts["area_options"]}</select></label>
-<label>Kind <select id="kind"><option value="">All kinds</option>{facts["kind_options"]}</select></label>
-<label>Order within areas <select id="order"><option value="">Read first, then stars</option><option value="stars">Stars</option><option value="name">Name</option></select></label>
+<div class="toolbar">
+<div role="group" aria-label="Collection" class="segmented">
+<button type="button" id="everything" aria-pressed="true">All</button>
+<button type="button" id="recent" data-date="{facts["latest"]}" data-count="{facts["latest_count"]}"
+title="Added {facts["latest"]}" aria-pressed="false">Latest ({facts["latest_count"]})</button>
+<button type="button" id="saved" aria-pressed="false">Saved (<span id="saved-count">0</span>)</button>
 </div>
-<details id="more"><summary>More filters<span id="active"></span></summary>
+<div class="commands">
+<button class="secondary" type="button" id="export" hidden>Export Saved</button>
+<button class="action" type="button" id="share">Copy Search Link</button>
+</div>
+</div>
+<label id="share-link" hidden>Copy this search link <input class="field" readonly></label>
 <div class="fields">
-<label>Evidence <select id="evidence"><option value="">Any level</option>{facts["evidence_options"]}</select></label>
-<label>License <select id="license-filter"><option value="">All licenses</option>{facts["license_options"]}</select></label>
-<label>Language <select id="language"><option value="">All languages</option>{facts["language_options"]}</select></label>
-<label>Reading order <select id="tier"><option value="">All entries</option>{facts["tier_options"]}</select></label>
+<label class="search">Search
+<input class="field" id="q" type="search" maxlength="256" spellcheck="false" aria-keyshortcuts="Alt+/" placeholder="Try a name or topic"></label>
+<label>Area <select class="field" id="area"><option value="">All areas</option>{facts["area_options"]}</select></label>
+<label>Kind <select class="field" id="kind"><option value="">All kinds</option>{facts["kind_options"]}</select></label>
+<label>Sort by <select class="field" id="order"><option value="">Recommended</option><option value="stars">Stars</option><option value="name">Name</option></select></label>
+</div>
+<details id="more"><summary class="text-action">More filters<span id="active"></span></summary>
+<div class="fields">
+<label>Evidence <select class="field" id="evidence"><option value="">Any level</option>{facts["evidence_options"]}</select></label>
+<label>License <select class="field" id="license-filter"><option value="">All licenses</option>{facts["license_options"]}</select></label>
+<label>Language <select class="field" id="language"><option value="">All languages</option>{facts["language_options"]}</select></label>
+<label>Reading order <select class="field" id="tier"><option value="">All entries</option>{facts["tier_options"]}</select></label>
 </div>
 <p class="small">Evidence shows the strongest check we found. An eval compares output with and without the tool. A benchmark provides a published test set.</p>
 </details>
 <div class="actions">
-<output id="count" for="q area kind evidence license-filter language tier saved" aria-live="polite"></output>
-<button type="button" id="reset">Reset filters</button>
-<button type="button" id="open-all" aria-pressed="false">Open all notes</button>
-<button type="button" id="share">Copy search link</button>
-<button type="button" id="saved" aria-pressed="false">Saved (<span id="saved-count">0</span>)</button>
-<button type="button" id="export" hidden>Export all saved as Markdown</button>
+<button type="button" class="text-action" id="reset">Reset Filters</button>
+<button type="button" class="text-action" id="open-all" aria-pressed="false">Open All Notes</button>
+<output id="count" for="q area kind evidence license-filter language tier saved recent" aria-live="polite"></output>
 </div>
-<p class="small"><span id="storage-note">Bookmarks stay in this browser.</span> Search links leave them out. <kbd>Alt</kbd> + <kbd>/</kbd> focuses search. <span id="message" role="status"></span></p>
-<label id="share-link" hidden>Copy this search link <input readonly></label>
+<p class="small"><span id="storage-note">Bookmarks stay in this browser.</span> Search links exclude bookmarks. <kbd>Alt</kbd> + <kbd>/</kbd> focuses search. <span id="message" role="status"></span></p>
 <p id="empty" class="empty" hidden></p>
 </form>
-<div class="catalogue">
+<div class="catalogue" id="results">
 <ul class="areas">
 {facts["nav"]}
 </ul>
@@ -564,21 +489,23 @@ def directory():
 <div class="catalogue-body">{sections}</div>
 <!-- slop-ignore-end -->
 </div>
+<p class="small directory-note">Bold names mark our first picks. Star counts last checked on {facts["checked"]}.
+<a href="{REPO_URL}/issues/new/choose">Suggest a correction</a></p>
 </section>
 
 <div class="pair">
-<section id="left-out">
-<h2>What is left out</h2>
+<details id="left-out">
+<summary>What we leave out</summary>
 <p>Tools built to get past AI detectors, plagiarism checkers or watermarks are not listed. Writing well and hiding authorship are different goals.</p>
 <p>Copies and re-uploads are not listed while the original exists. The reading notes in <a href="{REPO_URL}/tree/HEAD/research">research/</a> name the ones we found and say why each was dropped.</p>
 <p>General-purpose linters are not listed either, although they catch a large share of code slop. Before reaching for anything here, turn on the linter and type checker your language already has.</p>
-</section>
-<section id="license">
-<h2>License and credit</h2>
+</details>
+<details id="license">
+<summary>License and credit</summary>
 <p>Content (the index, skills, rule sets, prompts and notes) is licensed under <a href="{REPO_URL}/blob/HEAD/LICENSE">CC BY 4.0</a>. Code is licensed under <a href="{REPO_URL}/blob/HEAD/LICENSE-CODE">Apache 2.0</a>. Both require credit. If you copy, republish, translate, bundle or adapt anything here, show this where your readers will see it:</p>
 <blockquote><p id="credit">{esc(CREDIT)}</p></blockquote>
 <p>You owe no credit for text, code or designs you produce while using the skills or the scorer. The repositories in the index belong to their authors and keep their own licenses.</p>
-</section>
+</details>
 </div>
 {footer()}
 <script>{JS}</script>

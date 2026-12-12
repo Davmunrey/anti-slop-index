@@ -1,0 +1,20 @@
+{
+  "repo": "gabelul/pixelslop",
+  "domain": "design",
+  "kind": "scanner",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "PixelSlop uses Playwright to inspect a page at three sizes for oversized headings, missing images, clipped text and body copy pressed against the edge.",
+  "verdict": "Its clipping check skips deliberate ellipses and line limits, which helps keep long labels on small screens from drowning out actual layout faults.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 10,
+    "pushed": "2026-08-25",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

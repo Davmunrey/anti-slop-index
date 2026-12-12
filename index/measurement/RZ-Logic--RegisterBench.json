@@ -1,0 +1,20 @@
+{
+  "repo": "RZ-Logic/RegisterBench",
+  "domain": "measurement",
+  "kind": "benchmark",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Tests writing rules on financial filings and on drafts with stock phrases inserted by hand, reporting how many insertions each tool finds.",
+  "verdict": "One quoted passage earns credit for at most one insertion. The separate count of flags on real filings shows how much review work a strict rule creates.",
+  "evidence": "benchmark",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 2,
+    "pushed": "2026-11-13",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "alvinindra/bahasa-skills",
+  "domain": "writing",
+  "kind": "skill-pack",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "id"
+  ],
+  "summary": "Indonesian writing skills and a Python checker that flags shifts in how a writer addresses the reader, stock openings and vague attributions.",
+  "verdict": "The authors publish all 24 drafts from an eight-prompt trial. Their checker found fewer issues with the skill, but the differences were too small to draw a firm conclusion.",
+  "evidence": "evals",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 68,
+    "pushed": "2026-11-22",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

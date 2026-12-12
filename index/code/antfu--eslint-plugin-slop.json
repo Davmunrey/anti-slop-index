@@ -1,0 +1,20 @@
+{
+  "repo": "antfu/eslint-plugin-slop",
+  "domain": "code",
+  "kind": "linter",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "ESLint plugin for JavaScript and TypeScript that flags thin wrappers, needless type aliases and chains of type assertions.",
+  "verdict": "The wrapper check skips exported functions and counts outside references. Its default minimum of five can flag a useful local helper with four callers.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 136,
+    "pushed": "2026-09-03",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anti-Slop Index · Cut the AI slop</title>
 <meta name="description" content="Install nine editing skills for AI agents or check a draft in your browser. See each phrase the rules flag and compare your edits.">
@@ -25,8 +26,8 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{color-scheme:light dark;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 var(--text)}
-.wrap{max-width:92rem;margin:0 auto;padding:0 clamp(1rem,4vw,3.5rem) 4rem}
+body{margin:0;background:var(--bg-grouped);color:var(--ink);font:1rem/1.55 var(--text);letter-spacing:-.015em}
+.wrap{max-width:76rem;margin:0 auto;padding:env(safe-area-inset-top) clamp(1rem,4vw,3.5rem) 0}
 a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.18em}
 a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -44,7 +45,7 @@ p+p{margin-top:.7rem}
 pre code{font-size:inherit}
 
 .mast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem 2rem;
-padding:1.1rem 0 .9rem;border-bottom:1px solid var(--rule)}
+padding:.75rem 0}
 .brand{display:flex;align-items:center;gap:.55rem;font-size:1.2rem;font-weight:650;letter-spacing:-.01em}
 .brand svg{width:2.5rem;height:2.5rem;flex:none;margin-top:-.55rem}
 .mark-ink{fill:var(--ink)}
@@ -56,8 +57,6 @@ padding:1.1rem 0 .9rem;border-bottom:1px solid var(--rule)}
 @media(prefers-color-scheme:dark){
 :root{--label-2:#b5b5bf;--bg:#1c1c1e;--bg-grouped:#09090b;--fill:#303036;--selected:#505057}
 }
-.wrap{max-width:76rem;padding-bottom:0}
-.mast{padding:.75rem 0}
 a.brand{color:inherit;text-decoration:none;letter-spacing:-.04em;min-height:44px}
 .mast nav{align-items:center;gap:0 1.65rem;font-size:.925rem}
 .mast nav a,.foot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
@@ -84,28 +83,76 @@ border-top:1px solid var(--rule);font-size:.84rem;color:var(--label-2);margin-to
 .mast nav a:last-child{position:static}
 .mast nav{justify-content:flex-start}
 }
-@container (max-width:18rem){
+@container (max-width:17rem){
 .mast nav a:last-child{position:static}
 .mast nav{justify-content:flex-start}
 }
+
+
+/* Shared paper, actions and type for the five views. */
+:root{--serif:ui-serif,"New York",Georgia,"Times New Roman",serif;
+--soft-shadow:0 10px 32px rgb(20 20 30 / .045),0 2px 6px rgb(20 20 30 / .02)}
+.mast a[aria-current="page"]{font-weight:680;text-decoration:underline;text-underline-offset:.45em;
+text-decoration-thickness:2px}
+a:active{opacity:.75}
+.serif{font-family:var(--serif)}
+.page-intro{text-align:center;padding:clamp(1.7rem,4svh,3.8rem) 0 clamp(2rem,4.6svh,3.5rem)}
+.page-intro h1{font-size:clamp(3.35rem,6.1vw,5.75rem);letter-spacing:-.06em;line-height:1.08;font-weight:680}
+.page-intro p{max-width:40em;margin:1.3rem auto 0;color:var(--label-2);text-wrap:balance;
+font-size:clamp(1.0625rem,1.36vw,1.2rem);line-height:1.42;letter-spacing:-.02em}
+.inked{position:relative;display:inline-block;font:italic 1.12em/.85 var(--serif);
+letter-spacing:-.06em;padding-right:.25em}
+.inked svg{position:absolute;width:115%;height:.5em;left:-3%;bottom:-.21em;pointer-events:none;overflow:visible}
+.inked path{stroke:var(--red);stroke-width:3.75;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1}
+.paper{background:var(--bg);border:1px solid var(--rule);border-radius:1.65rem;box-shadow:var(--soft-shadow)}
+.action,.secondary,.text-action{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+min-height:44px;min-width:44px;border:0;text-decoration:none;letter-spacing:-.012em;font:600 .94rem/1.3 var(--text);
+padding:.65rem 1.2rem;border-radius:4rem;text-align:center;overflow-wrap:anywhere;cursor:pointer}
+.action{color:var(--paper);background:var(--label)}
+.action:is(:hover,:focus-visible):not(:disabled){background:var(--blue);color:var(--paper)}
+.secondary{background:var(--fill);color:var(--label)}
+.text-action{background:none;color:var(--blue);padding-inline:.25rem;font-weight:550}
+:is(.secondary,.text-action):hover:not(:disabled){text-decoration:underline;text-underline-offset:.2em}
+button:disabled{opacity:.6;cursor:default}
+.field{appearance:auto;min-width:0;max-width:100%;min-height:44px;background:var(--bg-grouped);color:var(--label);
+font:400 1rem/1.35 var(--text);border:1px solid var(--rule);border-radius:.85rem;padding:.55rem .85rem}
+.field:hover{border-color:var(--label-2)}
+.field::placeholder{color:var(--label-2);opacity:1}
+.segmented{display:inline-flex;align-items:center;gap:2px;background:var(--fill);padding:4px;
+border-radius:3rem;flex-wrap:wrap;max-width:100%;justify-content:space-evenly}
+.segmented button{min-width:44px;padding:.38rem 1rem;font-weight:550;font-size:.9rem;line-height:1.35;
+color:var(--label-2);border-radius:3rem}
+.segmented button[aria-pressed=true]{background:var(--selected);color:var(--label);font-weight:650;box-shadow:0 1px 3px #0001}
+.segmented button:hover{text-decoration:underline;text-underline-offset:.18em}
+@media(prefers-reduced-motion:no-preference){
+.inked path{animation:stroke .65s var(--curve) both .12s}
+.segmented button,.action,.secondary,.text-action,.field{transition:background .22s,color .22s,border-color .22s}
+}
+@keyframes stroke{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(max-width:46rem){
+.page-intro{padding:1.75rem 0 1.65rem}
+.page-intro h1{font-size:clamp(2rem,9.7vw,3.6rem)}
+.page-intro p{font-size:1.0625rem;max-width:23em;margin:1.05rem auto 0}
+.segmented{padding:3px}
+.segmented button{min-height:44px;font-size:.84rem;padding:.25rem .55rem}
+.paper{border-radius:1.25rem}
+}
+@media(pointer:coarse){.segmented button{min-height:44px}}
+@media(forced-colors:active){
+.action,.secondary,.field{border:1px solid ButtonText}
+.segmented button[aria-pressed=true]{outline:2px solid ButtonText}
+}
 /* SPDX-License-Identifier: Apache-2.0 */
-.home{background:var(--bg-grouped);letter-spacing:-.015em}
-.home .mast{border:0}
-.home .wrap{padding-top:env(safe-area-inset-top)}
-.home a:active{opacity:.75}
 .intro{text-align:center;padding:clamp(2.5rem,7svh,6rem) 0 0}
 .intro h1{font-size:clamp(3.6rem,9.3vw,8.5rem);letter-spacing:-.06em;line-height:1.06;word-spacing:.018em;font-weight:680}
-.inked{position:relative;display:inline-block;font:italic 1.12em/.85 ui-serif,"New York",Georgia,"Times New Roman",serif;
-letter-spacing:-.06em;padding-right:.25em}
-.inked svg{position:absolute;width:120%;height:102%;left:-3%;top:-1%;pointer-events:none;overflow:visible}
-.inked path{stroke:var(--red);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1}
+.intro .inked svg{width:120%;height:102%;top:-1%;bottom:auto}
+.intro .inked path{stroke-width:6}
 .intro p{max-width:36em;margin:1.4rem auto 0;color:var(--label-2);text-wrap:balance;
 font-size:clamp(1.0625rem,1.58vw,1.35rem);line-height:1.38;letter-spacing:-.025em}
 .install{display:flex;justify-content:center;align-items:stretch;gap:.85rem;flex-wrap:wrap;margin-top:1.8rem}
 .primary,.command,.advance{display:inline-flex;align-items:center;justify-content:center;gap:.8rem;min-height:3.3rem;
 padding:.7rem 1.3rem;border-radius:4rem;font-weight:600;letter-spacing:-.012em}
-.primary{color:var(--paper);background:var(--label);text-decoration:none;padding-inline:1.55rem}
-.primary:hover,.primary:focus-visible{background:var(--blue);color:var(--paper)}
+.primary{font-size:1rem;padding-inline:1.55rem}
 .command{background:var(--bg);color:var(--label);border:1px solid var(--rule);overflow-wrap:anywhere;letter-spacing:0}
 .command code{font-size:.9rem;line-height:1.4;font-weight:450}
 .command svg{width:1.12rem;height:1.12rem;flex:none;margin-left:.45rem}
@@ -115,16 +162,12 @@ padding:.7rem 1.3rem;border-radius:4rem;font-weight:600;letter-spacing:-.012em}
 
 /* The sample always occupies the same space, including during a revision. */
 .story{padding:clamp(1.25rem,3svh,3rem) 0 clamp(1.25rem,5svh,4rem);max-width:64rem;margin:auto}
-.proof{background:var(--bg);border:1px solid var(--rule);border-radius:1.65rem;padding:0 clamp(1.5rem,4vw,4rem);
-box-shadow:0 10px 32px rgb(20 20 30 / .045),0 2px 6px rgb(20 20 30 / .02)}
+.proof{padding:0 clamp(1.5rem,4vw,4rem)}
 .toolbar,.tools-row,.rules,.links{display:flex;align-items:center;flex-wrap:wrap}
 .toolbar,.tools-row{justify-content:space-between;gap:.25rem 1rem;padding:1.1rem 0}
 .toolbar{border-bottom:1px solid var(--rule)}
-.modes{display:flex;align-items:center;gap:2px;background:var(--fill);padding:4px;border-radius:3rem}
-.modes button{min-width:5.7rem;padding:.38rem 1rem;font-weight:550;font-size:.9rem;line-height:1.35;
-color:var(--label-2);border-radius:3rem}
-.modes button[aria-pressed=true]{background:var(--selected);color:var(--label);font-weight:650;box-shadow:0 1px 3px #0001}
-.modes button:hover,.links a:hover,.rules a:hover,.advance:hover{text-decoration:underline;text-underline-offset:.2em}
+.modes button{min-width:5.7rem}
+.links a:hover,.rules a:hover,.advance:hover{text-decoration:underline;text-underline-offset:.2em}
 .advance{color:var(--label);font-size:.95rem;min-height:44px;padding:.5rem 0;gap:.65rem}
 .advance svg{overflow:visible}
 .advance[aria-pressed=true] path{transform:rotate(180deg);transform-origin:center}
@@ -145,13 +188,21 @@ margin:0;letter-spacing:-.031em;overflow-wrap:anywhere;white-space:pre-wrap}
 .result{font-size:clamp(2.15rem,3.7vw,3.5rem);line-height:1.16;letter-spacing:-.04em;text-wrap:balance}
 .sample-text code,.result code{font-size:.8em;letter-spacing:-.035em}
 .why{max-width:40em;color:var(--label-2);font-size:1.0625rem;margin:0}
-.cut{text-decoration:none;color:inherit;background:var(--strike) no-repeat 0 58%/var(--line,100%) .075em;
+.cut{text-decoration:none;color:inherit}
+.stroke{background:var(--strike) no-repeat 0 58%/100% .075em;
 -webkit-box-decoration-break:clone;box-decoration-break:clone}
-.dele{display:inline-block;width:.65em;height:.91em;vertical-align:.1em;margin:0 -.43em 0 -.04em;overflow:visible}
+.cut-end{white-space:nowrap}
+.dele{display:inline-block;width:.65em;height:.91em;vertical-align:.1em;margin:0 -.12em 0 -.04em;overflow:visible}
 .dele path{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
-stroke-dasharray:1;stroke-dashoffset:var(--loop,0)}
+stroke-dasharray:1}
+.active .cut:not(.marked) .stroke{background-size:0 .075em}
+.active .cut:not(.marked) .dele path{stroke-dashoffset:1}
+@media(prefers-reduced-motion:no-preference){
+.cut.marked .stroke{transition:background-size .12s ease-out}
+.cut.marked .dele path{transition:stroke-dashoffset .07s linear .1s}
+}
 .tools-row{border-top:1px solid var(--rule);font-size:.92rem;padding:.85rem 0}
-.rules{font:.83rem var(--mono);letter-spacing:0}
+.rules{flex-wrap:wrap;font:.83rem var(--mono);letter-spacing:0}
 .rules span{font:.9rem var(--text);color:var(--label-2);margin-right:.5rem}
 .tools-row a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;
 color:var(--blue);text-decoration:none;font-weight:550}
@@ -165,12 +216,9 @@ background:var(--paper);color:var(--ink);padding:0;max-width:none;max-height:non
 #preview button{padding:.5rem;min-height:44px;font-weight:600}
 html:has(#preview[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
-.inked path{animation:stroke .65s var(--curve) both .12s}
 .install a,.command{transition:background .2s,border-color .2s}
-.modes button{transition:background .25s,color .25s}
 #preview[open]{animation:sheet .33s var(--curve)}
 }
-@keyframes stroke{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes sheet{from{opacity:0;transform:translateY(1.2rem)}}
 @media(prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference){
 #preview::backdrop{backdrop-filter:blur(8px)}
@@ -188,7 +236,6 @@ html:has(#preview[open]){overflow:hidden}
 .story{padding:0}
 .proof{padding-inline:min(1.2rem,5vw);border-radius:1.25rem}
 .toolbar{padding:.7rem 0;gap:.3rem .6rem}
-.modes{padding:3px;flex-wrap:wrap;max-width:100%;justify-content:space-evenly}
 .modes button{min-width:44px;min-height:44px;font-size:.82rem;padding:.25rem .52rem}
 .advance{font-size:.85rem;gap:.22rem}
 .advance svg{width:1.45rem;height:1.45rem}
@@ -206,7 +253,7 @@ html:has(#preview[open]){overflow:hidden}
 .toolbar{justify-content:center}
 }
 @media(forced-colors:active){
-.cut{text-decoration:line-through}
+.cut.marked,.proof:not(.active) .cut{text-decoration:line-through}
 .modes button[aria-pressed=true],.primary,.command{outline:2px solid ButtonText}
 }
 .keep>span,.result span>span,.result code>span{position:relative;white-space:pre-wrap}
@@ -219,10 +266,7 @@ html:has(#preview[open]){overflow:hidden}
 <header class="mast">
 <a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect class="mark-ink" x="3" y="36" width="38" height="18" rx="1.5"/><path class="mark-cut" d="M1 45H36C48 45 56 36 56 25C56 15 44 13 43 23C42 32 50 37 60 33"/></svg>Anti-Slop Index</a>
 <nav aria-label="Main">
-<a href="skills/">Skills</a>
-<a href="directory/">Directory</a>
-<a href="review/">Editor</a>
-<a href="compare/">Compare</a>
+<a href="skills/">Skills</a><a href="directory/">Directory</a><a href="review/">Editor</a><a href="compare/">Compare</a>
 <a href="https://github.com/Davmunrey/anti-slop-index">GitHub <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
 <path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
 </nav>
@@ -233,9 +277,9 @@ html:has(#preview[open]){overflow:hidden}
 <h1>Cut the AI <span class="inked">slop.<svg aria-hidden="true" viewBox="0 0 320 128" fill="none" preserveAspectRatio="none">
 <path pathLength="1" d="M5 84 Q102 74 223 73 C274 73 292 57 294 34 C295 1 257 1 259 32 C261 53 280 60 313 47"/>
 </svg></span></h1>
-<p>Nine free skills for AI agents that cut filler from writing, code, and design.</p>
+<p>Check a draft in your browser or install nine free skills for your AI agent.</p>
 <div class="install">
-<a class="primary" href="review/#blank"><span id="start">Check a Draft</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></a>
+<a class="primary action" href="review/#blank"><span id="start">Check a Draft</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></a>
 <button type="button" class="command" aria-label="Copy install command" disabled>
 <code>npx skills add Davmunrey/anti-slop-index</code>
 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -246,9 +290,9 @@ html:has(#preview[open]){overflow:hidden}
 </section>
 
 <section class="story" aria-label="See an edit">
-<div class="proof">
+<div class="proof paper">
 <div class="toolbar" hidden>
-<div class="modes" role="group" aria-label="Example type"><button type="button" aria-pressed="true" aria-controls="proof-writing">Writing</button><button type="button" aria-pressed="false" aria-controls="proof-code">Code</button><button type="button" aria-pressed="false" aria-controls="proof-chat-style">Chat</button></div>
+<div class="modes segmented" role="group" aria-label="Example type"><button type="button" aria-pressed="true" aria-controls="proof-writing">Writing</button><button type="button" aria-pressed="false" aria-controls="proof-code">Code</button><button type="button" aria-pressed="false" aria-controls="proof-chat-style">Chat</button></div>
 <button type="button" class="advance" aria-pressed="false">
 <span>Show Edit</span><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none">
 <circle cx="14" cy="14" r="13" stroke="var(--rule)" stroke-width="1.5"/>
@@ -262,16 +306,16 @@ html:has(#preview[open]){overflow:hidden}
 <div class="pages">
 <div class="version original">
 <h2>Draft <span>25 words</span></h2>
-<p class="sample-text"><span><del class="cut" data-rule="W007">In today&#x27;s fast-paced world</del>&#8288;<svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg>, every second counts. <del class="cut" data-rule="W006">It&#x27;s worth noting</del>&#8288;<svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg> that <span class="keep"><span>search</span> <span>now</span> <span>takes</span> <span>80 ms</span><span>,</span> <span>down</span> <span>from</span> <span>420 ms.</span></span> <del class="cut" data-rule="W008">The result?</del>&#8288;<svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg> A <del class="cut" data-rule="W019">seamless</del>&#8288;<svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg> experience.</span></p>
+<p class="sample-text"><span><del class="cut" data-rule="W007"><span class="stroke">In today&#x27;s fast-paced world, every second </span><span class="cut-end"><span class="stroke">counts.</span><svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg></span> </del><span class="keep"><span>Search</span> <span>now</span> <span>takes</span> <span>80 ms,</span> <span>down</span> <span>from</span> <span>420 ms.</span></span><del class="cut" data-rule="W006"> <span class="stroke">It&#x27;s worth noting that faster searches save users </span><span class="cut-end"><span class="stroke">time.</span><svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg></span></del></span></p>
 </div>
 <div class="version revised">
 <h2>Suggested edit <span>25 → 9 words</span></h2>
-<p class="result"><span><span>Search</span> <span>now</span> <span>takes</span> <span>80 ms</span><span>,</span> <span>down</span> <span>from</span> <span>420 ms.</span></span></p>
-<p class="why">Keep the two numbers. They show exactly how much faster search got.</p>
+<p class="result"><span><span>Search</span> <span>now</span> <span>takes</span> <span>80 ms,</span> <span>down</span> <span>from</span> <span>420 ms.</span></span></p>
+<p class="why">The two timings show exactly how much faster search is.</p>
 </div>
 </div>
 <div class="tools-row">
-<div class="rules"><span>Rules</span><a href="review/#W006" aria-label="Inspect rule W006">W006</a><a href="review/#W007" aria-label="Inspect rule W007">W007</a><a href="review/#W008" aria-label="Inspect rule W008">W008</a><a href="review/#W019" aria-label="Inspect rule W019">W019</a></div>
+<div class="rules"><span>Matched rules</span><a href="review/#W006" aria-label="Inspect rule W006">W006</a><a href="review/#W007" aria-label="Inspect rule W007">W007</a></div>
 <div class="links"><a class="try-edit" href="review/#demo-writing">Edit Example</a>
 <a href="skills/#skill-writing">Get Writing Skill</a></div>
 </div>
@@ -280,19 +324,19 @@ html:has(#preview[open]){overflow:hidden}
 <div class="pages">
 <div class="version original">
 <h2>Draft <span>3 lines</span></h2>
-<p class="sample-text"><code><del class="cut" data-rule="C001"># Loop through</del>&#8288;<svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg> the rows
-<span class="keep"><span>for</span> <span>row</span> <span>in</span> <span>rows:</span>
+<p class="sample-text"><code><del class="cut" data-rule="C001"><span class="stroke"># Loop through the </span><span class="cut-end"><span class="stroke">rows</span><svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg></span>
+</del><span class="keep"><span>for</span> <span>row</span> <span>in</span> <span>rows:</span>
     <span>print(row.name)</span></span></code></p>
 </div>
 <div class="version revised">
 <h2>Suggested edit <span>3 → 2 lines</span></h2>
 <p class="result"><code><span>for</span> <span>row</span> <span>in</span> <span>rows:</span>
     <span>print(row.name)</span></code></p>
-<p class="why">The loop already tells us what it does. A comment could explain why the order matters.</p>
+<p class="why">The loop already says what it does. Keep a comment if it explains why the order matters.</p>
 </div>
 </div>
 <div class="tools-row">
-<div class="rules"><span>Rules</span><a href="review/#C001" aria-label="Inspect rule C001">C001</a></div>
+<div class="rules"><span>Matched rules</span><a href="review/#C001" aria-label="Inspect rule C001">C001</a></div>
 <div class="links"><a class="try-edit" href="review/#demo-code">Edit Example</a>
 <a href="skills/#skill-code">Get Code Skill</a></div>
 </div>
@@ -300,21 +344,21 @@ html:has(#preview[open]){overflow:hidden}
 <article id="proof-chat-style" hidden>
 <div class="pages">
 <div class="version original">
-<h2>Draft <span>19 words</span></h2>
-<p class="sample-text"><span><del class="cut" data-rule="R001">Great question</del>&#8288;<svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg>! I&#x27;d be <del class="cut" data-rule="R002">happy to help</del>&#8288;<svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg>.
+<h2>Draft <span>20 words</span></h2>
+<p class="sample-text"><span><del class="cut" data-rule="R001"><span class="stroke">Great </span><span class="cut-end"><span class="stroke">question!</span><svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg></span> </del><del class="cut" data-rule="R002"><span class="stroke">I&#x27;d be happy to </span><span class="cut-end"><span class="stroke">help.</span><svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg></span>
 
-<span class="keep"><span>Run</span> <span>git</span> <span>status</span> <span>to</span> <span>see</span> <span>which</span> <span>files</span> <span>changed.</span></span>
+</del><span class="keep"><span>Run</span> <span>git</span> <span>status</span> <span>to</span> <span>see</span> <span>which</span> <span>files</span> <span>have</span> <span>changed.</span></span><del class="cut" data-rule="R002">
 
-I <del class="cut" data-rule="R002">hope this helps</del>&#8288;<svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg>!</span></p>
+<span class="stroke">I hope this </span><span class="cut-end"><span class="stroke">helps!</span><svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg></span></del></span></p>
 </div>
 <div class="version revised">
-<h2>Suggested edit <span>19 → 8 words</span></h2>
-<p class="result"><span><span>Run</span> <span>git</span> <span>status</span> <span>to</span> <span>see</span> <span>which</span> <span>files</span> <span>changed.</span></span></p>
-<p class="why">The reader needs one command. Keep the command and what to expect.</p>
+<h2>Suggested edit <span>20 → 9 words</span></h2>
+<p class="result"><span><span>Run</span> <span>git</span> <span>status</span> <span>to</span> <span>see</span> <span>which</span> <span>files</span> <span>have</span> <span>changed.</span></span></p>
+<p class="why">The command and its purpose answer the question.</p>
 </div>
 </div>
 <div class="tools-row">
-<div class="rules"><span>Rules</span><a href="review/#R002" aria-label="Inspect rule R002">R002</a><a href="review/#R001" aria-label="Inspect rule R001">R001</a></div>
+<div class="rules"><span>Matched rules</span><a href="review/#R002" aria-label="Inspect rule R002">R002</a><a href="review/#R001" aria-label="Inspect rule R001">R001</a></div>
 <div class="links"><a class="try-edit" href="review/#demo-chat-style">Edit Example</a>
 <a href="skills/#skill-chat-style">Get Chat Skill</a></div>
 </div>
@@ -390,11 +434,9 @@ I <del class="cut" data-rule="R002">hope this helps</del>&#8288;<svg class="dele
   function draw(progress) {
     advance.style.setProperty('--remaining', 1-progress);
     const marks = [...article.querySelectorAll('.cut')];
-    const clamp = n => Math.max(0, Math.min(1,n));
     marks.forEach((mark,i) => {
-      const part = progress * marks.length - i;
-      mark.style.setProperty('--line', (100*clamp(part*1.35)) + '%');
-      mark.nextElementSibling.style.setProperty('--loop', 1-clamp((part-.68)*3.2));
+      // A paused scroll must never leave half a phrase marked for deletion.
+      mark.classList.toggle('marked', progress * marks.length >= i + .5);
     });
   }
 

@@ -1,21 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-.home{background:var(--bg-grouped);letter-spacing:-.015em}
-.home .mast{border:0}
-.home .wrap{padding-top:env(safe-area-inset-top)}
-.home a:active{opacity:.75}
 .intro{text-align:center;padding:clamp(2.5rem,7svh,6rem) 0 0}
 .intro h1{font-size:clamp(3.6rem,9.3vw,8.5rem);letter-spacing:-.06em;line-height:1.06;word-spacing:.018em;font-weight:680}
-.inked{position:relative;display:inline-block;font:italic 1.12em/.85 ui-serif,"New York",Georgia,"Times New Roman",serif;
-letter-spacing:-.06em;padding-right:.25em}
-.inked svg{position:absolute;width:120%;height:102%;left:-3%;top:-1%;pointer-events:none;overflow:visible}
-.inked path{stroke:var(--red);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1}
+.intro .inked svg{width:120%;height:102%;top:-1%;bottom:auto}
+.intro .inked path{stroke-width:6}
 .intro p{max-width:36em;margin:1.4rem auto 0;color:var(--label-2);text-wrap:balance;
 font-size:clamp(1.0625rem,1.58vw,1.35rem);line-height:1.38;letter-spacing:-.025em}
 .install{display:flex;justify-content:center;align-items:stretch;gap:.85rem;flex-wrap:wrap;margin-top:1.8rem}
 .primary,.command,.advance{display:inline-flex;align-items:center;justify-content:center;gap:.8rem;min-height:3.3rem;
 padding:.7rem 1.3rem;border-radius:4rem;font-weight:600;letter-spacing:-.012em}
-.primary{color:var(--paper);background:var(--label);text-decoration:none;padding-inline:1.55rem}
-.primary:hover,.primary:focus-visible{background:var(--blue);color:var(--paper)}
+.primary{font-size:1rem;padding-inline:1.55rem}
 .command{background:var(--bg);color:var(--label);border:1px solid var(--rule);overflow-wrap:anywhere;letter-spacing:0}
 .command code{font-size:.9rem;line-height:1.4;font-weight:450}
 .command svg{width:1.12rem;height:1.12rem;flex:none;margin-left:.45rem}
@@ -25,16 +18,12 @@ padding:.7rem 1.3rem;border-radius:4rem;font-weight:600;letter-spacing:-.012em}
 
 /* The sample always occupies the same space, including during a revision. */
 .story{padding:clamp(1.25rem,3svh,3rem) 0 clamp(1.25rem,5svh,4rem);max-width:64rem;margin:auto}
-.proof{background:var(--bg);border:1px solid var(--rule);border-radius:1.65rem;padding:0 clamp(1.5rem,4vw,4rem);
-box-shadow:0 10px 32px rgb(20 20 30 / .045),0 2px 6px rgb(20 20 30 / .02)}
+.proof{padding:0 clamp(1.5rem,4vw,4rem)}
 .toolbar,.tools-row,.rules,.links{display:flex;align-items:center;flex-wrap:wrap}
 .toolbar,.tools-row{justify-content:space-between;gap:.25rem 1rem;padding:1.1rem 0}
 .toolbar{border-bottom:1px solid var(--rule)}
-.modes{display:flex;align-items:center;gap:2px;background:var(--fill);padding:4px;border-radius:3rem}
-.modes button{min-width:5.7rem;padding:.38rem 1rem;font-weight:550;font-size:.9rem;line-height:1.35;
-color:var(--label-2);border-radius:3rem}
-.modes button[aria-pressed=true]{background:var(--selected);color:var(--label);font-weight:650;box-shadow:0 1px 3px #0001}
-.modes button:hover,.links a:hover,.rules a:hover,.advance:hover{text-decoration:underline;text-underline-offset:.2em}
+.modes button{min-width:5.7rem}
+.links a:hover,.rules a:hover,.advance:hover{text-decoration:underline;text-underline-offset:.2em}
 .advance{color:var(--label);font-size:.95rem;min-height:44px;padding:.5rem 0;gap:.65rem}
 .advance svg{overflow:visible}
 .advance[aria-pressed=true] path{transform:rotate(180deg);transform-origin:center}
@@ -55,13 +44,21 @@ margin:0;letter-spacing:-.031em;overflow-wrap:anywhere;white-space:pre-wrap}
 .result{font-size:clamp(2.15rem,3.7vw,3.5rem);line-height:1.16;letter-spacing:-.04em;text-wrap:balance}
 .sample-text code,.result code{font-size:.8em;letter-spacing:-.035em}
 .why{max-width:40em;color:var(--label-2);font-size:1.0625rem;margin:0}
-.cut{text-decoration:none;color:inherit;background:var(--strike) no-repeat 0 58%/var(--line,100%) .075em;
+.cut{text-decoration:none;color:inherit}
+.stroke{background:var(--strike) no-repeat 0 58%/100% .075em;
 -webkit-box-decoration-break:clone;box-decoration-break:clone}
-.dele{display:inline-block;width:.65em;height:.91em;vertical-align:.1em;margin:0 -.43em 0 -.04em;overflow:visible}
+.cut-end{white-space:nowrap}
+.dele{display:inline-block;width:.65em;height:.91em;vertical-align:.1em;margin:0 -.12em 0 -.04em;overflow:visible}
 .dele path{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
-stroke-dasharray:1;stroke-dashoffset:var(--loop,0)}
+stroke-dasharray:1}
+.active .cut:not(.marked) .stroke{background-size:0 .075em}
+.active .cut:not(.marked) .dele path{stroke-dashoffset:1}
+@media(prefers-reduced-motion:no-preference){
+.cut.marked .stroke{transition:background-size .12s ease-out}
+.cut.marked .dele path{transition:stroke-dashoffset .07s linear .1s}
+}
 .tools-row{border-top:1px solid var(--rule);font-size:.92rem;padding:.85rem 0}
-.rules{font:.83rem var(--mono);letter-spacing:0}
+.rules{flex-wrap:wrap;font:.83rem var(--mono);letter-spacing:0}
 .rules span{font:.9rem var(--text);color:var(--label-2);margin-right:.5rem}
 .tools-row a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;
 color:var(--blue);text-decoration:none;font-weight:550}
@@ -75,12 +72,9 @@ background:var(--paper);color:var(--ink);padding:0;max-width:none;max-height:non
 #preview button{padding:.5rem;min-height:44px;font-weight:600}
 html:has(#preview[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
-.inked path{animation:stroke .65s var(--curve) both .12s}
 .install a,.command{transition:background .2s,border-color .2s}
-.modes button{transition:background .25s,color .25s}
 #preview[open]{animation:sheet .33s var(--curve)}
 }
-@keyframes stroke{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes sheet{from{opacity:0;transform:translateY(1.2rem)}}
 @media(prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference){
 #preview::backdrop{backdrop-filter:blur(8px)}
@@ -98,7 +92,6 @@ html:has(#preview[open]){overflow:hidden}
 .story{padding:0}
 .proof{padding-inline:min(1.2rem,5vw);border-radius:1.25rem}
 .toolbar{padding:.7rem 0;gap:.3rem .6rem}
-.modes{padding:3px;flex-wrap:wrap;max-width:100%;justify-content:space-evenly}
 .modes button{min-width:44px;min-height:44px;font-size:.82rem;padding:.25rem .52rem}
 .advance{font-size:.85rem;gap:.22rem}
 .advance svg{width:1.45rem;height:1.45rem}
@@ -116,7 +109,7 @@ html:has(#preview[open]){overflow:hidden}
 .toolbar{justify-content:center}
 }
 @media(forced-colors:active){
-.cut{text-decoration:line-through}
+.cut.marked,.proof:not(.active) .cut{text-decoration:line-through}
 .modes button[aria-pressed=true],.primary,.command{outline:2px solid ButtonText}
 }
 .keep>span,.result span>span,.result code>span{position:relative;white-space:pre-wrap}

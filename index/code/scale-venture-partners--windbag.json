@@ -1,0 +1,20 @@
+{
+  "repo": "scale-venture-partners/windbag",
+  "domain": "code",
+  "kind": "linter",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Scans comments in source files for a running history of edits, vague caveats and explanations that repeat the code.",
+  "verdict": "The ticket rule can spare tracked tasks while flagging old change notes. Tune its ticket pattern first if your team uses issue IDs to explain lasting constraints.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 26,
+    "pushed": "2026-11-22",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

@@ -27,6 +27,8 @@ class Directory(HTMLParser):
         data = dict(attrs)
         if "id" in data:
             self.ids.append(data["id"])
+        if data.get("id") == "recent":
+            self.latest = data
         if tag == "select":
             self.select = data["id"]
             self.options[self.select] = []
@@ -58,9 +60,14 @@ class DirectoryTests(unittest.TestCase):
             attrs = self.page.entries[entry_url(entry)]
             self.assertNotIn("hidden", attrs)  # usable without JavaScript
             self.assertEqual(attrs["data-area"], entry["domain"])
-            for key in ("kind", "license", "tier", "evidence"):
+            for key in ("kind", "license", "tier", "evidence", "added"):
                 self.assertEqual(attrs[f"data-{key}"], entry[key])
             self.assertEqual(attrs["data-languages"].split(), entry.get("languages", ["en"]))
+
+    def test_latest_collection_covers_the_last_day_of_additions(self):
+        dates = [entry["added"] for entry in self.entries]
+        self.assertEqual(self.page.latest["data-date"], max(dates))
+        self.assertEqual(int(self.page.latest["data-count"]), dates.count(max(dates)))
 
     def test_filter_menus_include_all_languages_and_license_variants(self):
         languages = {code for entry in self.entries for code in entry.get("languages", ["en"])}
