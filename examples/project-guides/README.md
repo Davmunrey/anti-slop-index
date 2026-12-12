@@ -5,7 +5,7 @@ Use the [website guide](../../scorer/website.md) for a build or redesign. Use th
 Install the commands with [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uv tool install git+https://github.com/Davmunrey/anti-slop-index@v0.9.0
+uv tool install git+https://github.com/Davmunrey/anti-slop-index@v0.10.0
 slop-web show
 slop-code show
 ```
@@ -36,11 +36,11 @@ The guides and the editor do not require linters. For verification, install the 
 ```sh
 uv tool install ruff==0.17.7
 npm install --global --ignore-scripts oxlint@1.97.0
-slop-code verify src/app.tsx server.py
+slop-code verify src/app.tsx server.py README.md package.json
 slop-code verify --json src/app.tsx server.py
 ```
 
-Pass individual files, with `--` before names that start with a dash. The verifier reads up to 2 MiB of UTF-8 per file. It runs one isolated process per file, with a 15-second timeout. It reports file names, locations, rule identifiers and guidance without copying source excerpts. Review paths before sharing reports.
+Pass individual files, with `--` before names that start with a dash. The verifier selects [checks by file type](../pr-review/#what-the-bot-checks). Python, JavaScript and TypeScript use isolated linters with a 15-second timeout per file. Files over 2 MiB get a partial streaming check up to 100 MiB and exit 2. It reports file names, locations, rule identifiers and guidance without copying source excerpts. Review paths before sharing reports.
 
 | Exit | Meaning |
 | --- | --- |

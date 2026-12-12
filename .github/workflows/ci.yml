@@ -213,3 +213,5 @@ jobs:
           echo 'print(42)' > sample.py
           echo 'export const count = 42;' > page.ts
           slop-code verify sample.py page.ts
+          cd "$GITHUB_WORKSPACE"
+          slop-code verify README.md assets/banner-light.svg assets/estimate.jpg CITATION.cff pyproject.toml docs/index.html

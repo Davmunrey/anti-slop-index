@@ -6,21 +6,26 @@ on:
   issue_comment:
     types: [created]
   workflow_call:
+  workflow_dispatch:
+    inputs:
+      pull_number:
+        description: Open pull request number
+        required: true
+        type: string
 
 permissions: {}
 
 jobs:
   scan:
     if: >-
-      (github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
-      github.event.pull_request.head.repo.full_name == github.repository) ||
+      github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
       github.event.issue.state == 'open' &&
       (github.event.comment.body == '@anti-slop review' || github.event.comment.body == '/anti-slop review') &&
       (github.event.comment.user.login == github.event.issue.user.login ||
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     permissions:
       contents: read
       pull-requests: read
@@ -31,7 +36,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Davmunrey/anti-slop-index
-          ref: c5c349613e28b3b4da52fa976240c36056188e40
+          ref: 6f9566b590f835c90610a280566dcdefc3804421
           persist-credentials: false
           sparse-checkout: scorer
       - name: Install local linters
@@ -43,31 +48,64 @@ jobs:
         id: inspect
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pull_number }}
         run: |
           export PATH="$RUNNER_TEMP/tools/bin:$RUNNER_TEMP/lint/node_modules/.bin:$PATH"
           python3 -m scorer.pr_bot scan
 
   comment:
     needs: scan
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
       contents: read
       pull-requests: write
     concurrency:
-      group: anti-slop-comment-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number }}
+      group: anti-slop-comment-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number || inputs.pull_number }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Davmunrey/anti-slop-index
-          ref: c5c349613e28b3b4da52fa976240c36056188e40
+          ref: 6f9566b590f835c90610a280566dcdefc3804421
           persist-credentials: false
           sparse-checkout: scorer
       - name: Create or update the review for the current commit
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pull_number }}
           REVIEW: ${{ needs.scan.outputs.review }}
         run: python3 -m scorer.pr_bot publish
+
+  review-result:
+    name: Review result
+    needs: [scan, comment]
+    if: always() && (github.event_name != 'issue_comment' || needs.scan.result != 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require a complete review even when the publisher cannot run
+        env:
+          SCAN: ${{ needs.scan.result }}
+          COMMENT: ${{ needs.comment.result }}
+          READ_ONLY: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]') }}
+          REVIEW: ${{ needs.scan.outputs.review }}
+        shell: python
+        run: |
+          import json
+          import os
+
+          if os.environ["SCAN"] != "success" or not os.environ["REVIEW"]:
+              raise SystemExit("Missing scan result. Check the scan log and retry.")
+          report = json.loads(os.environ["REVIEW"])
+          if os.environ["READ_ONLY"] == "true":
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                  print(report["body"], file=summary)
+          elif os.environ["COMMENT"] != "success":
+              raise SystemExit("Check the PR comment and the publisher log.")
+          if report.get("needs_review") is not False:
+              raise SystemExit("Review findings or missing checks in the Actions summary.")

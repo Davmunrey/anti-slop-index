@@ -21,6 +21,7 @@ jobs:
       pull-requests: write
     outputs:
       operation: ${{ steps.pr.outputs.pull-request-operation }}
+      number: ${{ steps.pr.outputs.pull-request-number }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,3 +64,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref bot/refresh-stats
+
+      - name: Review the updated PR with the default branch workflow
+        if: always() && needs.refresh.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.refresh.outputs.number }}
+        run: gh workflow run review.yml --repo "$GITHUB_REPOSITORY" --ref main -f pull_number="$PR_NUMBER"
