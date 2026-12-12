@@ -8,7 +8,7 @@
     {
       "name": "anti-slop",
       "source": "./",
-      "description": "Nine short skills that keep generic AI patterns out of writing, code, interface design, charts, slides, chat replies, app launches, images and video."
+      "description": "Editing skills for writing, documentation, code, interface design, charts, slides, chat replies, app launches, images and video."
     }
   ]
 }

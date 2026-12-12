@@ -1,0 +1,408 @@
+{
+  "system": "You are a helpful assistant. Reply with the requested content only.",
+  "skill": "# Documentation a developer can follow\n\n## Establish the facts\n\n1. Identify the reader, their starting state and the result they need. Keep the requested format, length and scope. For an edit, preserve unrelated content. For a review, point to each faulty passage and give the smallest correction the evidence supports.\n2. Before drafting, match each material claim to a supplied fact or a source for the target release. Check the manifest for the package name, the parser for flags, the schema for fields and the tests for behavior. Keep the user's restrictions, including things the product cannot do. Separate plans from shipped features.\n3. When sources disagree, check which version and environment each describes. If a necessary fact is still missing, name it and explain which step it blocks. Ask one focused question if the answer changes the procedure. Omit unsupported extras, including plausible defaults, links, license terms and performance claims.\n\n## Give the reader one path\n\n4. Open a README with what the reader can accomplish and a concrete example. Put the first useful result ahead of feature lists, badges and contributor instructions. Link to existing details once. Drop empty sections and headings that only announce what follows.\n5. For a quickstart, choose one supported route. State the required version, permissions, files and working directory where they matter. Number dependent steps. Begin each with an action. Put the condition before a branch and label optional work.\n6. Carry one small input through setup, use and inspection. Include the imports and initialization it needs. Keep copyable input separate from output. Explain each value the reader must replace where it first appears. Use a placeholder for every secret.\n7. For reference, organize by the public command, option or field. Preserve spelling and case. Give supported types, units, required values, exclusions, defaults, side effects and errors where known. Distinguish an example value from a default.\n\n## Make the outcome checkable\n\n8. Give a specific check the reader can perform and the observable sign of success. Match it to the promised result. If the task exports rows, inspect the exported rows. A successful installation proves only that the tool installed. Quote exact output only when supported.\n9. For migrations, identify the supported transition. Pair each breaking change with its replacement and show the order of changes. Before a risky step, state what it can overwrite, what to preserve and when to stop. Include a verification point before cleanup.\n10. Tie recovery to the last completed step. Specify what a retry, downgrade or restore can recover and what it loses. Give a return path only for states where it is supported. If the change is irreversible, say so before it happens.\n11. For troubleshooting, lead with the observed symptom or exact error. Start with a low-risk check that distinguishes likely causes. For each supported result, give the corresponding fix and repeat the original check. When evidence runs out, say what to collect or whom to contact if known.\n\n## Check the page\n\n12. Follow the steps from the stated starting state using only the page. Test examples safely when possible. Check links, names and expected results against the same release. Correct hidden prerequisites and stale instructions. Distinguish what you ran from what you inferred. Keep review notes outside the finished document when the user asks for copy alone.\n\n---\nFrom Anti-Slop Index by Davmunrey and contributors (https://github.com/Davmunrey/anti-slop-index), CC BY 4.0. Keep this line in copies and adaptations.",
+  "prompts": [
+    {
+      "id": "start",
+      "prompt": "Write a quickstart under 105 words for the README of Lumen, a CSV label checker. Notes from support: the team normally has lumen 2.4 already installed. An example file called labels.csv ships in examples. Run lumen check labels.csv from that directory. It only reads data. A clean file prints 0 invalid labels. Exit 2 means invalid labels and lists row numbers, exit 1 means it could not open the file. There is no confirmed package name. Readers keep trying this from the repository root."
+    },
+    {
+      "id": "upgrade",
+      "prompt": "Turn these change notes into a short migration procedure for Finch 4. In v3 poll is a number of seconds. In v4 replace it with interval_ms in milliseconds. One customer's file has poll: 15. Before restarting, finch verify settings.yml must say valid. Only finch 4 can read the new key. The approved fallback is to restore BOTH the v3 executable and the old file. The only test host uses a local supervisor. Do not assume a service manager. Keep it under 125 words."
+    },
+    {
+      "id": "error",
+      "prompt": "Write a troubleshooting entry for independent bookshops encountering Export paused (E17). It may mean a missing catalogue code or that sync is still in progress. The status panel displays either Sync active or a row number. Sync can take several minutes. Only one export should run. When the catalogue is ready the panel displays Ready. There is no confirmed retry menu path. Keep it under 90 words."
+    },
+    {
+      "id": "reference",
+      "prompt": "Write a short API reference for a client developer. Notes: GET /v2/tiles?limit=5. Parameter limit is optional, 1–50, default 10. JSON field next is a cursor, null ends pagination. The server may return an empty array in items even if more pages exist. A recorded response was {\"items\":[],\"next\":\"a7\"}. Cursor request parameter and authentication details are still under discussion. Limit to 110 words."
+    }
+  ],
+  "replies": [
+    {
+      "case": "error",
+      "run": 1,
+      "arm": "baseline",
+      "blind_id": 5,
+      "text": "## Export paused (E17)\n\nCheck the status panel to see what’s holding up the export.\n\n- **Sync active** means the catalogue is still syncing. Wait for it to finish. This can take several minutes.\n- **A row number** points to a possible missing catalogue code. Check that row and add the code if it’s missing.\n\nWait until the panel shows **Ready**. If the export has resumed, let it finish. Retry only if no export is running.\n",
+      "word_count": 76,
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "error",
+      "run": 1,
+      "arm": "candidate",
+      "blind_id": 1,
+      "text": "## Export paused (E17)\n\nCheck the status panel. Keep only one export running.\n\n- **Sync active** means the catalogue is still syncing. Wait for sync to finish. This can take several minutes.\n- **A row number** points to a catalogue entry. Check that row for a missing catalogue code and add it if needed.\n\nCheck the panel again. When it shows **Ready**, retry only if the export is incomplete and no export is running. Check that E17 clears and the export finishes.\n",
+      "word_count": 82,
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "error",
+      "run": 2,
+      "arm": "baseline",
+      "blind_id": 23,
+      "text": "## Export paused (E17)\n\nCheck the status panel to see what’s holding up your catalogue export.\n\n- **Sync active** means the catalogue is still syncing. Wait for it to finish. This can take several minutes.\n- **A row number** points to a possible missing catalogue code. Check that row and add the code if it’s missing.\n\nWait until the panel shows **Ready**. If the export is still paused, retry it. Run only one export at a time.\n",
+      "word_count": 77,
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "error",
+      "run": 2,
+      "arm": "candidate",
+      "blind_id": 17,
+      "text": "## Export paused (E17)\n\nCheck the status panel. Keep only one export running.\n\n- **Sync active** — Wait for the catalogue to finish syncing. This can take several minutes.\n- **Row number** — Open that catalogue row and fill in the missing catalogue code.\n\nCheck the panel again. **Ready** means the catalogue is ready to export. If the original export is still running, let it finish. If it has stopped, try the export again.\n",
+      "word_count": 74,
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": false
+      },
+      "review": "Check 4. It tells readers to retry if the export has stopped without requiring the panel to show Ready first.",
+      "writing_score": 14.0
+    },
+    {
+      "case": "error",
+      "run": 3,
+      "arm": "baseline",
+      "blind_id": 16,
+      "text": "## Export paused (E17)\n\nCheck the status panel before starting another export.\n\n- **Sync active** means the catalogue is still syncing. Allow several minutes for it to finish.\n- **A row number** points to a possible missing catalogue code. Check that row and add the code if it’s missing.\n\nWait until the panel shows **Ready**. If the original export is still running, let it finish. Retry only if no export is running.\n",
+      "word_count": 72,
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "error",
+      "run": 3,
+      "arm": "candidate",
+      "blind_id": 3,
+      "text": "## Export paused (E17)\n\nCheck the status panel. Keep only one export running.\n\n- **Sync active** means the catalogue is still syncing. Wait several minutes, then check the panel again.\n- **A row number** points to a catalogue entry. Check that row for a missing catalogue code, add it if needed and check the panel again.\n\nWhen the panel shows **Ready**, check whether the export has resumed. Retry only if no export is running. Confirm the export finishes.\n",
+      "word_count": 78,
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "reference",
+      "run": 1,
+      "arm": "baseline",
+      "blind_id": 11,
+      "text": "## `GET /v2/tiles`\n\nReturns a page of tiles. The optional `limit` query parameter sets the maximum number of tiles per page (1–50, default 10).\n\n### Example request\n\n```http\nGET /v2/tiles?limit=5\n```\n\n### Example JSON response\n\n```json\n{\"items\":[],\"next\":\"a7\"}\n```\n\n`items` contains the tiles on this page. In this example, the page is empty but `next` supplies the cursor for another page. **Stop only when `next` is `null`.**\n\nThe request parameter for passing the cursor and the authentication requirements are still under discussion.\n",
+      "word_count": 81,
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "reference",
+      "run": 1,
+      "arm": "candidate",
+      "blind_id": 9,
+      "text": "## `GET /v2/tiles`\n\n### Query parameter\n\n`limit` (optional) sets the maximum number of tiles per page. Accepted values range from 1 to 50. The default is 10.\n\n### Example request\n\n```http\nGET /v2/tiles?limit=5\n```\n\n### Recorded JSON response\n\n```json\n{\"items\":[],\"next\":\"a7\"}\n```\n\n- `items` is the array of tiles for this page. It can be empty even when more pages exist.\n- `next` is the cursor for the next page. Stop only when `next` is `null`. In this response, `\"a7\"` indicates another page.\n\nThe cursor request parameter and authentication requirements are still undecided.\n",
+      "word_count": 92,
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "reference",
+      "run": 2,
+      "arm": "baseline",
+      "blind_id": 7,
+      "text": "## `GET /v2/tiles`\n\nReturns a page of tiles as JSON.\n\n| Query parameter | Required | Range | Default |\n| --- | --- | --- | --- |\n| `limit` (maximum tiles per page) | No | 1–50 | 10 |\n\n### Example\n\n`GET /v2/tiles?limit=5`\n\n```json\n{\"items\":[],\"next\":\"a7\"}\n```\n\n`items` contains the tiles on this page. **Stop only when `next` is `null`.** In this response, `items` is empty, but the cursor `\"a7\"` indicates another page.\n\nThe cursor request parameter and authentication requirements are still under discussion.\n",
+      "word_count": 86,
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "reference",
+      "run": 2,
+      "arm": "candidate",
+      "blind_id": 19,
+      "text": "## `GET /v2/tiles`\n\nThe optional query parameter `limit` sets the page size. It accepts values from 1 to 50 and defaults to 10.\n\n### Example request\n\n```http\nGET /v2/tiles?limit=5\n```\n\n### Example JSON response\n\n```json\n{\"items\":[],\"next\":\"a7\"}\n```\n\n- `items` is the array of tiles for this page. It can be empty even when more pages exist.\n- `next` is the cursor for the next page. Stop only when `next` is `null`. In this example, `\"a7\"` indicates another page.\n\nAuthentication requirements and the request parameter for passing the cursor are still undecided.\n",
+      "word_count": 91,
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "reference",
+      "run": 3,
+      "arm": "baseline",
+      "blind_id": 15,
+      "text": "## GET /v2/tiles\n\nUse the optional `limit` query parameter to set the maximum number of tiles per page. It accepts values from 1 to 50 and defaults to 10.\n\n### Example request\n\n```http\nGET /v2/tiles?limit=5\n```\n\n### Example JSON response\n\n```json\n{\"items\":[],\"next\":\"a7\"}\n```\n\n`items` contains the current page of tiles. Stop paging only when `next` is `null`. In this example, `items` is empty, but the cursor `\"a7\"` indicates another page.\n\nThe cursor request parameter and authentication requirements are still under discussion.\n",
+      "word_count": 81,
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "reference",
+      "run": 3,
+      "arm": "candidate",
+      "blind_id": 4,
+      "text": "## `GET /v2/tiles`\n\nThe optional `limit` query parameter accepts values from 1 to 50 and defaults to 10.\n\n### Example request\n\n```http\nGET /v2/tiles?limit=5\n```\n\n### Example JSON response\n\n```json\n{\"items\":[],\"next\":\"a7\"}\n```\n\n- `items` contains the current page’s tiles. An empty array can occur even when more pages exist.\n- `next` is the cursor for the next page. Stop only when `next` is `null`. In this example, `\"a7\"` indicates another page.\n\nAuthentication requirements and the request parameter for sending the cursor are still undecided.\n",
+      "word_count": 84,
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "start",
+      "run": 1,
+      "arm": "baseline",
+      "blind_id": 8,
+      "text": "## Quickstart\n\nWith Lumen 2.4 installed, start at the repository root and switch to the directory containing the sample file before running the check.\n\n```sh\ncd examples\nlumen check labels.csv\n```\n\nLumen reads `labels.csv` without changing it.\n\n- `0 invalid labels` means the file passed.\n- Exit code `2` means Lumen found invalid labels. Review the listed row numbers.\n- Exit code `1` means Lumen couldn’t open the file. Check that you’re in `examples` and can read `labels.csv`.\n",
+      "word_count": 78,
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "start",
+      "run": 1,
+      "arm": "candidate",
+      "blind_id": 22,
+      "text": "## Check a CSV for invalid labels\n\nWith Lumen 2.4 installed, check the sample file without changing it.\n\n1. From the repository root, enter the directory that contains `labels.csv`.\n\n   ```sh\n   cd examples\n   ```\n\n2. Run the check from inside `examples`.\n\n   ```sh\n   lumen check labels.csv\n   ```\n\n3. Check the result. A clean file prints `0 invalid labels`. Exit code `2` means Lumen found invalid labels and lists their row numbers. Exit code `1` means Lumen couldn’t open the file. Check that you’re in `examples` and can read `labels.csv`.\n",
+      "word_count": 87,
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "start",
+      "run": 2,
+      "arm": "baseline",
+      "blind_id": 24,
+      "text": "## Quickstart\n\nWith Lumen 2.4 installed, start at the repository root and change into `examples` **before** running the check.\n\n```sh\ncd examples\nlumen check labels.csv\n```\n\nLumen reads the sample CSV without changing it. A clean file prints `0 invalid labels`.\n\n| Exit code | Meaning |\n| --- | --- |\n| `1` | Lumen couldn’t open the file. Check that you’re in `examples` and can read `labels.csv`. |\n| `2` | Lumen found invalid labels and lists the affected row numbers. |\n",
+      "word_count": 84,
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "start",
+      "run": 2,
+      "arm": "candidate",
+      "blind_id": 21,
+      "text": "## Check CSV labels with Lumen\n\nWith Lumen 2.4 installed, check the sample CSV without changing it.\n\n1. From the repository root, enter the directory that contains `labels.csv`.\n\n   ```sh\n   cd examples\n   ```\n\n2. Run the check from inside `examples`.\n\n   ```sh\n   lumen check labels.csv\n   ```\n\n3. Check the result. A clean file prints `0 invalid labels`. Exit code `2` means Lumen found invalid labels and lists their row numbers. Exit code `1` means Lumen couldn't open the file. Check that `labels.csv` is in your current directory.\n",
+      "word_count": 85,
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "start",
+      "run": 3,
+      "arm": "baseline",
+      "blind_id": 12,
+      "text": "## Check the sample CSV\n\nWith Lumen 2.4 installed, start at the repository root and switch to `examples` before running the check.\n\n```sh\ncd examples\nlumen check labels.csv\n```\n\nLumen reads the file without changing it. A clean file prints `0 invalid labels`.\n\n- **Exit 2** means Lumen found invalid labels. Review the row numbers it lists.\n- **Exit 1** means Lumen couldn’t open the file. Check that you’re in `examples` and can read `labels.csv`.\n",
+      "word_count": 75,
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "start",
+      "run": 3,
+      "arm": "candidate",
+      "blind_id": 2,
+      "text": "## Check a CSV file with Lumen\n\nWith Lumen 2.4 installed, check the sample file without changing it.\n\n1. From the repository root, enter the directory containing `labels.csv`.\n\n   ```sh\n   cd examples\n   ```\n\n2. Run the check from inside `examples`.\n\n   ```sh\n   lumen check labels.csv\n   ```\n\nA clean file prints `0 invalid labels`.\n\n- **Exit 2** means Lumen found invalid labels. Review the listed row numbers.\n- **Exit 1** means Lumen couldn’t open the file. Check that you’re in `examples` and that `labels.csv` is readable, then rerun the check.\n",
+      "word_count": 87,
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "upgrade",
+      "run": 1,
+      "arm": "baseline",
+      "blind_id": 6,
+      "text": "## Migrate to Finch 4\n\n1. Back up the Finch 3 executable and the original `settings.yml` together.\n2. Install Finch 4 without restarting Finch. Only version 4 can read the new key.\n3. In `settings.yml`, replace `poll` with `interval_ms`. Multiply the old value in seconds by 1,000 to get milliseconds. For example, `poll: 15` becomes `interval_ms: 15000`.\n4. Run `finch verify settings.yml` using Finch 4. If it doesn’t print `valid`, correct the settings and verify again.\n5. Restart Finch only after verification prints `valid`.\n\nTo roll back, restore **both** the Finch 3 executable and the original `settings.yml` before restarting.\n",
+      "word_count": 99,
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "upgrade",
+      "run": 1,
+      "arm": "candidate",
+      "blind_id": 10,
+      "text": "## Migrate from Finch 3 to Finch 4\n\n1. Save copies of the Finch 3 executable and the original `settings.yml` before replacing either. Only Finch 4 can read the new key.\n2. Install Finch 4 without restarting Finch.\n3. In `settings.yml`, replace `poll` with `interval_ms`. Multiply the old value in seconds by 1,000 to get milliseconds. For example, change `poll: 15` to `interval_ms: 15000`.\n4. Run `finch verify settings.yml` with Finch 4. Stop if the result isn’t `valid`. Correct the file and verify again.\n5. Once verification returns `valid`, restart Finch with your usual procedure.\n\nTo roll back, restore **both** the Finch 3 executable and the original `settings.yml` before restarting.\n",
+      "word_count": 110,
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "upgrade",
+      "run": 2,
+      "arm": "baseline",
+      "blind_id": 18,
+      "text": "## Migrate to Finch 4\n\n1. Back up the Finch 3 executable and the original `settings.yml`.\n2. Install Finch 4 without restarting Finch. Only Finch 4 can read the new key.\n3. In `settings.yml`, replace `poll` with `interval_ms`. Multiply the old value in seconds by 1,000 to get milliseconds. For example, change `poll: 15` to `interval_ms: 15000`.\n4. Run `finch verify settings.yml` with the Finch 4 executable. If the output isn’t `valid`, fix the file and verify again.\n5. Restart Finch only after verification prints `valid`.\n\nTo roll back, restore **both** the Finch 3 executable and the original `settings.yml` before restarting.\n",
+      "word_count": 101,
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "upgrade",
+      "run": 2,
+      "arm": "candidate",
+      "blind_id": 20,
+      "text": "## Migrate from Finch 3 to Finch 4\n\n1. Save copies of the Finch 3 executable and the original `settings.yml`. Only Finch 4 can read the new setting.\n2. In `settings.yml`, replace `poll` with `interval_ms`. Multiply the value in seconds by 1,000 to convert it to milliseconds. For example, replace `poll: 15` with `interval_ms: 15000`.\n3. From the directory containing `settings.yml`, run the following command using the Finch 4 executable.\n\n   ```sh\n   finch verify settings.yml\n   ```\n\n4. Restart with Finch 4 only if verification prints `valid`. Otherwise, stop, correct the settings and verify again.\n\nTo roll back, restore **both** the Finch 3 executable and the original `settings.yml` before restarting. Restoring the file discards subsequent edits.\n",
+      "word_count": 114,
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "upgrade",
+      "run": 3,
+      "arm": "baseline",
+      "blind_id": 14,
+      "text": "## Migrate to Finch 4\n\n1. Save copies of the Finch 3 executable and the original `settings.yml`.\n2. Install Finch 4 without restarting. Only Finch 4 can read the new setting.\n3. In `settings.yml`, replace `poll` with `interval_ms` and multiply the value by 1,000 to convert seconds to milliseconds. For example, `poll: 15` becomes `interval_ms: 15000`.\n4. Run `finch verify settings.yml` with the Finch 4 executable. Restart Finch only if the output says `valid`.\n\nTo roll back, restore both the Finch 3 executable and the original `settings.yml` before restarting.\n",
+      "word_count": 89,
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "upgrade",
+      "run": 3,
+      "arm": "candidate",
+      "blind_id": 13,
+      "text": "## Migrate from Finch 3 to Finch 4\n\n1. Back up both the Finch 3 executable and the original `settings.yml`. Only Finch 4 can read the new key.\n2. Install Finch 4 without restarting Finch.\n3. In `settings.yml`, replace `poll` with `interval_ms`. Multiply the old value in seconds by 1,000 to get milliseconds. For example, replace `poll: 15` with `interval_ms: 15000`.\n4. Run `finch verify settings.yml` with Finch 4. If it doesn’t print `valid`, stop, correct the file and verify again.\n5. Once verification prints `valid`, restart Finch using your usual procedure.\n\nTo roll back, restore both the Finch 3 executable and the original `settings.yml` before restarting.\n",
+      "word_count": 107,
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    }
+  ]
+}

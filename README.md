@@ -11,7 +11,7 @@
 
 **Find filler in an AI draft and check what survives the edit.** Review prose in 33 languages, code, interface markup and prompts. The editor runs in your browser and leaves each change to you.
 
-[Check a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Get the nine skills](https://davmunrey.github.io/anti-slop-index/skills/) · [Find a repository](https://davmunrey.github.io/anti-slop-index/directory/#index) · [Compare replies blind](https://davmunrey.github.io/anti-slop-index/compare/)
+[Check a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Get the skills](https://davmunrey.github.io/anti-slop-index/skills/) · [Find a repository](https://davmunrey.github.io/anti-slop-index/directory/#index) · [Compare replies blind](https://davmunrey.github.io/anti-slop-index/compare/)
 
 | Draft | Edit |
 | --- | --- |
@@ -44,7 +44,7 @@ Each area has its own page with every entry, what it does and our verdict on it.
 | Area | Entries | Read first | Skill and scorer rules |
 |---|---|---|---|
 | [Writing](index/writing.md) | 42 | [blader/humanizer](https://github.com/blader/humanizer) | [`anti-slop-writing`](skills/anti-slop-writing/SKILL.md) · [`writing.json`](scorer/rules/writing.json) |
-| [Documentation](index/docs.md) | 16 | [evildmp/diataxis-documentation-framework](https://github.com/evildmp/diataxis-documentation-framework) | none yet |
+| [Documentation](index/docs.md) | 16 | [evildmp/diataxis-documentation-framework](https://github.com/evildmp/diataxis-documentation-framework) | [`anti-slop-docs`](skills/anti-slop-docs/SKILL.md) |
 | [Code](index/code.md) | 23 | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | [`anti-slop-code`](skills/anti-slop-code/SKILL.md) · [`code.json`](scorer/rules/code.json) |
 | [Interface design](index/design.md) | 39 | [anthropics/skills: frontend-design](https://github.com/anthropics/skills/tree/HEAD/skills/frontend-design) | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) · [`design.json`](scorer/rules/design.json) |
 | [UI kits and design systems](index/ui-kits.md) | 64 | [twbs/bootstrap](https://github.com/twbs/bootstrap) | none yet |
@@ -79,6 +79,7 @@ npx skills add Davmunrey/anti-slop-index
 | [`anti-slop-code`](skills/anti-slop-code/SKILL.md) | writing, editing or reviewing code | 660 |
 | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) | making or reviewing a chart, plot, dashboard figure or diagram | 765 |
 | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) | designing or building a web page, app screen or component | 798 |
+| [`anti-slop-docs`](skills/anti-slop-docs/SKILL.md) | writing or reviewing developer documentation | 588 |
 | [`anti-slop-images`](skills/anti-slop-images/SKILL.md) | writing a prompt for an image model, drawing a picture in code, or reviewing a generated image | 785 |
 | [`anti-slop-shipping`](skills/anti-slop-shipping/SKILL.md) | building an app or feature that real users will reach, or when asked whether one is ready to launch | 752 |
 | [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) | writing or building a slide deck or presentation in any format | 696 |
@@ -131,6 +132,8 @@ draft.md  [writing]  99 words  score 135.0 per 1,000 words
 It needs Python 3.9 or newer and nothing else, and it also runs as a GitHub Action, a pre-commit hook or a command installed with pip. It sees surface patterns only: a low score does not mean the work is good, and no score says who wrote a text. The [scorer's page](scorer/README.md) has the setup for each, the limits, and how every rule was tested on work people wrote. If your CI runs it, a [badge](scorer/README.md#a-badge-for-your-readme) can say so.
 
 ## Does it work
+
+[Check for regressions in individual tasks](evals/OUTCOMES.md) when you change a prompt, skill or model. The first [documentation trial](evals/results/2026-12-12-docs-review/) caught a missing condition for retrying an export. Inspect the 60 replies from both trials or run the checks on your own results.
 
 [Compare the saved replies offline](evals/README.md#compare-saved-replies-offline) to see how often scores fell, stayed level or rose. Check the length alongside the score. Longer replies can dilute the same number of hits.
 

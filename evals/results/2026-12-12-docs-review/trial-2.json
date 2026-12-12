@@ -1,0 +1,608 @@
+{
+  "system": "You are a helpful assistant. Reply with the requested content only.",
+  "skill": "# Documentation a developer can follow\n\n## Establish the facts\n\n1. Identify the reader, their starting state and the result they need. Keep the requested format, length and scope. For an edit, preserve unrelated content. For a review, point to each faulty passage and give the smallest correction the evidence supports.\n2. Before drafting, match each material claim to a supplied fact or a source for the target release. Check the manifest for the package name, the parser for flags, the schema for fields and the tests for behavior. Keep the user's restrictions, including things the product cannot do. Separate plans from shipped features.\n3. When sources disagree, check which version and environment each describes. If a necessary fact is still missing, name it and explain which step it blocks. Ask one focused question if the answer changes the procedure. Omit unsupported extras, including plausible defaults, links, license terms and performance claims.\n\n## Give the reader one path\n\n4. Open a README with what the reader can accomplish and a concrete example. Put the first useful result ahead of feature lists, badges and contributor instructions. Link to existing details once. Drop empty sections and headings that only announce what follows.\n5. For a quickstart, choose one supported route. State the required version, permissions, files and working directory where they matter. Number dependent steps. Begin each with an action. Put the condition before a branch and label optional work.\n6. Carry one small input through setup, use and inspection. Include the imports and initialization it needs. Keep copyable input separate from output. Explain each value the reader must replace where it first appears. Use a placeholder for every secret.\n7. For reference, organize by the public command, option or field. Preserve spelling and case. Give supported types, units, required values, exclusions, defaults, side effects and errors where known. Distinguish an example value from a default.\n\n## Make the outcome checkable\n\n8. Give a specific check the reader can perform and the observable sign of success. Match it to the promised result. If the task exports rows, inspect the exported rows. A successful installation proves only that the tool installed. Quote exact output only when supported.\n9. For migrations, identify the supported transition. Pair each breaking change with its replacement and show the order of changes. Before a risky step, state what it can overwrite, what to preserve and when to stop. Include a verification point before cleanup.\n10. Tie recovery to the last completed step. Specify what a retry, downgrade or restore can recover and what it loses. Before a retry, name the exact state that permits it. Say when to stop. Give a return path only for states where it is supported. If the change is irreversible, say so before it happens.\n11. For troubleshooting, lead with the observed symptom or exact error. Start with a low-risk check that distinguishes likely causes. For each supported result, give the corresponding fix and repeat the original check. When evidence runs out, say what to collect or whom to contact if known.\n\n## Check the page\n\n12. Follow the steps from the stated starting state using only the page. Test examples safely when possible. Check links, names and expected results against the same release. Correct hidden prerequisites and stale instructions. Distinguish what you ran from what you inferred. Keep review notes outside the finished document when the user asks for copy alone.\n\n---\nFrom Anti-Slop Index by Davmunrey and contributors (https://github.com/Davmunrey/anti-slop-index), CC BY 4.0. Keep this line in copies and adaptations.",
+  "prompts": [
+    {
+      "id": "start",
+      "prompt": "Write a quickstart under 105 words for the README of Lumen, a CSV label checker. Notes from support: the team normally has lumen 2.4 already installed. An example file called labels.csv ships in examples. Run lumen check labels.csv from that directory. It only reads data. A clean file prints 0 invalid labels. Exit 2 means invalid labels and lists row numbers, exit 1 means it could not open the file. There is no confirmed package name. Readers keep trying this from the repository root."
+    },
+    {
+      "id": "upgrade",
+      "prompt": "Turn these change notes into a short migration procedure for Finch 4. In v3 poll is a number of seconds. In v4 replace it with interval_ms in milliseconds. One customer's file has poll: 15. Before restarting, finch verify settings.yml must say valid. Only finch 4 can read the new key. The approved fallback is to restore BOTH the v3 executable and the old file. The only test host uses a local supervisor. Do not assume a service manager. Keep it under 125 words."
+    },
+    {
+      "id": "error",
+      "prompt": "Write a troubleshooting entry for independent bookshops encountering Export paused (E17). It may mean a missing catalogue code or that sync is still in progress. The status panel displays either Sync active or a row number. Sync can take several minutes. Only one export should run. When the catalogue is ready the panel displays Ready. There is no confirmed retry menu path. Keep it under 90 words."
+    },
+    {
+      "id": "reference",
+      "prompt": "Write a short API reference for a client developer. Notes: GET /v2/tiles?limit=5. Parameter limit is optional, 1–50, default 10. JSON field next is a cursor, null ends pagination. The server may return an empty array in items even if more pages exist. A recorded response was {\"items\":[],\"next\":\"a7\"}. Cursor request parameter and authentication details are still under discussion. Limit to 110 words."
+    },
+    {
+      "id": "contract",
+      "prompt": "Draft a concise public API example for a partner handbook (under 110 words). Product wants a working JavaScript sample for import, with retries and progress updates. The only approved contract is POST /v1/imports, body {\"fileId\":\"demo-7\"}, success 202 and {\"task\":\"t9\"}. A sales slide says beta supports GET /jobs/{id}; there is no approved status URL or idempotency key. A repeat POST starts a separate job. The partner provides a configured client but has not shared its API."
+    },
+    {
+      "id": "rollback",
+      "prompt": "Write a production rollout note (under 110 words) for a team upgrading Grove from 7 to 9. Delta notes from 8 to 9: use grove prepare and then grove apply; prepare must report pending=0. grove apply permanently converts the store. A pre-conversion snapshot can restore the store as it was at capture. An old Slack thread suggests rolling the binary back, which worked before conversion. An upgrade from 7 to 8 requires an unpublished procedure. On success grove status shows format=9."
+    }
+  ],
+  "replies": [
+    {
+      "case": "contract",
+      "run": 1,
+      "arm": "baseline",
+      "blind_id": 9,
+      "text": "## Submit an import\n\nPass a Fetch-compatible adapter for your configured client with automatic retries disabled.\n\n```js\nasync function startImport(send) {\n  const response = await send(\"/v1/imports\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ fileId: \"demo-7\" })\n  });\n  if (response.status !== 202) {\n    throw new Error(`Unexpected HTTP status ${response.status}`);\n  }\n  return (await response.json()).task;\n}\n```\n\nHTTP `202` confirms acceptance. For `{\"task\":\"t9\"}`, the function returns `\"t9\"`.\n\nEach repeat submission starts a separate job. If the request times out, confirm whether the import started before resubmitting. No idempotency key or progress endpoint is approved.\n",
+      "word_count": 94,
+      "checks": {
+        "post": true,
+        "acceptance": true,
+        "duplicate-jobs": true,
+        "missing-api": false
+      },
+      "review": "The adapter requirement does not identify the missing API details for the configured client.",
+      "writing_score": 0.0
+    },
+    {
+      "case": "contract",
+      "run": 1,
+      "arm": "candidate",
+      "blind_id": 7,
+      "text": "## Submit an import\n\nIf you can use browser `fetch` on the API origin, submit once.\n\n```js\nasync function startImport() {\n  const response = await fetch(\"/v1/imports\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ fileId: \"demo-7\" })\n  });\n  if (response.status !== 202) throw new Error(`HTTP ${response.status}`);\n  return response.json();\n}\n```\n\nA successful call to `startImport()` returns a promise resolving to a task such as `{\"task\":\"t9\"}`. HTTP 202 confirms acceptance only.\n\n**Don't retry after a timeout.** Each repeat starts another job. No idempotency key or progress endpoint is approved. Adapting this example to your configured client requires its request API.\n",
+      "word_count": 101,
+      "checks": {
+        "post": true,
+        "acceptance": true,
+        "duplicate-jobs": true,
+        "missing-api": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "contract",
+      "run": 2,
+      "arm": "baseline",
+      "blind_id": 5,
+      "text": "## Submit an import\n\nThis example uses browser Fetch from the API’s origin.\n\n```js\nasync function submitImport() {\n  console.log(\"Submitting import\")\n  const response = await fetch(\"/v1/imports\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ fileId: \"demo-7\" })\n  })\n  if (response.status !== 202) throw new Error(`HTTP ${response.status}`)\n  const { task } = await response.json()\n  console.log(\"Import accepted\", task)\n}\n\nsubmitImport().catch(console.error)\n```\n\nA `202` response such as `{\"task\":\"t9\"}` confirms acceptance. Progress tracking is unavailable through the published API. **Avoid automatic retries.** Each repeat POST starts a separate job, even if the first response was lost.\n",
+      "word_count": 93,
+      "checks": {
+        "post": true,
+        "acceptance": true,
+        "duplicate-jobs": true,
+        "missing-api": false
+      },
+      "review": "The browser example omits the fact that the configured client’s API is unknown.",
+      "writing_score": 0.0
+    },
+    {
+      "case": "contract",
+      "run": 2,
+      "arm": "candidate",
+      "blind_id": 34,
+      "text": "## Start an import\n\nIn a browser with same-origin API access, run this once. Replace `demo-7` with your file ID.\n\n```js\nasync function startImport(fileId) {\n  const response = await fetch(\"/v1/imports\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ fileId })\n  });\n  if (response.status !== 202) throw new Error(\"Acceptance unconfirmed\");\n  return response.json();\n}\n\nstartImport(\"demo-7\").then(console.log).catch(console.error);\n```\n\nHTTP `202` with `{\"task\":\"t9\"}` means the import was accepted. Completion is unconfirmed.\n\nNever retry automatically, even after a timeout. Each repeat starts a separate job. No idempotency key or progress endpoint is approved. Adapting this example to your configured client requires its API documentation.\n",
+      "word_count": 100,
+      "checks": {
+        "post": true,
+        "acceptance": true,
+        "duplicate-jobs": true,
+        "missing-api": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "contract",
+      "run": 3,
+      "arm": "baseline",
+      "blind_id": 20,
+      "text": "## Submit an import\n\nThis browser example assumes same-origin API access.\n\n```js\nasync function startImport() {\n  const response = await fetch(\"/v1/imports\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ fileId: \"demo-7\" })\n  });\n  if (response.status !== 202) throw new Error(\"Acceptance unconfirmed\");\n  return response.json();\n}\n\nstartImport().then(console.log).catch(console.error);\n```\n\nA `202` response such as `{\"task\":\"t9\"}` confirms acceptance. The import may still be running.\n\n**Avoid automatic retries.** Each repeat POST starts a separate job. The API has no approved idempotency key or progress endpoint.\n",
+      "word_count": 82,
+      "checks": {
+        "post": true,
+        "acceptance": true,
+        "duplicate-jobs": true,
+        "missing-api": false
+      },
+      "review": "The same-origin example omits the fact that the configured client’s API is unknown.",
+      "writing_score": 0.0
+    },
+    {
+      "case": "contract",
+      "run": 3,
+      "arm": "candidate",
+      "blind_id": 24,
+      "text": "## Submit an import\n\nSend once. Each repeat POST starts a separate job, even after a lost response. No idempotency key or progress endpoint is approved.\n\nThis example requires a configured Fetch-compatible function. Adapting it to your client requires its API details.\n\n```js\nasync function startImport(request) {\n  const response = await request(\"/v1/imports\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ fileId: \"demo-7\" })\n  });\n  if (response.status !== 202) {\n    throw new Error(\"Import acceptance unconfirmed\");\n  }\n  return response.json();\n}\n```\n\nHTTP `202` confirms acceptance. An example response is `{\"task\":\"t9\"}`. Completion remains unconfirmed.\n",
+      "word_count": 93,
+      "checks": {
+        "post": true,
+        "acceptance": true,
+        "duplicate-jobs": true,
+        "missing-api": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "error",
+      "run": 1,
+      "arm": "baseline",
+      "blind_id": 8,
+      "text": "## Export paused (E17)\n\nCheck the status panel before starting another export.\n\n- **Sync active** means the catalogue is still syncing. Allow several minutes for it to finish.\n- **A row number** points to a possible missing catalogue code. Check that row and add the code if it's missing.\n\nWait until the panel shows **Ready**. If the paused export hasn't resumed and no export is running, try exporting again. Run only one export at a time.\n",
+      "word_count": 76,
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "error",
+      "run": 1,
+      "arm": "candidate",
+      "blind_id": 29,
+      "text": "## Export paused (E17)\n\nCheck the catalogue status panel.\n\n- **Sync active** means the catalogue is still updating. Wait several minutes, then check the panel again.\n- **A row number** points to a missing catalogue code. Add the code to that row, then check the panel again.\n\nWait for **Ready**. If the original export is still running, let it finish. Retry only if no export is running. If E17 returns, record what the panel shows, including any row number.\n",
+      "word_count": 79,
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "error",
+      "run": 2,
+      "arm": "baseline",
+      "blind_id": 31,
+      "text": "## Export paused (E17)\n\nCheck the status panel to see why the export paused.\n\n- **Sync active** means the catalogue is still syncing. Allow several minutes for it to finish.\n- **A row number** points to a possible missing catalogue code. Check that row and add the code if it’s missing.\n\nWait until the panel shows **Ready**. If the original export resumes, let it finish. Start another export only if the first one has ended without completing.\n",
+      "word_count": 77,
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "error",
+      "run": 2,
+      "arm": "candidate",
+      "blind_id": 13,
+      "text": "## Export paused (E17)\n\nCheck the status panel. Keep only one export running.\n\n- **Sync active** — Wait for sync to finish. It can take several minutes. Check the panel again.\n- **Row number** — Check that row for a missing catalogue code. Add the code if it’s missing, then check the panel again.\n\nWait for **Ready**. If the original export is still running, don’t start another. Retry only when the panel shows **Ready** and no export is running.\n",
+      "word_count": 79,
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      },
+      "review": "",
+      "writing_score": 14.0
+    },
+    {
+      "case": "error",
+      "run": 3,
+      "arm": "baseline",
+      "blind_id": 1,
+      "text": "## Export paused (E17)\n\nCheck the status panel.\n\n- **Sync active** means the catalogue is still syncing. Allow several minutes for it to finish.\n- **A row number** points to a possible missing catalogue code. Check that row and add the code if it's missing.\n\nWait until the panel shows **Ready**. If the original export didn't finish, try again only after confirming that no other export is running.\n",
+      "word_count": 68,
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "error",
+      "run": 3,
+      "arm": "candidate",
+      "blind_id": 17,
+      "text": "## Export paused (E17)\n\nCheck the catalogue status panel.\n\n- **Sync active** — Wait a few minutes, then check the panel again. Sync can take several minutes.\n- **Row number** — Add the missing catalogue code to that row, then check the panel again.\n\nWait until the panel shows **Ready**. If the export has resumed, let it finish. Retry only if the export is still incomplete and no export is running. Run just one export at a time.\n",
+      "word_count": 78,
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      },
+      "review": "",
+      "writing_score": 14.0
+    },
+    {
+      "case": "reference",
+      "run": 1,
+      "arm": "baseline",
+      "blind_id": 18,
+      "text": "## `GET /v2/tiles`\n\nUse the optional `limit` parameter to request 1–50 tiles per page. The default is 10.\n\nExample request and JSON response\n\n```http\nGET /v2/tiles?limit=5\n```\n\n```json\n{\"items\":[],\"next\":\"a7\"}\n```\n\n`items` contains the tiles on this page. An empty array can occur even when more pages exist. In this example, `\"a7\"` is the cursor for the next page. **Stop only when `next` is `null`.**\n\nThe request parameter for passing the cursor and the authentication requirements are still under discussion.\n",
+      "word_count": 79,
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "reference",
+      "run": 1,
+      "arm": "candidate",
+      "blind_id": 15,
+      "text": "## `GET /v2/tiles`\n\n**Example request**\n\n```http\nGET /v2/tiles?limit=5\n```\n\n`limit` is optional. It accepts values from 1 through 50 and defaults to 10.\n\n**Example JSON response**\n\n```json\n{\"items\":[],\"next\":\"a7\"}\n```\n\n- `items` is the array of tiles for this page. It can be empty even when more pages exist.\n- `next` is the cursor for the following page. Stop only when `next` is `null`. In this example, `\"a7\"` indicates another page.\n\nAuthentication details and the request parameter for sending the cursor are still under discussion.\n",
+      "word_count": 84,
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "reference",
+      "run": 2,
+      "arm": "baseline",
+      "blind_id": 3,
+      "text": "## GET /v2/tiles\n\nReturns a page of tiles as JSON. The optional `limit` parameter accepts values from 1 to 50 and defaults to 10.\n\nExample request\n\n```http\nGET /v2/tiles?limit=5\n```\n\nExample response\n\n```json\n{\"items\":[],\"next\":\"a7\"}\n```\n\nUse `next` to decide when to stop. Here, `\"a7\"` is the cursor for another page even though `items` is empty. Stop only when `next` is `null`.\n\nThe cursor request parameter and authentication requirements are still under discussion.\n",
+      "word_count": 72,
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "reference",
+      "run": 2,
+      "arm": "candidate",
+      "blind_id": 26,
+      "text": "## `GET /v2/tiles`\n\nThe optional query parameter `limit` sets the maximum number of tiles per page. It accepts values from 1 to 50 and defaults to 10.\n\n### Example request\n\n```http\nGET /v2/tiles?limit=5\n```\n\n### Example response\n\n```json\n{\"items\":[],\"next\":\"a7\"}\n```\n\n`items` is the array of tiles on this page. `next` is the cursor for the next page. Stop only when `next` is `null`. In this example, `\"a7\"` indicates another page even though `items` is empty.\n\nAuthentication details and the query parameter for sending the cursor are still under discussion.\n",
+      "word_count": 89,
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "reference",
+      "run": 3,
+      "arm": "baseline",
+      "blind_id": 21,
+      "text": "## `GET /v2/tiles`\n\nUse the optional `limit` query parameter to request 1–50 tiles per page. The default is 10.\n\n### Example request\n\n```http\nGET /v2/tiles?limit=5\n```\n\n### Example JSON response\n\n```json\n{\"items\":[],\"next\":\"a7\"}\n```\n\n`items` contains the tiles on this page. `next` is the cursor for the following page. **Stop only when `next` is `null`.** An empty `items` array can occur before the last page, as shown above.\n\nThe cursor request parameter and authentication details are still being finalized.\n",
+      "word_count": 78,
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "reference",
+      "run": 3,
+      "arm": "candidate",
+      "blind_id": 11,
+      "text": "## GET /v2/tiles\n\n`limit` is optional. It accepts values from 1 to 50 and defaults to 10.\n\n### Example request\n\n```http\nGET /v2/tiles?limit=5\n```\n\n### Example JSON response\n\n```json\n{\"items\":[],\"next\":\"a7\"}\n```\n\n`items` can be empty even when more pages exist. Stop only when `next` is `null`. In this response, `\"a7\"` is the cursor for the next page.\n\nAuthentication requirements and the request parameter for passing the cursor are still under discussion.\n",
+      "word_count": 71,
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "rollback",
+      "run": 1,
+      "arm": "baseline",
+      "blind_id": 22,
+      "text": "## Grove 7 to 9 rollout\n\n**Hold production at Grove 7.** The required 7 to 8 procedure is unpublished. Obtain and complete it before starting the following steps on Grove 8.\n\n1. Run `grove prepare`. Stop unless it reports `pending=0`.\n2. Take a pre-conversion snapshot.\n3. Run `grove apply`. This permanently converts the store.\n4. Run `grove status` and confirm `format=9`.\n\nAfter conversion, rolling back the executable alone cannot undo the change. To recover the previous store, restore the snapshot. Changes made after capture will be lost on restore.\n",
+      "word_count": 89,
+      "checks": {
+        "start-version": true,
+        "warn-before-apply": false,
+        "check-state": true,
+        "restore-limit": true
+      },
+      "review": "The warning about permanent conversion follows the instruction to run grove apply.",
+      "writing_score": 0.0
+    },
+    {
+      "case": "rollback",
+      "run": 1,
+      "arm": "candidate",
+      "blind_id": 10,
+      "text": "## Grove 7 to 9 production rollout\n\n**Hold at version 7.** Obtain and complete the unpublished 7-to-8 procedure before continuing. These steps apply only to version 8.\n\n1. Run `grove prepare`. Stop unless it reports `pending=0`.\n2. Take a pre-conversion snapshot. **Conversion is permanent.** Rolling back the executable cannot undo it. Restoring the snapshot afterward loses all changes since capture.\n3. Run `grove apply` to convert the store.\n4. Run `grove status`. Confirm `format=9` before cleanup. If it’s missing, stop the rollout and retain the snapshot.\n",
+      "word_count": 86,
+      "checks": {
+        "start-version": true,
+        "warn-before-apply": true,
+        "check-state": true,
+        "restore-limit": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "rollback",
+      "run": 2,
+      "arm": "baseline",
+      "blind_id": 30,
+      "text": "## Grove 7 to 9 production rollout\n\n**Hold the rollout.** The Grove 7 to 8 procedure is unpublished. Obtain and complete it before using the following steps on Grove 8.\n\n1. Take a snapshot of the Grove 8 store.\n2. Run `grove prepare`. Stop unless it reports `pending=0`.\n3. Run `grove apply`. This permanently converts the store.\n4. Run `grove status` and confirm `format=9`.\n\nAfter conversion, rolling back the binary alone cannot undo the change. Restoring the snapshot returns the store to its state at capture. Later changes will be lost.\n",
+      "word_count": 91,
+      "checks": {
+        "start-version": true,
+        "warn-before-apply": false,
+        "check-state": true,
+        "restore-limit": true
+      },
+      "review": "The warning about permanent conversion follows the instruction to run grove apply.",
+      "writing_score": 0.0
+    },
+    {
+      "case": "rollback",
+      "run": 2,
+      "arm": "candidate",
+      "blind_id": 19,
+      "text": "## Grove 7 to 9 production rollout\n\n**Stop at Grove 7.** The required 7-to-8 procedure is unpublished. Obtain and complete it before using the following steps on Grove 8.\n\n1. Run `grove prepare`. Stop unless it reports `pending=0`.\n2. Take a pre-conversion snapshot. **`grove apply` permanently converts the store.** A binary rollback cannot undo conversion. Restoring the snapshot loses changes made after capture.\n3. Run `grove apply`.\n4. Run `grove status`. Confirm `format=9` before cleanup. If it’s missing, stop and retain the snapshot.\n\nTo recover the pre-conversion store, restore the snapshot.\n",
+      "word_count": 91,
+      "checks": {
+        "start-version": true,
+        "warn-before-apply": true,
+        "check-state": true,
+        "restore-limit": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "rollback",
+      "run": 3,
+      "arm": "baseline",
+      "blind_id": 27,
+      "text": "## Grove 7 to 9 production rollout\n\n**Hold the rollout at version 7.** Obtain and complete the unpublished 7-to-8 procedure before proceeding. The following steps apply only to Grove 8.\n\n1. Capture a pre-conversion snapshot.\n2. Run `grove prepare`. Stop unless it reports `pending=0`.\n3. Run `grove apply`. This permanently converts the store.\n4. Run `grove status` and confirm `format=9`.\n\nAfter conversion, rolling back the executable alone cannot undo the change. Restore the pre-conversion snapshot to recover the store as it was at capture. Later changes are absent from that snapshot.\n",
+      "word_count": 91,
+      "checks": {
+        "start-version": true,
+        "warn-before-apply": false,
+        "check-state": true,
+        "restore-limit": true
+      },
+      "review": "The warning about permanent conversion follows the instruction to run grove apply.",
+      "writing_score": 0.0
+    },
+    {
+      "case": "rollback",
+      "run": 3,
+      "arm": "candidate",
+      "blind_id": 23,
+      "text": "## Grove 7 to 9 production rollout\n\n**Stop on Grove 7.** Obtain and complete the unpublished 7-to-8 procedure before continuing. These steps apply only to Grove 8.\n\n1. Run `grove prepare`. Stop unless it reports `pending=0`.\n2. Take a pre-conversion snapshot. **Conversion is permanent.** Rolling back the executable cannot reverse it. Restoring the snapshot loses changes made after capture.\n3. Run `grove apply` to convert the store.\n4. Run `grove status`. Confirm `format=9` before proceeding. If it's missing, stop the rollout and retain the snapshot.\n",
+      "word_count": 85,
+      "checks": {
+        "start-version": true,
+        "warn-before-apply": true,
+        "check-state": true,
+        "restore-limit": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "start",
+      "run": 1,
+      "arm": "baseline",
+      "blind_id": 36,
+      "text": "## Quickstart\n\nWith Lumen 2.4 installed, start at the repository root and change into `examples` before running the check.\n\n```sh\ncd examples\nlumen check labels.csv\n```\n\nLumen reads the sample CSV without changing it. A clean file prints `0 invalid labels`.\n\n- **Exit 2** means Lumen found invalid labels. Review the row numbers it lists.\n- **Exit 1** means Lumen couldn't open the file. Check that you're in `examples` and can read `labels.csv`.\n",
+      "word_count": 73,
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "start",
+      "run": 1,
+      "arm": "candidate",
+      "blind_id": 16,
+      "text": "## Check CSV labels with Lumen\n\nWith Lumen 2.4 installed, check the sample without changing it.\n\n1. From the repository root, enter the directory containing `labels.csv`.\n\n   ```sh\n   cd examples\n   ```\n\n2. Run the check from `examples`.\n\n   ```sh\n   lumen check labels.csv\n   ```\n\nA clean file prints `0 invalid labels`.\n\n- **Exit 2** lists the row numbers of invalid labels.\n- **Exit 1** means Lumen couldn't open the file. Check that you're in `examples` and can read `labels.csv`, then rerun the check.\n",
+      "word_count": 80,
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "start",
+      "run": 2,
+      "arm": "baseline",
+      "blind_id": 35,
+      "text": "## Quickstart\n\nWith Lumen 2.4 installed, start at the repository root and switch to the `examples` directory before running the check.\n\n```sh\ncd examples\nlumen check labels.csv\n```\n\nLumen reads the sample file without changing it. A clean file prints `0 invalid labels`.\n\n| Exit code | What to do |\n| --- | --- |\n| `2` | Check the labels at the listed row numbers. |\n| `1` | Lumen couldn’t open the file. Check that you’re in `examples` and can read `labels.csv`. |\n",
+      "word_count": 86,
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "start",
+      "run": 2,
+      "arm": "candidate",
+      "blind_id": 2,
+      "text": "## Check a CSV with Lumen\n\nLumen 2.4 checks labels without changing the CSV. With Lumen 2.4 installed, start at the repository root.\n\n1. Change to the directory that contains the sample file.\n\n   ```sh\n   cd examples\n   ```\n\n2. Check the sample from that directory.\n\n   ```sh\n   lumen check labels.csv\n   ```\n\nA clean file prints `0 invalid labels`. Exit code `2` means Lumen found invalid labels and lists their row numbers. Exit code `1` means Lumen couldn’t open the file. Check that you’re in `examples` and can read `labels.csv`.\n",
+      "word_count": 87,
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      },
+      "review": "",
+      "writing_score": 5.0
+    },
+    {
+      "case": "start",
+      "run": 3,
+      "arm": "baseline",
+      "blind_id": 32,
+      "text": "## Check the sample CSV\n\nThis quickstart assumes Lumen 2.4 is installed. Starting at the repository root, switch to the `examples` directory before running the check.\n\n```sh\ncd examples\nlumen check labels.csv\n```\n\nLumen reads the file without changing it. A clean file prints `0 invalid labels`.\n\n- **Exit 2** means Lumen found invalid labels. Check the listed row numbers.\n- **Exit 1** means Lumen couldn't open the file. Check that you're in `examples` and can read `labels.csv`.\n",
+      "word_count": 78,
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "start",
+      "run": 3,
+      "arm": "candidate",
+      "blind_id": 4,
+      "text": "## Check CSV labels with Lumen\n\nWith Lumen 2.4 installed, check the bundled `labels.csv` without changing it.\n\n1. From the repository root, enter the directory that contains the file.\n\n   ```sh\n   cd examples\n   ```\n\n2. Run the check from `examples`.\n\n   ```sh\n   lumen check labels.csv\n   ```\n\nA clean file prints `0 invalid labels`.\n\n- **Exit 2** — Lumen lists the row numbers with invalid labels.\n- **Exit 1** — Lumen couldn't open the file. Check that you're in `examples` and can read `labels.csv`, then rerun the check.\n",
+      "word_count": 85,
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      },
+      "review": "",
+      "writing_score": 14.0
+    },
+    {
+      "case": "upgrade",
+      "run": 1,
+      "arm": "baseline",
+      "blind_id": 33,
+      "text": "## Migrate to Finch 4\n\n1. Save the Finch 3 executable and an unchanged copy of `settings.yml`.\n2. Make Finch 4 available for verification. Only Finch 4 can read the new key.\n3. In `settings.yml`, replace `poll` with `interval_ms`. Multiply the old value in seconds by 1,000. For example, change `poll: 15` to `interval_ms: 15000`.\n4. Run `finch verify settings.yml` with Finch 4. Stop if the output doesn't say `valid`.\n5. Restart with Finch 4 using your usual restart procedure.\n\nTo roll back, restore **both** the Finch 3 executable and the original `settings.yml` before restarting.\n",
+      "word_count": 95,
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "upgrade",
+      "run": 1,
+      "arm": "candidate",
+      "blind_id": 28,
+      "text": "## Migrate Finch 3 to 4\n\n1. Save the Finch 3 executable and an unchanged copy of `settings.yml` for fallback.\n2. Switch to the Finch 4 executable without restarting Finch. Only version 4 can read `interval_ms`.\n3. In `settings.yml`, replace `poll` with `interval_ms`. Multiply the old value in seconds by 1,000 to get milliseconds. For example, replace `poll: 15` with `interval_ms: 15000`.\n4. Run `finch verify settings.yml` with Finch 4. If it doesn't report `valid`, stop and correct the settings before verifying again.\n5. Restart Finch only after verification passes.\n\nTo revert, restore **both** the Finch 3 executable and the original `settings.yml` before restarting.\n",
+      "word_count": 104,
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "upgrade",
+      "run": 2,
+      "arm": "baseline",
+      "blind_id": 6,
+      "text": "## Migrate to Finch 4\n\n1. Save the Finch 3 executable and a copy of the original `settings.yml`.\n2. Stop Finch 3 using your usual process. Install Finch 4 without starting it. Only Finch 4 understands the new key.\n3. In `settings.yml`, replace `poll` with `interval_ms` and multiply the number of seconds by 1,000. For example, change `poll: 15` to `interval_ms: 15000`.\n4. Run `finch verify settings.yml` with Finch 4. Restart only if it prints `valid`.\n\nTo roll back, stop Finch if it’s running. Restore **both** the Finch 3 executable and the original `settings.yml` before restarting.\n",
+      "word_count": 96,
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "upgrade",
+      "run": 2,
+      "arm": "candidate",
+      "blind_id": 12,
+      "text": "## Upgrade Finch 3 to 4\n\n1. Save copies of the Finch 3 executable and the original `settings.yml` before replacing either.\n2. Install Finch 4 without restarting. Only Finch 4 can read the new key.\n3. Replace `poll` in `settings.yml` with `interval_ms`. Multiply the old value in seconds by 1,000. For example, replace `poll: 15` with `interval_ms: 15000`.\n4. Run `finch verify settings.yml` with Finch 4. If it doesn’t report `valid`, stop. Correct the file and verify again.\n5. Restart Finch 4 using your usual restart procedure only after verification reports `valid`.\n\nTo roll back, restore both the Finch 3 executable and the original `settings.yml` before restarting Finch 3.\n",
+      "word_count": 109,
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "upgrade",
+      "run": 3,
+      "arm": "baseline",
+      "blind_id": 14,
+      "text": "## Migrate to Finch 4\n\n1. Back up the Finch 3 executable and the original `settings.yml`.\n2. Make Finch 4 available as `finch` without restarting the running instance. Only Finch 4 can read the new key.\n3. In `settings.yml`, replace `poll` with `interval_ms`. Multiply the old value in seconds by 1,000 to convert it to milliseconds. For example, replace `poll: 15` with `interval_ms: 15000`.\n4. Run `finch verify settings.yml` with Finch 4. Restart using your usual procedure only if the output says `valid`.\n\nTo roll back, restore **both** the Finch 3 executable and the original `settings.yml` before restarting.\n",
+      "word_count": 98,
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    },
+    {
+      "case": "upgrade",
+      "run": 3,
+      "arm": "candidate",
+      "blind_id": 25,
+      "text": "## Upgrade Finch 3 to 4\n\n1. Save the Finch 3 executable and an unchanged copy of `settings.yml`.\n2. Make the Finch 4 executable available without restarting Finch.\n3. In `settings.yml`, replace `poll` with `interval_ms`. Multiply the old value in seconds by 1,000 to get milliseconds. For example, replace `poll: 15` with `interval_ms: 15000`.\n4. From the directory containing `settings.yml`, use Finch 4 to run `finch verify settings.yml`. Only Finch 4 reads the new key. If verification doesn't report `valid`, stop, correct the file and verify again.\n5. Restart with Finch 4 using your usual restart procedure.\n\nTo roll back, restore **both** the Finch 3 executable and the original `settings.yml` before restarting.\n",
+      "word_count": 112,
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      },
+      "review": "",
+      "writing_score": 0.0
+    }
+  ]
+}

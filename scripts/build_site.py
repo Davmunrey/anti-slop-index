@@ -497,15 +497,16 @@ def index_html() -> tuple[str, dict]:
 
 
 def build() -> str:
+    count = len(list(SKILLS_DIR.glob("*/SKILL.md")))
     page = start("Anti-Slop Index · Cut the AI slop",
-                 "Install nine editing skills for AI agents or check a draft in your browser. "
+                 f"Install {count} editing skills for AI agents or check a draft in your browser. "
                  "See each phrase the rules flag and compare your edits.", css=asset("landing.css"))
     return page + f"""
 <section class="intro">
 <h1>Cut the AI <span class="inked">slop.<svg aria-hidden="true" viewBox="0 0 320 128" fill="none" preserveAspectRatio="none">
 <path pathLength="1" d="M5 84 Q102 74 223 73 C274 73 292 57 294 34 C295 1 257 1 259 32 C261 53 280 60 313 47"/>
 </svg></span></h1>
-<p>Check a draft in your browser or install nine free skills for your AI agent.</p>
+<p>Check a draft in your browser or install {count} free skills for your AI agent.</p>
 <div class="install">
 <a class="primary action" href="review/#blank"><span id="start">Check a Draft</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></a>
 <button type="button" class="command" aria-label="Copy install command" disabled>
@@ -528,7 +529,7 @@ def build() -> str:
 
 
 def skills():
-    page = start("Skills · Anti-Slop Index", "Read, copy or download the nine editing skills.", "skills", skill_picker.CSS)
+    page = start("Skills · Anti-Slop Index", "Read, copy or download the editing skills.", "skills", skill_picker.CSS)
     return page + f"""{intro("Choose a", "skill.", "Read the instructions, copy them into a chat, or download the file for your project.")}
 <section id="skills">
 {skill_picker.build()}

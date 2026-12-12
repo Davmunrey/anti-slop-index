@@ -18,6 +18,17 @@ Read it with five cautions:
 - The scorer cannot see an invented fact or a missing error handler. On two prompts that supplied no facts, the model without the skill made them up every time, and the invented product descriptions score zero. In one code prompt, two of the three shorter scripts written with the skill crash at the first unreadable file, and they score zero too.
 - A skill can swap one default for another. With the slides skill, 10 of 12 decks chose the same serif face and 8 the same kind of rust accent. Without it, none did. The slides skill has changed since, and the table shows the version before the change.
 
+## Did a change break one task?
+
+[Compare the checks for each task](OUTCOMES.md) when you change a model, prompt or skill. The command reads paired results offline. A regression can fail a build even if the average improves.
+
+The first [documentation trial](results/2026-12-12-docs-review/) lost a condition on an export retry. The revised skill kept the condition. Replay both verdicts from the project root. The first command exits with status 1 and the second exits with status 0.
+
+```sh
+python3 evals/check_outcomes.py evals/results/2026-12-12-docs-review/outcomes-1.json --fail-on-regression
+python3 evals/check_outcomes.py evals/results/2026-12-12-docs-review/outcomes-2.json --fail-on-regression
+```
+
 ## Compare saved replies offline
 
 Reproduce the main table's prompt counts with [analyze.py](analyze.py). It reads the saved scores in `results.json`, prints Markdown and leaves the archive untouched. It never calls a model or runs code from a reply.

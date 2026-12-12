@@ -4,7 +4,7 @@
 
 READMEs and guides that read as generated: a wall of badges, emoji on every heading, a features list with no example, and pages that describe the code instead of the reader's task.
 
-[All areas](README.md)
+[All areas](README.md) · Skill and scorer rules: [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md)
 
 16 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
