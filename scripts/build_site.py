@@ -16,15 +16,19 @@ from __future__ import annotations
 import html
 import re
 import sys
+from datetime import datetime, timezone
+from email.utils import format_datetime
 from urllib.parse import urlsplit
+from uuid import NAMESPACE_URL, uuid5
+from xml.etree import ElementTree as ET
 
-from common import (REPO_URL, ROOT, RULES_DIR, SKILLS_DIR, entry_name, entry_url, load_config,
-                    load_entries)
+from common import (REPO_URL, ROOT, RULES_DIR, SKILLS_DIR, entry_identity, entry_name, entry_url,
+                    load_config, load_entries)
 
 sys.path.insert(0, str(ROOT / "scorer"))
 import slop_score  # noqa: E402
 
-from site_frame import BASE_CSS, MARK, asset, footer, intro, start  # noqa: E402
+from site_frame import BASE_CSS, MARK, SITE_URL, asset, footer, intro, start  # noqa: E402
 import compare_page  # noqa: E402
 import review_page  # noqa: E402
 import examples  # noqa: E402
@@ -32,6 +36,8 @@ import skill_picker  # noqa: E402
 
 DOCS = ROOT / "docs"
 ASSETS = ROOT / "assets"
+FEED_TITLE = "Anti-Slop Index · New entries"
+FEED_LIMIT = 50
 COPIED = ["favicon.svg", "social-preview.png"]   # assets the page links to
 TIER_ORDER = {"core": 0, "notable": 1, "niche": 2}
 LANGUAGES = {"en": "English", "cs": "Czech", "zh": "Chinese", "zh-TW": "Traditional Chinese",
@@ -369,11 +375,50 @@ def stars_text(entry: dict) -> str:
     return f"{stars / 1000:.1f}k" if stars >= 1000 else str(stars)
 
 
-def entry_item(entry: dict, order: int, area_title: str) -> str:
+def source_url(entry: dict) -> str:
     url = entry_url(entry)
     parsed = urlsplit(url)
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise ValueError(f"Expected a web link for {entry_name(entry)}")
+    return url
+
+
+def feed(entries) -> bytes:
+    """RSS 2.0 in catalog addition order. Changes to rankings must not resurface old items."""
+    rss = ET.Element("rss", {"version": "2.0", "xmlns:atom": "http://www.w3.org/2005/Atom"})
+    channel = ET.SubElement(rss, "channel")
+    ET.SubElement(channel, "title").text = FEED_TITLE
+    ET.SubElement(channel, "link").text = SITE_URL + "directory/"
+    ET.SubElement(channel, "description").text = "New tools, skills and guides in the Anti-Slop Index."
+    ET.SubElement(channel, "language").text = "en"
+    ET.SubElement(channel, "copyright").text = CREDIT
+    ET.SubElement(channel, "atom:link", href=SITE_URL + "feed.xml", rel="self", type="application/rss+xml")
+
+    def published(entry):
+        # The catalog records a day, so use midnight UTC in every build environment.
+        return datetime.fromisoformat(entry["added"]).replace(tzinfo=timezone.utc)
+
+    recent = sorted(entries, key=lambda e: (-published(e).toordinal(), entry_identity(e)))[:FEED_LIMIT]
+    if recent:
+        ET.SubElement(channel, "pubDate").text = format_datetime(published(recent[0]), usegmt=True)
+    for entry in recent:
+        item = ET.SubElement(channel, "item")
+        ET.SubElement(item, "title").text = entry_name(entry)
+        ET.SubElement(item, "link").text = source_url(entry)
+        # RSS readers render descriptions as HTML after the XML parser decodes the text.
+        ET.SubElement(item, "description").text = html.escape(entry["summary"], quote=False)
+        ET.SubElement(item, "category").text = entry["domain"]
+        ET.SubElement(item, "pubDate").text = format_datetime(published(entry), usegmt=True)
+        guid = uuid5(NAMESPACE_URL, SITE_URL + entry_identity(entry)).urn
+        ET.SubElement(item, "guid", isPermaLink="false").text = guid
+    ET.indent(rss)
+    output = ET.tostring(rss, encoding="utf-8", xml_declaration=True) + b"\n"
+    ET.fromstring(output)  # Reject control characters that XML 1.0 cannot represent.
+    return output
+
+
+def entry_item(entry: dict, order: int, area_title: str) -> str:
+    url = source_url(entry)
     stats = entry.get("stats") or {}
     languages = entry.get("languages", ["en"])
     meta = [entry["kind"]]
@@ -497,8 +542,12 @@ def directory():
     sections, facts = index_html()
     page = start("Directory · Anti-Slop Index", "Search reviewed tools, bookmark your picks and "
                  "export a reading list.", "directory", asset("directory.css"))
-    return page + f"""
-{intro("Explore the", "index.", f'Search {facts["entries"]} entries across {facts["areas"]} areas. Save your picks and share a shortlist.')}
+    alternate = f'<link rel="alternate" type="application/rss+xml" title="{esc(FEED_TITLE)}" href="../feed.xml">'
+    page = page.replace("</head>", alternate + "\n</head>", 1)
+    lead = intro("Explore the", "index.", f'Search {facts["entries"]} entries across {facts["areas"]} areas. '
+                 'Save your picks and share a shortlist.')
+    follow = '<a class="text-action" href="../feed.xml">Follow new entries via RSS</a>'
+    return page + lead.replace("</header>", follow + "</header>") + f"""
 <section class="index paper" id="index" aria-label="Repository directory">
 <form class="tools" id="tools" hidden autocomplete="off" role="search" aria-label="Index">
 <div class="toolbar">
@@ -578,6 +627,7 @@ title="Added {facts["latest"]}" aria-pressed="false">Latest ({facts["latest_coun
 def stale_files() -> dict:
     """Files in docs/ that differ from what the builder would write, with the wanted bytes."""
     wanted = {DOCS / "index.html": build().encode("utf-8"), DOCS / ".nojekyll": b"",
+              DOCS / "feed.xml": feed(entry for _, entry in load_entries()),
               DOCS / "directory" / "index.html": directory().encode("utf-8"),
               DOCS / "skills" / "index.html": skills().encode("utf-8"),
               DOCS / "review" / "index.html": review_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8"),
