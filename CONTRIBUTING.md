@@ -169,3 +169,7 @@ Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 The editor in `docs/review/index.html` is generated from `scripts/review/` and the scorer rules. Edit the sources, then run `python3 scripts/build_site.py`. Open the resulting HTML file directly in a modern browser. Try a writing example, set a baseline and edit the sentence. Check the line selection, the Changes view and the downloaded counts.
 
 The site build uses only Python. To compare the JavaScript engine with Python on every rule example, run `python3 scripts/check_web_rules.py` with Node 18 or newer on the path. Add `--evals` to include saved replies. No JavaScript packages are needed. When adding a new regex construct, check the translation in `scripts/web_rules.py` before accepting a score change.
+
+### Browser checks
+
+Run `python3 scripts/check_site_browser.py firefox` or `python3 scripts/check_site_browser.py google-chrome` with the browser on your path. You can also give the full path to its executable. Each run uses a temporary profile and serves the five generated pages on the loopback address. It checks the homepage edits, directory, skill links, offline scorer and comparison setup at phone and desktop widths. The test stops before opening any archived replies.
