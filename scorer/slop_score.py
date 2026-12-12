@@ -569,10 +569,16 @@ def main(argv: list[str] | None = None, *, sarif_path: Path | None = None) -> in
             print(json.dumps(list(catalogue.values()), indent=2, ensure_ascii=False))
             return 0
     if args.list_rules:
-        for domain in available_domains():
-            for rule in load_rules(domain)["rules"]:
-                weight = "-" if rule.get("scored", True) is False else rule.get("weight", 1)
-                print(f"{rule['id']:<6} {domain:<10} w={weight:<4} {rule['title']}")
+        try:
+            for domain in available_domains():
+                for rule in load_rules(domain)["rules"]:
+                    weight = "-" if rule.get("scored", True) is False else rule.get("weight", 1)
+                    print(f"{rule['id']:<6} {domain:<10} w={weight:<4} {rule['title']}")
+            sys.stdout.flush()
+        except BrokenPipeError:
+            # A reader such as head has enough rows. Avoid another flush on shutdown.
+            if sys.stdout is sys.__stdout__:
+                sys.stdout = None
         return 0
     if not args.paths:
         parser.error("give at least one path, or '-' for stdin")

@@ -26,6 +26,17 @@ class ReviewCommands(unittest.TestCase):
             return err.getvalue()
         return out.getvalue()
 
+    def test_list_rules_allows_a_reader_to_stop_early(self):
+        class Head(io.StringIO):
+            def write(self, text):
+                if self.tell() > 200:
+                    raise BrokenPipeError
+                return super().write(text)
+
+        with redirect_stdout(Head()) as out:
+            self.assertEqual(slop_score.main(["--list-rules"]), 0)
+        self.assertGreater(out.tell(), 200)
+
     def test_virtual_path_selects_same_rules_as_a_file(self):
         text = "import { Line } from 'recharts'\n"
         with tempfile.TemporaryDirectory() as folder:
