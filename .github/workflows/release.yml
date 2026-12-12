@@ -1,0 +1,120 @@
+name: Release
+
+on:
+  pull_request:
+    paths: ['releases/v*.md', '.github/workflows/release.yml']
+  push:
+    branches: [main]
+    paths: ['releases/v*.md']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check the release version and look for new notes
+        id: version
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -s "releases/v$version.md"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          # Editing old notes must never cut a new release.
+          added=$(git diff --name-only --diff-filter=A HEAD^ HEAD -- "releases/v$version.md")
+          if [[ -n "$added" ]]; then echo "publish=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Package the editor, skills and CLI and test the downloads
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          version=${TAG#v}
+          mkdir -p bundle/assets
+          cp "releases/$TAG.md" bundle/notes.md
+          # A standalone download has no parent site. Keep the Editor link on this page.
+          sed -e '1,/<\/header>/s|href="\.\./review/"|href="#content"|g' \
+              -e '1,/<\/header>/s|href="\.\./|href="https://davmunrey.github.io/anti-slop-index/|g' \
+              docs/review/index.html > "bundle/assets/anti-slop-editor-$version.html"
+          git archive --format=zip --output="bundle/assets/anti-slop-skills-$version.zip" HEAD skills LICENSE
+          unzip -tq "bundle/assets/anti-slop-skills-$version.zip"
+          python3 -m pip wheel --no-deps --wheel-dir bundle/assets .
+          python3 -m venv "$RUNNER_TEMP/cli"
+          "$RUNNER_TEMP/cli/bin/python" -m pip install --no-index --no-deps bundle/assets/*.whl
+          "$RUNNER_TEMP/cli/bin/slop-score" --domain writing --max-score 6 README.md
+          cd bundle/assets
+          sha256sum *.html *.zip *.whl > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Save this run's downloads
+        if: github.event_name == 'push' && steps.version.outputs.publish == 'yes'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-bundle
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 2
+
+  checks:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    permissions:
+      actions: read
+    steps:
+      - name: Require a successful CI push run on this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          query="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=push&branch=main&head_sha=$GITHUB_SHA"
+          for attempt in {1..72}; do
+            result=$(gh api "$query" --jq '.workflow_runs[0].conclusion // "pending"')
+            case "$result" in
+              success) exit 0 ;;
+              pending) sleep 10 ;;
+              *) echo "CI concluded with $result"; exit 1 ;;
+            esac
+          done
+          echo "CI did not finish in time"
+          exit 1
+
+  publish:
+    needs: [package, checks]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.package.outputs.publish == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-bundle
+          path: bundle
+      - name: Verify the three downloads
+        working-directory: bundle/assets
+        run: sha256sum -c SHA256SUMS
+      - name: Publish a new tag and release without replacing an existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.package.outputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$TAG" <<< "$refs"; then
+            echo "Tag $TAG already exists"
+            exit 1
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Anti-Slop Index $TAG" --notes-file bundle/notes.md bundle/assets/*

@@ -4,9 +4,15 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+## 0.7.0 (2026-12-13)
+
+- Catalan joins the writing checks. The scorer covers 33 writing languages and has 491 rules across all areas. Four more README translations bring the total to 51. The new translations still need native review.
+- The [security review](SECURITY.md) covers draft privacy, metadata requests and reporting. Workflows pin external actions to commits and isolate write permissions. New [issue forms](.github/ISSUE_TEMPLATE/) collect skill proposals and examples of task regressions.
+- [Coverage checks](tests/README.md) require more than 90% of lines and branches per Python module and more than 90% of script bytes per page, scoring engine and worker.
+
 - A [documentation skill](skills/anti-slop-docs/SKILL.md) for quickstarts, reference pages, migrations and troubleshooting. [Two blind trials](evals/results/2026-12-12-docs-review/) include the first draft's missed retry condition, the revision and all 60 replies. [Compare your own checks](evals/OUTCOMES.md) before and after a change with `evals/check_outcomes.py`.
 
-- Added 46 open-source repositories across 12 areas. The directory's Latest tab shows the most recent additions. A link to the selection keeps the date.
+- Added 58 projects. The index now has 349 entries across 13 areas. The directory's Latest tab shows the most recent additions. A link to the selection keeps the date. Follow additions in the [RSS feed](https://davmunrey.github.io/anti-slop-index/feed.xml).
 - All five pages share the same navigation, type and controls. The homepage crosses out whole sentences and comments. Each edit preserves the rest of the draft, including punctuation and indentation. The editor underlines matches and leaves the text unchanged.
 - The homepage puts the install command next to the draft checker. Switch between writing, code and chat to see one edit at a time. The directory and skills now have their own pages. The skill picker previews every skill and lets you copy the instructions with credit, download the file or share a link.
 - A [draft editor](https://davmunrey.github.io/anti-slop-index/review/) with English controls. Choose a rule set, inspect the matches in context and compare edits against a starting draft. The editor works offline and exports a PNG score card, a text summary or a JSON report without the draft.

@@ -67,8 +67,10 @@ jobs:
   slop:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: Davmunrey/anti-slop-index@v0.6.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Davmunrey/anti-slop-index@v0.7.0
         with:
           paths: docs/ README.md
           max-score: "8"
@@ -76,11 +78,11 @@ jobs:
 
 The report goes to the job summary. Leave out `max-score` to report without failing. Pin a release tag or a commit SHA, as here, so that a new rule cannot fail your build overnight.
 
-The following options need the updated Action in this checkout. The older tag above predates them. For a workflow inside this repository, put this step after checkout.
+Version 0.7.0 adds JSON paths, rule exclusions and SARIF. To use these options in your workflow, put this step after checkout.
 
 ```yaml
       - id: review
-        uses: ./
+        uses: Davmunrey/anti-slop-index@v0.7.0
         with:
           paths: '["docs/Release notes.md", "src/"]'
           ignore-rules: "W001,W019"
@@ -94,7 +96,7 @@ As a [pre-commit](https://pre-commit.com) hook, in `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/Davmunrey/anti-slop-index
-    rev: v0.6.0
+    rev: v0.7.0
     hooks:
       - id: slop-score
         files: ^docs/
@@ -104,7 +106,7 @@ repos:
 As a command, installed with pip:
 
 ```bash
-pip install git+https://github.com/Davmunrey/anti-slop-index@v0.6.0
+pip install git+https://github.com/Davmunrey/anti-slop-index@v0.7.0
 slop-score draft.md
 ```
 
@@ -119,10 +121,11 @@ The changed lines are scored as if they were the whole text. Words on other line
 In the Action, pass the pull request's base. The scorer needs the history to find where the branch began, so check out with `fetch-depth: 0`:
 
 ```yaml
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
-      - uses: Davmunrey/anti-slop-index@v0.6.0
+      - uses: Davmunrey/anti-slop-index@v0.7.0
         with:
           paths: docs/ README.md
           changed-since: ${{ github.event.pull_request.base.sha }}

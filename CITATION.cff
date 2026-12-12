@@ -7,8 +7,8 @@ authors:
 repository-code: "https://github.com/Davmunrey/anti-slop-index"
 url: "https://github.com/Davmunrey/anti-slop-index"
 license: CC-BY-4.0
-version: "0.6.0"
-date-released: "2026-12-09"
+version: "0.7.0"
+date-released: "2026-12-13"
 abstract: >-
   A curated index of repositories that reduce generic AI output in writing,
   documentation, code, interface design, UI kits, shipping, charts, slides,

@@ -24,12 +24,12 @@
 Run this from your project folder with [uv](https://docs.astral.sh/uv/) installed. The first run downloads the scorer. Your file stays on your machine.
 
 ```sh
-uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.6.0 slop-score README.md
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.7.0 slop-score README.md
 ```
 
 [Two READMEs score zero. Which one would you use?](examples/readme-review/) · [Check changed lines on pull requests](examples/readme-review/readme-review.yml)
 
-To work offline, download [the standalone HTML file](docs/review/index.html) and open it in your browser. The editor runs without a server or API key.
+To work offline, download [the standalone HTML file](https://github.com/Davmunrey/anti-slop-index/releases/download/v0.7.0/anti-slop-editor-0.7.0.html) and open it in your browser. The editor runs without a server or API key.
 
 [The index](#the-index) · [Use the skills](#use-the-skills) · [Score your work](#score-your-work) · [Does it work](#does-it-work) · [Why an index](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
 
