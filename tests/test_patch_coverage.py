@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Review coverage from local fixtures without importing or executing the changed files."""
+import io
+import json
+import os
+import runpy
+import shutil
+import sys
+import subprocess
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+from scorer import slop_score, web
+
+
+def row(executed, missing, excluded=None):
+    return {"executed_lines": executed, "missing_lines": missing, "excluded_lines": excluded or []}
+
+
+class PatchCoverage(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name).resolve()
+        self.report = self.root / "coverage.json"
+        self.addCleanup(os.chdir, Path.cwd())
+        os.chdir(self.root)
+
+    def cli(self, *args, status=0):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            try:
+                code = web.code_main(["coverage", "--base", "HEAD", *args, str(self.report)])
+            except SystemExit as exc:
+                code = exc.code
+        self.assertEqual(code, status, err.getvalue() + out.getvalue())
+        return out.getvalue() + err.getvalue()
+
+    def compare(self, changes, files, *args, status=0):
+        self.report.write_text(json.dumps({"files": files}), encoding="utf-8")
+        paths = {self.root / name: lines for name, lines in changes.items()}
+        with patch.object(slop_score, "_git", return_value=str(self.root)), \
+                patch.object(slop_score, "changed_lines", return_value=paths) as changed:
+            output = self.cli(*args, status=status)
+            changed.assert_called_once_with("HEAD", self.root)
+            return output
+
+    def test_intersection_ignores_unchanged_unreported_excluded_and_non_python_lines(self):
+        output = self.compare({"a.py": {2, 3, 4, 5}, "b.js": None, "new.py": None},
+                              {"a.py": row([2, 4], [1, 3], [4]),
+                               str(self.root / "new.py"): row([1, 2], [6, 3])})
+        self.assertIn("3/6 (50.0%)", output)
+        self.assertIn('"a.py"  L3', output)
+        self.assertIn('"new.py"  L3, L6', output)
+        self.assertNotIn("L1", output)
+        self.assertNotIn("b.js", output)
+
+    def test_unmeasured_files_make_the_result_incomplete_even_with_full_measured_coverage(self):
+        output = self.compare({"ok.py": {2}, "new\n##[message].py": None}, {"ok.py": row([2], [])}, status=2)
+        self.assertIn("Unmeasured", output)
+        self.assertIn("Incomplete", output)
+        self.assertIn("1/1", output)
+        self.assertNotIn("##[", output)
+        self.assertNotIn("new\n", output)
+
+    def test_zero_statements_is_not_a_perfect_score(self):
+        out = self.compare({"notes.py": {1}}, {"notes.py": row([2], [4])})
+        self.assertIn("n/a", out)
+        self.assertNotIn("%", out)
+
+    def test_directory_filters_use_whole_path_components(self):
+        for name in ("src", "evals"):
+            (self.root / name).mkdir()
+        out = self.compare({"src/a.py": None, "evals/b.py": None, "src2/a.py": None, "evals/runs/c.py": None},
+                           {"src/a.py": row([1], []), "evals/b.py": row([], [5])},
+                           "--include", "src", "--include", "evals", "--exclude", "evals/runs")
+        self.assertIn("1/2", out)
+        self.assertIn("evals/b.py", out)
+
+    def test_missing_and_malformed_reports_fail_without_echoing_content(self):
+        with patch.object(slop_score, "_git", return_value=str(self.root)), \
+                patch.object(slop_score, "changed_lines", return_value={}):
+            self.assertIn("coverage.py", self.cli(status=2))
+            for report in ("private contents", "[]", '{"files":{},"files":{}}'):
+                self.report.write_text(report, encoding="utf-8")
+                out = self.cli(status=2)
+                self.assertIn("coverage.py", out)
+                self.assertNotIn("private contents", out)
+        for record in (None, {}, {"missing_lines": []}, row([1], [1]), row([False], []),
+                       row([1, 1], []), row([], [0]), row("1", [])):
+            with self.subTest(record=record):
+                self.compare({}, {"a.py": record}, status=2)
+
+    def test_bad_refs_and_filters_do_not_create_empty_successes(self):
+        self.cli("--base=-v", status=2)
+        self.assertIn("Git", self.cli(status=2))
+        with patch.object(slop_score, "_git", return_value=str(self.root)), \
+                patch.object(slop_score, "changed_lines", return_value={}):
+            self.assertIn("inside", self.cli("--exclude", "..", status=2))
+            self.assertIn("exist", self.cli("--include", "missing", status=2))
+
+    def test_ci_entry_point_requires_a_git_repository(self):
+        args = ["patch_coverage", "--base", "HEAD", "coverage.json"]
+        with patch.object(sys, "argv", args), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+            runpy.run_module("scorer.patch_coverage", run_name="__main__")
+        self.assertEqual(error.exception.code, 2)
+
+    def test_real_git_worktree_includes_new_files_and_only_edited_lines(self):
+        executable = shutil.which("git")
+        self.assertIsNotNone(executable)
+
+        def git(*args):
+            subprocess.run([executable, "-c", "user.name=ci", "-c", "user.email=ci@example.invalid", *args],
+                           capture_output=True, check=True)
+
+        git("init")
+        tracked = self.root / "app.py"
+        tracked.write_text("unchanged = 1\nvalue = 2\n", encoding="utf-8")
+        git("add", "app.py")
+        git("commit", "-m", "base")
+        tracked.write_text("unchanged = 1\nvalue = 3\n", encoding="utf-8")
+        Path("new.py").write_text("raise Exception('never execute')\n", encoding="utf-8")
+        data = {"files": {"app.py": row([2], [1]), "new.py": row([], [1])}}
+        self.report.write_text(json.dumps(data), encoding="utf-8")
+        out = self.cli()
+        self.assertIn("1/2", out)
+        self.assertIn('"new.py"  L1', out)
+        self.assertNotIn("app.py", out)
+        self.assertNotIn("never execute", out)

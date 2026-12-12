@@ -14,7 +14,6 @@ Standard library only.
 from __future__ import annotations
 
 import html
-import re
 import sys
 from datetime import datetime, timezone
 from email.utils import format_datetime
@@ -506,7 +505,7 @@ def build() -> str:
 <h1>Cut the AI <span class="inked">slop.<svg aria-hidden="true" viewBox="0 0 320 128" fill="none" preserveAspectRatio="none">
 <path pathLength="1" d="M5 84 Q102 74 223 73 C274 73 292 57 294 34 C295 1 257 1 259 32 C261 53 280 60 313 47"/>
 </svg></span></h1>
-<p>Check a draft in your browser or install {count} free skills for your AI agent.</p>
+<p>Give your agent a <a href="{REPO_URL}/tree/main/examples/project-guides">website brief</a>, <a href="{REPO_URL}/tree/main/examples/pr-review">review a pull request</a> or check a draft in your browser.</p>
 <div class="install">
 <a class="primary action" href="review/#blank"><span id="start">Check a Draft</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></a>
 <button type="button" class="command" aria-label="Copy install command" disabled>

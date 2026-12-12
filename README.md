@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img src="assets/banner-light.svg" alt="A paragraph on a galley proof with three phrases struck out by a proofreader" width="100%">
+  <img src="assets/banner-light.svg" alt="Anti-Slop with a red proofreader’s loop through Slop and a magnifying glass over a code diff" width="100%">
 </picture>
 
 # Anti-Slop Index
@@ -9,27 +9,70 @@
 [![Latest release](https://img.shields.io/github/v/release/Davmunrey/anti-slop-index?style=flat-square&label=release&labelColor=6B7078&color=474C54)](https://github.com/Davmunrey/anti-slop-index/releases/latest)
 [![License: CC BY 4.0 for the content, Apache 2.0 for the code](https://img.shields.io/badge/license-CC%20BY%204.0%20%2B%20Apache%202.0-474C54?style=flat-square&labelColor=6B7078)](#license-and-credit)
 
-**Find filler in an AI draft and check what survives the edit.** Review prose in 33 languages, code, interface markup and prompts. The editor runs in your browser and leaves each change to you.
+**Give your coding agent a brief. Get a review your team can act on.** Anti-Slop adds instructions to your project, checks Python, JavaScript and TypeScript, and points to the exact line in a pull request. No model key or hosted review service required.
 
-[Check a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Get the skills](https://davmunrey.github.io/anti-slop-index/skills/) · [Find a repository](https://davmunrey.github.io/anti-slop-index/directory/#index) · [Compare replies blind](https://davmunrey.github.io/anti-slop-index/compare/)
+[Set up PR reviews](examples/pr-review/) · [Build a website](examples/project-guides/) · [Check a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Browse the index](https://davmunrey.github.io/anti-slop-index/directory/#index)
 
-| Draft | Edit |
-| --- | --- |
-| ~~In today’s fast-paced world, every second counts.~~ Search now takes 80 ms, down from 420 ms. | Search now takes 80 ms, down from 420 ms. |
+## See a review
 
-[Try the example](https://davmunrey.github.io/anti-slop-index/review/#demo-writing). The homepage uses hand-edited examples. In your own draft, read the whole sentence before cutting an underlined phrase. You can share scores without sharing the draft.
+[Read the bot’s review](https://github.com/Davmunrey/anti-slop-index/pull/93#issuecomment-7662029122). The function accepts `discount_cents` but tries to subtract `discount`.
+
+```diff
+ def subtotal(price_cents, discount_cents):
+-    return price_cents - discount
++    return price_cents - discount_cents
+```
+
+[**before.py · line 5, column 26**](examples/pr-review/before.py#L5) · [F821](https://docs.astral.sh/ruff/rules/undefined-name/) · The name has no definition in scope.
+
+The [GitHub workflow](examples/pr-review/) updates one comment on each push to a ready PR from the same repository. Ask for a fresh pass with `/anti-slop review`. It tells you what failed and which files it could not check. The checks run on GitHub Actions or locally. Your own tests still decide whether the discount calculation is right.
+
+[Check the coverage of changed Python lines](examples/project-guides/#which-changed-lines-did-the-tests-miss) · [See the four errors the verifier missed](evals/results/2026-12-13-code-review/)
+
+## Give your agent a brief
+
+Run one or both commands in your project with [uv](https://docs.astral.sh/uv/). Each adds a distinct section to `AGENTS.md`. Replace `init` with `show` to preview it first.
+
+```sh
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.9.0 slop-web init
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.9.0 slop-code init
+```
+
+[Claude Code, Copilot and local verification](examples/project-guides/) · [Read the website brief](scorer/website.md) · [Read the code brief](scorer/coding.md)
+
+### Two print shops, two different jobs
+
+A promoter needs a price for 100 posters. A collector needs to compare two prints at the same scale. These are working pages built by separate agents with the same website instructions.
+
+<a href="evals/results/2026-12-13-web-build/pages/2.html"><img src="assets/estimate.jpg" width="49%" alt="Poster quote with a two-ink print preview and a final price of £121"></a>
+<a href="evals/results/2026-12-13-web-build/pages/3.html"><img src="assets/collection.jpg" width="49%" alt="Two woodcuts at the same scale with a private shortlist"></a>
+
+[Run the four pages and repeat the keyboard checks](evals/results/2026-12-13-web-build/). A reviewer who did not see the instructions preferred one page from each approach. The visual comparison was a tie.
+
+<details>
+<summary><strong>Why we test the page even when the score is zero</strong></summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/checks-dark.svg">
+  <img src="assets/checks-light.svg" alt="46 of 54 archived design pages scored zero. One failed at runtime. Four new pages passed eight keyboard journeys across two widths." width="100%">
+</picture>
+
+In [the archived runs](evals/results/2026-12-09-haiku-opus/), a dashboard scored zero while a script error kept its data off the screen. In [a separate browser exercise](evals/results/2026-12-13-web-build/), we checked prices, selections, reset and overflow at phone and desktop widths. The two samples measure different things.
+
+</details>
 
 ## Check your README
 
-Run this from your project folder with [uv](https://docs.astral.sh/uv/) installed. The first run downloads the scorer. Your file stays on your machine.
+
+Run the scorer locally or [try a draft in your browser](https://davmunrey.github.io/anti-slop-index/review/#demo-writing). The editor reviews writing in 33 languages and lets you share scores without sharing the draft.
 
 ```sh
-uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.8.0 slop-score README.md
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.9.0 slop-score README.md
 ```
 
 [Two READMEs score zero. Which one would you use?](examples/readme-review/) · [Check changed lines on pull requests](examples/readme-review/readme-review.yml)
 
-To work offline, download [the standalone HTML file](https://github.com/Davmunrey/anti-slop-index/releases/download/v0.8.0/anti-slop-editor-0.8.0.html) and open it in your browser. The editor runs without a server or API key.
+To work offline, download [the standalone HTML file](https://github.com/Davmunrey/anti-slop-index/releases/download/v0.9.0/anti-slop-editor-0.9.0.html) and open it in your browser. The editor runs without a server or API key.
 
 [The index](#the-index) · [Use the skills](#use-the-skills) · [Score your work](#score-your-work) · [Does it work](#does-it-work) · [Why an index](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
 

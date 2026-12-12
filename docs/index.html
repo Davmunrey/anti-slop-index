@@ -149,6 +149,8 @@ color:var(--label-2);border-radius:3rem}
 .intro .inked path{stroke-width:6}
 .intro p{max-width:36em;margin:1.4rem auto 0;color:var(--label-2);text-wrap:balance;
 font-size:clamp(1.0625rem,1.58vw,1.35rem);line-height:1.38;letter-spacing:-.025em}
+.intro p a{color:var(--label);text-decoration:underline;text-decoration-color:var(--label-2);text-underline-offset:.18em}
+.intro p a:hover{color:var(--blue)}
 .install{display:flex;justify-content:center;align-items:stretch;gap:.85rem;flex-wrap:wrap;margin-top:1.8rem}
 .primary,.command,.advance{display:inline-flex;align-items:center;justify-content:center;gap:.8rem;min-height:3.3rem;
 padding:.7rem 1.3rem;border-radius:4rem;font-weight:600;letter-spacing:-.012em}
@@ -277,7 +279,7 @@ html:has(#preview[open]){overflow:hidden}
 <h1>Cut the AI <span class="inked">slop.<svg aria-hidden="true" viewBox="0 0 320 128" fill="none" preserveAspectRatio="none">
 <path pathLength="1" d="M5 84 Q102 74 223 73 C274 73 292 57 294 34 C295 1 257 1 259 32 C261 53 280 60 313 47"/>
 </svg></span></h1>
-<p>Check a draft in your browser or install 10 free skills for your AI agent.</p>
+<p>Give your agent a <a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/project-guides">website brief</a>, <a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review">review a pull request</a> or check a draft in your browser.</p>
 <div class="install">
 <a class="primary action" href="review/#blank"><span id="start">Check a Draft</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></a>
 <button type="button" class="command" aria-label="Copy install command" disabled>
