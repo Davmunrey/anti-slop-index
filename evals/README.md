@@ -18,6 +18,10 @@ Read it with five cautions:
 - The scorer cannot see an invented fact or a missing error handler. On two prompts that supplied no facts, the model without the skill made them up every time, and the invented product descriptions score zero. In one code prompt, two of the three shorter scripts written with the skill crash at the first unreadable file, and they score zero too.
 - A skill can swap one default for another. With the slides skill, 10 of 12 decks chose the same serif face and 8 the same kind of rust accent. Without it, none did. The slides skill has changed since, and the table shows the version before the change.
 
+## Spanish news articles
+
+The [press check](results/2026-12-13-spanish-news/) covers 168 articles from before 2022. Seven passages matched. Two contrasts supplied useful information and one punctuation warning fell inside a quotation. Read the context before editing.
+
 ## Did a change break one task?
 
 [Compare the checks for each task](OUTCOMES.md) when you change a model, prompt or skill. The command reads paired results offline. A regression can fail a build even if the average improves.

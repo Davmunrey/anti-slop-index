@@ -6,7 +6,7 @@ READMEs and guides that read as generated: a wall of badges, emoji on every head
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md)
 
-16 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
+17 entries, star counts from 2026-12-13. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -91,6 +91,14 @@ tool · license: MIT · 3.0k stars
 A Python CLI that sends a repository to an LLM and assembles a README from fixed templates, badge sets, emoji themes and generated logos.
 
 Our verdict: A clear record of the generated README, not a guide. Its prompts ask for a 10-row emoji features table, a 'Why X?' list of 4-6 emoji bullets and a tagline in a '10x Tech Leader' tone.
+
+### [doc-detective/doc-detective](https://github.com/doc-detective/doc-detective)
+
+tool · evidence: tests · license: AGPL-3.0-only · 140 stars
+
+Doc Detective runs tests embedded in documentation and checks the exit codes and output of code samples and shell commands.
+
+Our verdict: Set stdio to a phrase the quickstart promises readers will see, so the test catches a command that exits successfully but omits the expected result.
 
 ### [danicat/speedgrapher](https://github.com/danicat/speedgrapher)
 

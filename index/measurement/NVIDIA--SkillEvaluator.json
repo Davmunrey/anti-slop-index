@@ -1,0 +1,20 @@
+{
+  "repo": "NVIDIA/SkillEvaluator",
+  "domain": "measurement",
+  "kind": "harness",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Runs an agent on the same tasks with and without a skill and flags grading criteria that reward reading the skill file.",
+  "verdict": "For a README rewrite, grade whether the first example runs and check the case count because each metric covers only tasks scored in both runs.",
+  "evidence": "tests",
+  "added": "2026-12-13",
+  "stats": {
+    "stars": 4951,
+    "pushed": "2026-12-11",
+    "archived": false,
+    "checked": "2026-12-13"
+  }
+}

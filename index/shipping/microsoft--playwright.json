@@ -1,0 +1,20 @@
+{
+  "repo": "microsoft/playwright",
+  "domain": "shipping",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Playwright runs keyboard tests in real browsers and checks which control has focus and how much of it lies inside the viewport.",
+  "verdict": "Tab through a generated form and pair toBeFocused() with toBeInViewport() on the submit button, since toBeVisible() can pass even when the button is entirely offscreen.",
+  "evidence": "tests",
+  "added": "2026-12-13",
+  "stats": {
+    "stars": 102397,
+    "pushed": "2026-12-12",
+    "archived": false,
+    "checked": "2026-12-13"
+  }
+}

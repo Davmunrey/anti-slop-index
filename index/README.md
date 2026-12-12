@@ -2,7 +2,7 @@
 
 Repositories that help an agent avoid generic output, grouped by area. Each one was read before it was listed, and each has a verdict of one or two sentences on what it does well and where it falls short. The verdicts are ours and can be blunt. If one is wrong, [report it](https://github.com/Davmunrey/anti-slop-index/issues/new?template=dispute-verdict.yml).
 
-[Back to the project](../README.md)
+[Choose a library by task](LIBRARIES.md) · [Back to the project](../README.md)
 
 ## How to read an entry
 
@@ -14,22 +14,22 @@ Repositories that help an agent avoid generic output, grouped by area. Each one 
 
 <!-- areas:start -->
 
-349 entries in 13 areas. Star counts last refreshed 2026-12-12.
+352 entries in 13 areas. Star counts last refreshed 2026-12-13.
 
 | Area | Entries | What it covers |
 |---|---|---|
 | [Writing](writing.md) | 42 | Prose that reads as machine-written: stock vocabulary, formula sentences, inflated significance, chat filler. |
-| [Documentation](docs.md) | 16 | READMEs and guides that read as generated: a wall of badges, emoji on every heading, a features list with no example, and pages that describe the code instead of the reader's task. |
+| [Documentation](docs.md) | 17 | READMEs and guides that read as generated: a wall of badges, emoji on every heading, a features list with no example, and pages that describe the code instead of the reader's task. |
 | [Code](code.md) | 23 | Agent-written code that is larger than the task: speculative abstractions, swallowed errors, comments that restate the line, tests that assert nothing. |
 | [Interface design](design.md) | 39 | Sites and apps with the default generated look: the same gradients, fonts, card grids and motion on every page. |
 | [UI kits and design systems](ui-kits.md) | 64 | The component libraries, CSS frameworks, design systems, icon sets and typefaces agents build with. Most look generic only because nobody changes the defaults, so each verdict names the defaults to change. |
-| [Shipping and launch](shipping.md) | 33 | Apps an agent calls finished before they are: routes that never check who is asking, keys in the browser bundle, screens with no error state, backups nobody restored, and readiness claimed without proof. |
+| [Shipping and launch](shipping.md) | 34 | Apps an agent calls finished before they are: routes that never check who is asking, keys in the browser bundle, screens with no error state, backups nobody restored, and readiness claimed without proof. |
 | [Charts and diagrams](dataviz.md) | 27 | Charts left on library defaults or crowded with decoration, and diagrams that are identical boxes joined by glowing arrows. |
 | [Slides](slides.md) | 17 | Decks made of bullet walls, topic titles and stock layouts. |
 | [Images](images.md) | 11 | Generated images with the familiar sheen, and field guides for spotting them. |
 | [Video and motion](video.md) | 16 | Generated video and motion graphics, and skills that give them direction. |
 | [Agent reply style](chat-style.md) | 18 | Prompts and output styles that make an agent's replies short and direct. |
-| [Measurement](measurement.md) | 22 | Tools that count slop: over-represented phrases, scores, samplers and benchmarks. Use them to check whether a rule changes anything. |
+| [Measurement](measurement.md) | 23 | Tools that count slop: over-represented phrases, scores, samplers and benchmarks. Use them to check whether a rule changes anything. |
 | [Defences](defences.md) | 21 | For people on the receiving end: triage for low-effort pull requests, blocklists and filters. |
 
 ## Best known
@@ -50,6 +50,7 @@ The 20 most-starred repositories in the index, with our verdict on each. Stars m
 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | [Code](code.md), [Shipping and launch](shipping.md) | 123.4k | Listed for this file and two siblings that target agent shortcuts directly. Behavioural eval cases are defined, with no published results. (only `constraint-driven-development`) |
 | [nexu-io/open-design](https://github.com/nexu-io/open-design) | [Interface design](design.md) | 111.5k | A product first. This one file is relevant, and it is adapted from referodesign/refero_skill. Several bundled skills come from repositories listed elsewhere here. (only `craft`) |
 | [tt-a1i/archify](https://github.com/tt-a1i/archify) | [Charts and diagrams](dataviz.md) | 105.7k | Strong validation. Its default look, dark with cyan and one monospace font throughout, is what two other entries list as the main tell of a generated diagram. |
+| [microsoft/playwright](https://github.com/microsoft/playwright) | [Shipping and launch](shipping.md) | 102.4k | Tab through a generated form and pair toBeFocused() with toBeInViewport() on the submit button, since toBeVisible() can pass even when the button is entirely offscreen. |
 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | [Video and motion](video.md) | 97.2k | A generator first. Sharp on two points others miss: a ban only moves the model to its next default, and a score out of 10 finds nothing to fix. (only `hyperframes`) |
 | [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid) | [Charts and diagrams](dataviz.md) | 91.4k | Use accTitle to name the decision and accDescr to explain where each branch leads, including the path taken when a step fails. |
 | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | [Shipping and launch](shipping.md) | 83.3k | Strong at cutting false findings, with tested validators. It needs parallel sub-agents and an OS sandbox, says one run finds about half of what repeats find, and won't count a lone missing rate limit. |
@@ -57,7 +58,6 @@ The 20 most-starred repositories in the index, with our verdict on each. Stars m
 | **[blader/humanizer](https://github.com/blader/humanizer)** | [Writing](writing.md) | 78.1k | The reference list, at about 5,400 words. No evals of its own, and in two third-party tests it changed facts more often than rivals built to preserve them. |
 | [thedaviddias/Front-End-Checklist](https://github.com/thedaviddias/Front-End-Checklist) | [Shipping and launch](shipping.md) | 75.0k | Broad and ranked by priority, from security headers to privacy notices and share images. Some rules overlap, such as four on compressing images, and the MCP server is hosted by the author. |
 | **[Nutlope/hallmark](https://github.com/Nutlope/hallmark)** | [Interface design](design.md) | 68.4k | The best-evidenced design skill. Its own eval shows a ban list alone doing far worse than bans plus process. Made by Together AI, which it promotes. |
-| **[ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd)** | [Agent reply style](chat-style.md) | 65.3k | Clear, short and widely adopted. Its results file is honest: a blind eval gain of about 0.4 points, a release gate that failed, and one rule that caused a regression. |
 
 Where an entry is one folder or file of a larger repository, the count is for the whole repository and the verdict is for that part.
 
