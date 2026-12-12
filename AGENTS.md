@@ -40,3 +40,9 @@ Run `python3 scripts/validate.py` and the unit tests, and read the output. Repor
 ## Style of this repository
 
 Plain English, short sentences, sentence-case headings. Facts with their source. A verdict may be critical, and it must be accurate and specific.
+
+## Before merging a pull request
+
+1. Read the bot comment and all review threads for the latest head commit. Check the file inventory against the PR. Inspect deletions, binary assets and basic text results yourself.
+2. Reproduce each finding in context. Fix confirmed defects and add a regression test. If a warning is mistaken, explain why with evidence and correct the check or clarify the code. Keep the rule enabled.
+3. Rerun the affected tests and the review after each new commit. Wait for CI, the review and any release checks. Do not merge on a missing, stale or incomplete review, unresolved findings or a failed check. Verify the head SHA again at merge time.

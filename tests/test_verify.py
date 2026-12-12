@@ -83,7 +83,7 @@ class Verify(unittest.TestCase):
                 self.assertIn("incomplete", report)
 
     def test_reports_why_a_file_could_not_be_checked(self):
-        self.assertIn("Unsupported", self.cli(2, self.root / "note.txt"))
+        self.assertIn("Cannot read", self.cli(2, self.root / "note.txt"))
         folder = self.root / "folder.js"
         folder.mkdir()
         self.assertIn("regular file", self.cli(2, folder))
@@ -98,3 +98,48 @@ class Verify(unittest.TestCase):
             result = self.cli(1, self.py)
             self.assertIn("Trace the XML source", result)
             self.assertIn("trust check", result)
+
+    def test_text_fallback_for_extensionless_unfamiliar_and_markdown_inputs(self):
+        for name in ("Makefile", "read.unknown", ".env", "notes.md", "main.rs"):
+            path = self.root / name
+            path.write_bytes(b"first\n<<<<<<< branch\nprivate_name\x1f")
+            report = json.loads(self.cli(1, "--json", path))["files"][0]
+            self.assertEqual(report["level"], "text")
+            self.assertEqual([(i["rule"], i["line"]) for i in report["findings"]],
+                             [("merge-conflict", 2), ("control-character", 3)])
+        doc = self.root / "README.md"
+        doc.write_bytes("[click]()\n".encode("utf-16"))
+        self.assertIn("empty-link", self.cli(1, doc))
+        doc.write_text("[docs](guide.md)", encoding="utf-8")
+        self.assertIn("Markdown links", self.cli(0, doc))
+
+    def test_stylesheet_balancing_ignores_strings_and_comments(self):
+        sheet = self.root / "theme.css"
+        sheet.write_text('a { color: red; content: "}"; /* { */ b { } }', encoding="utf-8")
+        self.assertIn("CSS blocks", self.cli(0, sheet))
+        for source in ("\na {", "\n  }"):
+            sheet.write_text(source, encoding="utf-8")
+            self.assertIn(':2:3', self.cli(1, sheet))
+
+    def test_file_formats_get_real_diagnostics(self):
+        for name, body, rule in [
+                ("page.html", b"<img src='x'>", "HTML002"),
+                ("settings.json", b"{bad", "json"),
+                ("icon.svg", b"<html/>", "SVG001"),
+                ("photo.jpg", b"private_name", "asset-structure")]:
+            path = self.root / name
+            path.write_bytes(body)
+            self.assertIn(rule, self.cli(1, path))
+
+    def test_binary_and_lfs_limits_do_not_imply_a_content_review(self):
+        binary = self.root / "data.bin"
+        binary.write_bytes(b"\0private_name")
+        report = json.loads(self.cli(2, "--json", binary))["files"][0]
+        self.assertEqual(report["level"], "binary")
+        self.assertEqual(report["bytes_read"], 13)
+        self.assertEqual(len(report["sha256"]), 64)
+        binary.write_bytes(b"version https://git-lfs.github.com/spec/v1\n")
+        self.assertIn("LFS", self.cli(2, binary))
+        large = verify.review_bytes("large.txt", b"a" * (verify.LIMIT + 1))
+        self.assertTrue(large["read_complete"])
+        self.assertEqual(large["status"], "incomplete")

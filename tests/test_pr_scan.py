@@ -3,7 +3,7 @@
 """Review mocked pull request blobs with no network, checkout or installed linters."""
 import base64
 import json
-from pathlib import Path
+from http.client import HTTPException
 import unittest
 from unittest.mock import Mock, call, patch
 
@@ -25,25 +25,26 @@ def blob(data):
 class PullRequestScan(unittest.TestCase):
     def test_whole_files_go_to_static_tools_by_blob_id_and_only_labels_keep_original_paths(self):
         files = [entry("folder/spec.PY", "renamed"), entry("nested/app.tsx", "added", "c" * 40),
-                 entry("old.js", "removed"), entry("notes.txt")]
+                 entry("old.js", "removed")]
         source = b"# unchanged header\n" * 10 + b"print(example)\n"
-        get = Mock(side_effect=[snapshot(4), files, blob(source), blob(b"const x = 1;"), snapshot(4)])
+        get = Mock(side_effect=[snapshot(3), files, blob(source), blob(b"const x = 1;"), snapshot(3)])
         finding = {"rule": "F821", "name": "undefined-name", "line": 11, "column": 7}
         with patch.object(verify, "check_python", return_value=[finding]) as python, \
                 patch.object(verify, "check_js", return_value=[]) as js, \
-                patch.object(verify, "review", wraps=verify.review) as review:
+                patch.object(verify, "review_bytes", wraps=verify.review_bytes) as review:
             report = pr_scan.scan(get, 123)
         python.assert_called_once_with(source.decode(), ".py")
         js.assert_called_once_with("const x = 1;", ".tsx")
-        paths = [Path(c.args[0]) for c in review.call_args_list]
-        self.assertEqual([p.name for p in paths], ["input.py", "input.tsx"])
-        self.assertTrue(all(not p.parent.exists() for p in paths))
+        self.assertEqual(review.call_args_list, [
+            call("folder/spec.PY", source), call("nested/app.tsx", b"const x = 1;"),
+        ])
         self.assertEqual(report, {
-            "sha": "a" * 40, "removed": 1, "unsupported": 1, "unscanned": 0,
+            "sha": "a" * 40, "removed": 1, "unscanned": 0,
             "files": [
                 {"file": "folder/spec.PY", "tool": "ruff", "status": "findings",
                  "findings": [dict(verify.explain("ruff", finding), scope="unknown")]},
                 {"file": "nested/app.tsx", "tool": "oxlint", "status": "passed", "findings": []},
+                {"file": "old.js", "tool": "deletion", "status": "removed", "findings": []},
             ],
         })
         self.assertEqual(get.call_args_list, [
@@ -52,7 +53,7 @@ class PullRequestScan(unittest.TestCase):
         ])
 
     def scopes(self, change):
-        get = Mock(side_effect=[snapshot(1), [change], blob(b"print(name)\n" * 6), snapshot(1)])
+        get = Mock(side_effect=[snapshot(1), [change], blob(b"print(name)\n" * 6 + b"\n"), snapshot(1)])
         issues = [dict(rule="F821", name="undefined-name", line=n, column=7) for n in range(1, 7)]
         with patch.object(verify, "check_python", return_value=issues):
             report = pr_scan.scan(get, 1)
@@ -72,6 +73,9 @@ class PullRequestScan(unittest.TestCase):
         self.assertEqual(self.scopes(deletion), ["context"] * 6)
         insertion = dict(entry("old.py"), additions=1, deletions=0, patch="@@ -0,0 +1 @@\n+")
         self.assertEqual(self.scopes(insertion), ["changed"] + ["context"] * 5)
+        # An addition with no finding must still count toward the patch totals.
+        extra = dict(insertion, additions=2, patch=insertion["patch"] + "\n@@ -5,0 +7 @@\n+")
+        self.assertEqual(self.scopes(extra), ["changed"] + ["context"] * 5)
 
     def test_missing_truncated_or_inconsistent_patches_never_hide_a_finding(self):
         valid = dict(entry("file.py"), additions=1, deletions=1, patch="@@ -1 +1 @@\n-old\n+new")
@@ -87,15 +91,56 @@ class PullRequestScan(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertEqual(self.scopes(change), ["unknown"] * 6)
 
-    def test_page_and_review_caps_do_not_hide_skipped_work(self):
-        files = [entry(f"{i}.py") for i in range(98)] + [entry("old.ts", "removed"), entry("README.md")]
-        get = Mock(side_effect=[snapshot(112), files, *[blob(b"pass") for _ in range(25)], snapshot(112)])
+    def test_all_types_reach_byte_review_in_order_without_local_paths(self):
+        items = [("Makefile", b"all:\n"), ("dir/read me.txt", b"notes"), ("assets/icon.png", b"\x89PNG\x00"),
+                 ("assets/unknown", b"\xff\x00")]
+        entries = [entry(name, sha=str(i) * 40) for i, (name, _) in enumerate(items)]
+        get = Mock(side_effect=[snapshot(4), entries, *[blob(data) for _, data in items], snapshot(4)])
+        with patch.object(verify, "review_bytes", wraps=verify.review_bytes) as review:
+            report = pr_scan.scan(get, 9)
+        self.assertEqual(review.call_args_list, [call(*item) for item in items])
+        self.assertEqual([item["status"] for item in report["files"]], ["passed", "passed", "findings", "incomplete"])
+        self.assertEqual(report["files"][2]["findings"][0]["scope"], "unknown")
+        self.assertEqual(report["files"][3]["bytes_read"], 2)
+        self.assertEqual(report["unscanned"], 0)
+
+    def test_next_page_is_fetched_after_all_first_page_files_without_a_review_cap(self):
+        files = [entry(f"{i}.py") for i in range(111)]
+        get = Mock(side_effect=[snapshot(112), files[:100], *[blob(b"pass")] * 100,
+                                files[100:] + [entry("old.ts", "removed")], *[blob(b"pass")] * 11,
+                                snapshot(112)])
         with patch.object(verify, "check_python", return_value=[]) as check:
             report = pr_scan.scan(get, 7)
-        self.assertEqual(check.call_count, 25)
-        self.assertEqual(len(report["files"]), 25)
-        self.assertEqual(report["unscanned"], 73 + 12)
-        self.assertEqual((report["removed"], report["unsupported"]), (1, 1))
+        self.assertEqual(get.call_args_list[102], call("pulls/7/files?per_page=100&page=2"))
+        self.assertEqual(check.call_count, 111)
+        self.assertEqual([item["file"] for item in report["files"]], [f["filename"] for f in files] + ["old.ts"])
+        self.assertEqual((report["removed"], report["unscanned"]), (1, 0))
+
+    def test_short_or_failed_page_keeps_results_and_counts_every_missing_file(self):
+        first = [entry(f"{i}.txt", "removed") for i in range(100)]
+        for partial in ([], [entry("extra", "removed")], OSError(), ValueError(), OverflowError(), HTTPException()):
+            with self.subTest(page=partial):
+                get = Mock(side_effect=[snapshot(215), first, partial, snapshot(215)])
+                report = pr_scan.scan(get, 7)
+                read = 101 if isinstance(partial, list) and partial else 100
+                self.assertEqual((len(report["files"]), report["removed"]), (read, read))
+                self.assertEqual(report["unscanned"], 215 - read)
+                get.assert_called_with("pulls/7")
+        get = Mock(side_effect=[snapshot(8), OverflowError(), snapshot(8)])
+        self.assertEqual(pr_scan.scan(get, 7)["unscanned"], 8)
+
+    def test_api_limit_is_explicit_and_never_asks_for_page_31(self):
+        pages = [[entry(f"{i}-{j}.txt", "removed") for j in range(100)] for i in range(30)]
+        get = Mock(side_effect=[snapshot(3100), *pages, snapshot(3100)])
+        report = pr_scan.scan(get, 7)
+        self.assertEqual(get.call_args_list[-2], call("pulls/7/files?per_page=100&page=30"))
+        self.assertEqual((len(report["files"]), report["unscanned"]), (3000, 100))
+
+    def test_malformed_second_page_or_repeated_filename_prevents_an_all_clear(self):
+        first = [entry(f"{i}.py", "removed") for i in range(100)]
+        for bad in ([first[0]], [None], {}, [entry("a"), entry("b")]):
+            with self.subTest(page=bad), self.assertRaises(ValueError):
+                pr_scan.scan(Mock(side_effect=[snapshot(101), first, bad]), 7)
 
     def test_invalid_or_unreadable_blobs_keep_paths_and_do_not_stop_the_review(self):
         bad = [OSError("private"), ValueError("private"), None, {"sha": "e" * 40}, {"size": -1},
@@ -114,6 +159,8 @@ class PullRequestScan(unittest.TestCase):
             self.assertEqual(item["status"], "incomplete")
             self.assertTrue(item["reason"] and item["next_step"])
             self.assertFalse(item["findings"])
+        for item in report["files"][:-2]:
+            self.assertEqual(item["tool"], "unreadable")
         self.assertIn("UTF-8", report["files"][-2]["reason"])
         self.assertIn("Install oxlint", report["files"][-1]["next_step"])
 
@@ -131,9 +178,34 @@ class PullRequestScan(unittest.TestCase):
             self.assertIn("exceeds", item["reason"])
         self.assertEqual(report["files"][-1]["status"], "passed")
 
+    def test_raw_retry_for_failed_requests_never_overrides_inconsistent_metadata(self):
+        files = [entry(f"{i}.txt", sha=str(i) * 40) for i in range(6)]
+        get = Mock(side_effect=[snapshot(6), files, OSError(), ValueError(), HTTPException(),
+                                {"sha": "a" * 40}, {"size": -1}, dict(blob(b"x"), size=2), snapshot(6)])
+        raw = Mock(side_effect=[dict(file=f"{i}.txt", tool="stream", status="passed",
+                                     findings=[]) for i in range(3)])
+        report = pr_scan.scan(get, 1, raw)
+        self.assertEqual(raw.call_args_list, [call(f"{i}.txt", str(i) * 40) for i in range(3)])
+        self.assertEqual([r["status"] for r in report["files"]], ["passed"] * 3 + ["incomplete"] * 3)
+
+    def test_streaming_oversized_blobs_requires_valid_ids(self):
+        entries = [entry(f"{i}.txt", "added", str(i) * 40) for i in range(4)]
+        entries.append(entry("bad-id", sha="invalid"))
+        get = Mock(side_effect=[snapshot(5), entries, OverflowError(), {"size": 6},
+                                dict(blob(b"1234567"), size=None), dict(blob(b"123456"), size=None),
+                                snapshot(5)])
+        large = Mock(side_effect=[dict(file=f"{i}.txt", tool="stream", status="findings",
+                                       findings=[{"line": 2}]) for i in range(4)])
+        with patch.object(verify, "LIMIT", 5):
+            report = pr_scan.scan(get, 1, read_large=large)
+        self.assertEqual(large.call_args_list, [call(f"{i}.txt", str(i) * 40) for i in range(4)])
+        for item in report["files"][:-1]:
+            self.assertEqual(item["findings"][0]["scope"], "changed")
+        self.assertEqual(report["files"][-1]["tool"], "unreadable")
+
     def test_closed_changed_or_unreadable_head_never_publishes_stale_results(self):
         for final in (snapshot(1, "d" * 40), snapshot(2), dict(snapshot(1), state="closed"), OSError()):
-            get = Mock(side_effect=[snapshot(1), [entry("note.md")], final])
+            get = Mock(side_effect=[snapshot(1), [entry("note.md", "removed")], final])
             with self.subTest(final=final), self.assertRaises((ValueError, OSError)):
                 pr_scan.scan(get, 1)
 
@@ -143,6 +215,6 @@ class PullRequestScan(unittest.TestCase):
         file = entry("one.md")
         for payload in ([None], [snapshot(-1)], [snapshot(1, "unknown")], [dict(snapshot(1), head=None)],
                         [snapshot(1), {}], [snapshot(0), [file]], [snapshot(2), [file, file]],
-                        [snapshot(1), [None]], [snapshot(1), [entry("")]]):
+                        [snapshot(1), [None]], [snapshot(1), [entry("")]], [snapshot(1), [entry("one.py", None)]]):
             with self.subTest(payload=payload), self.assertRaises(ValueError):
                 pr_scan.scan(Mock(side_effect=payload), 1)

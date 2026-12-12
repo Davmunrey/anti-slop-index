@@ -26,6 +26,7 @@ from common import (REPO_URL, ROOT, RULES_DIR, SKILLS_DIR, entry_identity, entry
 
 sys.path.insert(0, str(ROOT / "scorer"))
 import slop_score  # noqa: E402
+from verify_markup import parse_xml  # noqa: E402
 
 from site_frame import BASE_CSS, MARK, SITE_URL, asset, footer, intro, start  # noqa: E402
 import compare_page  # noqa: E402
@@ -412,7 +413,10 @@ def feed(entries) -> bytes:
         ET.SubElement(item, "guid", isPermaLink="false").text = guid
     ET.indent(rss)
     output = ET.tostring(rss, encoding="utf-8", xml_declaration=True) + b"\n"
-    ET.fromstring(output)  # Reject control characters that XML 1.0 cannot represent.
+    try:
+        parse_xml(output.decode("utf-8"))  # Reject controls that XML 1.0 cannot represent.
+    except ValueError as exc:
+        raise ET.ParseError(str(exc)) from exc
     return output
 
 

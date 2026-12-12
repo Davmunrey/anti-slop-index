@@ -9,6 +9,7 @@ from scorer import pr_comment, verify
 SHA = "fa12345678" * 4
 RUFF = verify.explain("ruff", dict(rule="F821", name="undefined-name", line=19, column=7))
 OX = verify.explain("oxlint", dict(rule="eslint(no-debugger)", name="no-debugger", line=4, column=2))
+REMOVED = dict(file="old.txt", tool="deletion", status="removed", findings=[])
 REFUSED = dict(file="data.js", tool="oxlint", status="incomplete", findings=[],
                reason="Expected UTF-8 source text.", next_step="Check the encoding and remove binary data.")
 
@@ -19,7 +20,7 @@ def checked(name, *findings):
 
 
 def report(*files, **counts):
-    return {"sha": SHA, "files": files, "unsupported": 0, "removed": 0, "unscanned": 0, **counts}
+    return {"sha": SHA, "files": files, "removed": 0, "unscanned": 0, **counts}
 
 
 class ReviewComment(unittest.TestCase):
@@ -87,7 +88,7 @@ class ReviewComment(unittest.TestCase):
     def test_no_green_result_for_empty_refused_or_partial_reviews(self):
         for data, summary in (
                 (report(), "No files checked"),
-                (report(unsupported=6, removed=1), "6 unsupported · 1 removed"),
+                (report(REMOVED, removed=1), "0 files checked · 0 findings · 1 removed"),
                 (report(REFUSED), "1 incomplete"),
                 (report(checked("app.js"), unscanned=33), "33 skipped")):
             with self.subTest(summary=summary):
@@ -95,12 +96,13 @@ class ReviewComment(unittest.TestCase):
                 self.assertIn(summary, body)
                 self.assertNotIn("found no issues", body)
                 self.assertNotIn("passed", body)
+                self.assertIn("Review required", body)
 
     def test_incomplete_files_keep_their_reason_action_and_other_findings(self):
-        data = report(checked("app.js", OX), REFUSED, unsupported=3, unscanned=4, removed=1)
+        data = report(checked("app.js", OX), REFUSED, REMOVED, unscanned=4, removed=1)
         body = pr_comment.render(data, 5)
         for part in ("Review incomplete", "1 file checked", "1 finding", "1 incomplete", "4 skipped",
-                     "3 unsupported", "1 removed", REFUSED["file"], REFUSED["reason"], REFUSED["next_step"],
+                     "deletion", "1 removed", REFUSED["file"], REFUSED["reason"], REFUSED["next_step"],
                      OX["problem"], OX["fix"], "slop-code verify"):
             self.assertIn(part, body)
 
@@ -145,6 +147,83 @@ class ReviewComment(unittest.TestCase):
         body = pr_comment.render(data, 3)
         self.assertIn("1 more finding omitted", body)
         self.assertIn("slop-code verify", body)
+
+    def test_inventory_lists_paths_and_the_actual_check_including_extensionless_and_deleted(self):
+        data = report(dict(checked("Makefile"), tool="Text checks", level="text"),
+                      dict(checked("LOCKFILE"), tool="Text checks", level="text"),
+                      dict(checked("settings.json"), tool="JSON syntax"),
+                      dict(checked("sales.svg"), tool="SVG chart checks"), REMOVED, removed=1)
+        body = pr_comment.render(data, 7)
+        self.assertIn("4 files checked · 0 findings · 1 removed", body)
+        self.assertIn("Basic text checks** · 2 files", body)
+        self.assertIn("Review required", body)
+        self.assertNotIn("unsupported", body)
+        inventory = body.split("<details>")[1].split("</details>")[0]
+        self.assertIn("File coverage · 5 paths", inventory)
+        for f in data["files"]:
+            self.assertIn(f"`{f['file']}` | `{f['tool']}` |", inventory)
+        self.assertIn("`deletion` | Removed", inventory)
+
+    def test_limited_checks_are_distinct_from_full_checks_even_with_zero_findings(self):
+        for level, label in (("text", "Basic text checks"), ("binary", "Binary metadata only"),
+                             ("partial", "Partial check")):
+            with self.subTest(level=level):
+                body = pr_comment.render(report(dict(checked("asset"), tool="metadata", level=level)), 2)
+                self.assertIn(label + "** · 1 file", body)
+                self.assertIn("manually", body)
+                self.assertIn("Review required", body)
+                for phrase in ("whole files", "found no issues", "approved"):
+                    self.assertNotIn(phrase, body)
+
+    def test_partial_results_keep_the_findings_and_all_follow_up_in_the_inventory(self):
+        files = [dict(REFUSED, file=f"large-{n}", level="partial", tool="Stream review",
+                      reason=f"Read stopped at byte {n}.", next_step=f"Retry file {n}.") for n in range(6)]
+        files[-1]["findings"] = [RUFF]
+        body = pr_comment.render(report(*files), 3)
+        self.assertIn("0 files checked · 1 finding · 6 incomplete", body)
+        self.assertIn("Partial check** · 6 files", body)
+        self.assertIn("large-5:19:7", body)
+        inventory = body.split("<details>")[1].split("</details>")[0]
+        for f in files:
+            self.assertIn(f["reason"], inventory)
+            self.assertIn(f["next_step"], inventory)
+        self.assertIn("Review required", body.split("</details>")[1])
+
+    def test_preview_stops_after_forty_rows_and_counts_even_hidden_findings(self):
+        files = [checked(f"src/{n}.py") for n in range(3000)]
+        files[-1] = checked("src/end.py", RUFF)
+        body = pr_comment.render(report(*files), 44)
+        self.assertIn("3000 files checked · 1 finding", body)
+        self.assertIn("src/end.py:19:7", body)
+        self.assertIn("Showing 40 of 3000 paths", body)
+        self.assertIn("Actions summary", body)
+        self.assertIn("src/39.py", body)
+        self.assertNotIn("src/40.py", body)
+        self.assertIn("Review required", body)
+
+    def test_long_untrusted_fields_cannot_break_the_table_or_hide_the_footer(self):
+        hostile = ("`|\n</details>@other\u200b" * 1000)
+        files = [dict(REFUSED, file=hostile + str(n), reason=hostile, next_step=hostile,
+                      tool=hostile, source="private text") for n in range(41)]
+        issue = dict(RUFF, rule=hostile, problem=hostile, fix=hostile,
+                     reference="https://docs.astral.sh/ruff/rules/" + "a" * 250 + "/")
+        files.append(checked("x" * 500 + ".py", *([issue] * 12)))
+        body = pr_comment.render(report(*files), 22)
+        self.assertLessEqual(len(body.encode("utf-8")), 55_000)
+        self.assertEqual(body.count("</details>"), 1)
+        for piece in ("@other", "private text", "\u200b"):
+            self.assertNotIn(piece, body)
+        for line in body.splitlines():
+            if line.startswith("|"):
+                self.assertEqual(line.count("|"), 4)
+        self.assertIn("Review required", body.split("</details>")[1])
+        self.assertTrue(body.endswith("`github-actions[bot]`"))
+
+    def test_invalid_coordinates_and_counts_cannot_inject_markdown(self):
+        for data in (report(unscanned="1\\n###"), report(removed=-1),
+                     report(checked("tool.py", dict(RUFF, column="@someone")))):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                pr_comment.render(data, 1)
 
     def test_invalid_comment_identifiers_are_rejected(self):
         for sha, number, repo in ((SHA, True, "owner/repo"), (SHA, 0, "owner/repo"),
