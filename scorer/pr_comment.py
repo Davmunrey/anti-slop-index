@@ -27,6 +27,13 @@ REFERENCE = re.compile(
 )
 
 
+def needs_review(report):
+    """Block the automated check on findings, missing results or incomplete checks."""
+    return bool(report["unscanned"] or not report["files"] or any(
+        item["status"] not in ("passed", "removed") or item["findings"] for item in report["files"]
+    ))
+
+
 def _count(n, noun):
     return f"{n} {noun}" + ("" if n == 1 else "s")
 
@@ -120,8 +127,8 @@ def render(report, number, repository="Davmunrey/anti-slop-index"):
     if incomplete or skipped:
         rows.append("**Review incomplete.** Some files still need checking.")
     elif not checked:
-        rows.append("**No files checked.** Check the impact of the deletions manually." if removed else "**No files checked.**")
-    elif not total and not limited:
+        rows.append("**No files checked.**")
+    elif not total and not limited and not removed:
         rows.append("The selected static checks found no issues in the files checked.")
     if checked:
         if limited:
@@ -130,8 +137,10 @@ def render(report, number, repository="Davmunrey/anti-slop-index"):
             rows.append("Checks cover whole files, including lines outside the diff.")
     if total:
         rows.append("Findings may predate this PR, even on changed lines.")
-    if limited:
-        rows.append("")
+    if limited or removed:
+        rows.extend(["", "**Manual review required before merging.**", ""])
+        if removed:
+            rows.append("- **Deletions** · Check for broken links, imports and other references to removed files.")
         for level, (label, advice) in LIMITS.items():
             if levels[level]:
                 rows.append(f"- **{label}** · {_count(levels[level], 'file')}. {advice}")
@@ -165,8 +174,9 @@ def render(report, number, repository="Davmunrey/anti-slop-index"):
     if incomplete or skipped or total > FINDING_LIMIT:
         footer.extend(["", "To repeat locally at this commit, run `slop-code verify -- FILE ...` "
                        "with the changed file paths."])
-    if total or incomplete or skipped or limited or not checked:
-        footer.extend(["", "**Review required.** Resolve any findings and verify coverage gaps before merging."])
+    if needs_review(report):
+        footer.extend(["", "**Automated check blocked.** Resolve any findings, verify coverage gaps "
+                       "and rerun the review before merging."])
     footer.extend(["", "Request another review with `@anti-slop review` or `/anti-slop review` "
                    "as a standalone comment in the PR conversation.", "", "— `github-actions[bot]`"])
     if files:

@@ -34,6 +34,8 @@ class ReviewComment(unittest.TestCase):
             self.assertIn(part, body)
         self.assertNotIn("#### ", body)
         self.assertNotIn("incomplete", body)
+        self.assertNotIn("Manual review required", body)
+        self.assertNotIn("Automated check blocked", body)
         self.assertLess(len(body), 600)
 
     def test_findings_link_to_the_blob_and_official_rules_without_quoting_the_source(self):
@@ -96,7 +98,38 @@ class ReviewComment(unittest.TestCase):
                 self.assertIn(summary, body)
                 self.assertNotIn("found no issues", body)
                 self.assertNotIn("passed", body)
-                self.assertIn("Review required", body)
+                if data["removed"]:
+                    self.assertIn("Manual review required", body)
+                    self.assertNotIn("Automated check blocked", body)
+                else:
+                    self.assertIn("Automated check blocked", body)
+
+    def test_manual_review_of_text_and_deletions_does_not_block_clean_results(self):
+        markdown = verify.review_bytes("README.md", b"# Setup\n")
+        for data in (report(markdown), report(checked("app.js"), REMOVED, removed=1),
+                     report(markdown, REMOVED, removed=1)):
+            with self.subTest(files=data["files"]):
+                body = pr_comment.render(data, 7)
+                self.assertFalse(pr_comment.needs_review(data))
+                self.assertNotIn("Automated check blocked", body)
+                self.assertNotIn("found no issues", body)
+                self.assertIn("Manual review required before merging", body)
+                self.assertEqual("references to removed files" in body, bool(data["removed"]))
+                self.assertEqual("Verify syntax and meaning manually" in body, markdown in data["files"])
+
+    def test_manual_checks_remain_visible_when_other_results_block_the_review(self):
+        text = verify.review_bytes("README.md", b"# Setup\n")
+        for blocked in (checked("app.py", RUFF), REFUSED,
+                        verify.review_bytes("binary.dat", b"\x00"), dict(REFUSED, level="partial")):
+            with self.subTest(blocked=blocked):
+                data = report(text, REMOVED, blocked, removed=1)
+                body = pr_comment.render(data, 7)
+                self.assertTrue(pr_comment.needs_review(data))
+                self.assertIn("Automated check blocked", body)
+                self.assertIn("rerun the review before merging", body)
+                self.assertIn("Manual review required", body)
+                self.assertIn("Verify syntax and meaning manually", body)
+                self.assertIn("references to removed files", body)
 
     def test_incomplete_files_keep_their_reason_action_and_other_findings(self):
         data = report(checked("app.js", OX), REFUSED, REMOVED, unscanned=4, removed=1)
@@ -156,7 +189,8 @@ class ReviewComment(unittest.TestCase):
         body = pr_comment.render(data, 7)
         self.assertIn("4 files checked · 0 findings · 1 removed", body)
         self.assertIn("Basic text checks** · 2 files", body)
-        self.assertIn("Review required", body)
+        self.assertIn("Manual review required", body)
+        self.assertNotIn("Automated check blocked", body)
         self.assertNotIn("unsupported", body)
         inventory = body.split("<details>")[1].split("</details>")[0]
         self.assertIn("File coverage · 5 paths", inventory)
@@ -171,7 +205,7 @@ class ReviewComment(unittest.TestCase):
                 body = pr_comment.render(report(dict(checked("asset"), tool="metadata", level=level)), 2)
                 self.assertIn(label + "** · 1 file", body)
                 self.assertIn("manually", body)
-                self.assertIn("Review required", body)
+                self.assertIn("Manual review required", body)
                 for phrase in ("whole files", "found no issues", "approved"):
                     self.assertNotIn(phrase, body)
 
@@ -187,7 +221,7 @@ class ReviewComment(unittest.TestCase):
         for f in files:
             self.assertIn(f["reason"], inventory)
             self.assertIn(f["next_step"], inventory)
-        self.assertIn("Review required", body.split("</details>")[1])
+        self.assertIn("Automated check blocked", body.split("</details>")[1])
 
     def test_preview_stops_after_forty_rows_and_counts_even_hidden_findings(self):
         files = [checked(f"src/{n}.py") for n in range(3000)]
@@ -199,7 +233,7 @@ class ReviewComment(unittest.TestCase):
         self.assertIn("Actions summary", body)
         self.assertIn("src/39.py", body)
         self.assertNotIn("src/40.py", body)
-        self.assertIn("Review required", body)
+        self.assertIn("Automated check blocked", body)
 
     def test_long_untrusted_fields_cannot_break_the_table_or_hide_the_footer(self):
         hostile = ("`|\n</details>@other\u200b" * 1000)
@@ -216,7 +250,7 @@ class ReviewComment(unittest.TestCase):
         for line in body.splitlines():
             if line.startswith("|"):
                 self.assertEqual(line.count("|"), 4)
-        self.assertIn("Review required", body.split("</details>")[1])
+        self.assertIn("Automated check blocked", body.split("</details>")[1])
         self.assertTrue(body.endswith("`github-actions[bot]`"))
 
     def test_invalid_coordinates_and_counts_cannot_inject_markdown(self):

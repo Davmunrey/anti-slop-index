@@ -5,6 +5,7 @@ import base64
 from http.client import HTTPException
 from io import StringIO
 import re
+import time
 
 from . import verify
 
@@ -131,19 +132,28 @@ def _added_lines(entry, candidates):
     return added
 
 
-def _changes(get, path, count):
-    """Read one page at a time. Never use an API-supplied link as a request target."""
+def _changes(get, path, count, read_many=None, deadline=None):
+    """Retry oversized pages at smaller sizes, preserving the absolute file offset."""
     seen = set()
-    for number in range(1, API_FILE_LIMIT // PAGE_SIZE + 1):
-        query = f"{path}/files?per_page={PAGE_SIZE}"
+    size = PAGE_SIZE
+    while len(seen) < API_FILE_LIMIT:
+        if deadline is not None and time.monotonic() >= deadline:
+            return
+        number = len(seen) // size + 1
+        query = f"{path}/files?per_page={size}"
         if number > 1:
             query += f"&page={number}"
         try:
             page = get(query)
-        except (OSError, ValueError, OverflowError, HTTPException):
+        except OverflowError:
+            if size == 1:
+                return
+            size //= 10
+            continue
+        except (OSError, ValueError, HTTPException):
             # Keep completed reviews. The caller accounts for the missing remainder.
             return
-        if not isinstance(page, list) or len(page) > min(count - len(seen), PAGE_SIZE):
+        if not isinstance(page, list) or len(page) > min(count - len(seen), size):
             raise ValueError("Invalid pull request file list.")
         for entry in page:
             filename = entry.get("filename") if isinstance(entry, dict) else None
@@ -152,26 +162,41 @@ def _changes(get, path, count):
             if entry.get("status") not in ("added", "removed", "modified", "renamed", "copied", "changed", "unchanged"):
                 raise ValueError("Invalid changed file status.")
             seen.add(filename)
-        yield from page
-        if len(page) < PAGE_SIZE or len(seen) == count:
+        for start in range(0, len(page), 20):
+            group = page[start:start + 20]
+            cached = {}
+            if read_many and count >= 10:
+                ids = list(dict.fromkeys(e["sha"] for e in group if e["status"] != "removed"
+                                         and isinstance(e.get("sha"), str) and _SHA.fullmatch(e["sha"])))
+                if ids:
+                    cached = read_many(ids)
+            for entry in group:
+                if deadline is not None and time.monotonic() >= deadline:
+                    return
+                sha = entry.get("sha")
+                yield entry, cached.get(sha) if isinstance(sha, str) else None
+        if len(page) < size or len(seen) == count:
             return
 
 
-def scan(get, number, read_large=None):
+def scan(get, number, read_large=None, read_many=None, deadline=None, expected=None):
     """Use a repository-relative REST reader. Discard results if the PR changes during review."""
     if type(number) is not int or number < 1:
         raise ValueError("Expected a positive pull request number.")
     path = f"pulls/{number}"
     sha, count = _snapshot(get(path))
+    if expected is not None and sha != expected:
+        raise ValueError("This event refers to a different pull request revision.")
     files = []
     removed = 0
-    for entry in _changes(get, path, count):
+    for entry, data in _changes(get, path, count, read_many, deadline):
         filename = entry["filename"]
         if entry.get("status") == "removed":
             removed += 1
             files.append(dict(file=filename, tool="deletion", status="removed", findings=[]))
             continue
-        report = _review_blob(get, filename, entry.get("sha"), read_large)
+        report = (verify.review_bytes(filename, data) if data is not None else
+                  _review_blob(get, filename, entry.get("sha"), read_large))
         if report["findings"]:
             is_new = entry.get("status") == "added"
             lines = None if is_new else _added_lines(entry, {i["line"] for i in report["findings"]})

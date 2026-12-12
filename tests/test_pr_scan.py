@@ -118,7 +118,7 @@ class PullRequestScan(unittest.TestCase):
 
     def test_short_or_failed_page_keeps_results_and_counts_every_missing_file(self):
         first = [entry(f"{i}.txt", "removed") for i in range(100)]
-        for partial in ([], [entry("extra", "removed")], OSError(), ValueError(), OverflowError(), HTTPException()):
+        for partial in ([], [entry("extra", "removed")], OSError(), ValueError(), HTTPException()):
             with self.subTest(page=partial):
                 get = Mock(side_effect=[snapshot(215), first, partial, snapshot(215)])
                 report = pr_scan.scan(get, 7)
@@ -126,7 +126,7 @@ class PullRequestScan(unittest.TestCase):
                 self.assertEqual((len(report["files"]), report["removed"]), (read, read))
                 self.assertEqual(report["unscanned"], 215 - read)
                 get.assert_called_with("pulls/7")
-        get = Mock(side_effect=[snapshot(8), OverflowError(), snapshot(8)])
+        get = Mock(side_effect=[snapshot(8), OverflowError(), OverflowError(), OverflowError(), snapshot(8)])
         self.assertEqual(pr_scan.scan(get, 7)["unscanned"], 8)
 
     def test_api_limit_is_explicit_and_never_asks_for_page_31(self):
@@ -218,3 +218,37 @@ class PullRequestScan(unittest.TestCase):
                         [snapshot(1), [None]], [snapshot(1), [entry("")]], [snapshot(1), [entry("one.py", None)]]):
             with self.subTest(payload=payload), self.assertRaises(ValueError):
                 pr_scan.scan(Mock(side_effect=payload), 1)
+
+
+    def test_large_pages_retry_without_repeating_the_previous_page(self):
+        files = [entry(f"{i}.txt", "removed") for i in range(111)]
+        get = Mock(side_effect=[snapshot(111), files[:100], OverflowError(), files[100:110],
+                                OverflowError(), files[110:], snapshot(111)])
+        report = pr_scan.scan(get, 7)
+        self.assertEqual(len(report["files"]), 111)
+        self.assertEqual(get.call_args_list[3], call("pulls/7/files?per_page=10&page=11"))
+        self.assertEqual(get.call_args_list[5], call("pulls/7/files?per_page=1&page=111"))
+
+    def test_only_missing_batch_entries_use_the_individual_reader(self):
+        files = [entry(f"{i}.txt", sha=f"{i:040x}") for i in range(23)]
+        files += [entry("copy.txt", sha=files[-1]["sha"]), entry("old.txt", "removed")]
+        get = Mock(side_effect=[snapshot(25), files, blob(b"recovered"), snapshot(25)])
+        bulk = Mock(side_effect=lambda keys: {key: b"" for key in keys if key != files[2]["sha"]})
+        report = pr_scan.scan(get, 7, read_many=bulk)
+        self.assertEqual([len(c.args[0]) for c in bulk.call_args_list], [20, 3])
+        self.assertEqual(len(report["files"]), 25)
+        self.assertEqual(get.call_args_list[2], call("git/blobs/" + files[2]["sha"]))
+        self.assertEqual(report["files"][-1]["status"], "removed")
+        self.assertTrue(all(f["status"] == "passed" for f in report["files"][:-1]))
+
+    def test_time_budget_returns_partial_results_and_still_checks_head(self):
+        files = [entry("one.txt"), entry("two.txt")]
+        get = Mock(side_effect=[snapshot(2), files, blob(b"ok"), snapshot(2)])
+        with patch("scorer.pr_scan.time.monotonic", side_effect=[0, 1, 2]):
+            report = pr_scan.scan(get, 7, deadline=2)
+        self.assertEqual(report["unscanned"], 1)
+        get.assert_called_with("pulls/7")
+        get = Mock(side_effect=[snapshot(2), snapshot(2)])
+        self.assertEqual(pr_scan.scan(get, 7, deadline=0)["unscanned"], 2)
+        with self.assertRaisesRegex(ValueError, "different"):
+            pr_scan.scan(Mock(return_value=snapshot(2)), 7, expected="d" * 40)
