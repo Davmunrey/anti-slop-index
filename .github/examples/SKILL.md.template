@@ -1,0 +1,13 @@
+---
+name: anti-slop-example
+description: "Use when [the user asks for a specific task]. Keep [the fact or constraint that matters]."
+---
+
+# [Task in the user's words]
+
+1. [State the action that fixes the recurring error.]
+2. [Give the exception where the original should stand.]
+3. [Check the result against the request and its facts.]
+
+---
+From Anti-Slop Index by Davmunrey and contributors (https://github.com/Davmunrey/anti-slop-index), CC BY 4.0. Keep this line in copies and adaptations.

@@ -6,13 +6,14 @@ There are three things to contribute, and CI checks each one:
 2. [A scorer rule](#add-or-fix-a-scorer-rule): a pattern a script can detect, with examples that prove it.
 3. [A skill change](#change-a-skill): a line of guidance for a model, with eval numbers.
 
-You need Python 3.9 or newer and nothing else. Before you push, run:
+Use Python 3.9 or newer for the checks in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). Before you push, run both commands.
 
 ```bash
 python3 scripts/validate.py
+python3 -m unittest discover -s tests
 ```
 
-It checks every file a pull request can break and prints what to fix.
+Keep the checklist sections that apply to your change. If a check did not run, leave it unticked and explain why. Use invented examples in public reports. Remove private drafts, personal details and credentials from logs and attachments. Report harmful instructions or vulnerabilities [privately](SECURITY.md#report-a-problem).
 
 ## Add a repository to the index
 
@@ -57,7 +58,7 @@ For a resource that is not on GitHub, copy an existing `web--*.json` entry and s
 - It reduces generic AI output, measures it, or helps people on the receiving end of it.
 - It has content of its own. Forks, re-uploads and translations with no changes are listed only when the original is gone.
 - You have read its main files. The README alone is not enough to write a verdict.
-- If the project is yours, say so in the pull request. Submitting your own work is fine.
+- If the project is yours, say so in the pull request. A maintainer writes the verdict. You can [suggest your repository](https://github.com/Davmunrey/anti-slop-index/issues/new?template=suggest-repo.yml) without supplying a verdict.
 
 A missing license does not block an entry. The index links to repositories and does not copy them, so we list the license as `none` and readers can decide.
 
@@ -110,6 +111,14 @@ Rules live in `scorer/rules/<area>.json`. A rule looks like this. The example on
 If the scorer flags ordinary human work, open a [false positive](../../issues/new?template=false-positive.yml) issue, or send a pull request that adds the passage to `should_not_match` and narrows the pattern until it passes.
 
 ## Change a skill
+
+| What you found | Where to start |
+|---|---|
+| A task the current skills miss | [Propose a new skill](https://github.com/Davmunrey/anti-slop-index/issues/new?template=propose-skill.yml) with a small example and two independent sources. |
+| One instruction to add to a skill | [Propose a rule](https://github.com/Davmunrey/anti-slop-index/issues/new?template=propose-rule.yml) and choose “Skill line”. |
+| An edit lost a fact or broke an instruction | [Report the failed task](https://github.com/Davmunrey/anti-slop-index/issues/new?template=task-regression.yml) with the request, result and what should have stayed true. |
+
+To draft a new skill, copy [SKILL.md.template](.github/examples/SKILL.md.template) and [SOURCES.md.template](.github/examples/SOURCES.md.template) into `skills/anti-slop-<area>/`. Drop the `.template` suffix from both filenames. Replace `anti-slop-example` with the folder name and fill in the brackets. Match each numbered instruction to a row in `SOURCES.md`. Put links to the files you read in that row. Keep the credit lines.
 
 Skills are deliberately short. A long rule list costs context on every use and a model follows it less closely, so each `SKILL.md` body has a budget of 800 words and CI enforces it.
 

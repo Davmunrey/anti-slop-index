@@ -1,0 +1,9 @@
+# Sources for anti-slop-example
+
+| Instruction in SKILL.md | Idea in your own words | First source | Independent second source |
+|---|---|---|---|
+| 1 | [Action] | [Author, public file or section, date read] | [Author, public file or section, date read] |
+| 2 | [Exception] | [Author, public file or section, date read] | [Author, public file or section, date read] |
+| 3 | [Final check] | [Author, public file or section, date read] | [Author, public file or section, date read] |
+
+Based on Anti-Slop Index by Davmunrey and contributors (https://github.com/Davmunrey/anti-slop-index), licensed CC BY 4.0.

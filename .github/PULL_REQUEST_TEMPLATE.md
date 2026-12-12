@@ -1,21 +1,35 @@
 ## What this changes
 
-<!-- One or two sentences. Link the issue if there is one. -->
-
-Kind of change (delete the lines that do not apply):
-
-- Index entry
-- Scorer rule
-- Skill
-- Tooling or docs
+<!-- Describe one change and its effect on a reader. Link the issue if there is one. -->
+<!-- Keep the relevant sections below. Leave checks you did not run unticked and explain why. -->
 
 ## Checks
 
-- [ ] `python3 scripts/validate.py` passes on my machine.
-- [ ] **Index entry:** I read the repository's main files. The summary and verdict are my own words. If the project is mine, I say so above.
-- [ ] **Scorer rule:** it has `should_match` and `should_not_match` examples and at least two sources.
-- [ ] **Skill:** the eval table is pasted below, the skill is within its word budget, and `SOURCES.md` credits anything new.
+- [ ] I removed private drafts, personal details and credentials from examples, logs and attachments.
+- [ ] `python3 scripts/validate.py` passed.
+- [ ] `python3 -m unittest discover -s tests` passed.
 
-## Eval results (skill changes only)
+<!-- For tooling or site changes, describe the behavior you tested and the result. List any checks you could not run. -->
 
-<!-- Paste the tables from before and after your change, each printed by: python3 evals/run_evals.py --domain <area> --runs 3 -->
+## Index entry
+
+- [ ] I read the main files and listed the paths that support the summary, verdict and evidence level.
+- [ ] I used my own words for the summary and any verdict I wrote. If I own the project, I disclosed that above and asked a maintainer to write the verdict.
+
+## Scorer rule
+
+- [ ] I linked two independent sources or supporting data.
+- [ ] I added at least two examples each for `should_match` and `should_not_match`, covered every alternative and included a near miss written by a person.
+- [ ] I checked human writing and described any false positives below.
+
+## Skill
+
+- [ ] The body fits the 800-word budget. I kept the credit line and listed two independent sources for each new instruction in `SOURCES.md`.
+- [ ] I checked the replies against the original facts and instructions and described any losses below.
+
+<!-- Say what you cut or merged. Name the model and area. Use the same model and prompts for both versions. -->
+<!-- Run python3 evals/run_evals.py --domain writing --runs 3 for each version. Replace writing with your area. Paste both tables. -->
+
+### Before
+
+### After
