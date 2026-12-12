@@ -1,0 +1,20 @@
+{
+  "repo": "dequelabs/axe-core",
+  "domain": "shipping",
+  "kind": "scanner",
+  "tier": "notable",
+  "license": "MPL-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Checks rendered pages for accessibility problems such as missing form labels and text that is hard to read against its background.",
+  "verdict": "Review the incomplete results as well as the violations. A gradient behind generated hero text can leave contrast undecided even when there are no reported failures.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 8013,
+    "pushed": "2026-12-11",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

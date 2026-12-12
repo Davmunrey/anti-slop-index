@@ -6,7 +6,7 @@ Tools that count slop: over-represented phrases, scores, samplers and benchmarks
 
 [All areas](README.md)
 
-18 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+22 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -51,6 +51,14 @@ Output-diversity benchmark: asks a model the same prompt ten times and counts di
 Our verdict: The clearest test of mode collapse, where every answer comes out alike. v1.1 needs two paid LLM judges, and the v1.0 classifier reads only the first 128 tokens of each answer.
 
 ## Worth knowing
+
+### [CHATS-lab/verbalized-sampling](https://github.com/CHATS-lab/verbalized-sampling)
+
+sampler · evidence: evals · license: Apache-2.0 · 828 stars
+
+Asks a model for several answers and a probability for each, then lets you sample them and compare how far the answers differ in meaning.
+
+Our verdict: Try it when repeated calls give you the same story idea. The model supplies its own likelihood estimates, so check the actual spread of the stories before trusting those numbers.
 
 ### [lechmazur/writing](https://github.com/lechmazur/writing)
 
@@ -100,6 +108,14 @@ Python package of text-diversity metrics: compression ratio, homogenisation, n-g
 
 Our verdict: Good for a before-and-after check on whether a rule makes a batch of outputs less alike. Scores are corpus-level and relative; they do not say which phrases cause the sameness.
 
+### [hgaddipati1118/slop-index](https://github.com/hgaddipati1118/slop-index)
+
+benchmark · evidence: benchmark · license: MIT · 16 stars
+
+Compares model writing with older human samples across email, essays, chat and social posts, and tracks repeated openings across replies to the same prompt.
+
+Our verdict: The script counts identical first five words, so it misses paraphrased openings. Its offline score runs in the opposite direction to the public score that includes reader votes.
+
 ## For a narrow case
 
 ### [microsoft/SkillOpt](https://github.com/microsoft/SkillOpt)
@@ -141,6 +157,22 @@ tool · evidence: evals · license: none · 29 stars
 Code for 'AI as Humanity's Salieri': scores how much of a text can be rebuilt from n-gram spans found on the web, as a measure of linguistic originality.
 
 Our verdict: A rare measure of originality rather than a word list. It needs the infini-gram API, a Hugging Face token and an Elasticsearch key, has no licence, and was last pushed in January 2025.
+
+### [DarkHater01/slopbench](https://github.com/DarkHater01/slopbench)
+
+benchmark · evidence: benchmark · license: MIT · 16 stars
+
+Measures the extra lines an agent writes on five Python tasks by comparing passing solutions with reference implementations under two prompts.
+
+Our verdict: A task needs a 60% pass rate to count toward the size score. Read the pass rates alongside it because a model can omit its hardest tasks from the average.
+
+### [RZ-Logic/RegisterBench](https://github.com/RZ-Logic/RegisterBench)
+
+benchmark · evidence: benchmark · license: MIT · 2 stars
+
+Tests writing rules on financial filings and on drafts with stock phrases inserted by hand, reporting how many insertions each tool finds.
+
+Our verdict: One quoted passage earns credit for at most one insertion. The separate count of flags on real filings shows how much review work a strict rule creates.
 
 ### [sam-paech/not-x-but-y-bench](https://github.com/sam-paech/not-x-but-y-bench)
 

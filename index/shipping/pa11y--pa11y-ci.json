@@ -1,0 +1,20 @@
+{
+  "repo": "pa11y/pa11y-ci",
+  "domain": "shipping",
+  "kind": "harness",
+  "tier": "niche",
+  "license": "LGPL-3.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Runs accessibility checks on a list of URLs or a sitemap, with shared settings and per-page overrides for a release build.",
+  "verdict": "The threshold applies to each page. A site with one error on every page can pass if you allow one error, so check the individual reports before launch.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 650,
+    "pushed": "2026-12-10",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

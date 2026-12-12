@@ -1,0 +1,21 @@
+{
+  "repo": "primer/octicons",
+  "domain": "ui-kits",
+  "kind": "icon-set",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "GitHub’s Octicons library supplies SVG symbols for issues, branches and other developer workflows, with a React renderer that selects a drawing by size.",
+  "verdict": "The 16px and 24px issue icons both use a 1.5px ring, so the smaller drawing stays legible beside compact list text.",
+  "make_it_yours": "Use size={16} in lists and size={24} in detail headers, then let currentColor pick up the status colour of the label beside the icon.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 8797,
+    "pushed": "2026-12-09",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

@@ -1,0 +1,130 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Anti-Slop Index browser checks</title>
+<h1>Browser checks</h1>
+<p id="status" role="status">Running…</p>
+<iframe title="Page under test" height="640"></iframe>
+<script>
+'use strict';
+const frame = document.querySelector('iframe');
+const statusLine = document.getElementById('status');
+let step;
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+async function waitFor(condition, message) {
+  const end = performance.now() + 5000;
+  while (!condition()) {
+    check(performance.now() < end, message);
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+}
+async function visit(route, width) {
+  step = (route || 'home') + ' at ' + width + 'px';
+  statusLine.textContent = step;
+  frame.width = width;
+  await new Promise(resolve => {
+    frame.onload = resolve;
+    frame.src = '../docs/' + route;
+  });
+  const doc = frame.contentDocument;
+  check(doc.documentElement.scrollWidth <= width, 'Horizontal overflow');
+  return selector => {
+    const item = doc.querySelector(selector);
+    check(item, 'Missing ' + selector);
+    return item;
+  };
+}
+
+async function run(width) {
+  const home = await visit('', width);
+  const win = frame.contentWindow;
+  const toggle = home('.advance');
+  for (const id of ['writing', 'code', 'chat-style']) {
+    home('[aria-controls="proof-' + id + '"]').click();
+    const article = home('article:not([hidden])');
+    check(article.id === 'proof-' + id, 'Wrong example');
+    const before = article.querySelector('.sample-text').cloneNode(true);
+    before.querySelectorAll('del').forEach(cut => cut.remove());
+    toggle.click();
+    check(article.querySelector('.revised').getAttribute('aria-hidden') === 'false', 'Edit hidden');
+    check(before.textContent === article.querySelector('.result').textContent, 'Cut differs from revision');
+    toggle.click();
+  }
+  home('[aria-controls="proof-writing"]').click();
+  if (!win.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const room = win.document.documentElement.scrollHeight - win.innerHeight;
+    check(room >= 48, 'Not enough space to scroll');
+    win.scrollTo(0, room * .45);
+    await waitFor(() => home('#proof-writing').querySelectorAll('del.marked').length === 2, 'Incomplete cuts');
+    win.scrollTo(0, room);
+    await waitFor(() => toggle.getAttribute('aria-pressed') === 'true', 'Scroll did not show the edit');
+  }
+
+  const directory = await visit('directory/', width);
+  const latest = directory('#recent');
+  latest.click();
+  const shown = () => [...frame.contentDocument.querySelectorAll('.entry:not([hidden])')];
+  check(shown().length === Number(latest.dataset.count), 'Wrong collection size');
+  check(shown().every(item => item.dataset.added === latest.dataset.date), 'Wrong date');
+  directory('#everything').click();
+  const search = directory('#q');
+  const target = directory('.entry .name');
+  search.value = target.textContent;
+  search.dispatchEvent(new Event('input'));
+  check(!target.closest('.entry').hidden && shown().length < directory('#results').querySelectorAll('.entry').length,
+        'Search failed to narrow the results');
+
+  directory('#reset').click();
+  function select(selector, value) {
+    const input = directory(selector);
+    input.value = value;
+    input.dispatchEvent(new Event('change', {bubbles:true}));
+  }
+  const first = shown()[0].dataset;
+  select('#area', first.area);
+  select('#kind', first.kind);
+  select('#order', 'stars');
+  directory('#open-all').click();
+  const matches = shown();
+  check(matches.length && matches.every(item =>
+    item.dataset.area === first.area && item.dataset.kind === first.kind &&
+    item.querySelector('details').open), 'Filters or notes failed');
+  check(matches.every((item, i) => !i || +item.dataset.stars <= +matches[i-1].dataset.stars),
+        'Wrong sort order');
+
+  const skills = await visit('skills/#skill-code', width);
+  check(!skills('#skill-code').hidden && skills('#sp-pick').value === 'skill-code', 'Wrong skill');
+
+  const review = await visit('review/#demo-writing', width);
+  const draft = review('#draft').value;
+  await waitFor(() => !review('#export').disabled, 'Scorer failed to finish');
+  check(review('#draft').value === draft && draft.includes('420 ms'), 'Scorer altered the example');
+  check(frame.contentDocument.querySelectorAll('#marks mark').length === 2, 'Missing underlines');
+
+  const compare = await visit('compare/', width);
+  check(!compare('#app').hidden && !compare('#start').disabled, 'Comparison unavailable');
+  compare('#select-all').click();
+  check(compare('#start').disabled, 'Empty comparison still enabled');
+  compare('#select-all').click();
+  check(!compare('#start').disabled, 'Could not restore the selection');
+}
+
+(async () => {
+  let result;
+  try {
+    for (const width of [390, 1280]) await run(width);
+    result = {ok:true, message:'All five pages passed at 390 and 1280 pixels.'};
+  } catch (error) {
+    result = {ok:false, message:step + ' — ' + error.message};
+  }
+  result.browser = navigator.userAgent;
+  statusLine.textContent = result.message;
+  if (location.hash === '#report') {
+    await fetch('/result', {method:'POST', body:JSON.stringify(result)});
+  }
+})();
+</script>
+</html>

@@ -1,0 +1,75 @@
+$start$intro
+<noscript>Enable JavaScript to run the rules locally, or use the Python scorer.</noscript>
+<section class="work paper" aria-label="Draft editor">
+<div class="left">
+<div class="bar">
+<label class="sr" for="domain">Rules</label>
+<select id="domain" class="field"></select>
+<button id="sample" class="text-action">Load example</button>
+<button id="previewEdit" class="text-action" aria-expanded="false" aria-controls="revision" hidden>Show edit</button>
+</div>
+<div class="draft-meta">
+<label for="draft">Draft</label>
+<span id="count"></span><span id="quickScore" aria-hidden="true"></span>
+<button type="button" class="text-action" id="openFile" aria-describedby="fileHint">Open file</button>
+<input id="localFile" type="file" accept=".md,.mdx,.txt" autocomplete="off" hidden>
+<button id="clear" class="text-action">Clear</button>
+</div>
+<p id="fileHint" class="sr">Open one UTF-8 Markdown, MDX or text file, or drop it on the draft. The file stays on this device.</p>
+<p id="fileAlert" role="alert"></p>
+<div class="editor">
+<div id="marks" aria-hidden="true"></div>
+<textarea id="draft" placeholder="Type, paste, or drop a text file…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="privacy"></textarea>
+</div>
+<p id="alert" role="alert"></p>
+<section id="revision" aria-labelledby="revisionTitle" hidden>
+<h2 id="revisionTitle">Suggested edit</h2>
+<p id="revisionStats"></p>
+<p id="revisionText"></p>
+<p id="revisionNote"></p>
+</section>
+<div class="buttons">
+<button id="pin" class="action" disabled>Set baseline</button>
+<button id="restore" class="action" hidden>Restore baseline</button>
+<button id="drop" class="text-action" hidden>Forget baseline</button>
+<button id="card" class="secondary" disabled>Share results</button>
+</div>
+</div>
+<div class="right">
+<div class="bar">
+<div class="segmented" role="group" aria-label="View" id="tabs">
+<button id="hits" aria-pressed="true">Findings</button>
+<button id="diff" aria-pressed="false" hidden>Changes</button>
+<button id="catalog" aria-pressed="false">All rules</button>
+</div>
+</div>
+<div class="summary"><h2>Review</h2><output id="summary" aria-live="polite"></output></div>
+<p id="delta" hidden></p>
+<div id="searchBox" hidden>
+<label for="search" class="sr">Search by rule ID, title or source</label>
+<input class="field" placeholder="Search by ID, title or source" type="search" id="search" autocomplete="off">
+<span class="small" id="nRules" role="status"></span>
+</div>
+<div id="list"></div>
+</div>
+<div class="report">
+<p class="small" id="privacy">Files open locally. Reports omit filenames and draft text. Leaving or reloading this page clears both versions.</p>
+<button id="export" class="text-action" disabled>Download JSON</button>
+</div>
+</section>
+<details class="guide">
+<summary>How to read the score</summary>
+<p>An underline marks the words that triggered a rule. The editor leaves the wording up to you. If you remove a phrase, check the words on either side, the punctuation and the capitalization. Keep the phrase if it works. A score cannot identify an author, verify a claim or judge quality.</p>
+<p>Each rule subtracts its allowance for the length of the draft, then multiplies the remaining hits by its weight. The score is the sum per 1,000 words or 100 nonblank lines. Short drafts use a minimum of 200 words or 20 lines. Notices carry no points.</p>
+<p>Choose one rule set at a time. Changing it also scores the baseline again. The editor marks up to 20 examples per rule and counts every hit. For large files, automatic language selection or a CI decision, use <a href="$repo/tree/HEAD/scorer">the Python scorer</a>. Browser and Python Unicode handling can differ.</p>
+<p><a href="$repo/issues/new?template=false-positive.yml">Report a false positive</a></p>
+<p class="small">$credit</p>
+</details>
+$footer
+<!-- slop-ignore-start: raw rule definitions -->
+<script id="data" type="application/json">$rules</script>
+<script id="worker" type="application/json">$worker</script>
+<!-- slop-ignore-end -->
+<script>$app</script>
+</body>
+</html>

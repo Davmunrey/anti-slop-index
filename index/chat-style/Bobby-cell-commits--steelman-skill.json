@@ -1,0 +1,20 @@
+{
+  "repo": "Bobby-cell-commits/steelman-skill",
+  "domain": "chat-style",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A second pass on an agent’s recommendations that checks ranked options against project files, usage history and competing explanations.",
+  "verdict": "The rubric treats an empty folder as inconclusive until other evidence explains it. The tests cover the helper scripts, so judge the recommendations from the worked examples.",
+  "evidence": "examples",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 9,
+    "pushed": "2026-06-23",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

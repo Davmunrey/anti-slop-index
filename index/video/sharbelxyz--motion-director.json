@@ -1,0 +1,20 @@
+{
+  "repo": "sharbelxyz/motion-director",
+  "domain": "video",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A HyperFrames skill that builds short films from brand assets and checks text for clipping and overlap as the animation plays.",
+  "verdict": "The browser audit gives the time and location of each collision, but its default sampling interval of a tenth of a second can miss a shorter glitch.",
+  "evidence": "examples",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 93,
+    "pushed": "2026-10-26",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "repo": "kognise/water.css",
+  "domain": "ui-kits",
+  "kind": "css-framework",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Water.css gives plain HTML articles, tables and forms a light or dark theme without adding classes to the markup.",
+  "verdict": "The default 800px body width makes a readable release note but wastes space on a page of wide comparison tables.",
+  "make_it_yours": "Set the body max-width in ch to suit your copy and override --links after Water.css loads, checking the colour on both backgrounds.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 8655,
+    "pushed": "2024-02-11",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

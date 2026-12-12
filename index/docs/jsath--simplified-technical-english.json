@@ -1,0 +1,20 @@
+{
+  "repo": "jsath/simplified-technical-english",
+  "domain": "docs",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A writing skill that separates instructions from descriptions and checks technical English against a different word limit for each.",
+  "verdict": "Audit mode pairs each flagged sentence with a suggested edit. It leaves commands and error messages intact, which matters when a reader needs to copy them.",
+  "evidence": "examples",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 90,
+    "pushed": "2026-08-31",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

@@ -44,7 +44,7 @@ Proof red is one colour on both grounds so the mark never changes. Where the str
 
 ## Type
 
-- **Text** is the reader's system face: `system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif`. The page requests no font, so it renders at once and matches the platform. The marks carry the identity, which lets the face stay quiet.
+- **Text** is the reader's system face: `system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif`. The homepage sets the proof and the word “slop” in the local serif face. The page requests no font, so it renders at once and matches the platform. The marks carry the identity, which lets the face stay quiet.
 - **Mono** is `ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace`, used for code and rule IDs because those are things a reader types or searches for.
 - **Figures** are tabular wherever numbers stack: star counts, word counts, entry counts.
 - **Italic** marks our verdict on an index entry, to separate our opinion from the description above it.
@@ -53,9 +53,9 @@ Proof red is one colour on both grounds so the mark never changes. Where the str
 ## Layout and motion
 
 - The index is a dense list: name, dot leader, star count, and the notes in a hanging indent below.
-- Rules are hairlines. Corners are 0 to 2 px. There are no shadows.
-- Where the proof has room it is set line for line, 44 characters to a line, with each rule ID in the margin level with the strike it names. On a narrow screen the same text runs on and the IDs sit beside their strikes.
-- One motion: the strikes draw once on load, in 400 ms, and each loop follows. The text is visible from the start, and readers who ask for reduced motion get the finished marks.
+- Use the same masthead, footer, type and controls on every page. Set the main task on a sheet with rounded corners and a soft shadow. Separate entries with hairlines.
+- The homepage proof wraps with the page. A red stroke crosses out a complete sentence or comment. Include the punctuation and surrounding space in the cut. In the editor, underline just the text that triggered a rule. Rule IDs under the draft open the matching rule in the editor. The suggested edit takes the place of the draft without moving the controls. Show one example at a time. Keep the directory and skill reader on separate pages. In the editable draft, an underline keeps the words legible.
+- The headline carries the red pencil stroke. Scrolling marks one complete cut at a time and brings the retained words together. Show Edit works by touch and keyboard. Reduced motion keeps the marks and switches versions without animation.
 
 ## Badges
 
@@ -68,7 +68,7 @@ The README badges are flat-square, so their corners stay within 2 px. The label 
 - Gradients, glows, blur, shadows, large radii, pills, cards, hover lift and scroll reveals.
 - Tracked uppercase labels, numbered section markers, stat strips, emoji and fake window chrome.
 - Red or blue as decoration.
-- Lettering inside the images. The social card is the one exception.
+- Lettering inside the images. The social preview and the downloadable score card are exceptions.
 
 ## How it was checked
 
@@ -77,6 +77,6 @@ The README badges are flat-square, so their corners stay within 2 px. The label 
 - The filter was used from the keyboard: the skip link takes focus first, every control shows a 2 px blue focus ring, and typing in the search field filters the list.
 - The mark was viewed at 16, 32, 128 and 560 px, and the banners on white and on `#0D1117`.
 - `docs/compare/index.html` was used from start to finish in Chrome at 375, 1024 and 1280 px wide, in light and dark, with the keyboard moving from each choice to its reason. Its own copy scores 0.0 on the writing and the design rules. The replies it shows sit inside ignore comments, since they are what is being compared.
-- `python3 scorer/slop_score.py docs/index.html --domain design` scores 0.0. The page's own copy scores 0.0 on the writing rules. The marked paragraph and the scorer report under it are slop on purpose and sit inside ignore comments.
+- `python3 scorer/slop_score.py docs/index.html --domain design` scores 0.0. The page's own copy scores 0.0 on the writing rules. The marked drafts are test examples and sit inside ignore comments.
 
 Left unchecked: Safari and Firefox, the system fonts of Windows and Android, forced-colours mode, a screen reader, and print.

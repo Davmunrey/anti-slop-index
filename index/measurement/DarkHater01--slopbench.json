@@ -1,0 +1,20 @@
+{
+  "repo": "DarkHater01/slopbench",
+  "domain": "measurement",
+  "kind": "benchmark",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Measures the extra lines an agent writes on five Python tasks by comparing passing solutions with reference implementations under two prompts.",
+  "verdict": "A task needs a 60% pass rate to count toward the size score. Read the pass rates alongside it because a model can omit its hardest tasks from the average.",
+  "evidence": "benchmark",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 16,
+    "pushed": "2026-11-09",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

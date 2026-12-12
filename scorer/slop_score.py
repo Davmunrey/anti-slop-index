@@ -20,11 +20,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
 import unicodedata
+from bisect import bisect_left
 from pathlib import Path
+
+if __package__:
+    from . import review_report
+else:  # Running the script directly or through the pre-commit hook.
+    import review_report
 
 RULES_DIR = Path(__file__).resolve().parent / "rules"
 
@@ -182,6 +189,10 @@ def load_rules(domain: str) -> dict:
 def find_hits(text: str, rule: dict, unit: str) -> list[re.Match]:
     scope = rule.get("scope") or ("prose" if unit == "words" else "raw")
     view = prose_view(text) if scope == "prose" else raw_view(text)
+    return _view_hits(view, rule)
+
+
+def _view_hits(view: str, rule: dict) -> list[re.Match]:
     hits = list(rule["_re"].finditer(view))
     if hits and rule.get("ignore"):
         # A hit that starts inside a match of the rule's ignore pattern does not count.
@@ -197,40 +208,67 @@ def only_lines(view: str, lines: set[int] | None) -> str:
     return "\n".join(line for number, line in enumerate(view.split("\n"), 1) if number in lines)
 
 
-def touches(text: str, match: re.Match, lines: set[int]) -> bool:
+def _range(offsets: list[int], match: re.Match) -> tuple[int, int]:
+    # A trailing newline belongs to the line it ends.
+    return (bisect_left(offsets, match.start()) + 1,
+            bisect_left(offsets, max(match.start(), match.end() - 1)) + 1)
+
+
+def touches(text: str, match: re.Match, lines: set[int], offsets: list[int] | None = None) -> bool:
     """Whether a hit lies on one of LINES. A hit that spans lines needs only one of them."""
-    first = text.count("\n", 0, match.start()) + 1
-    last = first + text.count("\n", match.start(), max(match.start(), match.end() - 1))
+    if offsets is None:
+        offsets = [m.start() for m in re.finditer("\n", text)]
+    first, last = _range(offsets, match)
     return any(number in lines for number in range(first, last + 1))
 
 
 def score_text(text: str, domain: str, rules: dict | None = None,
-               lines: set[int] | None = None) -> dict:
+               lines: set[int] | None = None, *,
+               locations: dict[str, list[tuple[int, int]]] | None = None) -> dict:
     """Score TEXT with the rules of DOMAIN. Given LINES, line numbers counted from 1, score only
     those lines, as if they were the whole text: hits elsewhere do not count, and neither do the
     words or lines elsewhere toward the size. The views keep every newline in place, so a hit
-    found in the whole text has the same line number as in the file."""
+    found in the whole text has the same line number as in the file. If supplied, LOCATIONS
+    collects every matching line range by rule, independently of the three display examples."""
     # Composed accents, so a pattern with é also matches an e followed by a combining accent.
     text = unicodedata.normalize("NFC", text)
     rules = rules or load_rules(domain)
     unit = rules.get("unit", "lines")
+    # Most rules read the same view. Prepare each view at most once per file and domain.
+    default_scope = "prose" if unit == "words" else "raw"
+    views = {}
+
+    def view(scope: str) -> str:
+        if scope not in views:
+            views[scope] = prose_view(text) if scope == "prose" else raw_view(text)
+        return views[scope]
+
+    selected = only_lines(view(default_scope), lines)
     if unit == "words":
-        size = count_words(only_lines(prose_view(text), lines))
+        size = count_words(selected)
         units = size / 1000
     else:
-        size = sum(1 for line in only_lines(raw_view(text), lines).splitlines() if line.strip())
+        size = sum(1 for line in selected.splitlines() if line.strip())
         units = size / 100
     units = max(units, MIN_UNITS)
 
+    # Counting newlines from the start for every hit is quadratic on long reports.
+    need_index = locations is not None or lines is not None
+    offsets = [m.start() for m in re.finditer("\n", text)] if need_index else []
+
     findings, notices, total = [], [], 0.0
     for rule in rules["rules"]:
-        hits = find_hits(text, rule, unit)
+        hits = _view_hits(view(rule.get("scope") or default_scope), rule)
         if lines is not None:
-            hits = [hit for hit in hits if touches(text, hit, lines)]
+            hits = [hit for hit in hits if touches(text, hit, lines, offsets)]
         if not hits:
             continue
+        if locations is not None:
+            locations[rule["id"]] = [_range(offsets, m) for m in hits]
+        # A match for the live-key rule can itself be a credential. Never quote it in a report.
         examples = [{"line": text.count("\n", 0, m.start()) + 1,
-                     "text": " ".join(m.group(0).split())[:70]} for m in hits[:3]]
+                     "text": "[redacted]" if rule["id"] == "P003" else " ".join(m.group(0).split())[:70]}
+                    for m in hits[:3]]
         if rule.get("scored", True) is False:
             # A notice: worth checking before publishing, but not a tell, so it never counts.
             notices.append({"id": rule["id"], "title": rule["title"], "hits": len(hits),
@@ -489,28 +527,71 @@ def format_report(name: str, result: dict, top: int) -> str:
     return "\n".join(lines)
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, sarif_path: Path | None = None) -> int:
+    """Run the CLI. The Action can request a SARIF file alongside its usual report."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("paths", nargs="*", help="files or folders; '-' reads stdin")
+    parser.add_argument("--stdin-filename", metavar="PATH",
+                        help="report stdin as this file and use its extension to guess the area")
     parser.add_argument("--domain", help="comma-separated; default: guessed from each file, "
                         "with writing-es for prose in Spanish and writing-any for other languages")
-    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true", help="machine-readable output")
+    output.add_argument("--sarif", action="store_true", help="write SARIF 2.1.0 to stdout")
+    parser.add_argument("--ignore-rule", metavar="ID", action="append", type=str.upper, default=[],
+                        help="skip a rule by ID for this run; repeat to skip several")
     parser.add_argument("--max-score", type=float, help="exit 1 if any file scores above this")
     parser.add_argument("--changed-since", metavar="REF",
                         help="score only the lines added or changed since the branch left REF, "
                              "such as main: committed or not, and files git does not track yet")
     parser.add_argument("--top", type=int, default=12, help="rules to show per file")
-    parser.add_argument("--list-rules", action="store_true", help="print every rule and exit")
+    lookup = parser.add_mutually_exclusive_group()
+    lookup.add_argument("--list-rules", action="store_true", help="print every rule and exit")
+    lookup.add_argument("--explain", metavar="ID", type=str.upper,
+                        help="show a rule's purpose, scoring, examples and sources")
     args = parser.parse_args(argv)
 
+    if (args.list_rules or args.explain is not None) and args.sarif:
+        parser.error("--sarif requires scoring input")
+    ignored = set(args.ignore_rule)
+    if ignored or args.explain is not None or (args.list_rules and args.json):
+        catalogue = review_report.catalogue(RULES_DIR)
+        requested = ignored | ({args.explain} if args.explain is not None else set())
+        missing = requested - catalogue.keys()
+        if missing:
+            parser.error(f"unknown rule {sorted(missing)}; see --list-rules")
+        if args.explain is not None:
+            rule = catalogue[args.explain]
+            print(json.dumps(rule, indent=2, ensure_ascii=False) if args.json
+                  else review_report.explain(rule))
+            return 0
+        if args.list_rules and args.json:
+            print(json.dumps(list(catalogue.values()), indent=2, ensure_ascii=False))
+            return 0
     if args.list_rules:
-        for domain in available_domains():
-            for rule in load_rules(domain)["rules"]:
-                weight = "-" if rule.get("scored", True) is False else rule.get("weight", 1)
-                print(f"{rule['id']:<6} {domain:<10} w={weight:<4} {rule['title']}")
+        try:
+            for domain in available_domains():
+                for rule in load_rules(domain)["rules"]:
+                    weight = "-" if rule.get("scored", True) is False else rule.get("weight", 1)
+                    print(f"{rule['id']:<6} {domain:<10} w={weight:<4} {rule['title']}")
+            sys.stdout.flush()
+        except BrokenPipeError:
+            # A reader such as head has enough rows. Avoid another flush on shutdown.
+            if sys.stdout is sys.__stdout__:
+                sys.stdout = None
         return 0
     if not args.paths:
         parser.error("give at least one path, or '-' for stdin")
+    if args.max_score is not None and (not math.isfinite(args.max_score) or args.max_score < 0):
+        parser.error("--max-score must be a finite nonnegative number")
+    if args.top < 0:
+        parser.error("--top must be a nonnegative number")
+    if args.paths.count("-") > 1:
+        parser.error("stdin can only be read once")
+    if args.stdin_filename is not None and ("-" not in args.paths or not args.stdin_filename.strip()):
+        parser.error("--stdin-filename needs a filename and '-' for stdin")
+    if (args.sarif or sarif_path is not None) and "-" in args.paths and not args.stdin_filename:
+        parser.error("SARIF needs --stdin-filename for stdin")
 
     forced = [d.strip() for d in args.domain.split(",")] if args.domain else None
     unknown = set(forced or []) - set(available_domains())
@@ -531,12 +612,16 @@ def main(argv: list[str] | None = None) -> int:
             return 2
 
     cache: dict[str, dict] = {}
+    sarif = review_report.Sarif(ignored) if args.sarif or sarif_path is not None else None
     results, worst = [], 0.0
     for path in iter_files(args.paths):
         lines = None
         if str(path) == "-":
-            name, text = "<stdin>", sys.stdin.read()
-            domains = forced or localise(["writing"], text)
+            name, text = args.stdin_filename or "<stdin>", sys.stdin.read()
+            domains = forced or (detect_domains(Path(name), text) if args.stdin_filename
+                                 else localise(["writing"], text))
+            if not domains:
+                parser.error(f"cannot infer an area for {name}; pass --domain")
         else:
             if changed is not None and path.resolve() not in changed:
                 continue
@@ -552,13 +637,25 @@ def main(argv: list[str] | None = None) -> int:
                 if lines is None:  # not tracked yet, so every line is new
                     lines = set(range(1, text.count("\n") + 2))
         for domain in domains:
-            rules = cache.setdefault(domain, load_rules(domain))
-            result = score_text(text, domain, rules, lines)
+            if domain not in cache:
+                data = load_rules(domain)
+                data["rules"] = [rule for rule in data["rules"] if rule["id"] not in ignored]
+                cache[domain] = data
+            rules = cache[domain]
+            locations = {} if sarif is not None else None
+            result = score_text(text, domain, rules, lines, locations=locations)
             result["file"] = name
-            results.append(result)
+            if sarif is not None:
+                sarif.add(result, rules, locations)
+            if not args.sarif:
+                results.append(result)
             worst = max(worst, result["score"])
 
-    if args.json:
+    if sarif_path is not None:
+        sarif_path.write_text(json.dumps(sarif.document(), ensure_ascii=False) + "\n", encoding="utf-8")
+    if args.sarif:
+        print(json.dumps(sarif.document(), indent=2, ensure_ascii=False))
+    elif args.json:
         print(json.dumps(results, indent=2, ensure_ascii=False))
     else:
         if not results and changed is not None:

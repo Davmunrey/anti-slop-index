@@ -1,0 +1,20 @@
+{
+  "repo": "Quansight-Labs/a11y-data-viz",
+  "domain": "dataviz",
+  "kind": "tool",
+  "tier": "niche",
+  "license": "BSD-3-Clause",
+  "languages": [
+    "en"
+  ],
+  "summary": "Quansight’s Matplotlib themes replace the default colours with separate palettes for plots on light and dark backgrounds.",
+  "verdict": "The tests check each themed colour against the background at 3:1 contrast, so still check whether two lines are easy to tell apart where they cross.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 3,
+    "pushed": "2026-10-26",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

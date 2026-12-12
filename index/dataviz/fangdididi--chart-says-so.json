@@ -1,0 +1,21 @@
+{
+  "repo": "fangdididi/chart-says-so",
+  "domain": "dataviz",
+  "kind": "skill",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "summary": "A chart review skill that checks English and Chinese claims in titles, notes and alt text against the plotted series and catches misleading baselines.",
+  "verdict": "The tests cover percentages versus percentage points, but the checker needs a JSON description of the chart and leaves ambiguous comparisons to the reader.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 0,
+    "pushed": "2026-11-19",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

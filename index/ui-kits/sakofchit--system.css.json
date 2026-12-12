@@ -1,0 +1,21 @@
+{
+  "repo": "sakofchit/system.css",
+  "domain": "ui-kits",
+  "kind": "css-framework",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "System.css recreates the striped title bars, patterned scrollbars and monochrome windows of Macintosh System 6 in CSS.",
+  "verdict": "A good fit for a retro file browser, but the 320px minimum window width plus margins can push the controls off a narrow screen.",
+  "make_it_yours": "Set --primary and --secondary to a paper and ink pair, then reduce the minimum width of .window in style.css for small screens.",
+  "evidence": "examples",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 3955,
+    "pushed": "2023-11-26",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

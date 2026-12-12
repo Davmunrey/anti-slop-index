@@ -6,7 +6,7 @@ Prompts and output styles that make an agent's replies short and direct.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md), [`chat-style.json`](../scorer/rules/chat-style.json)
 
-16 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+18 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -133,6 +133,22 @@ prompt · license: MIT · 29 stars
 A 760-word system prompt against flattery and agreement by default, with 42 cited sources.
 
 Our verdict: Clear and small: judge the content, hold a position unless given new evidence, never open with praise. States its own limit.
+
+### [LuciferDono/deglaze](https://github.com/LuciferDono/deglaze)
+
+skill · evidence: examples · license: MIT · 12 stars
+
+A follow-up skill that asks an agent to match each claim in a completion report to the work the user requested.
+
+Our verdict: The examples show how to challenge a claim with a file path, a commit or a test result. Check that evidence yourself before trusting the second report.
+
+### [Bobby-cell-commits/steelman-skill](https://github.com/Bobby-cell-commits/steelman-skill)
+
+skill · evidence: examples · license: MIT · 9 stars
+
+A second pass on an agent’s recommendations that checks ranked options against project files, usage history and competing explanations.
+
+Our verdict: The rubric treats an empty folder as inconclusive until other evidence explains it. The tests cover the helper scripts, so judge the recommendations from the worked examples.
 
 ### [nagisanzenin/less](https://github.com/nagisanzenin/less)
 

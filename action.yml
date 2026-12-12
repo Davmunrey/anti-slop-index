@@ -9,7 +9,9 @@ branding:
 
 inputs:
   paths:
-    description: Files or folders to score, separated by spaces or new lines. Wildcards are not expanded.
+    description: >-
+      Files or folders to score, separated by spaces or new lines. Use a JSON array
+      for paths with spaces, e.g. ["docs/Release notes.md", "src"]. No wildcards.
     required: false
     default: "."
   domain:
@@ -27,11 +29,31 @@ inputs:
       history is there. Empty scores whole files.
     required: false
     default: ""
+  ignore-rules:
+    description: Rule IDs to skip, separated by commas or spaces. An unknown ID fails the step.
+    required: false
+    default: ""
+  sarif:
+    description: Write a SARIF report in the runner's temp directory, without uploading it.
+    required: false
+    default: "false"
+
+outputs:
+  sarif-file:
+    description: Path to the SARIF report when sarif is true. Empty otherwise.
+    value: ${{ steps.score.outputs.sarif-file }}
+  files-scored:
+    description: Number of distinct file paths scored across all areas.
+    value: ${{ steps.score.outputs.files-scored }}
+  worst-score:
+    description: Highest score across all files and areas, or 0 when nothing was scored.
+    value: ${{ steps.score.outputs.worst-score }}
 
 runs:
   using: composite
   steps:
     - name: Score
+      id: score
       shell: bash
       # Inputs reach the script as environment variables, never as part of its text.
       env:
@@ -39,26 +61,7 @@ runs:
         SLOP_DOMAIN: ${{ inputs.domain }}
         SLOP_MAX: ${{ inputs.max-score }}
         SLOP_SINCE: ${{ inputs.changed-since }}
+        SLOP_IGNORE: ${{ inputs.ignore-rules }}
+        SLOP_SARIF: ${{ inputs.sarif }}
       run: |
-        set -f
-        args=()
-        if [ -n "$SLOP_DOMAIN" ]; then args+=(--domain "$SLOP_DOMAIN"); fi
-        if [ -n "$SLOP_MAX" ]; then args+=(--max-score "$SLOP_MAX"); fi
-        if [ -n "$SLOP_SINCE" ]; then args+=(--changed-since "$SLOP_SINCE"); fi
-        report="$(mktemp)"
-        status=0
-        # shellcheck disable=SC2086  # the paths are split on purpose
-        python3 "$GITHUB_ACTION_PATH/scorer/slop_score.py" "${args[@]}" $SLOP_PATHS >"$report" 2>&1 || status=$?
-        cat "$report"
-        {
-          echo "### Slop score"
-          echo
-          if [ -n "$SLOP_SINCE" ]; then
-            echo "Only the lines added or changed since $SLOP_SINCE are scored."
-            echo
-          fi
-          echo '```text'
-          cat "$report"
-          echo '```'
-        } >>"$GITHUB_STEP_SUMMARY"
-        exit "$status"
+        python3 -I "$GITHUB_ACTION_PATH/scripts/action_report.py" "$GITHUB_ACTION_PATH/scorer/slop_score.py"

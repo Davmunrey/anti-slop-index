@@ -6,7 +6,7 @@ Generated video and motion graphics, and skills that give them direction.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-video`](../skills/anti-slop-video/SKILL.md), [`video.json`](../scorer/rules/video.json)
 
-12 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+16 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -60,6 +60,14 @@ Business motion-film skill where a fresh critic judges only the render against a
 
 Our verdict: Splitting builder from critic and setting a measurable bar make it hard to ship a film on the builder's say-so. A few rules, such as one whoosh per transition, are stock habits.
 
+### [sharbelxyz/motion-director](https://github.com/sharbelxyz/motion-director)
+
+skill · evidence: examples · license: MIT · 93 stars
+
+A HyperFrames skill that builds short films from brand assets and checks text for clipping and overlap as the animation plays.
+
+Our verdict: The browser audit gives the time and location of each collision, but its default sampling interval of a tenth of a second can miss a shorter glitch.
+
 ## For a narrow case
 
 ### [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill)
@@ -78,6 +86,14 @@ Archived prompt skill pack for Higgsfield and Seedance video, with an anti-bomba
 
 Our verdict: Its linter and evals make the word bans checkable, but word bans are all they check, and its own golden prompt uses the neon, wet-street, teal look. Archived; upstream of a listed entry.
 
+### [kevinchin12/storyboard-director](https://github.com/kevinchin12/storyboard-director)
+
+skill-pack · evidence: examples · license: MIT · 41 stars
+
+A storyboard skill pack that links line drawings to shot IDs and gathers them on an HTML review board before drafting a video prompt.
+
+Our verdict: The sample phone case sequence shows how a sketch becomes a product across shots, with camera, action and duration recorded for each shot.
+
 ### [kiana-liang/universal-video-prompt-skill](https://github.com/kiana-liang/universal-video-prompt-skill)
 
 skill · evidence: evals · license: MIT · 3 stars
@@ -94,6 +110,14 @@ Motion-design skill built from 23 reference videos, with 44 principles tagged by
 
 Our verdict: Honest about thin evidence: most principles are marked single-source and one studio counts once. The strip test and the list of corpus cliches are useful; one star, small corpus.
 
+### [turboegg1145/opus-video-craft-skill](https://github.com/turboegg1145/opus-video-craft-skill)
+
+skill · evidence: examples · license: MIT · 0 stars
+
+A motion graphics skill with a source linter for repetitive camera shake and a separate FFmpeg check for frozen frames, black frames and audio levels.
+
+Our verdict: The linter recognises specific variable names for beat effects, so a clean source scan still calls for watching the render.
+
 ## Other languages
 
 ### [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)
@@ -103,6 +127,14 @@ skill · zh · license: Apache-2.0 · 25.7k stars
 Chinese skill that generates product promos, with a long rule file on rhythm, camera, sound and on-screen copy.
 
 Our verdict: A generator, but its rule file reads like case law and defines an independent review step. No tests or evals found.
+
+### [nutllwhy/seedance-tvc-director: seedance-tvc-director](https://github.com/nutllwhy/seedance-tvc-director/tree/HEAD/seedance-tvc-director)
+
+skill · zh · evidence: tests · license: MIT · 376 stars
+
+A Chinese skill for planning short product adverts that ties camera cuts, action and sound to evidence for a single product claim.
+
+Our verdict: The test cases flag actors reacting before they touch the product and long gaps filled by repeated gestures, with expected fixes for each.
 
 ### [CyberJ0605/cinematic-video-prompt-engineer-skill: cinematic-video-prompt-engineer](https://github.com/CyberJ0605/cinematic-video-prompt-engineer-skill/tree/HEAD/cinematic-video-prompt-engineer)
 

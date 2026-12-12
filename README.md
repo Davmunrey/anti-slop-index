@@ -8,46 +8,68 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Davmunrey/anti-slop-index/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Davmunrey/anti-slop-index/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/Davmunrey/anti-slop-index?style=flat-square&label=release&labelColor=6B7078&color=474C54)](https://github.com/Davmunrey/anti-slop-index/releases/latest)
 [![License: CC BY 4.0 for the content, Apache 2.0 for the code](https://img.shields.io/badge/license-CC%20BY%204.0%20%2B%20Apache%202.0-474C54?style=flat-square&labelColor=6B7078)](#license-and-credit)
-[![Python 3.9 or newer](https://img.shields.io/badge/python-3.9%2B-474C54?style=flat-square&labelColor=6B7078)](scorer/README.md#run-it)
-[![No dependencies outside the Python standard library](https://img.shields.io/badge/dependencies-none-474C54?style=flat-square&labelColor=6B7078)](pyproject.toml)
-[![Installs as a Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-474C54?style=flat-square&labelColor=6B7078)](#use-the-skills)
-[![Scored with Anti-Slop Index](https://img.shields.io/badge/anti--slop-scored-474C54?style=flat-square&labelColor=6B7078)](scorer/README.md#a-badge-for-your-readme)
 
-A curated index of the repositories that help you avoid generic AI output, a set of short skills distilled from them, and a scorer that tells you whether any of it works.
+**Find filler in an AI draft and check what survives the edit.** Review prose in 32 languages, code, interface markup and prompts. The editor runs in your browser and leaves each change to you.
 
-It covers writing, documentation, code, interface design, the UI kits agents build with, shipping an app, charts, slides, images, video, agent reply style, and tools that measure slop or defend against it.
+[Check a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Get the nine skills](https://davmunrey.github.io/anti-slop-index/skills/) · [Find a repository](https://davmunrey.github.io/anti-slop-index/directory/#index) · [Compare replies blind](https://davmunrey.github.io/anti-slop-index/compare/)
 
-[Search the index](https://davmunrey.github.io/anti-slop-index/) · [The index](#the-index) · [Use the skills](#use-the-skills) · [Score your work](#score-your-work) · [Does it work](#does-it-work) · [Why an index](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
+| Draft | Edit |
+| --- | --- |
+| ~~In today’s fast-paced world, every second counts.~~ Search now takes 80 ms, down from 420 ms. | Search now takes 80 ms, down from 420 ms. |
+
+[Try the example](https://davmunrey.github.io/anti-slop-index/review/#demo-writing). The homepage uses hand-edited examples. In your own draft, read the whole sentence before cutting an underlined phrase. You can share scores without sharing the draft.
+
+## Check your README
+
+Run this from your project folder with [uv](https://docs.astral.sh/uv/) installed. The first run downloads the scorer. Your file stays on your machine.
+
+```sh
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.6.0 slop-score README.md
+```
+
+[Two READMEs score zero. Which one would you use?](examples/readme-review/) · [Check changed lines on pull requests](examples/readme-review/readme-review.yml)
+
+To work offline, download [the standalone HTML file](docs/review/index.html) and open it in your browser. The editor runs without a server or API key.
+
+[The index](#the-index) · [Use the skills](#use-the-skills) · [Score your work](#score-your-work) · [Does it work](#does-it-work) · [Why an index](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
 
 Translations: [Español](i18n/README.es.md) · [Português](i18n/README.pt-BR.md) · [Français](i18n/README.fr.md) · [Deutsch](i18n/README.de.md) · [日本語](i18n/README.ja.md) · [简体中文](i18n/README.zh-CN.md) · [한국어](i18n/README.ko.md) · [Русский](i18n/README.ru.md) · [all 47 languages](i18n/README.md)
 
 ## The index
 
-Each area has its own page with every entry, what it does and our verdict on it.
+Each area has its own page with every entry, what it does and our verdict on it. In the [searchable directory](https://davmunrey.github.io/anti-slop-index/directory/#index?area=writing&tier=core), narrow the list by language, license or evidence. See [the 46 projects added on December 12](https://davmunrey.github.io/anti-slop-index/directory/#index?added=2026-12-12). Share the search link or save individual entries in your browser and export the shortlist as Markdown.
 
 <!-- index:start -->
 
 | Area | Entries | Read first | Skill and scorer rules |
 |---|---|---|---|
-| [Writing](index/writing.md) | 37 | [blader/humanizer](https://github.com/blader/humanizer) | [`anti-slop-writing`](skills/anti-slop-writing/SKILL.md) · [`writing.json`](scorer/rules/writing.json) |
-| [Documentation](index/docs.md) | 12 | [evildmp/diataxis-documentation-framework](https://github.com/evildmp/diataxis-documentation-framework) | none yet |
-| [Code](index/code.md) | 19 | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | [`anti-slop-code`](skills/anti-slop-code/SKILL.md) · [`code.json`](scorer/rules/code.json) |
-| [Interface design](index/design.md) | 34 | [anthropics/skills: frontend-design](https://github.com/anthropics/skills/tree/HEAD/skills/frontend-design) | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) · [`design.json`](scorer/rules/design.json) |
-| [UI kits and design systems](index/ui-kits.md) | 55 | [twbs/bootstrap](https://github.com/twbs/bootstrap) | none yet |
-| [Shipping and launch](index/shipping.md) | 24 | [prodlint/prodlint](https://github.com/prodlint/prodlint) | [`anti-slop-shipping`](skills/anti-slop-shipping/SKILL.md) · [`shipping.json`](scorer/rules/shipping.json) |
-| [Charts and diagrams](index/dataviz.md) | 19 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) · [`dataviz.json`](scorer/rules/dataviz.json) |
-| [Slides](index/slides.md) | 15 | [anthropics/skills: pptx](https://github.com/anthropics/skills/tree/HEAD/skills/pptx) | [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) · [`slides.json`](scorer/rules/slides.json) |
-| [Images](index/images.md) | 9 | [yanliudesign/mono-color-skill](https://github.com/yanliudesign/mono-color-skill) | [`anti-slop-images`](skills/anti-slop-images/SKILL.md) · [`images.json`](scorer/rules/images.json) |
-| [Video and motion](index/video.md) | 12 | [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) | [`anti-slop-video`](skills/anti-slop-video/SKILL.md) · [`video.json`](scorer/rules/video.json) |
-| [Agent reply style](index/chat-style.md) | 16 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | [`anti-slop-chat-style`](skills/anti-slop-chat-style/SKILL.md) · [`chat-style.json`](scorer/rules/chat-style.json) |
-| [Measurement](index/measurement.md) | 18 | [sam-paech/slop-forensics](https://github.com/sam-paech/slop-forensics) | none yet |
+| [Writing](index/writing.md) | 42 | [blader/humanizer](https://github.com/blader/humanizer) | [`anti-slop-writing`](skills/anti-slop-writing/SKILL.md) · [`writing.json`](scorer/rules/writing.json) |
+| [Documentation](index/docs.md) | 14 | [evildmp/diataxis-documentation-framework](https://github.com/evildmp/diataxis-documentation-framework) | none yet |
+| [Code](index/code.md) | 23 | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | [`anti-slop-code`](skills/anti-slop-code/SKILL.md) · [`code.json`](scorer/rules/code.json) |
+| [Interface design](index/design.md) | 39 | [anthropics/skills: frontend-design](https://github.com/anthropics/skills/tree/HEAD/skills/frontend-design) | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) · [`design.json`](scorer/rules/design.json) |
+| [UI kits and design systems](index/ui-kits.md) | 61 | [twbs/bootstrap](https://github.com/twbs/bootstrap) | none yet |
+| [Shipping and launch](index/shipping.md) | 30 | [prodlint/prodlint](https://github.com/prodlint/prodlint) | [`anti-slop-shipping`](skills/anti-slop-shipping/SKILL.md) · [`shipping.json`](scorer/rules/shipping.json) |
+| [Charts and diagrams](index/dataviz.md) | 23 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) · [`dataviz.json`](scorer/rules/dataviz.json) |
+| [Slides](index/slides.md) | 17 | [anthropics/skills: pptx](https://github.com/anthropics/skills/tree/HEAD/skills/pptx) | [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) · [`slides.json`](scorer/rules/slides.json) |
+| [Images](index/images.md) | 11 | [yanliudesign/mono-color-skill](https://github.com/yanliudesign/mono-color-skill) | [`anti-slop-images`](skills/anti-slop-images/SKILL.md) · [`images.json`](scorer/rules/images.json) |
+| [Video and motion](index/video.md) | 16 | [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) | [`anti-slop-video`](skills/anti-slop-video/SKILL.md) · [`video.json`](scorer/rules/video.json) |
+| [Agent reply style](index/chat-style.md) | 18 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | [`anti-slop-chat-style`](skills/anti-slop-chat-style/SKILL.md) · [`chat-style.json`](scorer/rules/chat-style.json) |
+| [Measurement](index/measurement.md) | 22 | [sam-paech/slop-forensics](https://github.com/sam-paech/slop-forensics) | none yet |
 | [Defences](index/defences.md) | 21 | [llvm/llvm-project: AIToolPolicy.md](https://github.com/llvm/llvm-project/tree/HEAD/llvm/docs/AIToolPolicy.md) | none yet |
 
-291 entries in 13 areas, star counts from 2026-12-08. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
+337 entries in 13 areas, star counts from 2026-12-12. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
 
 <!-- index:end -->
 
 ## Use the skills
+
+Run this in your project and choose the skills to install.
+
+```sh
+npx skills add Davmunrey/anti-slop-index
+```
+
+[Choose a skill](https://davmunrey.github.io/anti-slop-index/skills/#skill-writing), read it and copy the instructions into a chat. You can also download the full `SKILL.md` or send a teammate a link to that skill.
 
 <!-- skills:start -->
 
@@ -86,6 +108,15 @@ A skill is text that an agent will obey, so read one before you install it, ours
 
 ## Score your work
 
+From a checkout, try a short draft and look up the rule that found the opening phrase.
+
+```bash
+printf '%s\n' 'It’s worth noting that search now takes 80 ms.' | python3 scorer/slop_score.py - --domain writing
+python3 scorer/slop_score.py --explain W006
+```
+
+For a file, let the scorer choose the rules.
+
 ```bash
 python3 scorer/slop_score.py draft.md
 ```
@@ -100,6 +131,8 @@ draft.md  [writing]  99 words  score 135.0 per 1,000 words
 It needs Python 3.9 or newer and nothing else, and it also runs as a GitHub Action, a pre-commit hook or a command installed with pip. It sees surface patterns only: a low score does not mean the work is good, and no score says who wrote a text. The [scorer's page](scorer/README.md) has the setup for each, the limits, and how every rule was tested on work people wrote. If your CI runs it, a [badge](scorer/README.md#a-badge-for-your-readme) can say so.
 
 ## Does it work
+
+[Compare the saved replies offline](evals/README.md#compare-saved-replies-offline) to see how often scores fell, stayed level or rose. Check the length alongside the score. Longer replies can dilute the same number of hits.
 
 <!-- evals:start -->
 
@@ -129,7 +162,7 @@ The obvious project is to copy every anti-slop prompt on GitHub into one reposit
 
 So the project links to the sources with a verdict on each, distils one short skill per area from the rules that several independent sources agree on, and measures what the skills change.
 
-Claude agents did the reading, directed by the maintainer, and cloned and ran nothing. A project about generic AI output that was written with an AI model owes its readers that disclosure, and a way to check the work: the [reading notes](research/) are published, the scorer runs on every document here in CI, and a wrong verdict is a bug you can [report](https://github.com/Davmunrey/anti-slop-index/issues/new?template=dispute-verdict.yml).
+The maintainer directed AI agents to read the listed projects. The reviews describe the files and published evidence. A link in the index does not mean we ran the software. A project about generic AI output that was written with an AI model owes its readers that disclosure, and a way to check the work: the [reading notes](research/) are published, the scorer runs on every document here in CI, and a wrong verdict is a bug you can [report](https://github.com/Davmunrey/anti-slop-index/issues/new?template=dispute-verdict.yml).
 
 ## Contribute
 

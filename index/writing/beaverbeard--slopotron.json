@@ -1,0 +1,20 @@
+{
+  "repo": "beaverbeard/slopotron",
+  "domain": "writing",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "ru"
+  ],
+  "summary": "A Russian editing skill that looks for clusters of stock phrases in posts, essays and newsletters and can show its findings before editing.",
+  "verdict": "It counts several matches on one phrase as a single flag. A small six-text pilot shows how a second review method can inflate the count by repeating the same quote.",
+  "evidence": "evals",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 90,
+    "pushed": "2026-11-25",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

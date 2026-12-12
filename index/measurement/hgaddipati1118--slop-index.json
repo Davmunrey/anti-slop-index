@@ -1,0 +1,20 @@
+{
+  "repo": "hgaddipati1118/slop-index",
+  "domain": "measurement",
+  "kind": "benchmark",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Compares model writing with older human samples across email, essays, chat and social posts, and tracks repeated openings across replies to the same prompt.",
+  "verdict": "The script counts identical first five words, so it misses paraphrased openings. Its offline score runs in the opposite direction to the public score that includes reader votes.",
+  "evidence": "benchmark",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 16,
+    "pushed": "2026-12-03",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

@@ -6,7 +6,7 @@ Charts left on library defaults or crowded with decoration, and diagrams that ar
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md), [`dataviz.json`](../scorer/rules/dataviz.json)
 
-19 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+23 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -124,6 +124,14 @@ Compact chart principles, a review skill, typography and ggplot2 guidance from a
 
 Our verdict: Short and sound. Its caveat list is a credited condensation of holtzy's, and the pack ships its author's own palette and fonts.
 
+### [fangdididi/chart-says-so](https://github.com/fangdididi/chart-says-so)
+
+skill · evidence: tests · license: MIT · 0 stars
+
+A chart review skill that checks English and Chinese claims in titles, notes and alt text against the plotted series and catches misleading baselines.
+
+Our verdict: The tests cover percentages versus percentage points, but the checker needs a JSON description of the chart and leaves ambiguous comparisons to the reader.
+
 ## For a narrow case
 
 ### [Chartability/POUR-CAF](https://github.com/Chartability/POUR-CAF)
@@ -142,6 +150,22 @@ Chart design knowledge written as Answer Set Programming constraints that reject
 
 Our verdict: Hard rules such as bars without a zero baseline or log scales on bars are precise and tested. It reads chart specs, not rendered output, and needs the Clingo solver.
 
+### [idvxlab/vega-lite-linter](https://github.com/idvxlab/vega-lite-linter)
+
+linter · evidence: tests · license: MIT · 68 stars
+
+A Python linter for Vega-Lite charts that finds suspect field encodings and ranks possible edits to the chart specification.
+
+Our verdict: The fixer scores each change for the errors it resolves and the new ones it creates, but its last push was in 2021 so check the result against your Vega-Lite version.
+
+### [quzhi-ai/tufte-viz](https://github.com/quzhi-ai/tufte-viz)
+
+skill · evidence: examples · license: MIT · 12 stars
+
+A chart design skill with separate layouts for phone reading, projected slides, dense desktop reports and portrait cards.
+
+Our verdict: The layout notes spell out what to move or drop when a chart changes format, with HTML examples you can inspect at actual size.
+
 ### [UKPLab/acl2026-misviz](https://github.com/UKPLab/acl2026-misviz)
 
 benchmark · evidence: benchmark · license: Apache-2.0 AND CC-BY-SA-4.0 · 6 stars
@@ -157,6 +181,14 @@ skill · license: MIT · 5 stars
 Skill for research-paper figures, with a presentation gate of runnable checks on fonts and rendered output.
 
 Our verdict: Thorough for LaTeX papers and heavy elsewhere at about 7,000 words. Source of the rule that a paper figure carries no title inside it.
+
+### [Quansight-Labs/a11y-data-viz](https://github.com/Quansight-Labs/a11y-data-viz)
+
+tool · evidence: tests · license: BSD-3-Clause · 3 stars
+
+Quansight’s Matplotlib themes replace the default colours with separate palettes for plots on light and dark backgrounds.
+
+Our verdict: The tests check each themed colour against the background at 3:1 contrast, so still check whether two lines are easy to tell apart where they cross.
 
 ## Other languages
 

@@ -1,0 +1,20 @@
+{
+  "repo": "danicat/speedgrapher",
+  "domain": "docs",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "A Markdown editor and MCP server that reports clichés, repetitive sentence lengths and readability problems by paragraph.",
+  "verdict": "The tests cover Hugo links, table separators and hyphenated words. Start with the paragraph findings to see which lines pushed up the score.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 53,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "MrSpideyNihal/FixMySlop",
+  "domain": "code",
+  "kind": "scanner",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Checks code and interfaces for unfinished functions, swallowed exceptions, comments that echo the next line and repeated visual effects.",
+  "verdict": "The comment check compares words in a short comment with nearby identifiers and skips many explanations. A comment over nine words escapes that check entirely.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 66,
+    "pushed": "2026-12-03",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

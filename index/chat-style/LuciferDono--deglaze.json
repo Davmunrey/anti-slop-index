@@ -1,0 +1,20 @@
+{
+  "repo": "LuciferDono/deglaze",
+  "domain": "chat-style",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A follow-up skill that asks an agent to match each claim in a completion report to the work the user requested.",
+  "verdict": "The examples show how to challenge a claim with a file path, a commit or a test result. Check that evidence yourself before trusting the second report.",
+  "evidence": "examples",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 12,
+    "pushed": "2026-08-15",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

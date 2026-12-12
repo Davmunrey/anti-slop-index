@@ -1,0 +1,412 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Anti-Slop Index · New entries</title>
+    <link>https://davmunrey.github.io/anti-slop-index/directory/</link>
+    <description>New tools, skills and guides in the Anti-Slop Index.</description>
+    <language>en</language>
+    <copyright>Based on Anti-Slop Index by Davmunrey and contributors (https://github.com/Davmunrey/anti-slop-index), licensed CC BY 4.0.</copyright>
+    <atom:link href="https://davmunrey.github.io/anti-slop-index/feed.xml" rel="self" type="application/rss+xml" />
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <item>
+      <title>adewale/anti-slop-writing</title>
+      <link>https://github.com/adewale/anti-slop-writing</link>
+      <description>A prose review skill that asks what evidence supports each claim and how the next paragraph follows from it.</description>
+      <category>writing</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:4c862956-f2fa-58ac-9268-3785c50b5848</guid>
+    </item>
+    <item>
+      <title>alvinindra/bahasa-skills</title>
+      <link>https://github.com/alvinindra/bahasa-skills</link>
+      <description>Indonesian writing skills and a Python checker that flags shifts in how a writer addresses the reader, stock openings and vague attributions.</description>
+      <category>writing</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:8f09d7b1-509f-5352-9683-9cc24496a776</guid>
+    </item>
+    <item>
+      <title>antfu/eslint-plugin-slop</title>
+      <link>https://github.com/antfu/eslint-plugin-slop</link>
+      <description>ESLint plugin for JavaScript and TypeScript that flags thin wrappers, needless type aliases and chains of type assertions.</description>
+      <category>code</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:710ca708-68e8-5a6a-9d25-81c737dc7155</guid>
+    </item>
+    <item>
+      <title>appadmin-oss/faithful</title>
+      <link>https://github.com/appadmin-oss/faithful</link>
+      <description>A browser audit for clipped or overlapping text and clusters of generated design patterns such as glowing shadows and nested cards.</description>
+      <category>design</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:7c943ea3-efbc-55db-ae10-2b4dce492d82</guid>
+    </item>
+    <item>
+      <title>beaverbeard/slopotron</title>
+      <link>https://github.com/beaverbeard/slopotron</link>
+      <description>A Russian editing skill that looks for clusters of stock phrases in posts, essays and newsletters and can show its findings before editing.</description>
+      <category>writing</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:a346d26f-4f14-5eee-acc2-3173129d5d57</guid>
+    </item>
+    <item>
+      <title>bhaumikkaji/art-direction</title>
+      <link>https://github.com/bhaumikkaji/art-direction</link>
+      <description>A short image prompt guide that separates framing, surface wear, palette and light so an agent can vary one choice at a time.</description>
+      <category>images</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:6f619cd6-59c1-5ea4-b72f-e37b37de683e</guid>
+    </item>
+    <item>
+      <title>Bobby-cell-commits/steelman-skill</title>
+      <link>https://github.com/Bobby-cell-commits/steelman-skill</link>
+      <description>A second pass on an agent’s recommendations that checks ranked options against project files, usage history and competing explanations.</description>
+      <category>chat-style</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:65479c89-9fb4-5e81-b605-a27e59f09b56</guid>
+    </item>
+    <item>
+      <title>CHATS-lab/verbalized-sampling</title>
+      <link>https://github.com/CHATS-lab/verbalized-sampling</link>
+      <description>Asks a model for several answers and a probability for each, then lets you sample them and compare how far the answers differ in meaning.</description>
+      <category>measurement</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:62d569ac-f6f8-579d-ae4d-ac6a03ccc0f3</guid>
+    </item>
+    <item>
+      <title>danicat/speedgrapher</title>
+      <link>https://github.com/danicat/speedgrapher</link>
+      <description>A Markdown editor and MCP server that reports clichés, repetitive sentence lengths and readability problems by paragraph.</description>
+      <category>docs</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:55ec533c-e898-59ab-9bb7-33e634b9dbf6</guid>
+    </item>
+    <item>
+      <title>DanRWilloughby/snifftest</title>
+      <link>https://github.com/DanRWilloughby/snifftest</link>
+      <description>A paragraph linter that runs pattern checks locally and offers a model review for questions that need context.</description>
+      <category>writing</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:ef6f0781-2437-5d88-b92e-afa49e1c5c06</guid>
+    </item>
+    <item>
+      <title>DarkHater01/slopbench</title>
+      <link>https://github.com/DarkHater01/slopbench</link>
+      <description>Measures the extra lines an agent writes on five Python tasks by comparing passing solutions with reference implementations under two prompts.</description>
+      <category>measurement</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:f8a4e6e6-b7cc-56a7-9c73-f7812d749fca</guid>
+    </item>
+    <item>
+      <title>dequelabs/axe-core</title>
+      <link>https://github.com/dequelabs/axe-core</link>
+      <description>Checks rendered pages for accessibility problems such as missing form labels and text that is hard to read against its background.</description>
+      <category>shipping</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:43e4b6c9-ccb4-53af-80e9-70e4af45395f</guid>
+    </item>
+    <item>
+      <title>draftbit/mobile-taste-skill</title>
+      <link>https://github.com/draftbit/mobile-taste-skill</link>
+      <description>Six React Native and Expo skills for planning navigation, designing screens and reviewing an existing app for repeated layouts and stock interactions.</description>
+      <category>design</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:0f6405d2-ee5d-51f5-b6e6-2324941364a8</guid>
+    </item>
+    <item>
+      <title>elixir-vibe/ex_slop</title>
+      <link>https://github.com/elixir-vibe/ex_slop</link>
+      <description>Credo plugin for Elixir that checks generated code for broad rescues, needless collection passes, queries in loops and comments that narrate each step.</description>
+      <category>code</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:56de7738-fb8b-5c8d-ac40-ea6760d8a6bb</guid>
+    </item>
+    <item>
+      <title>fangdididi/chart-says-so</title>
+      <link>https://github.com/fangdididi/chart-says-so</link>
+      <description>A chart review skill that checks English and Chinese claims in titles, notes and alt text against the plotted series and catches misleading baselines.</description>
+      <category>dataviz</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:96207298-c4b9-50ca-b527-2b9d75ee9fc2</guid>
+    </item>
+    <item>
+      <title>gabelul/pixelslop</title>
+      <link>https://github.com/gabelul/pixelslop</link>
+      <description>PixelSlop uses Playwright to inspect a page at three sizes for oversized headings, missing images, clipped text and body copy pressed against the edge.</description>
+      <category>design</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:62e6ad04-6de6-500f-9b3f-69f058bc92eb</guid>
+    </item>
+    <item>
+      <title>garris/BackstopJS</title>
+      <link>https://github.com/garris/BackstopJS</link>
+      <description>Compares screenshots of pages or selected elements with approved images across viewport sizes and saves visual differences for review.</description>
+      <category>shipping</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:e3c5e06a-49b9-5e8b-be79-66abbed6bdc8</guid>
+    </item>
+    <item>
+      <title>github/accessibility-scanner</title>
+      <link>https://github.com/github/accessibility-scanner</link>
+      <description>Checks pages in Chromium for accessibility regressions and can group findings into GitHub issues, with optional screenshots and Copilot assignment.</description>
+      <category>shipping</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:555e4fa5-e797-5e36-bf57-f9284623c892</guid>
+    </item>
+    <item>
+      <title>GoogleChrome/lighthouse-ci</title>
+      <link>https://github.com/GoogleChrome/lighthouse-ci</link>
+      <description>Runs Lighthouse on a build and can fail a release when a page misses a performance target, exceeds a resource budget or falls below an accessibility score.</description>
+      <category>shipping</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:0620672d-21f0-553a-84e7-ffc2e748ba9e</guid>
+    </item>
+    <item>
+      <title>GoogleChrome/web-vitals</title>
+      <link>https://github.com/GoogleChrome/web-vitals</link>
+      <description>Measures page loading, layout shifts and interaction delays in visitors’ browsers, with optional details about the elements involved.</description>
+      <category>shipping</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:31575bd0-f35e-5b9a-a904-598e69e13732</guid>
+    </item>
+    <item>
+      <title>hgaddipati1118/slop-index</title>
+      <link>https://github.com/hgaddipati1118/slop-index</link>
+      <description>Compares model writing with older human samples across email, essays, chat and social posts, and tracks repeated openings across replies to the same prompt.</description>
+      <category>measurement</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:d97f7c75-7585-5fe2-b52a-58bb7b617a25</guid>
+    </item>
+    <item>
+      <title>idvxlab/vega-lite-linter</title>
+      <link>https://github.com/idvxlab/vega-lite-linter</link>
+      <description>A Python linter for Vega-Lite charts that finds suspect field encodings and ranks possible edits to the chart specification.</description>
+      <category>dataviz</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:5008c461-aa17-5e8e-a8b4-7c49e6e528cd</guid>
+    </item>
+    <item>
+      <title>jhuse25/anti-slop-design-skills: antislop-decks</title>
+      <link>https://github.com/jhuse25/anti-slop-design-skills/tree/HEAD/skills/antislop-decks</link>
+      <description>A presentation skill that sets limits on slide density, motion and repeated layouts before an agent builds a deck in PowerPoint, Google Slides or HTML.</description>
+      <category>slides</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:4f07653f-8f96-5530-9240-569775aa426b</guid>
+    </item>
+    <item>
+      <title>jsath/simplified-technical-english</title>
+      <link>https://github.com/jsath/simplified-technical-english</link>
+      <description>A writing skill that separates instructions from descriptions and checks technical English against a different word limit for each.</description>
+      <category>docs</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:6967fe2f-be6c-54e8-8b49-c68502d140d3</guid>
+    </item>
+    <item>
+      <title>kevinchin12/storyboard-director</title>
+      <link>https://github.com/kevinchin12/storyboard-director</link>
+      <description>A storyboard skill pack that links line drawings to shot IDs and gathers them on an HTML review board before drafting a video prompt.</description>
+      <category>video</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:a8438008-43cb-54d8-ba03-a0f99581d286</guid>
+    </item>
+    <item>
+      <title>knadh/oat</title>
+      <link>https://github.com/knadh/oat</link>
+      <description>Oat styles ordinary HTML controls with CSS and adds small web components for tabs, dropdowns and other interactions.</description>
+      <category>ui-kits</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:e3c23966-ace0-5223-8241-a34f83c58110</guid>
+    </item>
+    <item>
+      <title>kognise/water.css</title>
+      <link>https://github.com/kognise/water.css</link>
+      <description>Water.css gives plain HTML articles, tables and forms a light or dark theme without adding classes to the markup.</description>
+      <category>ui-kits</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:053ad75c-9418-583c-8baf-6b34aedf0f07</guid>
+    </item>
+    <item>
+      <title>LuciferDono/deglaze</title>
+      <link>https://github.com/LuciferDono/deglaze</link>
+      <description>A follow-up skill that asks an agent to match each claim in a completion report to the work the user requested.</description>
+      <category>chat-style</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:1544861a-75ee-596d-9cf8-94f8c25500cf</guid>
+    </item>
+    <item>
+      <title>MrSpideyNihal/FixMySlop</title>
+      <link>https://github.com/MrSpideyNihal/FixMySlop</link>
+      <description>Checks code and interfaces for unfinished functions, swallowed exceptions, comments that echo the next line and repeated visual effects.</description>
+      <category>code</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:b9baeb42-f9ac-5e5e-b546-d3a393c0cd46</guid>
+    </item>
+    <item>
+      <title>nhsuk/nhsuk-frontend</title>
+      <link>https://github.com/nhsuk/nhsuk-frontend</link>
+      <description>The NHS frontend supplies Sass, Nunjucks templates and JavaScript for forms and other public health service screens.</description>
+      <category>ui-kits</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:4657991c-313a-5f33-b63f-4dac2e312ac1</guid>
+    </item>
+    <item>
+      <title>nutllwhy/seedance-tvc-director: seedance-tvc-director</title>
+      <link>https://github.com/nutllwhy/seedance-tvc-director/tree/HEAD/seedance-tvc-director</link>
+      <description>A Chinese skill for planning short product adverts that ties camera cuts, action and sound to evidence for a single product claim.</description>
+      <category>video</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:e2b257fb-9979-55a9-86b7-ddc194951cc4</guid>
+    </item>
+    <item>
+      <title>pa11y/pa11y-ci</title>
+      <link>https://github.com/pa11y/pa11y-ci</link>
+      <description>Runs accessibility checks on a list of URLs or a sitemap, with shared settings and per-page overrides for a release build.</description>
+      <category>shipping</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:f57661d0-5276-5873-8624-739a5bd4b9a4</guid>
+    </item>
+    <item>
+      <title>phazurlabs/sumi</title>
+      <link>https://github.com/phazurlabs/sumi</link>
+      <description>Sumi measures type, spacing and colour on reference sites, then asks a critic to grade a proposed interface alongside the strongest reference.</description>
+      <category>design</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:d633f307-2d94-5c95-8dfe-ccdd2a9517cb</guid>
+    </item>
+    <item>
+      <title>primer/octicons</title>
+      <link>https://github.com/primer/octicons</link>
+      <description>GitHub’s Octicons library supplies SVG symbols for issues, branches and other developer workflows, with a React renderer that selects a drawing by size.</description>
+      <category>ui-kits</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:3d0f3eed-b52c-51db-879e-cfca68b05110</guid>
+    </item>
+    <item>
+      <title>Quansight-Labs/a11y-data-viz</title>
+      <link>https://github.com/Quansight-Labs/a11y-data-viz</link>
+      <description>Quansight’s Matplotlib themes replace the default colours with separate palettes for plots on light and dark backgrounds.</description>
+      <category>dataviz</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:2bbe8371-2145-5a21-b54c-e1d6b511496a</guid>
+    </item>
+    <item>
+      <title>quzhi-ai/tufte-viz</title>
+      <link>https://github.com/quzhi-ai/tufte-viz</link>
+      <description>A chart design skill with separate layouts for phone reading, projected slides, dense desktop reports and portrait cards.</description>
+      <category>dataviz</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:d2284506-09d6-58f2-ad2f-de53b36da70d</guid>
+    </item>
+    <item>
+      <title>rob1-alt/ui-taste</title>
+      <link>https://github.com/rob1-alt/ui-taste</link>
+      <description>A design skill with a searchable collection of desktop and mobile screens, measured type scales, colours and spacing, and a checklist for reviewing a build.</description>
+      <category>design</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:67d64a83-a15e-5356-bfd0-4382715845ce</guid>
+    </item>
+    <item>
+      <title>RZ-Logic/RegisterBench</title>
+      <link>https://github.com/RZ-Logic/RegisterBench</link>
+      <description>Tests writing rules on financial filings and on drafts with stock phrases inserted by hand, reporting how many insertions each tool finds.</description>
+      <category>measurement</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:236e1791-9c43-57a0-ac27-289d3709177c</guid>
+    </item>
+    <item>
+      <title>sakofchit/system.css</title>
+      <link>https://github.com/sakofchit/system.css</link>
+      <description>System.css recreates the striped title bars, patterned scrollbars and monochrome windows of Macintosh System 6 in CSS.</description>
+      <category>ui-kits</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:e5857efc-a652-5a62-a047-ee9e6a0d9b1a</guid>
+    </item>
+    <item>
+      <title>scale-venture-partners/windbag</title>
+      <link>https://github.com/scale-venture-partners/windbag</link>
+      <description>Scans comments in source files for a running history of edits, vague caveats and explanations that repeat the code.</description>
+      <category>code</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:1fe0660e-2686-5195-9d1a-fd32ed365bbd</guid>
+    </item>
+    <item>
+      <title>sharbelxyz/motion-director</title>
+      <link>https://github.com/sharbelxyz/motion-director</link>
+      <description>A HyperFrames skill that builds short films from brand assets and checks text for clipping and overlap as the animation plays.</description>
+      <category>video</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:d17fbcd6-e9c4-580d-9900-5f48d46a198d</guid>
+    </item>
+    <item>
+      <title>SwiftlyAside/codex-imagegen-skill</title>
+      <link>https://github.com/SwiftlyAside/codex-imagegen-skill</link>
+      <description>A Codex image skill with twelve guides for media from pixel art to editorial illustration and a review pass for unwanted text, grain and changes in style.</description>
+      <category>images</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:66c55cdd-2b4e-5ad9-99be-1602e7da22c7</guid>
+    </item>
+    <item>
+      <title>tabler/tabler</title>
+      <link>https://github.com/tabler/tabler</link>
+      <description>Tabler provides Bootstrap dashboard layouts, responsive tables and Sass components for admin interfaces.</description>
+      <category>ui-kits</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:fc18dd94-5ab9-5c43-870f-ed871d91d0cc</guid>
+    </item>
+    <item>
+      <title>tns-research/slopcheck-fr</title>
+      <link>https://github.com/tns-research/slopcheck-fr</link>
+      <description>A French prose checker with editable rules for stock phrases, formulaic headings and punctuation, plus a corpus for testing new rules.</description>
+      <category>writing</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:ac3d04e1-ea7a-5552-9b80-88472542a513</guid>
+    </item>
+    <item>
+      <title>turboegg1145/opus-video-craft-skill</title>
+      <link>https://github.com/turboegg1145/opus-video-craft-skill</link>
+      <description>A motion graphics skill with a source linter for repetitive camera shake and a separate FFmpeg check for frozen frames, black frames and audio levels.</description>
+      <category>video</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:cfba0c13-eced-5c21-8cf8-c1c3377d7d72</guid>
+    </item>
+    <item>
+      <title>vstorm-co/content-skills: content-presentation</title>
+      <link>https://github.com/vstorm-co/content-skills/tree/HEAD/skills/content-presentation</link>
+      <description>An HTML deck skill that pairs slide layouts with speaker notes, gives each slide a job and moves longer explanations into the talk.</description>
+      <category>slides</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:eed7e746-f5da-59c8-9b60-20397d70e284</guid>
+    </item>
+    <item>
+      <title>addyosmani/agent-skills: shipping-and-launch</title>
+      <link>https://github.com/addyosmani/agent-skills/tree/HEAD/skills/shipping-and-launch</link>
+      <description>From a general engineering pack: a launch checklist, a staged rollout with thresholds for rolling back, and a rollback plan written before the deploy.</description>
+      <category>shipping</category>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:1d096f60-06b0-5e16-84c2-497ed31f48fb</guid>
+    </item>
+    <item>
+      <title>adewale/skill-eval-harness</title>
+      <link>https://github.com/adewale/skill-eval-harness</link>
+      <description>Python CLI that runs each eval case with and without an agent skill and reports the paired lift, with split discipline, leakage checks, ablations and cost per run.</description>
+      <category>measurement</category>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:56c0bafe-2060-5512-9949-d8fb7452cc64</guid>
+    </item>
+    <item>
+      <title>adobe/react-spectrum</title>
+      <link>https://github.com/adobe/react-spectrum</link>
+      <description>Adobe's monorepo for React Spectrum (its Spectrum 2 design system), React Aria (unstyled accessible components and hooks), React Stately and i18n packages.</description>
+      <category>ui-kits</category>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:aafe64a3-2b60-5a80-8772-0dc5e9e5b227</guid>
+    </item>
+    <item>
+      <title>alexgreensh/anidoodle</title>
+      <link>https://github.com/alexgreensh/anidoodle</link>
+      <description>Skill for code-drawn illustration and animation in 32 styles, with a craft bar that lists the tells of mechanical shape-assembly and what passes instead.</description>
+      <category>images</category>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:fb530d5a-555f-5298-94e9-6c85bc8b6cbc</guid>
+    </item>
+  </channel>
+</rss>

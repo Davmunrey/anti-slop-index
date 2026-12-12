@@ -1,0 +1,20 @@
+{
+  "repo": "GoogleChrome/web-vitals",
+  "domain": "shipping",
+  "kind": "tool",
+  "tier": "niche",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Measures page loading, layout shifts and interaction delays in visitors’ browsers, with optional details about the elements involved.",
+  "verdict": "Use the attribution build to find the button that reacted late and separate input delay from processing and painting. You supply the code that records those measurements.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 8721,
+    "pushed": "2026-11-12",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

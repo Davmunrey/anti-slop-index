@@ -22,6 +22,7 @@ import sys
 from pathlib import Path
 
 from common import REPO_URL, ROOT
+import site_frame
 
 sys.path.insert(0, str(ROOT / "evals"))
 import blind_sheet  # noqa: E402
@@ -338,79 +339,7 @@ def _and(items: list[str]) -> str:
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
-CSS = """
-.wrap{max-width:110rem}
-.mast .brand{color:inherit;text-decoration:none}
-main{padding-top:2.6rem}
-h1{font-size:clamp(1.6rem,1.1rem + 1.6vw,2.3rem);line-height:1.15;font-weight:650;letter-spacing:-.016em;
-margin:0 0 1.1rem;max-width:22em;text-wrap:balance}
-.intro>p,.done>p,.done ol{max-width:40rem}
-.intro .start{margin-top:1.6rem}
-fieldset{border:0;margin:1.6rem 0 0;padding:0;min-width:0}
-legend{padding:0;font-weight:600;margin-bottom:.45rem}
-.areas-pick{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem}
-.areas-pick label{display:flex;gap:.45rem;align-items:center}
-.areas-pick span{color:var(--grey);font-variant-numeric:tabular-nums}
-.field{display:grid;gap:.3rem;margin-top:1.4rem;max-width:40rem}
-.field span{font-weight:600}
-input[type=text],textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--grey);
-border-radius:2px;padding:.45rem .6rem;width:100%}
-input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:1.05rem;height:1.05rem;margin:0}
-button,.button{font:inherit;font-size:.9375rem;color:var(--ink);background:var(--paper);border:1px solid var(--ink);
-border-radius:2px;padding:.5rem .95rem;min-height:2.6rem;cursor:pointer;text-decoration:none;display:inline-flex;
-align-items:center}
-button.primary,.button.primary{background:var(--ink);color:var(--paper)}
-button:disabled{opacity:.45;cursor:default}
-.actions{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-top:1.2rem}
-.status{font-size:.8125rem;color:var(--grey)}
-.bar{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;align-items:baseline;padding-bottom:.6rem;
-border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
-.bar h2{font-size:1rem;margin:0;font-weight:650}
-.bar .area-name,.bar .count{color:var(--grey);font-size:.9375rem}
-.bar .back-to-intro{margin-left:auto;font-size:.9375rem}
-.request{margin:1.3rem 0 0;max-width:52rem}
-.request h3,.reply h3{font-size:.8125rem;font-weight:600;color:var(--grey);margin:0 0 .3rem}
-.request p{white-space:pre-wrap;font-size:1.0625rem;overflow-wrap:anywhere}
-.view{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;margin:1.4rem 0 0;font-size:.9375rem}
-.view label{display:flex;gap:.45rem;align-items:center}
-.replies{display:grid;gap:2rem 3rem;margin-top:1rem}
-@media (min-width:64rem){.replies{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.stacked .replies{grid-template-columns:minmax(0,1fr)}}
-/* On a narrow screen the replies are one above the other anyway. */
-@media (max-width:63.99rem){.view .wide-only{display:none!important}}
-.reply{min-width:0;border-top:2px solid var(--ink);padding-top:.5rem}
-.reply h3{font-size:1.15rem;color:var(--ink);font-weight:650}
-.doc{max-width:46rem;overflow-wrap:anywhere}
-.doc h1,.doc h2,.doc h3,.doc h4{margin:1.1rem 0 .4rem;line-height:1.25;font-weight:650;letter-spacing:0}
-.doc h1{font-size:1.45rem}.doc h2{font-size:1.25rem}.doc h3{font-size:1.1rem}.doc h4{font-size:1rem}
-.doc>:first-child{margin-top:0}
-.doc p{margin:.7rem 0}.doc p+p{margin-top:.7rem}
-.doc ul,.doc ol{margin:.7rem 0;padding-left:1.5rem}.doc li+li{margin-top:.2rem}
-.doc blockquote{margin:.8rem 0}
-.doc hr{border:0;border-top:1px solid var(--rule);margin:1.2rem 0}
-.doc .table{overflow-x:auto}
-.doc pre{white-space:pre-wrap;overflow-wrap:anywhere}
-.doc table{margin:.8rem 0}
-pre.source{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
-.doc .link{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
-.frame{display:block;width:100%;border:1px solid var(--rule);background:#fff}
-.frame.page{height:80vh;min-height:30rem}
-.answer{margin-top:2rem;padding-top:1.2rem;border-top:1px solid var(--rule);max-width:46rem}
-.choices{display:flex;flex-wrap:wrap;gap:.6rem}
-.choices label{display:flex;gap:.5rem;align-items:center;border:1px solid var(--grey);border-radius:2px;
-padding:.5rem .9rem;min-height:2.6rem;cursor:pointer}
-.choices label:has(input:checked){border-color:var(--ink);background:var(--tint);font-weight:600}
-.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.why{margin-top:1rem}
-textarea{min-height:4.2rem;resize:vertical}
-.done textarea{min-height:10rem;font:.8125rem/1.5 var(--mono)}
-.done ol{padding-left:1.3rem}.done li+li{margin-top:.9rem}
-details{margin-top:1rem}
-summary{cursor:pointer}
-footer{max-width:46rem;margin-top:4.5rem;padding-top:1rem;border-top:1px solid var(--rule)}
-footer h2{font-size:1rem;margin:0 0 .4rem;color:var(--ink)}
-@media print{.actions,.view{display:none}}
-"""
+CSS = site_frame.asset("compare.css")
 
 JS = r"""
 (function(){
@@ -434,14 +363,23 @@ state.order=state.order.filter(function(k){return byKey[k];});
 function queue(){return state.order.filter(function(k){return state.areas.indexOf(byKey[k].area)>-1;});}
 function answered(){return queue().filter(function(k){return state.answers[k]&&state.answers[k].choice;}).length;}
 function shown(p){var r=p.replies,s=state.sides[p.pair]?1:0;return [r[s],r[1-s]];}
-function views(){['intro','pair','done'].forEach(function(v){$(v).hidden=true;});}
+function views(){
+  ['intro','pair','done'].forEach(function(v){$(v).hidden=true;});
+  clearing=false;$('clear').textContent='Delete All Answers';
+}
+function focusTitle(view){
+  var title=$(view).querySelector('h1');
+  title.tabIndex=-1;title.focus();window.scrollTo(0,0);
+}
 
 function intro(){
-  views();$('intro').hidden=false;
+  if($('intro').hidden){views();$('intro').hidden=false;}
   var q=queue(),n=answered();
-  $('start').textContent=n?'Carry on ('+n+' of '+q.length+' answered)':'Start';
+  $('selection').textContent=n?n+' of '+q.length+' answered':q.length+' pair'+(q.length===1?'':'s')+' selected';
+  $('select-all').textContent=state.areas.length===AREAS.length?'Clear All':'Select All';
+  $('start').textContent=n?(n===q.length?'Review Answers':'Resume'):'Start Comparing';
   $('start').disabled=!q.length;
-  $('to-done').hidden=!n;
+  $('to-done').hidden=!n||n===q.length;
 }
 function frame(reply,cls,side){
   var f=document.createElement('iframe');f.className='frame '+cls;f.title='Reply '+side;
@@ -455,38 +393,57 @@ function body(reply,side){
   if(state.source||reply.kind==='code'){
     var pre=document.createElement('pre'),code=document.createElement('code');
     pre.className='source';code.textContent=reply.source;pre.appendChild(code);box.appendChild(pre);
-  }else if(reply.kind==='text'){box.className='doc';box.innerHTML=reply.html;}
+  }else if(reply.kind==='text'){box.className='doc serif';box.innerHTML=reply.html;}
   else{box.appendChild(frame(reply,reply.kind,side));}
   return box;
+}
+function fillReplies(p){
+  var two=shown(p);
+  ['A','B'].forEach(function(side,i){
+    $('reply-'+side).replaceChildren(body(two[i],side));
+  });
 }
 function pair(){
   var q=queue();if(!q.length){intro();return;}
   if(state.at>=q.length){done();return;}
   if(state.at<0)state.at=0;
   views();$('pair').hidden=false;
-  var key=q[state.at],p=byKey[key],two=shown(p),a=state.answers[key]||{};
+  var key=q[state.at],p=byKey[key],a=state.answers[key]||{};
   $('where').textContent='Pair '+(state.at+1)+' of '+q.length;
   $('area-name').textContent=NAMES[p.area];
-  $('count').textContent=answered()+' answered';
+  updateProgress();
   $('request').textContent=p.request;
   var canSource=p.replies.some(function(r){return r.kind!=='code';});
   $('source-toggle').hidden=!canSource;$('source').checked=state.source;
   $('page-hint').hidden=state.stacked||p.replies[0].kind!=='page';
   $('stack').checked=state.stacked;document.body.classList.toggle('stacked',state.stacked);
-  ['A','B'].forEach(function(side,i){
-    $('reply-'+side).replaceChildren(body(two[i],side));
-  });
+  fillReplies(p);
   [].forEach.call(document.querySelectorAll('input[name=choice]'),function(r){r.checked=r.value===a.choice;});
   $('why').value=a.reason||'';
-  $('next').textContent=state.at+1<q.length?'Next pair':'Finish';
+  $('clear-choice').disabled=!a.choice;
+  $('vote-status').textContent='';
+  $('next').textContent=state.at+1<q.length?'Next Pair':'Finish';
   $('where').focus();window.scrollTo(0,0);
   save();
 }
+function updateProgress(){
+  // Editing a reason must never interrupt a screen reader with the same count.
+  var message=answered()+' of '+queue().length+' answered';
+  if($('count').textContent!==message)$('count').textContent=message;
+}
+function selectedChoice(){
+  return $('answer').querySelector('input[name=choice]:checked');
+}
+function jumpToVote(){
+  (selectedChoice()||$('answer').querySelector('input[name=choice]')).focus();
+}
 function record(){
   var q=queue(),key=q[state.at],two=shown(byKey[key]);
-  var picked=document.querySelector('input[name=choice]:checked');
+  var picked=selectedChoice();
   state.answers[key]={choice:picked?picked.value:'',reason:$('why').value,a:two[0].id,b:two[1].id};
-  $('count').textContent=answered()+' answered';save();
+  $('clear-choice').disabled=!picked;
+  if(picked)$('vote-status').textContent='';
+  updateProgress();save();
 }
 function csv(){
   var cell=function(v){return '"'+String(v).replace(/"/g,'""')+'"';};
@@ -497,11 +454,19 @@ function csv(){
 }
 function done(){
   views();$('done').hidden=false;
-  var n=answered(),q=queue().length;
-  $('done-count').textContent='You answered '+n+' of '+q+' pairs.';
+  var n=answered(),q=queue(),jump=$('review-pair');
+  $('done-count').textContent='You answered '+n+' of '+q.length+(q.length===1?' pair.':' pairs.');
+  // Only expose the visible side, never which instructions produced it.
+  jump.replaceChildren();
+  q.forEach(function(key,i){
+    var choice=(state.answers[key]||{}).choice;
+    var label=!choice?'Skipped':choice==='none'?'No preference':'Reply '+choice;
+    jump.add(new Option('Pair '+(i+1)+' · '+NAMES[byKey[key].area]+' · '+label,i));
+  });
+  jump.selectedIndex=Math.min(state.at,q.length-1);
   $('answers').value=csv();$('copied').textContent='';
   $('send').hidden=!n;$('none-yet').hidden=!!n;
-  $('done-title').focus();window.scrollTo(0,0);
+  focusTitle('done');
 }
 
 $('name').value=state.name;
@@ -511,10 +476,15 @@ AREAS.forEach(function(area){
   var label=document.createElement('label'),box=document.createElement('input'),count=document.createElement('span');
   box.type='checkbox';box.value=area;box.checked=state.areas.indexOf(area)>-1;
   count.textContent=n;label.append(box,' '+NAMES[area]+' ',count);pick.appendChild(label);
-  box.addEventListener('change',function(){
-    state.areas=[].filter.call(pick.querySelectorAll('input:checked'),function(){return true;}).map(function(i){return i.value;});
-    state.at=0;save();intro();
-  });
+});
+pick.addEventListener('change',function(){
+  state.areas=Array.from(pick.querySelectorAll('input:checked'),function(i){return i.value;});
+  state.at=0;save();intro();
+});
+$('select-all').addEventListener('click',function(){
+  state.areas=state.areas.length===AREAS.length?[]:AREAS.slice();
+  pick.querySelectorAll('input').forEach(function(i){i.checked=state.areas.length>0;});
+  state.at=0;save();intro();
 });
 $('name').addEventListener('input',function(){state.name=$('name').value;save();});
 $('start').addEventListener('click',function(){
@@ -522,32 +492,48 @@ $('start').addEventListener('click',function(){
   if(state.at<0)state.at=q.length;pair();
 });
 $('to-done').addEventListener('click',done);
-$('back-to-intro').addEventListener('click',function(e){e.preventDefault();record();intro();$('intro-title').focus();});
+$('back-to-intro').addEventListener('click',function(e){e.preventDefault();record();intro();focusTitle('intro');});
+$('jump-vote').addEventListener('click',jumpToVote);
+$('clear-choice').addEventListener('click',function(){
+  var selected=selectedChoice();
+  if(!selected)return;
+  selected.checked=false;
+  jumpToVote();record();
+  $('vote-status').textContent='Choice cleared.'+($('why').value?' Your reason stays here.':'');
+});
+$('view-answers').addEventListener('click',function(){record();done();});
 $('answer').addEventListener('change',record);
 $('why').addEventListener('input',record);
+// Scope shortcuts to the comparison. Leave text editing and radio arrows alone.
+$('pair').addEventListener('keydown',function(e){
+  if(e.defaultPrevented||e.isComposing||e.repeat||!e.altKey||!e.shiftKey||e.ctrlKey||e.metaKey)return;
+  if(e.target.isContentEditable||e.target.matches('textarea,select,input:not([type=radio])'))return;
+  var button={v:'jump-vote',p:'prev',n:'next'}[e.key.toLowerCase()];
+  if(button){e.preventDefault();$(button).click();}
+});
 $('answer').addEventListener('submit',function(e){e.preventDefault();record();state.at++;pair();});
-$('prev').addEventListener('click',function(){record();if(state.at===0){intro();$('intro-title').focus();}else{state.at--;pair();}});
+$('prev').addEventListener('click',function(){record();if(state.at===0){intro();focusTitle('intro');}else{state.at--;pair();}});
 $('stack').addEventListener('change',function(){state.stacked=$('stack').checked;document.body.classList.toggle('stacked',state.stacked);
   $('page-hint').hidden=state.stacked||byKey[queue()[state.at]].replies[0].kind!=='page';save();});
-$('source').addEventListener('change',function(){state.source=$('source').checked;record();var y=window.scrollY;pair();window.scrollTo(0,y);});
+$('source').addEventListener('change',function(){state.source=$('source').checked;save();fillReplies(byKey[queue()[state.at]]);});
 $('copy').addEventListener('click',function(){
-  var text=$('answers').value,ok=function(){$('copied').textContent='Copied. Now open the form and paste them in.';};
+  var text=$('answers').value,ok=function(){$('copied').textContent='Copied. Paste your answers into the GitHub form.';};
   if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(ok,manual);}else{manual();}
   function manual(){$('show-answers').open=true;$('answers').focus();$('answers').select();
-    $('copied').textContent='Your browser did not allow the copy. The answers are selected below: copy them with your keyboard.';}
+    $('copied').textContent='Your answers are selected below. Copy them with your keyboard.';}
 });
 $('download').addEventListener('click',function(){
   var link=document.createElement('a');link.href=URL.createObjectURL(new Blob([$('answers').value],{type:'text/csv'}));
   link.download='answers-'+((state.name||state.id).trim().replace(/[^\w-]+/g,'_')||'rater')+'.csv';
   document.body.appendChild(link);link.click();link.remove();
 });
-$('back-to-pairs').addEventListener('click',function(){var q=queue();state.at=Math.max(0,Math.min(state.at,q.length-1));pair();});
+$('back-to-pairs').addEventListener('click',function(){state.at=$('review-pair').selectedIndex;pair();});
 var clearing=false;
 $('clear').addEventListener('click',function(){
-  if(!clearing){clearing=true;$('clear').textContent='Click again to delete every answer';return;}
+  if(!clearing){clearing=true;$('clear').textContent='Confirm Deletion';return;}
   try{localStorage.removeItem(KEY);}catch(e){}
-  state=fresh();save();clearing=false;$('clear').textContent='Delete my answers and start again';
-  $('name').value='';[].forEach.call(pick.querySelectorAll('input'),function(i){i.checked=true;});intro();$('intro-title').focus();
+  state=fresh();save();
+  $('name').value='';[].forEach.call(pick.querySelectorAll('input'),function(i){i.checked=true;});intro();focusTitle('intro');
 });
 $('app').hidden=false;intro();
 })();
@@ -561,95 +547,103 @@ def build(base_css: str, mark: str, credit: str) -> str:
     names = [area["name"].lower() for area in data["areas"]]
     network = (f"Some of the web pages load a library from {_and(hosts)}, as they were written to. "
                if hosts else "")
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Which reply would you rather receive? · Anti-Slop Index</title>
-<meta name="description" content="A blind comparison: pick the reply you would rather receive, in {total} pairs.">
-<meta name="color-scheme" content="light dark">
-<meta name="robots" content="noindex">
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<style>{base_css}{CSS}</style>
-</head>
-<body>
-<div class="wrap">
-<header class="mast">
-<a class="brand" href="../">{mark}Anti-Slop Index</a>
-<nav aria-label="Sections"><a href="#about">About this page</a><a href="{REPO_URL}/issues/9">The protocol</a></nav>
-</header>
-<main>
+    header = site_frame.start("Compare replies · Anti-Slop Index",
+                              f"Choose between two replies to the same prompt in {total} blind comparisons.",
+                              "compare", CSS, base_css=base_css, mark=mark)
+    lead = site_frame.intro("Compare", "replies.",
+                            "Read two replies to the same prompt and choose the one you prefer.")
+    finish = site_frame.intro("Your", "answers.",
+                              "Review your choices before you decide whether to share them.")
+    return header + f"""
 <noscript><p>This page needs JavaScript to show the pairs and keep your answers in this browser.</p></noscript>
 <div id="app" hidden>
-<section class="intro" id="intro" aria-labelledby="intro-title">
-<h1 id="intro-title" tabindex="-1">Which reply would you rather receive?</h1>
-<p>Each pair is one request and two replies to it from the same model. One reply was written with extra instructions and the other without. Nothing on this page says which is which, and the pairs and the two sides come in a random order for each person.</p>
-<p>Pick the reply you would rather receive, and say why in a line. Don't try to guess how it was made.</p>
-<p>There are {total} pairs: {_and(names)}. Most take a minute or two, and you can stop whenever you like. Ten answers are already useful. Leave out any area you would rather not judge.</p>
-<fieldset><legend>Areas</legend><div class="areas-pick" id="areas-pick"></div></fieldset>
-<label class="field" for="name"><span>A name for your answers, if you like</span>
-<input type="text" id="name" autocomplete="off" spellcheck="false" maxlength="60"></label>
-<div class="actions start"><button type="button" class="primary" id="start">Start</button>
-<button type="button" id="to-done" hidden>Send my answers</button></div>
-<p class="small" style="margin-top:1.4rem">Your answers stay in this browser until you send them. At the end you paste them into a GitHub issue, which is public. Nothing is sent before that, and the page keeps no record of visits.</p>
+<section id="intro" aria-label="Set up your comparison">
+{lead}
+<div class="setup paper">
+<div class="bar">
+<h2 id="areas-title">Choose areas</h2>
+<output class="status" id="selection" aria-live="polite"></output>
+<button type="button" class="text-action" id="select-all">Clear All</button>
+</div>
+<fieldset aria-labelledby="areas-title"><div class="areas-pick" id="areas-pick"></div></fieldset>
+<div class="setup-row">
+<label class="caption identity" for="name"><span>Your name <small>(optional)</small></span>
+<input class="field" type="text" id="name" autocomplete="off" spellcheck="false" maxlength="60"></label>
+<div class="actions start"><button type="button" class="action" id="start">Start Comparing</button>
+<button type="button" class="secondary" id="to-done" hidden>View Answers</button></div>
+</div>
+<p class="small">Stop at any time. Your answers stay in this browser unless you share them in a public GitHub issue.</p>
+</div>
 </section>
 
-<section id="pair" hidden aria-labelledby="where">
-<div class="bar"><h2 id="where" tabindex="-1"></h2><span class="area-name" id="area-name"></span>
-<span class="count" id="count" aria-live="polite"></span>
-<a href="#intro" class="back-to-intro" id="back-to-intro">Back to the start</a></div>
-<div class="request"><h3>The request</h3><p id="request"></p></div>
-<div class="view"><label class="wide-only"><input type="checkbox" id="stack"> One reply above the other</label>
-<label id="source-toggle"><input type="checkbox" id="source"> Show the source</label>
-<span class="status wide-only" id="page-hint" hidden>These are web pages. To see each one wider, show one reply above the other.</span></div>
+<section id="pair" class="paper" hidden aria-labelledby="where">
+<div class="bar"><h1 id="where" tabindex="-1" aria-describedby="area-name count"></h1>
+<span class="area-name" id="area-name"></span>
+<span class="status" id="count" role="status" aria-atomic="true"></span>
+<button type="button" class="text-action" id="jump-vote" aria-keyshortcuts="Alt+Shift+V">Jump to Vote</button>
+<a href="#intro" class="text-action" id="back-to-intro">Change Areas</a></div>
+<div class="request"><h2>Prompt</h2><p class="serif" id="request"></p></div>
+<div class="view"><label class="wide-only"><input type="checkbox" id="stack"> Stack replies</label>
+<label id="source-toggle"><input type="checkbox" id="source"> Show source</label>
+<span class="status wide-only" id="page-hint" hidden>Stack the replies to see each web page at full width.</span></div>
 <div class="replies">
-<article class="reply" aria-labelledby="label-A"><h3 id="label-A">A</h3><div id="reply-A"></div></article>
-<article class="reply" aria-labelledby="label-B"><h3 id="label-B">B</h3><div id="reply-B"></div></article>
+<article class="reply" aria-labelledby="label-A"><h2 id="label-A">Reply A</h2><div id="reply-A"></div></article>
+<article class="reply" aria-labelledby="label-B"><h2 id="label-B">Reply B</h2><div id="reply-B"></div></article>
 </div>
 <form class="answer" id="answer">
-<fieldset><legend>Which would you rather receive?</legend>
-<div class="choices">
-<label><input type="radio" name="choice" value="A"> A</label>
-<label><input type="radio" name="choice" value="B"> B</label>
+<fieldset><legend>Which reply would you rather receive?</legend>
+<div class="choices segmented">
+<label><input type="radio" name="choice" value="A" aria-label="Reply A"> A</label>
+<label><input type="radio" name="choice" value="B" aria-label="Reply B"> B</label>
 <label><input type="radio" name="choice" value="none"> No preference</label>
-</div></fieldset>
-<label class="field why" for="why"><span>Why, in a line</span><textarea id="why" rows="2"></textarea></label>
-<div class="actions"><button type="button" id="prev">Back</button>
-<button type="submit" class="primary" id="next">Next pair</button>
-<span class="status">You can move on without answering.</span></div>
+</div>
+<button type="button" class="text-action" id="clear-choice" disabled>Clear Choice</button>
+<span class="status" id="vote-status" role="status" aria-atomic="true"></span>
+</fieldset>
+<label class="caption why" for="why"><span>Why? <small>(optional)</small></span>
+<textarea class="field" id="why" rows="2" placeholder="One sentence is enough."></textarea></label>
+<div class="actions"><button type="button" class="secondary" id="prev" aria-keyshortcuts="Alt+Shift+P">Back</button>
+<button type="submit" class="action" id="next" aria-keyshortcuts="Alt+Shift+N">Next Pair</button>
+<button type="button" class="text-action" id="view-answers">View Answers</button>
+<span class="status">You can skip a pair without answering.</span></div>
 </form>
 </section>
 
-<section class="done" id="done" hidden aria-labelledby="done-title">
-<h1 id="done-title" tabindex="-1">Send your answers</h1>
-<p id="done-count"></p>
-<p id="none-yet" hidden>Answer at least one pair, then come back here.</p>
+<section id="done" hidden aria-label="Review answers">
+{finish}
+<div class="paper export-sheet">
+<h2 id="done-count"></h2>
+<p id="none-yet" hidden>Answer at least one pair before you share your choices.</p>
 <div id="send">
-<ol>
-<li>Copy your answers.
-<div class="actions"><button type="button" class="primary" id="copy">Copy my answers</button>
-<span class="status" id="copied" aria-live="polite"></span></div></li>
-<li>Open <a href="{FORM_URL}" target="_blank" rel="noopener">the form on GitHub</a>, paste them into the first box, and submit it. The issue is public and shows your GitHub name.</li>
-</ol>
-<details id="show-answers"><summary>Show the answers</summary>
-<label class="visually-hidden" for="answers">Your answers</label>
-<textarea id="answers" readonly spellcheck="false"></textarea></details>
-<p style="margin-top:1rem">No GitHub account? <button type="button" id="download">Download them as a file</button> and pass the file to whoever sent you this page.</p>
+<p>Copy your answers, then paste them into the first box on the <a href="{FORM_URL}" target="_blank" rel="noopener">GitHub form</a>. Submitting the form makes your answers, reasons and GitHub name public.</p>
+<div class="actions">
+<button type="button" class="action" id="copy">Copy Answers</button>
+<button type="button" class="secondary" id="download">Download CSV</button>
+<span class="status" id="copied" aria-live="polite"></span>
 </div>
-<div class="actions"><button type="button" id="back-to-pairs">Back to the pairs</button>
-<button type="button" id="clear">Delete my answers and start again</button></div>
+<details id="show-answers"><summary>Show answers</summary>
+<label class="visually-hidden" for="answers">Your answers</label>
+<textarea class="field" id="answers" readonly spellcheck="false"></textarea></details>
+<p class="small">Without a GitHub account, download the CSV and send it to the person who shared this page.</p>
+</div>
+<div class="actions">
+<label class="caption" for="review-pair"><span>Revisit a pair</span>
+<select class="field" id="review-pair"></select></label>
+<button type="button" class="secondary" id="back-to-pairs">Review Pair</button>
+<button type="button" class="text-action" id="clear">Delete All Answers</button></div>
+</div>
 </section>
 </div>
-</main>
-<footer class="small" id="about">
-<h2>About this page</h2>
-<p>The replies come from the project's <a href="{REPO_URL}/blob/HEAD/evals/README.md">evals</a>: the same model, request and instruction, with and without one of its skills. <a href="{REPO_URL}/blob/HEAD/evals/compare.json"><code>evals/compare.json</code></a> names the runs. Some skills have been edited since those runs.</p>
-<p>Prose and chat replies are drawn from their Markdown. Slide decks are drawn at 16 by 9 in a plain theme close to Marp's default, with any HTML in a slide drawn as written. Web pages and charts run in a frame that cannot reach this page. {network}The source of every reply is one click away.</p>
-<p>The replies are public in the repository, so the comparison relies on you not looking them up. Every answer is published with its reason, as <a href="{REPO_URL}/issues/9">the protocol</a> asks, whichever way it points.</p>
+<details id="about" class="compare-notes">
+<summary>How blind comparison works</summary>
+<p>When comparing replies, press <kbd>Alt</kbd> + <kbd>Shift</kbd> with <kbd>V</kbd> to focus the vote, <kbd>P</kbd> for the previous pair or <kbd>N</kbd> to advance. Use the arrow keys to change your vote. Clear Choice skips the vote and keeps your reason. Only answered pairs appear in the export.</p>
+<p>Each pair comes from one model answering the same prompt twice, once with a skill and once without. The order of the pairs and the sides are random. Pick the more useful answer and say why. Avoid looking up the source files until you finish.</p>
+<p>The {total} pairs cover {_and(names)}. Most take a minute or two. Ten answers are already useful. The page keeps no record of visits.</p>
+<p>Prose and chat replies use their original Markdown. We render slide decks at 16 by 9 in a plain theme close to Marp's default, including any HTML in the slide. Web pages and charts run in a frame that cannot reach this page. {network}You can inspect the source of each reply.</p>
+<p>Read the <a href="{REPO_URL}/issues/9">protocol</a> and the <a href="{REPO_URL}/blob/HEAD/evals/README.md">evaluation notes</a>. The <a href="{REPO_URL}/blob/HEAD/evals/compare.json">run list</a> identifies the exact replies. Some skills have changed since those runs.</p>
 <p>{html.escape(credit)}</p>
-</footer>
-</div>
+</details>
+{site_frame.footer()}
 <!-- slop-ignore-start: the replies under comparison, some of them slop -->
 <script type="application/json" id="data">{json_for_script(data)}</script>
 <!-- slop-ignore-end -->

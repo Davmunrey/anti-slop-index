@@ -1,0 +1,20 @@
+{
+  "repo": "kevinchin12/storyboard-director",
+  "domain": "video",
+  "kind": "skill-pack",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A storyboard skill pack that links line drawings to shot IDs and gathers them on an HTML review board before drafting a video prompt.",
+  "verdict": "The sample phone case sequence shows how a sketch becomes a product across shots, with camera, action and duration recorded for each shot.",
+  "evidence": "examples",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 41,
+    "pushed": "2026-10-11",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

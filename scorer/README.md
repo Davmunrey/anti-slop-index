@@ -26,6 +26,37 @@ draft.md  [writing]  99 words  score 135.0 per 1,000 words
 
 `--list-rules` prints every rule, and `--domain` sets the area by hand.
 
+### Review a finding
+
+These commands use the current checkout. If your editor has unsaved changes, pipe the buffer to the scorer and give it a filename. It uses the extension and the text to pick the same rules as for a file on disk.
+
+```bash
+printf '%s\n' '# Loop through the rows' | python3 scorer/slop_score.py - --stdin-filename import.py
+python3 scorer/slop_score.py --explain C001
+python3 scorer/slop_score.py --explain E001 --json
+```
+
+The first command flags the comment on line 1. The second shows why, how the rule counts, examples that pass and fail, and the sources. The third gives the same detail for a Spanish rule as JSON. Use `--list-rules --json` to export the full catalogue.
+
+With just `-`, the scorer treats input as prose. Use `--domain writing-es` for a short Spanish message when there are too few words to guess the language.
+
+If a rule does not fit the file, skip it for one run. Each ID must exist. Skipped rules leave both the report and the score.
+
+```bash
+python3 scorer/slop_score.py draft.md --ignore-rule W001 --ignore-rule W019 --max-score 8
+```
+
+### Export line annotations
+
+```bash
+python3 scorer/slop_score.py src/ --sarif > review.sarif
+python3 scorer/slop_score.py src/ --json > scores.json
+```
+
+The SARIF 2.1.0 report groups hits by rule and line range, even beyond the three examples shown in the text report. It includes file paths and rule explanations but omits source excerpts. A warning means the rule added to the score for the file. A note marks a notice or a rule within its allowance. Run from the checkout root to get relative paths. For stdin, supply `--stdin-filename` so the result has a path.
+
+Use `--json` for file scores, counts and example excerpts. The live-key rule P003 hides its own matches in text and JSON. Other examples may contain private data. Both formats work with `--changed-since` on files and write the report even if `--max-score` makes the command exit 1.
+
 ## In CI, before each commit, or as a command
 
 As a GitHub Action, in a workflow of your own:
@@ -44,6 +75,19 @@ jobs:
 ```
 
 The report goes to the job summary. Leave out `max-score` to report without failing. Pin a release tag or a commit SHA, as here, so that a new rule cannot fail your build overnight.
+
+The following options need the updated Action in this checkout. The older tag above predates them. For a workflow inside this repository, put this step after checkout.
+
+```yaml
+      - id: review
+        uses: ./
+        with:
+          paths: '["docs/Release notes.md", "src/"]'
+          ignore-rules: "W001,W019"
+          sarif: "true"
+```
+
+The JSON array keeps spaces in filenames. The job summary lists rule IDs and line numbers without matched text. A later step can read the temporary report at `${{ steps.review.outputs.sarif-file }}`. The Action leaves any upload to that step. It sets `files-scored` and `worst-score` even with SARIF off.
 
 As a [pre-commit](https://pre-commit.com) hook, in `.pre-commit-config.yaml`:
 

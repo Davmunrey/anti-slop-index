@@ -1,0 +1,20 @@
+{
+  "repo": "idvxlab/vega-lite-linter",
+  "domain": "dataviz",
+  "kind": "linter",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A Python linter for Vega-Lite charts that finds suspect field encodings and ranks possible edits to the chart specification.",
+  "verdict": "The fixer scores each change for the errors it resolves and the new ones it creates, but its last push was in 2021 so check the result against your Vega-Lite version.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 68,
+    "pushed": "2021-08-24",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

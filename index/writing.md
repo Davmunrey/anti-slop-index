@@ -6,7 +6,7 @@ Prose that reads as machine-written: stock vocabulary, formula sentences, inflat
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md), [`writing.json`](../scorer/rules/writing.json)
 
-37 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+42 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -140,6 +140,22 @@ Skill, scanner and blind A/B tests of its own passes, with the numbers published
 
 Our verdict: Small audience, strong evidence. Shows that a second pass makes text worse and that a model misses its own tells without a sentence-by-sentence check.
 
+### [DanRWilloughby/snifftest](https://github.com/DanRWilloughby/snifftest)
+
+linter · evidence: benchmark · license: MIT · 38 stars
+
+A paragraph linter that runs pattern checks locally and offers a model review for questions that need context.
+
+Our verdict: Its benchmark compares results on 54 clean paragraphs and 112 with deliberate faults. Use --dry-run to keep the draft on your machine.
+
+### [adewale/anti-slop-writing](https://github.com/adewale/anti-slop-writing)
+
+skill · evidence: evals · license: MIT · 26 stars
+
+A prose review skill that asks what evidence supports each claim and how the next paragraph follows from it.
+
+Our verdict: Useful for drafts where every paragraph reads well in isolation. The authors report longer answers and mixed judgments on factual fidelity in their 67-case study.
+
 ## For a narrow case
 
 ### [wshobson/agents: avoid-ai-writing](https://github.com/wshobson/agents/tree/HEAD/plugins/avoid-ai-writing)
@@ -271,6 +287,30 @@ skill · zh · evidence: examples · license: MIT · 961 stars
 Eight pattern families for Chinese, each with a column for when to change and one for when to keep.
 
 Our verdict: The clearest presentation format we saw. Stops when no edit was requested. Other-language READMEs exist, but the rules are for Chinese.
+
+### [beaverbeard/slopotron](https://github.com/beaverbeard/slopotron)
+
+skill · ru · evidence: evals · license: MIT · 90 stars
+
+A Russian editing skill that looks for clusters of stock phrases in posts, essays and newsletters and can show its findings before editing.
+
+Our verdict: It counts several matches on one phrase as a single flag. A small six-text pilot shows how a second review method can inflate the count by repeating the same quote.
+
+### [alvinindra/bahasa-skills](https://github.com/alvinindra/bahasa-skills)
+
+skill-pack · id · evidence: evals · license: MIT · 68 stars
+
+Indonesian writing skills and a Python checker that flags shifts in how a writer addresses the reader, stock openings and vague attributions.
+
+Our verdict: The authors publish all 24 drafts from an eight-prompt trial. Their checker found fewer issues with the skill, but the differences were too small to draw a firm conclusion.
+
+### [tns-research/slopcheck-fr](https://github.com/tns-research/slopcheck-fr)
+
+linter · fr · evidence: benchmark · license: MIT · 12 stars
+
+A French prose checker with editable rules for stock phrases, formulaic headings and punctuation, plus a corpus for testing new rules.
+
+Our verdict: Repeated phrases can turn a warning into a blocking issue. Its authors also publish generated examples that pass every check yet still say very little.
 
 ### [AIwithDiego/humanizer-es](https://github.com/AIwithDiego/humanizer-es)
 

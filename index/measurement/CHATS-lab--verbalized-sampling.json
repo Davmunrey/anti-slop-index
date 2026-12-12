@@ -1,0 +1,21 @@
+{
+  "repo": "CHATS-lab/verbalized-sampling",
+  "domain": "measurement",
+  "kind": "sampler",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "github_license": "custom",
+  "languages": [
+    "en"
+  ],
+  "summary": "Asks a model for several answers and a probability for each, then lets you sample them and compare how far the answers differ in meaning.",
+  "verdict": "Try it when repeated calls give you the same story idea. The model supplies its own likelihood estimates, so check the actual spread of the stories before trusting those numbers.",
+  "evidence": "evals",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 828,
+    "pushed": "2026-11-08",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

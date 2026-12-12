@@ -1,0 +1,20 @@
+{
+  "repo": "SwiftlyAside/codex-imagegen-skill",
+  "domain": "images",
+  "kind": "skill",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A Codex image skill with twelve guides for media from pixel art to editorial illustration and a review pass for unwanted text, grain and changes in style.",
+  "verdict": "The published runs record extra props that crept into a flat illustration, a useful reminder to check the background as closely as the subject.",
+  "evidence": "evals",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 0,
+    "pushed": "2026-08-14",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

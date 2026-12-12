@@ -1,0 +1,20 @@
+{
+  "repo": "GoogleChrome/lighthouse-ci",
+  "domain": "shipping",
+  "kind": "harness",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Runs Lighthouse on a build and can fail a release when a page misses a performance target, exceeds a resource budget or falls below an accessibility score.",
+  "verdict": "The default aggregation picks the best result per standard assertion across runs. Use the median to see whether the faster build holds up on a typical visit.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 7183,
+    "pushed": "2026-12-10",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

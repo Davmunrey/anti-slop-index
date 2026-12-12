@@ -1,0 +1,21 @@
+{
+  "repo": "nhsuk/nhsuk-frontend",
+  "domain": "ui-kits",
+  "kind": "design-system",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "The NHS frontend supplies Sass, Nunjucks templates and JavaScript for forms and other public health service screens.",
+  "verdict": "On a long form, an error link scrolls the question into view before focusing its input, so people can see what they need to correct.",
+  "make_it_yours": "For a service outside the NHS, set $nhsuk-brand-colour and $nhsuk-link-colour independently in Sass and leave the focus treatment intact.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 690,
+    "pushed": "2026-12-10",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

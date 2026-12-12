@@ -18,6 +18,30 @@ Read it with five cautions:
 - The scorer cannot see an invented fact or a missing error handler. On two prompts that supplied no facts, the model without the skill made them up every time, and the invented product descriptions score zero. In one code prompt, two of the three shorter scripts written with the skill crash at the first unreadable file, and they score zero too.
 - A skill can swap one default for another. With the slides skill, 10 of 12 decks chose the same serif face and 8 the same kind of rust accent. Without it, none did. The slides skill has changed since, and the table shows the version before the change.
 
+## Compare saved replies offline
+
+Reproduce the main table's prompt counts with [analyze.py](analyze.py). It reads the saved scores in `results.json`, prints Markdown and leaves the archive untouched. It never calls a model or runs code from a reply.
+
+```bash
+python3 evals/analyze.py evals/results/2026-12-08-sonnet-3runs
+python3 evals/analyze.py evals/results/2026-12-08-sonnet-3runs --domain writing --rescore --json
+```
+
+The first command finds 102 pairs across 34 prompts. The score fell for 21 prompts and stayed at zero for 13. Check the length column too. The chart scripts went from 34 to 72 lines on average.
+
+The second command reads the replies again using the rules in this checkout. Saved scores can differ when a rule changes. Only `--rescore` and `--previous` show raw match counts by rule, since the archive keeps only the top three per reply. Counts include matches under an allowance and exclude notices. Repeat `--domain` to include several areas.
+
+For a run that tested only a revised skill, compare it with the earlier skill on the same model and tasks. This command scores both versions with the current rules.
+
+```bash
+python3 evals/analyze.py evals/results/2026-12-10-length-and-limits/writing-3/haiku \
+  --previous evals/results/2026-12-09-haiku-opus/haiku
+```
+
+Pairs must match on area, prompt ID and run number. Missing arms, duplicate replies and failed calls stop the analysis. Check the run notes for the model and the prompt text, since older archives omit them.
+
+Each area gives every prompt equal weight after averaging its runs. A negative change means a lower score. The range shows how much the mean change depends on the prompts chosen. It takes the middle 95% of 5,000 samples drawn with replacement from whole prompts in that area, with seed 42. A single prompt gets no range. With few prompts the range can be narrow even when another model or a fresh run would give a different result. Ask readers separately which reply they prefer.
+
 ## Later runs
 
 - [Code skill rerun](results/2026-12-08-skill-rerun/README.md). After the main run we changed one item in the code skill. All three word-count scripts then reported the unreadable file and exited with a failure status.

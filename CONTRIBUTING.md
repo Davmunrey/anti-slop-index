@@ -162,3 +162,14 @@ Do not paste text from other projects into a skill or rule. Describe the pattern
 Maintainers listed in [CODEOWNERS](.github/CODEOWNERS) review and merge, following [REVIEW.md](REVIEW.md). If you work with a coding agent, point it at [AGENTS.md](AGENTS.md). Evidence outranks opinion: an eval result, a failing example or a second source settles most disagreements. When it does not, the maintainers decide and write down why in the pull request.
 
 Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+
+## Check the editor
+
+The editor in `docs/review/index.html` is generated from `scripts/review/` and the scorer rules. Edit the sources, then run `python3 scripts/build_site.py`. Open the resulting HTML file directly in a modern browser. Try a writing example, set a baseline and edit the sentence. Check the line selection, the Changes view and the downloaded counts.
+
+The site build uses only Python. To compare the JavaScript engine with Python on every rule example, run `python3 scripts/check_web_rules.py` with Node 18 or newer on the path. Add `--evals` to include saved replies. No JavaScript packages are needed. When adding a new regex construct, check the translation in `scripts/web_rules.py` before accepting a score change.
+
+### Browser checks
+
+Run `python3 scripts/check_site_browser.py firefox` or `python3 scripts/check_site_browser.py google-chrome` with the browser on your path. You can also give the full path to its executable. Each run uses a temporary profile and serves the five generated pages on the loopback address. It checks the homepage edits, directory, skill links, offline scorer and comparison setup at phone and desktop widths. The test stops before opening any archived replies.

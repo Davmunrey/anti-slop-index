@@ -6,7 +6,7 @@ Generated images with the familiar sheen, and field guides for spotting them.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-images`](../skills/anti-slop-images/SKILL.md), [`images.json`](../scorer/rules/images.json)
 
-9 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+11 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Worth knowing
 
@@ -59,6 +59,22 @@ tool · license: MIT · 1.3k stars
 Claude Code plugin for image generation that includes a read-only critic agent.
 
 Our verdict: Mostly a generation tool. Listed for the critic: required facts first, craft second, then a verdict, with the image treated as untrusted data.
+
+### [bhaumikkaji/art-direction](https://github.com/bhaumikkaji/art-direction)
+
+skill · license: MIT · 1 stars
+
+A short image prompt guide that separates framing, surface wear, palette and light so an agent can vary one choice at a time.
+
+Our verdict: The camera and lighting prompts suit photographs, but requiring a lens and depth of field for a line drawing can steer it back towards a photo.
+
+### [SwiftlyAside/codex-imagegen-skill](https://github.com/SwiftlyAside/codex-imagegen-skill)
+
+skill · evidence: evals · license: MIT · 0 stars
+
+A Codex image skill with twelve guides for media from pixel art to editorial illustration and a review pass for unwanted text, grain and changes in style.
+
+Our verdict: The published runs record extra props that crept into a flat illustration, a useful reminder to check the background as closely as the subject.
 
 ## Other languages
 
