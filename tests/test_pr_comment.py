@@ -31,7 +31,7 @@ class ReviewComment(unittest.TestCase):
                      "whole files", "outside the diff", "@anti-slop review", "/anti-slop review",
                      "standalone comment", "github-actions[bot]"):
             self.assertIn(part, body)
-        self.assertNotIn("#### Findings", body)
+        self.assertNotIn("#### ", body)
         self.assertNotIn("incomplete", body)
         self.assertLess(len(body), 600)
 
@@ -46,6 +46,43 @@ class ReviewComment(unittest.TestCase):
             for key in ("problem", "fix", "reference", "rule"):
                 self.assertIn(finding[key], body)
         self.assertNotIn("private", body)
+
+    def test_changed_lines_come_first_across_files_with_stable_order_within_sections(self):
+        data = report(checked("first.py", dict(RUFF, scope="unknown"),
+                              dict(RUFF, scope="context", line=20), dict(RUFF, scope="changed", line=30)),
+                      checked("second.js", dict(OX, scope="context"), dict(OX, scope="changed", line=9)))
+        body = pr_comment.render(data, 7)
+        self.assertIn("5 findings", body)
+        self.assertIn("may predate this PR", body)
+        expected = ["#### On changed lines", "first.py:30:7", "second.js:9:2",
+                    "#### Elsewhere in the file", "first.py:20:7", "second.js:4:2",
+                    "#### Diff unavailable or incomplete", "first.py:19:7"]
+        offsets = [body.index(text) for text in expected]
+        self.assertEqual(offsets, sorted(offsets))
+        self.assertEqual(body.count("#### "), 3)
+        self.assertEqual(body.count(OX["reference"]), 2)
+
+    def test_missing_or_unrecognized_scope_never_claims_a_line_was_changed(self):
+        data = report(checked("file.py", RUFF, dict(RUFF, scope=None),
+                              dict(RUFF, scope="### @someone")))
+        body = pr_comment.render(data, 8)
+        self.assertNotIn("#### On changed lines", body)
+        self.assertNotIn("#### Elsewhere", body)
+        self.assertNotIn("@someone", body)
+        self.assertEqual(body.count("#### Diff unavailable"), 1)
+        self.assertEqual(body.count(RUFF["problem"]), 3)
+
+    def test_one_global_limit_applies_after_prioritizing_the_changed_lines(self):
+        data = report(checked("context.py", *([dict(RUFF, scope="context")] * 12)),
+                      checked("missing.py", RUFF), checked("last.js", dict(OX, scope="changed")))
+        body = pr_comment.render(data, 7)
+        self.assertIn("14 findings", body)
+        self.assertIn("2 more findings omitted", body)
+        self.assertLess(body.index("last.js:4:2"), body.index("context.py:19:7"))
+        self.assertEqual(body.count(RUFF["problem"]), 11)
+        self.assertEqual(body.count(OX["problem"]), 1)
+        self.assertNotIn("#### Diff unavailable", body)
+        self.assertIn("slop-code verify", body)
 
     def test_no_green_result_for_empty_refused_or_partial_reviews(self):
         for data, summary in (

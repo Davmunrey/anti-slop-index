@@ -9,6 +9,7 @@ import tempfile
 from . import verify
 
 _SHA = re.compile(r"[0-9a-f]{40}")
+_HUNK = re.compile(r"@@ -([0-9]{1,9})(?:,([0-9]{1,9}))? \+([0-9]{1,9})(?:,([0-9]{1,9}))? @@(?: .*)?\r?")
 MAX_FILES = 25
 PAGE_SIZE = 100
 
@@ -69,6 +70,59 @@ def _review_blob(get, filename, suffix, sha):
                           "Retry the review or check this file locally.")
 
 
+def _added_lines(entry):
+    """GitHub includes context lines. The CLI's parse_diff expects git diff -U0."""
+    patch = entry.get("patch")
+    additions, deletions = entry.get("additions"), entry.get("deletions")
+    if not isinstance(patch, str) or not patch or entry.get("truncated"):
+        return None
+    if type(additions) is not int or type(deletions) is not int:
+        return None
+
+    added, deleted = set(), 0
+    old = new = old_end = new_end = 0
+    hunk_start = None
+    after_line = False
+    for line in patch.removesuffix("\n").split("\n"):
+        if line.startswith("@@"):
+            header = _HUNK.fullmatch(line)
+            if not header or old != old_end or new != new_end or hunk_start == len(added) + deleted:
+                return None
+            # A context-only hunk contains no change and cannot be a complete diff.
+            hunk_start = len(added) + deleted
+            # A zero-length range starts after the named line. Other ranges start on it.
+            before, after = int(header[2] or 1), int(header[4] or 1)
+            left = int(header[1]) - int(before > 0)
+            right = int(header[3]) - int(after > 0)
+            if left < old or left - old != right - new or not (before or after):
+                return None
+            old, new = left, right
+            old_end, new_end = old + before, new + after
+            after_line = False
+        elif line.rstrip("\r") == r"\ No newline at end of file" and after_line:
+            after_line = False
+        elif line.startswith((" ", "-", "+")):
+            after_line = True
+            if line[0] != "+":
+                old += 1
+            if line[0] != "-":
+                new += 1
+            if old > old_end or new > new_end:
+                return None
+            if line[0] == "+":
+                added.add(new)
+            elif line[0] == "-":
+                deleted += 1
+        else:
+            return None
+
+    if old != old_end or new != new_end or hunk_start == len(added) + deleted:
+        return None
+    if len(added) != additions or deleted != deletions:
+        return None
+    return added
+
+
 def scan(get, number):
     """Use a repository-relative REST reader. Discard results if the PR changes during review."""
     if type(number) is not int or number < 1:
@@ -94,7 +148,18 @@ def scan(get, number):
         elif len(result["files"]) >= MAX_FILES:
             result["unscanned"] += 1
         else:
-            result["files"].append(_review_blob(get, filename, suffix, entry.get("sha")))
+            report = _review_blob(get, filename, suffix, entry.get("sha"))
+            if report["findings"]:
+                is_new = entry.get("status") == "added"
+                lines = None if is_new else _added_lines(entry)
+                for issue in report["findings"]:
+                    if is_new:
+                        issue["scope"] = "changed"
+                    elif lines is None:
+                        issue["scope"] = "unknown"
+                    else:
+                        issue["scope"] = "changed" if issue["line"] in lines else "context"
+            result["files"].append(report)
 
     if _snapshot(get(path)) != (sha, count):
         raise ValueError("Pull request changed during review. Retry on the current revision.")
