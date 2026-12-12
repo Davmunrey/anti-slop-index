@@ -7,6 +7,8 @@
     python3 scripts/check_site_browser.py google-chrome
 """
 import argparse
+from contextlib import contextmanager
+import errno
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
@@ -49,8 +51,25 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+@contextmanager
+def temporary_profile():
+    """Chrome helpers can finish flushing files after the main process exits."""
+    folder = tempfile.TemporaryDirectory()
+    try:
+        yield folder.name
+    finally:
+        for attempt in range(6):
+            try:
+                folder.cleanup()
+                break
+            except OSError as exc:
+                if exc.errno != errno.ENOTEMPTY or attempt == 5:
+                    raise
+                time.sleep(.1 * (attempt + 1))
+
+
 def check(browser):
-    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, tempfile.TemporaryDirectory() as profile:
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, temporary_profile() as profile:
         server.timeout = .25
         server.result = None
         url = f"http://127.0.0.1:{server.server_port}/tests/browser.html#report"
