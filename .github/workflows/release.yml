@@ -53,6 +53,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/cli"
           "$RUNNER_TEMP/cli/bin/python" -m pip install --no-index --no-deps bundle/assets/*.whl
           "$RUNNER_TEMP/cli/bin/slop-score" --domain writing --max-score 6 README.md
+          "$RUNNER_TEMP/cli/bin/slop-code" show | cmp - scorer/coding.md
+          "$RUNNER_TEMP/cli/bin/slop-web" show | cmp - scorer/website.md
           cd bundle/assets
           sha256sum *.html *.zip *.whl > SHA256SUMS
           sha256sum -c SHA256SUMS

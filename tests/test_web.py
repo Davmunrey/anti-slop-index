@@ -176,3 +176,13 @@ class WebInstructions(unittest.TestCase):
             verify.main.assert_called_with(["--json", "a.py", "b.js"])
         self.assertIn("verify", self.cli("--help", command=web.code_main))
         self.assertNotIn("verify", self.cli("--help"))
+
+    def test_only_code_forwards_coverage_arguments_and_exit_status(self):
+        with patch("scorer.patch_coverage.main", return_value=2) as review:
+            args = ["coverage", "--base", "main", "coverage.json"]
+            self.cli(*args, status=2)
+            review.assert_not_called()
+            self.assertEqual(web.code_main(args), 2)
+            review.assert_called_once_with(args[1:])
+        self.assertIn("coverage", self.cli("--help", command=web.code_main))
+        self.assertNotIn("coverage", self.cli("--help"))

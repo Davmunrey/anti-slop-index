@@ -5,6 +5,8 @@
 .intro .inked path{stroke-width:6}
 .intro p{max-width:36em;margin:1.4rem auto 0;color:var(--label-2);text-wrap:balance;
 font-size:clamp(1.0625rem,1.58vw,1.35rem);line-height:1.38;letter-spacing:-.025em}
+.intro p a{color:var(--label);text-decoration:underline;text-decoration-color:var(--label-2);text-underline-offset:.18em}
+.intro p a:hover{color:var(--blue)}
 .install{display:flex;justify-content:center;align-items:stretch;gap:.85rem;flex-wrap:wrap;margin-top:1.8rem}
 .primary,.command,.advance{display:inline-flex;align-items:center;justify-content:center;gap:.8rem;min-height:3.3rem;
 padding:.7rem 1.3rem;border-radius:4rem;font-weight:600;letter-spacing:-.012em}

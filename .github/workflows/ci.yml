@@ -78,6 +78,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -87,6 +88,14 @@ jobs:
           python3 -m coverage run --branch --source=scorer,scripts,evals -m unittest discover -s tests
           python3 -m coverage report --show-missing --precision=2
           python3 -m coverage json -o - | python3 tests/check_coverage.py
+      - name: Report coverage of changed Python lines in the measured modules
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 -m coverage json -o "$RUNNER_TEMP/lines.json"
+          python3 -m scorer.patch_coverage --base "$BASE_SHA" --include scorer --include scripts --include evals \
+            --exclude evals/results --exclude evals/runs "$RUNNER_TEMP/lines.json"
       - name: Check the published scoring engine and worker
         run: node tests/worker_coverage.cjs
       - name: Require more than 90% of the script bytes on each page

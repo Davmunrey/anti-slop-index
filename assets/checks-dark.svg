@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="870" height="422" viewBox="0 0 870 422" role="img" aria-labelledby="title description">
+  <title id="title">Design scores and keyboard tests on separate sets of pages</title>
+  <desc id="description">Of 54 archived pages built with the design skill, 46 scored zero. One of those dashboards failed to display its data. On four new pages, all eight keyboard tests passed in Chromium at 390 and 1440 pixels.</desc>
+  <rect width="870" height="422" fill="#111317"/>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#E9EAEC">
+    <g font-size="36" font-weight="650" letter-spacing="-1.1">
+      <text x="252" y="55">Archived pages scored zero</text>
+      <text x="252" y="267">Keyboard tests passed</text>
+    </g>
+    <g font-size="94" font-weight="700" letter-spacing="-2.5" text-anchor="end">
+      <text x="138" y="133">46</text>
+      <text x="119" y="343" fill="#8FB0FF">8</text>
+    </g>
+    <path d="M171 66l-26 72M152 276l-26 72" fill="none" stroke="#9CA2AA" stroke-width="3"/>
+    <g font-size="46" font-weight="500" letter-spacing="-2">
+      <text x="171" y="133">54</text>
+      <text x="152" y="343">8</text>
+    </g>
+    <g font-size="30" letter-spacing="-.7">
+      <text x="34" y="192">A script error left one of those pages without data.</text>
+      <text x="34" y="394">Chromium tested 4 new pages at 390 and 1440 px.</text>
+    </g>
+  </g>
+  <!-- Each filled mark is a page with a zero score. The ring marks the broken dashboard. -->
+  <g fill="#E9EAEC">
+    <rect x="254" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="286" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="318" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="350" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="382" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="414" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="446" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="478" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="510" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="542" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="574" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="606" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="638" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="670" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="702" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="734" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="766" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="798" y="79" width="23" height="17" rx="1.5"/>
+    <rect x="254" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="286" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="318" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="350" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="382" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="414" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="446" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="478" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="510" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="542" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="574" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="606" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="638" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="670" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="702" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="734" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="766" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="798" y="105" width="23" height="17" rx="1.5"/>
+    <rect x="254" y="131" width="23" height="17" rx="1.5"/>
+    <rect x="286" y="131" width="23" height="17" rx="1.5"/>
+    <rect x="318" y="131" width="23" height="17" rx="1.5"/>
+    <rect x="350" y="131" width="23" height="17" rx="1.5"/>
+    <rect x="382" y="131" width="23" height="17" rx="1.5"/>
+    <rect x="414" y="131" width="23" height="17" rx="1.5"/>
+    <rect x="446" y="131" width="23" height="17" rx="1.5"/>
+    <rect x="478" y="131" width="23" height="17" rx="1.5"/>
+    <rect x="510" y="131" width="23" height="17" rx="1.5"/>
+    <rect x="542" y="131" width="23" height="17" rx="1.5"/>
+    <rect x="574" y="131" width="23" height="17" rx="1.5" fill="none" stroke="#9CA2AA" stroke-width="2"/>
+    <rect x="606" y="131" width="23" height="17" rx="1.5" fill="none" stroke="#9CA2AA" stroke-width="2"/>
+    <rect x="638" y="131" width="23" height="17" rx="1.5" fill="none" stroke="#9CA2AA" stroke-width="2"/>
+    <rect x="670" y="131" width="23" height="17" rx="1.5" fill="none" stroke="#9CA2AA" stroke-width="2"/>
+    <rect x="702" y="131" width="23" height="17" rx="1.5" fill="none" stroke="#9CA2AA" stroke-width="2"/>
+    <rect x="734" y="131" width="23" height="17" rx="1.5" fill="none" stroke="#9CA2AA" stroke-width="2"/>
+    <rect x="766" y="131" width="23" height="17" rx="1.5" fill="none" stroke="#9CA2AA" stroke-width="2"/>
+    <rect x="798" y="131" width="23" height="17" rx="1.5" fill="none" stroke="#9CA2AA" stroke-width="2"/>
+  </g>
+  <path d="M559 127C548 124 538 130 538 139C537 148 544 153 554 153C565 153 570 146 569 137C569 130 562 125 551 126" fill="none" stroke="#E5321B" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M34 219H834" stroke="#383D46" stroke-width="2"/>
+  <!-- One pair per new page. One mark per viewport. -->
+  <g fill="#8FB0FF">
+    <g transform="translate(254 291)"><rect width="56" height="54" rx="3"/><path d="M14 28l10 10 18-22" fill="none" stroke="#111317" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g transform="translate(319 291)"><rect width="56" height="54" rx="3"/><path d="M14 28l10 10 18-22" fill="none" stroke="#111317" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g transform="translate(402 291)"><rect width="56" height="54" rx="3"/><path d="M14 28l10 10 18-22" fill="none" stroke="#111317" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g transform="translate(467 291)"><rect width="56" height="54" rx="3"/><path d="M14 28l10 10 18-22" fill="none" stroke="#111317" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g transform="translate(550 291)"><rect width="56" height="54" rx="3"/><path d="M14 28l10 10 18-22" fill="none" stroke="#111317" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g transform="translate(615 291)"><rect width="56" height="54" rx="3"/><path d="M14 28l10 10 18-22" fill="none" stroke="#111317" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g transform="translate(698 291)"><rect width="56" height="54" rx="3"/><path d="M14 28l10 10 18-22" fill="none" stroke="#111317" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g transform="translate(763 291)"><rect width="56" height="54" rx="3"/><path d="M14 28l10 10 18-22" fill="none" stroke="#111317" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </g>
+</svg>

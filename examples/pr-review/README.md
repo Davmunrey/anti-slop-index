@@ -1,16 +1,22 @@
 # Review a pull request on GitHub
 
+Copy [anti-slop.yml](anti-slop.yml) into `.github/workflows/anti-slop.yml` on your default branch. The file uses the public v0.9.0 workflow. For an immutable reference, replace the version tag with its full commit SHA after review. Your repository must allow GitHub Actions and grant the workflow the listed permissions.
+
 Open a ready-for-review PR from a branch in the same repository or push a change. For a fork, use the comment command below. The automatic job skips forks because their PR token cannot publish comments. Anti-Slop checks Python, JavaScript and TypeScript files and keeps one review comment up to date. The author of the PR, a collaborator or a maintainer can ask for another pass by posting this line in the conversation.
 
 ```text
 @anti-slop review
 ```
 
-You can also write `/anti-slop review`. These are exact commands, not account mentions. GitHub Actions posts the result as `github-actions[bot]`. There is no separate app to install. Inline review replies do not trigger it.
+You can also write `/anti-slop review`. The workflow matches standalone commands in the comment body. GitHub Actions posts the result as `github-actions[bot]`. There is no separate app to install. Inline review replies do not trigger it.
+
+[Read the review on PR #93](https://github.com/Davmunrey/anti-slop-index/pull/93#issuecomment-7662029122) · [See the automatic check on PR #94](https://github.com/Davmunrey/anti-slop-index/pull/94#issuecomment-7662040570)
 
 ## What appears in the comment
 
 Each finding links to its file and line at the reviewed commit. It includes a column, rule, explanation and suggested change. A missing tool or unreadable file gets a reason and a next step. A new review replaces the earlier comment. If the head commit changes before publication, the publisher discards the obsolete report.
+
+Findings on changed lines appear first. The review groups findings elsewhere in the file separately. If the patch is missing or incomplete, affected findings stay visible in a separate group. A changed line can still contain an older problem.
 
 The bot checks the full contents of up to 25 supported files from the first 100 changes. It counts deletions, unsupported files and changes beyond those limits separately. Files over 2 MiB are incomplete. It displays the first 12 findings and four incomplete files. Use `slop-code verify -- PATH...` locally for the full list.
 

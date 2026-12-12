@@ -1,0 +1,16 @@
+name: Review code with Anti-Slop
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  review:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: Davmunrey/anti-slop-index/.github/workflows/review.yml@v0.9.0

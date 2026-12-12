@@ -4,6 +4,12 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+## 0.9.0 (2026-12-13)
+
+- [GitHub PR reviews](examples/pr-review/) point to the file, line, column and rule. A separate job updates one comment and groups findings by location in the patch. The CLI reports changed Python lines missing from a coverage.py run. Use the command on fork PRs.
+- [Project guides](examples/project-guides/) for building a website and reviewing code with an agent. The local verifier uses Ruff and Oxlint. It reports findings separately from files it could not read or check.
+- [Four working pages](evals/results/2026-12-13-web-build/) and eight keyboard journeys. A new illustrated README shows the two tasks and the limits of a zero score.
+
 ## 0.8.0 (2026-12-13)
 
 - [Choose a library by task](index/LIBRARIES.md). Reviews of Playwright, Doc Detective and NVIDIA SkillEvaluator bring the total to 352 entries.
