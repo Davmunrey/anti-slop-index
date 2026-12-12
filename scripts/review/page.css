@@ -1,0 +1,72 @@
+.wrap{max-width:84rem}
+.intro{padding:2.2rem 0 2rem}
+h1{font-size:clamp(2rem,4vw,3rem);line-height:1.13;letter-spacing:-.04em;font-weight:650;margin-bottom:.6rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+button,input,select{font:inherit;color:var(--ink);background:var(--paper);min-width:0}
+button{color:var(--blue);border:none;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:.18em}
+button:hover{text-decoration-thickness:2px}
+button:disabled{opacity:.55;cursor:default}
+.work{display:grid;grid-template-columns:1.18fr 1fr;gap:clamp(1.7rem,4vw,4rem);align-items:start}
+.left,.right{min-width:0;border-top:2px solid var(--ink)}
+.bar,.sheet-foot,.tabs,.buttons,#searchBox{display:flex;align-items:center;gap:.45rem 1rem;flex-wrap:wrap;font-size:.925rem}
+.bar{min-height:4rem;padding:.7rem 0}
+.bar label,h2{font-weight:650;font-size:1.1rem;letter-spacing:-.015em;margin:0}
+select,input{padding:.35rem .5rem;border:1px solid var(--grey);border-radius:2px;max-width:100%;font-size:1rem}
+select{max-width:75%}
+#sample,.summary output,.sheet-foot button{margin-left:auto}
+.sheet{border:1px solid var(--grey);border-radius:2px}
+.sheet:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.editor{position:relative}
+#draft,#marks{display:block;width:100%;height:clamp(16rem,39vh,32rem);margin:0;padding:1.1rem 1.15rem;
+border:0;outline:none;font:1.075rem/1.82 var(--text);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;
+letter-spacing:normal;word-spacing:normal;text-align:start;overflow:auto;resize:none}
+#draft{position:relative;background:transparent;color:var(--ink);border-radius:0}
+#marks{max-width:100%;position:absolute;inset:0;pointer-events:none;color:transparent;overflow:hidden}
+mark{color:transparent;background:var(--strike) no-repeat 0 100%/100% 2px}
+.sheet-foot{padding:.55rem 1.15rem;border-top:1px solid var(--rule);font-size:.875rem}
+.sheet-foot span,.summary output,.qty,#delta{font-variant-numeric:tabular-nums}
+.buttons{margin:1rem 0 .7rem}
+.primary{padding:.52rem .9rem;background:var(--ink);color:var(--paper);border-radius:2px;text-decoration:none;font-weight:550}
+.primary:hover:not(:disabled){text-decoration:underline}
+#privacy{max-width:62ch}
+#alert,.id{color:var(--red-text)}
+.tabs{border-block:1px solid var(--rule);gap:1.35rem}
+.tabs button{padding:.65rem 0;text-decoration:none;border-bottom:2px solid transparent}
+.tabs button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:600}
+.tabs button:hover{text-decoration:underline}
+#delta{margin:0 0 .7rem;font-size:.92rem}
+#searchBox{margin:.8rem 0}
+#search{flex:1}
+#list{max-height:clamp(20rem,51vh,38rem);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere}
+#list details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;font-weight:600;padding:.75rem 0}
+#list summary{font-size:.95rem;font-weight:550}
+#list summary:focus-visible{outline-offset:-2px}
+#list summary::marker{color:var(--grey)}
+.id{margin-right:.5rem;font:500 .84rem var(--mono)}
+.qty{float:right;padding-left:.5rem;font-size:.85rem;font-weight:450}
+.body{padding:0 .7rem 1.1rem 1.15rem;font-size:.925rem}
+.body p{margin-top:.65rem}
+.body button{display:block;text-align:start;max-width:100%;padding:.28rem .12rem}
+.body code{white-space:pre-wrap}
+.body .small{line-height:1.65}
+.body a{display:inline-block;margin-top:.55rem}
+#list>p{padding:1rem 0}
+.guide{margin:2.3rem 0 1rem;border-block:1px solid var(--rule)}
+.guide p{max-width:77ch;font-size:.94rem}
+.guide p:last-child{padding-bottom:1rem}
+@media(min-width:54rem){#quickScore{display:none}.left{position:sticky;top:.7rem}}
+@media(max-width:53.99rem){
+.work{grid-template-columns:minmax(0,1fr)}
+.intro{padding:1.5rem 0}
+#draft,#marks{height:15rem;padding:.75rem;font-size:1rem}
+#list{max-height:none;overflow:visible}
+.bar{gap:.5rem}
+button,.body button{min-height:2.4rem}
+#sample{margin-left:0}
+.mast nav{align-items:center}
+.tabs{gap:1rem}
+}
+@media(forced-colors:active){#marks{display:none}.sheet:focus-within{outline-color:Highlight}}
+.rule-links{display:flex;align-items:baseline;gap:1.2rem;flex-wrap:wrap}
+#card{font-weight:600}
