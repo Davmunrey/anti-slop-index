@@ -9,15 +9,25 @@
 [![Latest release](https://img.shields.io/github/v/release/Davmunrey/anti-slop-index?style=flat-square&label=release&labelColor=6B7078&color=474C54)](https://github.com/Davmunrey/anti-slop-index/releases/latest)
 [![License: CC BY 4.0 for the content, Apache 2.0 for the code](https://img.shields.io/badge/license-CC%20BY%204.0%20%2B%20Apache%202.0-474C54?style=flat-square&labelColor=6B7078)](#license-and-credit)
 
-**An offline editor for AI drafts, nine skills for your assistant and an annotated index of tools.** Check prose in 32 languages, code, interface markup, prompts and more.
+**Find filler in an AI draft and check what survives the edit.** Review prose in 32 languages, code, interface markup and prompts. The editor runs in your browser and leaves each change to you.
 
-[Review a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Copy a skill](https://davmunrey.github.io/anti-slop-index/skills/) · [Find a repository](https://davmunrey.github.io/anti-slop-index/directory/#index) · [Compare replies blind](https://davmunrey.github.io/anti-slop-index/compare/)
+[Check a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Get the nine skills](https://davmunrey.github.io/anti-slop-index/skills/) · [Find a repository](https://davmunrey.github.io/anti-slop-index/directory/#index) · [Compare replies blind](https://davmunrey.github.io/anti-slop-index/compare/)
 
 | Draft | Edit |
 | --- | --- |
 | ~~In today’s fast-paced world, every second counts.~~ Search now takes 80 ms, down from 420 ms. | Search now takes 80 ms, down from 420 ms. |
 
-[Try the example](https://davmunrey.github.io/anti-slop-index/review/#demo-writing). The homepage uses hand-edited examples. In your own draft, an underline marks a pattern to review. Read the whole sentence before making a cut. Share a score card or a [rule link](https://davmunrey.github.io/anti-slop-index/review/#W006) without sending your draft. A score measures patterns. It cannot tell who wrote a passage.
+[Try the example](https://davmunrey.github.io/anti-slop-index/review/#demo-writing). The homepage uses hand-edited examples. In your own draft, read the whole sentence before cutting an underlined phrase. You can share scores without sharing the draft.
+
+## Check your README
+
+Run this from your project folder with [uv](https://docs.astral.sh/uv/) installed. The first run downloads the scorer. Your file stays on your machine.
+
+```sh
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.6.0 slop-score README.md
+```
+
+[Two READMEs score zero. Which one would you use?](examples/readme-review/) · [Check changed lines on pull requests](examples/readme-review/readme-review.yml)
 
 To work offline, download [the standalone HTML file](docs/review/index.html) and open it in your browser. The editor runs without a server or API key.
 
@@ -152,7 +162,7 @@ The obvious project is to copy every anti-slop prompt on GitHub into one reposit
 
 So the project links to the sources with a verdict on each, distils one short skill per area from the rules that several independent sources agree on, and measures what the skills change.
 
-Claude agents did the reading, directed by the maintainer, and cloned and ran nothing. A project about generic AI output that was written with an AI model owes its readers that disclosure, and a way to check the work: the [reading notes](research/) are published, the scorer runs on every document here in CI, and a wrong verdict is a bug you can [report](https://github.com/Davmunrey/anti-slop-index/issues/new?template=dispute-verdict.yml).
+The maintainer directed AI agents to read the listed projects. The reviews describe the files and published evidence. A link in the index does not mean we ran the software. A project about generic AI output that was written with an AI model owes its readers that disclosure, and a way to check the work: the [reading notes](research/) are published, the scorer runs on every document here in CI, and a wrong verdict is a bug you can [report](https://github.com/Davmunrey/anti-slop-index/issues/new?template=dispute-verdict.yml).
 
 ## Contribute
 

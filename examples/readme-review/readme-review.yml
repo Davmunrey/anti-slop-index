@@ -1,0 +1,25 @@
+# Copy this file to .github/workflows/readme-review.yml in your project.
+# SPDX-License-Identifier: Apache-2.0
+name: Review README changes
+on:
+  pull_request:
+    paths:
+      - README.md
+
+permissions:
+  contents: read
+
+jobs:
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Review added and changed lines
+        if: hashFiles('README.md') != ''
+        uses: Davmunrey/anti-slop-index@664a59f180ad769502201a08489c586c41b58021 # v0.6.0
+        with:
+          paths: README.md
+          changed-since: ${{ github.event.pull_request.base.sha }}
