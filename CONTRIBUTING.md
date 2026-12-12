@@ -13,6 +13,8 @@ python3 scripts/validate.py
 python3 -m unittest discover -s tests
 ```
 
+CI also [measures coverage](tests/README.md) for each Python module, page script and worker file.
+
 Keep the checklist sections that apply to your change. If a check did not run, leave it unticked and explain why. Use invented examples in public reports. Remove private drafts, personal details and credentials from logs and attachments. Report harmful instructions or vulnerabilities [privately](SECURITY.md#report-a-problem).
 
 ## Add a repository to the index

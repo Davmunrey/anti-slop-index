@@ -1,0 +1,387 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+// Optional. From the project root with playwright-core available to Node and Chromium installed:
+//   CHROMIUM=/path/to/chromium node tests/browser_coverage.cjs [--baseline]
+// Each page's V8 ranges cover offsets in its exact inline JavaScript, including comments and
+// whitespace. An inner range overrides outer ranges. Union the executed offsets across visits,
+// then divide covered UTF-8 bytes by all inline script bytes. This is not branch or line coverage.
+// Set GAPS=1 for unexecuted excerpts. The interactive run requires more than 90% on each page.
+// JSON payloads and the review Web Worker (a blob built from JSON) are outside the page targets.
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright-core');
+
+const origin = 'https://davmunrey.github.io/anti-slop-index/';
+const pages = new Map();
+for (const name of ['home', 'directory', 'skills', 'review', 'compare']) {
+  const part = name === 'home' ? '' : name + '/';
+  const html = fs.readFileSync(path.join('docs', part, 'index.html'), 'utf8');
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(([, attrs]) => !attrs.includes('application/json'));
+  assert.equal(scripts.length, 1, 'Expected one page script in ' + name);
+  const source = scripts[0][2];
+  pages.set(name, { url: origin + part, html, source, hits: new Uint8Array(source.length), seen: false });
+}
+
+function collect(scripts) {
+  for (const script of scripts) {
+    const page = [...pages.values()].find(x => x.source === script.source);
+    if (!page) continue;
+    page.seen = true;
+    const mask = new Uint8Array(script.source.length);
+    const ranges = script.functions.flatMap(fn => fn.ranges)
+      .sort((a, b) => a.startOffset - b.startOffset || b.endOffset - a.endOffset);
+    for (const r of ranges) mask.fill(r.count > 0 ? 1 : 0, r.startOffset, r.endOffset);
+    for (let i = 0; i < mask.length; i++) page.hits[i] |= mask[i];
+  }
+}
+
+function report() {
+  let total = 0, covered = 0;
+  const below = [];
+  const print = (name, hits, count) => console.log(name, hits + '/' + count, (hits / count * 100).toFixed(2) + '%');
+  for (const [name, { source, hits, seen }] of pages) {
+    assert(seen, 'Missing coverage for ' + name);
+    let used = 0;
+    for (let i = 0; i < hits.length;) {
+      const flag = hits[i], start = i;
+      while (i < hits.length && hits[i] === flag) i++;
+      const part = source.slice(start, i);
+      if (flag) used += Buffer.byteLength(part);
+      else if (process.env.GAPS && part.trim()) {
+        console.log('  ', name, source.slice(0, start).split('\n').length, part.trim().slice(0, 100));
+      }
+    }
+    const size = Buffer.byteLength(source);
+    print(name, used, size);
+    if (used * 10 <= size * 9) below.push(name);
+    total += size;
+    covered += used;
+  }
+  print('All page scripts', covered, total);
+  if (!process.argv.includes('--baseline')) assert.deepEqual(below, [], 'At or below 90% on ' + below.join(', '));
+}
+
+const errors = [];
+async function visit(browser, name, test, hash = '', options = {}) {
+  const page = await browser.newPage({ reducedMotion: 'reduce', ...options });
+  page.on('pageerror', e => errors.push(e.message));
+  page.setDefaultTimeout(10000);
+  await page.route('**/*', route => {
+    const fixture = [...pages.values()].find(x => x.url === route.request().url().split(/[?#]/)[0]);
+    return fixture ? route.fulfill({ contentType: 'text/html; charset=utf-8', body: fixture.html }) : route.abort();
+  });
+  await page.coverage.startJSCoverage({ resetOnNavigation: false });
+  await page.goto(pages.get(name).url + hash);
+  if (test) await test(page);
+  collect(await page.coverage.stopJSCoverage());
+  await page.close();
+}
+
+async function main() {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
+  try {
+    for (const name of pages.keys()) await visit(browser, name);
+    if (!process.argv.includes('--baseline')) await exercise(browser);
+    assert.deepEqual(errors, []);
+    report();
+  } finally { await browser.close(); }
+}
+
+async function clipboard(page, enabled) {
+  // Avoid writing to a system clipboard. Each context gets its own test value.
+  await page.evaluate(on => Object.defineProperty(navigator, 'clipboard', {
+    configurable: true, value: on ? { writeText: async text => { window.copied = text; } } : null,
+  }), enabled);
+}
+
+async function download(page, selector) {
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click(selector)]);
+  return fs.readFileSync(await file.path(), 'utf8');
+}
+
+async function home(p) {
+  await clipboard(p, true);
+  await p.click('.command');
+  assert.match(await p.evaluate(() => window.copied), /npx skills add/);
+  await clipboard(p, false);
+  await p.click('.command');
+  assert.match(await p.inputValue('#install-state input'), /anti-slop-index/);
+  await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await p.waitForSelector('.advance[aria-pressed=true]');
+  await p.evaluate(() => scrollTo(0, 0));
+  await p.waitForSelector('.advance[aria-pressed=false]');
+  for (const button of await p.locator('.modes button').all()) {
+    await button.click();
+    await p.click('.advance');
+    await p.click('.advance');
+    assert.equal(await button.getAttribute('aria-pressed'), 'true');
+  }
+  await p.click('#start');
+  const draft = p.frameLocator('#preview iframe').locator('#draft');
+  assert.equal(await draft.inputValue(), '');
+  await p.click('#preview button');
+  await p.click('.try-edit:visible');
+  await p.frameLocator('#preview iframe').locator('#pin:enabled').waitFor();
+  assert(await draft.inputValue());
+  await draft.press('Escape');
+  await p.waitForSelector('#preview', { state: 'hidden' });
+}
+
+async function skills(p) {
+  await clipboard(p, true);
+  const choice = p.locator('a[href="#skill-design"]');
+  await choice.click();
+  const toggle = p.locator('#skill-design button');
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  await toggle.click();
+  await p.click('#sp-copy');
+  assert.match(await p.evaluate(() => window.copied), /CC BY 4.0/);
+  assert.equal(await download(p, '#sp-download'), fs.readFileSync('skills/anti-slop-design/SKILL.md', 'utf8'));
+  await p.setViewportSize({ width: 375, height: 800 });
+  await p.selectOption('#sp-pick', 'skill-code');
+  await clipboard(p, false);
+  await p.click('#sp-share');
+  assert.equal(await p.inputValue('#sp-fallback textarea'), origin + 'skills/#skill-code');
+  await p.goBack();
+  await p.waitForSelector('#skill-design:visible');
+}
+
+async function directory(p) {
+  await clipboard(p, true);
+  const visible = p.locator('.entry:visible');
+  const total = await visible.count();
+  await p.click('#saved');
+  assert.match(await p.innerText('#empty-title'), /No bookmarks/);
+  await p.click('#recover');
+  await p.click('#recent');
+  assert.equal(await visible.count(), Number(await p.getAttribute('#recent', 'data-count')));
+  await p.click('#everything');
+  await p.keyboard.press('Alt+/');
+  await p.keyboard.type('tabler');
+  await p.keyboard.press('Enter');
+  const hits = await visible.count();
+  assert(hits > 0 && hits < total);
+  await p.selectOption('#order', 'stars');
+  await p.selectOption('#area', 'writing');
+  assert.equal(await visible.count(), 0);
+  await p.click('#recover');
+  assert.equal(await visible.count(), hits);
+  await p.goBack();
+  await p.waitForSelector('#recover');
+  await p.goForward();
+  await visible.first().waitFor();
+  await p.click('#share');
+  assert.equal(await p.evaluate(() => window.copied), p.url());
+  await p.selectOption('#order', 'name');
+  await visible.first().locator('.save').click();
+  await p.click('#saved');
+  assert.equal(await visible.count(), 1);
+  assert.match(await download(p, '#export'), /CC BY 4.0/);
+  await p.locator('.areas a:visible').first().click();
+  await p.locator('.back:visible').first().click();
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'q');
+  await visible.first().locator('.save').click();
+  assert.equal(await p.innerText('#saved-count'), '0');
+  await p.click('#reset');
+  await p.click('#more summary');
+  await p.selectOption('#language', 'es');
+  await p.selectOption('#kind', 'skill');
+  assert(await visible.count());
+  await p.fill('#q', 'unknownword123456');
+  assert.equal(await p.innerText('#recover'), 'Clear search');
+  await p.click('#recover');
+  assert.equal(await p.inputValue('#language'), 'es');
+  await p.selectOption('#area', 'writing');
+  await p.selectOption('#kind', 'css-framework');
+  await p.click('#recover');
+  await p.click('#open-all');
+  assert.equal(await p.locator('.entry details[open]').count(), total);
+  await p.click('#open-all');
+  await clipboard(p, false);
+  await p.click('#share');
+  assert.equal(await p.inputValue('#share-link input'), origin + 'directory/#index');
+  await p.goto(origin + 'directory/#license');
+  await p.waitForSelector('#license[open]');
+}
+
+async function compare(p) {
+  await clipboard(p, true);
+  const textOnly = await p.evaluate(() => JSON.parse(document.getElementById('data').textContent)
+    .pairs.filter(pair => pair.area === 'chat-style').every(pair => pair.replies.every(r => r.kind === 'text')));
+  assert(textOnly, 'The fixture must only contain text replies');
+  await p.click('#select-all');
+  assert(await p.isDisabled('#start'));
+  // Use only archived text replies. Do not execute code in generated page examples.
+  await p.check('#areas-pick [value="chat-style"]');
+  await p.fill('#name', 'Reviewer');
+  await p.click('#start');
+  await p.check('#source');
+  assert(await p.isVisible('#reply-A pre.source'));
+  await p.uncheck('#source');
+  await p.check('#stack');
+  await p.uncheck('#stack');
+  await p.click('#jump-vote');
+  await p.keyboard.press('Space');
+  await p.fill('#why', 'Shorter, clearer.');
+  await p.keyboard.press('Alt+Shift+n');
+  assert.match(await p.innerText('#where'), /Pair 1 /);
+  await p.click('#clear-choice');
+  assert.match(await p.innerText('#vote-status'), /reason stays/);
+  await p.check('input[value=B]');
+  await p.keyboard.press('Alt+Shift+n');
+  assert.match(await p.innerText('#where'), /Pair 2 /);
+  await p.keyboard.press('Alt+Shift+p');
+  await p.keyboard.press('Alt+Shift+v');
+  assert(await p.isChecked('input[value=B]'));
+  await p.click('#view-answers');
+  const csv = await p.inputValue('#answers');
+  assert.match(csv, /"Reviewer".*"B","Shorter, clearer."/);
+  assert.equal(await download(p, '#download'), csv);
+  await p.click('#copy');
+  assert.equal(await p.evaluate(() => window.copied), csv);
+  await p.click('#back-to-pairs');
+  await p.click('#back-to-intro');
+  await p.click('#to-done');
+  await clipboard(p, false);
+  await p.click('#copy');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'answers');
+  await p.click('#back-to-pairs');
+  await p.click('#next');
+  const pairs = await p.locator('#review-pair option').count();
+  for (let i = 1; i < pairs; i++) {
+    await p.check('input[value=none]');
+    await p.click('#next');
+  }
+  assert(await p.isVisible('#done'));
+  await p.click('#clear');
+  await p.click('#clear');
+  assert.equal(await p.inputValue('#name'), '');
+}
+
+async function review(p) {
+  const ready = () => p.waitForSelector('#export:enabled');
+  p.on('dialog', dialog => dialog.accept());
+  await clipboard(p, true);
+  await ready();
+  await p.click('#previewEdit');
+  assert(await p.isVisible('#revision'));
+  await p.click('#previewEdit');
+  await p.click('#card');
+  await p.click('.share-proof .copy');
+  assert.match(await p.evaluate(() => window.copied), /Draft score/);
+  await p.click('.share-proof button[autofocus]');
+  await p.click('#pin');
+  await p.click('#diff');
+  assert.match(await p.innerText('#list'), /No change/);
+  await p.click('#catalog');
+  await p.fill('#search', 'W003');
+  const rule = p.locator('[data-id="W003"]');
+  await rule.locator('summary').click();
+  await rule.locator('.rule-links button').click();
+  assert.match(await p.evaluate(() => window.copied), /review\/#W003$/);
+  await rule.locator('.rule-links a').click();
+  await p.waitForURL(/#W003$/);
+  await p.waitForFunction(() => document.activeElement.tagName === 'SUMMARY');
+  const draft = 'Cafe\u0301. In conclusion, let us delve into this rich tapestry.\n';
+  await p.fill('#draft', draft);
+  await ready();
+  await p.click('#hits');
+  const first = p.locator('#list details').first();
+  if (!await first.locator('.body').isVisible()) {
+    await first.locator('summary').click();
+  }
+  await first.locator('.body > button').first().click();
+  const text = await p.locator('#draft').evaluate(el => {
+    const { selectionStart, selectionEnd } = el;
+    el.setSelectionRange(selectionStart, selectionStart);
+    el.click();
+    return el.value.slice(selectionStart, selectionEnd);
+  });
+  assert(text && draft.includes(text));
+  await p.click('#diff');
+  assert.match(await p.innerText('#list'), /→/);
+  const report = JSON.parse(await download(p, '#export'));
+  assert(report.baseline && report.draft.rules.length);
+  assert(!JSON.stringify(report).includes('tapestry'));
+  await clipboard(p, false);
+  await p.click('#card');
+  await p.click('.share-proof .copy');
+  assert.match(await p.inputValue('.share-proof textarea'), /Before.*\nAfter/);
+  await p.keyboard.press('Escape');
+  await p.selectOption('#domain', 'code');
+  await ready();
+  assert.match(await p.innerText('#delta'), /lines?/);
+  await p.click('#card');
+  assert.match(await p.getAttribute('.share-proof img', 'alt'), /nonblank lines/);
+  await p.keyboard.press('Escape');
+  await p.click('#restore');
+  await ready();
+  await p.click('#diff');
+  await p.click('#drop');
+  await ready();
+  await p.click('#clear');
+  await ready();
+  assert.equal(await p.inputValue('#draft'), '');
+  await p.click('#sample');
+  await ready();
+  await p.selectOption('#domain', 'writing-es');
+  await ready();
+  const file = (name, value) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(value) });
+  for (const [bad, expected] of [
+    [file('data.csv', 'x'), /Choose one/],
+    [file('binary.txt', [255]), /UTF-8/],
+    [file('empty.md', ' '), /no text/],
+    [file('too-long.mdx', 'x'.repeat(100001)), /shorter/],
+  ]) {
+    await p.setInputFiles('#localFile', bad);
+    await p.waitForFunction(() => document.getElementById('fileAlert').textContent);
+    assert.match(await p.innerText('#fileAlert'), expected);
+  }
+  const [picker] = await Promise.all([p.waitForEvent('filechooser'), p.click('#openFile')]);
+  await picker.setFiles(file('short.md', 'One\r\nTwo'));
+  await p.waitForFunction(() => document.querySelector('#draft').value === 'One\nTwo');
+  await ready();
+  const data = await p.evaluateHandle(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(['Dropped text'], 'note.txt'));
+    return transfer;
+  });
+  for (const type of ['dragover', 'dragleave', 'drop']) {
+    await p.dispatchEvent('#draft', type, { dataTransfer: data });
+  }
+  await p.waitForFunction(() => document.querySelector('#draft').value === 'Dropped text');
+  await ready();
+  await p.fill('#draft', 'x'.repeat(100001));
+  assert.match(await p.innerText('#alert'), /100,000/);
+}
+
+async function exercise(browser) {
+  await visit(browser, 'home', home, '', { reducedMotion: 'no-preference', viewport: { width: 1050, height: 540 } });
+  await visit(browser, 'directory', directory);
+  await visit(browser, 'directory', async p => {
+    await p.addInitScript(() => Object.defineProperty(window, 'localStorage', {
+      get: () => { throw new DOMException('Denied', 'SecurityError'); },
+    }));
+    await p.reload();
+    await p.locator('.entry:visible .save').first().click();
+    assert.match(await p.innerText('#storage-note'), /unavailable/);
+    assert.equal(await p.innerText('#saved-count'), '1');
+  }, '#index?kind=unknown&license=MIT');
+  await visit(browser, 'skills', skills);
+  await visit(browser, 'compare', compare);
+  await visit(browser, 'review', review);
+  await visit(browser, 'review', async p => {
+    await p.waitForSelector('[data-id="W003"][open]');
+    assert.equal(await p.inputValue('#search'), 'W003');
+  }, '#W003');
+  const redirects = [['#skills', 'skills/#skills'], ['#scorer', 'review/'], ['#index', 'directory/#index']];
+  for (const [hash, dest] of redirects) {
+    await visit(browser, 'home', p => p.waitForURL(origin + dest), hash);
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

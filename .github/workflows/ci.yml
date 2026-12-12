@@ -70,6 +70,32 @@ jobs:
           publish_status 3.9 "$PY39"
           publish_status 3.x "$CURRENT"
 
+  coverage:
+    name: Python lines and branches, browser and worker scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Require more than 90% of lines and branches in each Python module
+        run: |
+          python3 -m pip install --only-binary=:all: coverage==7.10.7
+          python3 -m coverage run --branch --source=scorer,scripts,evals -m unittest discover -s tests
+          python3 -m coverage report --show-missing --precision=2
+          python3 -m coverage json -o - | python3 tests/check_coverage.py
+      - name: Check the published scoring engine and worker
+        run: node tests/worker_coverage.cjs
+      - name: Require more than 90% of the script bytes on each page
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.62.1
+          export NODE_PATH="$RUNNER_TEMP/ui/node_modules"
+          export CHROMIUM="$(command -v google-chrome)"
+          node tests/browser_coverage.cjs
+
   browser:
     name: Site in ${{ matrix.browser }}
     runs-on: ubuntu-latest
