@@ -6,7 +6,7 @@ Charts left on library defaults or crowded with decoration, and diagrams that ar
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md), [`dataviz.json`](../scorer/rules/dataviz.json)
 
-23 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
+27 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -68,6 +68,14 @@ Skill and command line tool that turns a plan or a codebase into a diagram, with
 
 Our verdict: Strong validation. Its default look, dark with cyan and one monospace font throughout, is what two other entries list as the main tell of a generated diagram.
 
+### [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid)
+
+tool · evidence: tests · license: MIT · 91.4k stars
+
+Mermaid turns text into diagrams and lets a flowchart carry a visible title and a separate description for assistive technology.
+
+Our verdict: Use accTitle to name the decision and accDescr to explain where each branch leads, including the path taken when a step fails.
+
 ### [anthropics/knowledge-work-plugins: data-visualization](https://github.com/anthropics/knowledge-work-plugins/tree/HEAD/data/skills/data-visualization)
 
 skill · license: Apache-2.0 · 37.7k stars
@@ -75,6 +83,14 @@ skill · license: Apache-2.0 · 37.7k stars
 Anthropic's data-visualization skill in its data plugin: chart choice by relationship, design rules, an accessibility section and matplotlib, seaborn and Plotly code.
 
 Our verdict: Sound rules on titles, sorting and zero baselines, but it calls seaborn's default red-and-green palette colour-blind friendly, and the sibling create-viz skill suggests dual axes.
+
+### [observablehq/plot](https://github.com/observablehq/plot)
+
+tool · evidence: tests · license: ISC · 5.5k stars
+
+Observable Plot builds charts from layers of marks and lets authors label the whole figure or individual points.
+
+Our verdict: Give the trend in ariaDescription, label the turning point directly and use ariaHidden on decorative marks so readers can skip the grid.
 
 ### [clauswilke/dataviz](https://github.com/clauswilke/dataviz)
 
@@ -91,6 +107,14 @@ field-guide · evidence: examples · license: MIT · 3.4k stars
 The FT's Visual Vocabulary: a chart chooser that groups chart types by the relationship they show, such as deviation, ranking or change over time, with reading links.
 
 Our verdict: A good check against reaching for the library's default bar or pie. It is a chooser, not a list of tells, and says nothing on styling defaults.
+
+### [carbon-design-system/carbon-charts](https://github.com/carbon-design-system/carbon-charts)
+
+tool · evidence: tests · license: Apache-2.0 · 1.1k stars
+
+Carbon Charts gives dashboard readers a toolbar for switching from a graph to its data table and downloading the values as CSV.
+
+Our verdict: Keep the table action when you trim the toolbar for mobile so readers can compare exact values without hovering over tiny marks.
 
 ### [Sleepy-Avacado/FigGenie-paper-diagram-skill: figgenie-paper-diagram](https://github.com/Sleepy-Avacado/FigGenie-paper-diagram-skill/tree/HEAD/skills/figgenie-paper-diagram)
 
@@ -115,6 +139,14 @@ skill · evidence: examples · license: MIT · 250 stars
 A Tufte-style chart skill with 22 universal rules and per-library code patterns for finding defaults in Recharts, ECharts, Chart.js, matplotlib, Plotly and D3.
 
 Our verdict: Code patterns such as <Legend /> and <CartesianGrid /> make defaults easy to find. It swaps one default for a fixed house look and cites an unsourced 40% figure.
+
+### [visa/visa-chart-components](https://github.com/visa/visa-chart-components)
+
+tool · evidence: tests · license: MIT · 187 stars
+
+Visa Chart Components pairs interactive charts with keyboard navigation and separate fields for a short summary and a longer description.
+
+Our verdict: Both fields start empty, so put the main comparison in the summary and use the longer text to explain outliers or missing data.
 
 ### [z3tt/dataviz-skills](https://github.com/z3tt/dataviz-skills)
 

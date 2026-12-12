@@ -1,0 +1,20 @@
+{
+  "repo": "adobe/leonardo",
+  "domain": "shipping",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Adobe Leonardo builds color scales from a chosen background, key colors and target contrast ratios.",
+  "verdict": "Recalculate the palette against the actual surface in each theme, since a text color that works on white can lose contrast on a tinted panel.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 2219,
+    "pushed": "2026-07-08",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

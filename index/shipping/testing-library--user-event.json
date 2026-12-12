@@ -1,0 +1,20 @@
+{
+  "repo": "testing-library/user-event",
+  "domain": "shipping",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Testing Library user-event simulates keyboard input, including how Tab and Shift+Tab move focus through a form.",
+  "verdict": "Test which control receives focus after a radio group, then check the visible focus ring in a browser because the simulation only tracks focus.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 2347,
+    "pushed": "2026-12-10",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

@@ -6,7 +6,7 @@ The component libraries, CSS frameworks, design systems, icon sets and typefaces
 
 [All areas](README.md)
 
-61 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
+64 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -191,6 +191,16 @@ React component system, now v3, built on Ark UI and styled through recipes and d
 Our verdict: Matches two tells by default: Inter for headings and body, and a zinc grey scale with near-black solid buttons. Radius stays small (4px buttons, 6px cards) and cards are outlined, not shadowed.
 
 To make it yours: Override tokens.fonts.heading and tokens.fonts.body, replace the gray scale in tokens.colors, and set the globalCss html colorPalette to your brand palette so solid buttons stop being near-black.
+
+### [floating-ui/floating-ui](https://github.com/floating-ui/floating-ui)
+
+ui-library · evidence: tests · license: MIT · 32.9k stars
+
+Floating UI positions menus and tooltips near their triggers and offers React components to manage keyboard focus.
+
+Our verdict: Use flip to try another side when the menu runs out of room and shift to keep the last few pixels inside the viewport.
+
+To make it yours: Set offset() to the gap between your controls and pass the page gutter as padding to shift() so menus line up with the rest of the layout.
 
 ### [mantinedev/mantine](https://github.com/mantinedev/mantine)
 
@@ -584,6 +594,16 @@ Our verdict: Wider range than most kits (texture, neumorph, dither), but its hal
 
 To make it yours: Replace RIM_BLOB_GRADIENTS in halo-badge.tsx and its halo siblings with two brand hues, and drop backdrop-blur on opaque surfaces. Start with texture-card, the neumorph pieces and minimal-card.
 
+### [gpbl/react-day-picker](https://github.com/gpbl/react-day-picker)
+
+ui-library · evidence: tests · license: MIT · 6.9k stars
+
+React DayPicker renders a calendar with localized labels and moves keyboard focus past disabled or hidden dates.
+
+Our verdict: Test a booking form with a fully booked weekend to check that the next arrow press takes the reader from Friday to Monday.
+
+To make it yours: Replace the default blue in --rdp-accent-color and set --rdp-day_button-border-radius to match your form controls.
+
 ### [sakofchit/system.css](https://github.com/sakofchit/system.css)
 
 css-framework · evidence: examples · license: MIT · 4.0k stars
@@ -603,6 +623,16 @@ Copy-and-paste React components for dashboards and charts, built on Radix UI, Re
 Our verdict: Restrained dashboard defaults: blue-500, gray, rounded-md, shadow-xs, no gradients. There are no tokens, so blue and gray are hard-coded in every file. Last push was October 2025.
 
 To make it yours: Change the blue classes in utils/focusRing.ts, utils/focusInput.ts and each component's primary variant to your brand scale, and reorder utils/chartColors.ts so your brand colour is the first series.
+
+### [KittyGiraudel/a11y-dialog](https://github.com/KittyGiraudel/a11y-dialog)
+
+ui-library · evidence: tests · license: MIT · 2.5k stars
+
+A11y Dialog manages modal dialogs in plain HTML, keeps keyboard focus inside the open dialog and restores it when the dialog closes.
+
+Our verdict: The nested dialog tests verify that Escape closes only the top dialog, which matters when a form opens a second confirmation prompt.
+
+To make it yours: Style the panel with your own spacing and give the [data-a11y-dialog-hide] button a visible focus ring that stands out against the panel.
 
 ### [chakra-ui/park-ui](https://github.com/chakra-ui/park-ui)
 

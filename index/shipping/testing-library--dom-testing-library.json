@@ -1,0 +1,20 @@
+{
+  "repo": "testing-library/dom-testing-library",
+  "domain": "shipping",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "DOM Testing Library finds controls by role and accessible name, excluding hidden elements by default.",
+  "verdict": "Query the Save button by role and accessible name so the test fails if a redesign leaves an unlabeled icon in its place.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 3348,
+    "pushed": "2026-09-15",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

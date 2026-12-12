@@ -1,0 +1,21 @@
+{
+  "repo": "floating-ui/floating-ui",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Floating UI positions menus and tooltips near their triggers and offers React components to manage keyboard focus.",
+  "verdict": "Use flip to try another side when the menu runs out of room and shift to keep the last few pixels inside the viewport.",
+  "make_it_yours": "Set offset() to the gap between your controls and pass the page gutter as padding to shift() so menus line up with the rest of the layout.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 32948,
+    "pushed": "2026-11-12",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

@@ -6,7 +6,7 @@ READMEs and guides that read as generated: a wall of badges, emoji on every head
 
 [All areas](README.md)
 
-14 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
+16 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -76,6 +76,14 @@ A specification for README files: named sections in a fixed order, each marked r
 
 Our verdict: Useful hard rules: a one-line description under 120 characters and a code block for install and usage. The fixed section order is itself a template, and its linter is still listed as work in progress.
 
+### [lycheeverse/lychee](https://github.com/lycheeverse/lychee)
+
+tool · evidence: tests · license: Apache-2.0 OR MIT · 4.2k stars
+
+Lychee checks links in Markdown and HTML and can verify that the section a link points to still exists.
+
+Our verdict: Enable --include-fragments when a guide changes headings, since a link to a deleted section can still return HTTP 200.
+
 ### [eli64s/readme-ai](https://github.com/eli64s/readme-ai)
 
 tool · license: MIT · 3.0k stars
@@ -117,6 +125,14 @@ list · license: CC0-1.0 · 21.8k stars
 A curated list of 111 READMEs judged good, plus articles, README tools and GIF recorders.
 
 Our verdict: Its praise follows decoration: 90 of 111 entries cite a logo, badge, GIF, banner or screenshot, and 60 cite badges. The Articles section points to better guidance than the list.
+
+### [remark-lint · Duplicate headings in a section](https://github.com/remarkjs/remark-lint/tree/HEAD/packages/remark-lint-no-duplicate-headings-in-section)
+
+linter · evidence: tests · license: MIT · 1.0k stars
+
+This remark-lint rule flags repeated Markdown headings at the same level within a section, even when capitalization differs.
+
+Our verdict: It catches two setup headings under one command while letting each command in a reference have its own setup section.
 
 ### [jsath/simplified-technical-english](https://github.com/jsath/simplified-technical-english)
 

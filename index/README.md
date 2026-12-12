@@ -14,17 +14,17 @@ Repositories that help an agent avoid generic output, grouped by area. Each one 
 
 <!-- areas:start -->
 
-337 entries in 13 areas. Star counts last refreshed 2026-12-12.
+349 entries in 13 areas. Star counts last refreshed 2026-12-12.
 
 | Area | Entries | What it covers |
 |---|---|---|
 | [Writing](writing.md) | 42 | Prose that reads as machine-written: stock vocabulary, formula sentences, inflated significance, chat filler. |
-| [Documentation](docs.md) | 14 | READMEs and guides that read as generated: a wall of badges, emoji on every heading, a features list with no example, and pages that describe the code instead of the reader's task. |
+| [Documentation](docs.md) | 16 | READMEs and guides that read as generated: a wall of badges, emoji on every heading, a features list with no example, and pages that describe the code instead of the reader's task. |
 | [Code](code.md) | 23 | Agent-written code that is larger than the task: speculative abstractions, swallowed errors, comments that restate the line, tests that assert nothing. |
 | [Interface design](design.md) | 39 | Sites and apps with the default generated look: the same gradients, fonts, card grids and motion on every page. |
-| [UI kits and design systems](ui-kits.md) | 61 | The component libraries, CSS frameworks, design systems, icon sets and typefaces agents build with. Most look generic only because nobody changes the defaults, so each verdict names the defaults to change. |
-| [Shipping and launch](shipping.md) | 30 | Apps an agent calls finished before they are: routes that never check who is asking, keys in the browser bundle, screens with no error state, backups nobody restored, and readiness claimed without proof. |
-| [Charts and diagrams](dataviz.md) | 23 | Charts left on library defaults or crowded with decoration, and diagrams that are identical boxes joined by glowing arrows. |
+| [UI kits and design systems](ui-kits.md) | 64 | The component libraries, CSS frameworks, design systems, icon sets and typefaces agents build with. Most look generic only because nobody changes the defaults, so each verdict names the defaults to change. |
+| [Shipping and launch](shipping.md) | 33 | Apps an agent calls finished before they are: routes that never check who is asking, keys in the browser bundle, screens with no error state, backups nobody restored, and readiness claimed without proof. |
+| [Charts and diagrams](dataviz.md) | 27 | Charts left on library defaults or crowded with decoration, and diagrams that are identical boxes joined by glowing arrows. |
 | [Slides](slides.md) | 17 | Decks made of bullet walls, topic titles and stock layouts. |
 | [Images](images.md) | 11 | Generated images with the familiar sheen, and field guides for spotting them. |
 | [Video and motion](video.md) | 16 | Generated video and motion graphics, and skills that give them direction. |
@@ -51,13 +51,13 @@ The 20 most-starred repositories in the index, with our verdict on each. Stars m
 | [nexu-io/open-design](https://github.com/nexu-io/open-design) | [Interface design](design.md) | 111.5k | A product first. This one file is relevant, and it is adapted from referodesign/refero_skill. Several bundled skills come from repositories listed elsewhere here. (only `craft`) |
 | [tt-a1i/archify](https://github.com/tt-a1i/archify) | [Charts and diagrams](dataviz.md) | 105.7k | Strong validation. Its default look, dark with cyan and one monospace font throughout, is what two other entries list as the main tell of a generated diagram. |
 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | [Video and motion](video.md) | 97.2k | A generator first. Sharp on two points others miss: a ban only moves the model to its next default, and a score out of 10 finds nothing to fix. (only `hyperframes`) |
+| [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid) | [Charts and diagrams](dataviz.md) | 91.4k | Use accTitle to name the decision and accDescr to explain where each branch leads, including the path taken when a step fails. |
 | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | [Shipping and launch](shipping.md) | 83.3k | Strong at cutting false findings, with tested validators. It needs parallel sub-agents and an OS sandbox, says one run finds about half of what repeats find, and won't count a lone missing rate limit. |
 | **[cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design)** | [Charts and diagrams](dataviz.md) | 80.5k | The only source we read that names the tells of generated diagrams and checks connectors by script. No blind evals. |
 | **[blader/humanizer](https://github.com/blader/humanizer)** | [Writing](writing.md) | 78.1k | The reference list, at about 5,400 words. No evals of its own, and in two third-party tests it changed facts more often than rivals built to preserve them. |
 | [thedaviddias/Front-End-Checklist](https://github.com/thedaviddias/Front-End-Checklist) | [Shipping and launch](shipping.md) | 75.0k | Broad and ranked by priority, from security headers to privacy notices and share images. Some rules overlap, such as four on compressing images, and the MCP server is hosted by the author. |
 | **[Nutlope/hallmark](https://github.com/Nutlope/hallmark)** | [Interface design](design.md) | 68.4k | The best-evidenced design skill. Its own eval shows a ban list alone doing far worse than bans plus process. Made by Together AI, which it promotes. |
 | **[ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd)** | [Agent reply style](chat-style.md) | 65.3k | Clear, short and widely adopted. Its results file is honest: a blind eval gain of about 0.4 points, a release gate that failed, and one rule that caused a regression. |
-| [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | [Writing](writing.md) | 65.1k | Among the most careful tell lists we read. Evals are defined, one requiring that clean copy be left alone, with no published results for the copy skills. (only `copywriting`) |
 
 Where an entry is one folder or file of a larger repository, the count is for the whole repository and the verdict is for that part.
 

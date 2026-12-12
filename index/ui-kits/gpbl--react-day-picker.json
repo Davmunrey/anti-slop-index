@@ -1,0 +1,21 @@
+{
+  "repo": "gpbl/react-day-picker",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "React DayPicker renders a calendar with localized labels and moves keyboard focus past disabled or hidden dates.",
+  "verdict": "Test a booking form with a fully booked weekend to check that the next arrow press takes the reader from Friday to Monday.",
+  "make_it_yours": "Replace the default blue in --rdp-accent-color and set --rdp-day_button-border-radius to match your form controls.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 6867,
+    "pushed": "2026-12-02",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}
