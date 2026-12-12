@@ -42,7 +42,7 @@ class PullRequestScan(unittest.TestCase):
             "sha": "a" * 40, "removed": 1, "unsupported": 1, "unscanned": 0,
             "files": [
                 {"file": "folder/spec.PY", "tool": "ruff", "status": "findings",
-                 "findings": [verify.explain("ruff", finding)]},
+                 "findings": [dict(verify.explain("ruff", finding), scope="unknown")]},
                 {"file": "nested/app.tsx", "tool": "oxlint", "status": "passed", "findings": []},
             ],
         })
@@ -50,6 +50,42 @@ class PullRequestScan(unittest.TestCase):
             call("pulls/123"), call("pulls/123/files?per_page=100"), call("git/blobs/" + "b" * 40),
             call("git/blobs/" + "c" * 40), call("pulls/123"),
         ])
+
+    def scopes(self, change):
+        get = Mock(side_effect=[snapshot(1), [change], blob(b"print(name)\n" * 6), snapshot(1)])
+        issues = [dict(rule="F821", name="undefined-name", line=n, column=7) for n in range(1, 7)]
+        with patch.object(verify, "check_python", return_value=issues):
+            report = pr_scan.scan(get, 1)
+        findings = report["files"][0]["findings"]
+        self.assertEqual([item["line"] for item in findings], list(range(1, 7)))
+        return [item["scope"] for item in findings]
+
+    def test_context_and_file_header_lookalikes_are_counted_inside_the_hunk(self):
+        change = dict(entry("résumé.py", "renamed"), additions=3, deletions=2, patch=(
+            "@@ -1,3 +1,4 @@ café\n line 1\n--- old\n+++ added\n+line 3\u2028more text\n line 4\n"
+            "@@ -5 +6 @@\n-old\n\\ No newline at end of file\n+new\n\\ No newline at end of file\n"))
+        self.assertEqual(self.scopes(change), ["context", "changed", "changed", "context", "context", "changed"])
+
+    def test_new_file_and_zero_length_hunk_ranges(self):
+        self.assertEqual(self.scopes(entry("new.py", "added")), ["changed"] * 6)
+        deletion = dict(entry("old.py"), additions=0, deletions=1, patch="@@ -2 +1,0 @@\n-old")
+        self.assertEqual(self.scopes(deletion), ["context"] * 6)
+        insertion = dict(entry("old.py"), additions=1, deletions=0, patch="@@ -0,0 +1 @@\n+")
+        self.assertEqual(self.scopes(insertion), ["changed"] + ["context"] * 5)
+
+    def test_missing_truncated_or_inconsistent_patches_never_hide_a_finding(self):
+        valid = dict(entry("file.py"), additions=1, deletions=1, patch="@@ -1 +1 @@\n-old\n+new")
+        for change in (entry("file.py"), dict(valid, patch=None), dict(valid, truncated=True),
+                       dict(valid, additions=2), dict(valid, deletions=0), dict(valid, additions=True),
+                       dict(valid, patch="@@ -1,2 +1,2 @@\n-old\n+new"),
+                       dict(valid, patch="@@ -1 +1 @@\n-old\n@@ -2 +2 @@\n+new"),
+                       dict(valid, patch="@@ -2 +3 @@\n-old\n+new"),
+                       dict(valid, patch="@@ -1 +1 @@\n same", additions=0, deletions=0),
+                       dict(valid, patch="@@ broken @@\n-old\n+new"),
+                       dict(valid, patch="@@ -1 +1 @@\n-old\n+new\n extra"),
+                       dict(valid, patch="not a unified diff")):
+            with self.subTest(change=change):
+                self.assertEqual(self.scopes(change), ["unknown"] * 6)
 
     def test_page_and_review_caps_do_not_hide_skipped_work(self):
         files = [entry(f"{i}.py") for i in range(98)] + [entry("old.ts", "removed"), entry("README.md")]

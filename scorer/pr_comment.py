@@ -8,6 +8,11 @@ from urllib.parse import quote
 MARKER = "<!-- anti-slop-review:v1 -->"
 FINDING_LIMIT = 12
 INCOMPLETE_LIMIT = 4
+SECTIONS = {
+    "changed": "On changed lines",
+    "context": "Elsewhere in the file",
+    "unknown": "Diff unavailable or incomplete",
+}
 REFERENCE = re.compile(
     r"https://(?:docs\.astral\.sh/ruff/rules/[a-z0-9-]+/|"
     r"oxc\.rs/docs/guide/usage/linter/rules/[a-z0-9-]+/[a-z0-9-]+\.html)"
@@ -38,6 +43,18 @@ def _advice(value):
     return quote(value, safe=" .,'()/+-")[:300]
 
 
+def _prioritized(files):
+    """Preserve file and diagnostic order within each section without sorting a large report."""
+    for scope, heading in SECTIONS.items():
+        for result in files:
+            for issue in result["findings"]:
+                location = issue.get("scope")
+                if location not in ("changed", "context"):
+                    location = "unknown"
+                if location == scope:
+                    yield heading, result["file"], issue
+
+
 def render(report, number, repository="Davmunrey/anti-slop-index"):
     """Build Markdown for a PR head. File names must be relative to the repository."""
     sha = report["sha"]
@@ -65,6 +82,8 @@ def render(report, number, repository="Davmunrey/anti-slop-index"):
         rows.append("The selected static checks found no issues in the files checked.")
     if checked:
         rows.append("Checks cover whole files, including lines outside the diff.")
+        if total:
+            rows.append("Findings may predate this PR, even on changed lines.")
 
     if incomplete:
         rows.extend(["", "#### Incomplete files", ""])
@@ -75,10 +94,12 @@ def render(report, number, repository="Davmunrey/anti-slop-index"):
             rows.extend(["", f"{_count(len(incomplete) - INCOMPLETE_LIMIT, 'incomplete file')} omitted."])
 
     if total:
-        rows.extend(["", "#### Findings", ""])
         base = f"https://github.com/{repository}/blob/{sha}"
-        findings = ((f["file"], issue) for f in files for issue in f["findings"])
-        for name, issue in islice(findings, FINDING_LIMIT):
+        section = None
+        for heading, name, issue in islice(_prioritized(files), FINDING_LIMIT):
+            if heading != section:
+                rows.extend(["", f"#### {heading}", ""])
+                section = heading
             location = _location(base, name, issue["line"], issue["column"])
             rule = "`" + quote(issue["rule"], safe="()") + "`"
             reference = issue["reference"]

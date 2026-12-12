@@ -91,3 +91,10 @@ class Verify(unittest.TestCase):
             self.py.write_bytes(data)
             self.assertIn(why, self.cli(2, self.py))
         self.assertNotIn("\x1b", self.cli(2, "path\x1b.py"))
+
+    def test_xml_review_is_a_question_about_input_trust(self):
+        issue = dict(self.issue, rule="S314", name="suspicious-xml-element-tree-usage")
+        with patch.object(verify, "check_python", return_value=[issue]):
+            result = self.cli(1, self.py)
+            self.assertIn("Trace the XML source", result)
+            self.assertIn("trust check", result)

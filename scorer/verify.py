@@ -25,6 +25,8 @@ ADVICE = {
              "Use an explicit check for runtime enforcement. Review test assertions separately."),
     "S105": ("A password may be embedded in the source.",
              "Check whether this is a real credential. If so, rotate it and use a secret store."),
+    "S314": ("The XML parser needs an input trust check.",
+             "Trace the XML source. For external data use the approved hardened parser and size limits."),
     "S603": ("A subprocess needs an argument review.",
              "Verify the executable and allowed arguments. Keep untrusted text out of the command."),
     "S608": ("A database query may include interpolated data.", "Bind values with the driver's parameters."),
