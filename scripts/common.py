@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -81,6 +82,16 @@ def _token() -> str | None:
         return None
 
 
+class GitHubRedirects(urllib.request.HTTPRedirectHandler):
+    """Repository renames may redirect within the API. Keep lookups on that origin."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urllib.parse.urlsplit(newurl)
+        if (target.scheme, target.netloc.lower()) != ("https", "api.github.com"):
+            raise urllib.error.URLError("Expected a redirect within the GitHub API")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def github_get(path: str) -> dict | None:
     """GET api.github.com/<path>. Returns None on 404; raises on other errors."""
     request = urllib.request.Request(
@@ -91,7 +102,7 @@ def github_get(path: str) -> dict | None:
     if token:
         request.add_header("Authorization", f"Bearer {token}")
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
+        with urllib.request.build_opener(GitHubRedirects()).open(request, timeout=30) as response:
             return json.load(response)
     except urllib.error.HTTPError as exc:
         if exc.code == 404:

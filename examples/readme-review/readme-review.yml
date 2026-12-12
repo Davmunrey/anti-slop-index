@@ -13,13 +13,13 @@ jobs:
   readme:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - name: Review added and changed lines
         if: hashFiles('README.md') != ''
-        uses: Davmunrey/anti-slop-index@664a59f180ad769502201a08489c586c41b58021 # v0.6.0
+        uses: Davmunrey/anti-slop-index@da8654b117fa4c25cede40e5fb6a51386c670c89 # Report without matched text
         with:
           paths: README.md
           changed-since: ${{ github.event.pull_request.base.sha }}
