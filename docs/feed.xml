@@ -7,7 +7,31 @@
     <language>en</language>
     <copyright>Based on Anti-Slop Index by Davmunrey and contributors (https://github.com/Davmunrey/anti-slop-index), licensed CC BY 4.0.</copyright>
     <atom:link href="https://davmunrey.github.io/anti-slop-index/feed.xml" rel="self" type="application/rss+xml" />
-    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <item>
+      <title>doc-detective/doc-detective</title>
+      <link>https://github.com/doc-detective/doc-detective</link>
+      <description>Doc Detective runs tests embedded in documentation and checks the exit codes and output of code samples and shell commands.</description>
+      <category>docs</category>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:7d1bf1f3-680c-5d40-ad57-b0aac63b2462</guid>
+    </item>
+    <item>
+      <title>microsoft/playwright</title>
+      <link>https://github.com/microsoft/playwright</link>
+      <description>Playwright runs keyboard tests in real browsers and checks which control has focus and how much of it lies inside the viewport.</description>
+      <category>shipping</category>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:4ec605a6-bac8-5d63-af7a-201448b5fa37</guid>
+    </item>
+    <item>
+      <title>NVIDIA/SkillEvaluator</title>
+      <link>https://github.com/NVIDIA/SkillEvaluator</link>
+      <description>Runs an agent on the same tasks with and without a skill and flags grading criteria that reward reading the skill file.</description>
+      <category>measurement</category>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">urn:uuid:dd60dfdd-467d-583b-9f1a-e541147a42a8</guid>
+    </item>
     <item>
       <title>adewale/anti-slop-writing</title>
       <link>https://github.com/adewale/anti-slop-writing</link>
@@ -383,30 +407,6 @@
       <category>measurement</category>
       <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
       <guid isPermaLink="false">urn:uuid:236e1791-9c43-57a0-ac27-289d3709177c</guid>
-    </item>
-    <item>
-      <title>sakofchit/system.css</title>
-      <link>https://github.com/sakofchit/system.css</link>
-      <description>System.css recreates the striped title bars, patterned scrollbars and monochrome windows of Macintosh System 6 in CSS.</description>
-      <category>ui-kits</category>
-      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-      <guid isPermaLink="false">urn:uuid:e5857efc-a652-5a62-a047-ee9e6a0d9b1a</guid>
-    </item>
-    <item>
-      <title>scale-venture-partners/windbag</title>
-      <link>https://github.com/scale-venture-partners/windbag</link>
-      <description>Scans comments in source files for a running history of edits, vague caveats and explanations that repeat the code.</description>
-      <category>code</category>
-      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-      <guid isPermaLink="false">urn:uuid:1fe0660e-2686-5195-9d1a-fd32ed365bbd</guid>
-    </item>
-    <item>
-      <title>sharbelxyz/motion-director</title>
-      <link>https://github.com/sharbelxyz/motion-director</link>
-      <description>A HyperFrames skill that builds short films from brand assets and checks text for clipping and overlap as the animation plays.</description>
-      <category>video</category>
-      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-      <guid isPermaLink="false">urn:uuid:d17fbcd6-e9c4-580d-9900-5f48d46a198d</guid>
     </item>
   </channel>
 </rss>

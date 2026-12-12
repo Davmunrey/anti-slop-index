@@ -6,7 +6,7 @@ Apps an agent calls finished before they are: routes that never check who is ask
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md), [`shipping.json`](../scorer/rules/shipping.json)
 
-33 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
+34 entries, star counts from 2026-12-13. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -27,6 +27,14 @@ skill · evidence: tests · license: MIT · 123.5k stars
 From a general engineering pack: a launch checklist, a staged rollout with thresholds for rolling back, and a rollback plan written before the deploy.
 
 Our verdict: Written for teams with dashboards and feature flags, so heavy for a small app. Eval cases test a go decision under pressure from a sponsor, with no published results.
+
+### [microsoft/playwright](https://github.com/microsoft/playwright)
+
+tool · evidence: tests · license: Apache-2.0 · 102.4k stars
+
+Playwright runs keyboard tests in real browsers and checks which control has focus and how much of it lies inside the viewport.
+
+Our verdict: Tab through a generated form and pair toBeFocused() with toBeInViewport() on the submit button, since toBeVisible() can pass even when the button is entirely offscreen.
 
 ### [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill)
 

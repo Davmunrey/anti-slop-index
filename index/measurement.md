@@ -6,7 +6,7 @@ Tools that count slop: over-represented phrases, scores, samplers and benchmarks
 
 [All areas](README.md)
 
-22 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
+23 entries, star counts from 2026-12-13. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -51,6 +51,14 @@ Output-diversity benchmark: asks a model the same prompt ten times and counts di
 Our verdict: The clearest test of mode collapse, where every answer comes out alike. v1.1 needs two paid LLM judges, and the v1.0 classifier reads only the first 128 tokens of each answer.
 
 ## Worth knowing
+
+### [NVIDIA/SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator)
+
+harness · evidence: tests · license: Apache-2.0 · 5.0k stars
+
+Runs an agent on the same tasks with and without a skill and flags grading criteria that reward reading the skill file.
+
+Our verdict: For a README rewrite, grade whether the first example runs and check the case count because each metric covers only tasks scored in both runs.
 
 ### [CHATS-lab/verbalized-sampling](https://github.com/CHATS-lab/verbalized-sampling)
 

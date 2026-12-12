@@ -1,0 +1,21 @@
+{
+  "repo": "doc-detective/doc-detective",
+  "domain": "docs",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "AGPL-3.0-only",
+  "github_license": "AGPL-3.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Doc Detective runs tests embedded in documentation and checks the exit codes and output of code samples and shell commands.",
+  "verdict": "Set stdio to a phrase the quickstart promises readers will see, so the test catches a command that exits successfully but omits the expected result.",
+  "evidence": "tests",
+  "added": "2026-12-13",
+  "stats": {
+    "stars": 140,
+    "pushed": "2026-12-12",
+    "archived": false,
+    "checked": "2026-12-13"
+  }
+}
