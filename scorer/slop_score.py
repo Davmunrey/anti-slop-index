@@ -29,9 +29,10 @@ from bisect import bisect_left
 from pathlib import Path
 
 if __package__:
-    from . import review_report
+    from . import review_report, terminal
 else:  # Running the script directly or through the pre-commit hook.
     import review_report
+    import terminal
 
 RULES_DIR = Path(__file__).resolve().parent / "rules"
 
@@ -531,12 +532,15 @@ def format_report(name: str, result: dict, top: int) -> str:
 
 def main(argv: list[str] | None = None, *, sarif_path: Path | None = None) -> int:
     """Run the CLI. The Action can request a SARIF file alongside its usual report."""
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(description="Anti-Slop Index. " + __doc__.split("\n\n")[0],
+                                     epilog="Try slop-score README.md or slop-score --explain W007.")
     parser.add_argument("paths", nargs="*", help="files or folders; '-' reads stdin")
     parser.add_argument("--stdin-filename", metavar="PATH",
                         help="report stdin as this file and use its extension to guess the area")
     parser.add_argument("--domain", help="comma-separated; default: guessed from each file, "
-                        "with writing-es for prose in Spanish and writing-any for other languages")
+                        "including the writing language when recognized")
+    parser.add_argument("--theme", choices=terminal.THEMES, default="auto",
+                        help="interactive report colors. Pipes and machine output stay plain")
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true", help="machine-readable output")
     output.add_argument("--sarif", action="store_true", help="write SARIF 2.1.0 to stdout")
@@ -553,6 +557,7 @@ def main(argv: list[str] | None = None, *, sarif_path: Path | None = None) -> in
                         help="show a rule's purpose, scoring, examples and sources")
     args = parser.parse_args(argv)
 
+    display = None if args.json or args.sarif else terminal.for_stdout(args.theme)
     if (args.list_rules or args.explain is not None) and args.sarif:
         parser.error("--sarif requires scoring input")
     ignored = set(args.ignore_rule)
@@ -564,18 +569,21 @@ def main(argv: list[str] | None = None, *, sarif_path: Path | None = None) -> in
             parser.error(f"unknown rule {sorted(missing)}; see --list-rules")
         if args.explain is not None:
             rule = catalogue[args.explain]
-            print(json.dumps(rule, indent=2, ensure_ascii=False) if args.json
-                  else review_report.explain(rule))
+            detail = json.dumps(rule, indent=2, ensure_ascii=False) if args.json else review_report.explain(rule)
+            print(display.explain(detail) if display else detail)
             return 0
         if args.list_rules and args.json:
             print(json.dumps(list(catalogue.values()), indent=2, ensure_ascii=False))
             return 0
     if args.list_rules:
         try:
+            if display:
+                print(display.header("Rule catalog") + "\n")
             for domain in available_domains():
                 for rule in load_rules(domain)["rules"]:
                     weight = "-" if rule.get("scored", True) is False else rule.get("weight", 1)
-                    print(f"{rule['id']:<6} {domain:<10} w={weight:<4} {rule['title']}")
+                    print(display.rule(rule, domain, weight) if display else
+                          f"{rule['id']:<6} {domain:<10} w={weight:<4} {rule['title']}")
             sys.stdout.flush()
         except BrokenPipeError:
             # A reader such as head has enough rows. Avoid another flush on shutdown.
@@ -659,6 +667,8 @@ def main(argv: list[str] | None = None, *, sarif_path: Path | None = None) -> in
         print(json.dumps(sarif.document(), indent=2, ensure_ascii=False))
     elif args.json:
         print(json.dumps(results, indent=2, ensure_ascii=False))
+    elif display and results:
+        print(display.review(results, args.top, args.max_score))
     else:
         if not results and changed is not None:
             print(f"nothing to score (no supported file changed since {args.changed_since})",

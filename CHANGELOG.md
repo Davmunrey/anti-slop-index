@@ -4,6 +4,9 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+- The CLI now groups findings by file and puts the line number beside each excerpt. Choose a [terminal theme](scorer/README.md#terminal-themes) or keep the compact report. Pipes, JSON and SARIF keep their existing formats.
+- A [pull request workflow](examples/task-review/) reports a lost requirement even when more checks pass in total.
+
 ## 0.7.0 (2026-12-13)
 
 - Catalan joins the writing checks. The scorer covers 33 writing languages and has 491 rules across all areas. Four more README translations bring the total to 51. The new translations still need native review.

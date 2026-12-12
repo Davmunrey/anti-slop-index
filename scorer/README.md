@@ -12,7 +12,20 @@ python3 scorer/slop_score.py src/ site/index.html
 python3 scorer/slop_score.py docs/ --max-score 8
 ```
 
-The last form exits with an error when any file scores above 8, so it can gate a CI job. Output looks like this:
+The last command exits with an error when any file scores above 8. The interactive report puts each excerpt under its rule and shows whether the file exceeded the limit.
+
+### Terminal themes
+
+```sh
+python3 scorer/slop_score.py examples/readme-review/draft.md --theme dark
+python3 scorer/slop_score.py --explain W007 --theme light
+```
+
+The default, `--theme auto`, uses your terminal's palette. On a true-color terminal, choose `light` or `dark` to match the background. Red marks a matched rule. Blue marks a notice, a command to inspect a rule, or a label. Counts and threshold messages stay readable without color.
+
+Use `--theme plain` for the compact report. Pipes, redirected files, a nonempty `NO_COLOR` or `TERM=dumb` also select plain text. JSON and SARIF always keep their machine format.
+
+### Plain output
 
 ```
 draft.md  [writing]  99 words  score 135.0 per 1,000 words
