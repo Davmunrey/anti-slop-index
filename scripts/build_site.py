@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
-"""Build the project site in docs/, served by GitHub Pages: the index page, and the blind
-comparison page in docs/compare/, whose parts are in compare_page.py.
+"""Build the directory, draft review and blind comparison pages in docs/ for GitHub Pages.
 
     python3 scripts/build_site.py          # rewrite docs/
     python3 scripts/build_site.py --check  # exit 1 if docs/ is out of date
 
 The page is generated from the same files as the README: index/ for the entries,
-skills/ for the skills table and scorer/rules/ for the rule counts. The marked
-paragraph at the top is scored at build time by scorer/slop_score.py, so every
-strike on it is a real hit. Design decisions are recorded in BRAND.md.
+skills/ for the picker and scorer/rules/ for the rule counts. The homepage
+examples are scored at build time by scorer/slop_score.py. Design decisions are recorded in BRAND.md.
 Standard library only.
 """
 from __future__ import annotations
@@ -20,6 +18,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from common import (REPO_URL, ROOT, RULES_DIR, SKILLS_DIR, entry_name, entry_url, load_config,
                     load_entries)
@@ -28,28 +27,21 @@ sys.path.insert(0, str(ROOT / "scorer"))
 import slop_score  # noqa: E402
 
 import compare_page  # noqa: E402
+import review_page  # noqa: E402
+import examples  # noqa: E402
+import skill_picker  # noqa: E402
 
 DOCS = ROOT / "docs"
 ASSETS = ROOT / "assets"
 SITE_URL = "https://davmunrey.github.io/anti-slop-index/"
 COPIED = ["favicon.svg", "social-preview.png"]   # assets the page links to
 TIER_ORDER = {"core": 0, "notable": 1, "niche": 2}
-LANGUAGES = {"zh": "Chinese", "zh-TW": "Traditional Chinese", "ko": "Korean", "ja": "Japanese",
-             "es": "Spanish", "ru": "Russian", "de": "German", "fr": "French", "pt": "Portuguese",
+LANGUAGES = {"en": "English", "cs": "Czech", "zh": "Chinese", "zh-TW": "Traditional Chinese",
+             "ko": "Korean", "ja": "Japanese", "es": "Spanish", "ru": "Russian", "de": "German",
+             "fr": "French", "pt": "Portuguese",
              "pt-BR": "Brazilian Portuguese", "it": "Italian", "id": "Indonesian", "tr": "Turkish"}
 CREDIT = ("Based on Anti-Slop Index by Davmunrey and contributors "
           f"({REPO_URL}), licensed CC BY 4.0.")
-
-# The paragraph on the proof. Written to read like stock generated prose. Which parts get
-# struck is decided by the scorer when the page is built, never by hand.
-SPECIMEN = (
-    "In today's fast-paced world, caching is not just a performance trick, it's a mindset. "
-    "It's worth noting that a well-tuned cache plays a crucial role in every request, "
-    "highlighting the team's commitment to speed. The result? Pages that load in 80 ms. "
-    "Fast. Simple. Reliable.\n\n"
-    "In conclusion, caching matters."
-)
-SET_WIDTH = 44   # characters to a line of the proof; a galley is set to a fixed measure
 
 # The loop of the delete mark, drawn after each strike. Same curve as assets/mark.svg.
 DELE = ('<svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false">'
@@ -100,40 +92,67 @@ padding:1.1rem 0 .9rem;border-bottom:1px solid var(--rule)}
 """
 
 CSS = BASE_CSS + """
-.top{display:grid;gap:2.5rem 4.5rem;padding:3rem 0 0;align-items:start}
-.lead{font-size:clamp(1.4rem,1.02rem + 1.55vw,2.05rem);line-height:1.26;font-weight:560;
-letter-spacing:-.014em;max-width:21em;text-wrap:balance;margin-bottom:1.2rem}
-.top .sub{color:var(--grey);max-width:33em}
-.top .sub b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-
-.proof{margin:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
-.proof figcaption{padding:.45rem 0 .5rem;border-bottom:1px solid var(--rule)}
-.proof{container-type:inline-size}
-.galley{padding:.9rem 0 1rem;font-size:1.0625rem;line-height:2.15}
-.galley p+p{margin-top:.2rem}
-.note{display:none}
+.wrap{max-width:85rem}
+.mast{padding:1.3rem 0}
+.mast nav a{color:var(--ink);font-weight:500;text-decoration:none}
+.mast nav a:hover,.mast nav a:focus-visible{color:var(--blue);text-decoration:underline}
+.mast nav{gap:.65rem 1.65rem;align-items:center}
+.mast nav a:last-child{border-left:1px solid var(--rule);padding-left:1.6rem}
+.top{display:grid;gap:2.4rem clamp(2.2rem,6vw,6rem);padding:clamp(2rem,5vw,5rem) 0 1rem;align-items:center}
+.lead{font-size:clamp(3.05rem,6.35vw,5.7rem);line-height:1.035;font-weight:690;
+letter-spacing:-.061em;margin:0 0 1.5rem}
+.lead span{white-space:nowrap}
+.lead .cut{background-size:100% .066em}
+.lead .dele{width:.68em;height:.94em;margin-right:-.37em}
+.lead .dele path{stroke-width:2.8}
+.top .sub{max-width:32em;font-size:clamp(1.05rem,1.35vw,1.24rem);line-height:1.54}
+.start{display:flex;align-items:center;gap:1rem 1.6rem;margin:1.75rem 0 .85rem;flex-wrap:wrap;font-weight:600}
+.start .cta{display:inline-flex;align-items:center;gap:1.2rem;text-decoration:none;padding:.76rem 1.2rem;
+background:var(--ink);color:var(--paper);border-radius:2px}
+.start .cta:hover{ text-decoration:underline }
+.cta span{font-size:1.25rem;line-height:1}
+.proof{margin:0;border-top:2px solid var(--ink);min-width:0}
+.modes,.source-row,.revision summary{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.modes{gap:1.65rem;border-bottom:1px solid var(--rule)}
+.modes button{padding:.75rem 0;color:var(--grey);font:600 .94rem var(--text);border:0;
+background:none;border-bottom:2px solid transparent;cursor:pointer}
+.modes button:hover{text-decoration:underline;text-underline-offset:.2rem;color:var(--ink)}
+.modes button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.sample-text,.revision p:first-of-type{white-space:pre-wrap;overflow-wrap:anywhere}
+.sample-text{font-size:clamp(1.05rem,1.58vw,1.34rem);line-height:1.75;padding:1.2rem 0 .8rem}
+.sample-text a{color:inherit;text-decoration:none}
+.sample-text a:hover{color:var(--blue)}
+.source-row{font-size:.875rem;gap:.45rem 1rem;margin-bottom:1rem}
+.source-row span{color:var(--grey)}
+.source-row a{font:500 .825rem var(--mono)}
+.revision{border-top:1px solid var(--rule);padding:.8rem 0}
+.revision summary{font-weight:600;color:var(--blue);cursor:pointer}
+.revision summary:hover{text-decoration:underline}
+.revision summary::before{content:'+'}
+.revision[open] summary::before{content:'−'}
+.revision summary span{margin-left:auto;font-size:.875rem;color:var(--grey);font-weight:400}
+.revision p:first-of-type{margin-top:.65rem;font-size:1.12rem;font-weight:500}
+.revision .small{margin-top:.5rem;font-size:.92rem}
+.try-edit{font-size:.925rem;font-weight:550}
+#skills,#scorer{border-top:2px solid var(--ink);padding-top:2rem;scroll-margin-top:1.25rem}
+#scorer{margin-top:4rem;padding-top:2rem}
+#scorer .pair{padding-top:0}
+#scorer details{margin-top:1rem}
+#scorer summary{cursor:pointer}
+h2{font-size:clamp(1.65rem,2.4vw,2.2rem);letter-spacing:-.03em}
+@media(min-width:54rem){.top{grid-template-columns:minmax(0, .98fr) minmax(0,1.02fr)}}
+@media(max-width:53.99rem){
+.mast{gap:.85rem;padding:1rem 0}
+.mast nav{gap:.45rem 1rem;font-size:.875rem}
+.mast nav a:last-child{padding-left:0;border:0}
+.lead{font-size:clamp(2.55rem,10vw,4.6rem);margin-bottom:1rem}
+.lead br{display:none}
+.start{margin:1.25rem 0 .65rem;gap:.8rem 1.1rem}
+.start .cta{gap:.7rem;padding:.65rem .95rem}
+}
 .cut{color:inherit;text-decoration:none;background:var(--strike) no-repeat 0 61%/100% .13em}
 .dele{display:inline-block;width:.9em;height:1.2em;margin:0 0 0 -.1em;vertical-align:.07em;overflow:visible}
 .dele path{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.tag{font:500 .75rem/1.25 var(--mono);color:var(--red-text);vertical-align:.3em;margin-right:.35em;
-white-space:nowrap}
-.legend{list-style:none;margin:0;padding:.55rem 0 .7rem;border-top:1px solid var(--rule);
-columns:15rem;column-gap:2rem;font-size:.8125rem;color:var(--grey)}
-.legend code{color:var(--red-text);margin-right:.5em}
-.legend li{break-inside:avoid;padding:.08rem 0}
-.proof .small{padding:.5rem 0 .65rem;border-top:1px solid var(--rule)}
-/* Where the proof is wide enough it is set line for line, with the rule IDs in the margin. */
-@container (min-width:34rem){
-.galley{display:grid;grid-template-columns:max-content 1fr;padding:0}
-.galley p,.line{display:contents}
-.set{white-space:nowrap;padding-right:1.25rem}
-.note{display:block;padding-left:.9rem;border-left:1px solid var(--rule);
-font:500 .75rem/2.284rem var(--mono);color:var(--red-text);white-space:nowrap}
-.tag{display:none}
-.galley p:first-child .line:first-child>*{padding-top:.9rem}
-.galley p+p .line:first-child>*{padding-top:.55rem}
-.galley p:last-child .line:last-child>*{padding-bottom:1rem}
-}
 @media (prefers-reduced-motion:no-preference){
 .cut{animation:strike .4s cubic-bezier(.23,1,.32,1)}
 .dele path{stroke-dasharray:1;animation:loop .6s cubic-bezier(.23,1,.32,1)}
@@ -142,30 +161,44 @@ font:500 .75rem/2.284rem var(--mono);color:var(--red-text);white-space:nowrap}
 @keyframes loop{from,55%{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 
 .pair{display:grid;gap:3.25rem 4.5rem;padding-top:4rem}
-.pair>section{min-width:0;max-width:44rem}
-table{border-collapse:collapse;width:100%;margin:.9rem 0 1.2rem;font-size:.9375rem}
-th,td{text-align:left;vertical-align:top;padding:.45rem 1rem .45rem 0;border-bottom:1px solid var(--rule)}
-th{font-size:.8125rem;font-weight:600;color:var(--grey)}
-td.num,th.num{text-align:right;padding-right:0;font-variant-numeric:tabular-nums}
-td code{white-space:nowrap}
-@media (max-width:35.99rem){
-.skills thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.skills tr{display:grid;grid-template-columns:1fr auto;gap:.1rem 1rem;padding:.55rem 0;border-bottom:1px solid var(--rule)}
-.skills td{padding:0;border:0}
-.skills td:nth-child(2){grid-area:2/1/3/3;color:var(--grey)}
-.skills td.num::after{content:" words";color:var(--grey)}
-}
-
+.pair>*{min-width:0;max-width:44rem}
 .index{padding-top:4.25rem}
 .index>p{max-width:44rem}
-.tools{display:flex;flex-wrap:wrap;gap:.7rem 1.1rem;align-items:end;margin-top:1.3rem}
-.tools label{display:grid;gap:.2rem;font-size:.8125rem;color:var(--grey)}
+.tools{margin-top:1.35rem}
+.fields,.actions{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:end}
+.fields label{display:grid;grid-template-columns:minmax(0,1fr);gap:.2rem;font-size:.8125rem;
+color:var(--grey);min-width:0;flex:1 1 11rem}
+.fields .search{flex:2 1 17rem}
 .tools input,.tools select,.tools button{font:inherit;font-size:.9375rem;color:var(--ink);
 background:var(--paper);border:1px solid var(--grey);border-radius:2px;padding:.4rem .6rem;min-height:2.5rem}
-.tools input{width:min(19rem,78vw)}
-.tools button{cursor:pointer}
+.tools select,.tools input{width:100%;min-width:0}
+.tools button,.tools summary{cursor:pointer}
+.tools button:hover,.tools summary:hover{border-color:var(--ink);text-decoration:underline}
 .tools button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.tools output{font-size:.8125rem;color:var(--grey);padding-bottom:.65rem;font-variant-numeric:tabular-nums}
+.tools summary{width:fit-content;padding:.55rem 0;font-size:.9375rem}
+.tools details[open]{margin-bottom:1rem}
+.actions{align-items:center;padding-top:.8rem;border-top:1px solid var(--rule);gap:.5rem}
+.actions output{margin-right:auto;min-width:9rem;font-variant-numeric:tabular-nums}
+.tools .small{margin-top:.65rem}
+.tools .empty{margin-top:1.5rem;font-weight:600}
+#share-link{display:block;margin-top:.7rem}
+#share-link input{margin-top:.25rem}
+#message{color:var(--ink)}
+.save{flex:none;padding:0;display:grid;place-items:center;cursor:pointer;background:none;
+border:0;color:var(--grey);width:1.65rem;min-height:1.65rem}
+.save svg{height:1.1rem;width:1.1rem;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round}
+.save:hover,.save[aria-pressed=true]{color:var(--blue)}
+.save[aria-pressed=true] svg{fill:currentColor}
+@media (max-width:36rem){
+.index{padding-top:2rem}
+.fields{gap:.65rem}.fields label{flex:1 1 38%}.fields .search{flex-basis:100%}
+.actions output{flex-basis:100%}.actions button{flex:auto}
+.tools input,.tools select{font-size:1rem}
+}
+@media (pointer:coarse){
+.save{width:2.75rem;min-height:2.75rem;margin-right:-.5rem}
+.tools button,.tools input,.tools select,.tools summary{min-height:2.75rem}
+}
 .areas{list-style:none;display:flex;flex-wrap:wrap;gap:.15rem 1.3rem;margin:1.3rem 0 0;padding:0;font-size:.9375rem}
 .areas span{color:var(--grey);font-variant-numeric:tabular-nums;margin-left:.3em}
 
@@ -173,11 +206,13 @@ background:var(--paper);border:1px solid var(--grey);border-radius:2px;padding:.
 .area h3{display:flex;align-items:baseline;padding-top:.55rem;border-top:2px solid var(--ink);
 font-size:1.15rem;font-weight:650;letter-spacing:-.005em}
 .area h3 .n{font-weight:400;color:var(--grey);font-variant-numeric:tabular-nums}
+.area .back{margin-left:1rem;font-size:.8125rem;font-weight:400}
 .area .blurb{color:var(--grey);font-size:.9375rem;max-width:46rem;margin-top:.2rem}
 .area .blurb+.blurb{margin-top:.15rem}
 .entries{list-style:none;margin:1.15rem 0 0;padding:0;display:grid;
 grid-template-columns:repeat(auto-fill,minmax(min(100%,19.5rem),1fr));gap:.95rem 3rem;align-items:start}
-.head{display:flex;align-items:baseline}
+.head{display:flex;align-items:baseline}.head .save{align-self:flex-start;margin-left:auto}
+.head .stars+.save{margin-left:.5rem}.entry{min-width:0;overflow-wrap:anywhere}
 .name{min-width:0;padding-left:1em;text-indent:-1em;overflow-wrap:anywhere}
 .core .name{font-weight:650}
 .dots{flex:1 1 1.25rem;min-width:1.25rem;margin:0 .45rem;border-bottom:1px dotted var(--grey)}
@@ -191,48 +226,250 @@ grid-template-columns:repeat(auto-fill,minmax(min(100%,19.5rem),1fr));gap:.95rem
 footer{margin-top:4.5rem;padding-top:1rem;border-top:1px solid var(--rule);max-width:46rem}
 blockquote{margin:.8rem 0;padding:0 0 0 1.1rem;border-left:1px solid var(--grey)}
 @media (min-width:66rem){
-.top{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+
 .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 @media print{
-.tools,.mast nav,.skip{display:none}
+.save,.tools,.mast nav,.skip,.back{display:none}
 .cut{background:none;text-decoration:line-through;animation:none}
 details>*{display:block}
 }
 """
 
-JS = """
+JS = r"""
 (function(){
-var tools=document.getElementById('tools');if(!tools)return;tools.hidden=false;
-var q=document.getElementById('q'),kind=document.getElementById('kind'),area=document.getElementById('area'),
-order=document.getElementById('order'),all=document.getElementById('open-all'),count=document.getElementById('count');
-var items=[].slice.call(document.querySelectorAll('.entry')),total=items.length;
-function apply(){
-var words=q.value.toLowerCase().split(/\\s+/).filter(Boolean),k=kind.value,a=area.value,shown=0;
-var openAll=all.getAttribute('aria-pressed')==='true';
-items.forEach(function(li){
-var ok=(!k||li.dataset.kind===k)&&(!a||li.dataset.area===a)&&
-words.every(function(w){return li.dataset.text.indexOf(w)>-1;});
-li.hidden=!ok;if(ok)shown++;
-li.querySelector('details').open=openAll||li.classList.contains('core')||(ok&&words.length>0);
-});
-[].forEach.call(document.querySelectorAll('.area'),function(s){
-s.hidden=!s.querySelector('.entry:not([hidden])');});
-count.textContent=shown===total?total+' entries':shown+' of '+total+' entries';
+'use strict';
+const byId=id=>document.getElementById(id);
+const modes=document.querySelector('.modes');
+modes.hidden=false;
+for(const button of modes.children){
+  button.onclick=()=>{
+    for(const choice of modes.children){
+      choice.setAttribute('aria-pressed',String(choice===button));
+      byId(choice.getAttribute('aria-controls')).hidden=choice!==button;
+    }
+  };
+}
+const tools=byId('tools'), q=byId('q'), all=byId('open-all'), saved=byId('saved');
+const fields={q,area:byId('area'),kind:byId('kind'),order:byId('order'),
+  evidence:byId('evidence'),license:byId('license-filter'),language:byId('language'),tier:byId('tier')};
+const items=Array.from(document.querySelectorAll('.entry'));
+const groups=Array.from(document.querySelectorAll('.area'));
+const key='anti-slop-index:bookmarks:v1';
+const link=item=>item.querySelector('.name');
+const id=item=>link(item).getAttribute('href');
+const known=new Set(items.map(id));
+let bookmarks=new Set(), savedOnly=false, editing=false;
+function noStorage(){
+  byId('storage-note').textContent='Storage unavailable. Export bookmarks before leaving this page.';
+}
+function readBookmarks(){
+  try{
+    const list=JSON.parse(localStorage.getItem(key)||'[]');
+    bookmarks=new Set(Array.isArray(list)?list.filter(url=>known.has(url)):[]);
+  }catch{noStorage();}
+}
+function updateButtons(){
+  for(const item of items){
+    const button=item.querySelector('.save'), on=bookmarks.has(id(item));
+    button.setAttribute('aria-pressed',String(on));
+    button.title=on?'Remove bookmark':'Save to shortlist';
+  }
+  byId('saved-count').textContent=bookmarks.size;
+  byId('export').hidden=!bookmarks.size;
+  saved.setAttribute('aria-pressed',String(savedOnly));
+}
+function toggle(item){
+  const url=id(item);
+  if(bookmarks.has(url)) bookmarks.delete(url);
+  else bookmarks.add(url);
+  try{localStorage.setItem(key,JSON.stringify([...bookmarks]));}catch{noStorage();}
+  updateButtons();
+  byId('message').textContent=(bookmarks.has(url)?'Saved ':'Removed ')+link(item).textContent+'.';
+  if(savedOnly){
+    const visible=Array.from(document.querySelectorAll('.entry:not([hidden]) .save'));
+    const i=visible.indexOf(item.querySelector('.save'));
+    filter(false);
+    (visible[i+1]||visible[i-1]||saved).focus();
+  }
+}
+function exportNotes(){
+  // Keep the entry text from adding inline Markdown links or HTML.
+  const md=text=>text.trim().replace(/\s+/g,' ').replace(/[\\`*_{}\[\]<>#|~&]/g,'\\$&')
+    .replace(/^([+\-])(?=\s)/,'\\$1').replace(/^(\d+)([.)])(?=\s)/,'$1\\$2');
+  const doc=['# Anti-Slop Index shortlist',byId('credit').textContent];
+  for(const item of items.filter(item=>bookmarks.has(id(item)))){
+    const url=link(item).href.replace(/>/g,'%3E');
+    doc.push('## ['+md(link(item).textContent)+'](<'+url+'>)',md(item.querySelector('summary').textContent));
+    item.querySelectorAll('p').forEach(p=>doc.push(md(p.textContent)));
+  }
+  const download=document.createElement('a');
+  download.href=URL.createObjectURL(new Blob([doc.join('\n\n')+'\n'],{type:'text/markdown;charset=utf-8'}));
+  download.download='anti-slop-shortlist.md';
+  document.body.append(download);
+  download.click();
+  download.remove();
+  setTimeout(()=>URL.revokeObjectURL(download.href),30000);
 }
 function sort(){
-var byStars=order.value==='stars';
-[].forEach.call(document.querySelectorAll('.entries'),function(list){
-[].slice.call(list.children).sort(function(x,y){
-return (byStars&&(y.dataset.stars-x.dataset.stars))||(x.dataset.i-y.dataset.i);
-}).forEach(function(li){list.appendChild(li);});});
+  const order=fields.order.value;
+  for(const list of document.querySelectorAll('.entries')){
+    const sorted=Array.from(list.children).sort((a,b)=>{
+      if(order==='name') return link(a).textContent.localeCompare(link(b).textContent,'en');
+      return (order==='stars' && b.dataset.stars-a.dataset.stars)||a.dataset.i-b.dataset.i;
+    });
+    list.append(...sorted);
+  }
 }
-q.addEventListener('input',apply);kind.addEventListener('change',apply);area.addEventListener('change',apply);
-order.addEventListener('change',sort);
-all.addEventListener('click',function(){
-var on=all.getAttribute('aria-pressed')!=='true';
-all.setAttribute('aria-pressed',on);all.textContent=on?'Close the notes':'Open all notes';apply();});
-apply();
+// Fragment filters stay out of server logs and referrers. Bookmarks never go in the link.
+function fragment(target='index'){
+  const params=new URLSearchParams();
+  for(const [name,input] of Object.entries(fields)){
+    if(input.value) params.set(name,input.value);
+  }
+  const suffix=params.toString();
+  return '#'+target+(suffix?'?'+suffix:'');
+}
+function filter(resetNotes=true){
+  const words=q.value.toLowerCase().split(/\s+/).filter(Boolean);
+  const exact=['kind','area','evidence','license','tier'].filter(k=>fields[k].value);
+  const lang=fields.language.value;
+  const openAll=all.getAttribute('aria-pressed')==='true';
+  let shown=0;
+  for(const item of items){
+    const data=item.dataset;
+    const ok=(!savedOnly||bookmarks.has(id(item)))&&
+      (!lang||data.languages.split(' ').includes(lang))&&
+      exact.every(k=>data[k]===fields[k].value)&&words.every(w=>data.text.includes(w));
+    item.hidden=!ok;
+    if(ok) shown++;
+    if(resetNotes) item.querySelector('details').open=openAll||data.tier==='core'||(ok&&words.length>0);
+  }
+  for(const group of groups){
+    const n=group.querySelectorAll('.entry:not([hidden])').length;
+    const nav=byId('nav-'+group.id);
+    nav.hidden=group.hidden=n===0;
+    nav.querySelector('span').textContent=group.querySelector('.n').textContent=n;
+    nav.querySelector('a').href=fragment(group.id);
+    group.querySelector('.back').href=fragment();
+  }
+  byId('count').textContent=(shown===items.length?'':shown+' of ')+items.length+' entries';
+  byId('empty').hidden=shown>0;
+  byId('empty').textContent=savedOnly&&!bookmarks.size?
+    'No bookmarks yet. Turn off Saved and use the bookmark beside an entry.':
+    'No entries match. Try fewer words or reset the filters.';
+  const extra=byId('more').querySelectorAll('select');
+  const active=Array.from(extra).filter(el=>el.value).length;
+  byId('active').textContent=active?' ('+active+' active)':'';
+  byId('share-link').hidden=true;
+}
+function change(typing=false){
+  byId('message').textContent='';
+  const action=typing&&editing?'replaceState':'pushState';
+  // Restricted contexts can still filter a local copy with history disabled.
+  try{history[action]({savedOnly},'',fragment());}catch{}
+  editing=typing;
+  filter();
+}
+function restore(){
+  editing=false;
+  const [target,query]=location.hash.slice(1).split('?');
+  if(target&&target!=='index'&&!target.startsWith('area-')){
+    updateButtons();
+    return;
+  }
+  const params=new URLSearchParams(query);
+  for(const [name,input] of Object.entries(fields)){
+    input.value=(params.get(name)||'').slice(0,256);
+    if(input.selectedIndex===-1) input.selectedIndex=0;
+  }
+  savedOnly=Boolean(history.state&&history.state.savedOnly);
+  byId('message').textContent='';
+  updateButtons();
+  sort();
+  filter();
+  if(byId('active').textContent) byId('more').open=true;
+  const dest=byId(target);
+  if(query&&dest&&!dest.hidden) dest.scrollIntoView();
+}
+async function share(){
+  const url=new URL(document.querySelector('link[rel="canonical"]').href);
+  url.hash=fragment();
+  try{
+    await navigator.clipboard.writeText(url.href);
+    byId('message').textContent='Search link copied.';
+  }catch{
+    byId('share-link').hidden=false;
+    const input=byId('share-link').querySelector('input');
+    input.value=url.href;
+    input.focus();
+    input.select();
+  }
+}
+readBookmarks();
+for(const item of items){
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='save';
+  button.setAttribute('aria-label','Bookmark '+link(item).textContent);
+  button.innerHTML='<svg viewBox="0 0 18 22" aria-hidden="true"><path d="M2 2H16V20L9 15L2 20Z"/></svg>';
+  button.addEventListener('click',()=>toggle(item));
+  item.querySelector('.head').append(button);
+}
+// Jump without dropping the private Saved view. Modified clicks still open clean links.
+for(const anchor of document.querySelectorAll('.areas a,.back')){
+  anchor.hidden=false;
+  anchor.addEventListener('click',event=>{
+    if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.button!==0) return;
+    const dest=byId(anchor.hash.slice(1).split('?')[0]);
+    try{history.pushState({savedOnly},'',anchor.hash);}catch{return;}
+    event.preventDefault();
+    (dest.id==='index'?q:dest).focus({preventScroll:true});
+    dest.scrollIntoView();
+  });
+}
+tools.addEventListener('submit',event=>event.preventDefault());
+tools.addEventListener('change',event=>{
+  if(event.target.tagName!=='SELECT') return;
+  if(event.target===fields.order) sort();
+  change();
+});
+q.addEventListener('input',()=>change(true));
+q.addEventListener('blur',()=>{editing=false;});
+document.addEventListener('keydown',event=>{
+  if(event.altKey&&event.code==='Slash'&&!event.ctrlKey&&!event.metaKey){
+    event.preventDefault();
+    q.focus();
+    q.select();
+  }
+});
+all.addEventListener('click',()=>{
+  const on=all.getAttribute('aria-pressed')!=='true';
+  all.setAttribute('aria-pressed',String(on));
+  all.textContent=on?'Restore default notes':'Open all notes';
+  filter();
+});
+saved.addEventListener('click',()=>{
+  savedOnly=!savedOnly;
+  updateButtons();
+  change();
+});
+byId('export').addEventListener('click',exportNotes);
+byId('share').addEventListener('click',share);
+byId('reset').addEventListener('click',()=>{
+  for(const input of Object.values(fields)) input.value='';
+  savedOnly=false;
+  updateButtons();
+  sort();
+  change();
+  q.focus();
+});
+window.addEventListener('storage',event=>{
+  if(event.key===key||event.key===null){readBookmarks();updateButtons();filter(false);}
+});
+window.addEventListener('popstate',restore);
+tools.hidden=false;
+restore();
 })();
 """
 
@@ -248,97 +485,19 @@ def stars_text(entry: dict) -> str:
     return f"{stars / 1000:.1f}k" if stars >= 1000 else str(stars)
 
 
-def specimen() -> tuple[str, str, dict]:
-    """The marked paragraph, its legend and the scorer's result for it."""
-    rules = slop_score.load_rules("writing")
-    spans = []
-    for rule in rules["rules"]:
-        for match in slop_score.find_hits(SPECIMEN, rule, "words"):
-            start, end = match.span()
-            while start < end and SPECIMEN[start] in " \n.,!?:;":
-                start += 1
-            while end > start and SPECIMEN[end - 1] in " \n":
-                end -= 1
-            if start < end:
-                spans.append((start, end, rule["id"]))
-    spans.sort()
-    merged: list[list] = []
-    for start, end, rid in spans:
-        if merged and start < merged[-1][1]:
-            merged[-1][1] = max(merged[-1][1], end)
-            if rid not in merged[-1][2]:
-                merged[-1][2].append(rid)
-        else:
-            merged.append([start, end, [rid]])
-
-    def set_line(a: int, b: int) -> str:
-        out, at, notes = [], a, []
-        for start, end, ids in merged:
-            if end <= a or start >= b:
-                continue
-            lo = max(start, a)
-            out.append(esc(SPECIMEN[at:lo]))
-            if end <= b:   # the strike ends on this line: draw the loop and name the rule
-                label = esc(" ".join(sorted(ids)))
-                # U+2060 keeps the loop on the same line as the last struck word.
-                out.append(f'<del class="cut">{esc(SPECIMEN[lo:end])}</del>&#8288;{DELE}'
-                           f'<span class="tag">{label}</span>')
-                notes.append(label)
-                at = end
-            else:          # it runs on to the next line, and takes the space between with it
-                out.append(f'<del class="cut">{esc(SPECIMEN[lo:b])}</del>')
-                at = b
-        out.append(esc(SPECIMEN[at:b]))
-        return (f'<span class="line"><span class="set">{"".join(out)}</span>'
-                f'<span class="note">{" ".join(notes)}</span></span>')
-
-    # Break each paragraph into lines of SET_WIDTH characters. A line keeps its trailing
-    # space, so the same markup reads as running text where the proof is narrow.
-    paragraphs, base = [], 0
-    for para in SPECIMEN.split("\n\n"):
-        lines, start = [], None
-        for word in re.finditer(r"\S+", para):
-            if start is not None and word.end() - start > SET_WIDTH:
-                lines.append(set_line(base + start, base + word.start()))
-                start = None
-            if start is None:
-                start = word.start()
-        lines.append(set_line(base + start, base + len(para)))
-        paragraphs.append("<p>" + "".join(lines) + "</p>")
-        base += len(para) + 2
-    used = sorted({rid for _, _, ids in merged for rid in ids})
-    titles = {rule["id"]: rule["title"] for rule in rules["rules"]}
-    legend = "\n".join(f"<li><code>{esc(rid)}</code>{esc(titles[rid])}</li>" for rid in used)
-    result = slop_score.score_text(SPECIMEN, "writing", rules)
-    return "\n".join(paragraphs), legend, result
-
-
-def skills_rows() -> str:
-    rows = []
-    for skill in sorted(SKILLS_DIR.glob("*/SKILL.md")):
-        front, body = skill.read_text(encoding="utf-8").split("\n---\n", 1)
-        description = next((line.split(":", 1)[1].strip().strip("\"'") for line in front.splitlines()
-                            if line.startswith("description:")), "")
-        first = description.split(". ")[0].rstrip(".")
-        for opening in ("use when ", "use for "):
-            if first.lower().startswith(opening):
-                first = first[len(opening):]
-        name = skill.parent.name
-        rows.append(f'<tr><td><a href="{REPO_URL}/blob/HEAD/skills/{esc(name)}/SKILL.md">'
-                    f'<code>{esc(name)}</code></a></td><td>{esc(first)}</td>'
-                    f'<td class="num">{len(body.split())}</td></tr>')
-    return "\n".join(rows)
-
-
 def entry_item(entry: dict, order: int, area_title: str) -> str:
+    url = entry_url(entry)
+    parsed = urlsplit(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError(f"Expected a web link for {entry_name(entry)}")
     stats = entry.get("stats") or {}
     languages = entry.get("languages", ["en"])
     meta = [entry["kind"]]
     if entry["evidence"] != "none":
         meta.append(entry["evidence"])
     meta.append("no license" if entry["license"] == "none" else entry["license"])
-    if "en" not in languages:
-        meta.append("for " + " and ".join(LANGUAGES.get(code, code) for code in languages))
+    if languages != ["en"]:
+        meta.append("for " + ", ".join(LANGUAGES.get(code, code) for code in languages))
     if stats.get("archived"):
         meta.append("archived")
     name = entry_name(entry)
@@ -347,14 +506,22 @@ def entry_item(entry: dict, order: int, area_title: str) -> str:
     stars = stars_text(entry)
     count = (f'<span class="dots"></span><span class="stars" title="{stats["stars"]:,} stars on GitHub">'
              f'{stars}</span>') if stars else ""
-    tier = "core" if entry["tier"] == "core" else entry["tier"]
+    tier = esc(entry["tier"])
     return (f'<li class="entry {tier}" data-kind="{esc(entry["kind"])}" data-area="{esc(entry["domain"])}" '
+            f'data-tier="{tier}" data-languages="{esc(" ".join(languages))}" '
+            f'data-license="{esc(entry["license"])}" data-evidence="{esc(entry["evidence"])}" '
             f'data-stars="{stats.get("stars") or 0}" data-i="{order}" data-text="{esc(text)}">'
-            f'<div class="head"><a class="name" href="{esc(entry_url(entry))}">{esc(name)}</a>{count}</div>'
+            f'<div class="head"><a class="name" href="{esc(url)}">{esc(name)}</a>{count}</div>'
             f'<details{" open" if entry["tier"] == "core" else ""}><summary>{esc(", ".join(meta))}</summary>'
             f'<p>{esc(entry["summary"])}</p><p class="verdict">{esc(entry["verdict"])}</p>'
             + (f'<p class="mine"><b>To make it yours:</b> {esc(mine)}</p>' if mine else "")
             + '</details></li>')
+
+
+def options(values, names: dict) -> str:
+    """Use the exact metadata as the filter value, even when its label is shorter."""
+    return "".join(f'<option value="{esc(value)}">{esc(names.get(value, value))}</option>'
+                   for value in values)
 
 
 def index_html() -> tuple[str, dict]:
@@ -376,38 +543,36 @@ def index_html() -> tuple[str, dict]:
         ours = f'<p class="blurb">Ours: {" and ".join(links)}.</p>' if links else ""
         items = "\n".join(entry_item(e, i, domain["title"]) for i, e in enumerate(mine))
         sections.append(
-            f'<section class="area" id="area-{esc(domain["id"])}">\n'
-            f'<h3>{esc(domain["title"])}<span class="dots"></span><span class="n">{len(mine)}</span></h3>\n'
+            f'<section class="area" tabindex="-1" id="area-{esc(domain["id"])}">\n'
+            f'<h3>{esc(domain["title"])}<span class="dots"></span><span class="n">{len(mine)}</span>'
+            f'<a class="back" href="#index" hidden>Filters</a></h3>\n'
             f'<p class="blurb">{esc(domain["blurb"])}</p>{ours}\n'
             f'<ol class="entries">\n{items}\n</ol>\n</section>')
-        nav.append(f'<li><a href="#area-{esc(domain["id"])}">{esc(domain["title"])}</a>'
+        nav.append(f'<li id="nav-area-{esc(domain["id"])}"><a href="#area-{esc(domain["id"])}">{esc(domain["title"])}</a>'
                    f'<span>{len(mine)}</span></li>')
     kinds = sorted({e["kind"] for e in entries})
+    languages = {code for entry in entries for code in entry.get("languages", ["en"])}
+    licenses = sorted({entry["license"] for entry in entries}, key=lambda v: (v.casefold(), v))
     facts = {
         "entries": len(entries), "areas": len(used),
         "checked": max(((e.get("stats") or {}).get("checked", "") for e in entries), default=""),
         "area_options": "".join(f'<option value="{esc(d["id"])}">{esc(d["title"])}</option>' for d in used),
-        "kind_options": "".join(f'<option value="{esc(k)}">{esc(k)}</option>' for k in kinds),
+        "kind_options": options(kinds, {}),
+        "language_options": options(sorted(languages, key=lambda k: (LANGUAGES.get(k, k), k)), LANGUAGES),
+        "license_options": options(licenses, {"none": "No license"}),
+        "evidence_options": options(config["evidence"], {"none": "None found"}),
+        "tier_options": options(config["tiers"], {"core": "Read first", "notable": "Notable", "niche": "Niche"}),
         "nav": "\n".join(nav),
     }
     return "\n".join(sections), facts
 
 
-def report_html(result: dict) -> str:
-    """The scorer's own report for the specimen, with the hit counts in proof red."""
-    text = esc(slop_score.format_report("draft.md", result, 12))
-    return re.sub(r"(?m)^(\s+\w+\s+)(x\d+)", r"\1<b>\2</b>", text)
-
-
 def build() -> str:
-    marked, legend, result = specimen()
     sections, facts = index_html()
     rule_files = sorted(RULES_DIR.glob("*.json"))
     rule_count = sum(len(json.loads(p.read_text(encoding="utf-8"))["rules"]) for p in rule_files)
-    skill_count = len(list(SKILLS_DIR.glob("*/SKILL.md")))
-    hits = sum(f["hits"] for f in result["findings"])
-    description = ("A curated index of the repositories that help you avoid generic AI output, "
-                   "short skills distilled from them, and a scorer that tells you whether any of it works.")
+    description = ("Review a draft privately in your browser. Inspect each match, copy a skill for "
+                   "your AI assistant or search the annotated directory of anti-slop tools.")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -432,75 +597,77 @@ def build() -> str:
 <header class="mast">
 <h1 class="brand">{MARK}Anti-Slop Index</h1>
 <nav aria-label="Sections">
+<a href="review/">Editor</a>
 <a href="#skills">Skills</a>
-<a href="#scorer">Scorer</a>
+<a href="#scorer">CLI</a>
 <a href="#index">Index</a>
-<a href="#left-out">Left out</a>
-<a href="#license">License</a>
+<a href="compare/">Compare</a>
 <a href="{REPO_URL}">GitHub</a>
 </nav>
 </header>
 <main>
 <div class="top">
 <div>
-<p class="lead">The repositories that help you avoid generic AI output, short skills distilled from them, and a scorer that tells you whether any of it works.</p>
-<p class="sub">It covers writing, documentation, code, interface design, the UI kits agents build with, shipping an app, charts, slides, images, video, agent reply style, and tools that measure slop or defend against it.</p>
-<p class="sub">The README is also in <a href="{REPO_URL}/blob/HEAD/i18n/README.md">{len(list((ROOT / "i18n").glob("README.*.md")))} languages</a>.</p>
-<p class="sub">The index holds <b>{facts["entries"]}</b> entries in <b>{facts["areas"]}</b> areas, each read before it was listed. The scorer has <b>{rule_count}</b> rules, and every rule carries its own tests and sources.</p>
+<p class="lead">What can you<br> <span><del class="cut">actually</del>{DELE} cut?</span></p>
+<p class="sub">Spot stock phrases in AI drafts, see why they stand out and decide what to keep. Review code, prompts and writing in 32 languages.</p>
+<p class="start"><a class="cta" href="review/#blank">Review a draft <span aria-hidden="true">→</span></a>
+<a href="#skills">Get a skill</a></p>
+<p class="small">Runs in your browser. No sign-in or upload.</p>
 </div>
-<figure class="proof">
-<figcaption class="small">A paragraph of stock generated prose, marked by the scorer. Each strike is a rule that matched, and the code beside it is the rule.</figcaption>
-<!-- slop-ignore-start: the specimen is slop on purpose -->
-<div class="galley">
-{marked}
-</div>
-<!-- slop-ignore-end -->
-<ul class="legend">
-{legend}
-</ul>
-<p class="small">{hits} hits in {result["size"]} words. A text this short is scored as if it had 200 words, which gives {result["score"]} weighted hits per 1,000.</p>
-</figure>
+{examples.build(slop_score, DELE)}
 </div>
 
-<div class="pair">
 <section id="skills">
-<h2>Use the skills</h2>
-<p>Each skill is a single Markdown file under 800 words. The sources behind every rule are credited in the <code>SOURCES.md</code> next to it.</p>
-<table class="skills">
-<thead><tr><th>Skill</th><th>Use it for</th><th class="num">Words</th></tr></thead>
-<tbody>
-{skills_rows()}
-</tbody>
-</table>
-<p>In Claude Code, install all of them as a plugin:</p>
-<pre><code>/plugin install anti-slop --marketplace Davmunrey/anti-slop-index</code></pre>
-<p>In any other agent, paste the body of a <code>SKILL.md</code> into the rules file your agent reads, and keep the credit line at the end.</p>
+{skill_picker.build()}
 </section>
 <section id="scorer">
-<h2>Score your work</h2>
-<p>The scorer needs Python 3.9 or newer and nothing else. It reads prose, chat replies, code, markup, chart scripts and slide decks, and checks code for the shipping gaps one file can show.</p>
-<pre><code>python3 scorer/slop_score.py draft.md
-python3 scorer/slop_score.py docs/ --max-score 8</code></pre>
-<p>The second form exits with an error when any file scores above 8, so it can gate a CI job. This is its report for the marked paragraph above:</p>
-<!-- slop-ignore-start: scorer output quotes the specimen -->
-<pre><code>{report_html(result)}</code></pre>
-<!-- slop-ignore-end -->
-<p>The score is weighted hits per 1,000 words for prose and per 100 lines for everything else. It sees surface patterns only. A low score does not mean the work is good, and it says nothing about who wrote a text.</p>
-<p>It also runs as a GitHub Action, a pre-commit hook or a command installed with pip. The <a href="{REPO_URL}/blob/HEAD/scorer/README.md">scorer's page</a> has the setup for each.</p>
-<p>Does it work? The <a href="{REPO_URL}/blob/HEAD/evals/README.md">evals</a> give the same model the same prompts with and without each skill. A lower score shows that the model followed the skill, not that readers prefer the result, and no blind comparison by people has been run. <a href="compare/">The comparison page</a> asks people which of two replies they would rather receive, without saying which had the skill. The <a href="{REPO_URL}/blob/HEAD/evals/GALLERY.md">gallery</a> sets twelve pairs of replies side by side.</p>
-</section>
+<div class="pair">
+<div>
+<h2>Check a pull request</h2>
+<p>Scan the lines a branch adds, then look up a rule by ID. Run these commands from a checkout with Python 3.9 or later.</p>
+<pre><code>python3 scorer/slop_score.py docs/ --changed-since main
+python3 scorer/slop_score.py --explain W006</code></pre>
+<p>Use <code>--sarif</code> for line annotations. The <a href="{REPO_URL}/blob/HEAD/scorer/README.md">scorer guide</a> covers the GitHub Action, pre-commit hook and pip package.</p>
 </div>
-
+<div>
+<h2>Judge the edits yourself</h2>
+<p>A score counts surface patterns. A longer answer can score lower while saying less. It cannot tell who wrote a passage.</p>
+<p><a href="compare/">Compare two replies blind</a> before you see which used a skill. The <a href="{REPO_URL}/blob/HEAD/evals/GALLERY.md">gallery</a> includes edits that made an answer worse. You can also <a href="{REPO_URL}/blob/HEAD/evals/README.md#compare-saved-replies-offline">rerun the analysis</a> without calling a model.</p>
+<p class="small">Each of the {rule_count} rules includes sources and test cases. Read the <a href="{REPO_URL}/blob/HEAD/i18n/README.md">project guide in {len(list((ROOT / "i18n").glob("README.*.md")))} languages</a>.</p>
+</div>
+</div>
+</section>
 <section class="index" id="index">
-<h2>The index</h2>
-<p>The verdicts are ours and can be blunt. If one is wrong, <a href="{REPO_URL}/issues/new/choose">open an issue</a>. Bold entries are the ones to read first, and their notes start open. Star counts were last refreshed on {facts["checked"]}.</p>
-<form class="tools" id="tools" hidden onsubmit="return false">
-<label>Search <input id="q" type="search" autocomplete="off" spellcheck="false"></label>
+<h2>Search the index</h2>
+<p>{facts["entries"]} entries in {facts["areas"]} areas. Start with the picks in bold. <a href="{REPO_URL}/issues/new/choose">Suggest a correction</a> or save a shortlist. Star counts as of {facts["checked"]}.</p>
+<form class="tools" id="tools" hidden autocomplete="off" role="search" aria-label="Index">
+<div class="fields">
+<label class="search">Search repositories and notes
+<input id="q" type="search" maxlength="256" spellcheck="false" aria-keyshortcuts="Alt+/" placeholder="Try a name or topic"></label>
 <label>Area <select id="area"><option value="">All areas</option>{facts["area_options"]}</select></label>
 <label>Kind <select id="kind"><option value="">All kinds</option>{facts["kind_options"]}</select></label>
-<label>Order <select id="order"><option value="">Read first, then stars</option><option value="stars">Stars</option></select></label>
+<label>Order within areas <select id="order"><option value="">Read first, then stars</option><option value="stars">Stars</option><option value="name">Name</option></select></label>
+</div>
+<details id="more"><summary>More filters<span id="active"></span></summary>
+<div class="fields">
+<label>Evidence <select id="evidence"><option value="">Any evidence level</option>{facts["evidence_options"]}</select></label>
+<label>License <select id="license-filter"><option value="">All licenses</option>{facts["license_options"]}</select></label>
+<label>Language <select id="language"><option value="">All languages</option>{facts["language_options"]}</select></label>
+<label>Reading order <select id="tier"><option value="">All entries</option>{facts["tier_options"]}</select></label>
+</div>
+<p class="small">Evidence shows the strongest check we found. An eval compares output with and without the tool. A benchmark provides a published test set.</p>
+</details>
+<div class="actions">
+<output id="count" for="q area kind evidence license-filter language tier saved" aria-live="polite"></output>
+<button type="button" id="reset">Reset filters</button>
 <button type="button" id="open-all" aria-pressed="false">Open all notes</button>
-<output id="count" for="q area kind" aria-live="polite"></output>
+<button type="button" id="share">Copy search link</button>
+<button type="button" id="saved" aria-pressed="false">Saved (<span id="saved-count">0</span>)</button>
+<button type="button" id="export" hidden>Export all saved as Markdown</button>
+</div>
+<p class="small"><span id="storage-note">Bookmarks stay in this browser.</span> Search links leave them out. <kbd>Alt</kbd> + <kbd>/</kbd> focuses search. <span id="message" role="status"></span></p>
+<label id="share-link" hidden>Copy this search link <input readonly></label>
+<p id="empty" class="empty" hidden></p>
 </form>
 <ul class="areas">
 {facts["nav"]}
@@ -520,7 +687,7 @@ python3 scorer/slop_score.py docs/ --max-score 8</code></pre>
 <section id="license">
 <h2>License and credit</h2>
 <p>Content (the index, skills, rule sets, prompts and notes) is licensed under <a href="{REPO_URL}/blob/HEAD/LICENSE">CC BY 4.0</a>. Code is licensed under <a href="{REPO_URL}/blob/HEAD/LICENSE-CODE">Apache 2.0</a>. Both require credit. If you copy, republish, translate, bundle or adapt anything here, show this where your readers will see it:</p>
-<blockquote><p>{esc(CREDIT)}</p></blockquote>
+<blockquote><p id="credit">{esc(CREDIT)}</p></blockquote>
 <p>You owe no credit for text, code or designs you produce while using the skills or the scorer. The repositories in the index belong to their authors and keep their own licenses.</p>
 </section>
 </div>
@@ -538,6 +705,7 @@ python3 scorer/slop_score.py docs/ --max-score 8</code></pre>
 def stale_files() -> dict:
     """Files in docs/ that differ from what the builder would write, with the wanted bytes."""
     wanted = {DOCS / "index.html": build().encode("utf-8"), DOCS / ".nojekyll": b"",
+              DOCS / "review" / "index.html": review_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8"),
               DOCS / "compare" / "index.html": compare_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8")}
     for name in COPIED:
         if (ASSETS / name).exists():

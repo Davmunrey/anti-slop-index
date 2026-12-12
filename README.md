@@ -8,22 +8,26 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Davmunrey/anti-slop-index/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Davmunrey/anti-slop-index/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/Davmunrey/anti-slop-index?style=flat-square&label=release&labelColor=6B7078&color=474C54)](https://github.com/Davmunrey/anti-slop-index/releases/latest)
 [![License: CC BY 4.0 for the content, Apache 2.0 for the code](https://img.shields.io/badge/license-CC%20BY%204.0%20%2B%20Apache%202.0-474C54?style=flat-square&labelColor=6B7078)](#license-and-credit)
-[![Python 3.9 or newer](https://img.shields.io/badge/python-3.9%2B-474C54?style=flat-square&labelColor=6B7078)](scorer/README.md#run-it)
-[![No dependencies outside the Python standard library](https://img.shields.io/badge/dependencies-none-474C54?style=flat-square&labelColor=6B7078)](pyproject.toml)
-[![Installs as a Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-474C54?style=flat-square&labelColor=6B7078)](#use-the-skills)
-[![Scored with Anti-Slop Index](https://img.shields.io/badge/anti--slop-scored-474C54?style=flat-square&labelColor=6B7078)](scorer/README.md#a-badge-for-your-readme)
 
-A curated index of the repositories that help you avoid generic AI output, a set of short skills distilled from them, and a scorer that tells you whether any of it works.
+**An offline editor for AI drafts, nine skills for your assistant and an annotated index of tools.** Check prose in 32 languages, code, interface markup, prompts and more.
 
-It covers writing, documentation, code, interface design, the UI kits agents build with, shipping an app, charts, slides, images, video, agent reply style, and tools that measure slop or defend against it.
+[Review a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Copy a skill](https://davmunrey.github.io/anti-slop-index/#skills) · [Find a repository](https://davmunrey.github.io/anti-slop-index/#index) · [Compare replies blind](https://davmunrey.github.io/anti-slop-index/compare/)
 
-[Search the index](https://davmunrey.github.io/anti-slop-index/) · [The index](#the-index) · [Use the skills](#use-the-skills) · [Score your work](#score-your-work) · [Does it work](#does-it-work) · [Why an index](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
+| Draft | Edit |
+| --- | --- |
+| ~~It’s worth noting that~~ search now takes 80 ms, down from 420 ms. | Search time fell from 420 ms to 80 ms. |
+
+[Try the example](https://davmunrey.github.io/anti-slop-index/review/#demo-writing). Select an underlined phrase to inspect the rule, then set a baseline and edit. Share a score card or a [rule link](https://davmunrey.github.io/anti-slop-index/review/#W006) without sending your draft. A score measures patterns. It cannot tell who wrote a passage.
+
+To work offline, download [the standalone HTML file](docs/review/index.html) and open it in your browser. The editor runs without a server or API key.
+
+[The index](#the-index) · [Use the skills](#use-the-skills) · [Score your work](#score-your-work) · [Does it work](#does-it-work) · [Why an index](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
 
 Translations: [Español](i18n/README.es.md) · [Português](i18n/README.pt-BR.md) · [Français](i18n/README.fr.md) · [Deutsch](i18n/README.de.md) · [日本語](i18n/README.ja.md) · [简体中文](i18n/README.zh-CN.md) · [한국어](i18n/README.ko.md) · [Русский](i18n/README.ru.md) · [all 47 languages](i18n/README.md)
 
 ## The index
 
-Each area has its own page with every entry, what it does and our verdict on it.
+Each area has its own page with every entry, what it does and our verdict on it. In the [searchable directory](https://davmunrey.github.io/anti-slop-index/#index?area=writing&tier=core), narrow the list by language, license or evidence. Share the search link or save individual entries in your browser and export the shortlist as Markdown.
 
 <!-- index:start -->
 
@@ -48,6 +52,8 @@ Each area has its own page with every entry, what it does and our verdict on it.
 <!-- index:end -->
 
 ## Use the skills
+
+[Choose a skill](https://davmunrey.github.io/anti-slop-index/#skill-writing), read it and copy the instructions into a chat. You can also download the full `SKILL.md` or send a teammate a link to that skill.
 
 <!-- skills:start -->
 
@@ -86,6 +92,15 @@ A skill is text that an agent will obey, so read one before you install it, ours
 
 ## Score your work
 
+From a checkout, try a short draft and look up the rule that found the opening phrase.
+
+```bash
+printf '%s\n' 'It’s worth noting that search now takes 80 ms.' | python3 scorer/slop_score.py - --domain writing
+python3 scorer/slop_score.py --explain W006
+```
+
+For a file, let the scorer choose the rules.
+
 ```bash
 python3 scorer/slop_score.py draft.md
 ```
@@ -100,6 +115,8 @@ draft.md  [writing]  99 words  score 135.0 per 1,000 words
 It needs Python 3.9 or newer and nothing else, and it also runs as a GitHub Action, a pre-commit hook or a command installed with pip. It sees surface patterns only: a low score does not mean the work is good, and no score says who wrote a text. The [scorer's page](scorer/README.md) has the setup for each, the limits, and how every rule was tested on work people wrote. If your CI runs it, a [badge](scorer/README.md#a-badge-for-your-readme) can say so.
 
 ## Does it work
+
+[Compare the saved replies offline](evals/README.md#compare-saved-replies-offline) to see how often scores fell, stayed level or rose. Check the length alongside the score. Longer replies can dilute the same number of hits.
 
 <!-- evals:start -->
 
