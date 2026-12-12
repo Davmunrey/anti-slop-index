@@ -10,7 +10,11 @@ FLOW = (Path(__file__).resolve().parents[1] / ".github/workflows/review.yml").re
 
 class Workflow(unittest.TestCase):
     def test_only_the_publisher_can_write_and_does_not_run_tools(self):
-        scan, publish = FLOW.split("\n  comment:\n")
+        jobs, result = FLOW.split("\n  review-result:\n")
+        self.assertIn("permissions: {}", result)
+        self.assertNotIn("uses:", result)
+        self.assertNotIn(": write", result)
+        scan, publish = jobs.split("\n  comment:\n")
         self.assertIn("permissions: {}", scan)
         self.assertIn("pull-requests: read", scan)
         self.assertNotIn(": write", scan)
@@ -41,3 +45,28 @@ class Workflow(unittest.TestCase):
         self.assertIn("github.event.comment.body == '@anti-slop review'", FLOW)
         self.assertIn("github.event.comment.body == '/anti-slop review'", FLOW)
         self.assertNotIn("contains(github.event.comment.body", FLOW)
+
+    def test_auto_review_includes_drafts_and_forks_and_requires_a_result(self):
+        scan, rest = FLOW.split("\n  comment:\n")
+        publish, result = rest.split("\n  review-result:\n")
+        self.assertNotIn("pull_request.draft", scan)
+        self.assertNotIn("head.repo.full_name", scan)
+        self.assertIn("github.event_name == 'pull_request' ||", scan)
+        self.assertIn("head.repo.full_name == github.repository", publish)
+        self.assertIn("github.actor != 'dependabot[bot]'", publish)
+        self.assertIn("needs: [scan, comment]", result)
+        self.assertIn("if: always()", result)
+        self.assertIn('os.environ["SCAN"] != "success"', result)
+        self.assertIn('os.environ["COMMENT"] != "success"', result)
+        self.assertIn('report.get("needs_review") is not False', result)
+        self.assertIn('print(report["body"], file=summary)', result)
+        self.assertIn('GITHUB_STEP_SUMMARY', result)
+        self.assertIn("github.actor == 'dependabot[bot]'", result)
+        self.assertNotIn("GH_TOKEN", result)
+
+    def test_weekly_refresh_requests_a_review_using_the_trusted_default_branch(self):
+        refresh = (Path(__file__).resolve().parents[1] / ".github/workflows/refresh.yml").read_text(encoding="utf-8")
+        self.assertIn("steps.pr.outputs.pull-request-number", refresh)
+        self.assertIn('gh workflow run review.yml --repo "$GITHUB_REPOSITORY" --ref main -f pull_number="$PR_NUMBER"', refresh)
+        self.assertIn("workflow_dispatch:", FLOW)
+        self.assertEqual(FLOW.count("|| inputs.pull_number"), 3)

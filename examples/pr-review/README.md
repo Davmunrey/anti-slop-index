@@ -1,8 +1,8 @@
 # Review a pull request on GitHub
 
-Copy [anti-slop.yml](anti-slop.yml) into `.github/workflows/anti-slop.yml` on your default branch. The file uses the public v0.9.0 workflow. For an immutable reference, replace the version tag with its full commit SHA after review. Your repository must allow GitHub Actions and grant the workflow the listed permissions.
+Copy [anti-slop.yml](anti-slop.yml) into `.github/workflows/anti-slop.yml` on your default branch. The file uses the public v0.10.0 workflow. For an immutable reference, replace the version tag with its full commit SHA after review. Your repository must allow GitHub Actions and grant the workflow the listed permissions.
 
-Open a ready-for-review PR from a branch in the same repository or push a change. For a fork, use the comment command below. The automatic job skips forks because their PR token cannot publish comments. Anti-Slop checks Python, JavaScript and TypeScript files and keeps one review comment up to date. The author of the PR, a collaborator or a maintainer can ask for another pass by posting this line in the conversation.
+Open a PR or push a change. Drafts get a review too. On a branch in the same repository, the bot updates one comment. For a fork or a Dependabot push, the automatic check runs with read access and reports in the Actions summary. GitHub may ask a maintainer to approve the run. The PR author, a collaborator or a maintainer can ask for a fresh comment on either kind of PR by posting this line in the conversation.
 
 ```text
 @anti-slop review
@@ -18,7 +18,28 @@ Each finding links to its file and line at the reviewed commit. It includes a co
 
 Findings on changed lines appear first. The review groups findings elsewhere in the file separately. If the patch is missing or incomplete, affected findings stay visible in a separate group. A changed line can still contain an older problem.
 
-The bot checks the full contents of up to 25 supported files from the first 100 changes. It counts deletions, unsupported files and changes beyond those limits separately. Files over 2 MiB are incomplete. It displays the first 12 findings and four incomplete files. Use `slop-code verify -- PATH...` locally for the full list.
+Expand **File coverage** to see the first 40 paths. The comment shows up to 12 findings and highlights up to four incomplete files. The Actions summary lists every returned path with a result and the check used. Use `slop-code verify -- PATH...` locally for the per-file reports.
+
+## What the bot checks
+
+| Files | Check | What to check yourself |
+| --- | --- | --- |
+| Python, JavaScript, TypeScript | Ruff or Oxlint on the entire source file | Behavior, types and project conventions |
+| JSON, JSONL, TOML | Parsing, including duplicate JSON keys. TOML gets basic checks on Python 3.9 and 3.10 | Required fields and schema |
+| YAML and CFF | Basic layout | Parse with your application and validate the schema |
+| HTML, XML, SVG | Selected HTML checks, XML parsing, SVG root and script tags | Rendering and interactions |
+| PNG, JPEG, GIF, WebP, PDF | File signature and selected structural checks | Open the file and verify its contents |
+| Markdown, CSS, other text and files without an extension | Merge markers, control characters, empty Markdown links or unmatched CSS braces as applicable | Language syntax, links and meaning |
+| Other binary data | Size and SHA-256 when fully read | Use the native viewer or validator |
+| Deleted paths | Record the deletion | Inspect callers and references |
+
+The reader follows [GitHub's file pages](https://docs.github.com/en/rest/pulls/pulls#list-pull-requests-files) up to 3,000 paths. It can fetch text in batches of 20, verify each Git object ID and retry missing blobs separately. It requests smaller pages when a response is too large. A failed read can fall back to raw bytes. Reviews stop early when the time or API budget runs low.
+
+The full checks run on files up to 2 MiB. Larger files stream up to 100 MiB. A complete stream gets a digest and UTF-8 text gets a merge marker check. A stream, an unknown binary or a Git LFS pointer still needs a separate review. The bot never downloads an LFS target.
+
+## Before merging
+
+Check that the comment matches the latest commit. Read the file table, verify basic checks and deletions manually, and reproduce each finding. A finding, incomplete result, missing path or empty inventory fails the automated review. The comment is posted first when the workflow has write access. A clean static check can still require manual work. To enforce the result on your branch, require the **Review result** check in your repository rules. A comment request runs separately from the PR event.
 
 ## Trust boundaries
 

@@ -4,6 +4,12 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+## 0.10.0 (2026-12-13)
+
+- [PR reviews](examples/pr-review/) list the check used on each path. The reader pages through changes, batches Git blobs and retries failed reads. Drafts and forks get automatic checks. Fork results appear in Actions.
+- [Local verification](examples/project-guides/) checks text, configuration, markup and common asset formats. Reports distinguish partial reads from full checks and include the next step for missing coverage.
+- The workflow fails on findings and incomplete results. An automatic check is tied to the commit that triggered it.
+
 ## 0.9.0 (2026-12-13)
 
 - [GitHub PR reviews](examples/pr-review/) point to the file, line, column and rule. A separate job updates one comment and groups findings by location in the patch. The CLI reports changed Python lines missing from a coverage.py run. Use the command on fork PRs.

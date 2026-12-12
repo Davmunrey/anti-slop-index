@@ -9,7 +9,7 @@
 [![Latest release](https://img.shields.io/github/v/release/Davmunrey/anti-slop-index?style=flat-square&label=release&labelColor=6B7078&color=474C54)](https://github.com/Davmunrey/anti-slop-index/releases/latest)
 [![License: CC BY 4.0 for the content, Apache 2.0 for the code](https://img.shields.io/badge/license-CC%20BY%204.0%20%2B%20Apache%202.0-474C54?style=flat-square&labelColor=6B7078)](#license-and-credit)
 
-**Give your coding agent a brief. Get a review your team can act on.** Anti-Slop adds instructions to your project, checks Python, JavaScript and TypeScript, and points to the exact line in a pull request. No model key or hosted review service required.
+**Give your coding agent a brief. Review what it changed.** Anti-Slop reports which checks ran on each file and links findings to the exact line in a pull request. Run it locally or on GitHub Actions without a model key.
 
 [Set up PR reviews](examples/pr-review/) · [Build a website](examples/project-guides/) · [Check a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Browse the index](https://davmunrey.github.io/anti-slop-index/directory/#index)
 
@@ -25,7 +25,7 @@
 
 [**before.py · line 5, column 26**](examples/pr-review/before.py#L5) · [F821](https://docs.astral.sh/ruff/rules/undefined-name/) · The name has no definition in scope.
 
-The [GitHub workflow](examples/pr-review/) updates one comment on each push to a ready PR from the same repository. Ask for a fresh pass with `/anti-slop review`. It tells you what failed and which files it could not check. The checks run on GitHub Actions or locally. Your own tests still decide whether the discount calculation is right.
+The [GitHub workflow](examples/pr-review/) reviews each push, including drafts and forks. Expand **File coverage** to see how it checked the code, configuration, docs and assets. It updates one comment on same-repository PRs. For a fork, open the Actions summary or request a comment with `/anti-slop review`. Your tests still decide whether the discount calculation is right.
 
 [Check the coverage of changed Python lines](examples/project-guides/#which-changed-lines-did-the-tests-miss) · [See the four errors the verifier missed](evals/results/2026-12-13-code-review/)
 
@@ -34,8 +34,8 @@ The [GitHub workflow](examples/pr-review/) updates one comment on each push to a
 Run one or both commands in your project with [uv](https://docs.astral.sh/uv/). Each adds a distinct section to `AGENTS.md`. Replace `init` with `show` to preview it first.
 
 ```sh
-uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.9.0 slop-web init
-uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.9.0 slop-code init
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.10.0 slop-web init
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.10.0 slop-code init
 ```
 
 [Claude Code, Copilot and local verification](examples/project-guides/) · [Read the website brief](scorer/website.md) · [Read the code brief](scorer/coding.md)
@@ -67,12 +67,12 @@ In [the archived runs](evals/results/2026-12-09-haiku-opus/), a dashboard scored
 Run the scorer locally or [try a draft in your browser](https://davmunrey.github.io/anti-slop-index/review/#demo-writing). The editor reviews writing in 33 languages and lets you share scores without sharing the draft.
 
 ```sh
-uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.9.0 slop-score README.md
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.10.0 slop-score README.md
 ```
 
 [Two READMEs score zero. Which one would you use?](examples/readme-review/) · [Check changed lines on pull requests](examples/readme-review/readme-review.yml)
 
-To work offline, download [the standalone HTML file](https://github.com/Davmunrey/anti-slop-index/releases/download/v0.9.0/anti-slop-editor-0.9.0.html) and open it in your browser. The editor runs without a server or API key.
+To work offline, download [the standalone HTML file](https://github.com/Davmunrey/anti-slop-index/releases/download/v0.10.0/anti-slop-editor-0.10.0.html) and open it in your browser. The editor runs without a server or API key.
 
 [The index](#the-index) · [Use the skills](#use-the-skills) · [Score your work](#score-your-work) · [Does it work](#does-it-work) · [Why an index](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
 
