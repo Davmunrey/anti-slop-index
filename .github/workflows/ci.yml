@@ -181,3 +181,26 @@ jobs:
           python3 -m pip install .
           slop-score --list-rules | head -3
           slop-score --domain writing --max-score 6 README.md
+          slop-web show | cmp - scorer/website.md
+          slop-code show | cmp - scorer/coding.md
+          slop-code init --root "$RUNNER_TEMP"
+          slop-web init --root "$RUNNER_TEMP"
+          slop-web check --root "$RUNNER_TEMP"
+          slop-code check --root "$RUNNER_TEMP"
+      - name: Smoke test local verification with real linters
+        run: |
+          python3 -m pip install --only-binary=:all: ruff==0.17.7
+          npm install --prefix "$RUNNER_TEMP/lint" --ignore-scripts --no-audit --no-fund oxlint@1.97.0
+          export PATH="$RUNNER_TEMP/lint/node_modules/.bin:$PATH"
+          cd "$RUNNER_TEMP"
+          echo 'print(private_example)' > sample.py
+          echo 'debugger;' > page.ts
+          result=0
+          slop-code verify --json sample.py page.ts > review.json || result=$?
+          test "$result" = 1
+          grep -q '"rule": "F821"' review.json
+          grep -q '"rule": "eslint(no-debugger)"' review.json
+          if grep -q private_example review.json; then exit 1; fi
+          echo 'print(42)' > sample.py
+          echo 'export const count = 42;' > page.ts
+          slop-code verify sample.py page.ts
