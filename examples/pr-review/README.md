@@ -20,3 +20,14 @@ The bot checks the full contents of up to 25 supported files from the first 100 
 - The read job fetches GitHub blobs as data. It never checks out the proposed branch or installs its dependencies. The linters receive isolated source files. The write job has permission to update PR comments and does not run project code.
 - Ruff checks selected Python rules, including the Bandit family. Oxlint checks correctness and selected JavaScript and React rules. Inline Oxlint suppressions may still take effect. Findings can include pre-existing issues. Review the context before changing code.
 - No AI service, API key or third-party review server is involved. GitHub Actions usage is subject to your account's runner limits. The review does not grant approval or certify security. Run tests, type checking, dependency checks and authorization reviews separately.
+
+## Try the same review locally
+
+[The original function](before.py) accepts a discount in cents, then tries to subtract a name that does not exist. [The correction](after.py) uses the argument. With Anti-Slop and Ruff installed, run these from the repository root.
+
+```sh
+slop-code verify examples/pr-review/before.py
+slop-code verify examples/pr-review/after.py
+```
+
+The first command reports `F821` at line 5, column 26 and exits 1. The second exits 0. Both files are small fixtures. A passing lint result still leaves a product decision open. What should happen if the discount exceeds the price?
