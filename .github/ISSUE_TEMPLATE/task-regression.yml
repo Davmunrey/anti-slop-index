@@ -1,0 +1,49 @@
+name: Report a lost fact or instruction
+description: An edit or skill changed a fact, removed a condition or broke a requirement.
+title: "Task regression: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Reproduce the problem with invented details. Remove names, private text, credentials and links to private work.
+        If only the warning is wrong, [report a false positive](https://github.com/Davmunrey/anti-slop-index/issues/new?template=false-positive.yml). Report harmful instructions or vulnerabilities [privately](https://github.com/Davmunrey/anti-slop-index/security/advisories/new).
+  - type: input
+    id: context
+    attributes:
+      label: Which skill or edit did you use?
+      description: Include the skill name, rule ID or editor action. Give the version and model if known.
+      placeholder: anti-slop-writing, shortening a release note
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Original request and input
+      description: Give the shortest example that still fails, including the instruction to preserve.
+      placeholder: Shorten this line. Keep the exception. Returns are free within 30 days except for custom orders.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Result after the edit
+      description: Include only the affected passage or behavior.
+      placeholder: Returns are free within 30 days.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What must stay true?
+      description: Identify the missing fact or instruction and give a passing result or test.
+      placeholder: The edit must still say that custom orders are excluded.
+    validations:
+      required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: What changed between attempts?
+      description: If you tried without the skill or with an earlier version, say what happened. Include repeat counts if available.

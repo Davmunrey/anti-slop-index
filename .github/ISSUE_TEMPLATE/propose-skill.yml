@@ -1,0 +1,52 @@
+name: Propose a new skill
+description: Show a recurring task that the current skills miss and how to test a new skill.
+title: "New skill: "
+labels: ["skill"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for a whole skill. For a single instruction, [propose a rule](https://github.com/Davmunrey/anti-slop-index/issues/new?template=propose-rule.yml).
+        Issues are public. Use invented examples and public sources. Leave out personal details, private drafts and credentials.
+  - type: input
+    id: task
+    attributes:
+      label: When should the skill run?
+      placeholder: When turning a meeting transcript into a list of decisions
+    validations:
+      required: true
+  - type: textarea
+    id: gap
+    attributes:
+      label: What do the existing skills miss?
+      description: Name the closest skill and explain why adding one line there would leave a gap.
+      placeholder: The writing skill preserves facts, but a meeting summary also needs to separate proposals from decisions.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Small example and proposed instruction
+      description: Give a short input, a typical failure and the instruction you would try. Use your own words.
+      placeholder: |
+        Input — We could move the launch to May. Let's decide on Friday.
+        Failure — The team moved the launch to May.
+        Instruction — Record a decision only when the group agreed to it.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Two independent sources
+      description: Link to the exact file or section in each public source. Explain which instruction each supports and how. Two copies of the same guide count once.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How would you judge the same task with and without the skill?
+      description: Give an observable pass condition and one case the skill should leave alone.
+      placeholder: A proposal stays tentative. If the team agreed to May, the summary keeps May as the launch date.
+    validations:
+      required: true
