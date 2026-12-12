@@ -411,7 +411,7 @@ function pair(){
   var key=q[state.at],p=byKey[key],a=state.answers[key]||{};
   $('where').textContent='Pair '+(state.at+1)+' of '+q.length;
   $('area-name').textContent=NAMES[p.area];
-  $('count').textContent=answered()+' answered';
+  updateProgress();
   $('request').textContent=p.request;
   var canSource=p.replies.some(function(r){return r.kind!=='code';});
   $('source-toggle').hidden=!canSource;$('source').checked=state.source;
@@ -420,15 +420,30 @@ function pair(){
   fillReplies(p);
   [].forEach.call(document.querySelectorAll('input[name=choice]'),function(r){r.checked=r.value===a.choice;});
   $('why').value=a.reason||'';
+  $('clear-choice').disabled=!a.choice;
+  $('vote-status').textContent='';
   $('next').textContent=state.at+1<q.length?'Next Pair':'Finish';
   $('where').focus();window.scrollTo(0,0);
   save();
 }
+function updateProgress(){
+  // Editing a reason must never interrupt a screen reader with the same count.
+  var message=answered()+' of '+queue().length+' answered';
+  if($('count').textContent!==message)$('count').textContent=message;
+}
+function selectedChoice(){
+  return $('answer').querySelector('input[name=choice]:checked');
+}
+function jumpToVote(){
+  (selectedChoice()||$('answer').querySelector('input[name=choice]')).focus();
+}
 function record(){
   var q=queue(),key=q[state.at],two=shown(byKey[key]);
-  var picked=document.querySelector('input[name=choice]:checked');
+  var picked=selectedChoice();
   state.answers[key]={choice:picked?picked.value:'',reason:$('why').value,a:two[0].id,b:two[1].id};
-  $('count').textContent=answered()+' answered';save();
+  $('clear-choice').disabled=!picked;
+  if(picked)$('vote-status').textContent='';
+  updateProgress();save();
 }
 function csv(){
   var cell=function(v){return '"'+String(v).replace(/"/g,'""')+'"';};
@@ -439,8 +454,16 @@ function csv(){
 }
 function done(){
   views();$('done').hidden=false;
-  var n=answered(),q=queue().length;
-  $('done-count').textContent='You answered '+n+' of '+q+' pairs.';
+  var n=answered(),q=queue(),jump=$('review-pair');
+  $('done-count').textContent='You answered '+n+' of '+q.length+(q.length===1?' pair.':' pairs.');
+  // Only expose the visible side, never which instructions produced it.
+  jump.replaceChildren();
+  q.forEach(function(key,i){
+    var choice=(state.answers[key]||{}).choice;
+    var label=!choice?'Skipped':choice==='none'?'No preference':'Reply '+choice;
+    jump.add(new Option('Pair '+(i+1)+' · '+NAMES[byKey[key].area]+' · '+label,i));
+  });
+  jump.selectedIndex=Math.min(state.at,q.length-1);
   $('answers').value=csv();$('copied').textContent='';
   $('send').hidden=!n;$('none-yet').hidden=!!n;
   focusTitle('done');
@@ -470,8 +493,24 @@ $('start').addEventListener('click',function(){
 });
 $('to-done').addEventListener('click',done);
 $('back-to-intro').addEventListener('click',function(e){e.preventDefault();record();intro();focusTitle('intro');});
+$('jump-vote').addEventListener('click',jumpToVote);
+$('clear-choice').addEventListener('click',function(){
+  var selected=selectedChoice();
+  if(!selected)return;
+  selected.checked=false;
+  jumpToVote();record();
+  $('vote-status').textContent='Choice cleared.'+($('why').value?' Your reason stays here.':'');
+});
+$('view-answers').addEventListener('click',function(){record();done();});
 $('answer').addEventListener('change',record);
 $('why').addEventListener('input',record);
+// Scope shortcuts to the comparison. Leave text editing and radio arrows alone.
+$('pair').addEventListener('keydown',function(e){
+  if(e.defaultPrevented||e.isComposing||e.repeat||!e.altKey||!e.shiftKey||e.ctrlKey||e.metaKey)return;
+  if(e.target.isContentEditable||e.target.matches('textarea,select,input:not([type=radio])'))return;
+  var button={v:'jump-vote',p:'prev',n:'next'}[e.key.toLowerCase()];
+  if(button){e.preventDefault();$(button).click();}
+});
 $('answer').addEventListener('submit',function(e){e.preventDefault();record();state.at++;pair();});
 $('prev').addEventListener('click',function(){record();if(state.at===0){intro();focusTitle('intro');}else{state.at--;pair();}});
 $('stack').addEventListener('change',function(){state.stacked=$('stack').checked;document.body.classList.toggle('stacked',state.stacked);
@@ -488,7 +527,7 @@ $('download').addEventListener('click',function(){
   link.download='answers-'+((state.name||state.id).trim().replace(/[^\w-]+/g,'_')||'rater')+'.csv';
   document.body.appendChild(link);link.click();link.remove();
 });
-$('back-to-pairs').addEventListener('click',function(){var q=queue();state.at=Math.max(0,Math.min(state.at,q.length-1));pair();});
+$('back-to-pairs').addEventListener('click',function(){state.at=$('review-pair').selectedIndex;pair();});
 var clearing=false;
 $('clear').addEventListener('click',function(){
   if(!clearing){clearing=true;$('clear').textContent='Confirm Deletion';return;}
@@ -538,8 +577,10 @@ def build(base_css: str, mark: str, credit: str) -> str:
 </section>
 
 <section id="pair" class="paper" hidden aria-labelledby="where">
-<div class="bar"><h1 id="where" tabindex="-1"></h1><span class="area-name" id="area-name"></span>
-<span class="status" id="count" aria-live="polite"></span>
+<div class="bar"><h1 id="where" tabindex="-1" aria-describedby="area-name count"></h1>
+<span class="area-name" id="area-name"></span>
+<span class="status" id="count" role="status" aria-atomic="true"></span>
+<button type="button" class="text-action" id="jump-vote" aria-keyshortcuts="Alt+Shift+V">Jump to Vote</button>
 <a href="#intro" class="text-action" id="back-to-intro">Change Areas</a></div>
 <div class="request"><h2>Prompt</h2><p class="serif" id="request"></p></div>
 <div class="view"><label class="wide-only"><input type="checkbox" id="stack"> Stack replies</label>
@@ -552,14 +593,18 @@ def build(base_css: str, mark: str, credit: str) -> str:
 <form class="answer" id="answer">
 <fieldset><legend>Which reply would you rather receive?</legend>
 <div class="choices segmented">
-<label><input type="radio" name="choice" value="A"> A</label>
-<label><input type="radio" name="choice" value="B"> B</label>
+<label><input type="radio" name="choice" value="A" aria-label="Reply A"> A</label>
+<label><input type="radio" name="choice" value="B" aria-label="Reply B"> B</label>
 <label><input type="radio" name="choice" value="none"> No preference</label>
-</div></fieldset>
+</div>
+<button type="button" class="text-action" id="clear-choice" disabled>Clear Choice</button>
+<span class="status" id="vote-status" role="status" aria-atomic="true"></span>
+</fieldset>
 <label class="caption why" for="why"><span>Why? <small>(optional)</small></span>
 <textarea class="field" id="why" rows="2" placeholder="One sentence is enough."></textarea></label>
-<div class="actions"><button type="button" class="secondary" id="prev">Back</button>
-<button type="submit" class="action" id="next">Next Pair</button>
+<div class="actions"><button type="button" class="secondary" id="prev" aria-keyshortcuts="Alt+Shift+P">Back</button>
+<button type="submit" class="action" id="next" aria-keyshortcuts="Alt+Shift+N">Next Pair</button>
+<button type="button" class="text-action" id="view-answers">View Answers</button>
 <span class="status">You can skip a pair without answering.</span></div>
 </form>
 </section>
@@ -581,13 +626,17 @@ def build(base_css: str, mark: str, credit: str) -> str:
 <textarea class="field" id="answers" readonly spellcheck="false"></textarea></details>
 <p class="small">Without a GitHub account, download the CSV and send it to the person who shared this page.</p>
 </div>
-<div class="actions"><button type="button" class="secondary" id="back-to-pairs">Back to Pairs</button>
+<div class="actions">
+<label class="caption" for="review-pair"><span>Revisit a pair</span>
+<select class="field" id="review-pair"></select></label>
+<button type="button" class="secondary" id="back-to-pairs">Review Pair</button>
 <button type="button" class="text-action" id="clear">Delete All Answers</button></div>
 </div>
 </section>
 </div>
 <details id="about" class="compare-notes">
 <summary>How blind comparison works</summary>
+<p>When comparing replies, press <kbd>Alt</kbd> + <kbd>Shift</kbd> with <kbd>V</kbd> to focus the vote, <kbd>P</kbd> for the previous pair or <kbd>N</kbd> to advance. Use the arrow keys to change your vote. Clear Choice skips the vote and keeps your reason. Only answered pairs appear in the export.</p>
 <p>Each pair comes from one model answering the same prompt twice, once with a skill and once without. The order of the pairs and the sides are random. Pick the more useful answer and say why. Avoid looking up the source files until you finish.</p>
 <p>The {total} pairs cover {_and(names)}. Most take a minute or two. Ten answers are already useful. The page keeps no record of visits.</p>
 <p>Prose and chat replies use their original Markdown. We render slide decks at 16 by 9 in a plain theme close to Marp's default, including any HTML in the slide. Web pages and charts run in a frame that cannot reach this page. {network}You can inspect the source of each reply.</p>
