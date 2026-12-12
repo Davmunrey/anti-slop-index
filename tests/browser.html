@@ -38,6 +38,76 @@ async function visit(route, width) {
   };
 }
 
+// Exercise the real picker, worker, report and share dialog in a disposable iframe.
+async function checkDraftPrivacy(review) {
+  const win = frame.contentWindow;
+  let violation = false;
+  win.document.addEventListener('securitypolicyviolation', () => { violation = true; });
+  const storageSize = () => [win.localStorage.length, win.sessionStorage.length].join();
+  const initialStorage = storageSize();
+  const draft = review('#draft');
+  const picker = review('#localFile');
+  check(draft.autocomplete === 'off' && !draft.spellcheck && draft.getAttribute('autocorrect') === 'off',
+        'Draft helpers enabled');
+  check(review('meta[name=referrer]').content === 'no-referrer', 'Editor permits referrers');
+  const ready = () => !review('#export').disabled;
+  const before = "In today's fast-paced world, AmberOrchard ships on Friday.";
+  const after = "It's worth noting that SilverMeadow ships on Tuesday.";
+  const filename = 'VioletHarbor.md';
+  const files = new DataTransfer();
+  files.items.add(new File([before], filename, {type:'text/markdown'}));
+  picker.files = files.files;
+  picker.dispatchEvent(new Event('change'));
+  await waitFor(() => draft.value === before && ready(), 'File scoring failed');
+  check(!picker.value && !picker.files.length, 'Picker retained the file');
+  const firstHit = review('#marks mark').textContent;
+  review('#pin').click();
+  draft.value = after;
+  draft.dispatchEvent(new Event('input'));
+  await waitFor(ready, 'Revision scoring failed');
+  const secondHit = review('#marks mark').textContent;
+
+  // Capture outputs before they reach the disk or the system clipboard.
+  let report, download, copied;
+  win.URL.createObjectURL = blob => { report = blob; return 'blob:report'; };
+  win.HTMLAnchorElement.prototype.click = function() { download = this.download; };
+  review('#export').click();
+  check(download === 'anti-slop-review.json' && report.type === 'application/json', 'Wrong report');
+  const json = await report.text();
+  const data = JSON.parse(json);
+  check(Object.keys(data).sort().join() === 'baseline,draft', 'Unexpected report data');
+  for (const result of [data.baseline, data.draft]) {
+    check(Object.keys(result).sort().join() === 'domain,rules,score,size,unit,weighted_hits',
+          'Unexpected score fields');
+    check(result.rules.length && result.rules.every(rule =>
+      Object.keys(rule).sort().join() === 'hits,id,weighted'), 'Unexpected rule fields');
+  }
+
+  const drawn = [];
+  const canvas = win.CanvasRenderingContext2D.prototype;
+  const fillText = canvas.fillText;
+  canvas.fillText = function(text, ...args) {
+    drawn.push(text);
+    return fillText.call(this, text, ...args);
+  };
+  Object.defineProperty(win.navigator, 'clipboard', {value:{writeText(text) { copied = text; }}});
+  review('#card').click();
+  const png = review('dialog a[download]');
+  check(png.download === 'anti-slop-score.png' && png.href.startsWith('data:image/png;'),
+        'Wrong score image');
+  review('dialog .copy').click();
+  await waitFor(() => copied, 'Missing clipboard output');
+  check(copied === review('dialog img').alt && drawn.includes('Before') && drawn.includes('After'),
+        'Incomplete comparison');
+  const outputs = [json, copied, win.location.href, ...drawn].join('\n');
+  for (const text of ['AmberOrchard', 'SilverMeadow', 'VioletHarbor', firstHit, secondHit]) {
+    check(!outputs.includes(text), 'Private text in a report, summary or score image');
+  }
+  check(storageSize() === initialStorage, 'Editor added a storage entry');
+  check(!violation && !win.performance.getEntriesByType('resource').some(r => /^https?:/.test(r.name)),
+        'Editor attempted to load a network resource');
+}
+
 async function run(width) {
   const home = await visit('', width);
   const win = frame.contentWindow;
@@ -104,7 +174,10 @@ async function run(width) {
   check(review('#draft').value === draft && draft.includes('420 ms'), 'Scorer altered the example');
   check(frame.contentDocument.querySelectorAll('#marks mark').length === 2, 'Missing underlines');
 
+  await checkDraftPrivacy(review);
   const compare = await visit('compare/', width);
+  check(!review('#draft').value && !review('#marks').textContent && review('#restore').hidden,
+        'Editor retained a draft after navigation');
   check(!compare('#app').hidden && !compare('#start').disabled, 'Comparison unavailable');
   compare('#select-all').click();
   check(compare('#start').disabled, 'Empty comparison still enabled');
