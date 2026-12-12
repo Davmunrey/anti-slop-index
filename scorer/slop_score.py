@@ -91,7 +91,9 @@ FUNCTION_WORDS = {code: frozenset(words.split()) for code, words in {
     "hu": "az és hogy nem egy van meg csak már vagy de is volt mint pedig még majd ez azt amely aki után "
           "között szerint által valamint lett ami",
     "ro": "și în de la cu nu pe care este mai din sunt o un",
-    "ca": "el la els les de i que amb és això però aquest aquesta per un una",
+    "ca": "el la els les de i que amb és això però aquest aquesta per un una "
+          "dels als pel pels més també perquè seva seves són hi encara només segons aquests "
+          "aquestes fins com des sense quan què altres va van",
     "tr": "ve bir bu için ile da de olarak çok değil ne olan gibi daha sonra kadar ise ancak fakat veya "
           "göre arasında tarafından",
     "id": "dan yang di ini itu dengan untuk tidak adalah dari ke akan bisa karena saja yaitu sudah bahwa",

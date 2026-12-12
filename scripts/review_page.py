@@ -39,15 +39,18 @@ def example_data():
 
 
 def build(base_css, mark, credit):
+    rules = web_rules.bundle()
+    languages = sum(area == "writing" or (area.startswith("writing-") and area != "writing-any")
+                    for area in rules)
     return Template(read("page.html")).substitute(
         start=site_frame.start("Review a draft · Anti-Slop Index",
-                               "Check writing in 32 languages, code, interface markup and prompts "
+                               f"Check writing in {languages} languages, code, interface markup and prompts "
                                "in your browser. Inspect each rule and compare edits offline.",
                                "review", read("page.css"), base_css=base_css, mark=mark),
         intro=site_frame.intro("Review a", "draft.",
                                "Choose an underlined phrase to see the rule. Read the full sentence before making a cut."),
         footer=site_frame.footer(), repo=REPO_URL,
-        credit=html.escape(credit), rules=data_block(web_rules.bundle()),
+        credit=html.escape(credit), rules=data_block(rules),
         worker=data_block(read("score.js") + "\n" + read("worker.js")),
         app="\n".join([read("labels.js"), "// slop-ignore-start: interactive examples",
                        "const samples = " + data_block(example_data()) + ";", "// slop-ignore-end",
