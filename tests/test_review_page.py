@@ -23,6 +23,12 @@ class ReviewPage(unittest.TestCase):
     def setUpClass(cls):
         cls.page = build()
 
+    def test_description_counts_languages_in_the_bundle(self):
+        rules = {"writing": {}, "writing-ca": {}, "writing-any": {}, "code": {}}
+        with patch.object(review_page.web_rules, "bundle", return_value=rules):
+            page = build()
+        self.assertIn('content="Check writing in 2 languages,', page)
+
     def test_examples_are_data_even_when_they_contain_html(self):
         value = {"sample": "</ScRiPt><script>void 0</script><!--"}
         with patch.object(review_page.web_rules, "bundle", return_value=value):

@@ -1,0 +1,139 @@
+{
+  "domain": "writing-ca",
+  "language": "ca",
+  "unit": "words",
+  "about": "Catalan prose. Four checks cover wording borrowed from Spanish or English. Two cover wordy phrases in reports and public notices. A match suggests an edit. It says nothing about who wrote the text.",
+  "rules": [
+    {
+      "id": "CA001",
+      "title": "A roundabout way to say today",
+      "why": "For a status update, try avui for today's date or ara com ara for a situation that might change. Keep dia a dia when it means daily life.",
+      "regex": "(?<!\\bdia )\\ba dia d'avui\\b",
+      "weight": 1,
+      "sources": [
+        "00spoiler00/llepafils",
+        "Optimot 7418/4"
+      ],
+      "should_match": [
+        "A dia d’avui, encara ens falten tres signatures.",
+        "El servei continua tancat a dia d'avui."
+      ],
+      "should_not_match": [
+        "Avui dia hi passen dos trens cada hora.",
+        "El reportatge retrata el dia a dia d’avui al port.",
+        "La portada del diari d'avui és en blanc."
+      ]
+    },
+    {
+      "id": "CA002",
+      "title": "Applying for a job or grant",
+      "why": "The English verb apply can describe both a request and putting a rule into practice. In Catalan, try sol·licitar una beca or presentar-se a una plaça for the request.",
+      "regex": "\\b(?:vull|vols|volem) aplicar a (?:una|la) (?:beca|plaça|vacant|feina)\\b",
+      "weight": 1,
+      "sources": [
+        "00spoiler00/llepafils",
+        "UPC, Observacions sobre lèxic"
+      ],
+      "should_match": [
+        "Vull aplicar a una beca per estudiar a Girona.",
+        "Vols aplicar a la plaça de tècnica de so?",
+        "Volem aplicar a la vacant de torn de nit.",
+        "Si vols aplicar a una feina, envia el currículum."
+      ],
+      "should_not_match": [
+        "Vull sol·licitar una beca per al curs vinent.",
+        "Aquest criteri es pot aplicar a una plaça temporal.",
+        "Volem aplicar la mateixa norma a totes les vacants."
+      ]
+    },
+    {
+      "id": "CA003",
+      "title": "A bookshop in a software manual",
+      "why": "Use biblioteca for a collection of reusable code. Llibreria can mean a bookshop, so this check needs the name of a programming language.",
+      "regex": "\\bllibrer(?:ia|ies) de (?:Python|JavaScript|PHP|Rust)\\b",
+      "weight": 1,
+      "sources": [
+        "00spoiler00/llepafils",
+        "Softcatalà, Guia d’estil, Apèndixs"
+      ],
+      "should_match": [
+        "Instal·la la llibreria de Python abans de començar.",
+        "Quines llibreries de JavaScript fas servir?",
+        "Hem actualitzat la llibreria de PHP.",
+        "El projecte depèn de dues llibreries de Rust."
+      ],
+      "should_not_match": [
+        "A la llibreria de Vic venen manuals de Python.",
+        "Hem publicat la primera versió de la biblioteca de Rust.",
+        "La llibreria de programació obre a les deu."
+      ]
+    },
+    {
+      "id": "CA004",
+      "title": "File compatibility expressed as endurance",
+      "why": "For software that can read or write a file format, try admet or és compatible amb. Suportar also has everyday senses such as bearing a load or tolerating noise.",
+      "regex": "\\bsuport(?:a|en) (?:el format|fitxers) (?:PDF|PNG|SVG|CSV)\\b",
+      "weight": 1,
+      "sources": [
+        "00spoiler00/llepafils",
+        "TERMCAT, to support en informàtica",
+        "Softcatalà, Guia d’estil, Apèndixs"
+      ],
+      "should_match": [
+        "L'aplicació ja suporta el format PDF.",
+        "Els dos editors suporten fitxers PNG.",
+        "El navegador suporta el format SVG.",
+        "Aquestes eines suporten fitxers CSV."
+      ],
+      "should_not_match": [
+        "L'aplicació admet fitxers PDF.",
+        "Les bigues suporten el pes de la teulada.",
+        "No suporta el format de les reunions."
+      ]
+    },
+    {
+      "id": "CA005",
+      "title": "A level used to introduce a topic",
+      "why": "If a nivell names a point of view, try an adverb such as jurídicament or name the topic directly. Keep the phrase for actual heights and grades.",
+      "regex": "\\ba nivell (?:tècnic|jurídic|històric|de contingut)\\b(?=,)",
+      "weight": 1,
+      "sources": [
+        "Universitat de Barcelona, Llibre d’estil 3554",
+        "Institut d’Estudis Catalans, Llibre d’estil de les PAU 6.74",
+        "UPC, Lèxic simple"
+      ],
+      "should_match": [
+        "A nivell tècnic, el canvi és senzill.",
+        "A nivell jurídic, el contracte ja ha caducat.",
+        "A nivell històric, la troballa explica l'origen del barri.",
+        "A nivell de contingut, els dos informes coincideixen."
+      ],
+      "should_not_match": [
+        "A nivell del mar, la pressió és més alta.",
+        "Van posar la presa de corrent a nivell de terra.",
+        "El curs s’adreça a alumnes de nivell tècnic avançat."
+      ]
+    },
+    {
+      "id": "CA006",
+      "title": "A routine action buried in a noun",
+      "why": "A direct verb makes instructions shorter. Try llegir for reading, adjudicar for awarding a contract or comprovar for checking a detail.",
+      "regex": "\\b(?:procedir a la lectura|procedir a l'adjudicació|realitzar la comprovació)\\b",
+      "weight": 1,
+      "sources": [
+        "UPC, Lèxic simple",
+        "Generalitat de Catalunya, Manual d’elaboració de normes (2024), p. 75"
+      ],
+      "should_match": [
+        "La secretària va procedir a la lectura de l'acta.",
+        "El jurat va procedir a l’adjudicació dels premis.",
+        "Cal realitzar la comprovació de les dades abans de signar."
+      ],
+      "should_not_match": [
+        "La secretària va llegir l'acta.",
+        "El club dedica els dimarts a la lectura de poemes.",
+        "La comprovació va durar cinc minuts."
+      ]
+    }
+  ]
+}

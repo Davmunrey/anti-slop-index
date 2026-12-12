@@ -104,6 +104,17 @@ async function run(width) {
   check(review('#draft').value === draft && draft.includes('420 ms'), 'Scorer altered the example');
   check(frame.contentDocument.querySelectorAll('#marks mark').length === 2, 'Missing underlines');
 
+  const language = review('#domain');
+  language.value = 'writing-ca';
+  check(language.selectedOptions[0]?.textContent.includes('Catalan'), 'Missing Catalan option');
+  language.dispatchEvent(new Event('change'));
+  const field = review('#draft');
+  field.value = 'A dia d’avui, el visor admet fitxers SVG.';
+  field.dispatchEvent(new Event('input'));
+  await waitFor(() => !review('#export').disabled, 'Catalan check failed to finish');
+  check(review('#list details').dataset.id === 'CA001', 'Wrong Catalan rule');
+  check(review('#marks mark').textContent === 'A dia d’avui', 'Catalan highlight changed the apostrophe');
+
   const compare = await visit('compare/', width);
   check(!compare('#app').hidden && !compare('#start').disabled, 'Comparison unavailable');
   compare('#select-all').click();

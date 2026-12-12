@@ -1,6 +1,6 @@
 # Translations
 
-The project README in 47 languages. Claude, an AI model, made every translation from [SOURCE.md](SOURCE.md), an English text written to be translated: it leaves out the generated tables and gives no counts, so a translation does not go stale when an entry is added. The pages it links to, such as the index and the evals, are in English.
+The project README in 51 languages. AI models translated [SOURCE.md](SOURCE.md), a shorter English version of the README. It leaves out the generated tables and entry counts so that adding a project does not make the translations out of date. The index and evaluation pages are in English.
 
 [Back to the English README](../README.md)
 
@@ -12,11 +12,15 @@ The project README in 47 languages. Claude, an AI model, made every translation 
 | French | [Français](README.fr.md) | not yet |
 | Italian | [Italiano](README.it.md) | not yet |
 | Catalan | [Català](README.ca.md) | not yet |
+| Galician | [Galego](README.gl.md) | not yet |
+| Basque | [Euskara](README.eu.md) | not yet |
+| Welsh | [Cymraeg](README.cy.md) | not yet |
 | German | [Deutsch](README.de.md) | not yet |
 | Dutch | [Nederlands](README.nl.md) | not yet |
 | Swedish | [Svenska](README.sv.md) | not yet |
 | Norwegian Bokmål | [Norsk bokmål](README.nb.md) | not yet |
 | Danish | [Dansk](README.da.md) | not yet |
+| Icelandic | [Íslenska](README.is.md) | not yet |
 | Finnish | [Suomi](README.fi.md) | not yet |
 | Polish | [Polski](README.pl.md) | not yet |
 | Czech | [Čeština](README.cs.md) | not yet |
