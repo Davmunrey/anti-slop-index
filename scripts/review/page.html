@@ -6,6 +6,7 @@ $start$intro
 <label class="sr" for="domain">Rules</label>
 <select id="domain" class="field"></select>
 <button id="sample" class="text-action">Load example</button>
+<button id="previewEdit" class="text-action" aria-expanded="false" aria-controls="revision" hidden>Show edit</button>
 </div>
 <div class="draft-meta">
 <label for="draft">Draft</label>
@@ -17,6 +18,12 @@ $start$intro
 <textarea id="draft" placeholder="Paste or type here…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="privacy"></textarea>
 </div>
 <p id="alert" role="alert"></p>
+<section id="revision" aria-labelledby="revisionTitle" hidden>
+<h2 id="revisionTitle">Suggested edit</h2>
+<p id="revisionStats"></p>
+<p id="revisionText"></p>
+<p id="revisionNote"></p>
+</section>
 <div class="buttons">
 <button id="pin" class="action" disabled>Set baseline</button>
 <button id="restore" class="action" hidden>Restore baseline</button>

@@ -164,7 +164,7 @@ color:var(--label-2);border-radius:3rem}
 }
 .bar{min-height:5.25rem;padding:.8rem 0;border-bottom:1px solid var(--rule);justify-content:space-between}
 #domain{max-width:100%;min-width:0;font-size:1rem}
-#sample,#clear{margin-left:auto}
+#sample,#previewEdit,#clear{margin-left:auto}
 #tabs{max-width:100%;flex-wrap:wrap}
 .draft-meta,.summary{padding:.75rem 0 .45rem;min-height:4rem;color:var(--label-2);font-variant-numeric:tabular-nums}
 .draft-meta label,.summary h2{color:var(--label);font-size:1rem;font-weight:650;letter-spacing:-.02em;margin:0}
@@ -185,6 +185,12 @@ color:var(--label-2);border-radius:3rem}
 #draft::placeholder{color:var(--label-2);opacity:1}
 #marks{max-width:100%;position:absolute;inset:0;pointer-events:none;color:transparent;overflow:hidden}
 #marks mark{color:transparent;background:var(--strike) no-repeat 0 100%/100% 2px}
+#revision{border-top:1px solid var(--rule);padding:1rem 0 .25rem;overflow-wrap:anywhere}
+#revisionTitle{font-size:1rem;letter-spacing:-.02em;margin:0}
+#revisionStats,#revisionNote{font-size:.92rem;color:var(--label-2);margin-top:.4rem}
+#revisionStats{font-variant-numeric:tabular-nums}
+#revisionText{white-space:pre-wrap;font:1.45rem/1.35 var(--serif);letter-spacing:-.02em}
+.source~#revision #revisionText{font:1.05rem/1.6 var(--mono);letter-spacing:normal}
 #alert:empty{display:none}
 #alert{color:var(--red-text);margin-top:.7rem}
 .buttons{margin-top:auto;padding:1.15rem 0;gap:.35rem .85rem}
@@ -295,6 +301,7 @@ preserveAspectRatio="none" fill="none">
 <label class="sr" for="domain">Rules</label>
 <select id="domain" class="field"></select>
 <button id="sample" class="text-action">Load example</button>
+<button id="previewEdit" class="text-action" aria-expanded="false" aria-controls="revision" hidden>Show edit</button>
 </div>
 <div class="draft-meta">
 <label for="draft">Draft</label>
@@ -306,6 +313,12 @@ preserveAspectRatio="none" fill="none">
 <textarea id="draft" placeholder="Paste or type here…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="privacy"></textarea>
 </div>
 <p id="alert" role="alert"></p>
+<section id="revision" aria-labelledby="revisionTitle" hidden>
+<h2 id="revisionTitle">Suggested edit</h2>
+<p id="revisionStats"></p>
+<p id="revisionText"></p>
+<p id="revisionNote"></p>
+</section>
 <div class="buttons">
 <button id="pin" class="action" disabled>Set baseline</button>
 <button id="restore" class="action" hidden>Restore baseline</button>
@@ -399,7 +412,7 @@ const labels = {
 };
 
 // slop-ignore-start: interactive examples
-const samples = {"chat-style":"Great question! I'd be happy to help.\n\nRun git status to see which files have changed.\n\nI hope this helps!","code":"# Loop through the rows\nfor row in rows:\n    print(row.name)","writing":"In today's fast-paced world, every second counts. Search now takes 80 ms, down from 420 ms. It's worth noting that faster searches save users time."};
+const samples = {"chat-style":{"comparison":"20 → 9 words · Score 45.0 → 0.0","draft":"Great question! I'd be happy to help.\n\nRun git status to see which files have changed.\n\nI hope this helps!","note":"The command and its purpose answer the question.","revision":"Run git status to see which files have changed."},"code":{"comparison":"3 → 2 lines · Score 4.0 → 0.0","draft":"# Loop through the rows\nfor row in rows:\n    print(row.name)","note":"The loop already says what it does. Keep a comment if it explains why the order matters.","revision":"for row in rows:\n    print(row.name)"},"writing":{"comparison":"25 → 9 words · Score 20.0 → 0.0","draft":"In today's fast-paced world, every second counts. Search now takes 80 ms, down from 420 ms. It's worth noting that faster searches save users time.","note":"The two timings show exactly how much faster search is.","revision":"Search now takes 80 ms, down from 420 ms."}};
 // slop-ignore-end
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Davmunrey and the Anti-Slop Index contributors
@@ -753,6 +766,7 @@ function originalOffsets(result, original) {
 
 function check(delay = 0) {
   cancel();
+  resetPreview();
   // Keep the draft and its highlight layer in the same typeface.
   editor.parentElement.classList.toggle('source', bundle[domain.value].unit === 'lines');
   current = null;
@@ -803,9 +817,35 @@ function edit(value, isDemo = false) {
 }
 
 function exampleText() {
-  return samples[domain.value] || bundle[domain.value].rules.slice(0,3)
+  return samples[domain.value]?.draft || bundle[domain.value].rules.slice(0,3)
     .map(rule => rule.should_match[0]).join('\n\n');
 }
+
+// The preview is read-only. Never put its content in the textarea, baseline or reports.
+function availableEdit() {
+  const sample = samples[domain.value];
+  return demo && baseline === null && editor.value === sample?.draft ? sample : null;
+}
+
+function resetPreview() {
+  const available = !!availableEdit();
+  $('sample').hidden = available;
+  $('previewEdit').hidden = !available;
+  $('previewEdit').textContent = 'Show edit';
+  $('previewEdit').setAttribute('aria-expanded', 'false');
+  $('revision').hidden = true;
+}
+
+$('previewEdit').onclick = () => {
+  const sample = availableEdit();
+  if (!sample || !$('revision').hidden) return resetPreview();
+  $('revisionStats').textContent = sample.comparison;
+  $('revisionText').textContent = sample.revision;
+  $('revisionNote').textContent = sample.note;
+  $('revision').hidden = false;
+  $('previewEdit').textContent = 'Hide edit';
+  $('previewEdit').setAttribute('aria-expanded', 'true');
+};
 
 $('sample').onclick = () => {
   if (!editor.value || demo || confirm(t('replace'))) edit(exampleText(), true);
@@ -820,6 +860,7 @@ $('pin').onclick = () => {
   demo = false;
   baseline = editor.value;
   saved = current;
+  resetPreview();
   render();
 };
 $('restore').onclick = () => {
@@ -885,6 +926,7 @@ window.addEventListener('pagehide', () => {
   $('search').value = '';
   demo = false;
   tab = 'hits';
+  resetPreview();
   render();
 });
 window.addEventListener('pageshow', event => { if (event.persisted) check(); });
@@ -912,7 +954,7 @@ if (window.parent !== window && location.protocol !== 'file:' && window.frameEle
     if (typeof area !== 'string' || !Object.hasOwnProperty.call(samples, area)) return;
     if (editor.value && !demo && !confirm(t('replace'))) return;
     domain.value = area;
-    edit(samples[area], true);
+    edit(samples[area].draft, true);
     editor.focus();
   });
   document.addEventListener('keydown', event => {

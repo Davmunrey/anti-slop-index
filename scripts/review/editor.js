@@ -221,6 +221,7 @@ function originalOffsets(result, original) {
 
 function check(delay = 0) {
   cancel();
+  resetPreview();
   // Keep the draft and its highlight layer in the same typeface.
   editor.parentElement.classList.toggle('source', bundle[domain.value].unit === 'lines');
   current = null;
@@ -271,9 +272,35 @@ function edit(value, isDemo = false) {
 }
 
 function exampleText() {
-  return samples[domain.value] || bundle[domain.value].rules.slice(0,3)
+  return samples[domain.value]?.draft || bundle[domain.value].rules.slice(0,3)
     .map(rule => rule.should_match[0]).join('\n\n');
 }
+
+// The preview is read-only. Never put its content in the textarea, baseline or reports.
+function availableEdit() {
+  const sample = samples[domain.value];
+  return demo && baseline === null && editor.value === sample?.draft ? sample : null;
+}
+
+function resetPreview() {
+  const available = !!availableEdit();
+  $('sample').hidden = available;
+  $('previewEdit').hidden = !available;
+  $('previewEdit').textContent = 'Show edit';
+  $('previewEdit').setAttribute('aria-expanded', 'false');
+  $('revision').hidden = true;
+}
+
+$('previewEdit').onclick = () => {
+  const sample = availableEdit();
+  if (!sample || !$('revision').hidden) return resetPreview();
+  $('revisionStats').textContent = sample.comparison;
+  $('revisionText').textContent = sample.revision;
+  $('revisionNote').textContent = sample.note;
+  $('revision').hidden = false;
+  $('previewEdit').textContent = 'Hide edit';
+  $('previewEdit').setAttribute('aria-expanded', 'true');
+};
 
 $('sample').onclick = () => {
   if (!editor.value || demo || confirm(t('replace'))) edit(exampleText(), true);
@@ -288,6 +315,7 @@ $('pin').onclick = () => {
   demo = false;
   baseline = editor.value;
   saved = current;
+  resetPreview();
   render();
 };
 $('restore').onclick = () => {
@@ -353,6 +381,7 @@ window.addEventListener('pagehide', () => {
   $('search').value = '';
   demo = false;
   tab = 'hits';
+  resetPreview();
   render();
 });
 window.addEventListener('pageshow', event => { if (event.persisted) check(); });
@@ -380,7 +409,7 @@ if (window.parent !== window && location.protocol !== 'file:' && window.frameEle
     if (typeof area !== 'string' || !Object.hasOwnProperty.call(samples, area)) return;
     if (editor.value && !demo && !confirm(t('replace'))) return;
     domain.value = area;
-    edit(samples[area], true);
+    edit(samples[area].draft, true);
     editor.focus();
   });
   document.addEventListener('keydown', event => {
