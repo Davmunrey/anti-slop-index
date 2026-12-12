@@ -2,6 +2,8 @@
 
 A shorter answer can still break an API. Use [check_outcomes.py](check_outcomes.py) to compare the same tests before and after a change to an agent, model or skill. It reads one local file of test results. It does not read replies, execute tests, contact a model or upload data.
 
+[Copy the pull request workflow](../examples/task-review/) to show new failures in the GitHub Actions summary. The example includes a real missed retry condition and its fix.
+
 ## Try two runs
 
 Save this synthetic example as `outcomes.json`. Both versions get the same task and checks on each run.

@@ -133,7 +133,7 @@ It needs Python 3.9 or newer and nothing else, and it also runs as a GitHub Acti
 
 ## Does it work
 
-[Check for regressions in individual tasks](evals/OUTCOMES.md) when you change a prompt, skill or model. The first [documentation trial](evals/results/2026-12-12-docs-review/) caught a missing condition for retrying an export. Inspect the 60 replies from both trials or run the checks on your own results.
+[Check for regressions in individual tasks](evals/OUTCOMES.md) when you change a prompt, skill or model. The first [documentation trial](evals/results/2026-12-12-docs-review/) caught a missing condition for retrying an export. Inspect all 60 replies or [add the check to a pull request](examples/task-review/).
 
 [Compare the saved replies offline](evals/README.md#compare-saved-replies-offline) to see how often scores fell, stayed level or rose. Check the length alongside the score. Longer replies can dilute the same number of hits.
 

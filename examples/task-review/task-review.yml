@@ -1,0 +1,41 @@
+# Copy to .github/workflows/task-review.yml. Commit paired checks as outcomes.json.
+# SPDX-License-Identifier: Apache-2.0
+name: Review task results
+on:
+  pull_request:
+    paths:
+      - outcomes.json
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read the proposed results
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          sparse-checkout: outcomes.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Fetch the checker at a reviewed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Davmunrey/anti-slop-index
+          ref: f77d3e131b3f68977ed8f16cc3ff4fde2311f6b1 # v0.7.0
+          path: tool
+          sparse-checkout: evals/check_outcomes.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Show lost requirements even if the total improved
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f project/outcomes.json || -L project/outcomes.json ]]; then
+            echo "Expected a regular outcomes.json file at the project root."
+            exit 2
+          fi
+          python3 -I tool/evals/check_outcomes.py project/outcomes.json --fail-on-regression | tee -a "$GITHUB_STEP_SUMMARY"
