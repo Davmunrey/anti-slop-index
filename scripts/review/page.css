@@ -19,7 +19,7 @@
 }
 .bar{min-height:5.25rem;padding:.8rem 0;border-bottom:1px solid var(--rule);justify-content:space-between}
 #domain{max-width:100%;min-width:0;font-size:1rem}
-#sample,#clear{margin-left:auto}
+#sample,#previewEdit,#openFile{margin-left:auto}
 #tabs{max-width:100%;flex-wrap:wrap}
 .draft-meta,.summary{padding:.75rem 0 .45rem;min-height:4rem;color:var(--label-2);font-variant-numeric:tabular-nums}
 .draft-meta label,.summary h2{color:var(--label);font-size:1rem;font-weight:650;letter-spacing:-.02em;margin:0}
@@ -40,7 +40,15 @@
 #draft::placeholder{color:var(--label-2);opacity:1}
 #marks{max-width:100%;position:absolute;inset:0;pointer-events:none;color:transparent;overflow:hidden}
 #marks mark{color:transparent;background:var(--strike) no-repeat 0 100%/100% 2px}
-#alert:empty{display:none}
+#revision{border-top:1px solid var(--rule);padding:1rem 0 .25rem;overflow-wrap:anywhere}
+#revisionTitle{font-size:1rem;letter-spacing:-.02em;margin:0}
+#revisionStats,#revisionNote{font-size:.92rem;color:var(--label-2);margin-top:.4rem}
+#revisionStats{font-variant-numeric:tabular-nums}
+#revisionText{white-space:pre-wrap;font:1.45rem/1.35 var(--serif);letter-spacing:-.02em}
+.source~#revision #revisionText{font:1.05rem/1.6 var(--mono);letter-spacing:normal}
+#fileAlert:empty,#alert:empty{display:none}
+#fileAlert{color:var(--red-text);margin:0 0 .65rem;font-size:.95rem}
+.editor.drop-target{outline:2px dashed var(--blue);outline-offset:.25rem;background:var(--bg-grouped)}
 #alert{color:var(--red-text);margin-top:.7rem}
 .buttons{margin-top:auto;padding:1.15rem 0;gap:.35rem .85rem}
 .buttons button{max-width:100%;white-space:normal}
@@ -111,6 +119,9 @@ dialog.share-proof{width:min(44rem,94vw);max-width:94vw;max-height:94dvh;padding
   .buttons .action,.buttons .secondary{flex:1 1 auto;padding-inline:.8rem}
 }
 @media(max-width:28rem){
+  #quickScore{display:none}
+  .draft-meta{gap:.15rem .4rem}
+  #openFile,#clear{padding-inline:.15rem;font-size:.875rem}
   .share-proof .action,.share-proof .secondary{flex:1 1 auto}
   .buttons .action,.buttons .secondary{padding-inline:.6rem;font-size:.88rem}
   .editor:not(.source) :is(#draft,#marks){font-size:1.26rem}

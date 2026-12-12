@@ -17,6 +17,8 @@ const all = Object.entries(bundle).flatMap(([area, group]) =>
 const byId = new Map(all.map(rule => [rule.id, rule]));
 let tab = 'hits', current = null, baseline = null, saved = null;
 let worker, timer, timeout, demo = true;
+const draftLimit = 100000;
+let fileRequest = 0;
 const t = key => labels[key];
 const display = rule => [rule.title, rule.why];
 const findings = result => result ? result.findings.concat(result.notices) : [];
@@ -221,11 +223,15 @@ function originalOffsets(result, original) {
 
 function check(delay = 0) {
   cancel();
+  // Input, rule changes and loading another draft supersede a pending file read.
+  fileRequest++;
+  $('fileAlert').textContent = '';
+  resetPreview();
   // Keep the draft and its highlight layer in the same typeface.
   editor.parentElement.classList.toggle('source', bundle[domain.value].unit === 'lines');
   current = null;
   $('alert').textContent = '';
-  if (editor.value.length > 100000) return failed('large');
+  if (editor.value.length > draftLimit) return failed('large');
   // A new task supersedes the last one. Disable export until its result arrives.
   $('pin').disabled = $('card').disabled = $('export').disabled = true;
   $('summary').textContent = t('wait');
@@ -270,10 +276,88 @@ function edit(value, isDemo = false) {
   check();
 }
 
+// Decode bytes strictly. TextDecoder removes the optional UTF-8 BOM, and the
+// textarea uses LF line endings. Count exactly what the editor will receive.
+async function openDraft(files) {
+  const request = ++fileRequest;
+  const alert = $('fileAlert');
+  alert.textContent = '';
+  const reject = key => { if (fileRequest === request) alert.textContent = t(key); };
+  if (files.length !== 1 || !/\.(md|mdx|txt)$/i.test(files[0].name)) return reject('fileType');
+  const file = files[0];
+  // Three bytes per UTF-16 unit is the largest possible UTF-8 encoding, plus BOM.
+  if (file.size > 3 * draftLimit + 3) return reject('fileLarge');
+  let bytes, text;
+  try {
+    bytes = await file.arrayBuffer();
+  } catch { return reject('fileRead'); }
+  if (request !== fileRequest) return;
+  try {
+    text = new TextDecoder('utf-8', {fatal:true}).decode(bytes).replace(/\r\n?/g, '\n');
+  } catch { return reject('fileEncoding'); }
+  if (/[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]/.test(text)) return reject('fileEncoding');
+  if (text.length > draftLimit) return reject('fileLarge');
+  if (!text.trim()) return reject('fileEmpty');
+  if (editor.value && !demo && !confirm(t('replaceFile'))) return;
+  edit(text);
+}
+
+const picker = $('localFile');
+$('openFile').onclick = () => picker.click();
+picker.onchange = () => {
+  const files = Array.from(picker.files);
+  picker.value = ''; // Release the filename and allow selecting the same file again.
+  if (files.length) openDraft(files);
+};
+
+// Keep native text drops. Prevent a file dropped outside the draft from navigating away.
+for (const type of ['dragover', 'drop']) {
+  document.addEventListener(type, event => {
+    const transfer = event.dataTransfer;
+    if (!transfer?.types.includes('Files')) return;
+    event.preventDefault();
+    const target = event.target === editor;
+    if (type === 'dragover') {
+      transfer.dropEffect = target ? 'copy' : 'none';
+      editor.parentElement.classList.toggle('drop-target', target);
+    } else {
+      editor.parentElement.classList.remove('drop-target');
+      if (target) openDraft(Array.from(transfer.files));
+    }
+  });
+}
+editor.ondragleave = () => editor.parentElement.classList.remove('drop-target');
+
 function exampleText() {
-  return samples[domain.value] || bundle[domain.value].rules.slice(0,3)
+  return samples[domain.value]?.draft || bundle[domain.value].rules.slice(0,3)
     .map(rule => rule.should_match[0]).join('\n\n');
 }
+
+// The preview is read-only. Never put its content in the textarea, baseline or reports.
+function availableEdit() {
+  const sample = samples[domain.value];
+  return demo && baseline === null && editor.value === sample?.draft ? sample : null;
+}
+
+function resetPreview() {
+  const available = !!availableEdit();
+  $('sample').hidden = available;
+  $('previewEdit').hidden = !available;
+  $('previewEdit').textContent = 'Show edit';
+  $('previewEdit').setAttribute('aria-expanded', 'false');
+  $('revision').hidden = true;
+}
+
+$('previewEdit').onclick = () => {
+  const sample = availableEdit();
+  if (!sample || !$('revision').hidden) return resetPreview();
+  $('revisionStats').textContent = sample.comparison;
+  $('revisionText').textContent = sample.revision;
+  $('revisionNote').textContent = sample.note;
+  $('revision').hidden = false;
+  $('previewEdit').textContent = 'Hide edit';
+  $('previewEdit').setAttribute('aria-expanded', 'true');
+};
 
 $('sample').onclick = () => {
   if (!editor.value || demo || confirm(t('replace'))) edit(exampleText(), true);
@@ -288,6 +372,7 @@ $('pin').onclick = () => {
   demo = false;
   baseline = editor.value;
   saved = current;
+  resetPreview();
   render();
 };
 $('restore').onclick = () => {
@@ -348,11 +433,15 @@ window.addEventListener('resize', syncMarks);
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncMarks).observe(editor);
 window.addEventListener('pagehide', () => {
   cancel();
+  fileRequest++;
+  picker.value = '';
+  $('fileAlert').textContent = '';
   editor.value = '';
   baseline = saved = current = null;
   $('search').value = '';
   demo = false;
   tab = 'hits';
+  resetPreview();
   render();
 });
 window.addEventListener('pageshow', event => { if (event.persisted) check(); });
@@ -380,7 +469,7 @@ if (window.parent !== window && location.protocol !== 'file:' && window.frameEle
     if (typeof area !== 'string' || !Object.hasOwnProperty.call(samples, area)) return;
     if (editor.value && !demo && !confirm(t('replace'))) return;
     domain.value = area;
-    edit(samples[area], true);
+    edit(samples[area].draft, true);
     editor.focus();
   });
   document.addEventListener('keydown', event => {
