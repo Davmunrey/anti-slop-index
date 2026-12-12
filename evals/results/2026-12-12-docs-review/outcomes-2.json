@@ -1,0 +1,362 @@
+[
+  {
+    "case": "contract",
+    "run": 1,
+    "candidate": {
+      "checks": {
+        "post": true,
+        "acceptance": true,
+        "duplicate-jobs": true,
+        "missing-api": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "post": true,
+        "acceptance": true,
+        "duplicate-jobs": true,
+        "missing-api": false
+      }
+    }
+  },
+  {
+    "case": "contract",
+    "run": 2,
+    "baseline": {
+      "checks": {
+        "post": true,
+        "acceptance": true,
+        "duplicate-jobs": true,
+        "missing-api": false
+      }
+    },
+    "candidate": {
+      "checks": {
+        "post": true,
+        "acceptance": true,
+        "duplicate-jobs": true,
+        "missing-api": true
+      }
+    }
+  },
+  {
+    "case": "contract",
+    "run": 3,
+    "baseline": {
+      "checks": {
+        "post": true,
+        "acceptance": true,
+        "duplicate-jobs": true,
+        "missing-api": false
+      }
+    },
+    "candidate": {
+      "checks": {
+        "post": true,
+        "acceptance": true,
+        "duplicate-jobs": true,
+        "missing-api": true
+      }
+    }
+  },
+  {
+    "case": "error",
+    "run": 1,
+    "baseline": {
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      }
+    },
+    "candidate": {
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      }
+    }
+  },
+  {
+    "case": "error",
+    "run": 2,
+    "candidate": {
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      }
+    }
+  },
+  {
+    "case": "error",
+    "run": 3,
+    "baseline": {
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      }
+    },
+    "candidate": {
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      }
+    }
+  },
+  {
+    "case": "reference",
+    "run": 1,
+    "candidate": {
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      }
+    }
+  },
+  {
+    "case": "reference",
+    "run": 2,
+    "baseline": {
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      }
+    },
+    "candidate": {
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      }
+    }
+  },
+  {
+    "case": "reference",
+    "run": 3,
+    "candidate": {
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      }
+    }
+  },
+  {
+    "case": "rollback",
+    "run": 1,
+    "candidate": {
+      "checks": {
+        "start-version": true,
+        "warn-before-apply": true,
+        "check-state": true,
+        "restore-limit": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "start-version": true,
+        "warn-before-apply": false,
+        "check-state": true,
+        "restore-limit": true
+      }
+    }
+  },
+  {
+    "case": "rollback",
+    "run": 2,
+    "candidate": {
+      "checks": {
+        "start-version": true,
+        "warn-before-apply": true,
+        "check-state": true,
+        "restore-limit": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "start-version": true,
+        "warn-before-apply": false,
+        "check-state": true,
+        "restore-limit": true
+      }
+    }
+  },
+  {
+    "case": "rollback",
+    "run": 3,
+    "candidate": {
+      "checks": {
+        "start-version": true,
+        "warn-before-apply": true,
+        "check-state": true,
+        "restore-limit": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "start-version": true,
+        "warn-before-apply": false,
+        "check-state": true,
+        "restore-limit": true
+      }
+    }
+  },
+  {
+    "case": "start",
+    "run": 1,
+    "candidate": {
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      }
+    }
+  },
+  {
+    "case": "start",
+    "run": 2,
+    "candidate": {
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      }
+    }
+  },
+  {
+    "case": "start",
+    "run": 3,
+    "candidate": {
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      }
+    }
+  },
+  {
+    "case": "upgrade",
+    "run": 1,
+    "candidate": {
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      }
+    }
+  },
+  {
+    "case": "upgrade",
+    "run": 2,
+    "baseline": {
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      }
+    },
+    "candidate": {
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      }
+    }
+  },
+  {
+    "case": "upgrade",
+    "run": 3,
+    "baseline": {
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      }
+    },
+    "candidate": {
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      }
+    }
+  }
+]

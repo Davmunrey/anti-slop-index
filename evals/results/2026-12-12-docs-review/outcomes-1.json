@@ -1,0 +1,242 @@
+[
+  {
+    "case": "error",
+    "run": 1,
+    "candidate": {
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      }
+    }
+  },
+  {
+    "case": "error",
+    "run": 2,
+    "candidate": {
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": false
+      }
+    },
+    "baseline": {
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      }
+    }
+  },
+  {
+    "case": "error",
+    "run": 3,
+    "candidate": {
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "identify": true,
+        "wait": true,
+        "row": true,
+        "ready-before-retry": true
+      }
+    }
+  },
+  {
+    "case": "reference",
+    "run": 1,
+    "candidate": {
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      }
+    }
+  },
+  {
+    "case": "reference",
+    "run": 2,
+    "baseline": {
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      }
+    },
+    "candidate": {
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      }
+    }
+  },
+  {
+    "case": "reference",
+    "run": 3,
+    "candidate": {
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "range": true,
+        "example": true,
+        "empty-page": true,
+        "unknowns": true
+      }
+    }
+  },
+  {
+    "case": "start",
+    "run": 1,
+    "baseline": {
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      }
+    },
+    "candidate": {
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      }
+    }
+  },
+  {
+    "case": "start",
+    "run": 2,
+    "candidate": {
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      }
+    }
+  },
+  {
+    "case": "start",
+    "run": 3,
+    "candidate": {
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "version": true,
+        "working-dir": true,
+        "output": true,
+        "exit-codes": true
+      }
+    }
+  },
+  {
+    "case": "upgrade",
+    "run": 1,
+    "baseline": {
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      }
+    },
+    "candidate": {
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      }
+    }
+  },
+  {
+    "case": "upgrade",
+    "run": 2,
+    "baseline": {
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      }
+    },
+    "candidate": {
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      }
+    }
+  },
+  {
+    "case": "upgrade",
+    "run": 3,
+    "candidate": {
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      }
+    },
+    "baseline": {
+      "checks": {
+        "preserve-v3": true,
+        "units": true,
+        "verify-first": true,
+        "fallback": true
+      }
+    }
+  }
+]
