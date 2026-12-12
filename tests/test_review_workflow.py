@@ -27,7 +27,9 @@ class Workflow(unittest.TestCase):
         self.assertEqual(FLOW.count("repository: Davmunrey/anti-slop-index"), 2)
         self.assertEqual(FLOW.count("persist-credentials: false"), 2)
         self.assertEqual(len(re.findall(r"uses: actions/checkout@[a-f0-9]{40}", FLOW)), 2)
-        self.assertNotIn(".head.", FLOW)
+        self.assertNotIn(".head.sha", FLOW)
+        self.assertNotIn("pull_request_target", FLOW)
+        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", FLOW)
         self.assertNotIn("secrets: inherit", FLOW)
         self.assertNotIn("run: ${{", FLOW)
 

@@ -1,6 +1,6 @@
 # Review a pull request on GitHub
 
-Open a ready-for-review PR or push a change. Anti-Slop checks Python, JavaScript and TypeScript files and keeps one review comment up to date. The author of the PR, a collaborator or a maintainer can ask for another pass by posting this line in the conversation.
+Open a ready-for-review PR from a branch in the same repository or push a change. For a fork, use the comment command below. The automatic job skips forks because their PR token cannot publish comments. Anti-Slop checks Python, JavaScript and TypeScript files and keeps one review comment up to date. The author of the PR, a collaborator or a maintainer can ask for another pass by posting this line in the conversation.
 
 ```text
 @anti-slop review

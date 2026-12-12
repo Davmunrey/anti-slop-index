@@ -1,7 +1,7 @@
 name: Anti-Slop review
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   issue_comment:
     types: [created]
@@ -12,7 +12,8 @@ permissions: {}
 jobs:
   scan:
     if: >-
-      (github.event_name == 'pull_request_target' && github.event.pull_request.draft == false) ||
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository) ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
       github.event.issue.state == 'open' &&
       (github.event.comment.body == '@anti-slop review' || github.event.comment.body == '/anti-slop review') &&
