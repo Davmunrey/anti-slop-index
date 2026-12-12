@@ -4,6 +4,10 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+## 0.8.0 (2026-12-13)
+
+- [Choose a library by task](index/LIBRARIES.md). Reviews of Playwright, Doc Detective and NVIDIA SkillEvaluator bring the total to 352 entries.
+- The [Spanish press check](evals/results/2026-12-13-spanish-news/) covers all seven matches in 168 articles. The rules remain unchanged.
 - The CLI now groups findings by file and puts the line number beside each excerpt. Choose a [terminal theme](scorer/README.md#terminal-themes) or keep the compact report. Pipes, JSON and SARIF keep their existing formats.
 - A [pull request workflow](examples/task-review/) reports a lost requirement even when more checks pass in total.
 

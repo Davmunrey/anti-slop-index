@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="712" height="408" viewBox="0 0 712 408" role="img" aria-labelledby="title desc">
+<title id="title">Anti-Slop Index in a light terminal</title>
+<desc id="desc">The draft scores 20 and exceeds the limit of 6. The revision scores zero. The report shows a stock opener and an unnecessary announcement, both on line 3.</desc>
+<rect x=".5" y=".5" rx="14" width="711" height="407" fill="#ffffff" stroke="#565960" stroke-opacity=".35"/>
+<g xml:space="preserve" fill="#16181d" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="17">
+<text x="26" y="37" fill="#565960">$ slop-score draft.md edit.md --max-score 6 --theme light</text>
+<text x="26" y="77"><tspan font-weight="700">Anti-Slop&#160;Index</tspan>&#160;&#160;<tspan fill="rgb(26,68,162)">Draft&#160;review</tspan></text>
+<text x="26" y="123"><tspan font-weight="700">draft.md</tspan>&#160;&#160;<tspan fill="rgb(26,68,162)">writing</tspan></text>
+<text x="26" y="146">36&#160;words&#160;&#160;/&#160;&#160;Score&#160;20.0&#160;per&#160;1,000&#160;words&#160;&#160;/&#160;&#160;<tspan fill="rgb(184,34,22)">Above&#160;limit&#160;6</tspan></text>
+<text x="26" y="169">&#160;&#160;<tspan fill="rgb(184,34,22)">W006</tspan>&#160;&#160;Announcing&#160;in&#160;place&#160;of&#160;saying&#160;&#160;x1</text>
+<text x="26" y="192">&#160;&#160;&#160;&#160;L3&#160;&#160;It&#x27;s&#160;worth&#160;noting</text>
+<text x="26" y="215">&#160;&#160;<tspan fill="rgb(184,34,22)">W007</tspan>&#160;&#160;Stock&#160;opener&#160;or&#160;sales&#160;phrase&#160;&#160;x1</text>
+<text x="26" y="238">&#160;&#160;&#160;&#160;L3&#160;&#160;In&#160;today&#x27;s&#160;fast-paced&#160;world</text>
+<text x="26" y="284"><tspan font-weight="700">edit.md</tspan>&#160;&#160;<tspan fill="rgb(26,68,162)">writing</tspan></text>
+<text x="26" y="307">32&#160;words&#160;&#160;/&#160;&#160;Score&#160;0.0&#160;per&#160;1,000&#160;words&#160;&#160;/&#160;&#160;<tspan fill="rgb(26,68,162)">Within&#160;limit&#160;6</tspan></text>
+<text x="26" y="330">&#160;&#160;No&#160;matches</text>
+<text x="26" y="376"><tspan fill="rgb(26,68,162)">slop-score&#160;--explain&#160;W006</tspan></text>
+</g></svg>
