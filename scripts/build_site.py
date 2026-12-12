@@ -45,9 +45,45 @@ CREDIT = ("Based on Anti-Slop Index by Davmunrey and contributors "
 DELE = ('<svg class="dele" viewBox="0 0 28 38" aria-hidden="true" focusable="false">'
         '<path pathLength="1" d="M0 33C12 33 20 24 20 13C20 3 8 1 7 11C6 20 14 25 24 21"/></svg>')
 
+SEARCH_JS = r"""
+// Normalize the index once. Keep the original text for links, bookmarks and exports.
+function searchText(text){
+  return text.toLowerCase().normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu,'$1')
+    .replace(/[^\p{L}\p{N}\p{M}+#]+/gu,' ').replace(/\blibraries\b/g,'library').trim();
+}
+const filler=new Set('a an the and for in with to find show me +'.split(' '));
+function keywords(query){
+  const words=searchText(query).split(' ').filter(Boolean);
+  const terms=words.filter(word=>!filler.has(word));
+  // A single short name such as "me" should still be searchable.
+  return (terms.length?terms:words).map(word=>
+    word.replace(/^(skill|tool|linter|scanner|prompt|framework|kit|icon|system|action|pack)s$/,'$1'));
+}
+function matches(text,words){
+  return words.every(word=>text.includes(word));
+}
+function recovery(queryHits,filterHits,emptySaved){
+  if(queryHits){
+    return {keep:'query',title:emptySaved?'No bookmarks yet':'No matches with these filters',
+      hint:'Keep your search and look across all entries.',
+      label:queryHits===1?'Show 1 match':'Show '+queryHits+' matches'};
+  }
+  if(emptySaved){
+    return {keep:'',title:'No bookmarks yet',hint:'Use the bookmark beside an entry to save it here.',
+      label:'Browse all entries'};
+  }
+  if(filterHits){
+    return {keep:'filters',title:'No matches for this search',
+      hint:'Try fewer words or check the spelling.',label:'Clear search'};
+  }
+  return {keep:'',title:'No entries match',hint:'Try one filter at a time.',label:'Browse all entries'};
+}
+"""
+
 JS = r"""
 (function(){
 'use strict';
+""" + SEARCH_JS + r"""
 const byId=id=>document.getElementById(id);
 const tools=byId('tools'), q=byId('q'), all=byId('open-all'), saved=byId('saved');
 const recent=byId('recent'), latest=recent.dataset.date;
@@ -59,6 +95,11 @@ const key='anti-slop-index:bookmarks:v1';
 const link=item=>item.querySelector('.name');
 const id=item=>link(item).getAttribute('href');
 const known=new Set(items.map(id));
+const index=new Map(items.map(item=>{
+  const data=item.dataset;
+  const english=data.languages==='en'?' English':'';
+  return [item,searchText(data.text+' '+data.area+english)];
+}));
 let bookmarks=new Set(), savedOnly=false, added='', editing=false;
 function noStorage(){
   byId('storage-note').textContent='Storage unavailable. Export bookmarks before leaving this page.';
@@ -136,16 +177,20 @@ function fragment(target='index'){
   return '#'+target+(suffix?'?'+suffix:'');
 }
 function filter(resetNotes=true){
-  const words=q.value.toLowerCase().split(/\s+/).filter(Boolean);
+  const words=keywords(q.value);
   const exact=['kind','area','evidence','license','tier'].filter(k=>fields[k].value);
   const lang=fields.language.value;
   const openAll=all.getAttribute('aria-pressed')==='true';
-  let shown=0;
+  let shown=0, queryHits=0, filterHits=0;
   for(const item of items){
     const data=item.dataset;
-    const ok=(!savedOnly||bookmarks.has(id(item)))&&(!added||data.added===added)&&
+    const inFilters=(!savedOnly||bookmarks.has(id(item)))&&(!added||data.added===added)&&
       (!lang||data.languages.split(' ').includes(lang))&&
-      exact.every(k=>data[k]===fields[k].value)&&words.every(w=>data.text.includes(w));
+      exact.every(k=>data[k]===fields[k].value);
+    const inQuery=matches(index.get(item),words);
+    if(inQuery&&words.length) queryHits++;
+    if(inFilters) filterHits++;
+    const ok=inFilters&&inQuery;
     item.hidden=!ok;
     if(ok) shown++;
     if(resetNotes) item.querySelector('details').open=openAll||data.tier==='core'||(ok&&words.length>0);
@@ -162,9 +207,13 @@ function filter(resetNotes=true){
   byId('empty').hidden=shown>0;
   byId('results').hidden=shown===0;
   byId('reset').hidden=!savedOnly&&!added&&!Object.values(fields).some(field=>field.value);
-  byId('empty').textContent=savedOnly&&!bookmarks.size?
-    'No bookmarks yet. Turn off Saved and use the bookmark beside an entry.':
-    'No entries match. Try fewer words or reset the filters.';
+  if(!shown){
+    const option=recovery(queryHits,filterHits,savedOnly&&!bookmarks.size);
+    byId('empty-title').textContent=option.title;
+    byId('empty-hint').textContent=option.hint;
+    byId('recover').textContent=option.label;
+    byId('recover').dataset.keep=option.keep;
+  }
   const extra=byId('more').querySelectorAll('select');
   const active=Array.from(extra).filter(el=>el.value).length;
   byId('active').textContent=active?' ('+active+' active)':'';
@@ -269,15 +318,23 @@ recent.addEventListener('click',()=>selectCollection(false,added?'':latest));
 byId('everything').addEventListener('click',()=>selectCollection(false,''));
 byId('export').addEventListener('click',exportNotes);
 byId('share').addEventListener('click',share);
-byId('reset').addEventListener('click',()=>{
-  for(const input of Object.values(fields)) input.value='';
-  savedOnly=false;
-  added='';
-  updateButtons();
-  sort();
+function clearFilters(keep){
+  if(keep!=='query') q.value='';
+  if(keep!=='filters'){
+    for(const input of tools.querySelectorAll('select')) if(input!==fields.order) input.value='';
+    savedOnly=false;
+    added='';
+    updateButtons();
+  }
+  if(keep==='reset'){
+    fields.order.value='';
+    sort();
+  }
   change();
   q.focus();
-});
+}
+byId('reset').addEventListener('click',()=>clearFilters('reset'));
+byId('recover').addEventListener('click',event=>clearFilters(event.currentTarget.dataset.keep));
 window.addEventListener('storage',event=>{
   if(event.key===key||event.key===null){readBookmarks();updateButtons();filter(false);}
 });
@@ -459,7 +516,7 @@ title="Added {facts["latest"]}" aria-pressed="false">Latest ({facts["latest_coun
 <label id="share-link" hidden>Copy this search link <input class="field" readonly></label>
 <div class="fields">
 <label class="search">Search
-<input class="field" id="q" type="search" maxlength="256" spellcheck="false" aria-keyshortcuts="Alt+/" placeholder="Try a name or topic"></label>
+<input class="field" id="q" type="search" maxlength="256" spellcheck="false" aria-keyshortcuts="Alt+/" placeholder="Try UI libraries with tests"></label>
 <label>Area <select class="field" id="area"><option value="">All areas</option>{facts["area_options"]}</select></label>
 <label>Kind <select class="field" id="kind"><option value="">All kinds</option>{facts["kind_options"]}</select></label>
 <label>Sort by <select class="field" id="order"><option value="">Recommended</option><option value="stars">Stars</option><option value="name">Name</option></select></label>
@@ -479,7 +536,11 @@ title="Added {facts["latest"]}" aria-pressed="false">Latest ({facts["latest_coun
 <output id="count" for="q area kind evidence license-filter language tier saved recent" aria-live="polite"></output>
 </div>
 <p class="small"><span id="storage-note">Bookmarks stay in this browser.</span> Search links exclude bookmarks. <kbd>Alt</kbd> + <kbd>/</kbd> focuses search. <span id="message" role="status"></span></p>
-<p id="empty" class="empty" hidden></p>
+<div id="empty" class="empty" aria-live="polite" hidden>
+<h2 id="empty-title"></h2>
+<p id="empty-hint" class="small"></p>
+<button type="button" class="secondary" id="recover" aria-describedby="empty-title empty-hint"></button>
+</div>
 </form>
 <div class="catalogue" id="results">
 <ul class="areas">
