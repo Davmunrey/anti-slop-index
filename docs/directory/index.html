@@ -177,7 +177,9 @@ font-size:.94rem;padding-bottom:1.05rem;border-bottom:1px solid var(--rule)}
 .tools>details:not([open])+.actions{grid-column:2}
 .actions output{order:2;margin-left:auto;font-weight:600;min-height:44px;display:flex;align-items:center}
 #share-link{display:block;margin-top:.7rem}
-.tools .empty{margin:2rem auto;font-weight:550;text-align:center}
+.tools .empty{margin:1rem 0 0;padding:1.75rem 0 1rem;border-top:1px solid var(--rule);text-align:center}
+.empty h2{margin:0;font-size:1.22rem;line-height:1.25;letter-spacing:-.025em;font-weight:620}
+.empty p{margin:.4rem 0 1rem;text-wrap:balance}
 #message{font-weight:550;color:var(--label)}
 #export{order:2}
 
@@ -279,6 +281,7 @@ blockquote{margin:1rem 0;padding-left:1rem;border-left:1px solid var(--grey);ove
   .entry{break-inside:avoid}
 }
 </style>
+<link rel="alternate" type="application/rss+xml" title="Anti-Slop Index · New entries" href="../feed.xml">
 </head>
 <body class="directory">
 <a class="skip" href="#content">Skip to content</a>
@@ -292,14 +295,13 @@ blockquote{margin:1rem 0;padding-left:1rem;border-left:1px solid var(--grey);ove
 </nav>
 </header>
 <main id="content">
-
 <header class="page-intro">
 <h1>Explore the <span class="inked">index.<svg aria-hidden="true" viewBox="0 0 230 46"
 preserveAspectRatio="none" fill="none">
 <path pathLength="1" d="M5 38 Q85 28 174 31 C204 32 218 22 215 10 C212 -1 197 1 199 13 C201 24 215 23 226 18"/>
 </svg></span></h1>
 <p>Search 337 entries across 13 areas. Save your picks and share a shortlist.</p>
-</header>
+<a class="text-action" href="../feed.xml">Follow new entries via RSS</a></header>
 <section class="index paper" id="index" aria-label="Repository directory">
 <form class="tools" id="tools" hidden autocomplete="off" role="search" aria-label="Index">
 <div class="toolbar">
@@ -317,7 +319,7 @@ title="Added 2026-12-12" aria-pressed="false">Latest (46)</button>
 <label id="share-link" hidden>Copy this search link <input class="field" readonly></label>
 <div class="fields">
 <label class="search">Search
-<input class="field" id="q" type="search" maxlength="256" spellcheck="false" aria-keyshortcuts="Alt+/" placeholder="Try a name or topic"></label>
+<input class="field" id="q" type="search" maxlength="256" spellcheck="false" aria-keyshortcuts="Alt+/" placeholder="Try UI libraries with tests"></label>
 <label>Area <select class="field" id="area"><option value="">All areas</option><option value="writing">Writing</option><option value="docs">Documentation</option><option value="code">Code</option><option value="design">Interface design</option><option value="ui-kits">UI kits and design systems</option><option value="shipping">Shipping and launch</option><option value="dataviz">Charts and diagrams</option><option value="slides">Slides</option><option value="images">Images</option><option value="video">Video and motion</option><option value="chat-style">Agent reply style</option><option value="measurement">Measurement</option><option value="defences">Defences</option></select></label>
 <label>Kind <select class="field" id="kind"><option value="">All kinds</option><option value="benchmark">benchmark</option><option value="blocklist">blocklist</option><option value="css-framework">css-framework</option><option value="design-system">design-system</option><option value="detector">detector</option><option value="extension">extension</option><option value="field-guide">field-guide</option><option value="github-action">github-action</option><option value="harness">harness</option><option value="icon-set">icon-set</option><option value="linter">linter</option><option value="list">list</option><option value="policy">policy</option><option value="prompt">prompt</option><option value="rules-file">rules-file</option><option value="sampler">sampler</option><option value="scanner">scanner</option><option value="skill">skill</option><option value="skill-pack">skill-pack</option><option value="tool">tool</option><option value="typeface">typeface</option><option value="ui-library">ui-library</option></select></label>
 <label>Sort by <select class="field" id="order"><option value="">Recommended</option><option value="stars">Stars</option><option value="name">Name</option></select></label>
@@ -337,7 +339,11 @@ title="Added 2026-12-12" aria-pressed="false">Latest (46)</button>
 <output id="count" for="q area kind evidence license-filter language tier saved recent" aria-live="polite"></output>
 </div>
 <p class="small"><span id="storage-note">Bookmarks stay in this browser.</span> Search links exclude bookmarks. <kbd>Alt</kbd> + <kbd>/</kbd> focuses search. <span id="message" role="status"></span></p>
-<p id="empty" class="empty" hidden></p>
+<div id="empty" class="empty" aria-live="polite" hidden>
+<h2 id="empty-title"></h2>
+<p id="empty-hint" class="small"></p>
+<button type="button" class="secondary" id="recover" aria-describedby="empty-title empty-hint"></button>
+</div>
 </form>
 <div class="catalogue" id="results">
 <ul class="areas">
@@ -803,6 +809,40 @@ title="Added 2026-12-12" aria-pressed="false">Latest (46)</button>
 <script>
 (function(){
 'use strict';
+
+// Normalize the index once. Keep the original text for links, bookmarks and exports.
+function searchText(text){
+  return text.toLowerCase().normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu,'$1')
+    .replace(/[^\p{L}\p{N}\p{M}+#]+/gu,' ').replace(/\blibraries\b/g,'library').trim();
+}
+const filler=new Set('a an the and for in with to find show me +'.split(' '));
+function keywords(query){
+  const words=searchText(query).split(' ').filter(Boolean);
+  const terms=words.filter(word=>!filler.has(word));
+  // A single short name such as "me" should still be searchable.
+  return (terms.length?terms:words).map(word=>
+    word.replace(/^(skill|tool|linter|scanner|prompt|framework|kit|icon|system|action|pack)s$/,'$1'));
+}
+function matches(text,words){
+  return words.every(word=>text.includes(word));
+}
+function recovery(queryHits,filterHits,emptySaved){
+  if(queryHits){
+    return {keep:'query',title:emptySaved?'No bookmarks yet':'No matches with these filters',
+      hint:'Keep your search and look across all entries.',
+      label:queryHits===1?'Show 1 match':'Show '+queryHits+' matches'};
+  }
+  if(emptySaved){
+    return {keep:'',title:'No bookmarks yet',hint:'Use the bookmark beside an entry to save it here.',
+      label:'Browse all entries'};
+  }
+  if(filterHits){
+    return {keep:'filters',title:'No matches for this search',
+      hint:'Try fewer words or check the spelling.',label:'Clear search'};
+  }
+  return {keep:'',title:'No entries match',hint:'Try one filter at a time.',label:'Browse all entries'};
+}
+
 const byId=id=>document.getElementById(id);
 const tools=byId('tools'), q=byId('q'), all=byId('open-all'), saved=byId('saved');
 const recent=byId('recent'), latest=recent.dataset.date;
@@ -814,6 +854,11 @@ const key='anti-slop-index:bookmarks:v1';
 const link=item=>item.querySelector('.name');
 const id=item=>link(item).getAttribute('href');
 const known=new Set(items.map(id));
+const index=new Map(items.map(item=>{
+  const data=item.dataset;
+  const english=data.languages==='en'?' English':'';
+  return [item,searchText(data.text+' '+data.area+english)];
+}));
 let bookmarks=new Set(), savedOnly=false, added='', editing=false;
 function noStorage(){
   byId('storage-note').textContent='Storage unavailable. Export bookmarks before leaving this page.';
@@ -891,16 +936,20 @@ function fragment(target='index'){
   return '#'+target+(suffix?'?'+suffix:'');
 }
 function filter(resetNotes=true){
-  const words=q.value.toLowerCase().split(/\s+/).filter(Boolean);
+  const words=keywords(q.value);
   const exact=['kind','area','evidence','license','tier'].filter(k=>fields[k].value);
   const lang=fields.language.value;
   const openAll=all.getAttribute('aria-pressed')==='true';
-  let shown=0;
+  let shown=0, queryHits=0, filterHits=0;
   for(const item of items){
     const data=item.dataset;
-    const ok=(!savedOnly||bookmarks.has(id(item)))&&(!added||data.added===added)&&
+    const inFilters=(!savedOnly||bookmarks.has(id(item)))&&(!added||data.added===added)&&
       (!lang||data.languages.split(' ').includes(lang))&&
-      exact.every(k=>data[k]===fields[k].value)&&words.every(w=>data.text.includes(w));
+      exact.every(k=>data[k]===fields[k].value);
+    const inQuery=matches(index.get(item),words);
+    if(inQuery&&words.length) queryHits++;
+    if(inFilters) filterHits++;
+    const ok=inFilters&&inQuery;
     item.hidden=!ok;
     if(ok) shown++;
     if(resetNotes) item.querySelector('details').open=openAll||data.tier==='core'||(ok&&words.length>0);
@@ -917,9 +966,13 @@ function filter(resetNotes=true){
   byId('empty').hidden=shown>0;
   byId('results').hidden=shown===0;
   byId('reset').hidden=!savedOnly&&!added&&!Object.values(fields).some(field=>field.value);
-  byId('empty').textContent=savedOnly&&!bookmarks.size?
-    'No bookmarks yet. Turn off Saved and use the bookmark beside an entry.':
-    'No entries match. Try fewer words or reset the filters.';
+  if(!shown){
+    const option=recovery(queryHits,filterHits,savedOnly&&!bookmarks.size);
+    byId('empty-title').textContent=option.title;
+    byId('empty-hint').textContent=option.hint;
+    byId('recover').textContent=option.label;
+    byId('recover').dataset.keep=option.keep;
+  }
   const extra=byId('more').querySelectorAll('select');
   const active=Array.from(extra).filter(el=>el.value).length;
   byId('active').textContent=active?' ('+active+' active)':'';
@@ -1024,15 +1077,23 @@ recent.addEventListener('click',()=>selectCollection(false,added?'':latest));
 byId('everything').addEventListener('click',()=>selectCollection(false,''));
 byId('export').addEventListener('click',exportNotes);
 byId('share').addEventListener('click',share);
-byId('reset').addEventListener('click',()=>{
-  for(const input of Object.values(fields)) input.value='';
-  savedOnly=false;
-  added='';
-  updateButtons();
-  sort();
+function clearFilters(keep){
+  if(keep!=='query') q.value='';
+  if(keep!=='filters'){
+    for(const input of tools.querySelectorAll('select')) if(input!==fields.order) input.value='';
+    savedOnly=false;
+    added='';
+    updateButtons();
+  }
+  if(keep==='reset'){
+    fields.order.value='';
+    sort();
+  }
   change();
   q.focus();
-});
+}
+byId('reset').addEventListener('click',()=>clearFilters('reset'));
+byId('recover').addEventListener('click',event=>clearFilters(event.currentTarget.dataset.keep));
 window.addEventListener('storage',event=>{
   if(event.key===key||event.key===null){readBookmarks();updateButtons();filter(false);}
 });

@@ -33,7 +33,9 @@ font-size:.94rem;padding-bottom:1.05rem;border-bottom:1px solid var(--rule)}
 .tools>details:not([open])+.actions{grid-column:2}
 .actions output{order:2;margin-left:auto;font-weight:600;min-height:44px;display:flex;align-items:center}
 #share-link{display:block;margin-top:.7rem}
-.tools .empty{margin:2rem auto;font-weight:550;text-align:center}
+.tools .empty{margin:1rem 0 0;padding:1.75rem 0 1rem;border-top:1px solid var(--rule);text-align:center}
+.empty h2{margin:0;font-size:1.22rem;line-height:1.25;letter-spacing:-.025em;font-weight:620}
+.empty p{margin:.4rem 0 1rem;text-wrap:balance}
 #message{font-weight:550;color:var(--label)}
 #export{order:2}
 
