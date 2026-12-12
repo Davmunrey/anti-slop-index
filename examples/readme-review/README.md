@@ -27,7 +27,7 @@ The English rules flag the stock opening (W007) and the phrase that announces th
 
 ## Review a pull request
 
-Copy [readme-review.yml](readme-review.yml) to `.github/workflows/readme-review.yml` in your repository. On a pull request that edits the root README, the job reports matches on new and changed lines. It skips a deleted README. The pinned release prints excerpts in the job log and summary. Anyone who can see the run can read them.
+Copy [readme-review.yml](readme-review.yml) to `.github/workflows/readme-review.yml` in your repository. On a pull request that edits the root README, the job reports matches on new and changed lines. It skips a deleted README. The template pins a newer Action revision than the local command. It omits matched text from the log and job summary. People with access to the run can still see filenames, rule names, line numbers and counts.
 
 The workflow sets no score threshold. A match leaves the build green. If your team runs the check, you can add a [badge](../../scorer/README.md#a-badge-for-your-readme) to your README.
 

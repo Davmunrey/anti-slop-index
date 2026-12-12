@@ -9,8 +9,34 @@ A skill is a set of instructions that an agent follows on someone's machine. A h
 - Skills contain no shell commands, no install steps and no links outside this repository. CI rejects them.
 - Skills never tell an agent to fetch remote content, read files outside the task, or override its other instructions.
 - Every change under `skills/` and `.github/` needs a maintainer's review.
-- Scripts use the Python standard library only. Three make network calls. `scripts/refresh_stats.py` and `scripts/new_entry.py` only read from `api.github.com`, with the token from `gh auth token` when there is one. `evals/run_evals.py` runs the `claude` command, which calls a model API with your account.
-- The index links to third-party repositories and does not copy or run them. A listing is not an audit. Read a skill before you install it, including ours.
+- The Python tools have no third-party runtime dependencies. The release process and optional checks use external tools. Review the revision of each Action and skill before installing it.
+- The index links to other projects. A listing records what the reviewer read. It does not certify third-party code.
+
+## Security review, December 12, 2026
+
+This was a source review and a set of offline regression checks. We inspected the generated pages, workflow permissions, metadata requests, skill validation and report formats in the repository. We did not test a live service, audit the hosting account, verify branch protection or run a penetration test. The scope excludes third-party repositories and browser extensions.
+
+| Surface | Checks and changes | What still matters |
+| --- | --- | --- |
+| Repository metadata | The entry and refresh scripts use the GitHub API. Redirects must stay on the same HTTPS API origin. The offline client tests cover repository renames and rejected destinations. | The client can read a token from the environment or the GitHub CLI. Use only the permissions needed to read metadata. |
+| Drafts | The standalone editor reads text locally and scores it in a worker. Its policy blocks network connections from page scripts. Reports omit the draft and file name. | The score card still discloses counts, language and score. Anyone with access to the tab can see the draft. Close the tab on a shared device. |
+| Directory and comparisons | Bookmarks and comparison answers use browser storage. Archived web examples run in sandboxed frames. | Some examples request external libraries. Viewing a comparison can contact those hosts. A submitted issue is public. Read the export and remove private details before sending it. |
+| Checks on pull requests | The sample workflow uses read access and pins both actions. The pinned scorer leaves matched text out of summaries and logs. Existing tests cover output formatting and redaction. | File paths and rule identifiers remain visible. Earlier releases, including v0.6.0, may print excerpts. The CLI can show excerpts locally. |
+| Evaluation | The offline analysis reads saved data. The live runner invokes the Claude CLI with supplied prompts and writes replies to disk. Browser checks serve test pages on loopback with a temporary profile. | Review prompts and skills before a live run. Keep confidential data out of prompts and published fixtures. Model calls use the configured account. |
+| Skill publishing | Each skill has a word budget, a credit line, sources and automated checks on wording, commands and links. | A text pattern cannot establish that an instruction is safe. Review the meaning of every change and the sources behind it. |
+
+### Repeat the checks
+
+Run the following from the project root. The browser command needs an installed browser on your path.
+
+```sh
+python3 scripts/validate.py
+python3 -m unittest discover -s tests
+python3 scripts/build_site.py --check
+python3 scripts/check_site_browser.py firefox
+```
+
+See [GitHub's guidance on workflow security](https://docs.github.com/en/actions/reference/security/secure-use), [Python's redirect handling](https://docs.python.org/3/library/urllib.request.html#urllib.request.HTTPRedirectHandler) and [the browser connection policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src).
 
 ## Report a problem
 
