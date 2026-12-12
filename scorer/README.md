@@ -16,6 +16,13 @@ The last command exits with an error when any file scores above 8. The interacti
 
 ### Terminal themes
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/terminal-dark.svg">
+  <img src="../assets/terminal-light.svg" alt="The draft scores 20 and exceeds 6. The revision scores zero. Each rule has a line number and an excerpt.">
+</picture>
+
+The example uses [these two files](../examples/readme-review/). To try it from the project root, run either command below.
+
 ```sh
 python3 scorer/slop_score.py examples/readme-review/draft.md --theme dark
 python3 scorer/slop_score.py --explain W007 --theme light
@@ -83,7 +90,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Davmunrey/anti-slop-index@v0.7.0
+      - uses: Davmunrey/anti-slop-index@v0.8.0
         with:
           paths: docs/ README.md
           max-score: "8"
@@ -91,11 +98,11 @@ jobs:
 
 The report goes to the job summary. Leave out `max-score` to report without failing. Pin a release tag or a commit SHA, as here, so that a new rule cannot fail your build overnight.
 
-Version 0.7.0 adds JSON paths, rule exclusions and SARIF. To use these options in your workflow, put this step after checkout.
+Version 0.7.0 added JSON paths, rule exclusions and SARIF. To use these options in your workflow, put this step after checkout.
 
 ```yaml
       - id: review
-        uses: Davmunrey/anti-slop-index@v0.7.0
+        uses: Davmunrey/anti-slop-index@v0.8.0
         with:
           paths: '["docs/Release notes.md", "src/"]'
           ignore-rules: "W001,W019"
@@ -109,7 +116,7 @@ As a [pre-commit](https://pre-commit.com) hook, in `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/Davmunrey/anti-slop-index
-    rev: v0.7.0
+    rev: v0.8.0
     hooks:
       - id: slop-score
         files: ^docs/
@@ -119,7 +126,7 @@ repos:
 As a command, installed with pip:
 
 ```bash
-pip install git+https://github.com/Davmunrey/anti-slop-index@v0.7.0
+pip install git+https://github.com/Davmunrey/anti-slop-index@v0.8.0
 slop-score draft.md
 ```
 
@@ -138,7 +145,7 @@ In the Action, pass the pull request's base. The scorer needs the history to fin
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: Davmunrey/anti-slop-index@v0.7.0
+      - uses: Davmunrey/anti-slop-index@v0.8.0
         with:
           paths: docs/ README.md
           changed-since: ${{ github.event.pull_request.base.sha }}
