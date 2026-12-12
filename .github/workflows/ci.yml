@@ -49,6 +49,21 @@ jobs:
           -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           -f description="Run started by the weekly refresh"
 
+  browser:
+    name: Site in ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, google-chrome]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check both viewport sizes in a fresh profile
+        run: python3 scripts/check_site_browser.py ${{ matrix.browser }}
+
   tools:
     name: action, hook and package
     runs-on: ubuntu-latest
