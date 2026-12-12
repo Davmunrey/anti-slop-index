@@ -1,0 +1,21 @@
+{
+  "repo": "lycheeverse/lychee",
+  "domain": "docs",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "Apache-2.0 OR MIT",
+  "github_license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Lychee checks links in Markdown and HTML and can verify that the section a link points to still exists.",
+  "verdict": "Enable --include-fragments when a guide changes headings, since a link to a deleted section can still return HTTP 200.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 4202,
+    "pushed": "2026-12-12",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

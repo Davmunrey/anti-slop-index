@@ -6,7 +6,7 @@ Apps an agent calls finished before they are: routes that never check who is ask
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md), [`shipping.json`](../scorer/rules/shipping.json)
 
-30 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
+33 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
 
 ## Read first
 
@@ -100,6 +100,14 @@ Runs Lighthouse on a build and can fail a release when a page misses a performan
 
 Our verdict: The default aggregation picks the best result per standard assertion across runs. Use the median to see whether the faster build holds up on a typical visit.
 
+### [testing-library/dom-testing-library](https://github.com/testing-library/dom-testing-library)
+
+tool · evidence: tests · license: MIT · 3.3k stars
+
+DOM Testing Library finds controls by role and accessible name, excluding hidden elements by default.
+
+Our verdict: Query the Save button by role and accessible name so the test fails if a redesign leaves an unlabeled icon in its place.
+
 ### [supabase/agent-skills: supabase](https://github.com/supabase/agent-skills/tree/HEAD/skills/supabase)
 
 skill · license: MIT · 3.2k stars
@@ -107,6 +115,22 @@ skill · license: MIT · 3.2k stars
 Supabase's own agent skill, with a security checklist of silent traps: user_metadata in auth checks, service keys in NEXT_PUBLIC_ variables, views and SECURITY DEFINER bypassing RLS.
 
 Our verdict: The vendor names the traps that leak data in vibe-coded Supabase apps, such as UPDATE needing a SELECT policy. No tests or evals for it, and it tells the agent to fetch live docs.
+
+### [testing-library/user-event](https://github.com/testing-library/user-event)
+
+tool · evidence: tests · license: MIT · 2.3k stars
+
+Testing Library user-event simulates keyboard input, including how Tab and Shift+Tab move focus through a form.
+
+Our verdict: Test which control receives focus after a radio group, then check the visible focus ring in a browser because the simulation only tracks focus.
+
+### [adobe/leonardo](https://github.com/adobe/leonardo)
+
+tool · evidence: tests · license: Apache-2.0 · 2.2k stars
+
+Adobe Leonardo builds color scales from a chosen background, key colors and target contrast ratios.
+
+Our verdict: Recalculate the palette against the actual surface in each theme, since a text color that works on white can lose contrast on a tinted panel.
 
 ### [mercari/production-readiness-checklist](https://github.com/mercari/production-readiness-checklist)
 

@@ -1,0 +1,21 @@
+{
+  "repo": "KittyGiraudel/a11y-dialog",
+  "domain": "ui-kits",
+  "kind": "ui-library",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "A11y Dialog manages modal dialogs in plain HTML, keeps keyboard focus inside the open dialog and restores it when the dialog closes.",
+  "verdict": "The nested dialog tests verify that Escape closes only the top dialog, which matters when a form opens a second confirmation prompt.",
+  "make_it_yours": "Style the panel with your own spacing and give the [data-a11y-dialog-hide] button a visible focus ring that stands out against the panel.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 2488,
+    "pushed": "2026-12-08",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

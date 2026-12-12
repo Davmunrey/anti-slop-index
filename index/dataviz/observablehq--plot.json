@@ -1,0 +1,20 @@
+{
+  "repo": "observablehq/plot",
+  "domain": "dataviz",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "ISC",
+  "languages": [
+    "en"
+  ],
+  "summary": "Observable Plot builds charts from layers of marks and lets authors label the whole figure or individual points.",
+  "verdict": "Give the trend in ariaDescription, label the turning point directly and use ariaHidden on decorative marks so readers can skip the grid.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 5456,
+    "pushed": "2026-12-12",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

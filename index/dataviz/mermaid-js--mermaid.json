@@ -1,0 +1,20 @@
+{
+  "repo": "mermaid-js/mermaid",
+  "domain": "dataviz",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Mermaid turns text into diagrams and lets a flowchart carry a visible title and a separate description for assistive technology.",
+  "verdict": "Use accTitle to name the decision and accDescr to explain where each branch leads, including the path taken when a step fails.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 91428,
+    "pushed": "2026-12-12",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

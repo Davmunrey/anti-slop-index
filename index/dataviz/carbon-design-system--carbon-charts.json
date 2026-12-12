@@ -1,0 +1,20 @@
+{
+  "repo": "carbon-design-system/carbon-charts",
+  "domain": "dataviz",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "Apache-2.0",
+  "languages": [
+    "en"
+  ],
+  "summary": "Carbon Charts gives dashboard readers a toolbar for switching from a graph to its data table and downloading the values as CSV.",
+  "verdict": "Keep the table action when you trim the toolbar for mobile so readers can compare exact values without hovering over tiny marks.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 1054,
+    "pushed": "2026-12-07",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

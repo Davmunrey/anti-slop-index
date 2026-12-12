@@ -1,0 +1,22 @@
+{
+  "repo": "remarkjs/remark-lint",
+  "path": "packages/remark-lint-no-duplicate-headings-in-section",
+  "title": "remark-lint · Duplicate headings in a section",
+  "domain": "docs",
+  "kind": "linter",
+  "tier": "niche",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "This remark-lint rule flags repeated Markdown headings at the same level within a section, even when capitalization differs.",
+  "verdict": "It catches two setup headings under one command while letting each command in a reference have its own setup section.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 1044,
+    "pushed": "2026-01-05",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}

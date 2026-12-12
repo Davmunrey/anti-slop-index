@@ -1,0 +1,20 @@
+{
+  "repo": "visa/visa-chart-components",
+  "domain": "dataviz",
+  "kind": "tool",
+  "tier": "notable",
+  "license": "MIT",
+  "languages": [
+    "en"
+  ],
+  "summary": "Visa Chart Components pairs interactive charts with keyboard navigation and separate fields for a short summary and a longer description.",
+  "verdict": "Both fields start empty, so put the main comparison in the summary and use the longer text to explain outliers or missing data.",
+  "evidence": "tests",
+  "added": "2026-12-12",
+  "stats": {
+    "stars": 187,
+    "pushed": "2026-04-15",
+    "archived": false,
+    "checked": "2026-12-12"
+  }
+}
