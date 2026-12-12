@@ -165,7 +165,11 @@ async function run(width) {
   check(matches.every((item, i) => !i || +item.dataset.stars <= +matches[i-1].dataset.stars),
         'Wrong sort order');
 
+  const privateReview = await visit('review/#blank', width);
+  await checkDraftPrivacy(privateReview);
   const skills = await visit('skills/#skill-code', width);
+  check(!privateReview('#draft').value && !privateReview('#marks').textContent && privateReview('#restore').hidden,
+        'Editor retained a draft after navigation');
   check(!skills('#skill-code').hidden && skills('#sp-pick').value === 'skill-code', 'Wrong skill');
 
   const review = await visit('review/#demo-writing', width);
@@ -174,10 +178,7 @@ async function run(width) {
   check(review('#draft').value === draft && draft.includes('420 ms'), 'Scorer altered the example');
   check(frame.contentDocument.querySelectorAll('#marks mark').length === 2, 'Missing underlines');
 
-  await checkDraftPrivacy(review);
   const compare = await visit('compare/', width);
-  check(!review('#draft').value && !review('#marks').textContent && review('#restore').hidden,
-        'Editor retained a draft after navigation');
   check(!compare('#app').hidden && !compare('#start').disabled, 'Comparison unavailable');
   compare('#select-all').click();
   check(compare('#start').disabled, 'Empty comparison still enabled');
