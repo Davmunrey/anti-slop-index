@@ -1,13 +1,20 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
-"""Review explicit source files with local linters. A pass covers only the selected static rules."""
+"""Read files locally. The report names the checks actually run for each path."""
 import argparse
+import hashlib
+import io
 import json
 from pathlib import Path
 import stat
 import subprocess
 
+from .verify_assets import inspect_asset
+from .verify_config import inspect_config
 from .verify_js import check_js
+from .verify_markup import inspect_markup
+from .verify_stream import review_stream
+from .verify_text import inspect_text
 from .verify_python import check_python
 
 LIMIT = 2 * 1024 * 1024
@@ -58,31 +65,65 @@ def explain(tool, issue):
     return {**issue, "problem": problem, "fix": fix, "reference": url}
 
 
+def unavailable(filename, reason, action, tool="unreadable"):
+    return dict(file=filename, tool=tool, status="incomplete", findings=[], reason=reason, next_step=action)
+
+
 def review(filename):
     path = Path(filename)
-    suffix = path.suffix.lower()
-    tool = TOOLS.get(suffix)
-    result = {"file": filename, "tool": tool, "status": "incomplete", "findings": []}
-
-    def incomplete(reason, action):
-        return dict(result, reason=reason, next_step=action)
-
-    if not tool:
-        return incomplete("Unsupported file type.", "Pass individual Python, JavaScript or TypeScript source files.")
     try:
-        if not stat.S_ISREG(path.lstat().st_mode):
-            return incomplete("Expected a regular file.", "Pass a source file directly, without a link or directory.")
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode):
+            return unavailable(filename, "Expected a regular file.", "Pass a source file directly, without a link or directory.")
         with path.open("rb") as stream:
+            if info.st_size > LIMIT:
+                return review_stream(filename, stream, info.st_size)
             data = stream.read(LIMIT + 1)
-        if len(data) > LIMIT:
-            return incomplete("File exceeds 2 MiB.", "Run the native checker directly on this file.")
-        source = data.decode("utf-8-sig")
+    except OSError:
+        return unavailable(filename, "Cannot read this file.", "Check the path and read permissions.")
+    return review_bytes(filename, data)
+
+
+def review_bytes(filename, data):
+    """Treat the supplied path only as a label. Do not resolve it on the runner."""
+    suffix = Path(filename).suffix.lower()
+    tool = TOOLS.get(suffix)
+    if len(data) > LIMIT:
+        return review_stream(filename, io.BytesIO(data), len(data))
+    if data.startswith(b"version https://git-lfs.github.com/spec/v1"):
+        return unavailable(filename, "Git contains a large file pointer only.",
+                           "Fetch the LFS object in a trusted checkout and check the actual file.", "Git LFS")
+    asset = inspect_asset(data, suffix)
+    if asset:
+        label, issues = asset
+        return dict(file=filename, tool=label, status="findings" if issues else "passed", findings=issues)
+    encoding = "utf-8-sig"
+    if not tool and data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        encoding = "utf-16"
+    try:
+        source = data.decode(encoding)
         if "\0" in source:
             raise ValueError
     except ValueError:
-        return incomplete("Expected UTF-8 source text.", "Check the encoding and remove binary data.")
-    except OSError:
-        return incomplete("Cannot read this file.", "Check the path and read permissions.")
+        if tool:
+            return unavailable(filename, "Expected UTF-8 source text.", "Check the encoding and remove binary data.", tool)
+        return dict(unavailable(filename, "Read all bytes. Only size and SHA-256 could be checked.",
+                                "Open this file with its native viewer or confirm the encoding.", "binary metadata"),
+                    bytes_read=len(data), read_complete=True, level="binary", sha256=hashlib.sha256(data).hexdigest())
+
+    if not tool:
+        label, issues = inspect_text(source, suffix)
+        detail = inspect_config(source, suffix) or inspect_markup(source, suffix)
+        if detail:
+            label, extra = detail
+            issues += extra
+        result = dict(file=filename, tool=label, status="findings" if issues else "passed", findings=issues)
+        if not detail or label.endswith("-basic"):
+            result["level"] = "text"
+        return result
+
+    def incomplete(reason, action):
+        return unavailable(filename, reason, action, tool)
 
     try:
         issues = (check_python if tool == "ruff" else check_js)(source, suffix)
@@ -95,7 +136,7 @@ def review(filename):
     except ValueError:
         return incomplete(f"{tool} did not return a valid report.",
                           "Check the installed version and rerun the native checker locally.")
-    return dict(result, status="findings" if issues else "passed", findings=[explain(tool, i) for i in issues])
+    return dict(file=filename, tool=tool, status="findings" if issues else "passed", findings=[explain(tool, i) for i in issues])
 
 
 def display(result):
@@ -115,7 +156,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="slop-code verify", description=__doc__,
                                      epilog="Exit 0 for passed, 1 for findings, 2 for incomplete or usage errors.")
     parser.add_argument("--json", action="store_true", help="Output one JSON report without source excerpts.")
-    parser.add_argument("files", metavar="FILE", nargs="+", help="Python, JavaScript or TypeScript file.")
+    parser.add_argument("files", metavar="FILE", nargs="+", help="File to inspect. Checks depend on the format.")
     args = parser.parse_args(argv)
     results = [review(path) for path in dict.fromkeys(args.files)]
     total = sum(len(r["findings"]) for r in results)

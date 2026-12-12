@@ -11,6 +11,12 @@
 
 <!-- For tooling or site changes, describe the behavior you tested and the result. List any checks you could not run. -->
 
+## Maintainer review before merge
+
+- [ ] The review covers the current head. I checked every changed path, including removals and files with limited checks.
+- [ ] I reproduced each finding and verified the correction or recorded evidence for a false alarm.
+- [ ] The latest review and CI passed. No unresolved threads or missing checks remain.
+
 ## Index entry
 
 - [ ] I read the main files and listed the paths that support the summary, verdict and evidence level.

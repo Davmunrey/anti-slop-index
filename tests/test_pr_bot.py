@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Verify the read and publish boundaries without credentials or network calls."""
+import hashlib
+import io
 import json
 import os
+import secrets
 from pathlib import Path
 import tempfile
 import unittest
@@ -18,20 +21,21 @@ OTHER = dict(REAL, id=1, user={"login": "someone"})
 COMMENTS = "issues/42/comments"
 
 
-@patch.dict(os.environ, GITHUB_REPOSITORY="owner/demo", GH_TOKEN="test-only", PR_NUMBER="42")
+@patch.dict(os.environ, GITHUB_REPOSITORY="owner/demo", GH_TOKEN=secrets.token_urlsafe(16), PR_NUMBER="42")
 class Bot(unittest.TestCase):
     @patch("http.client.HTTPSConnection")
     def test_api_does_not_redirect_or_log_responses(self, https):
         connection = https.return_value
         reply = connection.getresponse.return_value
         reply.status = 201
+        reply.getheader.return_value = None
         reply.read.return_value = b'{"ok":true}'
         self.assertEqual(bot.request(COMMENTS, "POST", BODY), {"ok": True})
         https.assert_called_once_with("api.github.com", timeout=20)
         method, url, data, headers = connection.request.call_args.args
         self.assertEqual((method, url), ("POST", "/repos/owner/demo/" + COMMENTS))
         self.assertEqual(json.loads(data), {"body": BODY})
-        self.assertEqual(headers["Authorization"], "Bearer test-only")
+        self.assertEqual(headers["Authorization"], "Bearer " + os.environ["GH_TOKEN"])
         for status, data, error in [(301, b"secret", OSError), (403, b"secret", OSError),
                                     (200, b"secret", ValueError), (200, b"x" * (bot.MAX_BYTES + 1), OverflowError)]:
             reply.status, reply.read.return_value = status, data
@@ -52,7 +56,7 @@ class Bot(unittest.TestCase):
     @patch("scorer.pr_bot.request")
     def test_update_one_comment_after_pagination(self, api):
         api.side_effect = [[OTHER] * 100, [REAL], INFO, {}]
-        with patch.dict(os.environ, REVIEW=json.dumps({"sha": SHA, "body": BODY})):
+        with patch.dict(os.environ, REVIEW=json.dumps({"sha": SHA, "body": BODY, "needs_review": False})):
             bot.main("publish")
         self.assertEqual(api.call_args_list[1], call(COMMENTS + "?per_page=100&page=2"))
         api.assert_called_with("issues/comments/123", "PATCH", BODY)
@@ -73,8 +77,9 @@ class Bot(unittest.TestCase):
             self.assertEqual(len(args.args), 1)
 
     @patch("scorer.pr_bot.scan")
+    @patch.dict(os.environ, GITHUB_EVENT_NAME="issue_comment")
     def test_scan_writes_one_json_line_and_cannot_publish(self, scan):
-        scan.return_value = dict(sha=SHA, files=[], unsupported=1, removed=0, unscanned=0)
+        scan.return_value = dict(sha=SHA, files=[], removed=0, unscanned=1)
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder) / "output"
             with patch.dict(os.environ, GITHUB_OUTPUT=str(out)):
@@ -85,8 +90,153 @@ class Bot(unittest.TestCase):
             data = json.loads(value)
             self.assertEqual(data["sha"], SHA)
             self.assertTrue(data["body"].startswith(BODY))
-            scan.assert_called_once_with(bot.request, 42)
+            self.assertTrue(data["needs_review"])
+            scan.assert_called_once()
+            get, number = scan.call_args.args
+            self.assertEqual(number, 42)
+            self.assertIsInstance(get.__self__, bot.ReadBudget)
+            self.assertEqual(scan.call_args.kwargs["read_large"], get.__self__.raw)
+            self.assertEqual(scan.call_args.kwargs["read_many"], bot.read_texts)
         with self.assertRaises(ValueError):
             bot.main("unknown")
         with patch.dict(os.environ, PR_NUMBER="0"), self.assertRaises(ValueError):
             bot.main("publish")
+
+    @patch("scorer.pr_bot.publish")
+    def test_findings_or_missing_decision_fail_only_after_the_comment(self, publish):
+        for result in (True, None, "false"):
+            with patch.dict(os.environ, REVIEW=json.dumps(dict(sha=SHA, body=BODY, needs_review=result))):
+                with self.assertRaisesRegex(SystemExit, "Review required"):
+                    bot.main("publish")
+            publish.assert_called_with(42, SHA, BODY)
+
+    def test_decision_is_independent_of_the_display_limit(self):
+        clean = dict(file="readme.md", tool="Markdown links", status="passed", findings=[])
+        report = dict(sha=SHA, files=[clean] * 100, unscanned=0)
+        self.assertFalse(bot.needs_review(report))
+        self.assertTrue(bot.needs_review(dict(report, files=[])))
+        self.assertTrue(bot.needs_review(dict(report, unscanned=1)))
+        for extra in (dict(clean, status="incomplete"), dict(clean, findings=[{}])):
+            self.assertTrue(bot.needs_review(dict(report, files=report["files"] + [extra])))
+        removed = dict(clean, status="removed")
+        self.assertFalse(bot.needs_review(dict(report, files=[removed])))
+        report["files"].extend([dict(clean, file="@somebody|<br>\n" + "x" * 280), dict(clean, file="last.md")])
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "summary.md"
+            with patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(out)):
+                bot.write_summary(report)
+            text = out.read_text(encoding="utf-8")
+            self.assertEqual(text.count("readme.md"), 100)
+            self.assertIn("last.md", text)
+            self.assertNotIn("@somebody", text)
+            self.assertNotIn("<br>", text)
+        with patch.dict(os.environ, GITHUB_STEP_SUMMARY=""):
+            bot.write_summary(report)
+
+    @patch("scorer.pr_bot.time.sleep")
+    @patch("http.client.HTTPSConnection")
+    def test_raw_recovery_validates_the_size_and_retries_only_reads(self, https, sleep):
+        connection = https.return_value
+        reply = connection.getresponse.return_value
+        retry = type("Retry", (), {"status": 503})()
+        connection.getresponse.side_effect = [retry, reply, retry, reply, reply, reply]
+        reply.status = 200
+        reply.read.return_value = b"{}"
+        headers = {"Content-Length": "2"}
+        reply.getheader.side_effect = headers.get
+        result = bot.read_raw("settings.json", SHA)
+        self.assertEqual(result["status"], "passed")
+        self.assertIn("raw+json", connection.request.call_args.args[3]["Accept"])
+        with self.assertRaises(ConnectionError):
+            bot.request(COMMENTS, "POST", BODY)
+        sleep.assert_called_once_with(1)
+        headers["Content-Length"] = "4"
+        self.assertEqual(bot.read_raw("x.json", SHA)["status"], "incomplete")
+        headers["Content-Length"] = str(bot.verify.LIMIT + 1)
+        reply.read.side_effect = [b"raw", b""]
+        result = bot.read_raw("large.txt", SHA)
+        self.assertEqual(result["level"], "partial")
+        self.assertFalse(result["read_complete"])
+        headers["Content-Length"] = "-1"
+        self.assertEqual(bot.read_raw("bad.txt", SHA)["status"], "incomplete")
+        with self.assertRaises(ValueError):
+            bot.read_raw("x.txt", "untrusted")
+
+    @patch("http.client.HTTPSConnection")
+    def test_partial_or_unexpected_get_responses_never_reach_a_checker(self, https):
+        reply = https.return_value.getresponse.return_value
+        for status, headers in ((206, {}), (204, {}), (200, {"Content-Range": "bytes 0-1/4"})):
+            with self.subTest(status=status):
+                reply.status = status
+                reply.getheader.side_effect = headers.get
+                with self.assertRaisesRegex(ValueError, "complete GitHub response"):
+                    bot.request("pulls/42")
+                self.assertEqual(bot.read_raw("sample.json", SHA)["status"], "incomplete")
+                reply.read.assert_not_called()
+
+    @patch("http.client.HTTPSConnection")
+    def test_unknown_length_short_reads_still_get_full_checks_at_the_limit(self, https):
+        reply = https.return_value.getresponse.return_value
+        reply.status = 200
+        reply.getheader.return_value = None
+        reply.read.side_effect = [b"{", b"}", b""]
+        with patch.object(bot.verify, "LIMIT", 2), patch.object(bot.verify, "review_bytes",
+                                                               wraps=bot.verify.review_bytes) as full:
+            result = bot.read_raw("settings.json", SHA)
+        full.assert_called_once_with("settings.json", b"{}")
+        self.assertEqual(result["status"], "passed")
+        self.assertEqual(reply.read.call_args_list, [call(3), call(2), call(1)])
+
+    @patch("http.client.HTTPSConnection")
+    def test_large_unknown_length_replays_the_prefix_once_and_bounds_each_read(self, https):
+        reply = https.return_value.getresponse.return_value
+        reply.status = 200
+        reply.getheader.return_value = None
+        data = b"prefix" + b"a" * bot.verify.LIMIT + b"tail"
+        reply.read.side_effect = io.BytesIO(data).read
+        result = bot.read_raw("large.txt", SHA)
+        self.assertEqual(result["level"], "partial")
+        self.assertTrue(result["read_complete"])
+        self.assertEqual(result["bytes_read"], len(data))
+        self.assertEqual(result["sha256"], hashlib.sha256(data).hexdigest())
+        self.assertTrue(all(0 < c.args[0] <= bot.CHUNK_SIZE for c in reply.read.call_args_list))
+
+    @patch("http.client.HTTPSConnection")
+    def test_budget_keeps_final_check_and_avoids_retries_when_rate_limited(self, https):
+        response = https.return_value.getresponse.return_value
+        response.read.return_value = b"{}"
+        for code, headers in [(200, {"X-RateLimit-Remaining": "8"}), (429, {}), (403, {"Retry-After": "30"})]:
+            with self.subTest(code=code):
+                session = bot.ReadBudget()
+                https.reset_mock()
+                response.status = code
+                response.getheader.side_effect = headers.get
+                if code == 200:
+                    self.assertEqual(session.get("pulls/7"), {})
+                else:
+                    with self.assertRaises(OSError):
+                        session.get("git/blobs/" + SHA)
+                self.assertEqual(session.raw("demo.txt", SHA)["status"], "incomplete")
+                with self.assertRaises(OSError):
+                    session.get("pulls/7/files?per_page=100")
+                self.assertEqual(https.call_count, 1)
+                response.status = 200
+                self.assertEqual(session.get("pulls/7"), {})
+                self.assertEqual(https.call_count, 2)
+
+    def test_actual_event_head_and_summary_guidance_for_late_files(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "event.json"
+            with patch.dict(os.environ, GITHUB_EVENT_NAME="pull_request", GITHUB_EVENT_PATH=str(path)):
+                path.write_text(json.dumps({"pull_request": INFO}))
+                self.assertEqual(bot.event_head(), SHA)
+                path.write_text(json.dumps({"pull_request": {"head": {"sha": "wrong"}}}))
+                with self.assertRaises(ValueError):
+                    bot.event_head()
+            out = Path(folder) / "summary.md"
+            with patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(out)):
+                files = [bot.verify.unavailable(str(i), "Unreadable.", "Retry locally.") for i in range(101)]
+                bot.write_summary(dict(sha=SHA, files=files, unscanned=0))
+            summary = out.read_text()
+            self.assertEqual(summary.count("Retry locally."), 1)
+            self.assertIn("`100` | unreadable | incomplete (1)", summary)

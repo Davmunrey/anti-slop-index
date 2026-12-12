@@ -5,9 +5,7 @@ import io
 import json
 import os
 import runpy
-import shutil
 import sys
-import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -110,14 +108,21 @@ class PatchCoverage(unittest.TestCase):
         self.assertEqual(error.exception.code, 2)
 
     def test_real_git_worktree_includes_new_files_and_only_edited_lines(self):
-        executable = shutil.which("git")
-        self.assertIsNotNone(executable)
+        # Do not let an inherited GIT_DIR, index or user hook change another checkout.
+        clean = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        clean.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_TEMPLATE_DIR="")
+        environment = patch.dict(os.environ, clean, clear=True)
+        environment.start()
+        self.addCleanup(environment.stop)
+        hooks = self.root / "no-hooks"
+        hooks.mkdir()
 
         def git(*args):
-            subprocess.run([executable, "-c", "user.name=ci", "-c", "user.email=ci@example.invalid", *args],
-                           capture_output=True, check=True)
+            slop_score._git(["-c", f"core.hooksPath={hooks}", "-c", "user.name=ci",
+                             "-c", "user.email=ci@example.invalid", *args], self.root)
 
         git("init")
+        self.assertEqual(Path(slop_score._git(["rev-parse", "--show-toplevel"], self.root).strip()), self.root)
         tracked = self.root / "app.py"
         tracked.write_text("unchanged = 1\nvalue = 2\n", encoding="utf-8")
         git("add", "app.py")

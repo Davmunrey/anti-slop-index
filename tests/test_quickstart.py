@@ -4,7 +4,8 @@
 import re
 from pathlib import Path
 import unittest
-import xml.etree.ElementTree as ET
+
+from scorer.verify_markup import parse_xml
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,7 +30,11 @@ class Quickstart(unittest.TestCase):
             for theme in ("light", "dark"):
                 path = f"assets/{name}-{theme}.svg"
                 self.assertIn(path, text)
-                svg = ET.parse(ROOT / path).getroot()
+                with (ROOT / path).open("rb") as stream:
+                    raw = stream.read(2 * 1024 * 1024 + 1)
+                self.assertLessEqual(len(raw), 2 * 1024 * 1024)
+                svg = parse_xml(raw.decode("utf-8"))
+                self.assertEqual(svg.tag, "{http://www.w3.org/2000/svg}svg")
                 self.assertTrue(svg.findtext("{*}title"))
                 self.assertIsNone(svg.find(".//{*}script"))
         for photo in ("estimate", "collection"):

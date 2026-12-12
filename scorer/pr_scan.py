@@ -2,15 +2,16 @@
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Review changed blobs from an open pull request without checking out its branch."""
 import base64
-from pathlib import Path, PurePosixPath
+from http.client import HTTPException
+from io import StringIO
 import re
-import tempfile
+import time
 
 from . import verify
 
 _SHA = re.compile(r"[0-9a-f]{40}")
 _HUNK = re.compile(r"@@ -([0-9]{1,9})(?:,([0-9]{1,9}))? \+([0-9]{1,9})(?:,([0-9]{1,9}))? @@(?: .*)?\r?")
-MAX_FILES = 25
+API_FILE_LIMIT = 3000
 PAGE_SIZE = 100
 
 
@@ -25,52 +26,55 @@ def _snapshot(data):
     return sha, count
 
 
-def _review_blob(get, filename, suffix, sha):
-    def incomplete(reason, action):
-        return {"file": filename, "tool": verify.TOOLS[suffix], "status": "incomplete",
-                "findings": [], "reason": reason, "next_step": action}
+def _decode_blob(blob, sha):
+    """Distinguish a missing API response from an inconsistent one."""
+    if not isinstance(blob, dict) or blob.get("sha", sha) != sha:
+        raise ValueError
+    size = blob.get("size")
+    if size is not None:
+        if type(size) is not int or size < 0:
+            raise ValueError
+        if size > verify.LIMIT:
+            raise OverflowError
 
-    def oversized():
-        return incomplete("File exceeds 2 MiB.", "Run the native checker directly on this file.")
+    content = blob.get("content")
+    if blob.get("encoding") != "base64" or not isinstance(content, str) or blob.get("truncated"):
+        raise ValueError
+    encoded = content.replace("\n", "").replace("\r", "")
+    if len(encoded) > 4 * ((verify.LIMIT + 2) // 3):
+        raise OverflowError
+    data = base64.b64decode(encoded, validate=True)
+    if len(data) > verify.LIMIT:
+        raise OverflowError
+    if size is not None and size != len(data):
+        raise ValueError
+    return data
 
+
+def _review_blob(get, filename, sha, read_large):
+    def unreadable():
+        return verify.unavailable(filename, "Cannot read the complete source file.",
+                                  "Retry the review or check this file locally.")
+
+    if not isinstance(sha, str) or not _SHA.fullmatch(sha):
+        return unreadable()
     try:
-        if not isinstance(sha, str) or not _SHA.fullmatch(sha):
-            raise ValueError
         blob = get(f"git/blobs/{sha}")
-        if not isinstance(blob, dict) or blob.get("sha", sha) != sha:
-            raise ValueError
-        size = blob.get("size")
-        if size is not None:
-            if type(size) is not int or size < 0:
-                raise ValueError
-            if size > verify.LIMIT:
-                return oversized()
-
-        content = blob.get("content")
-        if blob.get("encoding") != "base64" or not isinstance(content, str) or blob.get("truncated"):
-            raise ValueError
-        encoded = content.replace("\n", "").replace("\r", "")
-        if len(encoded) > 4 * ((verify.LIMIT + 2) // 3):
-            return oversized()
-        data = base64.b64decode(encoded, validate=True)
-        if len(data) > verify.LIMIT:
-            return oversized()
-        if size is not None and size != len(data):
-            raise ValueError
-
-        # The PR path is a display label. Only a supported suffix enters the temporary directory.
-        with tempfile.TemporaryDirectory() as folder:
-            target = Path(folder) / ("input" + suffix)
-            target.write_bytes(data)
-            return dict(verify.review(str(target)), file=filename)
-    except OverflowError:
-        return oversized()
-    except (OSError, ValueError):
-        return incomplete("Cannot read the complete source file.",
-                          "Retry the review or check this file locally.")
+        try:
+            data = _decode_blob(blob, sha)
+        except ValueError:
+            # A response with inconsistent metadata cannot identify a trustworthy blob.
+            return unreadable()
+    except (OSError, ValueError, HTTPException, OverflowError) as error:
+        if read_large is not None:
+            return read_large(filename, sha)
+        if isinstance(error, OverflowError):
+            return verify.unavailable(filename, "File exceeds 2 MiB.", "Run the native checker directly on this file.")
+        return unreadable()
+    return verify.review_bytes(filename, data)
 
 
-def _added_lines(entry):
+def _added_lines(entry, candidates):
     """GitHub includes context lines. The CLI's parse_diff expects git diff -U0."""
     patch = entry.get("patch")
     additions, deletions = entry.get("additions"), entry.get("deletions")
@@ -79,17 +83,20 @@ def _added_lines(entry):
     if type(additions) is not int or type(deletions) is not int:
         return None
 
-    added, deleted = set(), 0
+    # A patch can add many lines. Retain only the line numbers with findings.
+    added = set()
+    inserted = deleted = 0
     old = new = old_end = new_end = 0
     hunk_start = None
     after_line = False
-    for line in patch.removesuffix("\n").split("\n"):
+    for raw in StringIO(patch):
+        line = raw.removesuffix("\n")
         if line.startswith("@@"):
             header = _HUNK.fullmatch(line)
-            if not header or old != old_end or new != new_end or hunk_start == len(added) + deleted:
+            if not header or old != old_end or new != new_end or hunk_start == inserted + deleted:
                 return None
             # A context-only hunk contains no change and cannot be a complete diff.
-            hunk_start = len(added) + deleted
+            hunk_start = inserted + deleted
             # A zero-length range starts after the named line. Other ranges start on it.
             before, after = int(header[2] or 1), int(header[4] or 1)
             left = int(header[1]) - int(before > 0)
@@ -110,57 +117,98 @@ def _added_lines(entry):
             if old > old_end or new > new_end:
                 return None
             if line[0] == "+":
-                added.add(new)
+                inserted += 1
+                if new in candidates:
+                    added.add(new)
             elif line[0] == "-":
                 deleted += 1
         else:
             return None
 
-    if old != old_end or new != new_end or hunk_start == len(added) + deleted:
+    if old != old_end or new != new_end or hunk_start == inserted + deleted:
         return None
-    if len(added) != additions or deleted != deletions:
+    if inserted != additions or deleted != deletions:
         return None
     return added
 
 
-def scan(get, number):
+def _changes(get, path, count, read_many=None, deadline=None):
+    """Retry oversized pages at smaller sizes, preserving the absolute file offset."""
+    seen = set()
+    size = PAGE_SIZE
+    while len(seen) < API_FILE_LIMIT:
+        if deadline is not None and time.monotonic() >= deadline:
+            return
+        number = len(seen) // size + 1
+        query = f"{path}/files?per_page={size}"
+        if number > 1:
+            query += f"&page={number}"
+        try:
+            page = get(query)
+        except OverflowError:
+            if size == 1:
+                return
+            size //= 10
+            continue
+        except (OSError, ValueError, HTTPException):
+            # Keep completed reviews. The caller accounts for the missing remainder.
+            return
+        if not isinstance(page, list) or len(page) > min(count - len(seen), size):
+            raise ValueError("Invalid pull request file list.")
+        for entry in page:
+            filename = entry.get("filename") if isinstance(entry, dict) else None
+            if not isinstance(filename, str) or not filename or filename in seen:
+                raise ValueError("Invalid changed filename.")
+            if entry.get("status") not in ("added", "removed", "modified", "renamed", "copied", "changed", "unchanged"):
+                raise ValueError("Invalid changed file status.")
+            seen.add(filename)
+        for start in range(0, len(page), 20):
+            group = page[start:start + 20]
+            cached = {}
+            if read_many and count >= 10:
+                ids = list(dict.fromkeys(e["sha"] for e in group if e["status"] != "removed"
+                                         and isinstance(e.get("sha"), str) and _SHA.fullmatch(e["sha"])))
+                if ids:
+                    cached = read_many(ids)
+            for entry in group:
+                if deadline is not None and time.monotonic() >= deadline:
+                    return
+                sha = entry.get("sha")
+                yield entry, cached.get(sha) if isinstance(sha, str) else None
+        if len(page) < size or len(seen) == count:
+            return
+
+
+def scan(get, number, read_large=None, read_many=None, deadline=None, expected=None):
     """Use a repository-relative REST reader. Discard results if the PR changes during review."""
     if type(number) is not int or number < 1:
         raise ValueError("Expected a positive pull request number.")
     path = f"pulls/{number}"
     sha, count = _snapshot(get(path))
-    page = get(f"{path}/files?per_page={PAGE_SIZE}")
-    if not isinstance(page, list) or len(page) > min(count, PAGE_SIZE):
-        raise ValueError("Invalid pull request file list.")
-
-    result = {"sha": sha, "files": [], "removed": 0, "unsupported": 0, "unscanned": count - len(page)}
-    seen = set()
-    for entry in page:
-        filename = entry.get("filename") if isinstance(entry, dict) else None
-        if not isinstance(filename, str) or not filename or filename in seen:
-            raise ValueError("Invalid changed filename.")
-        seen.add(filename)
-        suffix = PurePosixPath(filename).suffix.lower()
+    if expected is not None and sha != expected:
+        raise ValueError("This event refers to a different pull request revision.")
+    files = []
+    removed = 0
+    for entry, data in _changes(get, path, count, read_many, deadline):
+        filename = entry["filename"]
         if entry.get("status") == "removed":
-            result["removed"] += 1
-        elif suffix not in verify.TOOLS:
-            result["unsupported"] += 1
-        elif len(result["files"]) >= MAX_FILES:
-            result["unscanned"] += 1
-        else:
-            report = _review_blob(get, filename, suffix, entry.get("sha"))
-            if report["findings"]:
-                is_new = entry.get("status") == "added"
-                lines = None if is_new else _added_lines(entry)
-                for issue in report["findings"]:
-                    if is_new:
-                        issue["scope"] = "changed"
-                    elif lines is None:
-                        issue["scope"] = "unknown"
-                    else:
-                        issue["scope"] = "changed" if issue["line"] in lines else "context"
-            result["files"].append(report)
+            removed += 1
+            files.append(dict(file=filename, tool="deletion", status="removed", findings=[]))
+            continue
+        report = (verify.review_bytes(filename, data) if data is not None else
+                  _review_blob(get, filename, entry.get("sha"), read_large))
+        if report["findings"]:
+            is_new = entry.get("status") == "added"
+            lines = None if is_new else _added_lines(entry, {i["line"] for i in report["findings"]})
+            for issue in report["findings"]:
+                if is_new:
+                    issue["scope"] = "changed"
+                elif lines is None:
+                    issue["scope"] = "unknown"
+                else:
+                    issue["scope"] = "changed" if issue["line"] in lines else "context"
+        files.append(report)
 
     if _snapshot(get(path)) != (sha, count):
         raise ValueError("Pull request changed during review. Retry on the current revision.")
-    return result
+    return {"sha": sha, "files": files, "removed": removed, "unscanned": count - len(files)}
