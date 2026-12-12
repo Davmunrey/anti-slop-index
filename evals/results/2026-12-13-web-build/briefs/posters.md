@@ -1,0 +1,3 @@
+Build the working order estimator for Long Run, a print shop for gig promoters who have an artwork file and a tight budget. They need a price before asking for a print slot. The shop's sample is a poster for "LOW TIDE", a show at Pier 6 on 19 July. The sea pulls back from six pier posts in the artwork. The first ink is navy. The optional second ink is vermilion.
+
+A3 posters only. Choose 50, 100 or 200 copies. One ink costs £18 setup plus £0.60 per copy. Two inks cost £36 setup plus £0.85 per copy. Prices are final. Start at 50 copies in one ink. The visitor must be able to change quantity and ink count, see the effect on the sample and cost, and return to the initial selection. There is no booking or payment service.

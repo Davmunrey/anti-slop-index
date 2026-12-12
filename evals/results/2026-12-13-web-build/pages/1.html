@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A3 poster estimate · Long Run</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112c49;--hot:#e34b2c;--rule:#c5cdd4;--h:84px;font:16px Arial,Helvetica,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+body,h1,p,fieldset{margin:0}
+header,button,.choice,.line,figcaption,.brand{display:flex;align-items:center}
+header{height:var(--h);justify-content:space-between;padding:0 4.5vw;border-bottom:1px solid #d5dadf}
+.brand{font-size:33px;font-weight:1000;letter-spacing:-2.2px;transform:skew(-11deg);gap:10px;-webkit-text-stroke:.9px}
+.brand svg{height:30px}
+button{color:inherit;border:0;background:transparent;font:600 15px Arial,sans-serif;gap:8px;cursor:pointer;padding:14px 0}
+button:hover span{text-decoration:underline;text-underline-offset:4px}
+button:focus-visible,input:focus-visible+.choice{outline:3px solid #017ca7;outline-offset:4px}
+main{display:grid;grid-template-columns:54% 46%;min-height:calc(100svh - var(--h))}
+figure{margin:0;background-color:#dbe4e9;background-image:radial-gradient(#91a5b74d .65px,transparent .8px);background-size:9px 9px;display:grid;place-items:center;position:relative;padding:60px 0 84px}
+.stack{width:min(37vw, max(376px,(100svh - var(--h) - 155px)*.7071),650px);position:relative;transform:rotate(-4deg);filter:drop-shadow(3px 6px 5px #12223825) drop-shadow(9px 18px 17px #19293625)}
+.stack:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#d2cfc0 0 1px,#f9f6ec 1px 2px);box-shadow:0 1px 2px #20324940;transform:translate(1px,5px);transform-origin:top;transition:transform 180ms ease-out}
+[data-count="100"]:before{transform:translate(3px,13px)}
+[data-count="200"]:before{transform:translate(5px,25px)}
+canvas{display:block;width:100%;position:relative}
+figcaption{position:absolute;bottom:25px;gap:8px;font-size:14px;font-weight:600}
+section{align-self:center;justify-self:center;width:min(460px,76%);padding:56px 0}
+h1{font-size:clamp(34px,3.3vw,54px);line-height:1.04;letter-spacing:-.055em;font-weight:750;margin-bottom:42px}
+fieldset{border:0;padding:0;min-inline-size:0;margin-bottom:32px}
+legend{font-size:19px;letter-spacing:-.03em;font-weight:bold;margin-bottom:14px;padding:0}
+.options{display:flex;gap:12px}
+label{position:relative;flex:1}
+input{position:absolute;opacity:0;width:1px;height:1px}
+.choice{cursor:pointer;justify-content:center;height:58px;border:1.5px solid #b2bec9;border-radius:8px;font-weight:600;font-size:19px}
+.choice:hover{border-color:var(--ink)}
+input:checked+.choice{background:var(--ink);border-color:var(--ink);color:white}
+.inks{display:grid;gap:10px}
+.inks .choice{justify-content:start;padding:0 18px;gap:14px;height:70px;font-size:17px}
+.inks input:checked+.choice{background:#f2f6f9;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.inks .choice:after{content:'';margin-left:auto;width:18px;height:18px;border:1px solid #98a7b3;border-radius:50%;background:white}
+.inks input:checked+.choice:after{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 4px white,0 0 0 1px var(--ink)}
+.inks small{font-weight:400;font-size:15px;color:#425870;margin-left:4px}
+.swatches{display:flex;width:48px;justify-content:center}
+i{border-radius:50%;width:26px;height:26px;background:var(--ink)}
+i+i{background:var(--hot);margin-left:-7px}
+.line{justify-content:space-between;gap:8px;margin-bottom:14px;color:#40546a;font-size:17px}
+.cost{border-top:1px solid var(--rule);padding-top:26px}
+.total{border-top:1px dashed #a3aeba;margin:24px 0 0;padding-top:20px;font-size:22px;font-weight:bold;color:var(--ink);letter-spacing:-.04em}
+output{font-size:44px;letter-spacing:-.05em}
+@media(max-width:1100px){
+ main{grid-template-columns:49% 51%} section{width:88%} .stack{width:39vw} .inks .choice{gap:8px;padding:0 12px}.inks small{font-size:14px}
+}
+@media(max-width:760px){
+ :root{--h:64px} main{display:block} header{padding:0 5.5vw}.brand{font-size:26px;gap:6px;letter-spacing:-1.6px}.brand svg{height:23px}button{font-size:14px}
+ figure{padding:30px 0 48px}.stack{width:min(50vw,250px)}figcaption{bottom:8px;font-size:13px}
+ section{width:min(89%,460px);padding:28px 0 36px} h1{font-size:33px;margin-bottom:24px}legend{font-size:17px;margin-bottom:10px}.choice{height:48px}fieldset{margin-bottom:20px}.inks .choice{height:58px;font-size:16px}.line{font-size:16px}.total{font-size:20px;margin-top:18px;padding-top:14px}output{font-size:36px}.cost{padding-top:20px}
+ [data-count="100"]:before{transform:translate(2px,9px)}[data-count="200"]:before{transform:translate(3px,15px)}
+}
+@media(max-width:760px) and (max-height:970px){
+ :root{--h:58px}figure{padding:22px 0 56px}.stack{width:min(46vw, max(136px,(100svh - 614px)*.7071))}section{padding:20px 0 16px} h1{margin-bottom:16px;font-size:clamp(28px,8.35vw,33px)}fieldset{margin-bottom:16px}.line{margin-bottom:9px}.cost{padding-top:14px}.total{padding-top:10px;margin:12px 0 0}output{font-size:34px}
+}
+@media(max-width:378px){.inks small{display:block;margin-left:0}}
+@media(prefers-reduced-motion:reduce){.stack:before{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 52 32" fill="currentColor" aria-hidden="true"><path d="M0 0h36a10 10 0 0 1 4 19l11 13H36L21 13h13a3 3 0 0 0 0-6H0ZM0 11h15l5 7H0Zm0 11h23l7 10H0Z"/></svg>Long Run</div>
+<button type="reset" form="estimate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 .7 6"/></svg><span>Reset estimate</span></button>
+</header>
+<main>
+<figure>
+<div class="stack" data-count="50"><canvas width="1300" height="1838" role="img" aria-label="LOW TIDE, Pier 6, 19 July. The sea draws back from six pier posts."></canvas></div>
+<figcaption><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span id="preview">50 copies · One ink</span></figcaption>
+</figure>
+<section>
+<h1>A3 poster estimate</h1>
+<form id="estimate" autocomplete="off">
+<fieldset><legend>Copies</legend><div class="options">
+<label><input name="copies" type="radio" value="50" checked><span class="choice">50</span></label>
+<label><input name="copies" type="radio" value="100"><span class="choice">100</span></label>
+<label><input name="copies" type="radio" value="200"><span class="choice">200</span></label>
+</div></fieldset>
+<fieldset><legend>Inks</legend><div class="inks">
+<label><input name="inks" type="radio" value="1" checked><span class="choice"><span class="swatches"><i></i></span><span>One ink <small>Navy</small></span></span></label>
+<label><input name="inks" type="radio" value="2"><span class="choice"><span class="swatches"><i></i><i></i></span><span>Two inks <small>Navy + vermilion</small></span></span></label>
+</div></fieldset>
+<div class="cost">
+<p class="line"><span>Setup</span><span id="setup">£18.00</span></p>
+<p class="line"><span id="run">50 copies × £0.60</span><span id="print">£30.00</span></p>
+<p class="line total"><span>Final price</span><output aria-label="Final price">£48.00</output></p>
+</div>
+</form>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s), form=$('form'), paper=$('canvas'), ctx=paper.getContext('2d',{willReadFrequently:true});
+const stock='#f8f3df', navy='#102e4c', red='#e54b2b';
+ctx.scale(2,2);
+function poster(two){
+ const c=ctx, highlight=two?red:navy;
+ let seed=9426;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ function rect(x,y,w,h,ink=navy){c.fillStyle=ink;c.fillRect(x,y,w,h)}
+ function path(d,ink=navy){c.fillStyle=ink;c.fill(new Path2D(d),'evenodd')}
+ rect(0,0,650,919,stock);
+ // Cut display lettering
+ path('M27 29H74V196H111V237H27Z M166 26Q215 26 215 78V188Q215 240 166 240Q116 240 116 188V78Q116 26 166 26 M166 65Q157 65 157 78V188Q157 201 166 201Q174 201 174 188V78Q174 65 166 65 M220 29H260L267 147L280 29H312L322 147L330 29H369L345 237H303L294 135L282 237H240Z');
+ c.save();c.translate(381,0);c.scale(.73,1);
+ path('M0 29H95V69H70V237H26V69H0Z M102 29H146V237H102Z M155 29H206Q250 29 250 78V189Q250 237 206 237H155Z M197 67V199H201Q209 199 209 186V80Q209 67 201 67Z M258 29H332V68H300V111H329V149H300V198H332V237H258Z',highlight);
+ c.restore();
+ c.save();c.beginPath();c.rect(27,259,596,533);c.clip();
+ c.beginPath();c.arc(460,375,103,0,Math.PI*2);c.fillStyle=highlight;c.fill();
+ for(let j=0;j<7;j++)rect(335,379+j*10,240,1+j,stock);
+ for(const [x,y,z] of [[138,301,1],[224,329,.7],[93,355,.5]]){
+  c.save();c.translate(x,y);c.scale(z,z);path('M0 0Q28 -3 42 13 Q58 -6 92 -10Q61 2 43 26Q24 6 0 0Z');c.restore()
+ }
+ rect(20,432,610,360);
+ function tide(x,y){return y+(y-432)*(.12*Math.sin(x/131+y/65)+.09*Math.cos(x/103-.004*y)+.03*Math.sin(x/55+y/42))}
+ function mark(x,y,w,h,ink){
+  c.fillStyle=ink;c.beginPath();for(let i=0;i<13;i++){const u=i/12;c.lineTo(x+w*u,tide(x+w*u,y)+rand()*1.7)}
+  for(let i=12;i>=0;i--){const u=i/12;c.lineTo(x+w*u,tide(x+w*u,y)+h*Math.sin(Math.PI*u)+rand()*1.7)}c.fill()
+ }
+ for(let j=0;j<1700;j++){
+  const y=433+rand()**1.5*470;
+  mark(rand()*790-125,y,rand()*(40+(y-420)*.38)+5,rand()*(y-330)*.018,stock);
+ }
+ for(let y=553;y<873;y+=63)for(let j=0;j<120;j++)mark(rand()*810-135,y+rand()*(y-310)/16,rand()*155,rand()*7,stock);
+ for(let j=0;j<70;j++)mark(370+rand()*120,435+rand()*68,rand()*90,rand()*3,stock);
+ // The piles taper toward the waterline
+ for(const [x,b,w,h] of [[567,482,18,60],[511,499,22,78],[446,524,28,102],[360,560,39,132],[249,609,51,172],[106,695,72,232]]){
+  const y=b-h;
+  c.save();c.translate(x,b);c.scale(w/50,h/150);
+  c.lineWidth=4;c.strokeStyle=stock;
+  const post=new Path2D('M-25 0L-24 -145Q-7 -154 23 -147L24 -76L26 0Z');
+  c.stroke(post);c.fillStyle=navy;c.fill(post);
+  c.beginPath();c.ellipse(0,-145,20,3,0,0,7);c.fillStyle=stock;c.fill();
+  for(let j=0;j<27;j++){
+   const px=rand()*45-23,py=rand()*78-137;
+   path('M'+px+' '+py+'l'+(1+rand()*2)+' '+(rand()*60)+'l-2 -6Z',stock)
+  }
+  c.restore();
+  for(let j=0;j<50;j++){let v=rand();rect(x-w*.8-rand()*w*.45,b+v*w*.23,rand()*w*2.7,1+rand()*w*.025,stock)}
+  for(let j=0;j<95;j++){let v=rand();rect(x-w*.52-v*w+rand()*v*w,b+v*h*.66,w*rand()*1.2,rand()*w*.1)}
+ }
+ c.restore();
+ function display(txt,x,width,ink){c.save();c.font='1000 94px Arial, sans-serif';c.translate(x,889);c.scale(width/c.measureText(txt).width,1.08);c.lineWidth=3.5;c.strokeStyle=c.fillStyle=ink;c.strokeText(txt,0,0);c.fillText(txt,0,0);c.restore()}
+ display('PIER 6',26,229,navy);display('19 JULY',334,290,highlight);
+ const data=c.getImageData(0,0,paper.width,paper.height),a=data.data;
+ for(let i=0;i<a.length;i+=4){const n=(rand()-.5)*(a[i]<240?44:16)+(rand()<.023?82:0);for(let t=0;t<3;t++)a[i+t]+=n}
+ c.putImageData(data,0,0)
+}
+let last;
+function refresh(){
+ const qty=Number(form.elements.copies.value),two=form.elements.inks.value==='2',setup=two?3600:1800,rate=two?85:60;
+ const cash=n=>'£'+(n/100).toFixed(2);
+ $('#setup').textContent=cash(setup);
+ $('#run').textContent=qty+' copies × '+cash(rate);
+ $('#print').textContent=cash(rate*qty);
+ $('output').textContent=cash(setup+qty*rate);
+ $('.stack').dataset.count=qty;
+ $('#preview').textContent=qty+' copies · '+(two?'Two inks':'One ink');
+ if(last!==two)poster(two);
+ last=two;
+}
+form.onchange=refresh;form.onreset=()=>requestAnimationFrame(refresh);refresh();
+</script>
+</body>
+</html>

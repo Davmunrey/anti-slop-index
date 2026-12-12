@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One coast, two tides · Still Water</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1d2b37;--paper:#f6f5f0;--rule:#c9cbc5;--muted:#585e5f;--red:#a03c26}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif}
+button{color:inherit;font:inherit;cursor:pointer;background:transparent;border:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0;min-height:44px}
+button:focus-visible{outline:3px solid #aa502e;outline-offset:4px}
+h1,h2,p{margin:0}
+h1,h2,.brand{font-family:Georgia,'Times New Roman',serif;font-weight:400}
+.top{display:flex;align-items:center;justify-content:space-between;margin:0 auto;width:90%;height:90px;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:13px;font-size:34px;letter-spacing:-1.55px}
+.brand svg{width:53px;height:46px}
+.mark{width:16px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linejoin:round;flex:none}
+.show-list{font-size:15px;letter-spacing:.1px}
+.count{width:24px;height:24px;border:1px solid var(--rule);border-radius:50%;font-size:13px;display:grid;place-items:center}
+.filled .mark{fill:currentColor}
+.filled .count{background:var(--ink);color:white;border-color:var(--ink)}
+main{margin:clamp(34px,5.8vh,80px) auto 48px;width:min(84%,1190px,calc(166vh - 337px));min-width:min(84%,940px)}
+.collection{display:grid;grid-template-columns:2fr 1fr;column-gap:7%;grid-template-rows:auto auto 1fr}
+.intro{align-self:center;grid-column:1;grid-row:1;padding-bottom:3.2%}
+h1{font-size:clamp(46px,min(5.5vw,7.8vh),82px);letter-spacing:-.05em;line-height:1.08}
+em{font-weight:normal}
+.intro p{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--muted);margin-top:14px}
+.ruler{width:35px;height:16px}
+.art{width:100%;height:auto;display:block;box-shadow:0 1px 2px #322e2026,1px 5px 12px #39311b15,2px 12px 23px #4636160b;background:#fffcf2;align-self:end}
+#low{grid-column:1;grid-row:2}
+#high{grid-column:2;grid-row:1/3}
+.info{padding-top:24px;display:grid;grid-template-columns:auto auto;align-content:start;align-items:center;gap:4px}
+h2{font-size:clamp(31px,2.4vw,36px);line-height:1.24;letter-spacing:-1.1px}
+.price{justify-self:end;font:24px Georgia,serif;letter-spacing:-.5px}
+.specs{grid-column:span 2;color:var(--muted);font-size:15px}
+.specs span+span::before{content:'·';margin:0 .55em}
+.save{border:1px solid #879091;border-radius:26px;justify-self:start;grid-column:span 2;padding:0 20px;margin-top:16px;font-size:14px;min-width:170px}
+.save .mark{width:14px;height:17px}
+.save[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+.save[aria-pressed=true] .mark{fill:currentColor}
+@media(hover:hover){
+.save:not([aria-pressed=true]):hover,.show-list:hover .count{background:#e2e4df;color:var(--ink)}
+.save[aria-pressed=true]:hover{background:#3a4651}
+.show-list:hover{text-decoration:underline;text-underline-offset:5px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+dialog{background:var(--paper);padding:26px 30px 32px;width:min(420px,92vw);color:inherit;border:0;box-shadow:0 15px 65px #1118}
+dialog::backdrop{background:#19262c68}
+dialog header{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.close{width:44px;margin-right:-10px}
+dialog p{font-size:15px;margin-top:20px;color:var(--muted)}
+dialog .selected-name{font:26px Georgia,serif;margin-top:15px;color:var(--ink)}
+#thumb{display:block;width:auto;max-height:200px;max-width:100%;margin:24px auto 0}
+#remove{margin-top:16px;text-decoration:underline;text-underline-offset:5px;font-size:15px}
+[hidden]{display:none!important}
+@media(max-width:980px){
+main{width:90%}.collection{column-gap:5%}.top{height:80px}.intro p{font-size:14px;margin-top:9px}
+.specs{font-size:14px}.info{padding-top:18px}.specs span+span::before{margin:0 .35em}
+}
+@media(max-width:760px){
+.top{height:68px}.brand{font-size:26px;gap:8px;letter-spacing:-1.1px}.brand svg{width:39px;height:34px}
+.show-list{font-size:14px;gap:6px}.count{width:22px;height:22px;font-size:12px}
+main{width:min(90%,490px);min-width:0;margin:27px auto 36px}
+.collection{display:flex;flex-direction:column;align-items:center}
+.intro{align-self:start;padding:0 0 23px}
+h1{font-size:clamp(33px,10.45vw,55px)}.intro p{font-size:14px;margin-top:7px;gap:7px}.ruler{width:29px}
+#low{order:1}#high{order:3;align-self:center;width:50%}
+.info{width:100%;padding-top:14px;row-gap:2px;grid-template-columns:max-content auto 1fr}
+.info:first-of-type{order:2;margin-bottom:25px;padding-bottom:20px;border-bottom:1px solid var(--rule)}
+.info:last-of-type{order:4}
+.info h2{font-size:26px}.price{justify-self:start;font-size:18px;margin-left:7px}.specs{font-size:13px}
+.save{grid-row:1/3;grid-column:3;justify-self:end;margin-top:0;min-width:0;padding:0 14px;gap:6px;font-size:13px}
+}
+@media(max-width:380px){
+.save{padding:0 11px}.brand{font-size:23px}
+.specs{font-size:12px}.info h2{font-size:24px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bookmark" viewBox="0 0 16 20"><path d="M2 2H14V18L8 13.7 2 18Z"/></symbol></svg>
+<header class="top">
+<div class="brand">
+<svg viewBox="0 0 60 48" fill="currentColor" aria-hidden="true">
+<path d="M12 20C14 9 21 3 30 3C40 3 47 10 48 20C40 22 36 15 27 18C21 20 18 21 12 20Z"/>
+<path id="swash" d="M1 22Q9 20 14 23T29 22T45 22T59 22L57 26Q50 29 44 26T28 26T13 27T1 26Z"/>
+<use href="#swash" transform="translate(2 8) scale(.93 1)"/>
+<use href="#swash" transform="translate(8 16) scale(.73 .98)"/>
+</svg>Still Water</div>
+<button class="show-list" aria-haspopup="dialog"><svg class="mark" aria-hidden="true"><use href="#bookmark"/></svg>Shortlist <span class="count">0</span></button>
+</header>
+<main>
+<div class="collection">
+<div class="intro">
+<h1>One coast, <em>two tides</em></h1>
+<p><svg class="ruler" viewBox="0 0 36 16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M1 3V13H35V3M18 5V13M9.5 8V13M26.5 8V13M5 10V13M13.5 10V13M22.5 10V13M31 10V13" stroke-width="1.25"/></svg>Two woodcuts shown at the same scale</p>
+</div>
+<canvas class="art" id="low" width="1800" height="900" role="img" aria-label="Low water. An indigo woodcut of six bare pier posts and their long reflections on wet sand."></canvas>
+<canvas class="art" id="high" width="900" height="1350" role="img" aria-label="High water. A rust red woodcut of a single wave breaking against almost submerged posts."></canvas>
+<section class="info" aria-labelledby="low-title">
+<h2 id="low-title">Low water</h2><p class="price">£140</p>
+<p class="specs"><span>60 × 30 cm</span><span>Edition of 25</span></p>
+<button class="save" aria-pressed="false"><svg class="mark" aria-hidden="true"><use href="#bookmark"/></svg><span>Shortlist</span></button>
+</section>
+<section class="info" aria-labelledby="high-title">
+<h2 id="high-title">High water</h2><p class="price">£110</p>
+<p class="specs"><span>30 × 45 cm</span><span>Edition of 12</span></p>
+<button class="save" aria-pressed="false"><svg class="mark" aria-hidden="true"><use href="#bookmark"/></svg><span>Shortlist</span></button>
+</section>
+</div>
+<div class="sr" id="announcement" role="status"></div>
+</main>
+<dialog aria-labelledby="list-title">
+<header><h2 id="list-title">Your shortlist</h2><button class="close" aria-label="Close shortlist" autofocus><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 3L19 19M19 3L3 19" stroke-width="1.5"/></svg></button></header>
+<p id="empty">Your shortlist is empty.</p>
+<div id="item" hidden><canvas id="thumb" role="img"></canvas><p class="selected-name"></p><button id="remove">Clear shortlist</button></div>
+<p>Keep one print here privately. Choosing the other print replaces it. Reloading the page clears your shortlist.</p>
+</dialog>
+<script>
+'use strict';
+const $=q=>document.querySelector(q);
+const prints=Array.from(document.querySelectorAll('.art')), buttons=Array.from(document.querySelectorAll('.save')), names=['Low water','High water'];
+let choice=-1;
+const narrow=matchMedia('(max-width:760px)');
+function refresh(){
+ buttons.forEach((b,i)=>{
+ const active=choice===i;
+ b.setAttribute('aria-pressed',String(active));
+ const label=active?'Remove':choice===-1?'Shortlist':'Switch';
+ b.querySelector('span').textContent=narrow.matches?label:active?'Remove from shortlist':choice===-1?'Add to shortlist':'Switch to this print';
+ b.setAttribute('aria-label',active?'Remove '+names[i]+' from shortlist':choice===-1?'Add to shortlist, '+names[i]:'Switch to this print, '+names[i]);
+ });
+ $('.count').textContent=choice===-1?'0':'1';$('.show-list').classList.toggle('filled',choice!==-1);
+ $('#empty').hidden=choice!==-1;$('#item').hidden=choice===-1;
+}
+function choose(i){
+ choice=i;refresh();
+ $('#announcement').textContent=choice===-1?'Shortlist cleared.':names[i]+' shortlisted. Your choice clears on reload.';
+}
+buttons.forEach((b,i)=>b.onclick=()=>choose(choice===i?-1:i));
+narrow.onchange=refresh;refresh();
+const dialog=$('dialog');
+$('.show-list').onclick=()=>{
+ if(choice!==-1){
+ const thumb=$('#thumb'),src=prints[choice];
+ thumb.width=src.width;thumb.height=src.height;thumb.getContext('2d').drawImage(src,0,0);
+ thumb.setAttribute('aria-label',src.getAttribute('aria-label'));
+ $('.selected-name').textContent=names[choice]+' · '+(choice===0?'£140':'£110');
+ }
+ dialog.showModal();
+};
+$('.close').onclick=()=>dialog.close();
+$('#remove').onclick=()=>{choose(-1);$('.close').focus()};
+dialog.onclick=e=>{
+ if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}};
+</script>
+<script>
+/* Both blocks are drawn in the same units, twenty units to a centimetre. */
+function printBlock(canvas,low){
+ const ctx=canvas.getContext('2d'),W=canvas.width/1.5,H=canvas.height/1.5;
+ const paper='#fcf5e1',ink=low?'#172f54':'#aa3922';
+ let seed=low?1333:321;
+ function random(){seed=Math.imul(seed,1664525)+1013904223>>>0;return seed/4294967296}
+ const r=(a,b)=>a+(b-a)*random(),sin=Math.sin,cos=Math.cos;
+ function path(d,c=ink,t=0){
+ const p=new Path2D(d);
+ if(t){ctx.strokeStyle=c;ctx.lineWidth=t;ctx.stroke(p)}
+ else{ctx.fillStyle=c;ctx.fill(p)}
+ }
+ function spot(x,y,a,b,c=ink,angle=0){ctx.beginPath();ctx.ellipse(x,y,a,b,angle,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}
+ function bar(x,y,w,h,c=ink,s=0){
+ let d='M'+x+' '+y;
+ const m=Math.max(2,Math.min(16,Math.floor(w/11)));
+ for(let j=1;j<m;j++)d+='L'+(x+j*w/m)+' '+(y+s*j/m-h*r(.14,.66));
+ d+='L'+(x+w)+' '+(y+s);
+ for(let j=m-1;j>0;j--)d+='L'+(x+j*w/m)+' '+(y+s*j/m+h*r(.17,.72));
+ path(d+'Z',c)
+ }
+ function bird(x,y,w,angle,c){
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(w/100,w/100);
+ path('M-54 -14 Q-18 -14 -3 0 Q11 -24 47 -25 Q13 -16 3 8 L-5 10 Q-20 -7 -54 -14',c);ctx.restore()
+ }
+ function post(x,y,w,h){
+ ctx.save();ctx.translate(x,y);ctx.rotate(r(-.045,.04));
+ path(`M${-w*.51} 0 l${w*.16} -3 l${w*.15} 2 l${w*.43} -2 L${w*.5} 1 L${w*.47} ${h} L${-w*.46} ${h}Z`,ink);
+ path(`M${-w*.51} 0 l${w*.16} -3 l${w*.15} 2 l${w*.43} -2 L${w*.5} 1 L${w*.47} ${h*.8} L${w*.46} ${h*.55} L${w*.47} 3 L${w*.22} -1 L${-w*.48} 2 L${-w*.47} ${h*.61}Z`,paper,1);
+ for(let j=0;j<w*.56;j++){
+ const u=r(-.48,.46)*w,v=r(0,.69)*h,l=r(2,h-v);
+ path(`M${u} ${v} q${r(-2,3)} ${l*.3} 0 ${l} l${r(.35,1.3)} ${-l*.78}Z`,paper)
+ }
+ for(let j=0;j<w*.5;j++)spot(r(-w*.5,w*.5),r(-1,4),r(.3,1.3),r(.4,2),paper);
+ ctx.restore()
+ }
+ ctx.scale(1.5,1.5);ctx.fillStyle='#fffbef';ctx.fillRect(0,0,W,H);ctx.save();
+ ctx.beginPath();ctx.rect(21,21,W-42,H-42);ctx.clip();ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
+ if(low){
+ ctx.fillStyle=ink;ctx.fillRect(0,0,W,295);
+ for(let j=0;j<620;j++){
+ let y=r(12,285),x=r(-200,W);
+ bar(x,y,r(6,215),r(.6,2.3)*(y/300+.35),paper,r(-3,1))
+ }
+ for(let j=0;j<59;j++){
+ const y=r(190,278);bar(r(-150,W),y,r(70,550),r(1,6),paper,r(-2,2))
+ }
+ spot(903,160,63,63,paper);
+ for(let j=0;j<30;j++)bar(r(765,962),r(185,225),r(10,200),r(.5,2.4),ink);
+ bird(677,153,48,-.17,paper);bird(756,112,32,.21,paper);bird(708,125,18,.05,paper);
+ path('M0 235L40 234L63 228L87 230L100 234L120 232L168 247L212 249L240 257L251 255L280 260L298 260L380 274L423 276L459 285H0Z');
+ path('M744 281L810 277L885 274L999 261L1034 250L1088 249L1112 239L1162 228L1200 230V282Z');
+ for(let j=0;j<2200;j++){
+ let y=284+Math.pow(random(),1.72)*295,x=r(-200,1200),d=(y-284)/295;
+ const inside=Math.abs(x-890)<r(40,130);
+ if(inside&&random()<.58)continue;
+ bar(x,y,r(4,135)*(d+.74),r(.4,3.8)*(1.12-.46*d),ink,r(-1,2))
+ }
+ for(let i=0;i<5;i++){
+ let y=309+i*19;
+ for(let j=0;j<105;j++){
+ let x=r(-100,W);
+ bar(x,y+5*sin(x/128+i)+r(-4,5),r(15,120),r(1,5),paper)
+ }}
+ const timbers=[[156,78,62,399],[353,122,50,370],[518,152,42,349],[654,177,34,333],[763,193,28,320],[854,208,23,310]];
+ for(const [x,y,w,b] of timbers){
+ const long=(b-y)*.95;
+ for(let j=0;j<long;j+=r(.7,1.9)){
+ const d=j/long,u=x-j*.105+r(-9,9)*(d+.1);
+ if(random()<d*.28)continue;
+ bar(u-w*.7-r(0,9),b+j,r(.88,1.55)*w,r(2.6,8),ink,r(-1,2));
+ if(random()<.5)bar(u-w*r(.6,1.9),b+j,w*r(1,3),r(1,3),ink)
+ }
+ post(x,y,w,b-y+3);
+ for(let j=0;j<17;j++)bar(x+r(-w*2,.4*w),b+r(-3,8),r(.7,2.1)*w,r(.5,3),j%4===0?paper:ink)
+ }
+ for(let j=0;j<78;j++)bar(r(-45,W),r(395,H),r(12,130),r(.5,3),paper);
+ }else{
+ for(let j=0;j<395;j++){
+ const y=r(12,402);bar(r(-150,W),y,r(5,192),r(.4,1.7),ink,r(-4,1))
+ }
+ spot(418,164,76,76,ink);
+ for(let j=0;j<45;j++)bar(r(270,500),r(185,251),r(16,224),r(.6,4),paper);
+ bird(158,147,65,-.08,ink);bird(240,110,33,.25,ink);bird(110,119,24,-.24,ink);
+ path('M0 298L88 328L172 365L347 386L435 374L489 367L540 346L572 345L600 330V425H0Z');
+ for(let j=0;j<400;j++)bar(r(-130,W),r(354,476),r(13,196),r(.8,5),j%2?paper:ink);
+ path('M0 431Q260 407 600 446V900H0Z');
+ for(let j=0;j<425;j++)bar(r(-150,W),r(413,631),r(8,192),r(.8,5),paper);
+ post(539,385,37,156);post(427,401,48,182);post(277,427,63,182);
+ path('M-20 369 C177 244 330 239 401 425 C302 363 225 466 361 529 Q490 582 625 434V925H-20Z');
+ for(let i=0;i<102;i++){
+ const t=i/102,y=354+t*424,x0=r(-45,20);
+ let x1=250-t*115,y1=90+t*611,x2=359-t*130,y2=388+t*315,x3=376+t*227,y3=408+t*242;
+ const g=r(.5,3.8);
+ path(`M${x0} ${y} C${x1} ${y1} ${x2} ${y2} ${x3} ${y3} C${x2} ${y2+g} ${x1} ${y1+g} ${x0} ${y+g}Z`,paper)
+ }
+ path('M-25 419 C106 182 385 206 407 425 C351 363 280 408 316 486 C328 514 362 530 411 539 C275 555 219 478 200 445 C161 365 123 362 -25 467Z',ink);
+ for(let i=0;i<46;i++){
+ const t=i/46,dy=101*t,tip=366+27*(1-t),y=371+dy,top=157+dy;
+ const g=r(.55,3.5);
+ path(`M-8 ${y} C153 ${top} 364 ${top+68} ${tip} ${393+12*t} C357 ${top+72+g} 146 ${top+g} -8 ${y+g}Z`,paper)
+ }
+ path('M60 423 C122 321 287 302 347 390 C285 373 268 471 347 517 C271 514 228 474 190 420 C171 394 120 381 60 423Z',ink);
+ for(let i=0;i<17;i++){
+ const t=i/17,x=302-t*100,y=504-t*58;
+ path(`M${x} ${y} Q${227-t*18} ${445-t*102} ${328-t*130} ${371+t*15} Q${221-t*18} ${445-t*102} ${x} ${y}Z`,paper)
+ }
+ function froth(x,y,rad){
+ for(let j=0;j<14;j++){
+ const a=r(0,6.28),d=r(0,rad),u=x+d*cos(a),v=y+d*sin(a),size=r(.5,rad*.42);
+ spot(u,v,size,size*.84,paper);
+ if(random()<.52)spot(u,v,size*.72,size*.48,ink);
+ }
+ }
+ for(let j=0;j<95;j++){
+ let t=j/95,x=t*408,y=343-93*sin(t*3.1)+68*t*t;
+ froth(x,y,r(5,32));
+ if(j%4===0){
+ const d=r(14,77);path(`M${x} ${y} q${d*.7} -22 ${d} ${d*.9} q${-d*.4} ${-d*.74} ${-d} ${-d*.43}Z`,paper)
+ }
+ }
+ for(let j=0;j<96;j++){
+ let x=r(333,620),y=531+39*sin((x-297)/75)-.15*(x-300);
+ froth(x,y,r(10,45))
+ }
+ for(let j=0;j<1050;j++){
+ let x=r(24,574),y=r(195,598);
+ if(y<240&&x>317)continue;
+ let color=y<310||x>374&&y<433?ink:paper;
+ spot(x,y,r(.45,2.3),r(.6,3),color)
+ }
+ for(let i=0;i<62;i++){
+ let y=610+i*5.7,g=r(.8,5),a=35+19*sin(i/17),x=r(-75,5);
+ path(`M${x} ${y} C180 ${y-a*3} 290 ${y+a*1.9} 630 ${y-a*.7} C290 ${y+a*1.9+g} 180 ${y-a*3+g} ${x} ${y+g}Z`,paper);
+ }
+ for(let j=0;j<225;j++){
+ let x=r(0,W),y=r(610,900);
+ bar(x,y,r(3,78),r(.6,3),paper,r(-7,6))
+ }
+ }
+ ctx.restore();
+ const img=ctx.getImageData(0,0,canvas.width,canvas.height),pix=img.data;
+ for(let i=0;i<pix.length;i+=4){
+ const isInked=pix[i]<209;
+ const grain=(random()-.5)*(isInked?46:17);
+ let rub=grain+(isInked&&random()<.033?r(40,171):0);
+ pix[i]+=rub;pix[i+1]+=rub;pix[i+2]+=rub;
+ }
+ ctx.putImageData(img,0,0)
+}
+prints.forEach((c,i)=>printBlock(c,i===0));
+</script>
+</body>
+</html>

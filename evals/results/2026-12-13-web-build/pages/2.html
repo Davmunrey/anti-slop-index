@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A3 poster estimate · Long Run</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122a45;--hot:#ef4827;--cream:#fcfaf3;--paper:#f8eed5;--line:#b3b6b5;--stage:#ced8e2;--extra:var(--ink);--depth:5px}
+body{margin:0;color:var(--ink);background:var(--cream);font-family:Arial,Helvetica,sans-serif}
+body[data-inks="2"]{--extra:var(--hot)}
+body[data-copies="100"]{--depth:11px}
+body[data-copies="200"]{--depth:21px}
+button,input{font:inherit;color:inherit;cursor:pointer}
+button{border:none;background:none}
+button:focus-visible,input:focus-visible+span{outline:3px solid #c43819;outline-offset:4px}
+header{height:clamp(76px,10vh,100px);border-bottom:1px solid;display:flex;justify-content:space-between;align-items:center;padding:0 5.5vw}
+.brand{font-size:clamp(32px,3vw,48px);letter-spacing:-.055em;font-weight:900;line-height:1;display:flex;align-items:center;gap:.23em;transform:skewX(-11deg);-webkit-text-stroke:.017em}
+.brand svg{height:.81em;width:auto}
+.reset{display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:-.025em;font-weight:bold;padding:11px 0}
+.reset:hover{text-decoration:underline;text-underline-offset:4px}
+.reset svg{transition:transform .28s}
+.reset:hover svg{transform:rotate(-60deg)}
+main{display:grid;grid-template-columns:50% 50%;min-height:calc(100svh - clamp(76px,10vh,100px))}
+.preview{background:var(--stage);position:relative;display:grid;place-items:center;isolation:isolate;border-right:1px solid;overflow:hidden;padding:62px 0}
+.preview:before{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.073;z-index:-1}
+.stack{position:relative;width:min(34vw,48svh,575px);min-width:min(330px,34vw);transform:rotate(-5deg) translateY(calc(var(--depth)*-.45));transition:transform .2s}
+.stack:before,.stack:after{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(180deg,#c7bcac,#f1e8d1 .9px,#9c988b 1.65px);transform:translate(calc(.42 * var(--depth)),var(--depth));box-shadow:2px 3px 4px #17203754,8px 13px 20px #13202c42,12px 18px 40px #1722371c;transition:transform .2s}
+.stack:after{box-shadow:1px 2px 2px #122a4540;transform:translate(calc(.25 * var(--depth)),calc(.55 * var(--depth))) rotate(.5deg);background:var(--paper)}
+.print{position:relative;background:var(--paper);box-shadow:0 1px 3px #122a4560}
+.print svg{display:block;width:100%;fill:var(--ink)}
+.print:after{content:"";position:absolute;inset:0;background-image:var(--noise);opacity:.152;mix-blend-mode:hard-light;pointer-events:none}
+.hot{fill:var(--extra);transition:fill .15s}
+.paper{fill:var(--paper)}
+.cross{position:absolute;width:18px;height:18px;background:linear-gradient(currentColor,currentColor) center / 100% 1px no-repeat, linear-gradient(currentColor,currentColor) center / 1px 100% no-repeat;opacity:.67}
+.tl{left:32px;top:32px}.tr{right:32px;top:32px}.bl{left:32px;bottom:32px}
+.zoom,.close{position:absolute;right:21px;bottom:21px;width:42px;height:42px;border-radius:50%;border:1px solid;display:grid;place-items:center;background:transparent}
+.zoom:hover,.close:hover{background:var(--cream)}
+.options{align-self:center;justify-self:center;width:min(76%,526px);padding:48px 0}
+.eyebrow{display:flex;align-items:center;gap:10px;font:700 14px/1.2 'Courier New',monospace;text-transform:uppercase;letter-spacing:.115em}
+.eyebrow svg{width:24px;color:var(--hot)}
+h1{font-size:clamp(48px,5.25vw,78px);letter-spacing:-.066em;margin:12px 0 clamp(30px,5vh,54px);line-height:1.04;font-weight:800}
+fieldset{border:0;padding:0;margin:0 0 clamp(24px,3.8vh,38px);min-width:0}
+legend{font-size:20px;letter-spacing:-.035em;font-weight:700;padding:0;margin-bottom:12px}
+.row{display:flex;gap:10px}
+label{position:relative;flex:1}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
+.option{display:flex;gap:10px;justify-content:center;align-items:center;min-height:62px;border:1px solid #7f8a94;border-radius:5px;font-weight:bold;font-size:22px;letter-spacing:-.025em;transition:background .12s}
+input:hover+span{border-color:var(--ink);box-shadow:inset 0 0 0 1px}
+.quantity input:checked+span{background:var(--ink);color:var(--cream);border-color:var(--ink);box-shadow:none}
+.inks .option{flex-direction:column;align-items:flex-start;gap:9px;padding:18px 8%;font-size:18px}
+.inks input:checked+span{box-shadow:inset 0 0 0 1.5px;border-color:var(--ink);background:#edf0ef}
+.inks .option:after{content:"";width:16px;height:16px;border:1px solid #7f8a94;border-radius:50%;position:absolute;top:19px;right:8%}
+.inks input:checked+span:after{border-color:var(--ink);background:radial-gradient(var(--ink) 44%, transparent 47%)}
+.dots{display:flex;height:24px}
+.dots:before,.two .dots:after{content:"";width:24px;height:24px;border-radius:50%;background:var(--ink)}
+.two .dots:after{background:var(--hot);margin-left:-5px;mix-blend-mode:multiply}
+.costs{border-top:1px dashed #7f8a94;padding:23px 0 20px;font-size:18px;line-height:1.8;letter-spacing:-.015em}
+.costs div,.total{display:flex;justify-content:space-between;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+.total{border-top:2px solid;padding-top:19px;font-size:24px;letter-spacing:-.04em;font-weight:bold}
+.total strong{font-size:clamp(40px,4.2vw,62px);letter-spacing:-.065em;line-height:1.1}
+dialog{background:transparent;padding:0;border:0;overflow:visible;width:min(92vw,62svh);color:var(--ink)}
+dialog::backdrop{background:#0b1c2dd9}
+body:has(dialog[open]){overflow:hidden}
+.close{position:fixed;top:15px;right:15px;background:var(--cream)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:761px) and (max-width:1000px){.options{width:84%}.inks .option{font-size:16px}.row{gap:7px}.costs{font-size:16px}}
+@media(max-width:760px){
+header{height:64px;padding:0 5.5%}.brand{font-size:clamp(23px,7vw,30px)}.reset{font-size:13px;gap:6px}.reset svg{width:17px}
+main{display:block}.preview{padding:27px 0;border-right:none;border-bottom:1px solid}
+.stack{min-width:0;width:min(46vw,25.5svh);max-width:250px;transform:rotate(-5deg) translateY(calc(var(--depth)*-.28))}
+.cross{width:13px;height:13px}.tl{left:17px;top:17px}.tr{top:17px;right:17px}.bl{left:17px;bottom:17px}
+.zoom{width:36px;height:36px;bottom:10px;right:10px}.zoom svg{width:20px}
+.options{margin:auto;padding:20px 0 19px;width:89%;max-width:510px}
+.eyebrow{font-size:11px;gap:7px}.eyebrow svg{width:18px}
+h1{font-size:44px;margin:6px 0 17px}
+fieldset{margin-bottom:17px}legend{font-size:17px;margin-bottom:8px}
+.option{min-height:46px;font-size:18px}.row{gap:8px}
+.inks .option{font-size:clamp(13px,3.95vw,17px);padding:13px 7%;gap:8px}
+.dots,.dots:before,.two .dots:after{height:20px;width:20px}.dots{width:auto}.inks .option:after{width:14px;height:14px;top:15px}
+.costs{padding:12px 0;font-size:16px;line-height:1.7}.total{padding-top:12px;font-size:21px}.total strong{font-size:38px}
+}
+@media(prefers-reduced-motion:reduce){*,:before,:after{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 51 35" aria-hidden="true"><path fill="currentColor" d="M10 0H21L11 35H0ZM40 0H51L41 35H30Z"/><path fill="var(--hot)" d="M25 0H36L26 35H15Z"/></svg>Long Run</div>
+<button class="reset" type="reset" form="estimate"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4 10A8.3 8.3 0 1 1 5 17"/></svg>Reset estimate</button>
+</header>
+<main>
+<section class="preview" aria-label="Sample print">
+<i class="cross tl"></i><i class="cross tr"></i><i class="cross bl"></i>
+<div class="stack">
+<div class="print">
+<svg id="art" role="img" aria-label="Low Tide, Pier 6, 19 July. The sea draws back from six pier posts." viewBox="0 0 600 849">
+<defs>
+<clipPath id="frame"><path d="M28 202H572V742H28Z"/></clipPath>
+<pattern id="screen" height="5" width="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><circle cx="2.5" cy="2.5" r=".98"/></pattern>
+</defs>
+<g transform="translate(28 29) scale(1 1.13)">
+<path d="M0 0H24V112H49V136H0Z"/>
+<path fill-rule="evenodd" d="M52 31Q52 -2 84 -2T116 31V105Q116 138 84 138T52 105ZM77 27V109Q77 116 84 116T91 109V27Q91 20 84 20T77 27"/>
+<path d="M119 0H143L148 89L156 0H178L186 89L191 0H215L202 136H174L167 64L160 136H132Z"/>
+<g class="hot" transform="translate(234 0) scale(1.298 1)">
+<path d="M0 0H64V24H45V136H19V24H0ZM69 0H95V136H69Z"/>
+<path fill-rule="evenodd" d="M103 0H136Q167 0 167 33V103Q167 136 136 136H103ZM129 22V114H133Q141 114 141 104V32Q141 22 133 22Z"/>
+<path d="M174 0H231V24H200V54H227V77H200V112H231V136H174Z" transform="translate(0) scale(1.144 1)" style="transform-origin:174px 0"/>
+</g>
+</g>
+<g clip-path="url(#frame)">
+<path fill="url(#screen)" opacity=".6" d="M28 202H572V742H28Z"/>
+<circle class="hot" cx="420" cy="345" r="118"/>
+<g id="sky"></g>
+<path d="M62 275Q87 269 101 282Q113 261 146 259Q117 267 103 292Q85 277 62 275M137 309Q150 305 165 313Q174 299 194 299Q176 302 166 321Q152 310 137 309M196 247Q210 243 222 249Q228 239 248 237Q232 243 224 254Z"/>
+<path d="M28 401L572 399V742H28Z"/>
+<g id="sea" class="paper"></g>
+<g id="posts"></g>
+</g>
+<g font-family="Arial, Helvetica,sans-serif" font-weight="1000" font-size="67" stroke-width="2" stroke="currentColor">
+<text x="25" y="819" textLength="213" lengthAdjust="spacingAndGlyphs">PIER 6</text>
+<text x="573" y="819" text-anchor="end" textLength="254" lengthAdjust="spacingAndGlyphs">19 JULY</text>
+</g>
+<path class="hot" d="M252 790h49v10h-49Z"/>
+<g id="wear"></g>
+</svg>
+</div>
+</div>
+<button class="zoom" aria-label="Enlarge sample poster" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22M7 10h6M10 7v6"/></svg></button>
+</section>
+<form class="options" id="estimate" aria-labelledby="heading">
+<div class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="4" d="M12 0V24M0 12H24M3.5 3.5l17 17m0-17-17 17"/></svg>Price estimator</div>
+<h1 id="heading">A3 posters</h1>
+<fieldset class="quantity"><legend>Copies</legend><div class="row">
+<label><input name="copies" value="50" type="radio" checked><span class="option">50</span></label>
+<label><input name="copies" value="100" type="radio"><span class="option">100</span></label>
+<label><input name="copies" value="200" type="radio"><span class="option">200</span></label>
+</div></fieldset>
+<fieldset class="inks"><legend>Inks</legend><div class="row">
+<label><input name="inks" value="1" type="radio" checked><span class="option"><span class="dots"></span><span>Navy<span class="sr">, one ink</span></span></span></label>
+<label class="two"><input name="inks" value="2" type="radio"><span class="option"><span class="dots"></span><span>Navy + vermilion<span class="sr">, two inks</span></span></span></label>
+</div></fieldset>
+<div role="status" aria-atomic="true">
+<div class="costs">
+<div><span id="setup">Setup (1 ink)</span><span id="fee">£18.00</span></div>
+<div><span id="run">50 copies × £0.60</span><span id="printing">£30.00</span></div>
+</div>
+<div class="total"><span>Final price</span><strong id="total">£48.00</strong></div>
+</div>
+</form>
+</main>
+<dialog aria-label="Enlarged Low Tide poster"><button class="close" aria-label="Close preview" autofocus><svg viewBox="0 0 20 20" width="20" stroke="currentColor" stroke-width="2"><path d="M3 3L17 17M3 17L17 3"/></svg></button></dialog>
+<script>
+const get=id=>document.getElementById(id)
+let seed=741
+function random(){seed=(seed*16807)%2147483647;return seed/2147483647}
+const n=v=>Math.round(v*10)/10
+const grain=document.createElement('canvas')
+grain.width=grain.height=230
+const ctx=grain.getContext('2d'), pixels=ctx.createImageData(230,230)
+for(let i=0;i<pixels.data.length;i+=4){pixels.data.fill(Math.floor(random()*256),i,i+3);pixels.data[i+3]=255}
+ctx.putImageData(pixels,0,0)
+document.documentElement.style.setProperty('--noise','url('+grain.toDataURL()+')')
+let sky='',water='',wood='',wear=''
+for(let i=0;i<34;i++){
+const x=random()*600,y=320+random()*85,w=random()*90+20
+sky+='<path class="paper" d="M'+n(x)+' '+n(y)+'l'+n(w)+' -2 -12 '+n(random()*5)+'Z"/>'
+}
+function course(x,y){return y+(Math.sin(x*.021+y/49)*16+Math.sin(x*.037+y*.021)*6+Math.cos(x*.004-y/24)*9)*(y-400)/320}
+function ribbon(x,y,length,size){
+let top='',bottom=''
+for(let a=0;a<=16;a++){
+const xx=x+a/16*length
+const yy=course(xx,y)+random()*size*.36
+const s=size*Math.sin(a*Math.PI/16)*(.6+random()*.6)
+top+=(a===0?'M':'L')+n(xx)+' '+n(yy-s)
+bottom='L'+n(xx)+' '+n(yy+s)+bottom
+}
+return top+bottom+'Z'
+}
+for(let y=404;y<770;y+=4+(y-400)*.021){
+for(let x=-70;x<590;){
+let len=18+random()*109
+water+='<path d="'+ribbon(x,y,len,1+random()*3+(y-400)*.008)+'"/>'
+x+=len+random()*50
+}
+}
+for(let i=0;i<120;i++){
+const y=403+random()*138
+water+='<path d="'+ribbon(420+random()*110-88,y,random()*100,1+random()*3)+'"/>'
+}
+for(let i=5;i>=0;i--){
+const x=[89,229,343,433,502,554][i],w=[90,70,53,40,30,22][i],y=[635,567,519,487,463,448][i],h=[278,225,182,148,115,94][i]
+const top=y-h
+wood+='<g transform="translate('+x+' '+y+') scale('+(w/90)+' '+(h/278)+') rotate('+(i%2?-1:2)+')">'
+wood+='<path d="M-46 -274Q-37 -285 1 -283T46 -271L43 6Q5 16 -42 6Z" stroke="var(--paper)" stroke-width="3"/><path class="paper" d="M-43 -273Q0 -283 41 -272Q12 -264 -43 -273Z"/>'
+for(let s=0;s<19;s++){
+const xx=-44+random()*84,yy=-263+random()*219,l=Math.min(-yy,8+random()*160)
+wood+='<path class="paper" d="M'+n(xx)+' '+n(yy)+'q-4 '+n(l/2)+' 1 '+n(l)+'l'+n(random()*3)+' -25Z"/>'
+}
+wood+='<path class="paper" d="M28 -268L41 -270L38 -135L35 -172L32 -74L29 -145L31 -244Z"/>'
+for(let r=0;r<5;r++){
+wood+='<path class="paper" d="M-55 '+(-10+r*8)+'q40 23 126 2q-58 27 -126 -2Z" />'
+}
+wood+='</g>'
+for(let s=0;s<14;s++){
+const a=y+random()*w*.94
+wood+='<path class="paper" d="'+ribbon(x-w*1.6+random()*w,a,random()*w*3,.5+random()*4)+'"/>'
+}
+}
+for(let i=0;i<1950;i++){wear+='M'+n(random()*600)+' '+n(random()*849)+'l'+n(random()*3)+' -.8 -.5 '+n(random()*2)+'Z'}
+get('sky').innerHTML=sky
+get('sea').innerHTML=water
+get('posts').innerHTML=wood
+get('wear').innerHTML='<path class="paper" opacity=".72" d="'+wear+'"/>'
+const form=get('estimate')
+const pounds=p=>'£'+(p/100).toFixed(2)
+function update(){
+const count=+form.elements.copies.value, inks=+form.elements.inks.value
+const setup=inks*1800,rate=inks===1?60:85
+document.body.dataset.copies=count
+document.body.dataset.inks=inks
+get('setup').textContent='Setup ('+inks+(inks===1?' ink)':' inks)')
+get('fee').textContent=pounds(setup)
+get('run').textContent=count+' copies × '+pounds(rate)
+get('printing').textContent=pounds(rate*count)
+get('total').textContent=pounds(setup+rate*count)
+}
+form.addEventListener('change',update)
+form.addEventListener('reset',()=>requestAnimationFrame(update))
+window.addEventListener('pageshow',update)
+const dialog=document.querySelector('dialog'),print=document.querySelector('.print'),stack=document.querySelector('.stack')
+document.querySelector('.zoom').onclick=()=>{dialog.append(print);dialog.showModal()}
+dialog.addEventListener('close',()=>stack.append(print))
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+document.querySelector('.close').onclick=()=>dialog.close()
+</script>
+</body>
+</html>

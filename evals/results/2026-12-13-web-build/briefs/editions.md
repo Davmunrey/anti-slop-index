@@ -1,0 +1,3 @@
+Build the working collection page for Still Water, a print shop for collectors choosing a limited print to hang at home. They need to compare two actual prints at the same scale before keeping one on a private shortlist.
+
+Each print shows a particular moment on the same stretch of coast. "Low water" is a wide 60 × 30 cm indigo woodcut of six bare pier posts and their long reflections on wet sand, edition of 25, £140. "High water" is a tall 30 × 45 cm rust red woodcut of a single wave breaking against almost submerged posts, edition of 12, £110. Show both. The visitor must be able to keep one choice, switch it to the other and clear it. A selection lasts only until the page reloads. There is no shop account or checkout.
