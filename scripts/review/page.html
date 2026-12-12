@@ -11,11 +11,15 @@ $start$intro
 <div class="draft-meta">
 <label for="draft">Draft</label>
 <span id="count"></span><span id="quickScore" aria-hidden="true"></span>
+<button type="button" class="text-action" id="openFile" aria-describedby="fileHint">Open file</button>
+<input id="localFile" type="file" accept=".md,.mdx,.txt" autocomplete="off" hidden>
 <button id="clear" class="text-action">Clear</button>
 </div>
+<p id="fileHint" class="sr">Open one UTF-8 Markdown, MDX or text file, or drop it on the draft. The file stays on this device.</p>
+<p id="fileAlert" role="alert"></p>
 <div class="editor">
 <div id="marks" aria-hidden="true"></div>
-<textarea id="draft" placeholder="Paste or type here…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="privacy"></textarea>
+<textarea id="draft" placeholder="Type, paste, or drop a text file…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="privacy"></textarea>
 </div>
 <p id="alert" role="alert"></p>
 <section id="revision" aria-labelledby="revisionTitle" hidden>
@@ -49,7 +53,7 @@ $start$intro
 <div id="list"></div>
 </div>
 <div class="report">
-<p class="small" id="privacy">Your draft stays in this tab. Reports omit excerpts. Leaving or reloading this page clears both versions.</p>
+<p class="small" id="privacy">Files open locally. Reports omit filenames and draft text. Leaving or reloading this page clears both versions.</p>
 <button id="export" class="text-action" disabled>Download JSON</button>
 </div>
 </section>

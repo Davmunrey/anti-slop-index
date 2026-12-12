@@ -3,6 +3,12 @@
 'use strict';
 
 const labels = {
+  'replaceFile': 'Replace your draft with this file? Your baseline will stay in place.',
+  'fileType': 'Choose one .md, .mdx or .txt file.',
+  'fileRead': 'The file could not be read. Choose it again or paste the text.',
+  'fileEncoding': 'Open a UTF-8 text file. Binary files and invalid text cannot be read.',
+  'fileEmpty': 'This file has no text to check. Choose another file.',
+  'fileLarge': 'Choose a shorter file. The editor accepts up to 100,000 UTF-16 units.',
   'replace': 'Replace the draft with an example?',
   'discard': 'Clear the draft?',
   'overwrite': 'Replace this draft with the baseline?',
