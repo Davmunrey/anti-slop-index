@@ -7,3 +7,6 @@ answers/
 .venv/
 build/
 *.egg-info/
+
+.coverage
+.coverage.*
