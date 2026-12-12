@@ -14,9 +14,9 @@ jobs:
   validate:
     name: validate (Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
-    permissions:
-      contents: read
-      statuses: write
+    outputs:
+      py39: ${{ steps.result.outputs.py39 }}
+      current: ${{ steps.result.outputs.current }}
     strategy:
       fail-fast: false
       matrix:
@@ -24,30 +24,51 @@ jobs:
           # The oldest version we support. The newest runner image no longer offers it.
           - python: "3.9"
             os: ubuntu-24.04
+            result: py39
           - python: "3.x"
             os: ubuntu-latest
+            result: current
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
       - name: Validate index, rules, skills and docs
         run: python3 scripts/validate.py
       - name: Unit tests
         run: python3 -m unittest discover -s tests -v
-      # GitHub does not list a run started by hand among a pull request's checks,
-      # so the weekly refresh could never meet the checks main requires.
-      # A commit status is listed. Runs from forks skip this step.
-      - name: Report the result as a commit status when started by hand
+      - name: Record this Python version's result for a dispatched run
+        id: result
         if: always() && github.event_name == 'workflow_dispatch'
+        run: echo "${{ matrix.result }}=${{ job.status }}" >> "$GITHUB_OUTPUT"
+
+  # Manually dispatched runs need commit statuses to satisfy branch checks.
+  # Only this job can write statuses. It never checks out or runs repo code.
+  report:
+    needs: validate
+    if: always() && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Publish the two required checks for the refresh branch
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >
-          gh api "repos/${{ github.repository }}/statuses/${{ github.sha }}"
-          -f state="${{ job.status == 'success' && 'success' || 'failure' }}"
-          -f context="validate (Python ${{ matrix.python }})"
-          -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          -f description="Run started by the weekly refresh"
+          PY39: ${{ needs.validate.outputs.py39 }}
+          CURRENT: ${{ needs.validate.outputs.current }}
+        run: |
+          publish_status() {
+            local state=failure
+            if [[ "$2" == success ]]; then state=success; fi
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+              -f state="$state" -f context="validate (Python $1)" \
+              -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+              -f description="Run started by the weekly refresh"
+          }
+          publish_status 3.9 "$PY39"
+          publish_status 3.x "$CURRENT"
 
   browser:
     name: Site in ${{ matrix.browser }}
@@ -58,7 +79,7 @@ jobs:
       matrix:
         browser: [firefox, google-chrome]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Check both viewport sizes in a fresh profile
@@ -68,8 +89,10 @@ jobs:
     name: action, hook and package
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.x"
       - name: Compare browser and Python scores on labeled examples and archived outputs

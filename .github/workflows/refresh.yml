@@ -12,17 +12,21 @@ on:
     - cron: "17 5 * * 1"
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
-  actions: write
+permissions: {}
 
 jobs:
   refresh:
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      operation: ${{ steps.pr.outputs.pull-request-operation }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.x"
       - name: Refresh stats, then rebuild the index and the site
@@ -37,7 +41,7 @@ jobs:
         run: |
           python3 scripts/validate.py
           python3 -m unittest discover -s tests
-      - uses: peter-evans/create-pull-request@v8
+      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         id: pr
         with:
           branch: bot/refresh-stats
@@ -46,8 +50,16 @@ jobs:
           commit-message: Refresh index stats
           body-path: ${{ runner.temp }}/notes.txt
           labels: index
+
+  # Dispatch only for a changed pull request. This token cannot edit the branch.
+  dispatch:
+    needs: refresh
+    if: needs.refresh.outputs.operation == 'created' || needs.refresh.outputs.operation == 'updated'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
       - name: Start CI on the pull request branch
-        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run ci.yml --ref bot/refresh-stats
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref bot/refresh-stats
