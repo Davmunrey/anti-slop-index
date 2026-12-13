@@ -58,6 +58,7 @@ async function main() {
     const click = name=>p.getByRole('button',{name,exact:true}).click();
     const label = name=>p.getByLabel(name,{exact:true});
     const see = value=>p.getByText(value,{exact:true}).first().waitFor();
+    const focused = async item=>assert(await item.evaluate(node=>document.activeElement === node));
     const table = p.getByRole('table',{name:'Static predictions against the base examples'});
     const cells = ()=>table.locator('tbody tr').evaluateAll(rows=>
       rows.map(row=>Array.from(row.cells,cell=>cell.textContent)));
@@ -92,6 +93,7 @@ async function main() {
     await see('No reports yet');
     const upload = async file=>{
       await click('Import report');
+      await focused(label('Repository'));
       await label('Repository').fill('store/checkout');
       await label('Review label').fill('Review €50');
       await p.setInputFiles('input[type=file]',file);
@@ -99,6 +101,7 @@ async function main() {
     };
     await upload(example);
     await see('Report imported.');
+    await focused(p.locator('article'));
     await see(shippingFinding);
     assert.deepEqual(await cells(),shippingRows);
     assert.deepEqual(await table.getByRole('columnheader').allInnerTexts(),['Case','Proposal A','Proposal B']);
@@ -135,6 +138,7 @@ async function main() {
     await see('Opened the existing review. No duplicate saved.');
     await click('Prefer B');
     await see('Team decision · Preferred B');
+    await focused(p.getByText('Team decision · Preferred B',{exact:true}));
     await click('Analytics');
     await checkChoices(0,0,1);
     await click('Reviews');
@@ -296,6 +300,7 @@ async function main() {
     p.off('request',record);
     assert.deepEqual(requests,[]);
     await click('Cancel');
+    await focused(p.getByRole('button',{name:'Import report',exact:true}));
     await upload(jsonFile(replay));
     await see(matched);
     await see('LOGIC001 · line 2 · Example 1');
@@ -347,6 +352,7 @@ async function main() {
     p.on('request',record);
     const tryReplay = async data=>{
       await click('Try a local replay');
+      await focused(label('Replay result JSON'));
       await p.setInputFiles('input[type=file]',jsonFile(data));
       await click('Open result');
       await see('Opened locally in this tab.');
@@ -357,6 +363,7 @@ async function main() {
     await see('slop-code cases --replay pair.json --report');
     await click('Accept');
     await see('Team decision · Accepted');
+    await focused(p.getByText('Team decision · Accepted',{exact:true}));
     await tryReplay(replay);
     await see('Team decision · Accepted');
     const unknown = {result:'unknown',status:'incomplete',examples_checked:0,findings:[]};
@@ -399,10 +406,23 @@ async function main() {
     await label('Finding threshold').fill('3');
     await click('Save settings');
     await see('Demo settings updated for this tab.');
+    await click('Reviews');
+    await click('Try a local replay');
     await p.goto(pathToFileURL(path.resolve('docs/console/index.html')).href+'#shipping');
+    await see('Original · charges €3.99');
+    await see('Team decision · Accepted');
+    await focused(p.locator('article'));
+    assert.equal(await p.locator('.queue button').filter({hasText:'Free shipping at €50'}).count(),1);
     await p.reload();
     await see('Original · charges €3.99');
     await see('Team decision · Open');
+    await focused(p.locator('article'));
+    await label('Show').selectOption('open');
+    await click('Accept');
+    await see('Decision saved for Free shipping at €50 · Accepted');
+    await focused(p.getByRole('heading',{name:'Review queue'}));
+    await label('Show').selectOption('replay');
+    await see('Team decision · Accepted');
     await see(matched);
     assert.deepEqual(errors,[]);
     console.log('Console browser checks passed.');

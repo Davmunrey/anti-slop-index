@@ -157,12 +157,14 @@ function repoFilter(callback) {
 function reviews() {
   const open = state.reviews.filter(row => row.decision === 'open');
   const controls = [];
+  const start = button(sample ? 'Try a local replay' : 'Import report',()=>render('upload'),sample ? '' : 'primary');
+  start.id = 'open-upload';
   if (sample) {
-    controls.push(button('Try a local replay',()=>render('upload')),
+    controls.push(start,
       button('Review the €50 example',()=>openInTab(shipping.report,true),'primary'));
   } else {
     controls.push(button('Refresh',()=>run(()=>refresh())));
-    if (state.role !== 'viewer') controls.push(button('Import report',()=>render('upload'),'primary'));
+    if (state.role !== 'viewer') controls.push(start);
   }
   content.append(title('Review queue',open.length+' open · '+open.filter(flagged).length+
     ' at threshold · '+open.filter(partial).length+' with limited or incomplete checks',...controls));
@@ -270,7 +272,7 @@ function showComparison(panel,row,sides) {
 }
 function decisionPanel(panel,row,sides) {
   const report = row.report;
-  const decision = block('section',el('h3',{},'Team decision · '+choices[row.decision]),
+  const decision = block('section',el('h3',{id:'decision-title'},'Team decision · '+choices[row.decision]),
     note((row.decided ? clock(row.decided)+' · ' : '')+'Recorded here only. GitHub stays unchanged.'));
   if (report.page?.count > 1) decision.append(note('This decision applies only to this page. Check calls across pages separately.'));
   if (state.role !== 'viewer') {
@@ -286,6 +288,10 @@ function decisionPanel(panel,row,sides) {
         await api('decision',{id:row.id,decision:value});
         await refresh();
         message('Decision saved for '+pageTitle(row)+' · '+choices[value]);
+        // A filter can remove this review. Never move focus to a different decision.
+        const target = (selected === row.id && byId('decision-title')) || content.querySelector('h1');
+        target.tabIndex = -1;
+        target.focus();
       })));
     }
     if (owner() && !sample) actions.append(button('Delete',()=>run(async()=>{
@@ -421,7 +427,11 @@ function openInTab(report,demoFee=false) {
     label:demoFee ? 'Free shipping at €50' : 'Local replay',created:now(),decision:'open',decided:null});
   render('reviews');
   message('Opened locally in this tab.');
+  focusReview();
+}
+function focusReview() {
   const panel = content.querySelector('article');
+  if (!panel) return;
   panel.tabIndex = -1;
   panel.focus();
   panel.scrollIntoView();
@@ -432,7 +442,10 @@ function upload() {
   const file = input({type:'file',accept:'.json,application/json'});
   const help = sample ? 'Results stay in this tab until you reload.' :
     'Choose a Git comparison or a business replay result.';
-  content.append(title(sample ? 'Try a local replay' : 'Import report',help,button('Cancel',()=>render('reviews'))),
+  content.append(title(sample ? 'Try a local replay' : 'Import report',help,button('Cancel',()=>{
+    render('reviews');
+    byId('open-upload').focus();
+  })),
     block('sheet settings',form(async()=>{
       const selectedFile = file.files[0];
       if (selectedFile.size > 2*1024*1024) throw new Error('Choose a file smaller than 2 MiB.');
@@ -451,6 +464,7 @@ function upload() {
       resetFilter(); selected = result.id;
       await refresh('reviews');
       message(exists ? 'Opened the existing review. No duplicate saved.' : 'Report imported.');
+      focusReview();
     },sample ? null : block('twins',field('Repository',name),field('Review label',label)),
     field(sample ? 'Replay result JSON' : 'Comparison or replay JSON',file),
     sample ? note('Open result.json. The file stays in your browser.') :
@@ -465,6 +479,7 @@ function upload() {
       note('Run inside your Git project. Replace main and HEAD with your two revisions.'),
       command('slop-code compare --base main --head HEAD --json > review.json'),
       note('For two proposals, add --against with the second commit. A report can contain findings even when the command exits with code 1.'))));
+  (sample ? file : name).focus();
 }
 
 function duration(seconds) {
@@ -527,10 +542,7 @@ function choiceButton(row) {
     mode = query = '';
     selected = row.id;
     render('reviews');
-    const detail = content.querySelector('article');
-    detail.tabIndex = -1;
-    detail.focus();
-    detail.scrollIntoView();
+    focusReview();
   });
 }
 function selections(rows) {
@@ -710,10 +722,11 @@ if (sample) {
     reviews:[make(3,'Compare two shipping proposals',0,'open',0),
       make(2,'Keep free delivery at €50',day,'accepted',26,pair.sides[1]),
       make(1,'Change the free shipping cutoff',3*day,'changes',48,pair.sides[0])]};
-  run(async()=>{
-    await refresh();
-    if (location.hash === '#shipping') openInTab(shipping.report,true);
-  });
+  const followLink = ()=>{
+    if (location.hash === '#shipping') run(()=>openInTab(shipping.report,true));
+  };
+  window.addEventListener('hashchange',followLink);
+  run(()=>refresh()).then(followLink);
 } else {
   byId('login').hidden = false;
   byId('leave').onclick = () => location.reload();
