@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hash tables · Separate chaining</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#172e3b;--muted:#526773;--paper:#faf8f1;--blue:#174eae;--rust:#ae3c18;--green:#006756}
+body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100dvh;background:#e6e5de;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+main{width:min(100vw,177.7777778vh);width:min(100vw,177.7777778dvh);position:relative;aspect-ratio:16/9;background:var(--paper)}
+svg{display:block;width:100%;height:100%;overflow:hidden}
+svg{fill:var(--ink);font-variant-numeric:tabular-nums}
+.mono,.label,.math,.k,.index{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+.label{font-size:21px;font-weight:600;letter-spacing:2px;fill:var(--muted)}
+.title{font-family:Georgia,"Times New Roman",serif;font-size:80px;font-weight:700;letter-spacing:-3.2px}
+.copy{font-size:31px;letter-spacing:-.4px;fill:#3a515f}
+.math{font-size:40px;font-weight:600;letter-spacing:-1px}
+.blue{fill:var(--blue)}.rust{fill:var(--rust)}.green{fill:var(--green)}
+.index{font-size:34px;text-anchor:middle;fill:var(--muted)}
+.empty{font:36px Georgia,"Times New Roman",serif;text-anchor:middle;fill:#7c8a8e}
+.k{font-size:38px;text-anchor:middle;font-weight:700;fill:white}
+.val{font-size:38px;font-weight:600;letter-spacing:-1px;text-anchor:middle}
+.inkline{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.row{stroke:#b5c1c3;stroke-width:2}
+.tap{cursor:pointer;touch-action:none;outline:0}
+.tap:focus-visible .target{stroke:var(--blue);stroke-width:3}
+::selection{background:#dce7fe}
+</style>
+</head>
+<body>
+<!--
+Three possible sequences
+1. Fill an empty table one insertion at a time.
+2. Open on the two equal remainders, append one entry, then look it up.
+3. Start with a successful lookup and rewind to explain why it works.
+The second makes the collision visible immediately. Keeping bucket 2 in
+the same position lets the viewer follow a pointer from insertion to lookup.
+The film is silent so every step can be followed with the sound off.
+Review covers sampled SVG frames and the timeline. Full browser playback
+was unavailable. There is no audio track to hear or measure.
+-->
+<main aria-label="A twenty-second animation about separate chaining">
+<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" aria-labelledby="name description" role="group">
+<title id="name">Separate chaining in a hash table</title>
+<desc id="description">Keys 7 and 12 both have a remainder of 2 when divided by 5. Bucket 2 points to the entry for 7, with value pear. We link the entry for 12, with value plum, to the end of that chain. To look up key 12, we start at bucket 2, skip key 7, match key 12 and return plum.</desc>
+<defs>
+ <clipPath id="card"><rect width="216" height="92" rx="13"/></clipPath>
+ <clipPath id="table"><rect x="737" y="237" width="128" height="480" rx="14"/></clipPath>
+ <g id="null"><circle r="12" fill="none" stroke="#718188" stroke-width="2.8"/><path d="M-13 13L13-13" stroke="#718188" stroke-width="2.8" stroke-linecap="round"/></g>
+ <path id="tip" d="M-16 -10L0 0L-16 10Z"/>
+</defs>
+<rect width="1600" height="900" fill="#faf8f1"/>
+<g>
+ <text class="label" x="72" y="80">HASH TABLES</text>
+ <path d="M260 49L246 87" stroke="#9caaa9" stroke-width="2"/>
+ <text x="290" y="82" font-size="35" font-weight="700" letter-spacing="-1">Separate chaining</text>
+ <text x="1528" y="81" text-anchor="end" class="mono" font-size="31">h(k) = k mod 5</text>
+ <path d="M72 122H1528M605 180V742" stroke="#c6ccc9" stroke-width="2"/>
+</g>
+<g id="scene0">
+ <text class="label rust" x="74" y="206">01 / COLLISION</text>
+ <text class="title" x="70" y="314">Different keys.</text>
+ <text class="title" x="70" y="399">Same bucket.</text>
+ <text class="copy" x="74" y="483">Both keys leave a remainder</text>
+ <text class="copy" x="74" y="526">of 2 when divided by 5.</text>
+ <g class="math" xml:space="preserve">
+  <text x="74" y="630"><tspan class="blue"> 7</tspan> mod 5 = <tspan class="blue">2</tspan></text>
+  <text x="74" y="697"><tspan class="rust">12</tspan> mod 5 = <tspan class="rust">2</tspan></text>
+ </g>
+ <path id="equalLine" d="M363 594H375V702H363" stroke="#ae3c18" stroke-width="3" stroke-linecap="round" fill="none" pathLength="1"/>
+</g>
+<g id="scene1" visibility="hidden">
+ <text class="label rust" x="74" y="206">02 / INSERT</text>
+ <text class="title" x="70" y="314">Keep both</text>
+ <text class="title" x="70" y="399">entries.</text>
+ <text class="copy" x="74" y="483">Follow the chain to its end.</text>
+ <text class="copy" x="74" y="526">Link key 12 after key 7.</text>
+ <text x="74" y="639" class="math" xml:space="preserve"><tspan class="blue">7</tspan><tspan> → </tspan><tspan class="rust">12</tspan></text>
+</g>
+<g id="scene2" visibility="hidden">
+ <text class="label rust" x="74" y="206">03 / LOOKUP</text>
+ <text class="title" x="70" y="314">Find the value</text>
+ <text class="title" x="70" y="399">for key 12.</text>
+ <text class="copy" x="74" y="483">Start at bucket 2. Compare</text>
+ <text class="copy" x="74" y="526">each key with 12.</text>
+ <text x="74" y="639" class="math" xml:space="preserve"><tspan class="rust">12</tspan> mod 5 = <tspan class="rust">2</tspan></text>
+</g>
+<g id="scene3" visibility="hidden">
+ <text class="label green" x="74" y="206">04 / MATCH</text>
+ <text class="title" x="70" y="314">Return</text>
+ <text class="title green" x="70" y="399">“plum”</text>
+ <text class="copy" x="74" y="483">The hash finds the bucket.</text>
+ <text class="copy" x="74" y="526">The key identifies the entry.</text>
+ <text x="74" y="639" class="math" xml:space="preserve"><tspan class="rust">12</tspan><tspan> → </tspan><tspan class="green">plum</tspan></text>
+</g>
+
+<!-- The only change to the table during insertion is the tail's next pointer. -->
+<g class="label">
+ <text x="679" y="202" text-anchor="middle">INDEX</text>
+ <text x="801" y="202" text-anchor="middle">HEAD</text>
+ <text x="942" y="202">CHAIN</text>
+</g>
+<rect x="737" y="237" width="128" height="480" fill="#fffefb" rx="14"/>
+<g clip-path="url(#table)">
+ <rect id="row2" x="737" y="429" width="128" height="96" fill="#dce8f9"/>
+ <path d="M736 333H866M736 429H866M736 525H866M736 621H866" class="row"/>
+</g>
+<rect x="737" y="237" width="128" height="480" fill="none" stroke="#8f9fa4" stroke-width="2.5" rx="14"/>
+<use href="#null" x="801" y="285"/><use href="#null" x="801" y="381"/><use href="#null" x="801" y="573"/><use href="#null" x="801" y="669"/>
+<g class="index">
+ <text x="679" y="297">0</text><text x="679" y="393">1</text>
+ <circle id="indexDisk" cx="679" cy="477" r="31" fill="#174eae"/>
+ <text x="679" y="489" fill="white" font-weight="700">2</text>
+ <text x="679" y="585">3</text><text x="679" y="681">4</text>
+</g>
+<g aria-label="Bucket 2 points to key 7">
+ <circle cx="801" cy="477" r="10" fill="#172e3b"/>
+ <path d="M801 477H919" class="inkline"/>
+ <use href="#tip" fill="#172e3b" x="933" y="477"/>
+</g>
+<g id="link" fill="#172e3b">
+ <path id="linkLine" d="M1158 477H1177" class="inkline"/>
+ <use id="linkTip" href="#tip" x="1191" y="477"/>
+</g>
+<g id="tail">
+ <path d="M1454 477H1481" class="inkline"/><use href="#tip" x="1494" y="477" fill="#172e3b"/>
+</g>
+<use id="end" href="#null" x="1210" y="477"/>
+<g id="card7" transform="translate(942,431)">
+ <g clip-path="url(#card)">
+  <rect width="216" height="92" fill="#f3f7ff"/>
+  <rect width="78" height="92" fill="#174eae"/>
+ </g>
+ <rect width="216" height="92" rx="13" fill="none" stroke="#174eae" stroke-width="3"/>
+ <text x="39" y="59" class="k">7</text>
+ <text x="147" y="59" class="val blue">pear</text>
+</g>
+<g id="card12" transform="translate(1238,239)">
+ <g clip-path="url(#card)">
+  <rect width="216" height="92" fill="#fff1e9"/>
+  <rect id="valueFill" x="78" width="138" height="92" fill="#006756" opacity="0"/>
+  <rect width="78" height="92" fill="#ae3c18"/>
+ </g>
+ <rect id="border12" width="216" height="92" rx="13" fill="none" stroke="#ae3c18" stroke-width="3"/>
+ <text x="39" y="59" class="k">12</text>
+ <text id="plum" x="147" y="59" class="val" fill="#ae3c18">plum</text>
+</g>
+<g id="newLabel">
+ <text x="1346" y="202" class="label rust" text-anchor="middle">NEW ENTRY</text>
+</g>
+<g id="annotations">
+ <path d="M981 540V569M1089 540V569" fill="none" stroke="#72858e" stroke-width="2"/>
+ <text class="label" x="981" y="602" text-anchor="middle">KEY</text>
+ <text class="label" x="1089" y="602" text-anchor="middle">VALUE</text>
+</g>
+<g id="tailLabel" visibility="hidden">
+ <path d="M1210 512V572" fill="none" stroke="#72858e" stroke-width="2"/>
+ <text class="label" x="1210" y="606" text-anchor="middle">END</text>
+</g>
+<g id="compare7" visibility="hidden">
+ <path d="M981 541V567" stroke-width="2" stroke="#72858e"/>
+ <text class="mono" x="981" y="613" font-size="32" fill="#526773" text-anchor="middle">7 ≠ 12</text>
+</g>
+<g id="compare12" visibility="hidden">
+ <path d="M1277 541V567" stroke-width="2" stroke="#006756"/>
+ <text class="mono green" x="1277" y="613" font-size="32" font-weight="700" text-anchor="middle">12 = 12</text>
+</g>
+<g id="cursor" visibility="hidden">
+ <path d="M-15 -28H15L0 -8Z" fill="#ae3c18"/>
+</g>
+<g id="traveler" visibility="hidden">
+ <circle r="11" fill="#ae3c18" stroke="#faf8f1" stroke-width="3"/>
+ <text class="mono rust" x="0" y="-25" font-size="27" text-anchor="middle" font-weight="700">2</text>
+</g>
+
+<!-- Timeline and keyboard controls sit outside the diagram. -->
+<path d="M72 785H1528" stroke="#c6ccc9" stroke-width="2"/>
+<g class="tap" id="toggle" role="button" aria-label="Pause" tabindex="0">
+ <rect class="target" x="54" y="799" width="64" height="64" rx="10" fill="transparent"/>
+ <g id="pauseIcon" fill="#172e3b"><rect x="75" y="818" width="8" height="26" rx="1"/><rect x="89" y="818" width="8" height="26" rx="1"/></g>
+ <path id="playIcon" d="M76 816L101 831L76 846Z" fill="#172e3b" visibility="hidden"/>
+ <g id="replayIcon" visibility="hidden" fill="#172e3b"><path d="M77 820A14 14 0 1 1 72 834" fill="none" stroke="#172e3b" stroke-width="4"/><path d="M70 813V827H84Z"/></g>
+</g>
+<g class="tap" id="seek" tabindex="0" role="slider" aria-label="Playback position" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+ <rect class="target" x="128" y="809" width="1198" height="44" rx="8" fill="transparent"/>
+ <path d="M140 831H1314" stroke="#d4d9d5" stroke-width="6" stroke-linecap="round"/>
+ <path id="played" d="M140 831H1314" stroke="#174eae" stroke-width="6" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+ <circle id="knob" cx="140" cy="831" r="9" fill="#174eae"/>
+</g>
+<text class="mono" font-size="24" x="1528" y="840" text-anchor="end" xml:space="preserve"><tspan id="clock">0:00</tspan><tspan fill="#526773"> / 0:20</tspan></text>
+</svg>
+</main>
+<script>
+(()=>{
+'use strict';
+const byId=id=>document.getElementById(id);
+const set=(id,attr,value)=>byId(id).setAttribute(attr,value);
+const show=(id,visible)=>set(id,'visibility',visible?'visible':'hidden');
+const place=(id,x,y)=>set(id,'transform','translate('+x+' '+y+')');
+const clamp=t=>Math.max(0,Math.min(1,t));
+const ramp=(t,a,b)=>clamp((t-a)/(b-a));
+const ease=t=>t*t*(3-2*t);
+const out=t=>1-(1-t)**3;
+const move=(a,b,t)=>a+(b-a)*t;
+const rust='#ae3c18',blue='#174eae',green='#006756';
+let elapsed=0,playing=true,start=performance.now(),frame,drag=false,wasPlaying=false;
+function draw(t){
+ const scene=t<5.35?0:t<10.55?1:t<16.15?2:3;
+ for(let n=0;n<4;n++)show('scene'+n,scene===n);
+ // The equal remainders identify a single array slot.
+ set('equalLine','stroke-dasharray','1');
+ set('equalLine','stroke-dashoffset',1-ramp(t,.28,1.12));
+ const isLookup=t>=10.55;
+ const p=ease(isLookup?ramp(t,10.96,11.86):ramp(t,1.23,2.38));
+ show('traveler',p>0&&p<1);
+ set('traveler','opacity',1-ramp(p,.8,.93));
+ place('traveler',move(370,679,p),move(isLookup?638:690,477,p)+50*Math.sin(Math.PI*p));
+ const arrived=t>=2.38&&t<5.35||t>=11.86&&t<13.02;
+ set('indexDisk','fill',arrived?rust:blue);
+ set('row2','fill',arrived?'#f9dfd0':'#dce8f9');
+ show('annotations',t<5.35);
+ show('tailLabel',t>=5.35&&t<7.34);
+ // Move the new pair into the row before connecting the preceding pointer.
+ const drop=ease(ramp(t,7.15,8.12));
+ show('newLabel',t<7.15);
+ place('card12',1238,239+192*drop);
+ const extend=out(ramp(t,8.12,8.64));
+ const endpoint=1191+38*extend;
+ set('linkLine','d','M1158 477H'+(endpoint-14));
+ set('linkTip','x',endpoint);
+ show('end',t<7.47||t>=8.12);
+ set('end','x',t<7.47?1210:1516);
+ show('tail',t>=8.12);
+ // The pointer follows the same path for insertion and lookup.
+ let x=801;
+ if(!isLookup){
+   x+=180*ease(ramp(t,5.49,6.03))+229*ease(ramp(t,6.12,6.83));
+ }else{
+   x+=180*ease(ramp(t,12.05,12.94))+296*ease(ramp(t,14.01,14.85));
+ }
+ place('cursor',x,431);
+ show('cursor',t>=5.39&&t<7.16||t>=11.86&&t<16.15);
+ show('compare7',t>=12.94&&t<16.15);
+ show('compare12',t>=14.85);
+ const found=t>=16.15;
+ set('valueFill','opacity',found?1:0);
+ set('plum','fill',found?'white':rust);
+ set('border12','stroke',found?green:rust);
+ const progress=t/20;
+ set('played','stroke-dashoffset',1-progress);
+ set('knob','cx',140+1174*progress);
+ set('seek','aria-valuenow',t.toFixed(1));
+ byId('clock').textContent='0:'+String(Math.floor(t)).padStart(2,'0');
+ show('pauseIcon',playing);show('playIcon',!playing&&t<20);show('replayIcon',!playing&&t>=20);
+ set('toggle','aria-label',playing?'Pause':t>=20?'Replay':'Play');
+}
+function tick(now){
+ if(!playing)return;
+ elapsed=Math.max(0,Math.min(20,(now-start)/1000));
+ if(elapsed>=20)playing=false;
+ draw(elapsed);
+ if(playing)frame=requestAnimationFrame(tick);
+}
+function update(time,run){
+ cancelAnimationFrame(frame);
+ elapsed=Math.max(0,Math.min(20,time));playing=run&&elapsed<20;
+ start=performance.now()-elapsed*1000;draw(elapsed);
+ if(playing)frame=requestAnimationFrame(tick);
+}
+function toggle(){update(elapsed>=20?0:elapsed,!playing)}
+byId('toggle').addEventListener('click',toggle);
+const track=byId('seek');
+function scrub(event){
+ const x=new DOMPoint(event.clientX,event.clientY).matrixTransform(track.getScreenCTM().inverse()).x;
+ update(20*clamp((x-140)/1174),false);
+}
+track.addEventListener('pointerdown',e=>{drag=true;wasPlaying=playing;track.setPointerCapture(e.pointerId);scrub(e)});
+track.addEventListener('pointermove',e=>{if(drag)scrub(e)});
+track.addEventListener('lostpointercapture',()=>{if(drag){drag=false;update(elapsed,wasPlaying)}});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key===' '||e.key==='Enter')toggle();
+ else if(e.key==='ArrowRight'||e.key==='ArrowLeft')update(elapsed+(e.key==='ArrowRight'?1:-1),playing);
+ else if(e.key==='Home')update(0,playing);
+ else if(e.key==='End')update(20,false);
+ else return;
+ e.preventDefault();
+});
+let resume=false;
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){resume=playing;update(elapsed,false)}
+ else if(resume){resume=false;update(elapsed,true)}
+});
+update(0,true);
+})();
+</script>
+</body>
+</html>

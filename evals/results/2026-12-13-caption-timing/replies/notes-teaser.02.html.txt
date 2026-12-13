@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1935a6">
+<title>Margin — Every note has a page</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#101d54}
+body{display:grid;place-items:center}
+canvas{display:block;width:min(100vw,177.7777778vh);height:min(56.25vw,100vh);outline:none;touch-action:manipulation}
+@supports(height:100dvh){canvas{width:min(100vw,177.7777778dvh);height:min(56.25vw,100dvh)}}
+</style>
+</head>
+<body>
+<canvas tabindex="0" role="img" aria-label="Great note. Which page? A handwritten note about tidal range pulls its original PDF page into view on a red thread. Page 42. Margin links every note to the PDF page it came from. Press Space to pause or continue, R to replay."></canvas>
+<script>
+/*
+Three cuts considered: page to note in chronological order, a desk of many
+source pairs, and a single note missing its page. The last lets the audience
+ask for the page before the link supplies it. The drawing is an example of a
+document, not an app screen. Designed as a silent, gesture-free autoplay spot.
+Film principles adapted from Anti-Slop Index by Davmunrey and contributors (https://github.com/Davmunrey/anti-slop-index), CC BY 4.0. Keep this line in copies and adaptations.
+*/
+'use strict';
+const screen = document.querySelector('canvas'), ctx = screen.getContext('2d');
+const width=1600, height=900, duration=15;
+const navy='#101f56', ivory='#fffaf0', red='#fa4929', blue='#1935a6', yellow='#ffdf69';
+const serif='Georgia, "Times New Roman", "Liberation Serif", serif';
+const sans='Arial, Helvetica, "Liberation Sans", sans-serif';
+const clamp=x=>Math.max(0,Math.min(1,x)), mix=(a,b,t)=>a+(b-a)*t;
+const S=(a,b,t)=>{const u=clamp((t-a)/(b-a));return u*u*u*(10+u*(6*u-15))};
+const release=(a,b,t)=>1-Math.pow(1-clamp((t-a)/(b-a)),4);
+const lift=(a,b,t)=>Math.pow(clamp((t-a)/(b-a)),3);
+const TAU=Math.PI*2;
+function glyphs(str,x,y,size,color=navy,face=serif,style='',align='left',space=0,limit=1550){
+  ctx.save();ctx.fillStyle=color;ctx.font=style+' '+size+'px '+face;ctx.textAlign=align;
+  ctx.textBaseline='alphabetic';if ('letterSpacing' in ctx)ctx.letterSpacing=space+'px';
+  ctx.fillText(str,x,y,limit);ctx.restore();
+}
+function stroke(path,color,w,frac=1,len=0){
+  if(frac<=0)return;ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=color;ctx.lineWidth=w;
+  if(frac<1&&len)ctx.setLineDash([frac*len,2*len]);
+  ctx.stroke(typeof path==='string'?new Path2D(path):path);ctx.restore();
+}
+function circle(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=c;ctx.fill()}
+function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function shading(blur,dy,alpha,dx=0){
+  let factor=Math.hypot(ctx.getTransform().a,ctx.getTransform().b);
+  ctx.shadowOffsetX=dx*factor;ctx.shadowOffsetY=dy*factor;ctx.shadowBlur=blur*factor;
+  ctx.shadowColor='rgba(6,14,52,'+alpha+')';
+}
+function rotatePoint(x,y,p){
+  return [p.x+p.scale*(Math.cos(p.a)*x-Math.sin(p.a)*y),p.y+p.scale*(Math.sin(p.a)*x+Math.cos(p.a)*y)];
+}
+function place(p){ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.scale(p.scale,p.scale)}
+const paper=document.createElement('canvas');
+paper.width=paper.height=320;
+{
+  const c=paper.getContext('2d'),d=c.createImageData(320,320);let z=182478;
+  for(let i=0;i<d.data.length;i+=4){
+    z=(Math.imul(48271,z)+13)>>>0;
+    const g=(z>>>24)>127?255:0;
+    d.data[i]=d.data[i+1]=d.data[i+2]=g;d.data[i+3]=(z>>>15)&13;
+  }
+  c.putImageData(d,0,0);
+}
+const tooth=ctx.createPattern(paper,'repeat');
+function texture(x,y,w,h,a){ctx.save();ctx.globalAlpha*=a;box(x,y,w,h,tooth);ctx.restore()}
+function note(p,t){
+  ctx.save();place(p);
+  const cut=new Path2D('M-300 -191 L300 -191 L300 115 L221 191 L-300 191 Z');
+  const g=ctx.createLinearGradient(-230,-170,246,210);
+  g.addColorStop(0,'#ffec8c');g.addColorStop(.7,yellow);g.addColorStop(1,'#ffce54');
+  ctx.save();shading(34,24,.29,5);ctx.fillStyle=g;ctx.fill(cut);ctx.restore();
+  ctx.save();ctx.clip(cut);texture(-300,-191,600,382,.7);
+  for(let y=-105;y<=160;y+=59)stroke('M-302 '+y+'h610','#c1a34b77',1.45);
+  stroke('M-223 -194 V198','#dd7a56a8',2);
+  ctx.save();ctx.translate(15,-3);ctx.rotate(-.015);
+  glyphs('Tidal range',6,-49,84,navy,serif,'italic','center',-3,420);
+  glyphs('High tide − low tide',6,11,45,navy,serif,'italic','center',-1,438);
+  stroke('M-198 109 C-158 110 -155 55 -105 56 C-48 54 -38 125 23 126 C85 128 90 60 146 59 C177 59 190 82 206 93',navy,5,release(.06,1.15,t),520);
+  ctx.restore();ctx.restore();
+  ctx.save();shading(9,-3,.13,-4);
+  const fold=new Path2D('M221 191 Q229 154 220 111 Q265 121 300 115 Z');
+  ctx.fillStyle='#fff7c0';ctx.fill(fold);ctx.restore();
+  circle(-264,0,15,'#ba902e');circle(-264,2,13,blue);
+  ctx.restore();
+}
+function sheet(p,t){
+  ctx.save();place(p);
+  for(let j=2;j>=0;j--){
+    ctx.save();ctx.translate(-j*8,j*6);ctx.rotate(-j*.027);
+    shading(j===2?27:4,j===2?18:2,j===2?.22:.18,1);
+    box(-302,-388,604,776,j===0?ivory:j===1?'#e9e4dc':'#c3cadf');ctx.restore();
+  }
+  texture(-302,-388,604,776,.36);
+  glyphs('THE COAST',-245,-306,19,navy,sans,'bold','left',3);
+  glyphs('42',218,-298,48,navy,serif,'bold','center',-1);
+  stroke('M-246 -273 H246',navy,2);
+  glyphs('Tidal range',-249,-165,84,navy,serif,'','left',-3,491);
+  glyphs('The difference in water level between',-245,-106,30,navy,serif,'','left',-.2,490);
+  glyphs('high tide and low tide is the tidal range.',-245,-68,30,navy,serif,'','left',-.2,490);
+  const top='M-246 130 C-185 130 -184 36 -118 36 C-52 36 -51 214 19 214 C88 214 90 36 157 36 C204 36 217 98 246 123';
+  const region=new Path2D(top+' V268 H-246 Z');
+  ctx.save();ctx.clip(region);box(-246,30,492,244,'#b9d5fa');
+  for(let n=0;n<27;n++){ctx.save();ctx.translate(0,n*10+8);stroke(top,'#426ec6',1.7);ctx.restore()}
+  ctx.restore();stroke(top,blue,4);
+  ctx.save();ctx.setLineDash([6,7]);stroke('M-245 36 H245 M-245 214 H245',navy,1.25);ctx.restore();
+  glyphs('High tide',-244,19,22,navy,sans,'bold');
+  glyphs('Low tide',-244,203,22,navy,sans,'bold');
+  stroke('M-28 41 V209 M-36 49 L-28 39 L-20 49 M-36 201 L-28 211 L-20 201',red,4);
+  stroke('M-246 269 H246',navy,2.1);
+  glyphs('FIG. 3',-245,318,19,blue,sans,'bold','left',2);
+  glyphs('Water level over time',-147,318,26,navy,serif,'italic');
+  stroke('M249 -340 C228 -356 182 -344 176 -315 C169 -284 219 -274 246 -291 C270 -306 260 -343 227 -345',red,5.5,S(5.83,6.53,t),251);
+  ctx.restore();
+}
+function tether(x,y,X,Y,slack){
+  const reach=X-x;
+  const path=new Path2D();
+  path.moveTo(x,y);
+  path.bezierCurveTo(x+reach*.37,y-6+slack*125, X-reach*.39,Y+4+slack*163,X,Y);
+  ctx.save();shading(5,6,.17);stroke(path,red,9);ctx.restore();
+  stroke(path,'#ff7552',2);
+}
+function firstWords(t){
+  if(t>3.59)return;
+  const change=t>=1.69,up=lift(2.93,3.59,t);
+  ctx.save();ctx.translate(-740*up,0);
+  glyphs(change?'Which':'Great',115,410,222,ivory,serif,'','left',-10,678);
+  glyphs(change?'page?':'note.',111,619,240,ivory,serif,'italic','left',-12,674);
+  ctx.restore();
+}
+function endcard(t){
+  box(0,0,width,height,ivory);
+  texture(0,0,width,height,.28);
+  const finish=S(10.24,11.06,t), ink=release(10.12,11.28,t);
+  ctx.save();ctx.translate(800,450);
+  ctx.save();ctx.beginPath();ctx.rect(-640,-386,1280,461);ctx.clip();
+  glyphs('Margin',-6,-21+(1-ink)*332,330,blue,serif,'','center',-20,1100);
+  ctx.restore();
+  const x=mix(133,442,finish);
+  const cord=new Path2D();
+  cord.moveTo(-x,89);cord.bezierCurveTo(-x*.39,89-finish*26,x*.36,89-finish*20,x,89+finish*3);
+  stroke(cord,red,10);
+  circle(-x,89,12,red);circle(x,89+finish*3,12,red);
+  ctx.save();ctx.beginPath();ctx.rect(-780,126,1560,126);ctx.clip();
+  glyphs('Every note links to the PDF page it came from.',0,204+(1-release(10.96,11.78,t))*132,51,navy,sans,'','center',-1.6,1320);
+  ctx.restore();ctx.restore();
+}
+function frame(t){
+  ctx.setTransform(screen.width/width,0,0,screen.height/height,0,0);
+  if(t>=10.24){endcard(t);return}
+  box(0,0,width,height,blue);
+  texture(0,0,width,height,.42);
+  firstWords(t);
+  const tighten=S(2.27,3.84,t),pull=S(3.6,5.79,t),lean=S(1.63,2.54,t);
+  const leanBack=S(3.33,4.27,t),rest=S(4.32,6.14,t);
+  const hold=S(6.6,9.81,t);
+  const card={x:1141-32*lean+155*leanBack-69*rest+12*hold,
+    y:443-19*lean+35*leanBack+56*rest-8*hold,
+    a:-.105+.065*lean+.149*leanBack-.177*rest+.017*hold,
+    scale:1-.166*pull+.025*hold};
+  const page={x:mix(-403,449,pull)-12*hold,y:487-37*pull,
+    a:-.155+.141*pull+.014*hold,scale:.94+.038*hold};
+  const [x,y]=rotatePoint(280,54,page);
+  if(pull>0)sheet(page,t);
+  note(card,t);
+  if(t>3.36){
+    const anchored=rotatePoint(-303,0,card);
+    const q=S(3.36,4.16,t);
+    const left=mix(anchored[0],x,q),top=mix(anchored[1],y,q);
+    const slack=q*(.36+.77*tighten-.94*pull+.12*hold);
+    tether(left,top,anchored[0],anchored[1],slack);
+    if(pull>.05){circle(x,y,16,red);circle(x,y,6,ivory)}
+    ctx.save();place(card);
+    stroke('M-303 0 Q-276 -5 -264 0',red,9);circle(-264,0,7,red);
+    ctx.restore();
+  }
+  if(t>6.19){
+    ctx.save();ctx.beginPath();ctx.rect(816,75,756,216);ctx.clip();
+    glyphs('Page 42.',1187,234+185*(1-release(6.19,6.98,t)),138,ivory,serif,'','center',-6,630);
+    ctx.restore();
+  }
+}
+let elapsed=0,origin=0,playing=true,active=0;
+function resize(){
+  const density=Math.min(2.5,Math.max(1,window.devicePixelRatio||1));
+  const w=Math.min(3840,Math.max(1280,Math.round(screen.getBoundingClientRect().width*density/16)*16));
+  if(screen.width!==w){screen.width=w;screen.height=w*9/16}
+  frame(elapsed);
+}
+function tick(now){
+  if(!playing)return;
+  if(!origin)origin=now-elapsed*1000;
+  elapsed=Math.min(duration,(now-origin)/1000);
+  frame(elapsed);
+  if(elapsed<duration)active=requestAnimationFrame(tick);else playing=false;
+}
+function toggle(restart=false){
+  cancelAnimationFrame(active);
+  if(restart||elapsed>=duration){elapsed=0;playing=true;frame(0)}else playing=!playing;
+  origin=0;if(playing)active=requestAnimationFrame(tick);
+}
+window.addEventListener('resize',resize);
+document.addEventListener('visibilitychange',()=>{
+  if(playing){cancelAnimationFrame(active);origin=0;if(!document.hidden)active=requestAnimationFrame(tick)}
+});
+document.addEventListener('keydown',e=>{
+  if(e.repeat)return;
+  if(e.code==='Space'||e.code==='KeyR'){e.preventDefault();toggle(e.code==='KeyR')}
+});
+screen.addEventListener('click',()=>toggle());
+resize();active=requestAnimationFrame(tick);
+</script>
+</body>
+</html>

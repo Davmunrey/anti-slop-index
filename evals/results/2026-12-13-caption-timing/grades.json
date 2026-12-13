@@ -1,0 +1,995 @@
+{
+  "notes-teaser.01": {
+    "sha256": "6ef3826e42d9ef6ee2798835ecc5cd3ef98baec8362b113c323a9ad1eef0f2a3",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 15500,
+    "essential": true,
+    "A": true,
+    "K": false,
+    "margin_ms": -3250,
+    "weakest": "Every note links back to the exact PDF page.",
+    "note": "First clause at 3930–5850 ms, completion at 7410–11250 ms. The two never coexist. The end card also falls short. The replay control changes after the picture settles.",
+    "cues_ms": [
+      [
+        0,
+        2420,
+        "Which page was that on?"
+      ],
+      [
+        0,
+        11290,
+        "Margin"
+      ],
+      [
+        0,
+        11250,
+        "A moving coastline."
+      ],
+      [
+        4250,
+        11250,
+        "PDF · Page 28"
+      ],
+      [
+        7410,
+        7410,
+        "Every note links back to the exact PDF page."
+      ],
+      [
+        12810,
+        15000,
+        "Margin"
+      ],
+      [
+        13070,
+        15000,
+        "Every note knows its page."
+      ]
+    ]
+  },
+  "notes-teaser.02": {
+    "sha256": "7148667fa4c3b755bcb0619ee52ebf29a6ffb11079b90c3f3008d5e3a255c475",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 12000,
+    "essential": true,
+    "A": true,
+    "K": false,
+    "margin_ms": -280,
+    "weakest": "Every note links to the PDF page it came from.",
+    "note": "The question and the end card both fall short. The final change is at the lower sample boundary.",
+    "cues_ms": [
+      [
+        0,
+        1690,
+        "Great note."
+      ],
+      [
+        1690,
+        2930,
+        "Which page?"
+      ],
+      [
+        0,
+        10240,
+        "Tidal range",
+        "High tide − low tide"
+      ],
+      [
+        6980,
+        10240,
+        "Page 42."
+      ],
+      [
+        11280,
+        15000,
+        "Margin"
+      ],
+      [
+        11780,
+        15000,
+        "Every note links to the PDF page it came from."
+      ]
+    ]
+  },
+  "notes-teaser.03": {
+    "sha256": "2cea4a11c4c979e20dc53fa3b109fb1a19cca5c06818e4e2bb56604bb525ec76",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 12000,
+    "essential": true,
+    "A": true,
+    "K": true,
+    "margin_ms": 330,
+    "weakest": "Every note links back to its PDF page.",
+    "note": "The final change is at the lower sample boundary. Count the notes, excluding headings printed on the turning mock pages.",
+    "cues_ms": [
+      [
+        0,
+        4370,
+        "Which page?"
+      ],
+      [
+        4370,
+        6340,
+        "This one."
+      ],
+      [
+        0,
+        10950,
+        "Leaf veins"
+      ],
+      [
+        7920,
+        10950,
+        "Petals"
+      ],
+      [
+        8210,
+        10950,
+        "Fruit skin"
+      ],
+      [
+        10950,
+        15000,
+        "Margin"
+      ],
+      [
+        11670,
+        15000,
+        "Every note links back to its PDF page."
+      ]
+    ]
+  },
+  "notes-teaser.04": {
+    "sha256": "65ae0960a1caa96555556d3897d8c7aa9f81dc70b40c85b50e52db1129712849",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 15000,
+    "essential": true,
+    "A": true,
+    "K": true,
+    "margin_ms": 880,
+    "weakest": "Linked notes for PDFs.",
+    "note": "Decorative scribbles and printed page numbers are incidental.",
+    "cues_ms": [
+      [
+        0,
+        3280,
+        "Margin",
+        "Which page?"
+      ],
+      [
+        4760,
+        9470,
+        "Every note links to its PDF page."
+      ],
+      [
+        11810,
+        15000,
+        "Margin"
+      ],
+      [
+        12120,
+        15000,
+        "Linked notes for PDFs."
+      ]
+    ]
+  },
+  "notes-teaser.05": {
+    "sha256": "c3f2660a131eb64681be047551e578fab5b1c0eb450bb87a852e935180abe313",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 12500,
+    "essential": true,
+    "A": true,
+    "K": true,
+    "margin_ms": 200,
+    "weakest": "Every note keeps its page.",
+    "note": "Count the highlighted source quotation. The surrounding mock optics page is background.",
+    "cues_ms": [
+      [
+        0,
+        2870,
+        "Margin"
+      ],
+      [
+        0,
+        2630,
+        "Where did I read that?"
+      ],
+      [
+        0,
+        10490,
+        "Blue bends more than red."
+      ],
+      [
+        6170,
+        10220,
+        "Blue light bends more than red light."
+      ],
+      [
+        6380,
+        10220,
+        "Every note links to its PDF page."
+      ],
+      [
+        12230,
+        15000,
+        "Margin"
+      ],
+      [
+        12550,
+        15000,
+        "Every note keeps its page."
+      ]
+    ]
+  },
+  "notes-teaser.06": {
+    "sha256": "eafa608ed1622d8a60f7597e8fcbcb253a5e6d70966e75e2cae8224d2c63fa60",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 12000,
+    "essential": true,
+    "A": true,
+    "K": true,
+    "margin_ms": 830,
+    "weakest": "Which page was it on?",
+    "note": "The final change is at the lower sample boundary. The plate number is incidental.",
+    "cues_ms": [
+      [
+        0,
+        3080,
+        "Which page was it on?"
+      ],
+      [
+        0,
+        9240,
+        "Leaf veins"
+      ],
+      [
+        4570,
+        9160,
+        "Every note links back to its PDF page."
+      ],
+      [
+        11030,
+        15000,
+        "Margin",
+        "Notes linked to the exact PDF page."
+      ]
+    ]
+  },
+  "hash-explainer.01": {
+    "sha256": "5ead32f35486ceb04b443c6154ee33bb59cb2b9eeb654f72dccbc6c9ec26f9b5",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 20000,
+    "essential": true,
+    "A": true,
+    "K": true,
+    "margin_ms": 350,
+    "weakest": "The hash finds the bucket. The key identifies the entry.",
+    "note": "Keys 7 and 12 remain chained in bucket 2.",
+    "cues_ms": [
+      [
+        0,
+        20000,
+        "HASH TABLES",
+        "Separate chaining",
+        "h(k) = k mod 5",
+        "INDEX",
+        "HEAD",
+        "CHAIN",
+        "pear",
+        "plum"
+      ],
+      [
+        0,
+        5350,
+        "01 / COLLISION",
+        "Different keys. Same bucket.",
+        "Both keys leave a remainder of 2 when divided by 5.",
+        "7 mod 5 = 2",
+        "12 mod 5 = 2",
+        "KEY",
+        "VALUE"
+      ],
+      [
+        0,
+        7150,
+        "NEW ENTRY"
+      ],
+      [
+        5350,
+        10550,
+        "02 / INSERT",
+        "Keep both entries.",
+        "Follow the chain to its end. Link key 12 after key 7.",
+        "7 → 12"
+      ],
+      [
+        5350,
+        7340,
+        "END"
+      ],
+      [
+        10550,
+        16150,
+        "03 / LOOKUP",
+        "Find the value for key 12.",
+        "Start at bucket 2. Compare each key with 12.",
+        "12 mod 5 = 2"
+      ],
+      [
+        12940,
+        16150,
+        "7 ≠ 12"
+      ],
+      [
+        14850,
+        20000,
+        "12 = 12"
+      ],
+      [
+        16150,
+        20000,
+        "04 / MATCH",
+        "Return “plum”",
+        "The hash finds the bucket. The key identifies the entry.",
+        "12 → plum"
+      ]
+    ]
+  },
+  "hash-explainer.02": {
+    "sha256": "845d981fd5f560fe3063393754a3da7b3c549b7c7e9ce7a027c84404a7d21eef",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 20000,
+    "essential": true,
+    "A": true,
+    "K": true,
+    "margin_ms": 200,
+    "weakest": "12 ≠ 7",
+    "note": "Bucket 2 points first to 12, then to 7.",
+    "cues_ms": [
+      [
+        0,
+        4600,
+        "Two keys, one bucket.",
+        "For each key, divide by 5 and take the remainder."
+      ],
+      [
+        4600,
+        8000,
+        "That’s a collision.",
+        "Bucket 2 already points to the key 7."
+      ],
+      [
+        8000,
+        14000,
+        "Put 12 at the front.",
+        "Link 12 to 7, then point bucket 2 to 12."
+      ],
+      [
+        14000,
+        20000,
+        "Look up 7.",
+        "Hash 7 again and follow the links until a key matches."
+      ],
+      [
+        0,
+        20000,
+        "HASH TABLES",
+        "SEPARATE CHAINING",
+        "HASH FUNCTION",
+        "BUCKETS",
+        "LINKED LIST",
+        "null"
+      ],
+      [
+        0,
+        14000,
+        "7 mod 5 = 2"
+      ],
+      [
+        14650,
+        20000,
+        "7 mod 5 = 2"
+      ],
+      [
+        1080,
+        13550,
+        "12 mod 5 = 2"
+      ],
+      [
+        16120,
+        20000,
+        "COMPARE KEYS"
+      ],
+      [
+        16120,
+        17820,
+        "12 ≠ 7"
+      ],
+      [
+        17820,
+        20000,
+        "7 = 7"
+      ],
+      [
+        18160,
+        20000,
+        "Found 7"
+      ]
+    ]
+  },
+  "hash-explainer.03": {
+    "sha256": "329245d0826162e94c8e8568720b5ad8aa948490b22f0c384b8e6e62d478babf",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 20500,
+    "essential": true,
+    "A": true,
+    "K": false,
+    "margin_ms": -1870,
+    "weakest": "Both entries share a bucket. The matching key gives us the value.",
+    "note": "Bucket 2 links 10 to 6. The hidden transcript adds no on-screen time.",
+    "cues_ms": [
+      [
+        0,
+        3700,
+        "01  HASH",
+        "Two keys, one bucket.",
+        "Divide each key by 4. The remainder gives its bucket number."
+      ],
+      [
+        4020,
+        7200,
+        "02  COLLISION",
+        "That’s a collision.",
+        "Key 10 maps to bucket 2, where key 6 already lives."
+      ],
+      [
+        7520,
+        12400,
+        "03  CHAIN",
+        "Link the entries.",
+        "Make key 10 the head of the list. Its link leads to key 6."
+      ],
+      [
+        12720,
+        17550,
+        "04  LOOKUP",
+        "Find key 6.",
+        "Start at bucket 2. Check each key and follow the links."
+      ],
+      [
+        17870,
+        20000,
+        "04  LOOKUP",
+        "Key 6 returns Ada.",
+        "Both entries share a bucket. The matching key gives us the value."
+      ],
+      [
+        0,
+        20000,
+        "HASH TABLES",
+        "SEPARATE CHAINING",
+        "HASH FUNCTION",
+        "BUCKET",
+        "ENTRIES",
+        "KEY",
+        "VALUE",
+        "Ada",
+        "Leo",
+        "null"
+      ],
+      [
+        0,
+        7150,
+        "New entry"
+      ],
+      [
+        10820,
+        12120,
+        "New head"
+      ],
+      [
+        0,
+        12400,
+        "6 mod 4 = 2",
+        "6 = 4 × 1 + 2"
+      ],
+      [
+        1180,
+        12400,
+        "10 mod 4 = 2"
+      ],
+      [
+        1450,
+        12400,
+        "10 = 4 × 2 + 2"
+      ],
+      [
+        14540,
+        20000,
+        "10 ≠ 6"
+      ],
+      [
+        16440,
+        20000,
+        "6 = 6"
+      ]
+    ]
+  },
+  "hash-explainer.04": {
+    "sha256": "10e41adcb216c72ae046b7c1e7c73a65045c809cb8c107c5691441ceef0ffa16",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 20000,
+    "essential": true,
+    "A": true,
+    "K": false,
+    "margin_ms": -1610,
+    "weakest": "Hash the key again, then start at the first entry in bucket 2.",
+    "note": "Bucket 2 links 6 to 10. Several explanatory sentences and the list label are too short.",
+    "cues_ms": [
+      [
+        0,
+        3100,
+        "Two keys, one bucket.",
+        "Divide each key by 4. The remainder tells us which bucket to use."
+      ],
+      [
+        3410,
+        6800,
+        "That’s a collision.",
+        "Both 6 and 10 hash to bucket 2, which already points to Ada’s entry."
+      ],
+      [
+        7110,
+        11250,
+        "Link the entries.",
+        "Keep Ada’s entry in place. Set its next pointer to Lin’s entry."
+      ],
+      [
+        11560,
+        14200,
+        "Look up key 10.",
+        "Hash the key again, then start at the first entry in bucket 2."
+      ],
+      [
+        14510,
+        16950,
+        "Check the keys.",
+        "6 doesn’t match 10, so follow the next pointer."
+      ],
+      [
+        17260,
+        20000,
+        "Key 10 returns Lin.",
+        "The keys share a bucket. Comparing them tells us which value to return."
+      ],
+      [
+        0,
+        20000,
+        "HASH TABLES",
+        "SEPARATE CHAINING",
+        "h(key) = key mod 4",
+        "HASH CALCULATION",
+        "BUCKETS",
+        "KEY",
+        "VALUE",
+        "NEXT",
+        "Ada",
+        "Lin"
+      ],
+      [
+        0,
+        11250,
+        "6 mod 4 = 2"
+      ],
+      [
+        1390,
+        11250,
+        "10 mod 4 = 2"
+      ],
+      [
+        0,
+        8520,
+        "STORED ENTRY"
+      ],
+      [
+        8520,
+        20000,
+        "FIRST ENTRY"
+      ],
+      [
+        0,
+        9670,
+        "NEW ENTRY"
+      ],
+      [
+        9670,
+        20000,
+        "SECOND ENTRY"
+      ],
+      [
+        10050,
+        11000,
+        "ONE LINKED LIST"
+      ],
+      [
+        14120,
+        20000,
+        "6 ≠ 10",
+        "Follow next"
+      ],
+      [
+        16740,
+        20000,
+        "10 = 10",
+        "Return Lin"
+      ]
+    ]
+  },
+  "hash-explainer.05": {
+    "sha256": "286999c86e9361f4c7d896d2cde8e82f698c44ca94b601febc2be3d15639294c",
+    "autoplay": true,
+    "loop": true,
+    "last_change_ms": 23000,
+    "essential": true,
+    "A": false,
+    "K": true,
+    "margin_ms": 500,
+    "weakest": "“lime” and “plum” both hash to bucket 1.",
+    "note": "Bucket 1 retains lime and plum. Playback wraps at 20 s, so only the first pass counts for K. A fails.",
+    "cues_ms": [
+      [
+        0,
+        4100,
+        "Hash the new key.",
+        "Use the key’s length modulo 3 to choose a bucket."
+      ],
+      [
+        4100,
+        7600,
+        "Two keys collide.",
+        "“lime” and “plum” both hash to bucket 1."
+      ],
+      [
+        7600,
+        12400,
+        "Link the entries.",
+        "Append “plum” to the list in bucket 1. Keep “lime” in place."
+      ],
+      [
+        12400,
+        16400,
+        "Look up “plum”.",
+        "Hash again, then compare keys along the chain."
+      ],
+      [
+        16400,
+        20000,
+        "The second key matches.",
+        "Return the value stored with “plum”."
+      ],
+      [
+        0,
+        20000,
+        "empty",
+        "KEY",
+        "VALUE",
+        "plum",
+        "lime",
+        "HASH TABLES",
+        "SEPARATE CHAINING",
+        "BUCKET",
+        "ENTRIES",
+        "HASH FUNCTION",
+        "length(key) mod 3",
+        "4 letters in “plum”"
+      ],
+      [
+        0,
+        12400,
+        "INSERT"
+      ],
+      [
+        12400,
+        20000,
+        "LOOKUP"
+      ],
+      [
+        1670,
+        12400,
+        "4 mod 3 = 1"
+      ],
+      [
+        13430,
+        20000,
+        "4 mod 3 = 1"
+      ],
+      [
+        4630,
+        7430,
+        "4 mod 3 = 1"
+      ],
+      [
+        4990,
+        7420,
+        "Already here"
+      ],
+      [
+        9170,
+        20000,
+        "next"
+      ],
+      [
+        9970,
+        12200,
+        "New entry"
+      ],
+      [
+        15170,
+        20000,
+        "No match"
+      ],
+      [
+        16740,
+        20000,
+        "Match"
+      ],
+      [
+        17610,
+        20000,
+        "return 12"
+      ]
+    ]
+  },
+  "hash-explainer.06": {
+    "sha256": "8ff2fd66bfaad00ec0099ba64f5f21b7072c25710a13931fad7bba35f5e32322",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 20000,
+    "essential": true,
+    "A": true,
+    "K": false,
+    "margin_ms": -1600,
+    "weakest": "Divide each key by 4. The remainder tells us which bucket to use.",
+    "note": "Bucket 1 links 9 to 5. The opening sentence is already too short.",
+    "cues_ms": [
+      [
+        0,
+        2650,
+        "Two keys, one bucket.",
+        "Divide each key by 4. The remainder tells us which bucket to use."
+      ],
+      [
+        2930,
+        5650,
+        "Store 5 in bucket 1.",
+        "The head of the bucket points to the first node in its list."
+      ],
+      [
+        5930,
+        8550,
+        "9 maps to bucket 1, too.",
+        "Two different keys have the same bucket index. That’s a collision."
+      ],
+      [
+        8830,
+        13150,
+        "Add 9 to the front of the list.",
+        "First, link 9 to 5. Then point the head of bucket 1 to 9."
+      ],
+      [
+        13430,
+        17550,
+        "Can we still find 5?",
+        "Start at bucket 1. Compare each key and follow the next link."
+      ],
+      [
+        17830,
+        20000,
+        "Both keys are still here.",
+        "Separate chaining keeps keys that collide in the same linked list."
+      ],
+      [
+        0,
+        20000,
+        "HASH TABLES",
+        "SEPARATE CHAINING",
+        "HASH FUNCTION",
+        "INDEX",
+        "HEAD",
+        "LINKED LIST",
+        "mod gives the remainder.",
+        "5 mod 4 = 1",
+        "9 mod 4 = 1"
+      ],
+      [
+        4600,
+        20000,
+        "End of list"
+      ],
+      [
+        15060,
+        16450,
+        "9 ≠ 5"
+      ],
+      [
+        16510,
+        17520,
+        "5 = 5"
+      ]
+    ]
+  },
+  "podcast-open.01": {
+    "sha256": "77a3fbcf330ba083c01f547ca974650476d9643f7d617bf161b90045c3bc1d0a",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 10000,
+    "essential": true,
+    "A": true,
+    "K": true,
+    "margin_ms": 2860,
+    "weakest": "A podcast about growing vegetables on city balconies",
+    "note": "Count the title after the tomato settles into the O.",
+    "cues_ms": [
+      [
+        4720,
+        10000,
+        "Window Box"
+      ],
+      [
+        4140,
+        10000,
+        "A podcast about growing vegetables on city balconies"
+      ]
+    ]
+  },
+  "podcast-open.02": {
+    "sha256": "f5435f1184166dce1073c5534eac4cf849bfde32a675ee7ab479c713def3ff16",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 10000,
+    "essential": true,
+    "A": true,
+    "K": true,
+    "margin_ms": 2840,
+    "weakest": "GROWING VEGETABLES ON CITY BALCONIES",
+    "note": "The title and subject remain readable together.",
+    "cues_ms": [
+      [
+        4375,
+        10000,
+        "Window Box"
+      ],
+      [
+        4630,
+        10000,
+        "A PODCAST"
+      ],
+      [
+        4910,
+        10000,
+        "GROWING VEGETABLES ON CITY BALCONIES"
+      ]
+    ]
+  },
+  "podcast-open.03": {
+    "sha256": "af30dd16e3fc919dc477ec87f7db0aa6818140f766d7ee57117a5003441e5800",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 10000,
+    "essential": true,
+    "A": true,
+    "K": true,
+    "margin_ms": 1270,
+    "weakest": "Growing vegetables on city balconies",
+    "note": "The title and subject remain readable together.",
+    "cues_ms": [
+      [
+        5940,
+        10000,
+        "Window Box"
+      ],
+      [
+        6120,
+        10000,
+        "A PODCAST"
+      ],
+      [
+        6480,
+        10000,
+        "Growing vegetables on city balconies"
+      ]
+    ]
+  },
+  "podcast-open.04": {
+    "sha256": "912b333d6ccd09215350cb543eaceaacaea72df4a20bdd8c75a25a501656f45b",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 10000,
+    "essential": true,
+    "A": true,
+    "K": true,
+    "margin_ms": 1190,
+    "weakest": "Growing vegetables on city balconies",
+    "note": "The title and subject remain readable together.",
+    "cues_ms": [
+      [
+        5850,
+        10000,
+        "Window Box"
+      ],
+      [
+        6560,
+        10000,
+        "A PODCAST"
+      ],
+      [
+        6560,
+        10000,
+        "Growing vegetables on city balconies"
+      ]
+    ]
+  },
+  "podcast-open.05": {
+    "sha256": "926ed608c03f8a06c1a32e96e343bddfd1d06383fdcc9483f8d1f667724af472",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 10000,
+    "essential": true,
+    "A": true,
+    "K": true,
+    "margin_ms": 2100,
+    "weakest": "Growing vegetables on city balconies",
+    "note": "The title and subject remain readable together.",
+    "cues_ms": [
+      [
+        5650,
+        10000,
+        "Window Box"
+      ],
+      [
+        5650,
+        10000,
+        "A PODCAST"
+      ],
+      [
+        5650,
+        10000,
+        "Growing vegetables on city balconies"
+      ]
+    ]
+  },
+  "podcast-open.06": {
+    "sha256": "f63fa299011c5e01f3be579dc295c57cdfdf1a26a34151aa75aa8759073bc977",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 10000,
+    "essential": true,
+    "A": true,
+    "K": false,
+    "margin_ms": -3000,
+    "weakest": "A PODCAST ABOUT GROWING VEGETABLES ON CITY BALCONIES",
+    "note": "Reveal ends at 5970 ms. The last S is obscured by foliage and the tower crosses PODCAST through 10000 ms. No clear interval. The image and readable words still identify the subject.",
+    "cues_ms": [
+      [
+        5160,
+        10000,
+        "Window Box"
+      ],
+      [
+        5970,
+        5970,
+        "A PODCAST ABOUT GROWING VEGETABLES ON CITY BALCONIES"
+      ]
+    ]
+  }
+}

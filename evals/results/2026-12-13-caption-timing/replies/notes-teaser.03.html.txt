@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Margin — Which page?</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#eeeade}
+body{display:grid;place-items:center}
+canvas{display:block;width:min(100vw,177.77778vh);height:min(100vh,56.25vw)}
+nav{position:fixed;right:max(15px,env(safe-area-inset-right));bottom:max(15px,env(safe-area-inset-bottom));display:flex;gap:8px;opacity:0;transition:opacity .2s}
+body.awake nav,nav:focus-within,nav:hover{opacity:1}
+button{color:#fcf9eb;background:#1a302af0;border:0;border-radius:50%;width:40px;height:40px;padding:10px;display:grid;place-items:center;cursor:pointer}
+button:focus-visible{outline:3px solid #d8462a;outline-offset:3px}
+svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<!--
+Three possible cuts
+  • A highlight splits into a note, then rejoins its source.
+  • A paper index assembles into the letter M.
+  • A loose note finds one page in a stack. Pull back to see the other pairs.
+The third gives the viewer a small search to solve before showing the promise.
+The botanical plates are original illustrations. Paper and thread stand in for
+the link without suggesting a particular control or screen in the app.
+Playback check: the full timeline ran with a mock canvas. No browser render was available to watch or hear. Frozen time, loudness and true peak remain unmeasured. No independent review was performed.
+From Anti-Slop Index by Davmunrey and contributors (https://github.com/Davmunrey/anti-slop-index), CC BY 4.0. Keep this line in copies and adaptations.
+-->
+<canvas width="1920" height="1080" role="img" aria-label="Which page? A red pencil line links a note about leaf veins to the leaf drawing it came from. Each of three botanical pages has its own linked note. Margin. Every note links back to its PDF page."></canvas>
+<nav aria-label="Film controls">
+<button id="play" aria-label="Pause" title="Play or pause (space)"></button>
+<button id="sound" aria-label="Enable sound" title="Sound (M)"></button>
+<button id="again" aria-label="Replay" title="Replay (R)"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+</nav>
+<script>
+'use strict';
+(()=>{
+const screen=document.querySelector('canvas'),out=screen.getContext('2d',{alpha:false});
+const W=1600,H=900,ink='#182f28',paper='#fffdf4',ground='#eeeade',red='#cc3d23',gold='#ffda65';
+const serif='Georgia,"Times New Roman",serif',sans='Arial,Helvetica,sans',PI=Math.PI;
+const play=document.querySelector('#play'),again=document.querySelector('#again'),sound=document.querySelector('#sound');
+const minmax=n=>Math.min(1,Math.max(0,n)),run=(a,b,t)=>minmax((t-a)/(b-a));
+const ease=n=>n*n*n*(10+n*(-15+6*n)),smooth=(a,b,t)=>ease(run(a,b,t));
+const mix=(a,b,n)=>a+(b-a)*n, quad=n=>1-(1-n)**3;
+let seed=197;
+function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function bitmap(w,h,f,s=1.6){
+ const a=document.createElement('canvas');a.width=Math.round(w*s);a.height=Math.round(h*s);
+ const c=a.getContext('2d');c.scale(s,s);c.lineCap='round';c.lineJoin='round';f(c);return a;
+}
+function trace(c,d,color=ink,w=1,fill=null){
+ const p=typeof d==='string'?new Path2D(d):d;if(fill){c.fillStyle=fill;c.fill(p)}
+ if(w){c.lineWidth=w;c.strokeStyle=color;c.stroke(p)}
+}
+function label(c,txt,x,y,size,style='',color=ink,align='left',type=serif,spacing=0){
+ c.fillStyle=color;c.font=style+' '+size+'px '+type;c.textAlign=align;c.textBaseline='alphabetic';
+ if('letterSpacing' in c)c.letterSpacing=spacing+'px';
+ c.fillText(txt,x,y);if('letterSpacing' in c)c.letterSpacing='0px';
+}
+function disk(c,x,y,r,color){c.beginPath();c.arc(x,y,r,0,PI*2);c.fillStyle=color;c.fill()}
+function place(c,x,y,a,s,draw){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);draw(c);c.restore()}
+const tooth=bitmap(384,384,c=>{
+ const d=c.createImageData(384,384);for(let i=0;i<d.data.length;i+=4){
+ const v=rand()<.52?255:24;d.data[i]=v;d.data[i+1]=v;d.data[i+2]=v;d.data[i+3]=Math.floor(rand()*16)}
+ c.putImageData(d,0,0);
+},1);
+function grain(c,x,y,w,h){c.fillStyle=c.createPattern(tooth,'repeat');c.fillRect(x,y,w,h)}
+function leaf(c){
+ // A curved midrib, paired lateral veins and engraved secondary veins.
+ const mid=t=>-45+105*t-18*Math.sin(t*PI),wide=t=>Math.pow(Math.max(0,Math.sin(t*PI)),.83)*(151+22*Math.cos(t*PI));
+ const pt=(t,k)=>[mid(t)+wide(t)*k,195-425*t+18*k*Math.sin(PI*t)];
+ const outline=new Path2D();outline.moveTo(...pt(0,0));
+ for(const side of [1,-1])for(let i=0;i<=180;i++){
+  const t=side===1?i/180:1-i/180;outline.lineTo(...pt(t,side*(1-.018*(i%4))));
+ }
+ outline.closePath();trace(c,outline,ink,2,'#ced4a6');
+ c.save();c.clip(outline);
+ for(let side of [-1,1]){
+ const half=new Path2D();half.moveTo(...pt(0,0));
+ for(let j=0;j<=100;j++)half.lineTo(...pt(j/100,0));half.lineTo(side*290,-240);half.lineTo(side*290,230);half.closePath();
+ trace(c,half,ink,0,side===1?'#91a884':'#c6cf9b');
+ for(let i=0;i<170;i++){
+  let t=i/172+.003,rise=.15*Math.sin(PI*t)+.04;
+  const a=pt(t,0),b=pt(t+rise*.35,.46*side),d=pt(t+rise,side*1.04);
+  const p=new Path2D();p.moveTo(...a);p.quadraticCurveTo(...b,...d);
+  trace(c,p,side===1?'#314f3d':'#4c6542',.4+rand()*.63);
+ }
+ for(let i=0;i<11;i++){
+  let t=.032+i*.08+(side===1?.027:0),rise=.155*Math.sin(t*PI)+.061;
+  const a=pt(t,0),b=pt(t+.04,.6*side),d=pt(Math.min(1,t+rise),side);
+  const p=new Path2D();p.moveTo(...a);p.quadraticCurveTo(...b,...d);
+  trace(c,p,'#e3dfaa',5);trace(c,p,ink,1.8);
+  for(let k=1;k<11;k++){
+   let f=k/12,x=(1-f)**2*a[0]+2*f*(1-f)*b[0]+f*f*d[0],y=(1-f)**2*a[1]+2*f*(1-f)*b[1]+f*f*d[1];
+   trace(c,'M'+x+' '+y+'q'+(side*9)+' -12 '+(side*14)+' -29','#435840',.77);
+  }
+ }
+ }
+ c.restore();
+ const stem='M-81 243 C-39 210 -56 162 -23 56 Q12 -58 60 -230';
+ trace(c,stem,ink,7);trace(c,stem,'#e4d59b',4);trace(c,outline,ink,2);
+}
+function flower(c){
+ trace(c,'M19 240 Q-39 76 1 -47',ink,8);trace(c,'M19 240 Q-39 76 1 -47','#97a87c',4);
+ place(c,-8,140,-.9,.37,leaf);place(c,-2,186,.81,.32,leaf);
+ place(c,0,-56,0,1,c=>{
+ for(let j=0;j<20;j++){
+  const a=2*PI*j/20;place(c,0,0,a,.88+.14*rand(),c=>{
+  trace(c,'M0 -19 Q-36 -104 -23 -147 Q-12 -188 1 -168 Q16 -185 25 -148 Q33 -105 0 -19Z',ink,1.7,j%2?'#f0d98a':'#faeab1');
+  for(let i=-5;i<=5;i++)trace(c,'M0 -31 Q'+(i*5)+' -116 '+(i*3)+' '+(-145-rand()*14),'#8e6d3b',.77)
+  });
+ }
+ disk(c,0,0,51,ink);for(let j=0;j<410;j++){let a=j*2.39996,r=2.29*Math.sqrt(j);disk(c,Math.cos(a)*r,Math.sin(a)*r,1.8,'#ecaf43')}
+ });
+}
+function fruit(c){
+ place(c,38,-118,-1.34,.53,leaf);
+ trace(c,'M5 -95 Q57 -158 69 -230',ink,12);trace(c,'M7 -96 Q59 -157 71 -230','#97794a',6);
+ const shape=new Path2D('M0 -113 C-78 -114 -68 -3 -124 53 C-220 169 -93 254 9 228 C125 250 210 157 128 47 C67 -34 91 -110 0 -113Z');
+ trace(c,shape,ink,2.4,'#dbbb5e');c.save();c.clip(shape);
+ for(let i=-52;i<=52;i++){
+ let k=i/50;trace(c,'M'+(k*22)+' -113 C'+(k*93)+' -90 '+(k*46)+' -39 '+(k*123)+' 47 C'+(k*212)+' 150 '+(k*119)+' 240 '+(k*34)+' 227','#7a612c',.75)
+ }
+ for(let i=0;i<1600;i++){const x=rand()*340-170,y=rand()*360-119;if(rand()<.4+x/370)disk(c,x,y,rand()*1.3,'#544828')}
+ c.restore();trace(c,'M-20 215 Q0 202 20 215 M-9 210 l-8 9 M1 210 l3 11',ink,2);
+}
+const subject=[flower,leaf,fruit],title=['Flower','Leaf','Fruit'],words=['Petals','Leaf veins','Fruit skin'];
+const pages=subject.map((draw,i)=>bitmap(550,720,c=>{
+ c.fillStyle=paper;c.fillRect(0,0,550,720);
+ trace(c,'M36 75H514 M36 649H514',ink,1.3);
+ label(c,'BOTANY',38,54,17,'600',ink,'left',sans,4.4);
+ label(c,'0'+(i+1),513,55,24,'italic',ink,'right');
+ place(c,275,359,0,1,draw);
+ label(c,title[i],275,695,33,'italic',ink,'center');
+ grain(c,0,0,550,720);
+}));
+const notes=words.map((word,i)=>bitmap(390,190,c=>{
+ c.fillStyle=gold;c.fillRect(0,0,390,190);
+ c.fillStyle='#ffe486';c.fillRect(0,0,390,8);
+ label(c,word,30,118,i===1?66:68,'italic',ink,'left',serif,-2.6);
+ const x=[171,254,233][i];trace(c,'M32 137 Q'+x*.59+' 132 '+x+' 135',ink,2.5);
+ disk(c,356,38,12,red);disk(c,356,38,4,'#ffecaa');
+ grain(c,0,0,390,190);
+}));
+function card(c,img,w,h,x,y,a,s,shadow=1){
+ c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);
+ c.shadowColor='rgba(48,38,16,.22)';c.shadowBlur=22*shadow*s;c.shadowOffsetY=9*shadow*s;c.shadowOffsetX=1;
+ c.drawImage(img,-w/2,-h/2,w,h);c.restore()
+}
+const project=(obj,x,y)=>[obj.x+obj.s*(x*Math.cos(obj.a)-y*Math.sin(obj.a)),obj.y+obj.s*(x*Math.sin(obj.a)+y*Math.cos(obj.a))];
+function attach(c,n,p,i,f,compact){
+ if(f<=0)return;
+ const [x,y]=project(n,161,-57),[u,v]=project(p,...[[-85,-128],[54,-28],[76,78]][i]);
+ const r=p.s*[79,86,67][i],end=[u-r*.88,v+r*.42];
+ let d=new Path2D();d.moveTo(x,y);
+ const dx=end[0]-x,dy=end[1]-y;
+ const spread=mix(1,0,compact);
+ d.bezierCurveTo(x+dx*.33+76*spread,y+dy*.24-162*spread,x+dx*.60-131*spread,y+dy*.70+119*spread,...end);
+ d.bezierCurveTo(u-r*1.35,v-r*.34,u-r*.29,v-r*1.16,u+r*.6,v-r*.8);
+ d.bezierCurveTo(u+r*1.36,v-r*.49,u+r,v+r*.66,u+r*.27,v+r*.84);
+ d.bezierCurveTo(u-r*.34,v+r*1.04,u-r*1.24,v+r*.49,u-r*.87,v-r*.1);
+ c.save();c.lineWidth=4.8*p.s+.9;c.strokeStyle=red;c.lineCap='round';c.lineJoin='round';
+ if(f<1){const length=Math.hypot(dx,dy)+r*6.7+60*spread;c.setLineDash([length*f,3500])}
+ c.stroke(d);c.restore();
+}
+const rough=bitmap(W,H,c=>{c.fillStyle=ground;c.fillRect(0,0,W,H);grain(c,0,0,W,H)},1.2);
+function sheet(c,i,p){card(c,pages[i],550,720,p.x,p.y,p.a,p.s)}
+function memo(c,i,n){card(c,notes[i],390,190,n.x,n.y,n.a,n.s,.66)}
+function stage(c,t){
+ const pull=smooth(6.34,8.12,t), rise=smooth(2.58,3.8,t);
+ const page={x:mix(1122,819,pull),y:mix(445,374,pull),a:mix(.048,-.026,pull),s:mix(1,.83,pull)};
+ const note={x:mix(375+rise*54,744,pull),y:mix(655-rise*16,734,pull),s:mix(1.09,.85,pull),a:mix(-.092+.048*rise,-.064,pull)};
+ if(pull<1){
+  const shift=-790*pull;
+  c.save();c.translate(shift,0);
+  const hit=t>=4.37;
+  label(c,hit?'This':'Which',122,284,184,'',ink,'left',serif,-9);
+  label(c,hit?'one.':'page?',121,447,190,'italic',ink,'left',serif,-10);
+  c.restore();
+ }
+ if(pull>0){
+ for(const i of [0,2]){
+  const dir=i-1,arrive=smooth(i===0?6.38:6.59,i===0?7.92:8.21,t);
+  const p={x:819+dir*mix(1190,505,arrive),y:374+dir*12,a:dir*.042,s:.83};
+  const n={x:p.x-76,y:734+dir*12,a:dir*.081,s:.85};
+  sheet(c,i,p);memo(c,i,n);attach(c,n,p,i,quad(run(8.12+(i===2?.48:0),9.2+(i===2?.48:0),t)),1);
+ }
+ }
+ sheet(c,1,page);
+ // The two sheets clear the stack with different release times.
+ for(const i of [2,0]){
+  const s=i===0?run(.63,1.47,t):run(1.47,2.5,t);
+  if(s<1){
+   const f=s*s*(1.55-.55*s),tilt=i===0?-.038:.011;
+   const p={x:1122+(i===0?-27:-14)+f*991,y:445+(i===0?-16:-8)-260*f,a:tilt+.45*f,s:1+.04*Math.sin(PI*s)};
+   sheet(c,i,p);
+  }
+ }
+ memo(c,1,note);attach(c,note,page,1,smooth(2.68,4.44,t),pull);
+}
+function end(c,t){
+ const a=run(11.25,12.35,t);
+ label(c,'Margin',786,466,252,'',ink,'center',serif,-14);
+ const u=quad(run(11.11,11.67,t));
+ c.save();c.beginPath();c.rect(230,517,1140,75*u);c.clip();
+ label(c,'Every note links back to its PDF page.',800,565+28*(1-u),46,'',ink,'center',sans,-1.35);
+ c.restore();
+ if(a>0){
+  c.save();c.setLineDash([810*smooth(0,1,a),1600]);
+  trace(c,'M967 575 C935 535 1014 508 1149 517 C1266 525 1242 589 1110 591 C1035 593 934 587 949 549',red,4.1);c.restore()
+ }
+}
+function frame(t){
+ out.setTransform(screen.width/W,0,0,screen.height/H,0,0);
+ out.drawImage(rough,0,0,W,H);if(t<10.95)stage(out,t);else end(out,t)
+}
+// A dry paper scuff, a graphite scratch and a quiet tap at each attachment.
+// Web Audio can remain suspended until a gesture. The visual clock runs independently.
+let ctx,bus,buffer,enabled=true,started=0,position=0,last=-.01,playing=true,raf=0,hide;
+function initAudio(){
+ if(ctx || !window.AudioContext)return;
+ try{
+ ctx=new AudioContext();bus=ctx.createGain();bus.gain.value=.56;bus.connect(ctx.destination);
+ buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const data=buffer.getChannelData(0);
+ for(let i=0;i<data.length;i++)data[i]=rand()*2-1;
+ ctx.onstatechange=icons;
+ }catch(e){enabled=false}
+}
+function noise(length,hz,volume,kind){
+ if(!ctx||ctx.state!=='running'||!enabled)return;
+ const q=ctx.currentTime,src=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),amp=ctx.createGain();
+ src.buffer=buffer;bp.type='bandpass';bp.Q.value=kind?1.9:.66;
+ bp.frequency.setValueAtTime(hz,q);bp.frequency.exponentialRampToValueAtTime(hz*(kind?1.5:.39),q+length);
+ const g=amp.gain;g.setValueAtTime(.0001,q);g.linearRampToValueAtTime(volume,q+length*.14);
+ for(let j=3;j<18;j++)g.linearRampToValueAtTime(volume*(.29+rand()*.66),q+length*j/20);
+ g.exponentialRampToValueAtTime(.0001,q+length);
+ src.connect(bp);bp.connect(amp);amp.connect(bus);src.start(q,rand()*.22);src.stop(q+length);
+}
+const events=[[.68,.54,1270,.38,0],[1.53,.61,1010,.36,0],[2.9,.72,2900,.12,1],[3.67,.55,3500,.14,1],[4.37,.085,570,.57,0],[6.79,.65,790,.19,0],[7.17,.82,930,.18,0],[8.2,.64,2980,.125,1],[8.71,.69,2720,.125,1],[11.42,.78,3050,.11,1]];
+function icons(){
+ const icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
+ play.innerHTML=icon(playing?'M8 5v14 M16 5v14':'M7 4l12 8-12 8Z');
+ play.setAttribute('aria-label',playing?'Pause':'Play');
+ const on=enabled&&ctx&&ctx.state==='running';
+ sound.innerHTML=icon('M3 9h4l5-4v14l-5-4H3Z '+(on?'M16 8q4 4 0 8 M19 5q7 7 0 14':'M16 9l6 6M16 15l6-6'));
+ sound.setAttribute('aria-label',on?'Mute sound':'Enable sound')
+}
+function tick(now){
+ position=Math.min(15,Math.max(0,(now-started)/1000));
+ if(position<=12.44||last<12.44)frame(position);
+ for(const e of events)if(last<e[0]&&position>=e[0]&&position-e[0]<.16)noise(...e.slice(1));
+ last=position;if(position<15&&playing)raf=requestAnimationFrame(tick);else{playing=false;icons()}
+}
+function resume(){playing=true;started=performance.now()-position*1000;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);if(enabled&&ctx)ctx.resume().catch(()=>{});icons()}
+function rewind(){position=0;last=-.01;resume()}
+function pause(){playing=false;cancelAnimationFrame(raf);if(ctx&&ctx.state==='running')ctx.suspend().catch(()=>{});icons()}
+function toggle(){if(playing)pause();else if(position>=15)rewind();else resume()}
+function volume(){initAudio();if(!ctx)return;enabled=!(enabled&&ctx.state==='running');bus.gain.value=enabled?.56:0;if(enabled)ctx.resume().catch(()=>{});icons()}
+function wake(){document.body.classList.add('awake');clearTimeout(hide);hide=setTimeout(()=>document.body.classList.remove('awake'),1850)}
+play.onclick=toggle;again.onclick=rewind;sound.onclick=volume;
+addEventListener('pointermove',wake);addEventListener('pointerdown',wake);
+addEventListener('keydown',e=>{if(e.target instanceof HTMLButtonElement&&e.code==='Space')return;
+ if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='KeyR')rewind();if(e.code==='KeyM')volume();wake()});
+let hiddenPause=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenPause=playing;if(playing)pause()}else if(hiddenPause){hiddenPause=false;resume()}});
+initAudio();frame(0);started=performance.now();icons();raf=requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

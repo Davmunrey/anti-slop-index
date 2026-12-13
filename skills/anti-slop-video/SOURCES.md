@@ -23,7 +23,7 @@ The skill is written in our own words. These are the projects whose ideas it dra
 | Defaults to justify | A new effect on every beat; the topic's literal symbol; near-black with glow and one accent | Tejashmakwana/motionmaxxing, Vincentwei1021/video-shotcraft, feitangyuan/onetake, alexgreensh/anidoodle, dev-bello/motion-director |
 | Strip test | Effects are not the idea | dev-bello/motion-director, Tejashmakwana/motionmaxxing, Vincentwei1021/video-shotcraft |
 | 17 | Render, watch and measure; stills cannot show motion | echris6/motion-video-kit, Tejashmakwana/motionmaxxing, lemomo-ai/lemo-opuscar, Vincentwei1021/video-shotcraft, alexgreensh/anidoodle, kiana-liang/universal-video-prompt-skill |
-| 18 | Text long enough to read, with contrast; subtitles clear of the subject | alexgreensh/anidoodle, lemomo-ai/lemo-opuscar, echris6/motion-video-kit, Vincentwei1021/video-shotcraft |
+| 18 | Time the complete caption and keep it clear of the subject | [Section 508](https://www.section508.gov/create/captions-transcripts/), [BBC guidance recorded by EBU](https://qc.ebu.io/references/12/), alexgreensh/anidoodle, lemomo-ai/lemo-opuscar, echris6/motion-video-kit, Vincentwei1021/video-shotcraft |
 | 19 | No frame too dark, no blank frame at a cut | lemomo-ai/lemo-opuscar, echris6/motion-video-kit, Tejashmakwana/motionmaxxing |
 | 20 | A critic that did not build the film, with ranked timestamped defects | echris6/motion-video-kit, alexgreensh/anidoodle, Vincentwei1021/video-shotcraft |
 | 21 | Say what was not watched, heard or measured | dev-bello/motion-director, alexgreensh/anidoodle, CyberJ0605/cinematic-video-prompt-engineer-skill, echris6/motion-video-kit, Vincentwei1021/video-shotcraft |
@@ -44,3 +44,11 @@ The skill is written in our own words. These are the projects whose ideas it dra
 ## Cut for lack of a second source, or because sources conflict
 
 Changing four of six features from a template (lemo-opuscar only). No web furniture in a film, such as corner labels, timecodes and a footer end card (motionmaxxing only, and four sources keep an end card). No linear easing (video-shotcraft only, and motionmaxxing uses linear drift). A short end hold (contested). No count-up to a round number (contested). The list of stock clichés such as robot and human hands (motion-director only). A ban list moving the model to its next default (motionmaxxing only for video; the design skill makes the point for interfaces).
+
+## Reading time for rule 18
+
+On 2026-12-13 we checked the two independent guides in row 18. The BBC gives a range of 160–180 words per minute and asks editors to consider the scene. The US Section 508 guide flags speeds above 180 words per minute and recommends stationary captions clear of important details.
+
+The one-second allowance and quarter second per word come from our [film rubric](../../evals/results/2026-12-10-drawing-film-review/rubric.md). Eight words in three seconds give 160 words per minute. Twelve in four give 180. Longer lines can exceed that rate, so the skill asks for a shorter line or a split. The guides address subtitles. Applying this check to titles and timing only the complete text are editorial choices for this project.
+
+See the [18-film timing test](../../evals/results/2026-12-13-caption-timing/README.md) for the prompts, measurements and one playback regression.
