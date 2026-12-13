@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
-"""Compare literal returns with explicit primitive declarations, without loading a project."""
+"""Check primitive return values and integer guards without loading the project."""
 import ast
 import os
 import re
@@ -8,6 +8,7 @@ import warnings
 from collections import Counter
 from pathlib import PurePath
 
+from . import verify_ranges
 from .verify_calls import MAX_MODULE, _bindings
 
 # A finding names only a known type and a category, never the literal or source.
@@ -98,7 +99,7 @@ def _python(source, filename):
 
 
 _SUFFIX = {".ts": "typescript", ".tsx": "tsx", ".mts": "typescript", ".cts": "typescript",
-           ".c": "c", ".h": "c", ".go": "go", ".java": "java", ".cs": "csharp", ".rs": "rust",
+           ".c": "c", ".h": "c", ".go": "go", ".java": "java", ".cs": "csharp", ".rs": "rust", ".php": "php",
            **{ext: "cpp" for ext in (".cc", ".cpp", ".cxx", ".hpp", ".hh", ".hxx")}}
 _TS = ("function_declaration function_expression method_definition arrow_function", "return_type",
        "number", "string", "boolean")
@@ -109,6 +110,7 @@ _SIGNATURE = {
     "go": ("function_declaration method_declaration func_literal", "result",
            "int int8 int16 int32 int64 uint uint8 uint16 uint32 uint64 uintptr float32 float64 byte rune",
            "string", "bool"),
+    "php": ("function_definition method_declaration", None, "int", "", ""),
     "java": ("method_declaration", "type", "byte short int long char float double", "", "boolean"),
     "csharp": ("method_declaration", "returns", "byte sbyte short ushort int uint long ulong float double decimal",
                "string", "bool"),
@@ -265,7 +267,7 @@ def _parsed_helpers(root, language, filename):
             if key in helpers and counts[key[0]] == 1}
 
 
-def _parsed(root, language, filename):
+def _parsed(root, language, filename, guards):
     helpers = _parsed_helpers(root, language, filename)
     functions, field, numbers, strings, booleans = _SIGNATURE[language]
     types = {name: _NUMBER for name in numbers.split()}
@@ -282,6 +284,10 @@ def _parsed(root, language, filename):
         for name in root.find_all(any=[{"kind": "type_identifier"}, {"kind": "identifier"}]):
             types.pop(name.text(), None)
     for function in root.find_all(any=[{"kind": k} for k in functions.split()]):
+        if guards:
+            yield from verify_ranges.inspect_guard(function, language, types)
+        if field is None:
+            continue
         annotation, body = function.field(field), function.field("body")
         if not annotation or not body:
             continue
@@ -326,6 +332,16 @@ def inspect_types(filename, source):
         root = SgRoot(source, language).root()
         if root.find(kind="ERROR"):
             return None
-        return "Tree-sitter literal returns", list(_parsed(root, language, str(filename)))
+        # A wildcard may import a new meaning for a Rust primitive. Java
+        # processes Unicode escapes even inside apparent comments.
+        guards = (language in verify_ranges.PARAMETERS
+                  and not (language == "rust" and root.find(kind="use_wildcard"))
+                  and not (language == "java" and r"\u" in source))
+        label = "Tree-sitter literal returns"
+        if language == "php":
+            label = "Tree-sitter integer guards"
+        elif guards:
+            label += " and integer guards"
+        return label, list(_parsed(root, language, str(filename), guards))
     except (ImportError, OSError, SyntaxError, ValueError, RecursionError, OverflowError):
         return None
