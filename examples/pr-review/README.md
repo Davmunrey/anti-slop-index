@@ -38,6 +38,38 @@ The reader follows [GitHub's file pages](https://docs.github.com/en/rest/pulls/p
 
 The full checks run on files up to 2 MiB. Larger files stream up to 100 MiB. A complete stream gets a digest and UTF-8 text gets a merge marker check. A stream, an unknown binary or a Git LFS pointer still needs a separate review. The bot never downloads an LFS target.
 
+## Check free shipping
+
+A pull request changes `totalCents >= thresholdCents` to `totalCents > thresholdCents` in [shipping.ts](checkout/shipping.ts#L5). An order of €50 now incurs a shipping fee. Orders of €49.99 and €50.01 behave as before. [Try the three totals](https://davmunrey.github.io/anti-slop-index/) or reproduce the check in this repository.
+
+The comparator and the example checks arrived after v0.11.0. To use them on GitHub, replace `@v0.11.0` in the workflow example with `@e751862181248de4da87f185d2d75ddb2ff16c07`. Put your expected results in [anti-slop.contracts.json](../../anti-slop.contracts.json) on the base branch. Review changes to those expectations separately.
+
+To try the same check locally, start at the root of this repository in a clean virtual environment with npm available.
+
+```sh
+python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@e751862181248de4da87f185d2d75ddb2ff16c07 ruff==0.17.7 ast-grep-py==0.51.4
+npm install --prefix "$VIRTUAL_ENV" --ignore-scripts --no-save oxlint@1.97.0
+export PATH="$VIRTUAL_ENV/node_modules/.bin:$PATH"
+export ANTI_SLOP_AST=1
+slop-code verify --contracts anti-slop.contracts.json \
+  examples/pr-review/checkout/pricing.py \
+  examples/pr-review/checkout/shipping.ts \
+  examples/pr-review/checkout/cart.ts
+```
+
+All four examples should pass, including the Python discount. In a disposable copy, remove the equals sign and repeat the last command. Expect `LOGIC001` at line 5 for the exact threshold. The checker evaluates a limited set of expressions without running the proposed code. Run your own tests for database, network and other runtime behavior. To include existing analyzer results, pass `--sarif report.sarif` to `verify`.
+
+## Compare two revisions
+
+Run from the root of a trusted clone with both commits available locally. Use Git with support for `--no-lazy-fetch`. The two trees are compared directly. To see the changes introduced on a branch since it split from main, use the merge base.
+
+```sh
+slop-code compare --base main --head HEAD
+slop-code compare --base "$(git merge-base main HEAD)" --head HEAD --json
+```
+
+Use a previous review SHA as the base to see what the author changed since your last pass. Use the two head SHAs to compare competing PRs. Local edits outside the commits stay out of the report. Exit 1 means findings and 2 means incomplete. Exit 0 includes limited checks. Look for basic file coverage, missing context, deletions and removed examples before approving.
+
 ## Check a call across files
 
 [The price function](checkout/pricing.py) requires a named discount. [Its caller](checkout/__main__.py) passes `discount=150`. Both files pass Ruff even if someone drops the keyword. Python then rejects the call before it can calculate the total.
@@ -58,7 +90,7 @@ The report should show one checked call and zero findings. In a local copy of th
 | PY-CALL004 | More than one value bound to the same parameter |
 | PY-CALL005 | A keyword the function does not accept |
 
-The extra check reads Python syntax without importing modules or evaluating defaults. It matches explicit calls to top-level functions in the same file or another supplied file. The PR bot sees only changed files. For an unchanged caller or definition, include both paths in the CLI. Absolute imports use the project root and its `src` directory. The CLI defaults to the working directory. Set `--python-root DIR` to change it.
+The extra check reads Python syntax without importing modules or evaluating defaults. It matches explicit calls to top-level functions in the same file or another supplied file. The newer workflow above also reads a bounded selection of unchanged Python and TypeScript files. Check its context counts for gaps. With local `verify`, include both the caller and the definition. Absolute imports use the project root and its `src` directory. The CLI defaults to the working directory. Set `--python-root DIR` to change it.
 
 The analysis skips ambiguous names, decorated functions, argument unpacking, methods and syntax the running Python version cannot parse. It considers `.py` files up to 128 KiB each with an 8 MiB total budget. A call count tells you how many calls were matched. The JSON report uses `calls_checked` on those files and `definition` on mismatches. Keep behavior tests for the value returned.
 
