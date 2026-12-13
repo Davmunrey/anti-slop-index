@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Akapit na odbitce szpaltowej, w którym korektor skreślił trzy sformułowania" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Claude, model AI, przetłumaczył tę stronę z [angielskiego README](../README.md), a żaden rodzimy użytkownik polszczyzny jeszcze jej nie sprawdził. Wiążąca jest wersja angielska. Jeśli znasz polski, możesz [poprawić tłumaczenie](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Przegląd pull requestów](../examples/pr-review/) · [Wypróbuj interaktywną demonstrację](https://davmunrey.github.io/anti-slop-index/#playground) · [Odtwórz przykład lub dodaj własny](../examples/maintenance/#replay-a-business-rule)
 
 Starannie dobrany indeks repozytoriów, które pomagają unikać sztampowych treści z AI, zestaw krótkich umiejętności opracowanych na ich podstawie i skrypt oceniający, który pokazuje, czy cokolwiek z tego działa.
 
@@ -40,6 +42,7 @@ Umiejętności są napisane po angielsku. Agent może się nimi kierować, pisz�
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | piszesz lub redagujesz tekst, który będą czytać ludzie |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | piszesz, zmieniasz lub przeglądasz kod |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | piszesz lub przeglądasz dokumentację dla programistów |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | projektujesz lub budujesz stronę internetową, ekran aplikacji albo komponent |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | budujesz aplikację, do której trafią prawdziwi użytkownicy, albo decydujesz, czy jest gotowa |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | tworzysz lub sprawdzasz wykres albo diagram |
@@ -66,7 +69,7 @@ Umiejętność to tekst, którego agent posłucha, więc przeczytaj każdą prze
 python3 scorer/slop_score.py draft.md
 ```
 
-Skryptowi oceniającemu wystarczy Python 3.9 lub nowszy, bez żadnych dodatków. Liczy wyłącznie wzorce powierzchniowe: niski wynik nie oznacza, że praca jest dobra, a żaden wynik nie mówi, kto napisał tekst. Ma reguły doboru słów i sformułowań dla angielskiego, hiszpańskiego i 30 innych języków. Tekst w każdym innym języku przechodzi tylko te kontrole, które działają we wszystkich językach, na przykład wykrywanie emoji użytych jako nagłówki. Reguły dla nowego języka wymagają dwóch źródeł napisanych w tym języku, a pomóc w ich przygotowaniu możesz w [tym zgłoszeniu](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Skryptowi oceniającemu wystarczy Python 3.9 lub nowszy, bez żadnych dodatków. Liczy wyłącznie wzorce powierzchniowe: niski wynik nie oznacza, że praca jest dobra, a żaden wynik nie mówi, kto napisał tekst. Ma reguły doboru słów i sformułowań dla angielskiego, hiszpańskiego i 31 innych języków. Tekst w każdym innym języku przechodzi tylko te kontrole, które działają we wszystkich językach, na przykład wykrywanie emoji użytych jako nagłówki. Reguły dla nowego języka wymagają dwóch źródeł napisanych w tym języku, a pomóc w ich przygotowaniu możesz w [tym zgłoszeniu](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Czy to działa?
 

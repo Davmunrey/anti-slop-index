@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Inprimategiko proba bateko paragrafoa, zuzentzaileak hiru esamolde marratuta" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Adimen artifizialeko eredu batek [ingelesezko README fitxategia](../README.md) euskaratu du. Oraindik ez du euskara ama-hizkuntza duen inork berrikusi. Ingelesezko bertsioa da erreferentzia. Euskaraz badakizu, [itzulpena zuzendu](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml) dezakezu.
+
+[Pull requestak berrikusi](../examples/pr-review/) · [Probatu demo interaktiboa](https://davmunrey.github.io/anti-slop-index/#playground) · [Errepikatu adibidea edo gehitu zeurea](../examples/maintenance/#replay-a-business-rule)
 
 Adimen artifizialak sortzen dituen edukiak beti berdintsuak izan ez daitezen, hainbat biltegi hautatu ditugu. Horietan oinarrituta, agenteentzako gida laburrak (skill izenekoak) prestatu ditugu. Gidek zer eragin duten ikusteko, zure lanari puntuazioa ematen dion tresna bat ere baduzu.
 
@@ -40,6 +42,7 @@ Gidak ingelesez idatzita daude. Agenteak edozein hizkuntzatan idazteko erabil di
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | pertsonek irakurriko dituzten testuak idazteko edo editatzeko |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | kodea idazteko, aldatzeko edo berrikusteko |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | garatzaileentzako dokumentazioa idazteko edo berrikusteko |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | web-orri bat, aplikazio bateko pantaila bat edo osagai bat diseinatzeko edo sortzeko |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | benetako erabiltzaileentzako aplikazio bat garatzeko edo argitaratzeko prest dagoen erabakitzeko |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | grafiko edo diagrama bat egiteko edo berrikusteko |
@@ -66,7 +69,7 @@ Agenteak gidako argibideak beteko ditu. Irakurri gida bakoitza instalatu aurreti
 python3 scorer/slop_score.py draft.md
 ```
 
-Python 3.9 edo berriagoa besterik ez duzu behar. Tresnak azalean ikusten diren ezaugarriak baino ez ditu zenbatzen. Puntuazio baxuak ez du esan nahi lana ona denik, eta puntuazioak ez du adierazten testua nork idatzi duen. Ingelesez, gaztelaniaz eta beste 30 hizkuntzatan idazteko arauak ditu. Gainerako hizkuntzetan, hizkuntza guztietarako balio duten egiaztapenak baino ez ditu egiten. Adibidez, emojiak izenburu gisa erabili diren begiratzen du. Hizkuntza berri baterako arauak gehitzeko, hizkuntza horretan idatzitako bi iturri behar dira. [Hemen](https://github.com/Davmunrey/anti-slop-index/issues/11) lagundu dezakezu.
+Python 3.9 edo berriagoa besterik ez duzu behar. Tresnak azalean ikusten diren ezaugarriak baino ez ditu zenbatzen. Puntuazio baxuak ez du esan nahi lana ona denik, eta puntuazioak ez du adierazten testua nork idatzi duen. Ingelesez, gaztelaniaz eta beste 31 hizkuntzatan idazteko arauak ditu. Gainerako hizkuntzetan, hizkuntza guztietarako balio duten egiaztapenak baino ez ditu egiten. Adibidez, emojiak izenburu gisa erabili diren begiratzen du. Hizkuntza berri baterako arauak gehitzeko, hizkuntza horretan idatzitako bi iturri behar dira. [Hemen](https://github.com/Davmunrey/anti-slop-index/issues/11) lagundu dezakezu.
 
 ## Ba al dute eraginik gidek?
 

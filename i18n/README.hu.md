@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Bekezdés egy kefelevonaton, amelyben a korrektor három kifejezést kihúzott" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Ezt az oldalt Claude, egy MI-modell, fordította le az [angol nyelvű README](../README.md) alapján, és anyanyelvi beszélő még nem ellenőrizte. A mérvadó az angol változat. Ha tudsz magyarul, [kijavíthatod a fordítást](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Pull requestek ellenőrzése](../examples/pr-review/) · [Próbáld ki az interaktív demót](https://davmunrey.github.io/anti-slop-index/#playground) · [Ismételd meg a példát, vagy adj hozzá sajátot](../examples/maintenance/#replay-a-business-rule)
 
 A sablonos, MI által gyártott tartalom elkerülését segítő repozitóriumok válogatott jegyzéke, egy sor belőlük leszűrt rövid készség és egy pontozó szkript, amely megmutatja, működik-e ebből bármi.
 
@@ -40,6 +42,7 @@ A készségek angolul íródtak. Az ügynök akármilyen nyelven ír is, követh
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | olyan szöveget írsz vagy szerkesztesz, amelyet emberek fognak olvasni |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | kódot írsz, szerkesztesz vagy nézel át |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | fejlesztői dokumentációt írsz vagy nézel át |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | weboldalt, alkalmazásképernyőt vagy komponenst tervezel vagy építesz |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | olyan alkalmazást építesz, amelyhez valódi felhasználók is eljutnak, vagy azt döntöd el, kész-e |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | grafikont vagy diagramot készítesz vagy nézel át |
@@ -66,7 +69,7 @@ A készség olyan szöveg, amelynek az ügynök engedelmeskedni fog, ezért tele
 python3 scorer/slop_score.py draft.md
 ```
 
-A pontozó szkripthez csak Python 3.9 vagy újabb kell, semmi más. Kizárólag felszíni mintákat számol: az alacsony pontszám nem jelenti, hogy a munka jó, és egyetlen pontszámból sem derül ki, ki írta a szöveget. Angol, spanyol és további 30 nyelvre vannak szóhasználati szabályai. Más nyelvű szövegre csak azok az ellenőrzések vonatkoznak, amelyek minden nyelvben érvényesek, például a címsorként használt emojik. Egy új nyelv szabályaihoz két, az adott nyelven írt forrás kell, és a kidolgozásukban [ebben a jegyben](https://github.com/Davmunrey/anti-slop-index/issues/11) segíthetsz.
+A pontozó szkripthez csak Python 3.9 vagy újabb kell, semmi más. Kizárólag felszíni mintákat számol: az alacsony pontszám nem jelenti, hogy a munka jó, és egyetlen pontszámból sem derül ki, ki írta a szöveget. Angol, spanyol és további 31 nyelvre vannak szóhasználati szabályai. Más nyelvű szövegre csak azok az ellenőrzések vonatkoznak, amelyek minden nyelvben érvényesek, például a címsorként használt emojik. Egy új nyelv szabályaihoz két, az adott nyelven írt forrás kell, és a kidolgozásukban [ebben a jegyben](https://github.com/Davmunrey/anti-slop-index/issues/11) segíthetsz.
 
 ## Működik?
 

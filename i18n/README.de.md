@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Ein Absatz auf einer Korrekturfahne, in dem ein Korrektor drei Wendungen gestrichen hat" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Claude, ein KI-Modell, hat diese Seite aus der [englischen README](../README.md) übersetzt, und bisher hat niemand mit Deutsch als Muttersprache sie geprüft. Maßgeblich ist die englische Fassung. Wenn Sie Deutsch lesen, können Sie [die Übersetzung korrigieren](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Pull Requests prüfen](../examples/pr-review/) · [Interaktive Demo ausprobieren](https://davmunrey.github.io/anti-slop-index/#playground) · [Beispiel nachstellen oder eigenes beitragen](../examples/maintenance/#replay-a-business-rule)
 
 Ein kuratierter Index der Repositorys, die Ihnen helfen, austauschbare KI-Ergebnisse zu vermeiden, dazu eine Reihe kurzer Skills, die aus ihnen destilliert sind, und ein Bewertungsskript, das zeigt, ob davon überhaupt etwas wirkt.
 
@@ -40,6 +42,7 @@ Die Skills sind auf Englisch geschrieben. Ein Agent kann sie befolgen, egal in w
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | Fließtext für menschliche Leser schreiben oder überarbeiten |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | Code schreiben, überarbeiten oder prüfen |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | Dokumentation für Entwickler schreiben oder prüfen |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | eine Webseite, einen App-Bildschirm oder eine Komponente entwerfen oder bauen |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | eine App bauen, die echte Nutzer erreichen wird, oder entscheiden, ob sie so weit ist |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | ein Diagramm oder Schaubild erstellen oder prüfen |
@@ -66,7 +69,7 @@ Ein Skill ist Text, dem ein Agent gehorcht. Lesen Sie deshalb jeden Skill, bevor
 python3 scorer/slop_score.py draft.md
 ```
 
-Das Bewertungsskript braucht Python 3.9 oder neuer und sonst nichts. Es zählt nur Muster an der Oberfläche: Eine niedrige Punktzahl heißt nicht, dass die Arbeit gut ist, und keine Punktzahl verrät, wer einen Text geschrieben hat. Es kennt Formulierungsregeln für Englisch, Spanisch und 30 weitere Sprachen. Texte in anderen Sprachen durchlaufen nur die Prüfungen, die in jeder Sprache gelten, etwa Emojis als Überschriften. Regeln für eine neue Sprache brauchen zwei Quellen, die in dieser Sprache geschrieben sind, und Sie können in [diesem Issue](https://github.com/Davmunrey/anti-slop-index/issues/11) dabei helfen.
+Das Bewertungsskript braucht Python 3.9 oder neuer und sonst nichts. Es zählt nur Muster an der Oberfläche: Eine niedrige Punktzahl heißt nicht, dass die Arbeit gut ist, und keine Punktzahl verrät, wer einen Text geschrieben hat. Es kennt Formulierungsregeln für Englisch, Spanisch und 31 weitere Sprachen. Texte in anderen Sprachen durchlaufen nur die Prüfungen, die in jeder Sprache gelten, etwa Emojis als Überschriften. Regeln für eine neue Sprache brauchen zwei Quellen, die in dieser Sprache geschrieben sind, und Sie können in [diesem Issue](https://github.com/Davmunrey/anti-slop-index/issues/11) dabei helfen.
 
 ## Wirkt es?
 

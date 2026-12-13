@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Un parágrafo nunha proba de imprenta con tres expresións riscadas por quen revisou o texto" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Un modelo de intelixencia artificial traduciu esta páxina a partir do [README en inglés](../README.md). Aínda non a revisou ningunha persoa que teña o galego como lingua materna. A versión de referencia é a inglesa. Se sabes galego, podes [corrixir a tradución](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Revisar solicitudes de incorporación](../examples/pr-review/) · [Probar a demostración interactiva](https://davmunrey.github.io/anti-slop-index/#playground) · [Reproducir o caso ou achegar un propio](../examples/maintenance/#replay-a-business-rule)
 
 Aquí atoparás unha selección de repositorios que che axudan a evitar que a IA xere contidos xenéricos. A partir deles preparamos unhas guías breves para axentes (skills) e unha ferramenta que puntúa o teu traballo para comprobar se as guías funcionan.
 
@@ -40,6 +42,7 @@ As guías están escritas en inglés. Un axente pode seguilas, escriba na lingua
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | redactar ou editar textos que vai ler a xente |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | escribir, modificar ou revisar código |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | escribir ou revisar documentación para desenvolvedores |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | deseñar ou crear unha páxina web, unha pantalla dunha aplicación ou un compoñente |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | desenvolver unha aplicación para usuarios reais ou decidir se está lista para publicala |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | crear ou revisar un gráfico ou un diagrama |
@@ -66,7 +69,7 @@ O axente seguirá as instrucións da guía. Le cada unha antes de instalala, tam
 python3 scorer/slop_score.py draft.md
 ```
 
-Só precisas Python 3.9 ou unha versión posterior. A ferramenta só conta patróns superficiais. Unha puntuación baixa non garante que o traballo sexa bo e ningunha puntuación indica quen escribiu o texto. Hai regras de redacción para o inglés, o castelán e outras 30 linguas. Nas demais só se fan as comprobacións válidas para todas as linguas, como detectar o uso de emojis como títulos. Para engadir regras para unha lingua nova fan falta dúas fontes escritas nesa lingua. Podes colaborar [nesta incidencia](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Só precisas Python 3.9 ou unha versión posterior. A ferramenta só conta patróns superficiais. Unha puntuación baixa non garante que o traballo sexa bo e ningunha puntuación indica quen escribiu o texto. Hai regras de redacción para o inglés, o castelán e outras 31 linguas. Nas demais só se fan as comprobacións válidas para todas as linguas, como detectar o uso de emojis como títulos. Para engadir regras para unha lingua nova fan falta dúas fontes escritas nesa lingua. Podes colaborar [nesta incidencia](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Funcionan as guías?
 

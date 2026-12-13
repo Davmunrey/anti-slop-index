@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Pastraipa korektūros lape, kurioje korektorius išbraukė tris frazes" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Šį puslapį iš [README anglų kalba](../README.md) išvertė dirbtinio intelekto modelis Claude, o gimtakalbis jo dar netikrino. Pagrindinė yra angliškoji versija. Jei skaitote lietuviškai, galite [pataisyti vertimą](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Pakeitimų užklausų peržiūra](../examples/pr-review/) · [Išbandykite interaktyvią demonstraciją](https://davmunrey.github.io/anti-slop-index/#playground) · [Pakartokite pavyzdį arba pateikite savo](../examples/maintenance/#replay-a-business-rule)
 
 Kruopščiai atrinktų saugyklų, padedančių išvengti šabloniško DI turinio, rodyklė, iš jų išgrynintų trumpų įgūdžių rinkinys ir vertinimo įrankis, parodantis, ar visa tai veikia.
 
@@ -40,6 +42,7 @@ Kiekviena sritis turi atskirą puslapį anglų kalba, kuriame pateiktas kiekvien
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | rašote ar redaguojate tekstą, kurį skaitys žmonės |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | rašote, redaguojate ar peržiūrite kodą |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | rašote ar peržiūrite programuotojams skirtą dokumentaciją |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | projektuojate ar kuriate tinklalapį, programėlės ekraną ar komponentą |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | kuriate programėlę, kurią pasieks tikri naudotojai, arba sprendžiate, ar ji parengta |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | kuriate ar peržiūrite grafiką ar diagramą |
@@ -66,7 +69,7 @@ Bet kuriame kitame agente įklijuokite `SKILL.md` turinį į taisyklių failą, 
 python3 scorer/slop_score.py draft.md
 ```
 
-Vertinimo įrankiui reikia tik Python 3.9 ar naujesnės versijos. Jis skaičiuoja tik paviršinius šablonus: mažas balas nereiškia, kad darbas geras, ir joks balas nepasako, kas parašė tekstą. Įrankis turi formuluočių taisykles anglų, ispanų ir dar 30 kalbų tekstams. Tekstams kitomis kalbomis taikomi tik visoms kalboms tinkantys patikrinimai, pavyzdžiui, jaustukai vietoje antraščių. Naujos kalbos taisyklėms reikia dviejų ta kalba parašytų šaltinių. Prie jų galite prisidėti [šioje temoje](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Vertinimo įrankiui reikia tik Python 3.9 ar naujesnės versijos. Jis skaičiuoja tik paviršinius šablonus: mažas balas nereiškia, kad darbas geras, ir joks balas nepasako, kas parašė tekstą. Įrankis turi formuluočių taisykles anglų, ispanų ir dar 31 kalbos tekstams. Tekstams kitomis kalbomis taikomi tik visoms kalboms tinkantys patikrinimai, pavyzdžiui, jaustukai vietoje antraščių. Naujos kalbos taisyklėms reikia dviejų ta kalba parašytų šaltinių. Prie jų galite prisidėti [šioje temoje](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Ar tai veikia
 

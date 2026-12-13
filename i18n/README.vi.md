@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Một đoạn văn trên bản in thử, có ba cụm từ bị người sửa bản in gạch bỏ" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Trang này do Claude, một mô hình AI, dịch từ [README tiếng Anh](../README.md) và chưa được người bản ngữ kiểm tra. Bản tiếng Anh là bản chuẩn. Nếu bạn đọc được tiếng Việt, bạn có thể [sửa bản dịch](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Rà soát pull request](../examples/pr-review/) · [Dùng thử bản demo tương tác](https://davmunrey.github.io/anti-slop-index/#playground) · [Chạy lại ví dụ hoặc đóng góp ví dụ mới](../examples/maintenance/#replay-a-business-rule)
 
 Một danh mục chọn lọc các kho mã giúp bạn tránh đầu ra AI rập khuôn, một bộ kỹ năng ngắn chắt lọc từ các kho mã đó, và một công cụ chấm điểm cho bạn biết liệu chúng có tác dụng hay không.
 
@@ -40,6 +42,7 @@ Các kỹ năng được viết bằng tiếng Anh. Agent có thể làm theo ch
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | viết hoặc chỉnh sửa văn bản mà con người sẽ đọc |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | viết, chỉnh sửa hoặc rà soát mã |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | viết hoặc rà soát tài liệu dành cho lập trình viên |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | thiết kế hoặc xây dựng trang web, màn hình ứng dụng hoặc thành phần giao diện |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | xây dựng một ứng dụng sẽ đến tay người dùng thật, hoặc quyết định xem nó đã sẵn sàng chưa |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | tạo hoặc rà soát biểu đồ hay sơ đồ |
@@ -66,7 +69,7 @@ Kỹ năng là văn bản mà agent sẽ làm theo, vì vậy hãy đọc trư�
 python3 scorer/slop_score.py draft.md
 ```
 
-Công cụ chấm điểm chỉ cần Python 3.9 trở lên, ngoài ra không cần gì khác. Nó chỉ đếm các mẫu hình bề mặt: điểm thấp không có nghĩa là sản phẩm tốt, và không điểm số nào cho biết ai đã viết một văn bản. Nó có quy tắc về cách dùng từ và diễn đạt cho tiếng Anh, tiếng Tây Ban Nha và 30 ngôn ngữ khác. Văn bản bằng ngôn ngữ khác chỉ được áp dụng những kiểm tra đúng với mọi ngôn ngữ, chẳng hạn emoji dùng làm tiêu đề. Quy tắc cho một ngôn ngữ mới cần hai nguồn viết bằng chính ngôn ngữ đó, và bạn có thể giúp tại [issue này](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Công cụ chấm điểm chỉ cần Python 3.9 trở lên, ngoài ra không cần gì khác. Nó chỉ đếm các mẫu hình bề mặt: điểm thấp không có nghĩa là sản phẩm tốt, và không điểm số nào cho biết ai đã viết một văn bản. Nó có quy tắc về cách dùng từ và diễn đạt cho tiếng Anh, tiếng Tây Ban Nha và 31 ngôn ngữ khác. Văn bản bằng ngôn ngữ khác chỉ được áp dụng những kiểm tra đúng với mọi ngôn ngữ, chẳng hạn emoji dùng làm tiêu đề. Quy tắc cho một ngôn ngữ mới cần hai nguồn viết bằng chính ngôn ngữ đó, và bạn có thể giúp tại [issue này](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Có hiệu quả không
 

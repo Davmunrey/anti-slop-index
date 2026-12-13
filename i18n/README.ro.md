@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Un paragraf pe un șpalt, în care corectorul a tăiat trei expresii" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Claude, un model de IA, a tradus această pagină din [README-ul în engleză](../README.md), iar niciun vorbitor nativ nu a verificat-o încă. Versiunea de referință este cea în engleză. Dacă știți limba română, puteți [corecta traducerea](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Verificarea cererilor de integrare](../examples/pr-review/) · [Încercați demonstrația interactivă](https://davmunrey.github.io/anti-slop-index/#playground) · [Reproduceți exemplul sau adăugați unul propriu](../examples/maintenance/#replay-a-business-rule)
 
 Un index alcătuit cu grijă al depozitelor care vă ajută să evitați conținutul generic produs de IA, un set de abilități scurte extrase din ele și un script de punctare care vă arată dacă ceva din toate acestea chiar funcționează.
 
@@ -40,6 +42,7 @@ Abilitățile sunt scrise în engleză. Un agent le poate urma indiferent de lim
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | scrieți sau editați texte pe care le vor citi oameni |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | scrieți, modificați sau revizuiți cod |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | scrieți sau revizuiți documentația pentru dezvoltatori |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | proiectați sau construiți o pagină web, un ecran de aplicație ori o componentă |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | construiți o aplicație la care vor ajunge utilizatori reali sau decideți dacă este gata |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | creați sau verificați un grafic ori o diagramă |
@@ -66,7 +69,7 @@ O abilitate este un text pe care agentul îl va asculta, așa că citiți-o îna
 python3 scorer/slop_score.py draft.md
 ```
 
-Scriptul de punctare are nevoie doar de Python 3.9 sau de o versiune mai nouă. Numără numai tipare de suprafață: un scor mic nu înseamnă că lucrarea e bună, iar niciun scor nu spune cine a scris un text. Are reguli de formulare pentru engleză, spaniolă și alte 30 de limbi. Textele în orice altă limbă trec doar prin verificările valabile în toate limbile, cum ar fi emoji folosite ca titluri. Regulile pentru o limbă nouă au nevoie de două surse scrise în acea limbă, iar la ele puteți ajuta în [acest tichet](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Scriptul de punctare are nevoie doar de Python 3.9 sau de o versiune mai nouă. Numără numai tipare de suprafață: un scor mic nu înseamnă că lucrarea e bună, iar niciun scor nu spune cine a scris un text. Are reguli de formulare pentru engleză, spaniolă și alte 31 de limbi. Textele în orice altă limbă trec doar prin verificările valabile în toate limbile, cum ar fi emoji folosite ca titluri. Regulile pentru o limbă nouă au nevoie de două surse scrise în acea limbă, iar la ele puteți ajuta în [acest tichet](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Funcționează?
 

@@ -1,13 +1,15 @@
 <!-- The English text that every translation in this folder is made from. Change it only together with the translations: the validator checks that each one keeps these links, these code blocks and the credit line. -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="A paragraph on a galley proof with three phrases struck out by a proofreader" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Claude, an AI model, translated this page from the [English README](../README.md), and no native speaker has checked it yet. The English version is the reference. If you read this language, you can [correct the translation](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Review pull requests](../examples/pr-review/) · [Try the interactive demo](https://davmunrey.github.io/anti-slop-index/#playground) · [Replay or contribute a case](../examples/maintenance/#replay-a-business-rule)
 
 A curated index of the repositories that help you avoid generic AI output, a set of short skills distilled from them, and a scorer that tells you whether any of it works.
 
@@ -41,6 +43,7 @@ The skills are written in English. An agent can follow them while it writes in a
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | writing or editing prose that people will read |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | writing, editing or reviewing code |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | writing or reviewing developer documentation |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | designing or building a web page, app screen or component |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | building an app that real users will reach, or deciding whether it is ready |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | making or reviewing a chart or diagram |
@@ -67,7 +70,7 @@ A skill is text that an agent will obey, so read one before you install it, ours
 python3 scorer/slop_score.py draft.md
 ```
 
-The scorer needs Python 3.9 or newer and nothing else. It counts surface patterns only: a low score does not mean the work is good, and no score says who wrote a text. It has wording rules for English, Spanish and 30 other languages. Prose in any other language gets only the checks that hold in every language, such as emoji used as headings. Rules for a new language need two sources written in that language, and you can help with them in [this issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
+The scorer needs Python 3.9 or newer and nothing else. It counts surface patterns only: a low score does not mean the work is good, and no score says who wrote a text. It has wording rules for English, Spanish and 31 other languages. Prose in any other language gets only the checks that hold in every language, such as emoji used as headings. Rules for a new language need two sources written in that language, and you can help with them in [this issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Does it work
 

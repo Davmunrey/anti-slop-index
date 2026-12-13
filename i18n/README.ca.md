@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Un paràgraf en una galerada amb tres expressions ratllades per un corrector" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Claude, un model d'IA, ha traduït aquesta pàgina a partir del [README en anglès](../README.md), i encara no l'ha revisada cap parlant nadiu. La versió en anglès és la de referència. Si sabeu català, podeu [corregir la traducció](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Revisió de pull requests](../examples/pr-review/) · [Proveu la demostració interactiva](https://davmunrey.github.io/anti-slop-index/#playground) · [Reproduïu el cas o aporteu-ne un](../examples/maintenance/#replay-a-business-rule)
 
 Un índex seleccionat dels repositoris que ajuden a evitar el contingut genèric generat per IA, un conjunt de skills breus destil·lades a partir d'aquests repositoris i una eina de puntuació que indica si res de tot això funciona.
 
@@ -40,6 +42,7 @@ Les skills estan escrites en anglès. Un agent les pot seguir sigui quina sigui 
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | escriviu o editeu textos que llegiran persones |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | escriviu, editeu o reviseu codi |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | escriviu o reviseu documentació per a desenvolupadors |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | dissenyeu o construïu una pàgina web, una pantalla d'aplicació o un component |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | creeu una aplicació que arribarà a usuaris reals, o decidiu si està a punt |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | feu o reviseu un gràfic o un diagrama |
@@ -66,7 +69,7 @@ Un agent obeirà el text d'una skill, així que llegiu cada skill abans d'instal
 python3 scorer/slop_score.py draft.md
 ```
 
-L'eina de puntuació necessita Python 3.9 o posterior, i res més. Només compta patrons superficials: una puntuació baixa no vol dir que la feina sigui bona, i cap puntuació no diu qui ha escrit un text. Té regles de redacció per a l'anglès, el castellà i 30 llengües més. Els textos en qualsevol altra llengua passen únicament les comprovacions que valen per a totes les llengües, com ara els emojis fets servir com a títols. Les regles per a una llengua nova necessiten dues fonts escrites en aquesta llengua, i hi podeu ajudar en [aquesta incidència](https://github.com/Davmunrey/anti-slop-index/issues/11).
+L'eina de puntuació necessita Python 3.9 o posterior, i res més. Només compta patrons superficials: una puntuació baixa no vol dir que la feina sigui bona, i cap puntuació no diu qui ha escrit un text. Té regles de redacció per a l'anglès, el castellà i 31 llengües més. Els textos en qualsevol altra llengua passen únicament les comprovacions que valen per a totes les llengües, com ara els emojis fets servir com a títols. Les regles per a una llengua nova necessiten dues fonts escrites en aquesta llengua, i hi podeu ajudar en [aquesta incidència](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Funciona?
 

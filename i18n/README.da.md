@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Et afsnit på et korrekturark, hvor en korrekturlæser har streget tre formuleringer ud" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Claude, en AI-model, har oversat denne side fra [README-filen på engelsk](../README.md), og ingen med dansk som modersmål har gennemgået den endnu. Den engelske version er den gældende. Hvis du kan dansk, kan du [rette oversættelsen](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Gennemgå pull requests](../examples/pr-review/) · [Prøv den interaktive demo](https://davmunrey.github.io/anti-slop-index/#playground) · [Kør eksemplet igen, eller tilføj dit eget](../examples/maintenance/#replay-a-business-rule)
 
 Et kurateret indeks over de repositorier, der hjælper dig med at undgå generisk AI-indhold, et sæt korte skills destilleret fra dem og en pointtæller, der viser, om noget af det virker.
 
@@ -40,6 +42,7 @@ Alle skills er skrevet på engelsk. En agent kan følge dem, uanset hvilket spro
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | skriver eller redigerer tekst, som mennesker skal læse |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | skriver, redigerer eller gennemgår kode |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | skriver eller gennemgår dokumentation til udviklere |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | designer eller bygger en webside, en app-skærm eller en komponent |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | bygger en app, der skal ud til rigtige brugere, eller vurderer, om den er klar |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | laver eller gennemgår en graf eller et diagram |
@@ -66,7 +69,7 @@ En skill er tekst, som en agent vil adlyde, så læs hver skill, før du install
 python3 scorer/slop_score.py draft.md
 ```
 
-Pointtælleren kræver Python 3.9 eller nyere og intet andet. Den tæller kun mønstre på overfladen: En lav pointsum betyder ikke, at arbejdet er godt, og ingen pointsum siger, hvem der har skrevet en tekst. Den har regler for ordvalg og formuleringer på engelsk, spansk og 30 andre sprog. Tekst på andre sprog får kun de kontroller, der gælder på alle sprog, fx emoji brugt som overskrifter. Regler for et nyt sprog kræver to kilder skrevet på det pågældende sprog, og du kan hjælpe med dem i [denne sag](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Pointtælleren kræver Python 3.9 eller nyere og intet andet. Den tæller kun mønstre på overfladen: En lav pointsum betyder ikke, at arbejdet er godt, og ingen pointsum siger, hvem der har skrevet en tekst. Den har regler for ordvalg og formuleringer på engelsk, spansk og 31 andre sprog. Tekst på andre sprog får kun de kontroller, der gælder på alle sprog, fx emoji brugt som overskrifter. Regler for et nyt sprog kræver to kilder skrevet på det pågældende sprog, og du kan hjælpe med dem i [denne sag](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Virker det?
 

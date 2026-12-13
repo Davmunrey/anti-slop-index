@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Kappale palstavedoksessa, josta oikolukija on yliviivannut kolme ilmausta" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Claude, tekoälymalli, on kääntänyt tämän sivun [englanninkielisestä README-tiedostosta](../README.md), eikä kukaan suomea äidinkielenään puhuva ole vielä tarkistanut sitä. Englanninkielinen versio on määräävä. Jos osaat suomea, voit [korjata käännöstä](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Tarkista muutospyynnöt](../examples/pr-review/) · [Kokeile interaktiivista demoa](https://davmunrey.github.io/anti-slop-index/#playground) · [Toista esimerkki tai lisää oma](../examples/maintenance/#replay-a-business-rule)
 
 Kuratoitu hakemisto repositorioista, jotka auttavat välttämään geneeristä tekoälysisältöä, joukko niistä tiivistettyjä lyhyitä taitoja sekä pisteytystyökalu, joka kertoo, toimiiko tästä mikään.
 
@@ -40,6 +42,7 @@ Taidot on kirjoitettu englanniksi. Agentti voi noudattaa niitä, kirjoitti se mi
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | kirjoitat tai muokkaat tekstiä, jota ihmiset lukevat |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | kirjoitat, muokkaat tai katselmoit koodia |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | kirjoitat tai tarkistat kehittäjille tarkoitettua dokumentaatiota |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | suunnittelet tai rakennat verkkosivua, sovellusnäkymää tai komponenttia |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | rakennat sovellusta, joka päätyy oikeille käyttäjille, tai arvioit, onko se valmis |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | teet tai tarkistat kaavion tai diagrammin |
@@ -66,7 +69,7 @@ Taito on tekstiä, jota agentti tottelee, joten lue jokainen taito ennen asentam
 python3 scorer/slop_score.py draft.md
 ```
 
-Pisteytystyökalu tarvitsee Python 3.9:n tai uudemman eikä mitään muuta. Se laskee vain pinnalta näkyviä kaavoja: matala pistemäärä ei tarkoita, että työ on hyvä, eikä mikään pistemäärä kerro, kuka tekstin on kirjoittanut. Siinä on sanavalintoja ja ilmauksia koskevat säännöt englannille, espanjalle ja 30 muulle kielelle. Muunkielinen teksti saa vain ne tarkistukset, jotka pätevät kaikilla kielillä, kuten otsikkoina käytetyt emojit. Uuden kielen säännöt edellyttävät kahta kyseisellä kielellä kirjoitettua lähdettä, ja voit auttaa niissä [tässä tiketissä](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Pisteytystyökalu tarvitsee Python 3.9:n tai uudemman eikä mitään muuta. Se laskee vain pinnalta näkyviä kaavoja: matala pistemäärä ei tarkoita, että työ on hyvä, eikä mikään pistemäärä kerro, kuka tekstin on kirjoittanut. Siinä on sanavalintoja ja ilmauksia koskevat säännöt englannille, espanjalle ja 31 muulle kielelle. Muunkielinen teksti saa vain ne tarkistukset, jotka pätevät kaikilla kielillä, kuten otsikkoina käytetyt emojit. Uuden kielen säännöt edellyttävät kahta kyseisellä kielellä kirjoitettua lähdettä, ja voit auttaa niissä [tässä tiketissä](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Toimiiko se?
 

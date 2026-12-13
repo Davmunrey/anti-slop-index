@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Paragraf pada lembar cetak coba dengan tiga frasa yang dicoret oleh korektor" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Halaman ini diterjemahkan oleh Claude, sebuah model AI, dari [README berbahasa Inggris](../README.md), dan belum diperiksa oleh penutur asli. Versi bahasa Inggris adalah acuannya. Jika Anda menguasai bahasa ini, Anda dapat [memperbaiki terjemahannya](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Tinjau pull request](../examples/pr-review/) · [Coba demo interaktif](https://davmunrey.github.io/anti-slop-index/#playground) · [Ulangi contoh atau tambahkan contoh Anda](../examples/maintenance/#replay-a-business-rule)
 
 Indeks pilihan berisi repositori yang membantu Anda menghindari keluaran AI yang generik, sekumpulan skill singkat yang disarikan dari repositori tersebut, dan alat pemberi skor yang menunjukkan apakah ada di antaranya yang benar-benar berhasil.
 
@@ -40,6 +42,7 @@ Skill ditulis dalam bahasa Inggris. Agen dapat mengikutinya saat menulis dalam b
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | menulis atau menyunting prosa yang akan dibaca orang |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | menulis, menyunting, atau meninjau kode |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | menulis atau meninjau dokumentasi untuk pengembang |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | merancang atau membangun halaman web, layar aplikasi, atau komponen |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | membangun aplikasi yang akan dipakai pengguna sungguhan, atau memutuskan apakah aplikasi itu sudah siap |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | membuat atau meninjau grafik atau diagram |
@@ -66,7 +69,7 @@ Skill adalah teks yang akan dipatuhi agen, jadi bacalah skill sebelum memasangny
 python3 scorer/slop_score.py draft.md
 ```
 
-Alat pemberi skor hanya membutuhkan Python 3.9 atau versi yang lebih baru. Alat ini sebatas menghitung pola di permukaan: skor rendah tidak berarti hasil kerjanya bagus, dan tidak ada skor yang menunjukkan siapa penulis sebuah teks. Aturan diksinya tersedia untuk bahasa Inggris, bahasa Spanyol, dan 30 bahasa lain. Prosa dalam bahasa lain hanya melewati pemeriksaan yang berlaku di semua bahasa, misalnya emoji yang dipakai sebagai judul bagian. Aturan untuk bahasa baru memerlukan dua sumber yang ditulis dalam bahasa tersebut, dan Anda dapat membantu menyusunnya di [isu ini](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Alat pemberi skor hanya membutuhkan Python 3.9 atau versi yang lebih baru. Alat ini sebatas menghitung pola di permukaan: skor rendah tidak berarti hasil kerjanya bagus, dan tidak ada skor yang menunjukkan siapa penulis sebuah teks. Aturan diksinya tersedia untuk bahasa Inggris, bahasa Spanyol, dan 31 bahasa lain. Prosa dalam bahasa lain hanya melewati pemeriksaan yang berlaku di semua bahasa, misalnya emoji yang dipakai sebagai judul bagian. Aturan untuk bahasa baru memerlukan dua sumber yang ditulis dalam bahasa tersebut, dan Anda dapat membantu menyusunnya di [isu ini](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Apakah ini berhasil
 

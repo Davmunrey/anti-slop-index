@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="פסקה ביריעת הגהה ששלושה ביטויים בה נמחקו בידי מגיה" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 <div dir="rtl">
@@ -9,6 +9,8 @@
 
 > [!NOTE]
 > את הדף הזה תרגם Claude, מודל בינה מלאכותית, מתוך [ה־README באנגלית](../README.md), ועדיין לא בדק אותו דובר עברית כשפת אם. הגרסה האנגלית היא הקובעת. אם אתם קוראים עברית, תוכלו [לתקן את התרגום](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[סקירת בקשות משיכה](../examples/pr-review/) · [נסו את ההדגמה האינטראקטיבית](https://davmunrey.github.io/anti-slop-index/#playground) · [שחזור הדוגמה או הוספת דוגמה משלכם](../examples/maintenance/#replay-a-business-rule)
 
 אינדקס נבחר של מאגרים שעוזרים לכם להימנע מפלט שבלוני של בינה מלאכותית, סדרה של מיומנויות קצרות שזוקקו מהם, וכלי ניקוד שמראה אם משהו מכל זה עובד.
 
@@ -42,6 +44,7 @@
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | כשכותבים או עורכים טקסט שאנשים יקראו |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | כשכותבים, עורכים או סוקרים קוד |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | כשכותבים או סוקרים תיעוד למפתחים |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | כשמעצבים או בונים דף אינטרנט, מסך באפליקציה או רכיב |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | כשבונים אפליקציה שמשתמשים אמיתיים יגיעו אליה, או מחליטים אם היא מוכנה |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | כשיוצרים או בודקים תרשים או דיאגרמה |
@@ -68,7 +71,7 @@
 python3 scorer/slop_score.py draft.md
 ```
 
-כלי הניקוד צריך Python 3.9 ומעלה, ותו לא. הוא סופר רק דפוסים שעל פני השטח: ציון נמוך לא אומר שהעבודה טובה, ושום ציון לא אומר מי כתב טקסט. יש בו כללי ניסוח לאנגלית, לספרדית ולעוד 30 שפות. טקסט בכל שפה אחרת עובר רק את הבדיקות שתקפות בכל השפות, כמו אימוג׳י שמשמשים ככותרות. כללים לשפה חדשה דורשים שני מקורות שנכתבו בשפה הזאת, ואפשר לעזור בהם [בכרטיס הזה](https://github.com/Davmunrey/anti-slop-index/issues/11).
+כלי הניקוד צריך Python 3.9 ומעלה, ותו לא. הוא סופר רק דפוסים שעל פני השטח: ציון נמוך לא אומר שהעבודה טובה, ושום ציון לא אומר מי כתב טקסט. יש בו כללי ניסוח לאנגלית, לספרדית ולעוד 31 שפות. טקסט בכל שפה אחרת עובר רק את הבדיקות שתקפות בכל השפות, כמו אימוג׳י שמשמשים ככותרות. כללים לשפה חדשה דורשים שני מקורות שנכתבו בשפה הזאת, ואפשר לעזור בהם [בכרטיס הזה](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## האם זה עובד
 

@@ -1,12 +1,16 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Un párrafo en una galerada con tres expresiones tachadas por un corrector" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Claude, un modelo de IA, ha traducido esta página a partir del [README en inglés](../README.md) y todavía no la ha revisado ningún hablante nativo. La versión en inglés es la de referencia. Si lees español, puedes [corregir la traducción](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Revisar pull requests](../examples/pr-review/) · [Probar la demo interactiva](https://davmunrey.github.io/anti-slop-index/#playground) · [Reproducir el caso o aportar uno propio](../examples/maintenance/#replay-a-business-rule)
+
+La revisión detecta que un cambio en el código vuelve a ofrecer una butaca de cine que ya estaba reservada.
 
 Un índice seleccionado de los repositorios que ayudan a evitar el contenido genérico generado por IA, un conjunto de skills breves destiladas de ellos y una herramienta de puntuación que indica si algo de todo esto funciona.
 
@@ -40,6 +44,7 @@ Las skills están escritas en inglés. Un agente puede seguirlas escriba en el i
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | escribas o edites textos que van a leer personas |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | escribas, edites o revises código |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | escribas o revises documentación para desarrolladores |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | diseñes o construyas una página web, una pantalla de una aplicación o un componente |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | crees una aplicación que va a llegar a usuarios reales o decidas si está lista |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | hagas o revises un gráfico o un diagrama |
@@ -66,7 +71,7 @@ Una skill es un texto que un agente va a obedecer, así que lee cada una antes d
 python3 scorer/slop_score.py draft.md
 ```
 
-La herramienta de puntuación necesita Python 3.9 o posterior, y nada más. Cuenta únicamente patrones superficiales: una puntuación baja no significa que el trabajo sea bueno, y ninguna puntuación dice quién escribió un texto. Tiene reglas de redacción para el inglés, el español y otros 30 idiomas. Los textos en cualquier otro idioma reciben solo las comprobaciones que sirven para todos los idiomas, como los emojis usados como encabezados. Las reglas para un idioma nuevo necesitan dos fuentes escritas en ese idioma, y puedes ayudar con ellas en [esta incidencia](https://github.com/Davmunrey/anti-slop-index/issues/11).
+La herramienta de puntuación necesita Python 3.9 o posterior, y nada más. Cuenta únicamente patrones superficiales: una puntuación baja no significa que el trabajo sea bueno, y ninguna puntuación dice quién escribió un texto. Tiene reglas de redacción para el inglés, el español y otros 31 idiomas. Los textos en cualquier otro idioma reciben solo las comprobaciones que sirven para todos los idiomas, como los emojis usados como encabezados. Las reglas para un idioma nuevo necesitan dos fuentes escritas en ese idioma, y puedes ayudar con ellas en [esta incidencia](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## ¿Funciona?
 

@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Baskı provasında bir paragraf; düzeltmen üç ifadenin üzerini çizmiş" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Bu sayfayı bir yapay zekâ modeli olan Claude, [İngilizce README](../README.md) dosyasından çevirdi ve çeviriyi henüz anadili Türkçe olan biri kontrol etmedi. Esas alınan metin İngilizce sürümdür. Türkçe okuyorsanız [çeviriyi düzeltebilirsiniz](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Çekme isteklerini inceleyin](../examples/pr-review/) · [Etkileşimli demoyu deneyin](https://davmunrey.github.io/anti-slop-index/#playground) · [Örneği tekrarlayın veya kendi örneğinizi ekleyin](../examples/maintenance/#replay-a-business-rule)
 
 Basmakalıp yapay zekâ çıktısından kaçınmanıza yardım eden depoların seçilmiş bir dizini, bu depolardan damıtılmış bir dizi kısa beceri ve bunların işe yarayıp yaramadığını gösteren bir puanlama aracı.
 
@@ -40,6 +42,7 @@ Beceriler İngilizce yazılmıştır. Bir ajan, hangi dilde yazarsa yazsın bunl
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | insanların okuyacağı bir metni yazarken ya da düzenlerken |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | kod yazarken, düzenlerken ya da gözden geçirirken |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | geliştirici belgelerini yazarken veya gözden geçirirken |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | bir web sayfası, uygulama ekranı ya da bileşen tasarlarken veya geliştirirken |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | gerçek kullanıcılara ulaşacak bir uygulama geliştirirken ya da uygulamanın hazır olup olmadığına karar verirken |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | bir grafik ya da diyagram hazırlarken veya gözden geçirirken |
@@ -66,7 +69,7 @@ Beceri, bir ajanın uyacağı bir metindir. Bu yüzden, bizimkiler de dâhil, he
 python3 scorer/slop_score.py draft.md
 ```
 
-Puanlama aracının Python 3.9 veya daha yeni bir sürümden başka bir gereksinimi yoktur. Yalnızca yüzeydeki kalıpları sayar: Düşük puan, işin iyi olduğu anlamına gelmez ve hiçbir puan bir metni kimin yazdığını söylemez. Aracın İngilizce, İspanyolca ve 30 dil daha için kelime seçimi ve anlatım kuralları var. Başka dillerdeki metinlere yalnızca, başlık olarak emoji kullanımı gibi her dilde geçerli olan denetimler uygulanır. Yeni bir dilin kuralları, o dilde yazılmış iki kaynak gerektirir; bu kurallar için [bu kayıtta](https://github.com/Davmunrey/anti-slop-index/issues/11) yardım edebilirsiniz.
+Puanlama aracının Python 3.9 veya daha yeni bir sürümden başka bir gereksinimi yoktur. Yalnızca yüzeydeki kalıpları sayar: Düşük puan, işin iyi olduğu anlamına gelmez ve hiçbir puan bir metni kimin yazdığını söylemez. Aracın İngilizce, İspanyolca ve 31 dil daha için kelime seçimi ve anlatım kuralları var. Başka dillerdeki metinlere yalnızca, başlık olarak emoji kullanımı gibi her dilde geçerli olan denetimler uygulanır. Yeni bir dilin kuralları, o dilde yazılmış iki kaynak gerektirir; bu kurallar için [bu kayıtta](https://github.com/Davmunrey/anti-slop-index/issues/11) yardım edebilirsiniz.
 
 ## İşe yarıyor mu
 

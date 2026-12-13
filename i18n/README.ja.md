@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="校正者が3つの語句を線で消した、ゲラ刷りの一段落" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > このページは、AIモデルのClaudeが[英語版README](../README.md)から翻訳したもので、まだ日本語の母語話者による確認を受けていません。英語版を正とします。日本語が読める方は、[翻訳を修正](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml)できます。
+
+[プルリクエストをレビューする](../examples/pr-review/) · [インタラクティブなデモを試す](https://davmunrey.github.io/anti-slop-index/#playground) · [事例を再現する・新しい事例を提供する](../examples/maintenance/#replay-a-business-rule)
 
 AIが生み出すありきたりな出力を避けるのに役立つリポジトリを集めた厳選インデックスと、そこから抽出した短いスキル集、そしてそれらに効果があるかどうかを教えてくれる採点ツールです。
 
@@ -40,6 +42,7 @@ AIが生み出すありきたりな出力を避けるのに役立つリポジト
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | 人が読む文章を書く、または編集するとき |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | コードを書く、編集する、またはレビューするとき |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | 開発者向けドキュメントを執筆またはレビューするとき |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | Webページ、アプリの画面、コンポーネントを設計または構築するとき |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | 実際のユーザーが使うアプリを作るとき、またはリリースできる状態か判断するとき |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | グラフや図解を作る、またはレビューするとき |
@@ -66,7 +69,7 @@ Claude Codeでは、プラグインとしてすべてまとめてインストー
 python3 scorer/slop_score.py draft.md
 ```
 
-採点ツールに必要なのはPython 3.9以降だけです。数えるのは表面的なパターンに限られます。スコアが低くても成果物が良いという意味にはならず、どのスコアも、誰が文章を書いたかを示すものではありません。英語、スペイン語、その他30の言語について、言葉の選び方と言い回しのルールがあります。それ以外の言語の文章には、見出し代わりの絵文字のように、どの言語でも成り立つチェックだけが適用されます。新しい言語のルールには、その言語で書かれた情報源が2つ必要です。[こちらのIssue](https://github.com/Davmunrey/anti-slop-index/issues/11)で協力していただけます。
+採点ツールに必要なのはPython 3.9以降だけです。数えるのは表面的なパターンに限られます。スコアが低くても成果物が良いという意味にはならず、どのスコアも、誰が文章を書いたかを示すものではありません。英語、スペイン語、その他31の言語について、言葉の選び方と言い回しのルールがあります。それ以外の言語の文章には、見出し代わりの絵文字のように、どの言語でも成り立つチェックだけが適用されます。新しい言語のルールには、その言語で書かれた情報源が2つ必要です。[こちらのIssue](https://github.com/Davmunrey/anti-slop-index/issues/11)で協力していただけます。
 
 ## 効果はあるのか
 
