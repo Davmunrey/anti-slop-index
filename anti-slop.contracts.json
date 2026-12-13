@@ -19,6 +19,12 @@
       "function": "shipsFree",
       "args": [5000, 5000],
       "expected": true
+    },
+    {
+      "file": "examples/pr-review/checkout/shipping.ts",
+      "function": "shipsFree",
+      "args": [5001, 5000],
+      "expected": true
     }
   ]
 }

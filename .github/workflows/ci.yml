@@ -235,3 +235,42 @@ jobs:
           test "$result" = 1
           grep -q '"rule": "PY-CALL001"' broken.json
           grep -q '"definition": {"file": "checkout/pricing.py", "line": 6}' broken.json
+      - name: Compare checkout commits without checking out the broken version
+        run: |
+          export PATH="$RUNNER_TEMP/lint/node_modules/.bin:$PATH"
+          export ANTI_SLOP_AST=1 PYTHONPATH="$RUNNER_TEMP/parsers"
+          demo="$RUNNER_TEMP/order-history"
+          mkdir -p "$demo/examples/pr-review"
+          cp -R examples/pr-review/checkout "$demo/examples/pr-review/"
+          cp anti-slop.contracts.json "$demo/"
+          cd "$demo"
+          git init -q
+          git config user.name ci
+          git config user.email ci@example.invalid
+          git add anti-slop.contracts.json examples
+          git commit -qm original
+          git branch original
+          slop-code verify --json examples/pr-review/checkout/*.ts > calls.json
+          grep -q '"calls_checked": 3' calls.json
+          sed -i 's/>=/>/' examples/pr-review/checkout/shipping.ts
+          git commit -qam 'exclude the threshold'
+          git branch broken
+          sed -i 's/totalCents > /totalCents >= /' examples/pr-review/checkout/shipping.ts
+          echo '// Customers qualify at the threshold.' >> examples/pr-review/checkout/shipping.ts
+          git commit -qam 'include the threshold'
+          result=0
+          slop-code compare --json --base original --head broken > broken.json || result=$?
+          test "$result" = 1
+          slop-code compare --json --base original --head HEAD > fixed.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for name, rules in (("broken", ["LOGIC001"]), ("fixed", [])):
+              report = json.loads(Path(name + ".json").read_text())
+              file, = report["files"]
+              assert [issue["rule"] for issue in file["findings"]] == rules
+              assert report["context"]["examples"] == 3
+              assert report["context"]["typescript"]["read"] == 1
+              assert report["status"] == ("findings" if rules else "passed")
+          PY
+          test -z "$(git diff --name-only HEAD)"
