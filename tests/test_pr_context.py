@@ -1,0 +1,199 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Review verified in-memory Git snapshots without checking out the proposed branch."""
+import hashlib
+import json
+import unittest
+from unittest.mock import Mock, patch
+
+from scorer import pr_context as context
+from scorer.business import MANIFEST
+from scorer.verify_calls import PythonCalls
+
+BASE = "b" * 40
+HEAD = "a" * 40
+PATH = "src/store/pricing.py"
+OLD = b"def total(price, discount):\n    return price - discount\n"
+BAD = OLD.replace(b"-", b"+")
+CALLER = b"from .pricing import total\n\ndef charge(x):\n    return total(x, 100)\n"
+TEST = b"from store.checkout import charge\n\ndef test_total():\n    assert charge(1000) == 900\n"
+CASE = {"file": PATH, "function": "total", "args": [1000, 100], "expected": 900}
+POLICY = json.dumps({"version": 1, "cases": [CASE]}).encode()
+
+
+def policy(*items):
+    return json.dumps({"version": 1, "cases": items}).encode()
+
+
+class Repository:
+    def __init__(self, base, head):
+        self.blobs = {}
+        self.trees = {}
+        self.read = []
+        for sha, files in ((BASE, base), (HEAD, head)):
+            entries = []
+            for name, data in files.items():
+                oid = hashlib.new("sha1", b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
+                self.blobs[oid] = data
+                entries.append({"path": name, "sha": oid, "type": "blob", "mode": "100644", "size": len(data)})
+            self.trees[f"git/trees/{sha}?recursive=1"] = {"tree": entries, "truncated": False}
+
+    def get(self, route):
+        if route not in self.trees:
+            raise OSError("Private failure message")
+        return self.trees[route]
+
+    def many(self, ids):
+        self.read.extend(self.blobs[oid] for oid in ids)
+        return {oid: self.blobs[oid] for oid in ids}
+
+
+def run(base, head, *changed, repo=None):
+    repository = repo or Repository(base, head)
+    files = []
+    calls = PythonCalls()
+    for name in changed:
+        files.append({"file": name, "status": "passed" if name in head else "removed", "findings": []})
+        if name in head:
+            calls.add(name, head[name])
+            calls.changes[name] = calls.lines(name)
+    calls.finish(files)
+    result = context.run(repository.get, repository.many, HEAD, BASE, None, files, calls)
+    return result, files
+
+
+class PullRequestContext(unittest.TestCase):
+    def test_skip_irrelevant_changes_and_stop_before_expired_tree_reads(self):
+        get = Mock()
+        result = context.run(get, None, HEAD, BASE, None, [{"file": "readme.md"}], None)
+        self.assertNotIn("error", result)
+        result = context.run(get, None, HEAD, BASE, 0, [{"file": "x.py"}], None)
+        self.assertIn("error", result)
+        get.assert_not_called()
+
+    def test_unavailable_or_partial_tree_has_a_sanitized_error(self):
+        for bad in (TimeoutError("Private failure message"), {"tree": [], "truncated": True}):
+            get = Mock(side_effect=[{"tree": [], "truncated": False}, bad])
+            result = context.run(get, None, HEAD, BASE, None, [{"file": "x.js"}], None)
+            self.assertIn("trees", result["error"])
+            self.assertNotIn("Private", str(result))
+
+    def test_verified_unchanged_test_follows_an_indirect_call(self):
+        base = {PATH: OLD, "src/store/checkout.py": CALLER, "tests/test_store.py": TEST}
+        for data, expected in ((BAD, ["LOGIC002"]), (OLD + b"\n", [])):
+            head = {**base, PATH: data}
+            result, (report,) = run(base, head, PATH)
+            self.assertEqual((result["read"], result["eligible"], result["assertions"]), (2, 2, 1))
+            self.assertFalse(result["limited"])
+            self.assertEqual([i["rule"] for i in report["findings"]], expected)
+        # A proposed test cannot serve as unchanged evidence.
+        result, (report,) = run(base, {**base, PATH: BAD, "tests/test_store.py": TEST + b"\n"}, PATH)
+        self.assertEqual((result["read"], result["assertions"], report["findings"]), (1, 0, []))
+
+    def test_signature_break_has_both_locations_and_no_extra_changed_files(self):
+        path = "src/store/checkout.py"
+        base = {PATH: OLD, path: CALLER}
+        head = {**base, PATH: OLD.replace(b", discount", b", *, discount")}
+        result, (report,) = run(base, head, PATH)
+        self.assertEqual(result["calls"], 1)
+        issue, = report["findings"]
+        self.assertEqual((issue["rule"], issue["line"], issue["caller"]["file"]), ("PY-CALL001", 1, path))
+        self.assertEqual(issue["caller"]["line"], 4)
+
+    @patch.object(context, "MAX_NEIGHBORS", 1)
+    def test_direct_import_wins_before_tests_and_same_directory(self):
+        path = "run.py"
+        base = {"a.py": b"pass", "test_run.py": TEST, PATH: OLD}
+        head = {**base, path: b"from store.pricing import total\ntotal(5)\n"}
+        repo = Repository(base, head)
+        result, (report,) = run(base, head, path, repo=repo)
+        self.assertEqual(repo.read, [OLD])
+        self.assertEqual((result["eligible"], result["read"], result["limited"]), (3, 1, True))
+        self.assertEqual(report["findings"][0]["definition"]["file"], PATH)
+
+    @patch.object(context, "MAX_NEIGHBORS", 1)
+    def test_matching_test_has_priority_but_missing_alias_never_resolves(self):
+        for rival in ("store/pricing.py", "src/store/pricing/__init__.py"):
+            base = {PATH: OLD, rival: OLD, "src/store/a.py": CALLER,
+                    "test_pricing.py": b"from store.pricing import total\ntotal(200, 15)"}
+            head = {**base, PATH: OLD.replace(b", discount", b", *, discount")}
+            repo = Repository(base, head)
+            result, (report,) = run(base, head, PATH, repo=repo)
+            self.assertEqual(repo.read[-1], base["test_pricing.py"])
+            self.assertTrue(result["limited"])
+            self.assertEqual((result["calls"], report["findings"]), (0, []))
+
+    def test_selection_accounts_for_both_sides_and_skips_oversize_neighbors(self):
+        base = {PATH: OLD, "huge.py": b" " * (128 * 1024 + 1), "small.py": b"pass"}
+        head = {**base, PATH: BAD + b"\n"}
+        repo = Repository(base, head)
+        with patch.object(context, "PRIOR_BYTES", len(OLD)):
+            result, _ = run(base, head, PATH, repo=repo)
+        self.assertEqual(repo.read, [b"pass"])
+        self.assertEqual((result["read"], result["eligible"], result["limited"]), (1, 2, True))
+        repo = Repository(base, head)
+        repo.many = Mock(return_value={})
+        result, _ = run(base, head, PATH, repo=repo)
+        self.assertEqual((result["read"], result["limited"]), (0, True))
+
+    def test_malformed_source_does_not_trigger_extra_python_reads(self):
+        result, _ = run({}, {"bad.py": b"def broken("}, "bad.py")
+        self.assertEqual((result["read"], result["eligible"]), (0, 0))
+
+    def test_new_examples_check_unchanged_targets_and_link_expression(self):
+        for path, data in (("cost.ts", b"export const total = (a: number, b: number) => a + b;"),
+                           ("cost.js", b"export const total = (a, b) => a + b;"), (PATH, BAD)):
+            result, (report,) = run({path: data}, {path: data, MANIFEST: policy(dict(CASE, file=path))}, MANIFEST)
+            self.assertNotIn("error", result)
+            self.assertEqual((result["examples"], report["status"]), (1, "findings"))
+            issue, = report["findings"]
+            self.assertEqual((issue["rule"], issue["definition"]["file"]), ("LOGIC001", path))
+            self.assertIn("Proposed example 1", issue["problem"])
+            for private in ("1000", "900", "1100", "total"):
+                self.assertNotIn(private, str(issue))
+
+    def test_changing_expectation_cannot_hide_a_base_failure(self):
+        base = {MANIFEST: POLICY, PATH: OLD}
+        head = {MANIFEST: policy(dict(CASE, expected=1100)), PATH: BAD}
+        result, (report, manifest) = run(base, head, PATH, MANIFEST)
+        self.assertEqual((result["examples"], result["removed_examples"]), (2, 0))
+        self.assertEqual(manifest["findings"], [])
+        issue, = report["findings"]
+        self.assertEqual(issue["line"], 2)
+        self.assertIn("Base example 1", issue["problem"])
+        self.assertNotIn("definition", issue)
+
+    def test_retained_examples_run_once_and_removed_examples_still_apply(self):
+        base = {MANIFEST: policy(CASE, dict(CASE, args=[0, 0], expected=0)), PATH: OLD}
+        head = {MANIFEST: POLICY, PATH: BAD}
+        result, (report, _) = run(base, head, PATH, MANIFEST)
+        self.assertEqual((result["examples"], result["removed_examples"]), (2, 1))
+        self.assertNotIn("error", result)
+        self.assertEqual(len(report["findings"]), 1)
+
+    def test_base_policy_survives_invalid_or_deleted_head_policy(self):
+        base = {MANIFEST: POLICY, PATH: OLD}
+        for change in ({}, {MANIFEST: b'{"version": "Private error"}'}, {MANIFEST: b"\0"}):
+            result, (report, _) = run(base, {PATH: BAD, **change}, PATH, MANIFEST)
+            self.assertIn("error", result)
+            self.assertNotIn("Private", str(result))
+            self.assertEqual(report["findings"][0]["rule"], "LOGIC001")
+            self.assertEqual(result["examples"], 1)
+
+    def test_invalid_base_and_missing_targets_do_not_look_clean(self):
+        for base, head, change in (
+                ({MANIFEST: b"{}"}, {PATH: OLD, MANIFEST: b"{}"}, PATH),
+                ({}, {MANIFEST: POLICY}, MANIFEST),
+                ({MANIFEST: POLICY, PATH: OLD}, {MANIFEST: POLICY}, PATH),
+                ({MANIFEST: POLICY, PATH: OLD}, {MANIFEST: POLICY, PATH: b"\0"}, PATH)):
+            result, _ = run(base, head, change)
+            self.assertIn("error", result)
+            self.assertEqual(result["examples"], 0)
+
+    def test_unrelated_examples_do_not_expand_the_read_set(self):
+        base = {MANIFEST: POLICY, PATH: BAD}
+        head = {**base, "a.js": b"export const a = 0;"}
+        repo = Repository(base, head)
+        result, _ = run(base, head, "a.js", repo=repo)
+        self.assertEqual((repo.read, result["examples"]), ([POLICY], 0))
+        self.assertNotIn("error", result)

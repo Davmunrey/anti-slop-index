@@ -110,6 +110,12 @@ def _module(path):
     return path.parent if path.name == "__init__.py" else path.with_suffix("")
 
 
+def _record(report, finding):
+    report["findings"].append(finding)
+    if report["status"] == "passed":
+        report["status"] = "findings"
+
+
 class PythonCalls:
     def __init__(self, local_root=None):
         self.root = local_root
@@ -117,25 +123,30 @@ class PythonCalls:
         self.files = {}
         self.changes = {}
 
-    def add(self, filename, data):
+    def _parse(self, filename, data):
         if not filename.endswith(".py") or len(data) > min(MAX_MODULE, self.remaining):
             return
         self.remaining -= len(data)
         try:
-            self.files[filename] = _analyze(data)
+            return _analyze(data)
         except (SyntaxError, ValueError, RecursionError, OverflowError):
             # Leave diagnostics for invalid or newer Python syntax to the linter.
             return
 
-    def lines(self, filename):
-        return {c.line for c in self.files.get(filename, (None, ()))[1]}
+    def add(self, filename, data):
+        parsed = self._parse(filename, data)
+        if parsed is not None:
+            self.files[filename] = parsed
 
-    def finish(self, reports):
-        """Resolve only unambiguous module paths. Preserve existing checker failures."""
+    def lines(self, filename):
+        definitions, calls = self.files.get(filename, ({}, ()))
+        return {c.line for c in calls} | {line for _, line in definitions.values()}
+
+    def _resolver(self, names):
         # In PRs paths are labels supplied by GitHub. Never consult the runner's
         # filesystem. On the CLI normalize paths relative to the chosen import root.
         paths = {}
-        for name in self.files:
+        for name in names:
             label = os.path.relpath(name, self.root) if self.root is not None else name
             paths[name] = PurePosixPath(label.replace(os.sep, "/"))
         modules = {}
@@ -154,15 +165,24 @@ class PythonCalls:
             matches = {modules[r / location] for r in roots if r / location in modules}
             return matches.pop() if len(matches) == 1 else None
 
+        return resolve
+
+    def finish(self, reports):
+        """Resolve only unambiguous module paths. Preserve existing checker failures."""
+        self._forward(reports, self._resolver(self.files), self.files)
+
+    def _forward(self, reports, resolve, targets):
+        checked = 0
         for report in reports:
             filename = report["file"]
             if filename not in self.files:
                 continue
             for call in self.files[filename][1]:
                 dest = resolve(filename, call)
-                if dest is None or call.name not in self.files[dest][0]:
+                if dest not in targets or call.name not in targets[dest][0]:
                     continue
-                sig, line = self.files[dest][0][call.name]
+                sig, line = targets[dest][0][call.name]
+                checked += 1
                 report["calls_checked"] = report.get("calls_checked", 0) + 1
                 issue = mismatch(sig, call.positional, call.keywords)
                 if not issue:
@@ -174,6 +194,53 @@ class PythonCalls:
                     changed = self.changes[filename]
                     finding["scope"] = "unknown" if changed is None else (
                         "changed" if call.line in changed else "context")
-                report["findings"].append(finding)
-                if report["status"] == "passed":
-                    report["status"] = "findings"
+                _record(report, finding)
+        return checked
+
+    def compare_context(self, reports, modules: dict[str, bytes], prior: dict[str, bytes]) -> int:
+        """After finish(), check calls crossing the boundary of the change in either direction."""
+        changed = {r["file"]: r for r in reports if r["file"].endswith(".py")}
+        # Index a signature change only when the old and new names both resolve.
+        updates = {}
+        for path, data in prior.items():
+            if path not in self.files or path not in changed:
+                continue
+            before = self._parse(path, data)
+            if before is None:
+                continue
+            for name, (sig, line) in self.files[path][0].items():
+                if name in before[0] and before[0][name][0] != sig:
+                    updates[path, name] = (before[0][name][0], sig, line)
+
+        # Even unreadable neighbors may collide with a valid module or package.
+        names = {path for path in modules if path.endswith(".py")} - changed.keys()
+        resolve = self._resolver(names | changed.keys())
+        neighbors = {}
+        for path, data in modules.items():
+            if path in names:
+                parsed = self._parse(path, data)
+                if parsed is not None:
+                    neighbors[path] = parsed
+        checked = self._forward(reports, resolve, neighbors)
+        for caller, (_, calls) in neighbors.items():
+            for call in calls:
+                dest = resolve(caller, call)
+                update = updates.get((dest, call.name))
+                if update is None:
+                    continue
+                old, sig, line = update
+                if mismatch(old, call.positional, call.keywords):
+                    continue
+                checked += 1
+                report = changed[dest]
+                report["calls_checked"] = report.get("calls_checked", 0) + 1
+                issue = mismatch(sig, call.positional, call.keywords)
+                if issue:
+                    rule, problem, fix = issue
+                    _record(report, dict(
+                        rule=rule, name="python-call", line=line, column=1, reference=None,
+                        problem="This signature breaks an existing call. " + problem,
+                        fix="Keep the previous signature or update the linked caller. " + fix,
+                        caller=dict(file=caller, line=call.line, column=call.column),
+                        scope="changed" if line in (self.changes.get(dest) or ()) else "unknown"))
+        return checked

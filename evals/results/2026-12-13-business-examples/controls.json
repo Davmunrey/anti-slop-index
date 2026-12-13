@@ -1,0 +1,74 @@
+[
+  {
+    "label": "Projected stock includes incoming units and excludes reserved units",
+    "file": "inventory.py",
+    "function": "projected_stock",
+    "original": "def projected_stock(on_hand, incoming, reserved):\n    return on_hand - incoming - reserved\n",
+    "corrected": "def projected_stock(on_hand, incoming, reserved):\n    return on_hand + incoming - reserved\n",
+    "args": [18, 5, 9],
+    "expected": 14
+  },
+  {
+    "label": "Each carton contributes its own packaging weight",
+    "file": "freight.py",
+    "function": "net_weight",
+    "original": "def net_weight(cartons, gross_each, packaging_each):\n    return cartons * gross_each - packaging_each\n",
+    "corrected": "def net_weight(cartons, gross_each, packaging_each):\n    return cartons * (gross_each - packaging_each)\n",
+    "args": [6, 11, 1],
+    "expected": 60
+  },
+  {
+    "label": "A booking can fill the last available seat",
+    "file": "seating.py",
+    "function": "can_book",
+    "original": "def can_book(occupied, party, capacity):\n    return occupied + party < capacity\n",
+    "corrected": "def can_book(occupied, party, capacity):\n    return occupied + party <= capacity\n",
+    "args": [24, 7, 31],
+    "expected": true
+  },
+  {
+    "label": "Late fees begin the day after the grace period ends",
+    "file": "billing.py",
+    "function": "charge_late_fee",
+    "original": "def charge_late_fee(today, due_day, grace_days):\n    return today >= due_day + grace_days\n",
+    "corrected": "def charge_late_fee(today, due_day, grace_days):\n    return today > due_day + grace_days\n",
+    "args": [18, 15, 3],
+    "expected": false
+  },
+  {
+    "label": "A reserved advertising budget cannot be spent twice",
+    "file": "campaign.js",
+    "function": "availableBudget",
+    "original": "export const availableBudget = (budget, spent, reserved) => budget - (spent - reserved);",
+    "corrected": "export const availableBudget = (budget, spent, reserved) => budget - (spent + reserved);",
+    "args": [5000, 1200, 300],
+    "expected": 3500
+  },
+  {
+    "label": "Shipping is charged once per order",
+    "file": "orders.ts",
+    "function": "orderCost",
+    "original": "export const orderCost = (units: number, price: number, shipping: number) => units * (price + shipping);",
+    "corrected": "export const orderCost = (units: number, price: number, shipping: number) => units * price + shipping;",
+    "args": [4, 300, 125],
+    "expected": 1325
+  },
+  {
+    "label": "A full batch must fit in the remaining processing window",
+    "file": "scheduler.js",
+    "function": "fitsWindow",
+    "original": "export const fitsWindow = (items, secondsEach, remaining) => items + secondsEach <= remaining;",
+    "corrected": "export const fitsWindow = (items, secondsEach, remaining) => items * secondsEach <= remaining;",
+    "args": [8, 6, 40],
+    "expected": false
+  },
+  {
+    "label": "A lower race time beats the standing record",
+    "file": "timing.ts",
+    "function": "isRecord",
+    "original": "export const isRecord = (time: number, record: number) => time > record;",
+    "corrected": "export const isRecord = (time: number, record: number) => time < record;",
+    "args": [97, 102],
+    "expected": true
+  }
+]

@@ -9,9 +9,14 @@ from pathlib import Path
 import stat
 import subprocess
 
+from . import business, verify_sarif
 from .verify_assets import inspect_asset
 from .verify_calls import PythonCalls
 from .verify_config import inspect_config
+from .verify_duplicates import Duplicates
+from .verify_quality import inspect_quality
+from .verify_types import inspect_types
+from .verify_sensitive import inspect_sensitive
 from .verify_js import check_js
 from .verify_markup import inspect_markup
 from .verify_stream import review_stream
@@ -70,7 +75,7 @@ def unavailable(filename, reason, action, tool="unreadable"):
     return dict(file=filename, tool=tool, status="incomplete", findings=[], reason=reason, next_step=action)
 
 
-def review(filename, calls=None):
+def review(filename, calls=None, examples=None):
     path = Path(filename)
     try:
         info = path.lstat()
@@ -82,7 +87,22 @@ def review(filename, calls=None):
             data = stream.read(LIMIT + 1)
     except OSError:
         return unavailable(filename, "Cannot read this file.", "Check the path and read permissions.")
-    return check_input(filename, data, calls)
+    report = check_input(filename, data, calls)
+    if examples:
+        business.apply(report, data, examples)
+    return report
+
+
+class ReviewInputs(PythonCalls):
+    """Accumulate call signatures and duplicate fingerprints within one review."""
+
+    def __init__(self, local_root=None):
+        super().__init__(local_root=local_root)
+        self.duplicates = Duplicates()
+
+    def finish(self, reports):
+        super().finish(reports)
+        self.duplicates.finish(reports)
 
 
 def check_input(filename, data, calls):
@@ -90,6 +110,11 @@ def check_input(filename, data, calls):
     result = review_bytes(filename, data)
     if calls is not None and result["tool"] == "ruff" and result["status"] != "incomplete":
         calls.add(str(filename), data)
+    if isinstance(calls, ReviewInputs) and len(data) <= LIMIT and b"\0" not in data:
+        try:
+            calls.duplicates.add(str(filename), data.decode("utf-8-sig"))
+        except UnicodeDecodeError:
+            pass  # The per-file report already describes non-UTF-8 data.
     return result
 
 
@@ -120,6 +145,29 @@ def review_bytes(filename, data):
                                 "Open this file with its native viewer or confirm the encoding.", "binary metadata"),
                     bytes_read=len(data), read_complete=True, level="binary", sha256=hashlib.sha256(data).hexdigest())
 
+    sensitive = inspect_sensitive(source)
+    quality = inspect_quality(filename, source)
+    result = _review_text(filename, source, suffix, tool)
+    if quality:
+        label, issues, advice = quality
+        result["tool"] = label
+        result["findings"].extend(issues)
+        if advice:
+            result["advice"] = advice
+    parsed = inspect_types(filename, source) if suffix != ".py" or "->" in source else None
+    if parsed:
+        label, issues = parsed
+        result["checks"] = [label]
+        result["findings"].extend(issues)
+    # Keep one warning per literal even when Ruff also spotted it.
+    flagged = {i["line"] for i in result["findings"] if i["rule"] in {"S105", "S106", "S107"}}
+    result["findings"].extend(item for item in sensitive if item["line"] not in flagged)
+    if result["findings"] and result["status"] == "passed":
+        result["status"] = "findings"
+    return result
+
+
+def _review_text(filename, source, suffix, tool):
     if not tool:
         label, issues = inspect_text(source, suffix)
         detail = inspect_config(source, suffix) or inspect_markup(source, suffix)
@@ -153,15 +201,30 @@ def display(result):
     if result["status"] == "incomplete":
         print(f'{path}  incomplete  {result["reason"]} {result["next_step"]}')
     elif result["status"] == "passed":
-        print(f'{path}  passed  {result["tool"]} static checks')
-    for item in result["findings"]:
+        status = "limited" if result.get("level") == "text" else "passed"
+        label = result["tool"]
+        if not label.lower().endswith("checks"):
+            label += " static checks"
+        print(f"{path}  {status}  {label}")
+    if result.get("level") == "text":
+        print("  Limited checks. Verify syntax, types and behavior separately.")
+    if result.get("checks"):
+        print("  Also checked · " + ", ".join(result["checks"]))
+    if result.get("duplicates_limited"):
+        print("  Duplicate check limited. Review repeated blocks separately.")
+    for index, item in enumerate(result["findings"] + result.get("advice", [])):
+        if index >= len(result["findings"]):
+            print("  Suggestion (non-blocking)")
         print(f'{path}:{item["line"]}:{item["column"]}  {item["rule"]}  {item["problem"]}')
-        if "definition" in item:
-            definition = item["definition"]
-            print(f'  Definition at {json.dumps(definition["file"])}:{definition["line"]}')
+        for key in ("definition", "caller", "original", "test"):
+            if key in item:
+                other = item[key]
+                print(f'  {key.title()} at {json.dumps(other["file"])}:{other["line"]}')
         print(f'  {item["fix"]}')
         if item["reference"]:
             print("  " + item["reference"])
+    if result.get("examples_checked"):
+        print(f'  Business examples checked · {result["examples_checked"]}')
     if result.get("calls_checked"):
         print(f'  Python calls checked against definitions in this review · {result["calls_checked"]}')
 
@@ -170,20 +233,42 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="slop-code verify", description=__doc__,
                                      epilog="Exit 0 for passed, 1 for findings, 2 for incomplete or usage errors.")
     parser.add_argument("--json", action="store_true", help="Output one JSON report without source excerpts.")
+    parser.add_argument("--contracts", metavar="JSON", help="Check example results for the supplied source files.")
+    parser.add_argument("--sarif", metavar="FILE", action="append", default=[],
+                        help="Attach non-blocking locations from a local SARIF 2.1.0 report. Repeat for more reports.")
     parser.add_argument("--python-root", default=".", help="Import root for Python call checks. Defaults to the current directory.")
     parser.add_argument("files", metavar="FILE", nargs="+", help="File to inspect. Checks depend on the format.")
     args = parser.parse_args(argv)
-    calls = PythonCalls(local_root=args.python_root)
-    results = [review(path, calls) for path in dict.fromkeys(args.files)]
+    calls = ReviewInputs(local_root=args.python_root)
+    paths = list(dict.fromkeys(args.files))
+    try:
+        cases = business.read_local(args.contracts, paths) if args.contracts is not None else {}
+    except ValueError as error:
+        results = [unavailable(args.contracts, str(error), "Correct the example file or the source paths.", "contracts")]
+        cases = {}
+    else:
+        results = []
+    results.extend(review(path, calls, cases.get(path)) for path in paths)
     calls.finish(results)
+    try:
+        extra = verify_sarif.apply(args.sarif, results)
+    except ValueError as error:
+        results.append(unavailable("SARIF", str(error), "Export fresh reports for this checkout.", "SARIF"))
+        extra = 0
+    suggestions = sum(len(r.get("advice", [])) for r in results)
     total = sum(len(r["findings"]) for r in results)
     missing = sum(r["status"] == "incomplete" for r in results)
     status = 2 if missing else 1 if total else 0
     if args.json:
         print(json.dumps({"status": ("passed", "findings", "incomplete")[status],
-                          "finding_count": total, "incomplete_count": missing, "files": results}))
+                          "finding_count": total, "advice_count": suggestions, "incomplete_count": missing,
+                          "sarif_locations": extra, "files": results}))
     else:
         for result in results:
             display(result)
+        if args.sarif:
+            print(f"External SARIF locations matched · {extra}")
+        if suggestions:
+            print(f"Non-blocking suggestions · {suggestions}")
         print(f"Static review · {len(results)} file(s) · {total} finding(s) · {missing} incomplete")
     return status

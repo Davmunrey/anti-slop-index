@@ -85,6 +85,8 @@ jobs:
       - name: Require more than 90% of lines and branches in each Python module
         run: |
           python3 -m pip install --only-binary=:all: coverage==7.10.7
+          python3 -m pip install --only-binary=:all: --no-deps --target "$RUNNER_TEMP/parsers" ast-grep-py==0.51.4
+          export ANTI_SLOP_AST=1 PYTHONPATH="$RUNNER_TEMP/parsers"
           python3 -m coverage run --branch --source=scorer,scripts,evals -m unittest discover -s tests
           python3 -m coverage report --show-missing --precision=2
           python3 -m coverage json -o - | python3 tests/check_coverage.py
@@ -201,6 +203,11 @@ jobs:
           python3 -m pip install --only-binary=:all: ruff==0.17.7
           npm install --prefix "$RUNNER_TEMP/lint" --ignore-scripts --no-audit --no-fund oxlint@1.97.0
           export PATH="$RUNNER_TEMP/lint/node_modules/.bin:$PATH"
+          python3 -m pip install --only-binary=:all: --no-deps --target "$RUNNER_TEMP/parsers" ast-grep-py==0.51.4
+          export ANTI_SLOP_AST=1 PYTHONPATH="$RUNNER_TEMP/parsers"
+          python3 evals/results/2026-12-13-multilingual/check.py
+          python3 evals/results/2026-12-13-multilingual/test_reviewbench.py
+          python3 evals/results/2026-12-13-business-examples/check.py
           cd "$RUNNER_TEMP"
           echo 'print(private_example)' > sample.py
           echo 'debugger;' > page.ts

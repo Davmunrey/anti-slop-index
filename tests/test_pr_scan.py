@@ -3,6 +3,7 @@
 """Review mocked pull request blobs with no network, checkout or installed linters."""
 import base64
 import json
+import os
 from http.client import HTTPException
 import unittest
 from unittest.mock import Mock, call, patch
@@ -38,6 +39,8 @@ class PullRequestScan(unittest.TestCase):
         self.assertEqual(review.call_args_list, [
             call("folder/spec.PY", source), call("nested/app.tsx", b"const x = 1;"),
         ])
+        if os.environ.get("ANTI_SLOP_AST") == "1":
+            self.assertEqual(report["files"][1].pop("checks"), ["Tree-sitter literal returns"])
         self.assertEqual(report, {
             "sha": "a" * 40, "removed": 1, "unscanned": 0,
             "files": [
