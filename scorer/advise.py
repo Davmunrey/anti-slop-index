@@ -34,7 +34,7 @@ For each defect give the item id, the line in the new version of that item, seve
 concrete input triggers it or "risk" when it depends on code you cannot see, a one-sentence claim,
 evidence copied exactly from that line and up to five following lines of the new version, and one test input
 with the expected result. In a patch hunk count lines from the + start of its @@ header over context and
-added lines. In a full file count from 1. Report at most 3 defects per item and 12 in total.
+added lines. In a full file count from its first_line, or from 1 when it has none. Report at most 3 defects per item and 12 in total.
 Never claim a test ran, approve a merge, suggest commands or invent evidence.
 Return only a JSON object of this shape:
 {"findings":[{"id":1,"line":12,"severity":"bug","claim":"...","evidence":"...","test":"..."}]}
@@ -105,9 +105,9 @@ def _reviews(text, locations, key):
 def _new_side(item):
     """Map each line number in the new version of an item to its text, and list added lines."""
     if "source" in item:
-        return dict(enumerate(item["source"].splitlines(), 1)), set()
+        return dict(enumerate(_git_lines(item["source"]), item.get("first_line", 1))), set()
     lines, added, number = {}, set(), None
-    for row in item["patch"].splitlines():
+    for row in _git_lines(item["patch"]):
         match = _HUNK.match(row)
         if match:
             number = int(match.group(1))
@@ -119,6 +119,14 @@ def _new_side(item):
         lines[number] = row[1:]
         number += 1
     return lines, added
+
+
+def _git_lines(text):
+    """Split lines as Git counts them: only a line feed ends a line."""
+    rows = text.split("\n")
+    if rows and rows[-1] == "":
+        rows.pop()
+    return [row.removesuffix("\r") for row in rows]
 
 
 def _flat(text):
@@ -133,9 +141,11 @@ def _locate(lines, quote, hint):
     best = None
     for start in sorted(lines):
         parts = [_flat(lines[start])]
-        while start + len(parts) in lines and len(parts) < _SPAN and quote not in " ".join(parts):
+        while (start + len(parts) in lines and len(parts) < _SPAN
+               and quote not in " ".join(part for part in parts if part)):
             parts.append(_flat(lines[start + len(parts)]))
-        joined = " ".join(parts)
+        # A blank line flattens to nothing, so it must not add a second space.
+        joined = " ".join(part for part in parts if part)
         position = joined.find(quote)
         if not 0 <= position < len(parts[0]):
             continue

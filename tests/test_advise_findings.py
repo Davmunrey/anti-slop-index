@@ -121,6 +121,21 @@ class Findings(unittest.TestCase):
             advise._findings(answer(*[dict(GOOD, id=1)] * 3, *[dict(GOOD, id=2)] * 3, *[dict(GOOD, id=3)] * 3,
                                     *[dict(GOOD, id=4)] * 3, dict(GOOD, id=5)), items * 5, "")
 
+    def test_quotes_may_span_blank_lines_and_follow_git_line_breaks(self):
+        source = "def f(x):\n    y = x + 1\n\n    return y / 0\n"
+        items = [{"id": 1, "file": "x.py", "source": source}]
+        kept, rejected = advise._findings(answer(dict(GOOD, line=2, evidence="y = x + 1\n\n    return y / 0")), items, "")
+        self.assertEqual((kept[0]["line"], kept[0]["end_line"], rejected), (2, 4, []))
+        lone = [{"id": 1, "file": "x.py", "source": "a = 1 \r b = 2\nc = 3\r\ntotal = 4\n"}]
+        self.assertEqual(advise._new_side(lone[0])[0], {1: "a = 1 \r b = 2", 2: "c = 3", 3: "total = 4"})
+        kept, _ = advise._findings(answer(dict(GOOD, evidence="total = 4")), lone, "")
+        self.assertEqual(kept[0]["line"], 3)
+
+    def test_a_chunk_keeps_the_line_numbers_of_its_file(self):
+        items = [{"id": 1, "file": "x.py", "source": "keep = 1\nfee = rate * 3", "first_line": 400}]
+        kept, _ = advise._findings(answer(dict(GOOD, line=401, evidence="fee = rate * 3")), items, "")
+        self.assertEqual(kept[0]["line"], 401)
+
     def test_case_label_requires_findings_mode(self):
         self.assertIn("--case", self.cli([a for a in LOCAL if a != "--findings"] + ["--case", "x"], 2)["error"])
         self.assertIn("--case", self.cli(LOCAL + ["--case", "a\tb"], 2)["error"])

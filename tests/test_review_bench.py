@@ -164,6 +164,42 @@ class Inputs(unittest.TestCase):
             review_bench.load_findings(sarif)
 
 
+class ReviewFindings(unittest.TestCase):
+    """Regressions found by an independent review of the first version."""
+
+    def test_sarif_nulls_and_missing_regions_are_handled(self):
+        def sarif(physical):
+            return {"version": "2.1.0", "runs": [{"results": [{"locations": [{"physicalLocation": physical}]}]}]}
+
+        for physical in ({"artifactLocation": {"uri": "lib/date.js"}, "region": None},
+                         {"artifactLocation": None, "region": None}, None):
+            tool, rows = review_bench.load_findings(sarif(physical), "fallback")
+            report = review_bench.score(review_bench.load_truth(TRUTH), rows, tool=tool)
+            self.assertEqual((report["findings"], report["matched"], report["precision"]), (1, 0, 0.0))
+            self.assertIsNone(report["to_label"][0]["line"])
+        for physical in ({"artifactLocation": None, "region": {"startLine": 3}},
+                         {"artifactLocation": {"uri": "/abs/x.py"}, "region": None}):
+            with self.subTest(physical=physical), self.assertRaises(review_bench.BenchError):
+                review_bench.load_findings(sarif(physical))
+
+    def test_sarif_uris_are_percent_decoded(self):
+        truth = review_bench.load_truth({"defects": [{"id": "a", "file": "src/my file.py", "lines": [4]}]})
+        sarif = {"version": "2.1.0", "runs": [{"results": [{"locations": [{"physicalLocation": {
+            "artifactLocation": {"uri": "src/my%20file.py"}, "region": {"startLine": 4}}}]}]}]}
+        report = review_bench.score(truth, review_bench.load_findings(sarif)[1])
+        self.assertEqual(report["detected"], 1)
+
+    def test_control_characters_never_reach_the_table(self):
+        tool, _ = review_bench.load_findings({"tool": "x\n| fake | 100% |\x1b[31m", "findings": []}, "safe")
+        self.assertEqual(tool, "safe")
+
+    def test_duplicates_count_against_adjudicated_precision(self):
+        defects = review_bench.load_truth(TRUTH)
+        rows = [finding("pr-3", "lib/date.js", 99, message=str(n)) for n in range(10)]
+        report = review_bench.score(defects, review_bench.load_findings({"findings": rows})[1])
+        self.assertEqual((report["duplicates"], report["precision"], report["precision_adjudicated"]), (9, 0.1, 0.1))
+
+
 class Command(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()

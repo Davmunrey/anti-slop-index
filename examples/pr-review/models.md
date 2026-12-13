@@ -66,7 +66,7 @@ Exit 0 means the preview or request completed. Exit 2 means invalid input, a fai
 
 ## Ask for defects with quoted code
 
-Add `--findings` to ask for defects in place of explanations. The model must name a line, a severity, a claim, a test and the code that shows the defect. The client keeps a finding only when that quote occurs in the new version of the selected file or hunk. It moves the finding to the line where the quote occurs, which may differ from the line the model gave. A quote that is missing or shorter than four characters is dropped and counted under `rejected`. An empty list is a valid answer.
+Add `--findings` to ask for defects in place of explanations. The model must name a line, a severity, a claim, a test and the code that shows the defect. The client keeps a finding only when that quote occurs in the new version of the selected file or hunk. It moves the finding to the line where the quote occurs, which may differ from the line the model gave. A quote that does not occur there, or has fewer than four characters besides spaces, is dropped and counted under `rejected`. An answer with an empty quote or another malformed field is rejected whole. An empty list is a valid answer.
 
 ```sh
 slop-code advise --provider ollama --model "$LOCAL_MODEL" --findings --case order-12 --json src/order.ts
@@ -84,7 +84,7 @@ A quote proves that the code exists. It does not prove the defect. Reproduce eac
 slop-code bench truth.json model.json other-tool.sarif --markdown
 ```
 
-The truth file lists defects as `{"defects": [{"id": "order-12", "case": "order-12", "file": "src/order.ts", "lines": [41]}]}`. The manifests of historical fixes in [the evals](../../evals/results/2026-12-13-projects/) also work. The table reports recall and strict precision with 95% intervals. Strict precision counts every finding that matches no known defect as wrong. Give `--labels` a file of maintainer verdicts to report adjudicated precision too. Use defects nobody read while building the reviewer, or the score measures memory.
+The truth file lists defects as `{"defects": [{"id": "order-12", "case": "order-12", "file": "src/order.ts", "lines": [41]}]}`. The manifests of historical fixes in [the evals](../../evals/results/2026-12-13-projects/) also work. Their case is the repository, `@` and the first 12 characters of the fix commit, such as `vuejs/core@374a046fd444`. A finding with any other case is counted as outside the benchmark. The table reports recall and strict precision with 95% intervals. Strict precision counts a finding as wrong when it matches no known defect and no maintainer labelled it valid. A second finding on a defect that was already found also counts as wrong. Give `--labels` a file of maintainer verdicts. Adjudicated precision then leaves out the findings nobody has labelled yet. Use defects nobody read while building the reviewer, or the score measures memory.
 
 ## Limits and privacy
 

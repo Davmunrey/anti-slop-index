@@ -9,7 +9,8 @@ tolerance of a labelled line. Each finding can detect at most one defect.
 
 Recall is detected defects divided by known defects. Strict precision divides the
 findings that detect a defect, plus findings a maintainer labelled valid, by every
-finding in scope. Adjudicated precision leaves out unlabelled findings. Both are
+finding in scope. Adjudicated precision leaves out unlabelled findings. A second
+finding on a defect that is already detected counts as wrong in both. Both are
 reported, with Wilson 95% intervals, so a small sample is never read as a firm score.
 """
 import argparse
@@ -117,6 +118,10 @@ def load_truth(data):
     return defects
 
 
+def _dict(value):
+    return value if isinstance(value, dict) else {}
+
+
 def _sarif(data):
     runs = data.get("runs")
     if data.get("version") != "2.1.0" or not isinstance(runs, list):
@@ -132,14 +137,14 @@ def _sarif(data):
             locations = result.get("locations") if isinstance(result, dict) else None
             if not locations or not isinstance(locations, list):
                 continue
-            physical = locations[0].get("physicalLocation", {}) if isinstance(locations[0], dict) else {}
-            region = physical.get("region", {}) if isinstance(physical, dict) else {}
-            uri = physical.get("artifactLocation", {}).get("uri") if isinstance(physical, dict) else None
-            message = result.get("message", {}).get("text", "") if isinstance(result.get("message"), dict) else ""
-            props = result.get("properties") if isinstance(result.get("properties"), dict) else {}
-            findings.append({"case": props.get("case", case), "file": uri, "line": region.get("startLine"),
-                             "end_line": region.get("endLine"), "message": message,
-                             "kind": result.get("level", "warning")})
+            physical = _dict(_dict(locations[0]).get("physicalLocation"))
+            region, artifact = _dict(physical.get("region")), _dict(physical.get("artifactLocation"))
+            uri = artifact.get("uri")
+            message = _dict(result.get("message")).get("text", "")
+            props = _dict(result.get("properties"))
+            findings.append({"case": props.get("case", case), "file": unquote(uri) if isinstance(uri, str) else uri,
+                             "line": region.get("startLine"), "end_line": region.get("endLine"),
+                             "message": message, "kind": result.get("level", "warning"), "sarif": True})
     return tool, findings
 
 
@@ -153,11 +158,18 @@ def load_findings(data, fallback="tool"):
         tool, rows = data.get("tool"), data.get("findings")
     if not isinstance(rows, list) or len(rows) > MAX_ROWS:
         raise BenchError(_INVALID)
-    tool = tool if isinstance(tool, str) and tool.strip() and len(tool) <= 200 else fallback
+    tool = tool if isinstance(tool, str) and tool.strip() and len(tool) <= 200 and tool.isprintable() else fallback
     findings = []
     for row in rows:
         if not isinstance(row, dict):
             raise BenchError(_INVALID)
+        if row.get("sarif") and row.get("line") is None:
+            # A SARIF result without a line cannot match a defect, but it still counts as output.
+            name = _path(row["file"]) if row.get("file") is not None else ""
+            findings.append({"key": hashlib.sha256(("\0".join((name, str(len(findings))))).encode()).hexdigest()[:16],
+                             "case": None, "file": name, "line": None, "end_line": None,
+                             "kind": str(row.get("kind") or "warning")[:40], "message": ""})
+            continue
         start = _line(row.get("line"))
         end = row.get("end_line")
         end = start if end is None else _line(end)
@@ -187,7 +199,8 @@ def _match(findings, defects, tolerance):
     by_file = defaultdict(list)
     for j, defect in enumerate(defects):
         by_file[defect["file"]].append(j)
-    edges = [[j for j in by_file.get(f["file"], ()) if _hits(f, defects[j], tolerance)] for f in findings]
+    edges = [[j for j in by_file.get(f["file"], ()) if f["line"] is not None and _hits(f, defects[j], tolerance)]
+             for f in findings]
     owner = {}
     for start in range(len(findings)):
         # Iterative augmenting path search, so a long chain cannot exhaust the stack.
@@ -265,7 +278,7 @@ def score(defects, findings, labels=None, tolerance=DEFAULT_TOLERANCE, tool="too
         "findings": total, "out_of_scope": len(findings) - total, "matched": len(matched),
         "duplicates": duplicates, "labelled_valid": valid, "labelled_invalid": invalid,
         "unlabelled": len(unmatched), "precision": precision, "precision_ci": wilson(good, total),
-        "precision_adjudicated": _ratio(good, good + invalid), "f1": f1,
+        "precision_adjudicated": _ratio(good, good + invalid + duplicates), "f1": f1,
         "by_language": dict(sorted(languages.items())), "by_kind": dict(sorted(kinds.items())),
         "missed": [d["id"] for j, d in enumerate(defects) if j not in detected],
         "to_label": unmatched,
