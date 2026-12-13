@@ -5,6 +5,7 @@ from heapq import nsmallest
 from itertools import islice
 
 from .verify_denominators import inspect_denominators
+from .verify_dtype import inspect_dtype
 from .verify_first_item import inspect_first_item
 from .verify_precision import inspect_precision
 from .verify_progress import inspect_progress
@@ -12,6 +13,9 @@ from . import verify_recursion
 
 MAX_SUGGESTIONS = 10
 CHECKS = (
+    (inspect_dtype, "PY-DTYPE001", "estimator-input-dtype",
+     "Training requests floating-point input. This validation can leave integer input unchanged.",
+     "Compare results for the same values as integers and floats. Check for truncated scores."),
     (inspect_progress, "PY-PROGRESS001", "loop-progress",
      "A loop update can leave the exit condition unchanged.",
      "Test small inputs and verify that each iteration makes progress toward the exit."),
