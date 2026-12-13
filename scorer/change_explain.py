@@ -12,7 +12,10 @@ MAX_SECTIONS = 32
 _HUNK = re.compile(r"@@ -([0-9]{1,9})(?:,([0-9]{1,9}))? \+([0-9]{1,9})(?:,([0-9]{1,9}))? @@.*")
 _CODE = frozenset((".py .pyi .js .jsx .cjs .mjs .ts .tsx .mts .cts .java .kt .cs .swift .c .h .cc .cpp "
                    ".hpp .go .php .rs .rb .scala .dart .vue .svelte").split())
-_TEST = re.compile(r"(?:^|/)(?:tests?|__tests__)/|(?:^|/)test_|[._](?:test|spec)\.")
+_TEST_FILE = re.compile(r"(?:^|/)(?:tests?|__tests__)/|(?:^|/)test_|[._](?:test|spec)\.")
+# Import paths suggest candidates. A JS or TS test- basename can also be a
+# helper such as test-utils.ts, so preserve code explanations without assertions.
+_TEST = re.compile(_TEST_FILE.pattern + r"|(?:^|/)test-[^/]+\.(?:[jt]sx?|[cm][jt]s)\Z")
 _ASSERT = re.compile(r"(?:assert\b|(?:self\.)?assert[A-Z]\w*\(|expect\()")
 # Only count a parenthesized const initializer (group 2) when an arrow follows it.
 _SIGNATURE = re.compile(
@@ -273,7 +276,7 @@ def _category(path):
     name = PurePosixPath(path)
     if name.suffix == ".sql" or "migrations" in name.parts:
         return "a database script"
-    if _TEST.search(path):
+    if _TEST_FILE.search(path):
         return "a test file"
     if name.suffix in (".md", ".mdx", ".rst", ".adoc"):
         return "documentation"
@@ -368,7 +371,8 @@ def _describe(fallback, path, status, category, old, additions, pairs):
         return result
     if not is_code(path):
         return result
-    if category == "a test file":
+    test = category == "a test file"
+    if test or (status != "removed" and category == "a source file" and _TEST.search(path)):
         if status == "removed":
             return result
         delta = sum(bool(_ASSERT.match(s)) for s in new) - sum(bool(_ASSERT.match(s)) for s in old)
@@ -376,7 +380,8 @@ def _describe(fallback, path, status, category, old, additions, pairs):
             direction = "more" if delta > 0 else "fewer"
             result.update(summary=f"The patch has {direction} assertion lines.",
                           check=_CHECK["assertions"])
-        return result
+        if delta or test:
+            return result
     for before, after, line in pairs:
         evidence = _replacement(before, after)
         if evidence:
