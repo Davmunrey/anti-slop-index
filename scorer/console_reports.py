@@ -181,7 +181,7 @@ def _side(report, base):
         _require(sum("case" in finding for finding in row["findings"]) <= checked)
         examples += checked
         _require(item.get("level") in (None, "text", "binary"))
-        for key in ("duplicates_limited", "calls_limited"):
+        for key in ("duplicates_limited", "calls_limited", "edge_checks_limited"):
             _require(type(item.get(key, False)) is bool)
             limited |= item.get(key, False)
         limited |= bool(item.get("level"))
@@ -340,7 +340,7 @@ def _upload_side(source, side):
         if "line" in row:
             change["line"] = row["line"]
         item = dict(file=row["file"], status=row["status"], change=change, findings=row["findings"])
-        for key in ("examples_checked", "level", "calls_limited", "duplicates_limited"):
+        for key in ("examples_checked", "level", "calls_limited", "duplicates_limited", "edge_checks_limited"):
             if key in original:
                 item[key] = original[key]
         data["files"].append(item)

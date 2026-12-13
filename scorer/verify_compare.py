@@ -227,7 +227,8 @@ def compare(base, head, *, selection=None, impact=False):
     total = sum(len(item["findings"]) for item in files)
     limited = bool(removed or context["limited"] or context["removed_examples"]
                    or context.get("typescript", {}).get("limited")
-                   or any(r.get("level") or r.get("duplicates_limited") or r.get("calls_limited") for r in files))
+                   or any(r.get("level") or r.get("duplicates_limited") or r.get("calls_limited")
+                          or r.get("edge_checks_limited") for r in files))
     if missing or unscanned or context.get("error"):
         status = "incomplete"
     elif total:

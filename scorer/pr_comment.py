@@ -79,6 +79,10 @@ def _checks(result):
         parts.append("call checks limited")
     if result.get("duplicates_limited"):
         parts.append("duplicate check limited")
+    if result.get("edge_checks_limited"):
+        parts.append("Python boundary checks limited")
+    elif result.get("edge_checks"):
+        parts.append("Python boundaries")
     return " + ".join(_advice(part)[:96] for part in parts)
 
 
@@ -122,6 +126,8 @@ def _context_rows(report):
         yield f'**Check removed cases.** The proposed policy drops {_count(context["removed_examples"], "input")}.'
     if any(f.get("duplicates_limited") for f in report["files"]):
         yield "Duplicate detection reached a limit. See file coverage for affected paths."
+    if any(f.get("edge_checks_limited") for f in report["files"]):
+        yield "Python boundary checks were limited. Verify the input cases on the affected paths."
 
 
 def _suggestions(base, files):
@@ -260,7 +266,8 @@ def _answer(report, question, base):
     elif question == "coverage":
         yield "#### What still needs manual review?"
         gaps = [item for item in files if item["status"] in ("removed", "incomplete")
-                or item.get("level") in LIMITS or item.get("calls_limited") or item.get("duplicates_limited")]
+                or item.get("level") in LIMITS or item.get("calls_limited") or item.get("duplicates_limited")
+                or item.get("edge_checks_limited")]
         yield (f"{_count(len(gaps), 'path')} with limited checks or deletions. "
                f"{_count(report['unscanned'], 'path')} outside the scan.")
         for item in gaps[:4]:
@@ -285,7 +292,8 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
     context = report.get("context", {})
     limited = (any(levels[level] for level in LIMITS) or context.get("limited")
                or context.get("typescript", {}).get("limited")
-               or any(f.get("calls_limited") or f.get("duplicates_limited") for f in files))
+               or any(f.get("calls_limited") or f.get("duplicates_limited") or f.get("edge_checks_limited")
+                      for f in files))
     total = sum(len(f["findings"]) for f in files)
     skipped, removed = report["unscanned"], report["removed"]
     if any(type(n) is not int or not 0 <= n < 10**12 for n in (skipped, removed)):
