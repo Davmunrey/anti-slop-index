@@ -1,0 +1,45 @@
+name: Compare two pull requests
+
+on:
+  workflow_dispatch:
+    inputs:
+      left_pr:
+        description: First open PR number
+        required: true
+        type: string
+      right_pr:
+        description: Second open PR number on the same target branch
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Load the reviewed scanner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Davmunrey/anti-slop-index
+          ref: 4a96ab5c4eced1f24dbee61a9e7402907b690213
+          persist-credentials: false
+          sparse-checkout: scorer
+      - name: Install local linters
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/tools" --no-deps ruff==0.17.7 ast-grep-py==0.51.4
+          npm install --prefix "$RUNNER_TEMP/lint" --ignore-scripts --no-audit --no-fund oxlint@1.97.0
+      - name: Compare both proposals and write the job summary
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEFT_PR: ${{ inputs.left_pr }}
+          RIGHT_PR: ${{ inputs.right_pr }}
+        run: |
+          export PATH="$RUNNER_TEMP/tools/bin:$RUNNER_TEMP/lint/node_modules/.bin:$PATH"
+          export ANTI_SLOP_AST=1 PYTHONPATH="$RUNNER_TEMP/tools"
+          python3 -c 'from scorer.pair_actions import main; raise SystemExit(main())'

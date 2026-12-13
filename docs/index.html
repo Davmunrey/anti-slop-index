@@ -5,13 +5,13 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anti-Slop Index · Cut the AI slop</title>
-<meta name="description" content="Give your coding agent a website brief and review pull requests on GitHub without an API key. Try 10 editing skills or check a draft in your browser.">
+<meta name="description" content="Compare pull requests and check AI-generated code on GitHub without an API key. Try 10 editing skills or check a draft in your browser.">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://davmunrey.github.io/anti-slop-index/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Anti-Slop Index · Cut the AI slop">
-<meta property="og:description" content="Give your coding agent a website brief and review pull requests on GitHub without an API key. Try 10 editing skills or check a draft in your browser.">
+<meta property="og:description" content="Compare pull requests and check AI-generated code on GitHub without an API key. Try 10 editing skills or check a draft in your browser.">
 <meta property="og:url" content="https://davmunrey.github.io/anti-slop-index/">
 <meta property="og:image" content="https://davmunrey.github.io/anti-slop-index/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -150,7 +150,8 @@ padding:clamp(2.5rem,7svh,6rem) 0 clamp(3rem,8svh,6.5rem)}
 .intro .inked path{stroke-width:6}
 .intro p{max-width:24em;margin-top:1.65rem;color:var(--label-2);text-wrap:pretty;
 font-size:clamp(1.0625rem,1.55vw,1.3rem);line-height:1.45;letter-spacing:-.02em}
-.intro .terms{font-size:.9rem;letter-spacing:-.01em;margin-top:1rem}
+.intro .terms{font-size:.9rem;letter-spacing:-.01em;margin-top:1rem;max-width:none}
+.intro .terms a{white-space:nowrap}
 .paths,.install{display:flex;align-items:stretch;gap:.65rem 1.35rem;flex-wrap:wrap;margin-top:1.65rem}
 .checkout{padding:.75rem clamp(1.4rem,2.7vw,2.5rem) .6rem}
 .example-source{display:flex;align-items:center;justify-content:space-between;font-size:.92rem;font-weight:600;
@@ -274,6 +275,7 @@ html:has(#preview[open]){overflow:hidden}
 .intro h1{font-size:clamp(2.25rem,11.5vw,4.8rem)}
 .intro p{margin:1rem auto 0;max-width:23em}
 .intro .terms{font-size:.83rem;margin-top:.55rem}
+.intro .terms a{display:block;width:fit-content;margin:.15rem auto 0}
 .paths{margin-top:1.1rem;gap:0 .9rem}
 .paths a{font-size:.9rem;gap:.35rem;padding-inline:.1rem}
 .paths .action{padding-inline:1rem;min-height:46px}
@@ -341,12 +343,12 @@ html:has(#preview[open]){overflow:hidden}
 <h1>Cut the AI <span class="inked">slop.<svg aria-hidden="true" viewBox="0 0 320 128" fill="none" preserveAspectRatio="none">
 <path pathLength="1" d="M5 84 Q102 74 223 73 C274 73 292 57 294 34 C295 1 257 1 259 32 C261 53 280 60 313 47"/>
 </svg></span></h1>
-<p>Give your coding agent a website brief. Anti-Slop checks its pull requests on GitHub against examples you write.</p>
+<p>Review the code your agent changed. Compare two pull requests and check both against the same business rules.</p>
 <div class="paths">
 <a class="primary action" href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review">Set up PR reviews <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></a>
-<a class="text-action" href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/project-guides">Get the website brief</a>
+<a class="text-action" href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review/#compare-by-pr-number-in-github-actions">Compare two PRs</a>
 </div>
-<p class="terms">Free and open source. No API key required.</p>
+<p class="terms">Free and open source. No key required. <a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/models.md">Use your own model</a></p>
 </section>
 
 <section class="checkout paper" aria-labelledby="shipping-title">
@@ -379,7 +381,7 @@ html:has(#preview[open]){overflow:hidden}
 </div>
 <section class="editing" aria-labelledby="edit-title">
 <h2 id="edit-title">Try an edit</h2>
-<p>Check a draft in your browser or give your agent the <a href="skills/">10 editing skills</a>.</p>
+<p>Check a draft or give your agent a <a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/project-guides">website brief</a> and <a href="skills/">10 editing skills</a>.</p>
 <div class="install">
 <a class="secondary" href="review/#blank"><span id="start">Check a Draft</span></a>
 <button type="button" class="command" aria-label="Copy install command" disabled>

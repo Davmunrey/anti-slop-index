@@ -504,7 +504,7 @@ def index_html() -> tuple[str, dict]:
 def build() -> str:
     count = len(list(SKILLS_DIR.glob("*/SKILL.md")))
     page = start("Anti-Slop Index · Cut the AI slop",
-                 "Give your coding agent a website brief and review pull requests on GitHub without an API key. "
+                 "Compare pull requests and check AI-generated code on GitHub without an API key. "
                  f"Try {count} editing skills or check a draft in your browser.", css=asset("landing.css"))
     return page + f"""
 <div class="opening">
@@ -512,18 +512,18 @@ def build() -> str:
 <h1>Cut the AI <span class="inked">slop.<svg aria-hidden="true" viewBox="0 0 320 128" fill="none" preserveAspectRatio="none">
 <path pathLength="1" d="M5 84 Q102 74 223 73 C274 73 292 57 294 34 C295 1 257 1 259 32 C261 53 280 60 313 47"/>
 </svg></span></h1>
-<p>Give your coding agent a website brief. Anti-Slop checks its pull requests on GitHub against examples you write.</p>
+<p>Review the code your agent changed. Compare two pull requests and check both against the same business rules.</p>
 <div class="paths">
 <a class="primary action" href="{REPO_URL}/tree/main/examples/pr-review">Set up PR reviews <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></a>
-<a class="text-action" href="{REPO_URL}/tree/main/examples/project-guides">Get the website brief</a>
+<a class="text-action" href="{REPO_URL}/tree/main/examples/pr-review/#compare-by-pr-number-in-github-actions">Compare two PRs</a>
 </div>
-<p class="terms">Free and open source. No API key required.</p>
+<p class="terms">Free and open source. No key required. <a href="{REPO_URL}/blob/main/examples/pr-review/models.md">Use your own model</a></p>
 </section>
 {examples.checkout()}
 </div>
 <section class="editing" aria-labelledby="edit-title">
 <h2 id="edit-title">Try an edit</h2>
-<p>Check a draft in your browser or give your agent the <a href="skills/">{count} editing skills</a>.</p>
+<p>Check a draft or give your agent a <a href="{REPO_URL}/tree/main/examples/project-guides">website brief</a> and <a href="skills/">{count} editing skills</a>.</p>
 <div class="install">
 <a class="secondary" href="review/#blank"><span id="start">Check a Draft</span></a>
 <button type="button" class="command" aria-label="Copy install command" disabled>

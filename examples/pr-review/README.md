@@ -1,6 +1,8 @@
 # Review a pull request on GitHub
 
-Copy [anti-slop.yml](anti-slop.yml) into `.github/workflows/anti-slop.yml` on your default branch. The file uses the public v0.11.0 workflow. For an immutable reference, replace the version tag with its full commit SHA after review. Your repository must allow GitHub Actions and grant the workflow the listed permissions.
+For automatic change explanations, copy [review.yml](../../.github/workflows/review.yml) into `.github/workflows/review.yml` on your default branch. The file pins both jobs to the same reviewed scanner. Your repository must allow GitHub Actions and grant the listed permissions. To compare two open proposals, [install the separate manual workflow](#compare-by-pr-number-in-github-actions).
+
+If you prefer the v0.11.0 release, use the smaller [anti-slop.yml](anti-slop.yml) template instead. That release predates the business examples and change explanations.
 
 Open a PR or push a change. Drafts get a review too. On a branch in the same repository, the bot updates one comment. For a fork or a Dependabot push, the automatic check runs with read access and reports in the Actions summary. GitHub may ask a maintainer to approve the run. The PR author, a collaborator or a maintainer can ask for a fresh comment on either kind of PR by posting this line in the conversation.
 
@@ -44,12 +46,12 @@ The full checks run on files up to 2 MiB. Larger files stream up to 100 MiB. A c
 
 A pull request changes `totalCents >= thresholdCents` to `totalCents > thresholdCents` in [shipping.ts](checkout/shipping.ts#L5). An order of €50 now incurs a shipping fee. Orders of €49.99 and €50.01 behave as before. [Try the three totals](https://davmunrey.github.io/anti-slop-index/) or reproduce the check in this repository.
 
-The comparator and the example checks arrived after v0.11.0. To use them on GitHub, replace `@v0.11.0` in the workflow example with `@e751862181248de4da87f185d2d75ddb2ff16c07`. Put your expected results in [anti-slop.contracts.json](../../anti-slop.contracts.json) on the base branch. Review changes to those expectations separately.
+Use the current review workflow above. Put your expected results in [anti-slop.contracts.json](../../anti-slop.contracts.json) on the base branch. Review changes to those expectations separately.
 
 To try the same check locally, start at the root of this repository in a clean virtual environment with npm available.
 
 ```sh
-python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@e751862181248de4da87f185d2d75ddb2ff16c07 ruff==0.17.7 ast-grep-py==0.51.4
+python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@4a96ab5c4eced1f24dbee61a9e7402907b690213 ruff==0.17.7 ast-grep-py==0.51.4
 npm install --prefix "$VIRTUAL_ENV" --ignore-scripts --no-save oxlint@1.97.0
 export PATH="$VIRTUAL_ENV/node_modules/.bin:$PATH"
 export ANTI_SLOP_AST=1
@@ -72,9 +74,21 @@ slop-code compare --base "$(git merge-base main HEAD)" --head HEAD --json
 
 Use a previous review SHA as the base to see what the author changed since your last pass. Use the two head SHAs to compare competing PRs. Local edits outside the commits stay out of the report. Exit 1 means findings and 2 means incomplete. Exit 0 includes limited checks. Look for basic file coverage, missing context, deletions and removed examples before approving.
 
+## Compare by PR number in GitHub Actions
+
+Copy [compare-prs.yml](../../.github/workflows/compare-prs.yml) into `.github/workflows/compare-prs.yml` on the default branch of the repository you want to review. It can run independently of the automatic PR reviewer. In this repository, open [Compare two pull requests](https://github.com/Davmunrey/anti-slop-index/actions/workflows/compare-prs.yml).
+
+1. Go to **Actions → Compare two pull requests → Run workflow** on your trusted default branch.
+2. Enter the numbers of two different open PRs targeting the same branch. Start the run and open its summary.
+3. Check both commit links. Read the shared paths with different results, then the findings and suggested checks for each PR. If either PR changed during the scan, run it again.
+
+The workflow finds where each proposal split from its target branch. Both reviews use a common ancestor of those starting points. When they differ, the report warns that changes from the target branch may also appear. The comparison reads Git objects into a temporary bare repository without checking out either proposal. It requires read access to repository contents and PRs. It posts no comments and sends nothing to a model.
+
+The job reports failure if either review finds a problem or the comparison cannot finish. A limited review may still pass. Inspect the summary for omitted context, removed business examples and files that need manual checks. For a different baseline or closed PRs, use the local command with explicit commits.
+
 ## Compare two pull requests
 
-Install the current code from a trusted copy of this repository with `python3 -m pip install .` for `--against` and the change explanations. Keep the linters and parser from the free shipping example. The older pinned revision above only compares two revisions.
+Use the pinned installation, linters and parser from the [free shipping example](#check-free-shipping).
 
 For example, fetch the two GitHub heads into local tracking refs. Replace 12 and 17 with your PR numbers. Select the same starting commit for both proposals. The following example assumes both started from the local `main` commit.
 
@@ -91,7 +105,7 @@ Use `--json` for both full reports and the path groups. A partial inventory leav
 
 The local comparator explains each path. The current GitHub scanner previews up to three changes in the PR comment. Open the Actions summary for the remaining paths and individual blocks of edits. Each explanation suggests a check. Only the findings and recorded check counts tell you what the verifier actually found or checked.
 
-For example, a comparison can now exclude equality. Test the value at the threshold and its two neighbors. When the patch changes a function signature, check calls outside the diff. If the checker cannot infer a specific behavior, it suggests a check based on the file type.
+For example, a comparison can now exclude equality. Test the value at the threshold and its two neighbors. When the patch changes a function signature, check calls outside the diff. An added HTTP request suggests checking the outgoing data and simulating a timeout. An access condition calls for allowed, denied and signed-out tests. These clues come from individual lines. An alias or a multiline expression may fall back to a check based on file type.
 
 A multi-block patch shows up to 32 blocks per file, with omitted counts. Local explanations require a text diff up to 32 KiB and source versions up to 128 KiB and 1,024 lines each. Large or missing patches can still receive file checks. GitHub also limits the size of comments and summaries.
 
@@ -115,7 +129,7 @@ The report should show one checked call and zero findings. In a local copy of th
 | PY-CALL004 | More than one value bound to the same parameter |
 | PY-CALL005 | A keyword the function does not accept |
 
-The extra check reads Python syntax without importing modules or evaluating defaults. It matches explicit calls to top-level functions in the same file or another supplied file. The newer workflow above also reads a bounded selection of unchanged Python and TypeScript files. Check its context counts for gaps. With local `verify`, include both the caller and the definition. Absolute imports use the project root and its `src` directory. The CLI defaults to the working directory. Set `--python-root DIR` to change it.
+The extra check reads Python syntax without importing modules or evaluating defaults. It matches explicit calls to top-level functions in the same file or another supplied file. The current review workflow also reads a bounded selection of unchanged Python and TypeScript files. Check its context counts for gaps. With local `verify`, include both the caller and the definition. Absolute imports use the project root and its `src` directory. The CLI defaults to the working directory. Set `--python-root DIR` to change it.
 
 The analysis skips ambiguous names, decorated functions, argument unpacking, methods and syntax the running Python version cannot parse. It considers `.py` files up to 128 KiB each with an 8 MiB total budget. A call count tells you how many calls were matched. The JSON report uses `calls_checked` on those files and `definition` on mismatches. Keep behavior tests for the value returned.
 
