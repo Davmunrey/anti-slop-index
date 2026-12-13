@@ -240,6 +240,11 @@ function review(panel,row) {
   }
   panel.append(decision);
 }
+function findingLabel(issue) {
+  const label = issue.rule+' · line '+issue.line;
+  if (!issue.case) return label;
+  return label+' · '+(issue.case_origin ? issue.case_origin+' example ' : 'Example ')+issue.case;
+}
 function proposal(side,report,index) {
   const count = issues(side).length, hasPair = report.sides.length === 2;
   const name = hasPair ? 'Proposal '+(index ? 'B' : 'A') : 'Review';
@@ -255,7 +260,7 @@ function proposal(side,report,index) {
   const more = el('details',{},el('summary',{},'Show '+(files.length-4)+' more files'));
   files.forEach((f,i)=>{
     const part = block('file',mono(f.file+(f.line ? '#L'+f.line : '')),text(f.summary),
-      ...f.findings.map(issue=>text(issue.rule+' · line '+issue.line,'problem')),
+      ...f.findings.map(issue=>text(findingLabel(issue),'problem')),
       text(f.check,'check'));
     if (f.status === 'incomplete' || f.status === 'removed') part.append(text(f.status,'problem'));
     (i < 4 ? box : more).append(part);

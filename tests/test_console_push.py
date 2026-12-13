@@ -100,6 +100,14 @@ class Push(unittest.TestCase):
         summarize = console_push.console_reports.summarize
         self.assertEqual(summarize(sent), summarize(report))
         self.assertEqual(sent["files"][0]["findings"], [{"rule": "LOGIC001", "line": 3}])
+        finding.update(case=12, problem="Proposed example 12 returns too much.", args=["private input"])
+        self.assertEqual(invoke(OPTIONS, json.dumps(report))[0], 0)
+        uploaded = self.conn.request.call_args.args[2]
+        self.assertNotIn(b"private", uploaded)
+        sent = json.loads(uploaded)["report"]
+        self.assertEqual(summarize(sent), summarize(report))
+        self.assertEqual(sent["files"][0]["findings"],
+                         [dict(rule="LOGIC001", line=3, case=12, case_origin="Proposed")])
 
     def test_reject_invalid_reports_and_untrusted_metadata_locally(self):
         for label in (" spaced ", "<note>", "asi_" + "Z" * 43):
