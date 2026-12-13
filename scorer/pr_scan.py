@@ -7,7 +7,7 @@ from io import StringIO
 import re
 import time
 
-from . import verify
+from . import change_explain, verify
 
 _SHA = re.compile(r"[0-9a-f]{40}")
 _HUNK = re.compile(r"@@ -([0-9]{1,9})(?:,([0-9]{1,9}))? \+([0-9]{1,9})(?:,([0-9]{1,9}))? @@(?: .*)?\r?")
@@ -200,6 +200,16 @@ def _scope_context(files, patches):
                     issue["scope"] = "changed" if issue["line"] in lines else "context"
 
 
+def _describe(entry):
+    """Use a patch only if its hunk ranges and totals agree with GitHub."""
+    patch = entry.get("patch")
+    if (not isinstance(patch, str) or len(patch) > change_explain.MAX_PATCH
+            or _added_lines(entry, ()) is None):
+        patch = None
+    status = entry["status"]
+    return dict(status=status, **change_explain.explain(entry["filename"], status, patch))
+
+
 def scan(get, number, read_large=None, read_many=None, deadline=None, expected=None, calls=None, with_context=False):
     """Use a repository-relative REST reader. Discard results if the PR changes during review."""
     if type(number) is not int or number < 1:
@@ -219,10 +229,15 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
         filename = entry["filename"]
         if entry.get("status") == "removed":
             removed += 1
-            files.append(dict(file=filename, tool="deletion", status="removed", findings=[]))
+            report = dict(file=filename, tool="deletion", status="removed", findings=[])
+        else:
+            report = (verify.check_input(filename, data, calls) if data is not None else
+                      _review_blob(get, filename, entry.get("sha"), read_large, calls))
+        if base:
+            report["change"] = _describe(entry)
+        files.append(report)
+        if entry["status"] == "removed":
             continue
-        report = (verify.check_input(filename, data, calls) if data is not None else
-                  _review_blob(get, filename, entry.get("sha"), read_large, calls))
         if base and (filename.endswith(verify.business.SUFFIXES) or filename == verify.business.MANIFEST):
             if entry["status"] == "added":
                 patches[filename] = {"status": "added"}
@@ -237,7 +252,6 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
             for issue in report["findings"]:
                 issue["scope"] = "unknown" if lines is None else (
                     "changed" if issue["line"] in lines else "context")
-        files.append(report)
 
     result = {"sha": sha, "files": files, "removed": removed, "unscanned": count - len(files)}
     if base:

@@ -24,6 +24,45 @@ def blob(data):
 
 
 class PullRequestScan(unittest.TestCase):
+    def test_context_describes_valid_patches_including_deletions_without_extra_requests(self):
+        event = dict(snapshot(2), base={"sha": "c" * 40})
+        source = b"package shop\nfunc free(private int) bool {\n return private > 50\n}\n"
+        change = dict(entry("shipping.go"), additions=1, deletions=1,
+                      patch="@@ -3 +3 @@\n- return private >= 50\n+ return private > 50")
+        removal = dict(entry("old.md", "removed"), additions=0, deletions=1,
+                       patch="@@ -1 +0,0 @@\n-private")
+        get = Mock(side_effect=[event, [removal, change], blob(source), event])
+        result = pr_scan.scan(get, 23, with_context=True)
+        deleted, modified = [item["change"] for item in result["files"]]
+        self.assertEqual((deleted["status"], deleted["added"], deleted["removed"]), ("removed", 0, 1))
+        self.assertEqual((modified["status"], modified["line"], modified["hunks"]), ("modified", 3, 1))
+        self.assertIn("excludes equality", modified["summary"])
+        self.assertIn("threshold", modified["check"])
+        self.assertNotIn("private", json.dumps(result))
+        self.assertEqual(get.call_count, 4)
+
+    def test_incomplete_patches_get_path_only_explanations(self):
+        valid = dict(entry("shipping.go"), additions=1, deletions=1,
+                     patch="@@ -3 +3 @@\n- return private >= 50\n+ return private > 50")
+        for item in (dict(valid, truncated=True), dict(valid, additions=2), dict(valid, patch=None),
+                     dict(valid, patch="x" * 65537), dict(valid, patch=valid["patch"][:-22])):
+            change = pr_scan._describe(item)
+            self.assertEqual(change["status"], "modified")
+            self.assertNotIn("added", change)
+            self.assertNotIn("line", change)
+            self.assertNotIn("private", json.dumps(change))
+
+    def test_batch_of_deletions_has_a_check_per_path_and_reads_no_blobs(self):
+        event = dict(snapshot(10), base={"sha": "c" * 40})
+        entries = [entry(f"docs/old-{i}.md", "removed") for i in range(10)]
+        get = Mock(side_effect=[event, entries, event])
+        batch = Mock()
+        report = pr_scan.scan(get, 2, read_many=batch, with_context=True)
+        batch.assert_not_called()
+        self.assertEqual(report["removed"], 10)
+        for item in report["files"]:
+            self.assertIn("deleted path", item["change"]["check"])
+
     def test_whole_files_go_to_static_tools_by_blob_id_and_only_labels_keep_original_paths(self):
         files = [entry("folder/spec.PY", "renamed"), entry("nested/app.tsx", "added", "c" * 40),
                  entry("old.js", "removed")]

@@ -7,7 +7,7 @@ import json
 import re
 from pathlib import Path
 
-from . import pr_context, pr_tree, slop_score, verify
+from . import change_explain, pr_context, pr_tree, review_diff, slop_score, verify
 
 MAX_FILES = 512
 MAX_BYTES = 32 * 1024 * 1024
@@ -109,6 +109,38 @@ def _review(name, entry, objects, calls):
     return verify.check_input(name, data, calls)
 
 
+def _patch(name, before, after, objects):
+    """Spend only the unused read budget. A missing diff does not change the verdict."""
+    data = objects.context.get(after["sha"])
+    if after["mode"] not in _REGULAR or data is None:
+        return None
+    previous = None
+    if before is not None:
+        if before["mode"] not in _REGULAR or before["size"] > review_diff.MAX_BLOB:
+            return None
+        previous = objects.read_many([before["sha"]]).get(before["sha"])
+        if previous is None:
+            return None
+    try:
+        old = previous.decode("utf-8") if previous is not None else None
+        return review_diff.unified_patch(old, data.decode("utf-8"), name)
+    except ValueError:
+        return None
+
+
+def _describe(name, before, after, objects):
+    patch = None
+    if after is None:
+        status = "removed"
+    elif (before and before["mode"] in _REGULAR and after["mode"] in _REGULAR
+          and before["sha"] == after["sha"]):
+        status = "mode"
+    else:
+        status = "added" if before is None else "modified"
+        patch = _patch(name, before, after, objects)
+    return dict(status=status, **change_explain.explain(name, status, patch))
+
+
 def compare(base, head):
     same_ref = base == head
     base = _commit(base)
@@ -122,6 +154,10 @@ def compare(base, head):
     calls = verify.ReviewInputs()
     files = [_review(name, new.get(name), objects, calls) for name in changed[:MAX_FILES]]
     context = pr_context.run(objects.get, objects.read_many, head, base, None, files, calls)
+    # Callers and examples must always take priority over optional diff details.
+    for item in files:
+        name = item["file"]
+        item["change"] = _describe(name, old.get(name), new.get(name), objects)
     unscanned = len(changed) - len(files)
     removed = sum(item["status"] == "removed" for item in files)
     missing = sum(item["status"] == "incomplete" for item in files)
@@ -142,13 +178,30 @@ def compare(base, head):
             "incomplete_count": missing, "finding_count": total}
 
 
+def _display_change(label, change, overview=None):
+    location = f' at line {change["line"]}' if "line" in change else ""
+    counts = f' (+{change["added"]}/-{change["removed"]})' if "added" in change else ""
+    if overview and change_explain.repeats_overview(change, overview):
+        print(f'  {label}{counts}')
+        return
+    print(f'  {label}{location}{counts} · {change["summary"]}')
+    print(f'  Suggested check · {change["check"]}')
+
+
 def _display(report):
     print(f'Local comparison · {report["base"][:12]} to {report["head"][:12]} · {report["status"]}')
     for item in report["files"]:
         if item["status"] == "removed":
-            print(f'{json.dumps(item["file"])}  removed  Check remaining callers.')
+            print(f'{json.dumps(item["file"])}  removed')
         else:
             verify.display(item)
+        change = item["change"]
+        _display_change("What changed", change)
+        sections = change.get("sections", [])
+        for index, part in enumerate(sections, 1):
+            _display_change(change_explain.hunk_label(index, part), part, change)
+        if change.get("sections_omitted"):
+            print(f'  Showing {len(sections)} of {change["hunks"]} hunks. Inspect the rest in the diff.')
     context = report["context"]
     for language, counts in [("Python", context), ("TypeScript", context.get("typescript", {}))]:
         if counts.get("eligible") or counts.get("calls"):
@@ -170,8 +223,12 @@ def main(argv=None):
                                      epilog="Requires local SHA-1 Git objects and Git with --no-lazy-fetch.")
     parser.add_argument("--base", required=True, metavar="REV")
     parser.add_argument("--head", required=True, metavar="REV")
+    parser.add_argument("--against", metavar="REV", help="Compare a second PR head against the same base.")
     parser.add_argument("--json", action="store_true", help="Output one report without source excerpts.")
     args = parser.parse_args(argv)
+    if args.against is not None:
+        from . import compare_pair
+        return compare_pair.main(args.base, args.head, args.against, args.json)
     try:
         report = compare(args.base, args.head)
     except _ERRORS:

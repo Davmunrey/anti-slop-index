@@ -6,8 +6,11 @@ from collections import Counter
 from itertools import islice
 from urllib.parse import quote
 
+from .change_explain import hunk_label, is_code, repeats_overview
+
 MARKER = "<!-- anti-slop-review:v1 -->"
 FINDING_LIMIT = 12
+CHANGE_LIMIT = 3
 INCOMPLETE_LIMIT = 4
 PATH_LIMIT = 40
 COMMENT_BYTES = 55_000
@@ -119,6 +122,52 @@ def _suggestions(base, files):
 def _advice(value):
     # Only the verifier's own short explanations belong here. Keep each on one line.
     return quote(value, safe=" .,'\"()/+-=", errors="replace")[:300]
+
+
+def _change_row(base, item, index=None):
+    change = item["change"] if index is None else item["change"]["sections"][index - 1]
+    path = item["file"]
+    label = _location(base, path, change["line"], 1) if "line" in change else f"`{_filename(path)}`"
+    if index is not None:
+        label += f" · `{hunk_label(index, change)}`"
+    counts = f' (+{change["added"]:d}/-{change["removed"]:d})' if "added" in change else ""
+    if index is not None and repeats_overview(change, item["change"]):
+        return f'- {label}{counts}'
+    return f'- {label}{counts} · {_advice(change["summary"])} **Suggested check** {_advice(change["check"])}'
+
+
+def _hunk_rows(base, files):
+    """Keep the per-file overview ahead of the optional detail in the Actions summary."""
+    started = False
+    for item in files:
+        change = item.get("change", {})
+        sections = change.get("sections")
+        if not sections:
+            continue
+        if not started:
+            yield "\n#### Diff hunks\n"
+            started = True
+        for index in range(1, len(sections) + 1):
+            yield _change_row(base, item, index)
+        if change.get("sections_omitted"):
+            yield f'- Showing {len(sections)} of {change["hunks"]:d} hunks. Inspect the rest in the diff.'
+
+
+def _change_preview(base, files):
+    """Prefer a specific code edit over a path-only description."""
+    changes = [item for item in files if "change" in item]
+    if not changes:
+        return []
+
+    def priority(item):
+        return (not is_code(item["file"]), "line" not in item["change"], "added" not in item["change"])
+
+    rows = ["", "#### What changed", ""]
+    for item in sorted(changes, key=priority)[:CHANGE_LIMIT]:
+        rows.append(_change_row(base, item))
+    if len(changes) > CHANGE_LIMIT:
+        rows.extend(["", "See the Actions summary for the remaining changes and suggested checks."])
+    return rows
 
 
 def _inventory(files, budget):
@@ -254,5 +303,10 @@ def render(report, number, repository="Davmunrey/anti-slop-index"):
                    "as a standalone comment in the PR conversation.", "", "— `github-actions[bot]`"])
     if files:
         remaining = COMMENT_BYTES - len("\n".join(rows + footer).encode("utf-8"))
-        rows.extend(_inventory(files, remaining))
+        inventory = _inventory(files, remaining)
+        preview = _change_preview(base, files)
+        # Preserve diagnostics, coverage and the footer even for very long paths.
+        if len("\n".join(rows + preview + inventory + footer).encode("utf-8")) <= COMMENT_BYTES:
+            rows.extend(preview)
+        rows.extend(inventory)
     return "\n".join(rows + footer)

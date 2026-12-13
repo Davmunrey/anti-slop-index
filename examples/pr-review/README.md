@@ -70,6 +70,29 @@ slop-code compare --base "$(git merge-base main HEAD)" --head HEAD --json
 
 Use a previous review SHA as the base to see what the author changed since your last pass. Use the two head SHAs to compare competing PRs. Local edits outside the commits stay out of the report. Exit 1 means findings and 2 means incomplete. Exit 0 includes limited checks. Look for basic file coverage, missing context, deletions and removed examples before approving.
 
+## Compare two pull requests
+
+Install the current code from a trusted copy of this repository with `python3 -m pip install .` for `--against` and the change explanations. Keep the linters and parser from the free shipping example. The older pinned revision above only compares two revisions.
+
+For example, fetch the two GitHub heads into local tracking refs. Replace 12 and 17 with your PR numbers. Select the same starting commit for both proposals. The following example assumes both started from the local `main` commit.
+
+```sh
+git fetch origin pull/12/head:refs/remotes/origin/pr-12 pull/17/head:refs/remotes/origin/pr-17
+slop-code compare --base main --head origin/pr-12 --against origin/pr-17
+```
+
+Check **Changed by both with different results** first. These paths differ in content or file mode between the two proposals. Inspect the two reports to see whether either proposal breaks a caller or contradicts a business example. A shared path alone does not establish a merge conflict. If branches started at different points, unrelated changes since the selected base can also appear.
+
+Use `--json` for both full reports and the path groups. A partial inventory leaves uncertain paths in `unknown`. Findings on either side give exit 1. An incomplete comparison takes priority and gives exit 2. A smaller finding count cannot establish which proposal meets the requirements.
+
+### What changed and how to check it
+
+The local comparator explains each path. The current GitHub scanner previews up to three changes in the PR comment. Open the Actions summary for the remaining paths and individual blocks of edits. Each explanation suggests a check. Only the findings and recorded check counts tell you what the verifier actually found or checked.
+
+For example, a comparison can now exclude equality. Test the value at the threshold and its two neighbors. When the patch changes a function signature, check calls outside the diff. If the checker cannot infer a specific behavior, it suggests a check based on the file type.
+
+A multi-block patch shows up to 32 blocks per file, with omitted counts. Local explanations require a text diff up to 32 KiB and source versions up to 128 KiB and 1,024 lines each. Large or missing patches can still receive file checks. GitHub also limits the size of comments and summaries.
+
 ## Check a call across files
 
 [The price function](checkout/pricing.py) requires a named discount. [Its caller](checkout/__main__.py) passes `discount=150`. Both files pass Ruff even if someone drops the keyword. Python then rejects the call before it can calculate the total.
