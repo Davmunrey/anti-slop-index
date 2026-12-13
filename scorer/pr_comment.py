@@ -115,12 +115,12 @@ def _why_result(report):
             counts.append(f"{other} outside the edited lines")
         if unknown:
             counts.append(f"the diff could not place {unknown}")
-        reasons.append("Findings block this check (" + ", ".join(counts) + ").")
+        reasons.append("Findings require review (" + ", ".join(counts) + ").")
     if needs_review(report) and (not scopes or report["unscanned"] or report.get("context", {}).get("error")
                                  or any(item["status"] == "incomplete" for item in files)):
         reasons.append("Required evidence is missing. Complete the scan before relying on it.")
     if any(item.get("advice") for item in files):
-        reasons.append("Suggestions need confirmation and do not block this check.")
+        reasons.append("Suggestions need confirmation before treating them as defects.")
     if report.get("removed") or any(item["status"] == "removed" for item in files):
         reasons.append("Deleted paths need manual review for broken references.")
     if _limited(report):

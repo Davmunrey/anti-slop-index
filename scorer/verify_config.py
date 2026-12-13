@@ -58,7 +58,8 @@ def _json(source, first):
             if _COLON.match(source, pos):
                 if value in objects[-1]:
                     return _issue("json-duplicate-key", *_location(source, match.start(), first),
-                                  "A JSON object repeats a key.", "Keep one value for each key in this object.")
+                                  "A JSON object repeats a key. A reader can silently discard an earlier value.",
+                                  "Keep one value for each key in this object.")
                 objects[-1].add(value)
         elif not lexeme.lstrip("-").isdigit() and not math.isfinite(float(lexeme)):
             return _issue("json-nonfinite-number", *_location(source, match.start(), first),

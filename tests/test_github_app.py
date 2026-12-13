@@ -59,6 +59,10 @@ class App(unittest.TestCase):
         self.assertIn("PR #7", out.getvalue())
         self.assertNotIn("github-actions", out.getvalue())
         self.assertNotIn("Automated check blocked", out.getvalue())
+        self.assertNotIn("block this check", out.getvalue())
+        self.assertIn("**Why this result**", out.getvalue())
+        self.assertIn("**Why it matters**", out.getvalue())
+        self.assertIn("discard an earlier value", out.getvalue())
         with self.assertRaises(app.StaleReview):
             app.inspect(self.job, {"pulls/7": dict(PR, head={"sha": "c" * 40})})
 
