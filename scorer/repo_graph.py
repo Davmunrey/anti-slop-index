@@ -2,6 +2,7 @@
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Map static imports at HEAD across explicitly named local Git checkouts."""
 import argparse
+import ast
 from collections import defaultdict, deque
 import json
 import os
@@ -9,7 +10,7 @@ from pathlib import Path
 import re
 import sys
 
-from . import impact, pr_tree, slop_score, verify_compare
+from . import impact, pr_tree, slop_score, verify_calls, verify_compare
 
 MAX_REPOS = 8
 MAX_NODES = 4096
@@ -101,7 +102,7 @@ def build(repositories, links=()):
 
     tables = _maps(links, roots, nodes)
     remaining, references = MAX_BYTES, MAX_IMPORTS
-    edges, gaps = set(), {}
+    edges, gaps, examples = set(), {}, set()
     for repo, root in roots.items():
         selected = {}
         for path, item in sorted(modules[repo].items()):
@@ -116,8 +117,13 @@ def build(repositories, links=()):
                 gaps[name] = "unreadable blob"
                 continue
             imports = impact._python if path.endswith(".py") else impact._javascript
-            source = source.replace("\r\n", "\n").replace("\r", "\n")
             try:
+                # Check the archived sample without counting its imports as project dependencies.
+                if source.startswith("```") and (sample := verify_calls._fenced_example(path, source.encode())):
+                    ast.parse(sample.decode())
+                    examples.add(name)
+                    continue
+                source = source.replace("\r\n", "\n").replace("\r", "\n")
                 for line, target in imports(path, source, modules[repo], links=tables[repo]):
                     if references == 0:
                         gaps[name] = "reference limit"
@@ -132,8 +138,15 @@ def build(repositories, links=()):
                         edges.add((name, dest, line))
             except (ValueError, SyntaxError, RecursionError, OverflowError):
                 gaps[name] = "parse error"
+    # A caller can precede the target checkout in the scan.
+    for edge in list(edges):
+        if edge[1] in examples:
+            edges.remove(edge)
+            gaps.setdefault(edge[0], "unresolved import")
+    nodes.difference_update(examples)
     return dict(version=1, status="limited" if gaps else "complete", commits=commits, nodes=sorted(nodes),
-                edges=[dict(source=a, target=b, line=n) for a, b, n in sorted(edges)], gaps=gaps)
+                edges=[dict(source=a, target=b, line=n) for a, b, n in sorted(edges)], gaps=gaps,
+                fenced_examples=sorted(examples))
 
 
 def dependents(graph, node):
