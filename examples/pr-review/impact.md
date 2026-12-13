@@ -8,6 +8,14 @@ slop-code compare --base main --head HEAD --impact
 
 Use a checkout with this option installed. The usual verifier requirements still apply. The import scan reads Git objects. It never checks out a revision, imports the project or runs its tests.
 
+## Read the graph in a pull request
+
+When the GitHub workflow pins a scanner with this feature, it also builds the graph during review. It uses the two commit trees already read for related code. It reuses verified files from the call checks and fetches other candidates in batches of up to 20 distinct Git objects. On large changes, call checks get first use of the file and byte budgets. The local and hosted scans can therefore sample different files. The final revision check also covers the graph. The scan does not execute the proposed code.
+
+The comment shows up to three paths. Follow the links from an unchanged file through the import lines to the changed module. A deleted module appears as a label. A rename can leave references to the old path, so check both names. Test candidates come first in the preview when their paths match familiar test names. An import does not prove that a test exercises the changed behavior. Look for an assertion or run a test in a trusted checkout.
+
+The Actions summary lists up to 40 paths. A partial graph shows skipped files, unresolved references and omitted paths. It asks for manual review without turning a possible dependency into a finding. If a tree is unavailable, the repository check reports the error. The automatic graph covers Python, JavaScript and TypeScript, including JSX, TSX and CommonJS. Other languages still receive their usual file checks.
+
 ## Try a two-step dependency
 
 In a disposable Git repository, commit these three files at the root.
@@ -30,7 +38,7 @@ Look at `impact.traces`. One path starts at `fees.ts` and reaches `cart.ts` on l
 
 - `roots` lists changed and deleted Python, JavaScript and TypeScript modules on this page. The scan considers unchanged regular files in the corresponding languages.
 - `eligible` counts those files. `scanned` counts how many the reader processed within its limits. `unresolved` counts uncertain references, including ambiguous targets. A JavaScript file with possible imports outside the opening block adds one uncertainty.
-- `traces` shows one shortest path per reachable file in the scanned graph, starting at the changed module. A shared dependent appears once. The scan visits nearer files first and breaks ties by path within each step. `omitted` counts additional reachable files beyond four hops or 40 displayed paths.
+- `traces` shows one shortest path per reachable file in the scanned graph, starting at the changed module. A shared dependent appears once. The scan visits nearer files first and breaks ties by path within each step. If direct importers fill the list, it keeps up to three paths to test candidates within four steps. `omitted` counts additional reachable files beyond four hops or 40 displayed paths.
 - `limited` flags unresolved references, skipped files, omitted paths or a partial revision. The comparison keeps its own status and exit code. The graph adds context without raising findings.
 - With `--against`, read `left.impact` and `right.impact` separately. An unavailable revision has no graph. With `--page`, check the remaining pages using the same commit IDs.
 

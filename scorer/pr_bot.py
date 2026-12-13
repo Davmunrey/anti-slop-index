@@ -182,6 +182,8 @@ def _summary_rows(report):
         yield "\n#### Suggestions (non-blocking)\n"
         yield from pr_comment._suggestions(base, files)
 
+    yield from pr_comment._impact_rows(base, report.get("impact"))
+
     if any("change" in item for item in files):
         yield "\n#### What changed\n"
         for item in files:

@@ -205,7 +205,7 @@ def _typescript(read, head, base, files, reports, active, result):
                                 limited=loaded < len(unchanged) or len(before) < len(prior))
 
 
-def run(get, read_many, sha, base, deadline, files, calls):
+def run(get, read_many, sha, base, deadline, files, calls, *, on_snapshots=None):
     """Run after changed-file checks. Inputs are Git data, never local paths."""
     result = {"read": 0, "eligible": 0, "calls": 0, "assertions": 0,
               "examples": 0, "removed_examples": 0, "limited": False}
@@ -216,28 +216,45 @@ def run(get, read_many, sha, base, deadline, files, calls):
             raise TimeoutError
         return pr_tree.read_tree(get, commit)
 
+    # Keep verified context only until the last consumer of this snapshot.
+    # A missing read must not start a second series of individual retries.
+    fetched = {}
+    reserved = {}
+    retries = MAX_FALLBACKS
+
+    def fallback(route):
+        nonlocal retries
+        if not retries:
+            raise OSError("Context retry budget exhausted.")
+        retries -= 1
+        return get(route)
+
     def read(entries, *, neighbors=False):
         if not neighbors:
             return pr_tree.read_blobs(get, read_many, entries, deadline)
-        # Keep the original cap on individual requests if batch reads fail.
-        # Each batch still verifies the Git identity of every returned blob.
-        retries = MAX_FALLBACKS
+        # One Git object may back several paths, even in different batches.
+        # Each path still counts towards the selection budget.
+        pending = {pair: name for name, pair in entries.items() if pair not in fetched}
+        groups = iter(pending.items())
+        while group := dict(islice(groups, pr_tree.MAX_PATHS)):
+            blobs = pr_tree.read_blobs(fallback, read_many, {name: pair for pair, name in group.items()}, deadline)
+            fetched.update((pair, blobs.get(name)) for pair, name in group.items())
+        reserved.update(entries)
+        return {name: fetched[pair] for name, pair in entries.items() if fetched[pair] is not None}
 
-        def fallback(route):
-            nonlocal retries
-            if not retries:
-                raise OSError("Context retry budget exhausted.")
-            retries -= 1
-            return get(route)
-
-        found = {}
-        pending = iter(entries.items())
-        while group := dict(islice(pending, pr_tree.MAX_PATHS)):
-            found.update(pr_tree.read_blobs(fallback, read_many, group, deadline))
-        return found
+    def read_neighbors(entries):
+        # Completed call checks keep first claim on the budget. The import
+        # scan can reuse their work but cannot claim another full allowance.
+        slots = MAX_NEIGHBORS - len(reserved)
+        budget = NEIGHBOR_BYTES - sum(size for _, size in reserved.values())
+        if slots > 0 and budget >= 0:
+            needed = (name for name in entries if name not in reserved)
+            read(_select(needed, entries, slots, budget), neighbors=True)
+        return {name: fetched[pair] for name, pair in entries.items()
+                if name in reserved and fetched.get(pair) is not None}
 
     previous = head = None
-    if MANIFEST in reports or any(name.endswith(business.SUFFIXES) for name in reports):
+    if on_snapshots is not None or MANIFEST in reports or any(name.endswith(business.SUFFIXES) for name in reports):
         try:
             previous = snapshot(base)
             head = snapshot(sha)
@@ -256,4 +273,6 @@ def run(get, read_many, sha, base, deadline, files, calls):
     active = getattr(calls, "typescript", None)
     if active:
         _typescript(read, head, previous, files, reports, active, result)
+    if on_snapshots is not None:
+        on_snapshots(previous, head, read_neighbors, reserved.keys())
     return result

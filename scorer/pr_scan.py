@@ -8,7 +8,7 @@ from io import StringIO
 import re
 import time
 
-from . import change_explain, verify
+from . import change_explain, impact, verify
 
 _SHA = re.compile(r"[0-9a-f]{40}")
 _HUNK = re.compile(r"@@ -([0-9]{1,9})(?:,([0-9]{1,9}))? \+([0-9]{1,9})(?:,([0-9]{1,9}))? @@(?: .*)?\r?")
@@ -225,6 +225,7 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
     files = []
     removed = 0
     patches = {}
+    renamed = set()
     remaining = 2 * 1024 * 1024
     for entry, data in _changes(get, path, count, read_many, deadline):
         filename = entry["filename"]
@@ -243,6 +244,9 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
                 calls.select_added = None
         if base:
             report["change"] = _describe(entry)
+            previous = entry.get("previous_filename")
+            if entry["status"] == "renamed" and isinstance(previous, str) and previous.endswith(impact.MODULES):
+                renamed.add(previous)
         files.append(report)
         if entry["status"] == "removed":
             continue
@@ -268,8 +272,17 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
     result = {"sha": sha, "files": files, "removed": removed, "unscanned": count - len(files)}
     if base:
         from .pr_context import run
+        roots = {item["file"] for item in files if item["file"].endswith(impact.MODULES)}
+
+        def importers(old, new, read, reserved):
+            names = roots | (renamed - new.keys())
+            graph = impact.review(old, new, names, read, result["unscanned"], reserved)
+            if graph is not None:
+                result["impact"] = graph
+
         result["base"] = base
-        result["context"] = run(get, read_many, sha, base, deadline, files, calls)
+        result["context"] = run(get, read_many, sha, base, deadline, files, calls,
+                                on_snapshots=importers if roots or renamed else None)
         _scope_context(files, patches)
     else:
         calls.finish(files)

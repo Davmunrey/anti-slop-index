@@ -1,0 +1,161 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Follow unchanged importers through the same snapshot reader as a GitHub review."""
+import json
+import unittest
+from unittest.mock import Mock, patch
+
+from test_pr_context import BAD, BASE, CALLER, HEAD, OLD, PATH, POLICY, TEST, Repository
+from test_pr_scan import blob, entry, snapshot
+
+from scorer import impact, pr_context, pr_scan, verify
+from scorer.business import MANIFEST
+
+
+class PullRequestImpact(unittest.TestCase):
+    def review(self, base, head, *, links=(), corrupt=(), withheld=(), context=True):
+        repo = Repository(base, head)
+        before, after = [{item["path"]: item for item in tree["tree"]} for tree in repo.trees.values()]
+        for tree in (before, after):
+            for path in links:
+                if path in tree:
+                    tree[path]["mode"] = "120000"
+        for path in corrupt:
+            # The response has the right size and a valid import, but a different Git identity.
+            oid = after[path]["sha"]
+            repo.blobs[oid] = repo.blobs[oid].replace(b"other", b"price")
+        changes = []
+        for path in sorted(before.keys() | after.keys()):
+            if before.get(path) == after.get(path):
+                continue
+            status = "removed" if path not in after else "added" if path not in before else "modified"
+            changes.append(entry(path, status, (after.get(path) or before[path])["sha"]))
+        event = {**snapshot(len(changes), HEAD), "base": {"sha": BASE}}
+
+        def get(route):
+            if route == "pulls/7":
+                return event
+            if route == "pulls/7/files?per_page=100":
+                return [item for item in changes if item["filename"] not in withheld]
+            if route.startswith("git/blobs/"):
+                sha = route.split("/")[-1]
+                return {**blob(repo.blobs[sha]), "sha": sha}
+            return repo.get(route)
+
+        self.api = Mock(side_effect=get)
+        self.batch = Mock(wraps=repo.many)
+        self.fetched = repo.read
+        with patch.object(verify, "check_python", return_value=[]), patch.object(verify, "check_js", return_value=[]):
+            return pr_scan.scan(self.api, 7, read_many=self.batch, with_context=context)
+
+    def test_python_impact_preserves_contract_and_assertion_evidence(self):
+        old = {PATH: OLD, "src/store/checkout.py": CALLER, "tests/test_store.py": TEST, MANIFEST: POLICY}
+        report = self.review(old, {**old, PATH: BAD})
+        self.assertNotIn("impact", report["context"])
+        self.assertEqual(report["context"]["assertions"], 1)
+        self.assertEqual([x["rule"] for x in report["files"][0]["findings"]], ["LOGIC001", "LOGIC002"])
+        graph = report["impact"]
+        first = [{"file": PATH}, {"file": "src/store/checkout.py", "line": 1}]
+        self.assertEqual(graph["traces"], [first, first + [{"file": "tests/test_store.py", "line": 1}]])
+        self.assertEqual((graph["roots"], graph["scanned"], graph["eligible"]), ([PATH], 2, 2))
+        self.assertFalse(graph["limited"])
+        self.assertNotIn("price + discount", json.dumps(report))
+        for data in (CALLER, TEST):
+            self.assertEqual(self.fetched.count(data), 1)
+
+    def test_typescript_reexport_js_cycle_and_shortest_test_route(self):
+        source = "store/fee.ts"
+        old = {"store/index.ts": b"// public\r\nexport {fee} from './fee.js';",
+               "screen.js": b"import './store/index.ts';\nimport './summary.js';",
+               "summary.js": b"import './screen.js';",
+               "tests/sale.spec.tsx": b"import '../screen.js';\nimport '../store/index.ts';",
+               "unrelated.py": b"pass"}
+        graph = self.review(old, {**old, source: b"export const fee = 399;"})["impact"]
+        first = [{"file": source}, {"file": "store/index.ts", "line": 2}]
+        screen = first + [{"file": "screen.js", "line": 1}]
+        test = first + [{"file": "tests/sale.spec.tsx", "line": 2}]
+        self.assertEqual(graph["traces"], [first, screen, test, screen + [{"file": "summary.js", "line": 1}]])
+        self.assertEqual((graph["scanned"], graph["eligible"], graph["omitted"]), (4, 4, 0))
+        self.assertFalse(graph["limited"])
+
+    def test_removed_commonjs_target_still_reaches_a_test(self):
+        live = {"cart.cjs": b"'use strict';\nconst fee = require('./price.cjs').fee;",
+                "cart.test.cjs": b"require('./cart.cjs');"}
+        removed = b"module.exports = { fee: 99 };"
+        report = self.review({**live, "price.cjs": removed}, live)
+        self.assertEqual(report["removed"], 1)
+        self.assertNotIn(removed, self.fetched)
+        first = [{"file": "price.cjs"}, {"file": "cart.cjs", "line": 2}]
+        self.assertEqual(report["impact"]["traces"], [first, first + [{"file": "cart.test.cjs", "line": 1}]])
+
+    def test_skip_links_and_unverified_blobs_keep_known_edges_and_count_gaps(self):
+        link = b"import './price.js'; // not a real module"
+        old = {"link.js": link, "wrong.js": b"import './other.js';", "lazy.js": b"import(name);",
+               "valid.js": b"import './price.js';"}
+        new = {**old, "price.js": b"export const price = 3;"}
+        graph = self.review(old, new, links=["link.js"], corrupt=["wrong.js"])["impact"]
+        self.assertNotIn(link, self.fetched)
+        self.assertEqual(graph["traces"], [[{"file": "price.js"}, {"file": "valid.js", "line": 1}]])
+        self.assertEqual((graph["eligible"], graph["scanned"], graph["unresolved"]), (3, 2, 1))
+        self.assertTrue(graph["limited"])
+
+    def test_short_file_list_does_not_count_another_change_as_an_unchanged_caller(self):
+        old = {"price.js": b"export const price = 1;", "z.js": b"import './price.js';"}
+        new = {**old, "price.js": b"export const price = 2;", "z.js": b"import './price.js';\n"}
+        report = self.review(old, new, withheld=["z.js"])
+        self.assertEqual(report["unscanned"], 1)
+        graph = report["impact"]
+        self.assertEqual((graph["roots"], graph["eligible"], graph["traces"]), (["price.js"], 0, []))
+        self.assertTrue(graph["limited"])
+
+    def test_no_graph_fetches_for_text_or_a_scan_without_context(self):
+        for path, context in (("notes.md", True), ("price.js", False), ("price.py", False)):
+            with self.subTest(path=path):
+                report = self.review({}, {path: b"pass"}, context=context)
+                self.assertNotIn("impact", report)
+                self.assertEqual(self.api.call_count, 4)
+                self.batch.assert_not_called()
+
+    def test_explicit_rename_keeps_the_deleted_target_and_its_importers(self):
+        consumer = {"cart.js": b"import './old.js';"}
+        code = b"export const price = 3;"
+        repo = Repository({**consumer, "old.js": code}, {**consumer, "price.js": code})
+        event = {**snapshot(1, HEAD), "base": {"sha": BASE}}
+        item = {**entry("price.js", "renamed"), "previous_filename": "old.js"}
+        get = Mock(side_effect=[event, [item], blob(code), *repo.trees.values(), event])
+        with patch.object(verify, "check_js", return_value=[]):
+            graph = pr_scan.scan(get, 7, read_many=repo.many, with_context=True)["impact"]
+        self.assertEqual(graph["roots"], ["old.js", "price.js"])
+        self.assertEqual(graph["traces"], [[{"file": "old.js"}, {"file": "cart.js", "line": 1}]])
+        self.assertIsNone(impact.review({}, {}, {"absent.ts"}, None, 0))
+
+    def test_read_budget_is_shared_and_gaps_are_visible(self):
+        prior = {f"x{i}.js": f"import './lib.js'; // {i}".encode() for i in range(220)}
+        with patch.object(pr_context, "MAX_NEIGHBORS", 120):
+            graph = self.review(prior, {**prior, "lib.js": b"export const fee = 0;"})["impact"]
+        self.assertEqual((graph["scanned"], graph["eligible"]), (120, 220))
+        self.assertEqual(len(self.fetched), 120)
+        self.assertLessEqual(max(len(call.args[0]) for call in self.batch.call_args_list), 20)
+        self.assertTrue(graph["limited"])
+
+    def test_archived_examples_are_parsed_separately_and_invalid_ones_leave_gaps(self):
+        sample = "evals/results/run/dataviz/sample.baseline.1.py"
+        for code, count in ((b"import pricing", 1), (b"def bad(", 0)):
+            base = {sample: b"```python\n" + code + b"\n```"}
+            graph = self.review(base, {**base, "pricing.py": b"price = 7"})["impact"]
+            self.assertEqual((graph["scanned"], graph["traces"]), (count, []))
+            self.assertEqual(graph["limited"], not count)
+
+    def test_many_direct_imports_cannot_hide_transitive_tests_or_reread_identical_blobs(self):
+        old = {f"view{i:02}.js": b"import './fee.js';" for i in range(110)}
+        old.update({f"tests/use{i}.js": b"import '../view98.js';" for i in range(6)})
+        graph = self.review(old, {**old, "fee.js": b"export const fee = 7;"})["impact"]
+        self.assertEqual(len(self.fetched), 2)
+        self.assertEqual((graph["scanned"], len(graph["traces"]), graph["omitted"]), (116, 40, 76))
+        for i in range(3):
+            self.assertIn([{"file": "fee.js"}, {"file": "view98.js", "line": 1},
+                           {"file": f"tests/use{i}.js", "line": 1}], graph["traces"])
+
+    def test_non_regular_root_is_not_a_module(self):
+        report = self.review({}, {"linked.js": b"target"}, links=["linked.js"])
+        self.assertNotIn("impact", report)

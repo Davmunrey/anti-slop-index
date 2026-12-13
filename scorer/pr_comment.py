@@ -7,7 +7,7 @@ from itertools import islice
 from urllib.parse import quote
 
 from . import business
-from .change_explain import hunk_label, is_code, repeats_overview
+from .change_explain import _TEST, hunk_label, is_code, repeats_overview
 
 MARKER = "<!-- anti-slop-review:v1 -->"
 FINDING_LIMIT = 12
@@ -17,6 +17,7 @@ CHANGE_LIMIT = 3
 LEAD_RULES = {"SECRET001", "SECRET002", "SECRET003", "S105", "S106", "S107", "LOGIC001", "LOGIC002"}
 INCOMPLETE_LIMIT = 4
 PATH_LIMIT = 40
+IMPACT_LIMIT = 3
 COMMENT_BYTES = 55_000
 LIMITS = {
     "text": ("Basic text checks", "Verify syntax and meaning manually."),
@@ -133,6 +134,46 @@ def _context_rows(report):
         yield "Duplicate detection reached a limit. See file coverage for affected paths."
     if any(f.get("edge_checks_limited") for f in report["files"]):
         yield "Python boundary checks were limited. Verify the input cases on the affected paths."
+    graph = report.get("impact")
+    if graph:
+        count = len(graph["traces"]) + graph["omitted"]
+        yield (f'**Import impact** · {graph["scanned"]:d}/{graph["eligible"]:d} unchanged files scanned · '
+               f'{_count(len(graph["roots"]), "changed module")} · {_count(count, "potential dependent")}.')
+        if graph["limited"]:
+            skipped = graph["eligible"] - graph["scanned"]
+            yield (f'**Partial import graph.** {_count(skipped, "file")} not scanned · '
+                   f'{_count(graph["unresolved"], "unresolved reference")} · '
+                   f'{_count(graph["omitted"], "trace")} omitted.')
+
+
+def _impact_rows(base, graph, budget=None):
+    """Show import lines at the head. Changed roots may have been deleted."""
+    if not graph or not graph["traces"]:
+        return []
+    traces = graph["traces"]
+
+    def candidate(trace):
+        return bool(_TEST.search(trace[-1]["file"].lower()))
+
+    rows = ["", "#### Unchanged importers", "",
+            "Arrows follow static imports. Test candidates are selected by path. No tests ran here.", ""]
+    limit = len(traces) if budget is None else IMPACT_LIMIT
+    shown = 0
+    for trace in sorted(traces, key=lambda route: not candidate(route))[:limit]:
+        steps = [_location(base, hop["file"], hop["line"], 1) for hop in reversed(trace[1:])]
+        steps.append(f'`{_filename(trace[0]["file"])}`')
+        label = "**Test candidate** · " if candidate(trace) else ""
+        row = "- " + label + " → ".join(steps)
+        # Keep chains intact and reserve room for the omission notice.
+        if budget is not None and len("\n".join(rows + [row]).encode("utf-8")) + 128 > budget:
+            break
+        rows.append(row)
+        shown += 1
+    if shown < len(traces):
+        if not shown:
+            rows = []
+        rows.extend(["", f"Showing {shown} of {len(traces)} import paths. See the Actions summary for details."])
+    return rows
 
 
 def _suggestions(base, files):
@@ -326,7 +367,7 @@ def _answer(report, question, base):
         for item in gaps[:4]:
             yield f"- `{_filename(item['file'])}` · {_checks(item)}"
         if context.get("error") or context.get("limited") or context.get("sampled") or context.get("unparsed") \
-                or context.get("typescript", {}).get("limited"):
+                or context.get("typescript", {}).get("limited") or report.get("impact", {}).get("limited"):
             yield "Related code was only partly checked. Inspect callers and tests in the affected modules."
         yield "These counts describe static review scope. Use your coverage report for executed lines and branches."
 
@@ -344,7 +385,7 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
     levels = Counter(f.get("level") for f in files if f["status"] != "removed")
     context = report.get("context", {})
     limited = (any(levels[level] for level in LIMITS) or context.get("limited")
-               or context.get("typescript", {}).get("limited")
+               or context.get("typescript", {}).get("limited") or report.get("impact", {}).get("limited")
                or any(f.get("calls_limited") or f.get("duplicates_limited") or f.get("edge_checks_limited")
                       for f in files))
     total = sum(len(f["findings"]) for f in files)
@@ -385,6 +426,8 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
         rows.extend(["", "**Manual review required before merging.**", ""])
         if removed:
             rows.append("- **Deletions** · Check for broken links, imports and other references to removed files.")
+        if report.get("impact", {}).get("limited"):
+            rows.append("- **Import gaps** · Check other callers, dynamic imports and aliases before choosing tests.")
         for level, (label, advice) in LIMITS.items():
             if levels[level]:
                 rows.append(f"- **{label}** · {_count(levels[level], 'file')}. {advice}")
@@ -429,6 +472,9 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
     if files:
         remaining = COMMENT_BYTES - len("\n".join(rows + footer).encode("utf-8"))
         inventory = _inventory(files, remaining)
+        space = remaining - len("\n".join(inventory).encode("utf-8")) - 1
+        if space >= 128:
+            rows.extend(_impact_rows(base, report.get("impact"), space))
         preview = _change_preview(base, files)
         # Preserve diagnostics, coverage and the footer even for very long paths.
         if len("\n".join(rows + preview + inventory + footer).encode("utf-8")) <= COMMENT_BYTES:
