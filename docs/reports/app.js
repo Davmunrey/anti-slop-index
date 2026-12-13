@@ -166,10 +166,12 @@ function checkExamples(data) {
   const failures = new Set();
   for (const item of data.files) {
     for (const issue of item.findings) {
-      if (issue.rule === 'LOGIC001' && issue.problem.startsWith('Base example ')) {
-        requireValid(outcomes.get(issue.case) === 'mismatch');
-        failures.add(issue.case);
-      }
+      if (issue.rule !== 'LOGIC001') continue;
+      count(issue.case,64,1);
+      if (issue.problem.startsWith('Proposed example ' + issue.case + ' ')) continue;
+      requireValid(issue.problem.startsWith('Base example ' + issue.case + ' ') &&
+        outcomes.get(issue.case) === 'mismatch');
+      failures.add(issue.case);
     }
   }
   requireValid(checked <= data.context.examples &&

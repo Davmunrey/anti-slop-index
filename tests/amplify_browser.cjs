@@ -166,6 +166,9 @@ async function main() {
     await see('Review changes');
     assert.equal(await page.locator('#examples').textContent(),'');
     assert(!/Page/.test(await page.locator('#revision').innerText()));
+    delete old.files[0].findings[0].case;
+    await upload(old);
+    await see('LOGIC001 · line 5');
     const changed = sample().left;
     changed.files[0].findings[0].problem = 'Proposed example 3 returns the opposite Boolean result.';
     changed.files[0].examples_checked = changed.context.examples = 4;
@@ -255,8 +258,17 @@ async function main() {
       assert.equal(await page.locator('#examples').textContent(),'');
       assert(!/private-file|sensitive-content/.test(await page.locator('body').textContent()));
     };
+    for (const problem of ['Proposed example 2 returns too much.', 'Business example 3 returns too much.']) {
+      changed.files[0].findings[0].problem = problem;
+      await invalid(changed);
+    }
+    changed.files[0].findings[0].case = 65;
+    changed.files[0].findings[0].problem = 'Proposed example 65 returns too much.';
+    await invalid(changed);
     for (const change of [
       r => { r.left.base = 'c'.repeat(40); },
+      r => { r.left.files[0].findings[0].problem = 'Base example 2 returns too much.'; },
+      r => { r.left.files[0].findings[0].problem = 'Base example 30 returns too much.'; },
       r => { r.right.context.base_examples[1].case = 2; },
       r => { r.right.context.base_examples[1].case = 65; },
       r => { r.right.context.base_examples[1].case = 0; },
