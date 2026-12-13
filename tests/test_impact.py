@@ -70,6 +70,38 @@ class Impact(unittest.TestCase):
                                            b + [{"file": "test_api.py", "line": 2}]])
         self.assertIn('"src/shop/cart.py":1', self.cli(plain=True))
 
+    def test_python_search_path_from_a_known_directory_alias(self):
+        prelude = "import sys\nfrom pathlib import Path\nHERE = Path(__file__).resolve().parent\n"
+        self.put("lib/fee.py", "def total(): return 10", (HEAD,))
+        for name, anchor in (("alias", "HERE.parents[2]"), ("direct", "Path(__file__).resolve().parents[3]"),
+                             ("chain", "HERE.parent.parent.parent")):
+            self.put(f"evals/results/{name}/check.py", prelude + f"ROOT = {anchor}\n"
+                     "sys.path.insert(0, str(ROOT / 'lib'))\nfrom fee import total\n")
+        graph = self.cli()["impact"]
+        self.assertEqual(graph["unresolved"], 0)
+        self.assertFalse(graph["limited"])
+        self.assertEqual(graph["traces"], [
+            [dict(file="lib/fee.py"), dict(file=f"evals/results/{name}/check.py", line=6)]
+            for name in ("alias", "chain", "direct")])
+
+    def test_python_alias_parents_stay_within_known_roots(self):
+        path = "evals/results/task/check.py"
+        prefix = "import sys\nfrom pathlib import Path\nHERE = Path(__file__).resolve().parent\n"
+
+        def inspect(anchor, inventory, setup=""):
+            text = prefix + setup + f"sys.path.insert(0, str({anchor} / 'lib'))\nimport fee\n"
+            return [(line, item) for line, item in impact._python(path, text, inventory) if item != ""]
+
+        files = {"lib/fee.py"}
+        self.assertEqual(inspect("HERE.parents[2]", files), [(5, "lib/fee.py")])
+        self.assertEqual(inspect("HERE.parents[2]", files | {"fee.py"}), [(5, None)])
+        for anchor in ("HERE.parents[level]", "HERE.parents[-1]", "HERE.parents[True]", "HERE.parents[3]",
+                       "HERE.parents[2].parent", "HERE.parent.parent.parent.parent", "unknown.parent"):
+            with self.subTest(anchor=anchor):
+                self.assertEqual(inspect(anchor, files), [(4, None)])
+        self.assertEqual(inspect("HERE.parents[2]", files, "HERE = elsewhere()\n"), [(5, None)])
+        self.assertEqual(inspect("ROOT.parent", files, "ROOT = HERE.parents[2]\n"), [(5, None)])
+
     def test_typescript_index_reexports_multiline_and_side_effect_imports(self):
         self.put("store/price.ts", "export const price = 3", (HEAD,))
         self.put("store/index.ts", "'use client';\r\n/* note */ export {price} from './price.js';")

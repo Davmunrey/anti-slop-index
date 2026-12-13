@@ -119,25 +119,33 @@ def _directory(node, path, known):
             return
         folders.append(leaf.value)
         node = node.left
+    levels = 0
+    while isinstance(node, ast.Attribute) and node.attr == "parent":
+        levels += 1
+        node = node.value
+    if (isinstance(node, ast.Subscript) and isinstance(node.value, ast.Attribute)
+            and node.value.attr == "parents" and isinstance(node.slice, ast.Constant)
+            and type(node.slice.value) is int and node.slice.value >= 0):
+        levels += 1 + node.slice.value
+        node = node.value.value
+
+    # An alias may already point at the repository root. Count from its
+    # actual depth, not the depth of the file that assigned it.
     if isinstance(node, ast.Name):
         root = known.get(node.id)
-    else:
-        levels = 0
-        while isinstance(node, ast.Attribute) and node.attr == "parent":
-            levels += 1
-            node = node.value
-        if (isinstance(node, ast.Subscript) and isinstance(node.value, ast.Attribute)
-                and node.value.attr == "parents" and isinstance(node.slice, ast.Constant)
-                and type(node.slice.value) is int):
-            levels += 1 + node.slice.value
-            node = node.value.value
-        if not 0 < levels <= len(path.split("/")) or ast.unparse(node) not in (
-                "Path(__file__)", "Path(__file__).resolve()"):
+        if root is None:
             return
-        root = "/".join(path.split("/")[:-levels])
-    if root is not None:
-        name = posixpath.join(root, *reversed(folders))
-        return name if len(name) <= 4096 else None
+    elif levels and ast.unparse(node) in ("Path(__file__)", "Path(__file__).resolve()"):
+        root = path
+    else:
+        return
+    if levels:
+        parts = root.split("/")
+        if not root or levels > len(parts):
+            return
+        root = "/".join(parts[:-levels])
+    name = posixpath.join(root, *reversed(folders))
+    return name if len(name) <= 4096 else None
 
 
 def _import_roots(tree, path):
