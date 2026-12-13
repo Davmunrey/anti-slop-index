@@ -3,6 +3,8 @@
 """Suggest testing a zero total in percentages and a zero step in elapsed averages."""
 import ast
 
+from .verify_calls import _function_declarations
+
 
 def _path(node):
     """Track only parameters and short attribute chains, never subscripts or calls."""
@@ -31,6 +33,42 @@ def _elapsed(node):
                 and _path(end.func) and _path(start))
 
 
+def _guard_alias(binding, stmt):
+    """Match one local alias followed immediately by an assertion or an early exit."""
+    if not (isinstance(binding, ast.Assign) and len(binding.targets) == 1
+            and isinstance(binding.targets[0], ast.Name)):
+        return ()
+    if isinstance(stmt, ast.If) and isinstance(stmt.body[0], (ast.Return, ast.Raise)) and not stmt.orelse:
+        passed = False
+    elif isinstance(stmt, ast.Assert):
+        passed = True
+    else:
+        return ()
+    # Walk back from the continuing branch. The test can check either a copy
+    # (count = total) or a flag (ready = total > 0) but never an arbitrary call.
+    for part in (stmt.test, binding.value):
+        node = part
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+            node, passed = node.operand, not passed
+        if isinstance(node, ast.Compare) and len(node.ops) == 1:
+            op = node.ops[0]
+            if not isinstance(op, (ast.Lt, ast.Gt, ast.NotEq, ast.LtE, ast.GtE, ast.Eq)):
+                return ()
+            if passed != isinstance(op, (ast.Lt, ast.Gt, ast.NotEq)):
+                return ()
+            left, right = node.left, node.comparators[0]
+            if isinstance(right, ast.Constant) and right.value == 0:
+                node = left
+            elif isinstance(left, ast.Constant) and left.value == 0:
+                node = right
+            else:
+                return ()
+            passed = True
+        if part is stmt.test and _path(node) != (binding.targets[0].id,):
+            return ()
+    return _path(node) if passed else ()
+
+
 def _ratios(value, inputs, excluded, checked, counters):
     nodes = list(ast.walk(value))
     # Do not speculate about short-circuit evaluation or deferred code.
@@ -51,17 +89,21 @@ def _ratios(value, inputs, excluded, checked, counters):
 
 def inspect_denominators(tree):
     """Inspect straight-line calculations only. An earlier check can make zero impossible."""
-    for fn in ast.walk(tree):
-        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            continue
+    for fn in _function_declarations(tree):
         inputs = {arg.arg for arg in fn.args.posonlyargs + fn.args.args + fn.args.kwonlyargs}
         excluded, checked, counters = set(), set(), set()
-        for stmt in fn.body:
+        for i, stmt in enumerate(fn.body):
             if not isinstance(stmt, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Return, ast.Expr,
                                      ast.Assert, ast.If, ast.Pass)):
                 break
             if isinstance(stmt, (ast.Assign, ast.AnnAssign, ast.Return)) and stmt.value is not None:
-                yield from _ratios(stmt.value, inputs, excluded, checked, counters)
+                # A guard on a copy is local to the next expression. An intervening call
+                # or update could invalidate the value before the division.
+                alias = _guard_alias(fn.body[i - 2], fn.body[i - 1]) if i >= 2 else ()
+                protected = checked
+                if alias and not any(isinstance(n, ast.Call) for n in ast.walk(stmt.value)):
+                    protected = checked | {alias}
+                yield from _ratios(stmt.value, inputs, excluded, protected, counters)
             if isinstance(stmt, ast.Return):
                 break
             if isinstance(stmt, ast.AugAssign) and isinstance(stmt.op, ast.Add):

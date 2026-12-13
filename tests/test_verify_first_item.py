@@ -67,6 +67,20 @@ class FirstItem(unittest.TestCase):
         '''
         self.assertEqual(hits(source), [(3, "text[0]"), (7, "data.rows[i][0]"), (11, "lines[2][0]")])
 
+    def test_alias_guard_must_check_both_levels_and_the_right_entry(self):
+        for condition, expected in [
+                ("not copy or not copy[0]", []),
+                ("len(copy) == 0 or len(copy[0]) == 0", []),
+                ("not copy", [(4, "row[0][0]")]),
+                ("not copy or not copy[1]", [(4, "row[0][0]")]),
+                ("not copy or copy[0]", [(4, "row[0][0]")]),
+                ("not copy and not copy[0]", [(4, "row[0][0]")]),
+                ("not copy or not other[0]", [(4, "row[0][0]")])]:
+            with self.subTest(condition=condition):
+                source = ("def test(row, other):\n    copy = row\n"
+                          f"    if {condition}: return False\n    return row[0][0].isdigit()")
+                self.assertEqual(hits(source), expected)
+
     def test_ignore_guards_rebinding_and_arbitrary_indexing(self):
         for body in [
                 "return text and text[0].isdigit()",
@@ -76,6 +90,8 @@ class FirstItem(unittest.TestCase):
                 "return text[1].isalpha()",
                 "return 'abc'[0].isalpha()",
                 "return lookup()[0].isalpha()",
+                "return False\nreturn text[0].isalpha()",
+                "raise ValueError\nreturn text[0].isalpha()",
                 "return text[i:][0].isalpha()",
                 "return text[field()][0].isalpha()",
                 "return text[0][1].isspace()",
@@ -95,3 +111,10 @@ class FirstItem(unittest.TestCase):
             with self.subTest(body=body):
                 source = "def check(text, i, enabled):\n    " + body.replace("\n", "\n    ")
                 self.assertEqual(hits(source), [])
+
+    def test_length_must_be_the_builtin_for_an_alias_guard(self):
+        body = ("def test(row):\n    copy = row\n"
+                "    if len(copy) == 0 or len(copy[0]) == 0: return False\n"
+                "    return row[0][0].isdigit()")
+        for binding in ("def len(x): return 1", "from metrics import *", "from metrics import length as len"):
+            self.assertEqual(hits(binding + "\n" + body), [(5, "row[0][0]")])

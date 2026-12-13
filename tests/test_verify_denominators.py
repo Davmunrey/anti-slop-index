@@ -73,3 +73,26 @@ class Denominators(unittest.TestCase):
         for expr in ("done", "end - start", "clock(zone) - start", "clock(t=0) - start"):
             with self.subTest(expr=expr):
                 self.assertEqual(lines(f"total += done\nreturn ({expr}) / total"), [])
+
+    def test_guard_via_alias_or_zero_comparison(self):
+        for expr in ("total", "total > 0", "0 < total", "total != 0"):
+            with self.subTest(expr=expr):
+                self.assertEqual(lines(f"ok = {expr}\nif not ok: return 0\nreturn done * 100 / total"), [])
+        self.assertEqual(lines("valid = total.size > 0\nassert valid\nreturn done * 100 / total.size"), [])
+        for condition in ("empty = not total\nif empty: return 0", "valid = total == 0\nif valid: raise ValueError",
+                          "copy = total\nif copy <= 0: return 0", "copy = total\nif copy == 0: return 0"):
+            self.assertEqual(lines(f"{condition}\nreturn done * 100 / total"), [])
+        for condition in ("copy = total\nif copy: return 0", "ready = total > 0\nif ready: return 0",
+                          "copy = total\nif copy is None: return 0", "empty = total == 0\nif not empty: return 0",
+                          "copy = total\nif not copy: pass", "copy = total\nif not done: return 0"):
+            self.assertEqual(lines(f"{condition}\nreturn done * 100 / total"), [4])
+        for other in ("ok = done", "ok = total > -1", "ok = total != 0\nok = True", "ok = total\nok += done"):
+            with self.subTest(other=other):
+                self.assertTrue(lines(f"{other}\nif not ok: return 0\nreturn done * 100 / total"))
+
+    def test_an_alias_guard_expires_on_intervening_statements_or_side_effects(self):
+        self.assertEqual(lines("ok = total != 0\nif not ok: return 0\ntotal += done\nreturn 100 * done / total"), [5])
+        check = "copy = total.size\nif not copy: return 0\n"
+        for update in ("total.clear()", "other = total\nother.size = 0"):
+            self.assertTrue(lines(check + update + "\nreturn 100 * done / total.size"))
+        self.assertEqual(lines(check + "return (total.clear(), 100 * done / total.size)[1]"), [4])

@@ -80,3 +80,36 @@ class PrecisionTests(unittest.TestCase):
         for prefix in ("int = Alias", "isinstance = custom", "from module import *"):
             self.assertEqual(sites(prefix + "\n" + code), [])
         self.assertEqual(sites("def f(x: int):\n    while x:\n        if x % 2 == 0: x /= 2; break"), [])
+
+    def test_exact_integer_interval_and_literal_factor_keep_the_quotient_exact(self):
+        for guard in ("not 1 <= n < 128", "n < 0 or n > 2048", "abs(n) >= 300 or n <= 0",
+                      "n.bit_length() > 53 or n < 0", "n not in range(256)"):
+            for step in ("n /= 3", "n = n / 3"):
+                code = (f"def part(n: int):\n    if {guard}: return 0\n"
+                        f"    while n and n % 3 == 0: {step}\n    return int(n)")
+                self.assertEqual(sites(code), [], code)
+                self.assertEqual(len(sites(code.replace(f"if {guard}: return 0", "pass"))), 1)
+        code = ("def part(n: int):\n"
+                "    while 0 < n <= 9007199254740992 and n % 2 == 0: n /= 2")
+        self.assertEqual(sites(code), [])
+        self.assertEqual(len(sites(code.replace("0992", "0993"))), 1)
+
+    def test_incomplete_guards_shadowing_and_unknown_divisors_still_warn(self):
+        base = ("def part(n: int, other: int):\n"
+                "    if not 0 <= n <= 255: return 0\n"
+                "    while n and n % 2 == 0: n /= 2\n")
+        for test in ("n > 255", "n < 0", "n < 0 or other > 255", "other < 0 or n > 255",
+                     "n < 0 and n > 255", "n < 0 or n.bit_length() > 54", "n <= 0 or n > 99999999999999999",
+                     "n not in range(other)", "n not in range(256, other)", "n not in choices(256)",
+                     "not 0 <= n <= 1e30", "not 0 <= n >= 255", "not 0 <= other <= 255", "not 0 <= n <= True",
+                     "abs(other) > 255 or n < 0", "n < 0 or n.estimate() > 10", "n < 0 or abs(n, 2) > 255"):
+            with self.subTest(test=test):
+                self.assertEqual(len(sites(base.replace("not 0 <= n <= 255", test))), 1)
+        for change in ("pass", "return 0\n    else: pass", "return 0\n    n = other"):
+            sample = base.replace("return 0", change)
+            self.assertEqual(len(sites(sample)), 1, sample)
+        for factor in ("other", "99999999999999999"):
+            sample = base.replace("2 == 0: n /= 2", f"{factor} == 0: n /= {factor}")
+            self.assertEqual(len(sites(sample)), 1, sample)
+        for name, test in (("abs", "abs(n) > 255 or n < 0"), ("range", "n not in range(256)")):
+            self.assertEqual(len(sites(f"{name} = custom\n" + base.replace("not 0 <= n <= 255", test))), 1)

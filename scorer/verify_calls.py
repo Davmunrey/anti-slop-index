@@ -28,6 +28,18 @@ class Call(NamedTuple):
     keywords: tuple
 
 
+def _function_declarations(tree):
+    """Visit earlier class methods before later top-level functions under an advice cap."""
+    pending = [tree]
+    while pending:
+        node = pending.pop()
+        if isinstance(node, _FUNCTIONS):
+            yield node
+        # A declaration can only occur inside a statement, handler or match case.
+        pending.extend(child for child in reversed(list(ast.iter_child_nodes(node)))
+                       if isinstance(child, (ast.stmt, ast.ExceptHandler)) or type(child).__name__ == "match_case")
+
+
 def _bindings(tree):
     """Treat even a potential shadow in a nested scope as ambiguous."""
     counts = Counter()
