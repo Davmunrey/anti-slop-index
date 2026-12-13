@@ -4,8 +4,8 @@ class AntiSlop < Formula
   desc "Review code changes, score drafts and run a team console"
   homepage "https://github.com/Davmunrey/anti-slop-index"
   url "https://github.com/Davmunrey/anti-slop-index.git",
-      revision: "7e836834a131ecd3c325096257037165769cc57d"
-  version "0.13.1"
+      revision: "b9ff267756ab9e65b90d01add03ec8a20c573e9b"
+  version "0.14.0"
   license all_of: ["Apache-2.0", "CC-BY-4.0"]
   head "https://github.com/Davmunrey/anti-slop-index.git", branch: "main"
 
@@ -51,6 +51,9 @@ class AntiSlop < Formula
     assert_match "chat-style", shell_output("#{bin}/slop-score --list-rules")
     assert_match "LOGIC001", shell_output("#{bin}/slop-code cases --id discount-example")
     assert_match "preview", shell_output("#{bin}/slop-code advisories --json")
+    assert_match "--dependents", shell_output("#{bin}/slop-code graph --help")
+    assert_match "--contracts", shell_output("#{bin}/slop-code generate-tests --help")
+    assert_match "--apply", shell_output("#{bin}/slop-code repair --help")
     assert_match "serve", shell_output("#{bin}/slop-console --help")
     %w[index.html console.css console.js mark.svg].each do |asset|
       assert_path_exists libexec/"anti_slop/console"/asset
