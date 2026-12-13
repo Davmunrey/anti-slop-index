@@ -196,6 +196,39 @@ class PullRequestContext(unittest.TestCase):
         self.assertEqual((result["examples"], result["removed_examples"]), (4, 2))
         self.assertEqual(report["findings"][0]["case"], 2)
 
+    def test_imported_provider_is_reached_through_local_invoice_helpers(self):
+        client, supplier = "invoice.py", "shipping.py"
+        source = (b"from shipping import free\n"
+                  b"def fee(n): return 0 if free(n) else 399\n"
+                  b"def invoice(n): return n + fee(n)\n")
+        prices = b"def free(n): return n >= 5000\n"
+        contract = policy({"file": client, "function": "invoice", "args": [5000], "expected": 5000})
+        base = {MANIFEST: contract, client: source, supplier: prices}
+        changed = prices.replace(b">=", b">")
+        for caller in [source, source.replace(b"n + fee(n)", b"n + due(n)") + b"def due(n): return fee(n)\n"]:
+            original = {**base, client: caller}
+            proposal = {**original, supplier: changed}
+            result, (report,) = run(original, proposal, supplier)
+            self.assertEqual(result["base_examples"], [{"case": 1, "result": "mismatch"}])
+            issue, = report["findings"]
+            self.assertEqual((issue["rule"], issue["line"]), ("LOGIC001", 1))
+            self.assertEqual(issue["caller"], {"file": client, "line": 2, "column": 25})
+            fixed, (report,) = run(proposal, original, supplier)
+            self.assertEqual(fixed["base_examples"], [{"case": 1, "result": "match"}])
+            self.assertEqual(report["status"], "passed")
+        # A helper which never receives a call from the contract is irrelevant.
+        untouched = {**base, client: source.replace(b"n + fee(n)", b"n")}
+        result, _ = run(untouched, {**untouched, supplier: changed}, supplier)
+        self.assertNotIn("base_examples", result)
+        for dubious in [source.replace(b"else 399", b"else invoice(n)"),
+                        source.replace(b"free(n)", b"free(n, n)"),
+                        source + b"def fee(n): return 0\n",
+                        source.replace(b"import free", b"import free as list").replace(b"free(n)", b"list(n)")]:
+            original = {**base, client: dubious}
+            result, (report,) = run(original, {**original, supplier: changed}, supplier)
+            self.assertEqual(result["base_examples"], [{"case": 1, "result": "unknown"}])
+            self.assertEqual((report["status"], report["findings"]), ("incomplete", []))
+
     def test_direct_invoice_and_manifest_changes_can_use_unchanged_provider(self):
         client = "checkout.py"
         caller = b"from store.pricing import total\ndef bill(n): return total(n, 100)\n"
@@ -208,10 +241,14 @@ class PullRequestContext(unittest.TestCase):
         result, (report,) = run(base, {**base, client: caller.replace(b"100", b"120")}, client)
         self.assertEqual((result["examples"], report["findings"][0]["line"]), (1, 2))
         self.assertNotIn("caller", report["findings"][0])
+        mixed = (b"from store.pricing import total\ndef bill(n): return total(n, 1) + helper(n)\n"
+                 b"def helper(n): return n")
+        result, (report,) = run(base, {**base, client: mixed}, client)
+        self.assertEqual((result["examples"], report["findings"][0]["rule"]), (1, "LOGIC001"))
         for invalid in [b"from .pricing import total\ndef bill(n): return total(n, 1)",
                         b"from store.pricing import total\ndef bill(n): return",
-                        b"from store.pricing import total\ndef bill(n): return total(n, 1) + helper(n)\n"
-                        b"def helper(n): return n", b"from store.pricing import total\ndef bill("]:
+                        mixed + b"()",
+                        b"from store.pricing import total\ndef bill("]:
             result, (report,) = run(base, {**base, client: invalid}, client)
             self.assertEqual((result["examples"], report["status"]), (0, "incomplete"))
 

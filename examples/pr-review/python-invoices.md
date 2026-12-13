@@ -45,7 +45,7 @@ Expect one finding, `LOGIC001` at line 2 in `shipping.py`. The caller link point
 
 ## What the result covers
 
-PR reviews and local comparisons use verified Git snapshots. The checker follows one named import such as `from .shipping import free as eligible`. It considers packages and modules under the repository root and `src/`. It never imports or runs the project.
+PR reviews and local comparisons use verified Git snapshots. The checker follows one named import such as `from .shipping import free as eligible`. The invoice can call a local helper that uses this import. The checker follows up to eight nested calls and 32 calls per prediction. It considers packages and modules under the repository root and `src/`. It never imports or runs the project.
 
 To attribute a new failure to a supplier, the caller must be unchanged and the same input must have passed in the base revision. Missing or ambiguous suppliers, multiple possible call sites for a failure and pre-existing failures leave the affected check incomplete. One review can read up to 32 distinct supplier blobs totaling 2 MiB. The checker limits repeated predictions to 8 MiB of source.
 

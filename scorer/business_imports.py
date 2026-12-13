@@ -6,6 +6,7 @@ import warnings
 from pathlib import PurePosixPath
 
 from . import business, business_python
+from .verify_binding import signature
 from .verify_calls import _bindings
 
 MAX_FILES = 32
@@ -35,6 +36,23 @@ def _parse(data):
             return None
 
 
+def _reachable(tree, root):
+    """Collect calls across local helpers. Ambiguous definitions stay visible for rejection."""
+    edges = {}
+    for fn in tree.body:
+        if isinstance(fn, ast.FunctionDef):
+            edges.setdefault(fn.name, set()).update(
+                node.func.id for node in ast.walk(fn)
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name))
+    pending, called = [root], set()
+    while pending:
+        for name in edges.get(pending.pop(), ()):
+            if name not in called:
+                called.add(name)
+                pending.append(name)
+    return called
+
+
 class Imports:
     def __init__(self, read, head, base, reports):
         self.read = read
@@ -54,11 +72,11 @@ class Imports:
             data = self.read({path: entry}).get(path)
             parsed = _parse(data) if data else None
             functions = business_python._local_functions(parsed, _bindings(parsed)) if parsed else {}
-            self.cache[entry] = data, frozenset(functions)
+            self.cache[entry] = data, {key: signature(fn.args) for key, fn in functions.items()}
         data, functions = self.cache[entry]
         if name not in functions:
             raise ValueError
-        return data
+        return data, functions[name]
 
     def _predict(self, data, *args, **kwargs):
         self.work -= len(data)
@@ -71,8 +89,7 @@ class Imports:
         tree = _parse(data)
         if tree is None:
             return None
-        calls = {node.func.id for fn in tree.body if isinstance(fn, ast.FunctionDef) and fn.name == function
-                 for node in ast.walk(fn) if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)}
+        calls = _reachable(tree, function)
         imports = [(alias.asname or alias.name, alias.name, _paths(path, node))
                    for node in tree.body if isinstance(node, ast.ImportFrom)
                    for alias in node.names if (alias.asname or alias.name) in calls]
@@ -88,7 +105,7 @@ class Imports:
                 raise ValueError
             local, remote, paths = imports[0]
             provider, = (p for p in paths if p in self.head)
-            if bindings[local] != 1 or provider == path:
+            if bindings[local] != 1 or provider == path or local in ("list", "range"):
                 raise ValueError
             # A caller changed on another review page is not an unchanged consumer.
             if not direct and (self.base.get(path) != self.head[path] or provider != owner
@@ -96,17 +113,16 @@ class Imports:
                 raise ValueError
 
             def evaluate(snapshot):
-                source = self._provider(provider, snapshot, remote)
+                source, parameters = self._provider(provider, snapshot, remote)
                 locations = set()
 
-                def resolve(name, args, kwargs, row, col):
-                    if name != local:
-                        raise ValueError
+                def resolve(args, kwargs, row, col):
                     value, line, column = self._predict(source, remote, args, kwargs)
                     locations.add((line, column, row, col))
                     return value
 
-                result = self._predict(data, function, case["args"], case.get("kwargs", {}), resolver=resolve)
+                result = self._predict(data, function, case["args"], case.get("kwargs", {}),
+                                       imports={local: (parameters, resolve)})
                 return result, locations
 
             (value, line, column), locations = evaluate(self.head)
