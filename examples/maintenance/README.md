@@ -32,6 +32,28 @@ The summary checks recent open public GitHub issues in Anti-Slop, Ruff, Oxc, ast
 
 Anti-Slop reports come first. Next come reports that mention features we use, then unclear matches and reports about other setups. Each entry explains its priority. Check the linked report to confirm the affected version and configuration. The daily artifact keeps all matches from the sample in `bug-reports.json`. Read `reports` for the shortlist and `remaining` for the rest.
 
+## Check a discount in memory
+
+Run these commands from a checkout with the new `--check` option. With Node and Python installed, use `node bin/anti-slop.cjs code` in place of `slop-code` to try the checkout directly.
+
+```sh
+slop-code cases --check --id discount-example
+slop-code cases --check
+slop-code cases --check --language ts --json
+```
+
+The customer should pay 850 cents on a 1,000 cent order with a 150 cent discount. The first command checks the original calculation and its correction. Expect `LOGIC001` on line 2 for addition and no finding for subtraction.
+
+The second command checks all 12 pairs. The third limits the check to TypeScript. The business checker reads the bundled examples in memory. It never runs the sample code, opens project files, contacts a service or starts a linter. Use `verify` for the full check of your own files.
+
+| Exit | Meaning for `cases --check` |
+| --- | --- |
+| 0 | Every original produced the recorded rule on the recorded line. Every correction passed. |
+| 1 | At least one pair differed from the recorded result. |
+| 2 | A check was incomplete, the options were invalid or no business examples matched. An incomplete check takes priority over a mismatch. |
+
+JSON includes the overall `status`, the number of `matched` pairs and each case's `check.original` and `check.corrected` reports. Add `--report` with a single `--id` to include the observed result in a local bug draft.
+
 ## Compare a missed bug with a detected one
 
 ```sh
@@ -41,7 +63,7 @@ slop-code cases --id discount-example
 slop-code cases --id discount-example --report
 ```
 
-Both examples add a discount to the bill. The first lacks an expected result. The second supplies an example in which 1,000 cents minus 150 must give 850. The verifier can now flag the wrong operation. Follow the printed steps in an empty directory to compare both outcomes. The catalog displays recorded results and never executes samples.
+Both examples add a discount to the bill. The first lacks an expected result. The second supplies one. Follow the printed steps in an empty directory to compare both outcomes with the full verifier. Without `--check`, the catalog only displays recorded results.
 
 Filter by `--rule`, `--language` or `--keyword`. Use `--json` for the data, including clean controls that should stay clear. The samples come from the [code review](../../evals/results/2026-12-13-code-review/), [business examples](../../evals/results/2026-12-13-business-examples/) and [language checks](../../evals/results/2026-12-13-multilingual/). A control and a corrected case help check for false alarms.
 

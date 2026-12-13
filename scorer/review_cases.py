@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
-"""Find offline verifier examples, known misses and clean controls. No samples run."""
+"""Explore offline examples or check bundled business contracts without running sample code."""
 import argparse
 import json
 import sys
+
+from . import business
 
 # Wheels do not include evals/. tests/test_review_cases.py checks these small
 # literals against the original fixtures without importing any eval runner.
@@ -164,6 +166,11 @@ def _catalog():
         yield _case(f"{kind}-{ext}", title, "checkout." + ext, source, None, "multilingual")
 
 
+def _expectation(example):
+    inputs = json.dumps(example["args"])[1:-1]
+    return f'Expected {example["function"]}({inputs}) to return {json.dumps(example["expected"])}.'
+
+
 def _detail(case):
     lines = [f'{case["id"]}  {case["language"]}  {case["title"]}']
     if case["rule"]:
@@ -174,9 +181,7 @@ def _detail(case):
         result = "Clean control. Expect no finding (exit 0)."
     lines.append(result)
     if case["example"]:
-        example = case["example"]
-        inputs = json.dumps(example["args"])[1:-1]
-        lines.append(f'Expected {example["function"]}({inputs}) to return {json.dumps(example["expected"])}.')
+        lines.append(_expectation(case["example"]))
         lines.append(f'Compare with slop-code cases --id {case["related"]}')
     lines.extend(["", f'Save as {case["file"]} in an empty directory', case["source"].rstrip()])
     if case["contracts"]:
@@ -190,11 +195,52 @@ def _detail(case):
     return "\n".join(lines)
 
 
+def _check_version(source, examples):
+    report = {"status": "passed", "findings": []}
+    business.apply(report, source.encode(), examples)
+    if report.get("examples_checked") != 1:
+        report["status"] = "incomplete"
+    return report
+
+
+def _check_pair(case):
+    """Compare actual static diagnostics on both versions to the catalog entry."""
+    try:
+        examples = business.parse(json.dumps(case["contracts"]).encode())[case["file"]]
+    except (ValueError, KeyError):
+        examples = []
+    original = _check_version(case["source"], examples)
+    corrected = _check_version(case["corrected"], examples)
+    if original["status"] == "incomplete" or corrected["status"] == "incomplete":
+        status = "incomplete"
+    elif (original["status"] == "findings" and corrected["status"] == "passed" and not corrected["findings"]
+          and [(f["rule"], f["line"]) for f in original["findings"]] == [(case["rule"], case["line"])]):
+        status = "matched"
+    else:
+        status = "mismatch"
+    return {"original": original, "corrected": corrected, "status": status}
+
+
+def _observed(report):
+    if report["status"] == "incomplete":
+        return "incomplete"
+    return ", ".join(f'{f["rule"]} on line {f["line"]}' for f in report["findings"]) or "no findings"
+
+
+def _check_line(case):
+    check = case["check"]
+    return (f'{case["id"]}  {check["status"]}  Original {_observed(check["original"])}'
+            f'  Correction {_observed(check["corrected"])}')
+
+
 def _draft(case):
+    observed = "[Record the exit code and any reported rule and line for each version checked.]"
+    if "check" in case:
+        observed = f'Business contracts only.\nslop-code cases --check --id {case["id"]}\n{_check_line(case)}'
     return ("Local issue draft. Nothing was sent. Remove private data before sharing.\n"
             f"Bug form {_ISSUE}\n\n"
             f"Reference case\n{_detail(case)}\n\n"
-            "What happened\n[Record the exit code and any reported rule and line for each version checked.]\n"
+            f"What happened\n{observed}\n"
             "What you expected\n[Explain the intended behavior and the smallest input that proves it.]\n"
             "Environment\n[Anti-Slop revision, Python, OS, linter and parser versions.]")
 
@@ -228,27 +274,47 @@ def main(argv=None):
     parser.add_argument("--outcome", type=_query, choices=("detected", "missed", "control"))
     parser.add_argument("--rule", type=_query, help="Exact reported rule, e.g. LOGIC001.")
     parser.add_argument("--id", type=_query, help="Show the full sample and reproduction steps.")
+    parser.add_argument("--check", action="store_true",
+                        help="Check both versions of matching LOGIC001 examples in memory. No linters run.")
     parser.add_argument("--report", action="store_true", help="Print a private issue draft for --id.")
     parser.add_argument("--json", action="store_true", help="Print complete matching cases as JSON.")
     try:
         args = parser.parse_args(argv)
         if args.language and args.language not in _LANGUAGES and args.language not in _LANGUAGES.values():
             raise ValueError
-        cases = [case for case in _catalog() if _matches(args, case)]
-        if (args.report and not args.id) or (args.id and not cases):
+        cases = [case for case in _catalog() if _matches(args, case) and (not args.check or case["contracts"])]
+        if (args.report and not args.id) or ((args.id or args.check) and not cases):
             raise ValueError
     except SystemExit as exc:
         return exc.code
     except ValueError:
-        print("Check filters with slop-code cases --help. A report needs one matching --id.", file=sys.stderr)
+        print("Check filters with slop-code cases --help. A report needs one matching --id. "
+              "Use --check with LOGIC001 cases such as --id discount-example.", file=sys.stderr)
         return 2
     data = {"count": len(cases), "cases": cases}
+    code = 0
+    if args.check:
+        for case in cases:
+            case["check"] = _check_pair(case)
+        statuses = [case["check"]["status"] for case in cases]
+        code = 2 if "incomplete" in statuses else 1 if "mismatch" in statuses else 0
+        data.update(scope="business-contracts", status=("matched", "mismatch", "incomplete")[code],
+                    matched=statuses.count("matched"))
     if args.report:
         data["report"] = _draft(cases[0])
     if args.json:
         print(json.dumps(data))
     elif args.report:
         print(data["report"])
+    elif args.check:
+        print(f'{data["matched"]}/{data["count"]} pairs matched. Business contracts only. '
+              'No linters or sample code ran.')
+        for case in cases:
+            print(_check_line(case))
+        if args.id:
+            print(_expectation(cases[0]["example"]))
+            print("Original\n" + cases[0]["source"].rstrip())
+            print("Correction\n" + cases[0]["corrected"].rstrip())
     elif args.id:
         print(_detail(cases[0]))
     else:
@@ -257,4 +323,5 @@ def main(argv=None):
             print(f'{row["id"]:22} {row["language"]:10} {row["outcome"]:9} '
                   f'{row["rule"] or "-":23} {row["title"]}')
         print("Use --id ID for reproduction steps. Add --report to draft a bug report.")
-    return 0
+        print("Try slop-code cases --check to compare both versions of the business examples.")
+    return code
