@@ -1,0 +1,608 @@
+[
+  {
+    "id": "js-final-001",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type CountCallback = (err: Error | null, count?: number) => void;\n\nexport function reportCount(error: Error | null, rows: string[], cb: CountCallback) {\n  const count = rows.length;\n  if (error) {\n    cb(error);\n  }\n  cb(null, count);\n}\n",
+    "fix": "type CountCallback = (err: Error | null, count?: number) => void;\n\nexport function reportCount(error: Error | null, rows: string[], cb: CountCallback) {\n  const count = rows.length;\n  if (error) {\n    return cb(error);\n  }\n  cb(null, count);\n}\n",
+    "lines": [
+      5,
+      6,
+      8
+    ]
+  },
+  {
+    "id": "js-final-002",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function hasLiveMirror(mirrors, ping) {\n  return mirrors.some(async host => (await ping(host)).status === 200);\n}\n",
+    "fix": "export async function hasLiveMirror(mirrors, ping) {\n  for (const host of mirrors) {\n    if ((await ping(host)).status === 200) return true;\n  }\n  return false;\n}\n",
+    "lines": [
+      2
+    ]
+  },
+  {
+    "id": "js-final-003",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function unitPrice(products, sku) {\n  const { priceInCents } = products.find(product => product.sku === sku);\n  return priceInCents / 100;\n}\n",
+    "fix": "export function unitPrice(products, sku) {\n  const product = products.find(product => product.sku === sku);\n  return product ? product.priceInCents / 100 : null;\n}\n",
+    "lines": [
+      2
+    ]
+  },
+  {
+    "id": "js-final-004",
+    "group": "async",
+    "ext": "ts",
+    "original": "type Score = (entry: string) => Promise<number>;\n\nexport async function rankEntries(entries: string[], score: Score): Promise<string[]> {\n  const ranked = entries.slice();\n  ranked.sort(async (a, b) => (await score(b)) - (await score(a)));\n  return ranked;\n}\n",
+    "fix": "type Score = (entry: string) => Promise<number>;\n\nexport async function rankEntries(entries: string[], score: Score): Promise<string[]> {\n  const ranked = await Promise.all(entries.map(async entry => ({\n    entry,\n    score: await score(entry)\n  })));\n  ranked.sort((a, b) => b.score - a.score);\n  return ranked.map(row => row.entry);\n}\n",
+    "lines": [
+      5
+    ]
+  },
+  {
+    "id": "js-final-005",
+    "group": "async",
+    "ext": "ts",
+    "original": "type Transform = (value: string) => Promise<string>;\n\nexport function applyTransforms(value: string, steps: Transform[]) {\n  return steps.reduce(async (previous, transform) => {\n    return transform(await previous);\n  }, Promise.resolve(value));\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-006",
+    "group": "async",
+    "ext": "ts",
+    "original": "export async function containsErrors(load: () => Promise<{ severity: string }[]>) {\n  const entries = await load();\n  return entries.some(entry => entry.severity === 'error');\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-007",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function listFiles(folders, fs) {\n  const files = folders.flatMap(async folder => {\n    return await fs.listFiles(folder);\n  });\n  return [...new Set(files)];\n}\n",
+    "fix": "export async function listFiles(folders, fs) {\n  const lists = await Promise.all(folders.map(folder => fs.listFiles(folder)));\n  return [...new Set(lists.flat())];\n}\n",
+    "lines": [
+      2,
+      3,
+      5
+    ]
+  },
+  {
+    "id": "js-final-008",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function validateEmails(addresses, cb) {\n  addresses.forEach(address => {\n    if (!address.includes('@')) return cb(new Error('Invalid address'));\n  });\n  cb(null);\n}\n",
+    "fix": "export function validateEmails(addresses, cb) {\n  for (const address of addresses) {\n    if (!address.includes('@')) return cb(new Error('Invalid address'));\n  }\n  cb(null);\n}\n",
+    "lines": [
+      2,
+      3,
+      5
+    ]
+  },
+  {
+    "id": "js-final-009",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "export function setStock(items: { code: string; qty: number }[], code: string, qty: number) {\n  const row = items.findIndex(item => item.code === code);\n  if (row >= 0) {\n    items[row].qty = qty;\n  }\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-010",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "export function categoryTotals(categories: string[], tags: string[]): number[] {\n  const counts = categories.map(() => 0);\n  for (const tag of tags) {\n    const bucket = categories.indexOf(tag);\n    counts[bucket] += 1;\n  }\n  return counts;\n}\n",
+    "fix": "export function categoryTotals(categories: string[], tags: string[]): number[] {\n  const counts = categories.map(() => 0);\n  for (const tag of tags) {\n    const bucket = categories.indexOf(tag);\n    if (bucket !== -1) counts[bucket] += 1;\n  }\n  return counts;\n}\n",
+    "lines": [
+      4,
+      5
+    ]
+  },
+  {
+    "id": "js-final-011",
+    "group": "async",
+    "ext": "ts",
+    "original": "type IsVisible = (name: string) => Promise<boolean>;\n\nexport async function publicNames(names: string[], isVisible: IsVisible) {\n  return names.filter(async name => {\n    return await isVisible(name);\n  });\n}\n",
+    "fix": "type IsVisible = (name: string) => Promise<boolean>;\n\nexport async function publicNames(names: string[], isVisible: IsVisible) {\n  const visible = await Promise.all(names.map(name => isVisible(name)));\n  return names.filter((_, i) => visible[i]);\n}\n",
+    "lines": [
+      4,
+      5
+    ]
+  },
+  {
+    "id": "js-final-012",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function readLink(value, callback) {\n  let url;\n  try {\n    url = new URL(value);\n  } catch (err) {\n    callback(err);\n    return;\n  }\n  callback(null, url.hostname);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-013",
+    "group": "async",
+    "ext": "ts",
+    "original": "type Cache = { has: (key: string) => Promise<boolean> };\n\nexport async function cacheMisses(keys: string[], cache: Cache) {\n  const missing = async (key: string) => !(await cache.has(key));\n  return keys.filter(missing);\n}\n",
+    "fix": "type Cache = { has: (key: string) => Promise<boolean> };\n\nexport async function cacheMisses(keys: string[], cache: Cache) {\n  const missing = async (key: string) => !(await cache.has(key));\n  const flags = await Promise.all(keys.map(missing));\n  return keys.filter((_, index) => flags[index]);\n}\n",
+    "lines": [
+      4,
+      5
+    ]
+  },
+  {
+    "id": "js-final-014",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "export function parseHeader(line: string): [string, string] | null {\n  const colon = line.indexOf(':');\n  const field = line.slice(0, colon).trim().toLowerCase();\n  return [field, line.slice(colon + 1).trim()];\n}\n",
+    "fix": "export function parseHeader(line: string): [string, string] | null {\n  const colon = line.indexOf(':');\n  if (colon < 0) return null;\n  const field = line.slice(0, colon).trim().toLowerCase();\n  return [field, line.slice(colon + 1).trim()];\n}\n",
+    "lines": [
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "js-final-015",
+    "group": "async",
+    "ext": "ts",
+    "original": "export async function anyReserved(codes: string[], isReserved: (code: string) => Promise<boolean>) {\n  return codes.some(code => isReserved(code));\n}\n",
+    "fix": "export async function anyReserved(codes: string[], isReserved: (code: string) => Promise<boolean>) {\n  const flags = await Promise.all(codes.map(code => isReserved(code)));\n  return flags.some(Boolean);\n}\n",
+    "lines": [
+      2
+    ]
+  },
+  {
+    "id": "js-final-016",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function resolveInvoice(lookup, invoiceId, done) {\n  return lookup(invoiceId).then(invoice => {\n    if (!invoice) done(new Error('Invoice missing'));\n    done(null, invoice);\n  }, done);\n}\n",
+    "fix": "export function resolveInvoice(lookup, invoiceId, done) {\n  return lookup(invoiceId).then(invoice => {\n    if (!invoice) return done(new Error('Invoice missing'));\n    done(null, invoice);\n  }, done);\n}\n",
+    "lines": [
+      3,
+      4
+    ]
+  },
+  {
+    "id": "js-final-017",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function stripQuery(url) {\n  const query = url.indexOf('?');\n  return query < 0 ? url : url.slice(0, query);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-018",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function describeStatus(code, done) {\n  switch (code) {\n    case 200:\n      done(null, 'ready');\n      break;\n    case 202:\n      done(null, 'pending');\n      break;\n    default:\n      done(new Error('Unexpected status'));\n  }\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-019",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type Result = (error: Error | null, amount?: number) => void;\n\nexport function quoteShipping(cost: number, member: boolean, callback: Result): void {\n  const standard = Math.ceil(cost * 0.1);\n  if (member) {\n    callback(null, 0);\n  }\n  callback(null, standard);\n}\n",
+    "fix": "type Result = (error: Error | null, amount?: number) => void;\n\nexport function quoteShipping(cost: number, member: boolean, callback: Result): void {\n  const standard = Math.ceil(cost * 0.1);\n  if (member) {\n    callback(null, 0);\n    return;\n  }\n  callback(null, standard);\n}\n",
+    "lines": [
+      5,
+      6,
+      8
+    ]
+  },
+  {
+    "id": "js-final-020",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "type Toggle = { key: string; enabled: boolean };\n\nexport function enableFeature(features: Toggle[], key: string): void {\n  const i = features.findIndex(feature => feature.key === key);\n  features[i].enabled = true;\n}\n",
+    "fix": "type Toggle = { key: string; enabled: boolean };\n\nexport function enableFeature(features: Toggle[], key: string): void {\n  const i = features.findIndex(feature => feature.key === key);\n  if (i >= 0) features[i].enabled = true;\n}\n",
+    "lines": [
+      4,
+      5
+    ]
+  },
+  {
+    "id": "js-final-021",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "export function insertTask(queue: string[], task: string, before: string) {\n  const anchor = queue.indexOf(before);\n  queue.splice(anchor === -1 ? queue.length : anchor, 0, task);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-022",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type Finish = (err: Error | null, body?: string) => void;\n\nexport function bridgeRequest(request: Promise<string>, finish: Finish) {\n  return request.then(\n    body => finish(null, body),\n    error => finish(error)\n  );\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-023",
+    "group": "async",
+    "ext": "ts",
+    "original": "export async function activeTeams(ids: number[], check: (id: number) => Promise<boolean>) {\n  const statuses = await Promise.all(ids.map(id => check(id)));\n  return ids.filter((_, index) => statuses[index]);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-024",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "export function regionPort(regions: { id: string; port: number }[], id: string) {\n  const region = regions.find(entry => entry.id === id);\n  if (region === undefined) throw new RangeError('Unknown region');\n  return region.port;\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-025",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function getCaption(tracks, lang) {\n  return tracks.find(track => track.language === lang)?.caption ?? '';\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-026",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function cancelReminder(reminders, key) {\n  const reminder = reminders.find(item => item.key === key);\n  clearTimeout(reminder.timer);\n  reminder.active = false;\n}\n",
+    "fix": "export function cancelReminder(reminders, key) {\n  const reminder = reminders.find(item => item.key === key);\n  if (reminder === undefined) return;\n  clearTimeout(reminder.timer);\n  reminder.active = false;\n}\n",
+    "lines": [
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "js-final-027",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "interface Link { rel: string; href: string }\n\nexport function nextPage(links: Link[]): string | null {\n  return links.find(link => link.rel === 'next').href;\n}\n",
+    "fix": "interface Link { rel: string; href: string }\n\nexport function nextPage(links: Link[]): string | null {\n  return links.find(link => link.rel === 'next')?.href ?? null;\n}\n",
+    "lines": [
+      4
+    ]
+  },
+  {
+    "id": "js-final-028",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type Handler = (error: Error | null, file?: string) => void;\n\nexport function findConfig(files: string[], cb: Handler): void {\n  for (const file of files) {\n    if (file.endsWith('.config')) return cb(null, file);\n  }\n  cb(new Error('Missing config'));\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-029",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type Respond = (err: Error | null, label?: string) => void;\n\nexport function classifySize(bytes: number, done: Respond) {\n  if (bytes < 0) {\n    done(new RangeError('Invalid size'));\n  } else if (bytes === 0) {\n    done(null, 'empty');\n  }\n  done(null, bytes < 1024 ? 'small' : 'large');\n}\n",
+    "fix": "type Respond = (err: Error | null, label?: string) => void;\n\nexport function classifySize(bytes: number, done: Respond) {\n  if (bytes < 0) {\n    return done(new RangeError('Invalid size'));\n  } else if (bytes === 0) {\n    return done(null, 'empty');\n  }\n  done(null, bytes < 1024 ? 'small' : 'large');\n}\n",
+    "lines": [
+      4,
+      5,
+      6,
+      7,
+      9
+    ]
+  },
+  {
+    "id": "js-final-030",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type Completion = (error: Error | null, id?: number) => void;\n\nexport function respond(id: number | undefined, callback: Completion) {\n  if (id === undefined) {\n    callback(new Error('No matching record'));\n  } else {\n    callback(null, id);\n  }\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-031",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type Done = (error: Error | null) => void;\n\nexport function checkQuantities(counts: number[], finish: Done): void {\n  for (const count of counts) {\n    if (count < 0) finish(new RangeError('Negative quantity'));\n  }\n  finish(null);\n}\n",
+    "fix": "type Done = (error: Error | null) => void;\n\nexport function checkQuantities(counts: number[], finish: Done): void {\n  for (const count of counts) {\n    if (count < 0) return finish(new RangeError('Negative quantity'));\n  }\n  finish(null);\n}\n",
+    "lines": [
+      4,
+      5,
+      7
+    ]
+  },
+  {
+    "id": "js-final-032",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type Complete = (err: Error | null, count?: number) => void;\n\nexport function countSelected(flags: boolean[], done: Complete) {\n  let count = 0;\n  flags.forEach(flag => {\n    if (flag) count++;\n  });\n  if (count === 0) return done(new Error('Nothing selected'));\n  done(null, count);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-033",
+    "group": "async",
+    "ext": "ts",
+    "original": "type Slot = { key: string };\ntype CheckLock = (key: string) => Promise<boolean>;\n\nexport async function nextFree(slots: Slot[], locked: CheckLock): Promise<number> {\n  async function available(slot: Slot) {\n    return !(await locked(slot.key));\n  }\n  return slots.findIndex(available);\n}\n",
+    "fix": "type Slot = { key: string };\ntype CheckLock = (key: string) => Promise<boolean>;\n\nexport async function nextFree(slots: Slot[], locked: CheckLock): Promise<number> {\n  async function available(slot: Slot) {\n    return !(await locked(slot.key));\n  }\n  for (let i = 0; i < slots.length; i++) {\n    if (await available(slots[i])) return i;\n  }\n  return -1;\n}\n",
+    "lines": [
+      5,
+      6,
+      8
+    ]
+  },
+  {
+    "id": "js-final-034",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function collectSizes(paths, stat) {\n  let total = 0;\n  paths.forEach(async path => {\n    const info = await stat(path);\n    total += info.size;\n  });\n  return total;\n}\n",
+    "fix": "export async function collectSizes(paths, stat) {\n  let total = 0;\n  for (const path of paths) {\n    const info = await stat(path);\n    total += info.size;\n  }\n  return total;\n}\n",
+    "lines": [
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "js-final-035",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "type Contact = { id: string; name: string };\n\nexport function upsertContact(contacts: Contact[], next: Contact): void {\n  const position = contacts.findIndex(c => c.id === next.id);\n  contacts[position] = next;\n}\n",
+    "fix": "type Contact = { id: string; name: string };\n\nexport function upsertContact(contacts: Contact[], next: Contact): void {\n  const position = contacts.findIndex(c => c.id === next.id);\n  if (position === -1) contacts.push(next);\n  else contacts[position] = next;\n}\n",
+    "lines": [
+      4,
+      5
+    ]
+  },
+  {
+    "id": "js-final-036",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function sortByAge(keys, readAge) {\n  const rows = await Promise.all(keys.map(async key => ({ key, age: await readAge(key) })));\n  return rows.sort((a, b) => a.age - b.age).map(row => row.key);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-037",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function loadPreferences(cache, store, id, callback) {\n  if (cache.has(id)) {\n    callback(null, cache.get(id));\n  }\n  store.fetch(id, (err, preferences) => {\n    callback(err, preferences);\n  });\n}\n",
+    "fix": "export function loadPreferences(cache, store, id, callback) {\n  if (cache.has(id)) {\n    return callback(null, cache.get(id));\n  }\n  store.fetch(id, (err, preferences) => {\n    callback(err, preferences);\n  });\n}\n",
+    "lines": [
+      2,
+      3,
+      5,
+      6
+    ]
+  },
+  {
+    "id": "js-final-038",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function findOrLoad(cache, key, fetchValue, done) {\n  if (cache.has(key)) {\n    done(null, cache.get(key));\n    return;\n  }\n  fetchValue(key, (err, value) => done(err, value));\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-039",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function lookupHandle(users, handle, next) {\n  for (const user of users) {\n    if (user.handle === handle) {\n      next(null, user);\n    }\n  }\n  next(new Error('User not found'));\n}\n",
+    "fix": "export function lookupHandle(users, handle, next) {\n  for (const user of users) {\n    if (user.handle === handle) {\n      return next(null, user);\n    }\n  }\n  next(new Error('User not found'));\n}\n",
+    "lines": [
+      2,
+      3,
+      4,
+      7
+    ]
+  },
+  {
+    "id": "js-final-040",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "export function followingStop(route: readonly string[], stop: string): string | undefined {\n  const offset = route.indexOf(stop);\n  return route[offset + 1];\n}\n",
+    "fix": "export function followingStop(route: readonly string[], stop: string): string | undefined {\n  const offset = route.indexOf(stop);\n  if (offset === -1) return undefined;\n  return route[offset + 1];\n}\n",
+    "lines": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "js-final-041",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type Next = (err: Error | null, ttl?: number) => void;\n\nexport function cacheLifetime(mode: string, next: Next) {\n  switch (mode) {\n    case 'temporary':\n      next(null, 60);\n    case 'normal':\n      return next(null, 3600);\n    default:\n      return next(new Error('Invalid mode'));\n  }\n}\n",
+    "fix": "type Next = (err: Error | null, ttl?: number) => void;\n\nexport function cacheLifetime(mode: string, next: Next) {\n  switch (mode) {\n    case 'temporary':\n      return next(null, 60);\n    case 'normal':\n      return next(null, 3600);\n    default:\n      return next(new Error('Invalid mode'));\n  }\n}\n",
+    "lines": [
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  {
+    "id": "js-final-042",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function publishChunks(chunks, client) {\n  const batch = await client.begin();\n  async function upload(chunk) {\n    await batch.add(chunk.id, chunk.data);\n  }\n  chunks.forEach(upload);\n  return batch.commit();\n}\n",
+    "fix": "export async function publishChunks(chunks, client) {\n  const batch = await client.begin();\n  async function upload(chunk) {\n    await batch.add(chunk.id, chunk.data);\n  }\n  await Promise.all(chunks.map(upload));\n  return batch.commit();\n}\n",
+    "lines": [
+      3,
+      4,
+      6
+    ]
+  },
+  {
+    "id": "js-final-043",
+    "group": "async",
+    "ext": "ts",
+    "original": "interface Batch { id: number; expected: number }\ntype ReadCount = (id: number) => Promise<number>;\n\nexport async function allComplete(batches: Batch[], readCount: ReadCount) {\n  return batches.every(async batch => {\n    const count = await readCount(batch.id);\n    return count >= batch.expected;\n  });\n}\n",
+    "fix": "interface Batch { id: number; expected: number }\ntype ReadCount = (id: number) => Promise<number>;\n\nexport async function allComplete(batches: Batch[], readCount: ReadCount) {\n  for (const batch of batches) {\n    const count = await readCount(batch.id);\n    if (!(count >= batch.expected)) return false;\n  }\n  return true;\n}\n",
+    "lines": [
+      5,
+      6,
+      7
+    ]
+  },
+  {
+    "id": "js-final-044",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function promotePinned(order, pinnedIds) {\n  for (const id of pinnedIds.slice().reverse()) {\n    const current = order.indexOf(id);\n    const [entry] = order.splice(current, 1);\n    order.unshift(entry);\n  }\n}\n",
+    "fix": "export function promotePinned(order, pinnedIds) {\n  for (const id of pinnedIds.slice().reverse()) {\n    const current = order.indexOf(id);\n    if (current < 0) continue;\n    const [entry] = order.splice(current, 1);\n    order.unshift(entry);\n  }\n}\n",
+    "lines": [
+      3,
+      4
+    ]
+  },
+  {
+    "id": "js-final-045",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function defaultProfile(listProfiles) {\n  const profiles = await listProfiles();\n  return profiles.find(profile => profile.isDefault) ?? null;\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-046",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function unsubscribe(subscribers, email) {\n  const pos = subscribers.indexOf(email);\n  subscribers.splice(pos, 1);\n  return true;\n}\n",
+    "fix": "export function unsubscribe(subscribers, email) {\n  const pos = subscribers.indexOf(email);\n  if (pos === -1) return false;\n  subscribers.splice(pos, 1);\n  return true;\n}\n",
+    "lines": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "js-final-047",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function selectWorkspace(workspaces, canRead) {\n  const active = workspaces.filter(w => !w.archived);\n  const match = active.find(async w => await canRead(w.id));\n  return match?.id ?? null;\n}\n",
+    "fix": "export async function selectWorkspace(workspaces, canRead) {\n  const active = workspaces.filter(w => !w.archived);\n  for (const workspace of active) {\n    if (await canRead(workspace.id)) return workspace.id;\n  }\n  return null;\n}\n",
+    "lines": [
+      3,
+      4
+    ]
+  },
+  {
+    "id": "js-final-048",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function insertNotice(sections, notice) {\n  const output = sections.slice();\n  const footer = output.findIndex(section => section.kind === 'footer');\n  output.splice(footer, 0, notice);\n  return output;\n}\n",
+    "fix": "export function insertNotice(sections, notice) {\n  const output = sections.slice();\n  const footer = output.findIndex(section => section.kind === 'footer');\n  output.splice(footer < 0 ? output.length : footer, 0, notice);\n  return output;\n}\n",
+    "lines": [
+      3,
+      4
+    ]
+  },
+  {
+    "id": "js-final-049",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "type Style = { name: string; color: string };\n\nexport function chartColor(styles: Style[], series: string, fallback: Style) {\n  const selected = styles.find(style => style.name === series) ?? fallback;\n  return selected.color;\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-050",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function removeAlias(aliases, alias) {\n  const i = aliases.indexOf(alias);\n  if (i === -1) return [];\n  return aliases.splice(i, 1);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-051",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function decodePayload(raw, callback) {\n  let payload;\n  try {\n    payload = JSON.parse(raw);\n  } catch (error) {\n    callback(error);\n  }\n  callback(null, payload);\n}\n",
+    "fix": "export function decodePayload(raw, callback) {\n  let payload;\n  try {\n    payload = JSON.parse(raw);\n  } catch (error) {\n    return callback(error);\n  }\n  callback(null, payload);\n}\n",
+    "lines": [
+      5,
+      6,
+      8
+    ]
+  },
+  {
+    "id": "js-final-052",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function listAttendees(events, eventId) {\n  const visible = events.filter(event => !event.cancelled);\n  const event = visible.find(item => item.id === eventId);\n  return event.guests.map(guest => guest.displayName);\n}\n",
+    "fix": "export function listAttendees(events, eventId) {\n  const visible = events.filter(event => !event.cancelled);\n  const event = visible.find(item => item.id === eventId);\n  if (!event) return [];\n  return event.guests.map(guest => guest.displayName);\n}\n",
+    "lines": [
+      3,
+      4
+    ]
+  },
+  {
+    "id": "js-final-053",
+    "group": "async",
+    "ext": "js",
+    "original": "export function exportRows(rows, save) {\n  const pending = [];\n  rows.forEach(row => {\n    if (row.dirty) pending.push(save(row));\n  });\n  return Promise.all(pending);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-054",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function parseLimit(input, cb) {\n  const n = Number(input);\n  if (!Number.isInteger(n) || n < 1) return cb(new Error('Invalid limit'));\n  cb(null, n);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-055",
+    "group": "async",
+    "ext": "ts",
+    "original": "export async function everyFileReady(paths: string[], ready: (path: string) => Promise<boolean>) {\n  const checks = paths.map(path => ready(path));\n  return (await Promise.all(checks)).every(result => result);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-056",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function parseLabel(text, done) {\n  if (!text.trim()) done(new Error('Blank label'));\n  done(null, text.trim().toLowerCase());\n}\n",
+    "fix": "export function parseLabel(text, done) {\n  if (!text.trim()) return done(new Error('Blank label'));\n  done(null, text.trim().toLowerCase());\n}\n",
+    "lines": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "js-final-057",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function totalDiscount(lines, offers) {\n  let total = 0;\n  for (const line of lines) {\n    const offer = offers.find(o => o.sku === line.sku);\n    if (!offer) continue;\n    total += offer.amount * line.quantity;\n  }\n  return total;\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js-final-058",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function formatGuests(ids, directory) {\n  const names = ids.map(async id => {\n    return (await directory.lookup(id)).displayName;\n  });\n  return names.join(', ');\n}\n",
+    "fix": "export async function formatGuests(ids, directory) {\n  const names = ids.map(async id => {\n    return (await directory.lookup(id)).displayName;\n  });\n  return (await Promise.all(names)).join(', ');\n}\n",
+    "lines": [
+      2,
+      3,
+      5
+    ]
+  },
+  {
+    "id": "js-final-059",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type WriteDone = (err: Error | null) => void;\ntype Writer = (text: string, callback: WriteDone) => void;\n\nexport function saveDraft(text: string, write: Writer, done: WriteDone) {\n  write(text, error => {\n    if (error !== null) {\n      done(error);\n    }\n    done(null);\n  });\n}\n",
+    "fix": "type WriteDone = (err: Error | null) => void;\ntype Writer = (text: string, callback: WriteDone) => void;\n\nexport function saveDraft(text: string, write: Writer, done: WriteDone) {\n  write(text, error => {\n    if (error !== null) {\n      return done(error);\n    }\n    done(null);\n  });\n}\n",
+    "lines": [
+      6,
+      7,
+      9
+    ]
+  },
+  {
+    "id": "js-final-060",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function readTitles(ids, fetchPost) {\n  const tasks = ids.map(async id => (await fetchPost(id)).title);\n  return Promise.all(tasks);\n}\n",
+    "fix": null,
+    "lines": []
+  }
+]

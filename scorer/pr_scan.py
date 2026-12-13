@@ -235,7 +235,7 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
         else:
             # Scope the selector to this one read, including batch and raw fallbacks.
             # Release the callback before advancing to a different patch.
-            if entry["status"] != "added" and filename.endswith(".py"):
+            if entry["status"] != "added" and filename.lower().endswith(tuple(verify.TOOLS)):
                 calls.select_added = partial(_added_lines, entry)
             try:
                 report = (verify.check_input(filename, data, calls) if data is not None else

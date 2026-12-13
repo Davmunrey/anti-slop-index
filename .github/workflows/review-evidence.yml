@@ -5,6 +5,8 @@ on:
       - .github/workflows/review-evidence.yml
       - evals/results/2026-12-13-humanevalpack/**
       - evals/results/2026-12-13-quixbugs/**
+      - evals/results/2026-12-13-express/**
+      - evals/results/2026-12-13-js-flow/**
       - evals/results/2026-12-13-boundary-control/**
       - scripts/source_catalog.py
       - scorer/verify*.py
@@ -17,6 +19,8 @@ on:
       - scorer/verify*.py
       - evals/results/2026-12-13-humanevalpack/**
       - evals/results/2026-12-13-quixbugs/**
+      - evals/results/2026-12-13-express/**
+      - evals/results/2026-12-13-js-flow/**
       - evals/results/2026-12-13-boundary-control/**
   workflow_dispatch:
 
@@ -58,11 +62,16 @@ jobs:
           git init --bare --quiet "$RUNNER_TEMP/quix.git"
           git -C "$RUNNER_TEMP/quix.git" fetch --no-tags --no-recurse-submodules --depth 1 \
             https://github.com/jkoppel/QuixBugs.git 4257f44b0ff1181dedaedee6a447e133219fcebf
+          git init --bare --quiet "$RUNNER_TEMP/express.git"
+          git -C "$RUNNER_TEMP/express.git" -c http.followRedirects=false fetch --depth 1 --no-tags --no-recurse-submodules \
+            https://github.com/BugsJS/express.git 'refs/tags/Bug-*:refs/tags/Bug-*'
       - name: Compare both sides and report the scope of each check
         run: |
           export PATH="$RUNNER_TEMP/lint/node_modules/.bin:$PATH" ANTI_SLOP_AST=1
           python3 -I evals/results/2026-12-13-humanevalpack/check.py "$RUNNER_TEMP/pack" > "$RUNNER_TEMP/results/external.json"
           python3 -I evals/results/2026-12-13-quixbugs/check.py "$RUNNER_TEMP/quix.git" > "$RUNNER_TEMP/results/quix.json"
+          python3 -I evals/results/2026-12-13-express/check.py "$RUNNER_TEMP/express.git" > "$RUNNER_TEMP/results/express.json"
+          python3 -I evals/results/2026-12-13-js-flow/check.py > "$RUNNER_TEMP/results/js-flow.json"
           python3 -I - "$RUNNER_TEMP/results" >> "$GITHUB_STEP_SUMMARY" <<'PY'
           import json, sys
           from pathlib import Path
@@ -82,6 +91,19 @@ jobs:
               if data["checked"] != data["total"]:
                   raise SystemExit("Incomplete QuixBugs comparison")
           print("\nA candidate is a changed-line signal that disappears on the reference. Verify the cause manually.")
+          express = json.loads((root / "express.json").read_text())["languages"]["JavaScript"]
+          if express["total"] != 27 or express["checked"] != 27:
+              raise SystemExit("Incomplete Express comparison")
+          print("\n## Express\n")
+          print(f"27 pairs checked. {express['candidate_finding']} candidate findings and "
+                f"{express['candidate_advice_only']} candidates from advice alone. "
+                f"{express['reference_edit']} corrections have signals on edited lines.")
+          print("\n## JavaScript and TypeScript suggestions\n")
+          print("|Set|Cause|Matches|Misses|Fixes flagged|Valid controls flagged|")
+          print("|---|---|---:|---:|---:|---:|")
+          for group, rows in json.loads((root / "js-flow.json").read_text()).items():
+              for cause, row in rows.items():
+                  print("|", group, cause, *(len(row[k]) for k in ("hits", "misses", "fixes", "controls")), "", sep="|")
           print("\n## Python suggestions\n")
           print("|Set|Cause|Cases|Matches|Misses|Fixes flagged|Other signals or controls flagged|Incomplete|")
           print("|---|---|---:|---:|---:|---:|---:|---:|")

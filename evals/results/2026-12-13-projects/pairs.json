@@ -1,0 +1,649 @@
+[
+  {
+    "repo": "eslint/eslint",
+    "commit": "6577127f3fd1fb3c2edbc179cb7901994ffcf4ee",
+    "parent": "730fb46b00b2ab6dc1b977b685972d8b6389950a",
+    "path": "lib/rules/prefer-named-capture-group.js",
+    "before": "d5c1f46028e277310e67eddb929a340651b0f8da",
+    "after": "8c1742a1fa75b33c86bb597ac02eaf6a4f866045",
+    "lines": [
+      80
+    ],
+    "cause": "Converting a capture to a noncapturing group can invalidate a numeric backreference.",
+    "test": "tests/lib/rules/prefer-named-capture-group.js"
+  },
+  {
+    "repo": "eslint/eslint",
+    "commit": "2fbb04e9ba3566eb7160cd16c24c7805c0c07e5a",
+    "parent": "aada8abbce6371a87fbc4b21426d7b3eec3f97b2",
+    "path": "lib/rules/constructor-super.js",
+    "before": "2262677d3112bf011ceecdf43f548709bfc75bad",
+    "after": "6d67d0b5af21c88bb4433bc03cedcdd0a6eba4b2",
+    "lines": [
+      447
+    ],
+    "cause": "Counting a returned value as a superclass call can produce a false duplicate call report.",
+    "test": "tests/lib/rules/constructor-super.js"
+  },
+  {
+    "repo": "eslint/eslint",
+    "commit": "3ee1e0c428240313b13bb70177531379dd92ce3a",
+    "parent": "eb0edf1958bbc83d495c672bcc028dc7d285b7e4",
+    "path": "lib/rules/arrow-body-style.js",
+    "before": "8272317b5b0fb805002f70354628c662383c10b9",
+    "after": "9fe4acfb310415fd21c5d2c87376592dfc371139",
+    "lines": [
+      98,
+      99
+    ],
+    "cause": "The arrow body rewrite can absorb a following expression or class member into its result.",
+    "test": "tests/lib/rules/arrow-body-style.js"
+  },
+  {
+    "repo": "eslint/eslint",
+    "commit": "bb05bb18430439b577566b26b3915437e1683d15",
+    "parent": "fe57bdc2c384c888f74a5fd3a0c415758848d107",
+    "path": "lib/rules/capitalized-comments.js",
+    "before": "03b9e076f8522c3b86fe68391472a8b7a0c7105b",
+    "after": "fef6d947f73c430b2f45ec50a2fd7f1d186ec7fb",
+    "lines": [
+      300
+    ],
+    "cause": "A fixed two-character offset misplaces a capitalization edit in HTML-style comments.",
+    "test": "tests/lib/rules/capitalized-comments.js"
+  },
+  {
+    "repo": "eslint/eslint",
+    "commit": "305477f809ca9818d9d2b2c8647a6359b5d2b337",
+    "parent": "0360aa7980be6805660d9d3535e67758176a82ee",
+    "path": "lib/rules/utils/ast-utils.js",
+    "before": "5df588bd85cd8a25ccd86dd67622dd80773020ea",
+    "after": "7bbd70f17f6b6393b7edc3606f69fd0879eadfb1",
+    "lines": [
+      2360,
+      2372
+    ],
+    "cause": "Function-valued class accessors can lose their method name and private classification in diagnostics.",
+    "test": "tests/lib/rules/utils/ast-utils.js"
+  },
+  {
+    "repo": "eslint/eslint",
+    "commit": "87b3e190dcb197971e4dce7741e5b9bbbeeca5a9",
+    "parent": "b171ea54e78584480fed819f703d6d5e76aa0426",
+    "path": "lib/rules/no-unused-vars.js",
+    "before": "09410abba1e59935e2027d73b636548922e0032a",
+    "after": "06a39f279bbfe5bcf00e6d234b402c0e491e8645",
+    "lines": [
+      1788
+    ],
+    "cause": "Removing an unused arrow parameter can consume the separator of the enclosing argument list.",
+    "test": "tests/lib/rules/no-unused-vars.js"
+  },
+  {
+    "repo": "eslint/eslint",
+    "commit": "26d59893aad873e703ddd8f0b9e477c821e2f55e",
+    "parent": "36b6342136e7bbaad7b413d9107d21041fb11593",
+    "path": "lib/rules/no-useless-escape.js",
+    "before": "4a48e318e7059118224dbbd00b2b13c87602116b",
+    "after": "fee6242d9429ce11a5b088fcff896ce0ccb5a3a9",
+    "lines": [
+      348
+    ],
+    "cause": "The diagnostic for an unnecessary escape can display just half of a supplementary Unicode character.",
+    "test": "tests/lib/rules/no-useless-escape.js"
+  },
+  {
+    "repo": "eslint/eslint",
+    "commit": "36b6342136e7bbaad7b413d9107d21041fb11593",
+    "parent": "8f5174c30536b9eef15fad4251d9ed86f6693414",
+    "path": "lib/rules/no-shadow.js",
+    "before": "515d8d9a4166bfee78d6838010bb82d2f959f4d8",
+    "after": "815cf04f9e63a4609201f0ec756ad3faa0a719ec",
+    "lines": [
+      28
+    ],
+    "cause": "The initialization exception for shadowing misses callbacks passed into constructors.",
+    "test": "tests/lib/rules/no-shadow.js"
+  },
+  {
+    "repo": "nodejs/node",
+    "commit": "8e0133010ecf1402fb70e934cab799492ffa5189",
+    "parent": "47471bc8ed7a968d5b00c8d5cea310155a23ed03",
+    "path": "lib/internal/vfs/providers/composable.js",
+    "before": "ea35332d18b195976640db81c411d39a33df1120",
+    "after": "1bed35fb028d1550d762e44ba6ad59ac259822f8",
+    "lines": [
+      43
+    ],
+    "cause": "Looking up directory entry constants in the wrong binding breaks file and directory classification.",
+    "test": "test/parallel/test-vfs-composable-provider.js"
+  },
+  {
+    "repo": "nodejs/node",
+    "commit": "4d8f7d5cc6b571e6f9614cb481e9601115a64c8c",
+    "parent": "d4ccdf2541024f81389049d950008f527edf4415",
+    "path": "lib/net.js",
+    "before": "53240b57b9739769354b96d8ff404cac5d2724bf",
+    "after": "dfaa0693b06f0d57099213a580342c7dab93a452",
+    "lines": [
+      2312,
+      2318
+    ],
+    "cause": "A failed listen attempt leaves an abort listener able to close a later successful retry.",
+    "test": "test/parallel/test-net-server-listen-options-signal.js"
+  },
+  {
+    "repo": "nodejs/node",
+    "commit": "da46d7e2743d33bcbe45ab977ca6fdf167188a5d",
+    "parent": "54be7cdc2b7fef029c63adfd61ca2019771cd1cc",
+    "path": "lib/internal/webstreams/adapters.js",
+    "before": "90f01f0351fb39e066f1faa4f04de163f027caea",
+    "after": "18b086a0645ba655a5973f5fbd8619685a2e356e",
+    "lines": [
+      423
+    ],
+    "cause": "Short circuiting on pending backpressure skips the write that should enqueue the next chunk.",
+    "test": "test/parallel/test-whatwg-webstreams-adapters-to-writablestream.js"
+  },
+  {
+    "repo": "nodejs/node",
+    "commit": "57c5e869b1fe08bcde7dacc810dae0d5211bb27a",
+    "parent": "f33606c12393060c68f75916aab8792f6e0ec5b8",
+    "path": "lib/internal/fs/streams.js",
+    "before": "a2f91bdfc5548f3655faed3db9e0d3666d7167de",
+    "after": "07357f29107f3df53714151fea7e66ab217fe796",
+    "lines": [
+      162,
+      163
+    ],
+    "cause": "A stream constructor retains a file handle and listener before validation that can fail.",
+    "test": "test/parallel/test-fs-promises-file-handle-stream.js"
+  },
+  {
+    "repo": "nodejs/node",
+    "commit": "92d2e0da6d6b166969e1eba45e7efb96e4fb9c55",
+    "parent": "f6e0f90672e6d8bf71bd32183665179f590aded9",
+    "path": "lib/buffer.js",
+    "before": "60876b4d421cd3c2624a8269ca62dbdadb60cae1",
+    "after": "114ea66a3a5eb019a4bb52219118922d68e42e00",
+    "lines": [
+      1206,
+      1243
+    ],
+    "cause": "Defaulting a missing start offset also overwrites the explicit end of the fill range.",
+    "test": "test/parallel/test-buffer-fill.js"
+  },
+  {
+    "repo": "nodejs/node",
+    "commit": "234efd70702e889cf3ad30be34ad0417afca8bdd",
+    "parent": "54268a575576a5a591bba014bf72ae2b19cc94ea",
+    "path": "lib/events.js",
+    "before": "23af6aec7b5ece8ea4dddbb444cf42e95f02cbd9",
+    "after": "68dce58099d42da0ecd3b7226964c57650c2f99f",
+    "lines": [
+      963,
+      964
+    ],
+    "cause": "Selecting the emitter branch first hides the listener limit stored on a hybrid event target.",
+    "test": "test/parallel/test-nodeeventtarget.js"
+  },
+  {
+    "repo": "nodejs/node",
+    "commit": "f0890131725c7cfc491865d25fde2c2a88f43e9a",
+    "parent": "fb0ee38162c32f65070c9a3bdd4d5e814dcc7a0b",
+    "path": "lib/internal/modules/cjs/loader.js",
+    "before": "94d13c47bd5f07661a60646865f638bbda484b71",
+    "after": "0ce49516f9c909d2db9724ea2db282cf9f15b4b3",
+    "lines": [
+      1369
+    ],
+    "cause": "The fast cache path mistakes an unevaluated module placeholder for a circular dependency.",
+    "test": "test/parallel/test-module-cjs-reexport-reimport.mjs"
+  },
+  {
+    "repo": "nodejs/node",
+    "commit": "7ed1ca025672d9a7858deec1c09cc88f16808a97",
+    "parent": "949f252ce85386cbef8a4627358d23c8d8c8446a",
+    "path": "lib/internal/http/client.js",
+    "before": "4e7479d3377ae509a7ec1b7deed13e868b2ba45e",
+    "after": "cc82bc494ae535176ffd68ab99700ffa46799cbd",
+    "lines": [
+      903
+    ],
+    "cause": "An early response detaches drain forwarding while a request writer still needs it.",
+    "test": "test/parallel/test-http-client-drain-after-early-response.js"
+  },
+  {
+    "repo": "vitejs/vite",
+    "commit": "ff9a3d6c526fceb9026e4940d92a97c217ee07b5",
+    "parent": "0151fb81e3202bade6e8b62caeafa195f28150fb",
+    "path": "packages/plugin-legacy/src/index.ts",
+    "before": "e6f6c1c35d0a09d88cd186c5262e6e690ab658ed",
+    "after": "6939b6f131085f0e638687c9bcf0155eceb7ea76",
+    "lines": [
+      281,
+      287
+    ],
+    "cause": "Shared styles targeted one fixed browser even when the legacy bundle needed older CSS prefixes.",
+    "test": "playground/legacy/__tests__/legacy.spec.ts"
+  },
+  {
+    "repo": "vitejs/vite",
+    "commit": "5213600f6b99c1e2c2c27b931a5cbf985e5baf4b",
+    "parent": "24d9285cf0efc6ec3a73eb3a47b64616acc3c1a9",
+    "path": "packages/vite/src/node/server/pluginContainer.ts",
+    "before": "39b094a744daaf5adc55e5355bc989787a851edd",
+    "after": "bb2dbed28410703aa312ab7d8d5835e946e32037",
+    "lines": [
+      496,
+      528,
+      529
+    ],
+    "cause": "When a load hook failed, its error lacked the identifier of the module being loaded.",
+    "test": "packages/vite/src/node/__tests__/plugins/hooks.spec.ts"
+  },
+  {
+    "repo": "vitejs/vite",
+    "commit": "f6409546af8c321e4c70bd8dbe2fa5391a529981",
+    "parent": "61ee1180994bcfe246175e4b3f06bf01d4226770",
+    "path": "packages/vite/src/node/preview.ts",
+    "before": "8fb1505dd80aab67af213d423d1fa61ca0a6356f",
+    "after": "818f973b11184d75078e17667e0480223a76aacd",
+    "lines": [
+      249,
+      298,
+      321
+    ],
+    "cause": "Preview startup propagated a failed hook or port binding without releasing resources already opened.",
+    "test": "packages/vite/src/node/__tests__/plugins/hooks.spec.ts"
+  },
+  {
+    "repo": "vitejs/vite",
+    "commit": "10889fad8973de24900212c2c487de433aa66763",
+    "parent": "fe22a738265a85ca063572b4159a4d4b7c2c125b",
+    "path": "packages/vite/src/node/utils.ts",
+    "before": "df49f3fb43bb43f132497e2500ac03ac63cc1abb",
+    "after": "8dc5f73edde3fab0dd944181a172306204c5c5d1",
+    "lines": [
+      1764,
+      1765,
+      1766
+    ],
+    "cause": "Recursive merging treated each environment as a nested object and replaced entries that should combine.",
+    "test": "packages/vite/src/node/__tests__/config.spec.ts"
+  },
+  {
+    "repo": "vitejs/vite",
+    "commit": "1b34d86d957e80532cb7d43897a1692df2bfc42c",
+    "parent": "e744b67db5356b30d9f6659be8521690a389f67a",
+    "path": "packages/vite/src/node/plugins/css.ts",
+    "before": "d832b972c8c2f4b27ccc2038840dbe4d80de8f21",
+    "after": "b6737153f2d9932e5ac66ba95e5e21f740d7b5a7",
+    "lines": [
+      1086
+    ],
+    "cause": "Combining styles by chunk repeated a shared module when several chunks carried the same stylesheet.",
+    "test": "packages/vite/src/node/__tests__/build.spec.ts"
+  },
+  {
+    "repo": "vitejs/vite",
+    "commit": "24eb35ad15694f1145b405c20a36a265f37a34f7",
+    "parent": "826dcb822394b7e8151f745e61f6748865f96c29",
+    "path": "packages/vite/src/node/plugins/index.ts",
+    "before": "a15dc57a670f0c561648c62cf0c87084d81d3af0",
+    "after": "f48fe74867f76a7b7118d6be5653635ac49a72a8",
+    "lines": [
+      252
+    ],
+    "cause": "Adding plugin context rewrote the original exception message observed by callers.",
+    "test": "packages/vite/src/node/__tests__/plugins/hooks.spec.ts"
+  },
+  {
+    "repo": "vitejs/vite",
+    "commit": "826dcb822394b7e8151f745e61f6748865f96c29",
+    "parent": "d3f45ef78cad514e187123e7d5f6e6e7025a5b9b",
+    "path": "packages/vite/src/node/server/environment.ts",
+    "before": "56cd157150a29491f6faa89fd08846b3fa259a11",
+    "after": "2ccd1c565ca76d2aad8d79faf43bebadd4d66931",
+    "lines": [
+      394
+    ],
+    "cause": "Cleanup accessed a plugin container that might never have been initialized, interrupting shutdown.",
+    "test": "packages/vite/src/node/__tests__/plugins/hooks.spec.ts"
+  },
+  {
+    "repo": "vitejs/vite",
+    "commit": "3567471998e3da315675086f44368e266c9c0e33",
+    "parent": "1a065640083cafe5ae8b981b9bbfb4b0ddf93632",
+    "path": "packages/vite/src/node/utils.ts",
+    "before": "25f9129c66f1af639936f5b1a71695299656fee8",
+    "after": "183cc2a7a114c2866220dd341b5864159d6bddb8",
+    "lines": [
+      744,
+      761,
+      784
+    ],
+    "cause": "Resolving a Windows path could change the spelling of the drive letter and break path equality.",
+    "test": "packages/vite/src/node/__tests__/utils.spec.ts"
+  },
+  {
+    "repo": "angular/angular",
+    "commit": "7fe3866661e562d152f7b6afb34b28d8101fe341",
+    "parent": "2d733bf406ecf058e6f29aaa6fcf46f9eadaa26e",
+    "path": "packages/core/src/resource/resource.ts",
+    "before": "6da1863d885d1b3a1d05379fa96dfda0a6ff0c22",
+    "after": "87448e564374b0356d457c2b8521c9ec9d156e29",
+    "lines": [
+      243
+    ],
+    "cause": "An HTTP resource can send an absent value to a comparator that expects two present values.",
+    "test": "packages/common/http/test/resource_spec.ts"
+  },
+  {
+    "repo": "angular/angular",
+    "commit": "37c7084d1395ddf7a7c5682b5111f1100937cb88",
+    "parent": "4ac926c9aa1da8be77685a675cc84e8f1aa609db",
+    "path": "packages/core/src/reflection/reflection_capabilities.ts",
+    "before": "05eecadbfb22d2211d2c545ed48025e09ec7d494",
+    "after": "0c0de54f555452f4c744588e34f8067b61fd64fe",
+    "lines": [
+      62
+    ],
+    "cause": "Constructor recognition misses delegation that passes a named rest argument to the base class.",
+    "test": "packages/core/test/reflection/reflection_capabilities_spec.ts"
+  },
+  {
+    "repo": "angular/angular",
+    "commit": "0af5e2a2b8b56d7a63557985bb77873e7f95f3f9",
+    "parent": "c0cfaf51f0b71bc94bfdc5b2948e51445e589f39",
+    "path": "packages/core/src/change_detection/scheduling/zoneless_scheduling_impl.ts",
+    "before": "7813432e7bb6c43dca130cdd80d24278f3c28cfc",
+    "after": "4522e505fef6a4712be9693976e92496eb5ca738",
+    "lines": [
+      199
+    ],
+    "cause": "A notification can allocate a trace snapshot after shutdown or when no rendering work remains.",
+    "test": "packages/core/test/acceptance/tracing_spec.ts"
+  },
+  {
+    "repo": "angular/angular",
+    "commit": "a5acd1611ae38a77a61101224fcd2dcea47862cd",
+    "parent": "7bbc1430eeddaf3e65cc22bf22186865e78c800f",
+    "path": "packages/common/src/location/location.ts",
+    "before": "b627394fbafcfe0694869d5d74caba2b61b27b3d",
+    "after": "98cdc950fe7bcdefd5a303491c455b45b85207b7",
+    "lines": [
+      241
+    ],
+    "cause": "Calling one URL listener cleanup twice can remove a different listener.",
+    "test": "packages/common/test/location/location_spec.ts"
+  },
+  {
+    "repo": "angular/angular",
+    "commit": "88ed4f4bfbcf352183f832b11a145293eac842ab",
+    "parent": "f319da0b6bb923251cd7ed12a4938e1c70e91b6d",
+    "path": "packages/core/src/linker/view_container_ref.ts",
+    "before": "9b9fa4802a70d1bc42134943af2bf967ccbae8c1",
+    "after": "45072b81527a1a520c10f61941161e973fd61d8d",
+    "lines": [
+      560,
+      563
+    ],
+    "cause": "Dynamic content can inherit the wrong HTML or SVG namespace when rendered outside the declared host.",
+    "test": "packages/core/test/acceptance/view_container_ref_spec.ts"
+  },
+  {
+    "repo": "angular/angular",
+    "commit": "46c079369f2882588fbf1ed814ff86accd6b8d7d",
+    "parent": "37fba39d56fd05c71b39eaa5ebb3d1760863f1f9",
+    "path": "packages/router/src/navigation_transition.ts",
+    "before": "73bea91e449045d222326482061fed69aba46978",
+    "after": "4363ebac5755dc2283142e8b1ae138e68b0fbe1d",
+    "lines": [
+      748,
+      749
+    ],
+    "cause": "An in-flight navigation exposes a target state before asynchronous resources have finished loading.",
+    "test": "packages/router/test/router_resource_spec.ts"
+  },
+  {
+    "repo": "angular/angular",
+    "commit": "aafc1f4190a20669b89b44d7fe70900e8f552974",
+    "parent": "4ac98e8e8f1f2391cb70953c4f98f9d237fdd768",
+    "path": "packages/forms/src/directives/ng_control.ts",
+    "before": "4dd0bf125faf1a5fd2630328414f7144b2a076df",
+    "after": "febf18de1d4d62520b78ca5555909c576680b6bc",
+    "lines": [
+      99,
+      229
+    ],
+    "cause": "A form reset can invoke its callback before updating the custom control model, losing a same-frame restore.",
+    "test": "packages/forms/signals/test/web/interop.spec.ts"
+  },
+  {
+    "repo": "angular/angular",
+    "commit": "4ac98e8e8f1f2391cb70953c4f98f9d237fdd768",
+    "parent": "b843aac02f00d7d098b92e8c3fd018a01ede3351",
+    "path": "packages/core/src/render3/interfaces/injector.ts",
+    "before": "ff10ad19a0ec8b44811c54b078a2c2deba3aa225",
+    "after": "827c9093c0b5d1187e1ee0dd4e4dd840118e04da",
+    "lines": [
+      74,
+      75
+    ],
+    "cause": "The parent injector index can be truncated when a large template exceeds its bit allocation.",
+    "test": "packages/core/test/acceptance/di_spec.ts"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "commit": "5e01a16bec07abebea8853a1b7c35e94dd0c8486",
+    "parent": "5a0880be80b0c885ec4905e00fb105cb5d88cc5b",
+    "path": "src/vs/sessions/contrib/chat/browser/newSessionTitleBarMenu.ts",
+    "before": "26dca08a5ebaa0dc90fa1dcf95fa896a284b7b2d",
+    "after": "0de42a99bad5cd4b391addd451ed90af1c47a2ed",
+    "lines": [
+      31
+    ],
+    "cause": "An editor window without a layout mode could inherit the main window's new-session button.",
+    "test": "src/vs/sessions/contrib/chat/test/browser/newSessionAction.test.ts"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "commit": "07f8a514cd947d774e8c77664fd2a223d5407878",
+    "parent": "469102559f101f4df8be5ebd10bfe4e893700299",
+    "path": "src/vs/base/browser/ui/menu/menubar.ts",
+    "before": "d8febc7d24858fba289a829d62a6b12139a71ea3",
+    "after": "3a62e5c28a641cacbe44da1e20a17258731b78f3",
+    "lines": [
+      949
+    ],
+    "cause": "A menu could take focus in response to an Alt key event from a different window.",
+    "test": "src/vs/base/test/browser/ui/menu/menubar.test.ts"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "commit": "f3e4640e9f2c2cf9c328c18ebe25b2c63fcab1b1",
+    "parent": "6ca2c60260a8aaf870d698cbdd70a29110257d6d",
+    "path": "src/vs/workbench/contrib/debug/common/debugUtils.ts",
+    "before": "91a2a5e2e58820c7286fba09c18a42c2c108179b",
+    "after": "8404448731aa985e879f6719a618bd122f22f174",
+    "lines": [
+      54
+    ],
+    "cause": "The default debug action could disconnect a session that must stop with its entire group.",
+    "test": "src/vs/workbench/contrib/debug/test/browser/debugUtils.test.ts"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "commit": "6c1cefc1a090a6af7133b880fcff65e92952e7eb",
+    "parent": "5ba70216465f292c5c7de8855f25fc651bb75333",
+    "path": "extensions/markdown-language-features/markdown-editor-src/editor.ts",
+    "before": "f616a774e4f3a929c4c406df603547ac444861d2",
+    "after": "b08f149b426b8d549a779a235c8b67ca852e45f0",
+    "lines": [
+      871
+    ],
+    "cause": "A missing list of insert actions was treated as a request to add a menu item.",
+    "test": "extensions/markdown-language-features/src/test/markdownEditorProvider.test.ts"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "commit": "4c82bc182fa65666bbc53611c1a76d15701819fc",
+    "parent": "4b86d461ef1fa9b0a9f7f33c13cf9dc90453296c",
+    "path": "src/vs/workbench/contrib/notebook/browser/view/renderers/backLayerWebView.ts",
+    "before": "aa5f373a802b16f2147997057553b4a431e85ed3",
+    "after": "4a3e3b116e5a36e298afb5d166a62ea572a607af",
+    "lines": [
+      553
+    ],
+    "cause": "Creating a notebook webview marked it ready before the renderer had confirmed initialization.",
+    "test": "src/vs/workbench/contrib/notebook/test/browser/notebookEditorWidgetWarmup.test.ts"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "commit": "f12e9a35addab4be431b8fafbe5d5cc9caa52fa1",
+    "parent": "a823da07d6d72293f17d1ad20e1722737b650075",
+    "path": "src/vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remoteTroubleshooting.ts",
+    "before": "bc34b3bea009e16e5ddaea1c6d1310e1990e3f53",
+    "after": "c5921af8aae56f4b3dd8e7d5b4558b03c2a5d825",
+    "lines": [
+      194
+    ],
+    "cause": "An automatic retry could replace useful failure details with an ordinary connection progress screen.",
+    "test": "src/vs/workbench/contrib/sessions/providers/remoteAgentHost/test/browser/remoteTroubleshooting.test.ts"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "commit": "93c9a2ac4514e4baff737d885af9c611fa0c249b",
+    "parent": "dfa328bfd13bb297b9e0a07213624ddfd973ab99",
+    "path": "src/vs/editor/browser/controller/mouseTarget.ts",
+    "before": "6e2dd212bc56364107c110ebc9b558c49f0a5de2",
+    "after": "92389e8fb4858f4e6779bf256338496d82b11c05",
+    "lines": [
+      806,
+      807
+    ],
+    "cause": "Pointer hits on inline hints lost the text and target metadata supplied by the editor renderer.",
+    "test": "src/vs/editor/test/browser/controller/mouseTarget.test.ts"
+  },
+  {
+    "repo": "microsoft/vscode",
+    "commit": "c97a29485b5555ad086d21086e34fd34335586e9",
+    "parent": "1d0ef07f9ad236581a646f1ce7da9289deee5fcd",
+    "path": "src/vs/editor/contrib/comment/browser/lineCommentCommand.ts",
+    "before": "9b169645d6bd4014df72312b5d0cc1b40b845a8d",
+    "after": "af4fa47c5a083ada6ca79c14a477b19b69c6f30b",
+    "lines": [
+      166,
+      412
+    ],
+    "cause": "Toggling a line comment could duplicate or remove spacing when the prefix already ended in a space.",
+    "test": "src/vs/editor/contrib/comment/test/browser/lineCommentCommand.test.ts"
+  },
+  {
+    "repo": "vuejs/core",
+    "commit": "374a046fd4445af9ab3a7d573f951344c5b84ac9",
+    "parent": "2fec7d53e6075b00df500c54a60373a27c11cab9",
+    "path": "packages/runtime-core/src/vnode.ts",
+    "before": "b726034e9eefef5130dd2737a319c3c98c533653",
+    "after": "03119ac90580831b6ac2b093e5e6c986a27b89d5",
+    "lines": [
+      591,
+      592
+    ],
+    "cause": "A component created outside the active block has no array position there. Writing its clone at index minus one leaves it out of unmount tracking.",
+    "test": "packages/runtime-core/__tests__/vnode.spec.ts"
+  },
+  {
+    "repo": "vuejs/core",
+    "commit": "597cc5461a1fe6156e97a5ec178d8419246516d4",
+    "parent": "fc6940a2c4ec009d686bc8757fa6829915d02a31",
+    "path": "packages/compiler-core/src/transforms/cacheStatic.ts",
+    "before": "c4d29f71248b28f7e3eb6d196ca1bb80a5fae9da",
+    "after": "e6b67254e1122a2f57f157182b2b801144d333b1",
+    "lines": [
+      117
+    ],
+    "cause": "The compiler skips the cache flag for calls with zero arguments, including the shorthand for a single space. That lets moved list items share stale DOM references.",
+    "test": "packages/compiler-core/__tests__/transforms/cacheStatic.spec.ts"
+  },
+  {
+    "repo": "vuejs/core",
+    "commit": "afa671c4a9d512c3afbd3401ce48e1a624dbadf7",
+    "parent": "1f38f8c620f51c0f275f08dee1c8c13f92a4bb47",
+    "path": "packages/runtime-core/src/components/KeepAlive.ts",
+    "before": "6107ce202114b719a32beaa26fa26dfe9715ee97",
+    "after": "39725816ee91ed02f0992a4478b90ad88bdb0540",
+    "lines": [
+      234
+    ],
+    "cause": "Evicting a pending entry that never reached the cache clears the active component’s retention flags, causing an unrelated component to unmount.",
+    "test": "packages/runtime-core/__tests__/components/KeepAlive.spec.ts"
+  },
+  {
+    "repo": "vuejs/core",
+    "commit": "b26f2a109beb7d7a683656c2dcca012124e583b5",
+    "parent": "c136584b555e95494eb180cc6865c44fc83a40e3",
+    "path": "packages/runtime-dom/src/directives/vOn.ts",
+    "before": "698b32788040f670877ed13dfa9d007a8a8b8476",
+    "after": "019972b92a479640f808f4b78c739a828c9c3f6b",
+    "lines": [
+      120,
+      121
+    ],
+    "cause": "The keyboard filter discards mouse events before the button filter can check left and right modifiers on dynamically named events.",
+    "test": "packages/runtime-dom/__tests__/directives/vOn.spec.ts"
+  },
+  {
+    "repo": "vuejs/core",
+    "commit": "2f2872cfa69c582d31d518e10bbe36b26c070b86",
+    "parent": "1fb9abe23830e11180886ed287cbc3c0defa34d9",
+    "path": "packages/shared/src/domAttrConfig.ts",
+    "before": "13ff480b4619dd644623de84e88459065cfab9a6",
+    "after": "ab8b1c16d7ca838e55004b404c2bf4a5a2a9e6a3",
+    "lines": [
+      156
+    ],
+    "cause": "The server excludes bigint values from renderable attributes even though the browser converts them to strings.",
+    "test": "packages/server-renderer/__tests__/ssrRenderAttrs.spec.ts"
+  },
+  {
+    "repo": "vuejs/core",
+    "commit": "7bccac3849ebd20ffe2d99f67c5224cdd1d6f4ca",
+    "parent": "b62a02c2e21b93fdc805d6209f8a174f264c1f64",
+    "path": "packages/runtime-core/src/hydration.ts",
+    "before": "e1bdada885162e8a0de1f2b2a0154e9b4a2f5cf2",
+    "after": "906d51187eeb623ae8bb88fd7e6a3f7749d18363",
+    "lines": [
+      241
+    ],
+    "cause": "After replacing mismatched static content, hydration discards the next sibling returned by the repair routine and loses its place.",
+    "test": "packages/runtime-core/__tests__/hydration.spec.ts"
+  },
+  {
+    "repo": "vuejs/core",
+    "commit": "b62a02c2e21b93fdc805d6209f8a174f264c1f64",
+    "parent": "0f8bc941937aa1b9c313bc30f5a85ac7ed45999e",
+    "path": "packages/reactivity/src/watch.ts",
+    "before": "64d5cda12653df15e334e03cdce20046ff6b4861",
+    "after": "5315b571883ed3d36cf9401901a2223afe0dee90",
+    "lines": [
+      210
+    ],
+    "cause": "The array collecting multiple watch sources consumes one level of the traversal budget, so changes at the requested depth go unnoticed.",
+    "test": "packages/runtime-core/__tests__/apiWatch.spec.ts"
+  },
+  {
+    "repo": "vuejs/core",
+    "commit": "d71d6be41e4030d424964c6c0a5946babc705c04",
+    "parent": "dd0e8bd33d99f9a584ac4bac0ff1d1eb9edb7f7a",
+    "path": "packages/shared/src/normalizeProp.ts",
+    "before": "1842fca1ccda0fc0a6555d1b421f5e81b7eacd42",
+    "after": "fc67bcbe7dc7dd314a24f38ef947ce775acd9814",
+    "lines": [
+      57
+    ],
+    "cause": "Converting a vendor-prefixed style key from camel case leaves off the initial hyphen required for the CSS property.",
+    "test": "packages/shared/__tests__/normalizeProp.spec.ts"
+  }
+]

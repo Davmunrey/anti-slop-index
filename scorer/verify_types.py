@@ -8,7 +8,8 @@ import warnings
 from collections import Counter
 from pathlib import PurePath
 
-from . import verify_ranges, verify_recursion
+from . import (verify_js_async, verify_js_callbacks, verify_js_lookup, verify_js_numeric, verify_js_variants,
+               verify_ranges, verify_recursion)
 from .verify_calls import MAX_MODULE, _bindings
 
 # A finding names only a known type and a category, never the literal or source.
@@ -318,7 +319,7 @@ def inspect_types(filename, source, *, suggestions=None):
     """Return a label and findings when a parser ran. This is not a full type check."""
     suffix = PurePath(filename).suffix.lower()
     language = _SUFFIX.get(suffix)
-    if suggestions is not None and suffix in (".js", ".jsx", ".mjs", ".cjs") and "function" in source:
+    if suggestions is not None and suffix in (".js", ".jsx", ".mjs", ".cjs"):
         language = "javascript"
     if len(source.encode("utf-8")) > MAX_MODULE:
         return None
@@ -341,13 +342,19 @@ def inspect_types(filename, source, *, suggestions=None):
                   and not (language == "java" and r"\u" in source))
         if suggestions is not None and (language != "java" or guards):
             suggestions.extend(verify_recursion.parsed(root, language))
+        flow = suggestions is not None and language in ("javascript", "typescript", "tsx")
+        if flow:
+            for check in (verify_js_async, verify_js_callbacks, verify_js_lookup, verify_js_numeric, verify_js_variants):
+                suggestions.extend(check.inspect(root, language))
         if language == "javascript":
-            return None  # Oxlint remains the authority for JS coverage.
+            return "Tree-sitter JS flow", []
         label = "Tree-sitter literal returns"
         if language == "php":
             label = "Tree-sitter integer guards"
         elif guards:
             label += " and integer guards"
+        if flow and root.find(kind="call_expression"):
+            label += " and JS flow"
         return label, list(_parsed(root, language, str(filename), guards))
     except (ImportError, OSError, SyntaxError, ValueError, RecursionError, OverflowError):
         return None
