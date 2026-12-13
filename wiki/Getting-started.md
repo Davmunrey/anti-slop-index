@@ -18,7 +18,7 @@ Correction no findings
 
 This file covers one call. Try changing the condition to `held` in the browser. The held seat is protected, but a sold seat becomes available. The [four-state table](https://github.com/Davmunrey/anti-slop-index/blob/main/examples/booking/README.md#check-the-other-seats) shows why the guard needs `sold or held`.
 
-If the command rejects `--replay`, check your source version. The v0.13.1 release lacks this option. If Node cannot find the script, check that your terminal is at the repository root.
+If the command rejects `--replay`, check your source version. Use [v0.14.0](https://github.com/Davmunrey/anti-slop-index/releases/tag/v0.14.0) or later. If Node cannot find the script, check that your terminal is at the repository root.
 
 ## Check a README
 

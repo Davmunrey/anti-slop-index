@@ -70,6 +70,9 @@ jobs:
           "$RUNNER_TEMP/cli/bin/slop-web" show | cmp - scorer/website.md
           "$RUNNER_TEMP/cli/bin/slop-code" cases --id discount-example | grep -q "LOGIC001"
           "$RUNNER_TEMP/cli/bin/slop-code" advisories --json | grep -q '"status": "preview"'
+          "$RUNNER_TEMP/cli/bin/slop-code" graph --help | grep -q -- '--dependents'
+          "$RUNNER_TEMP/cli/bin/slop-code" generate-tests --help | grep -q -- '--contracts'
+          "$RUNNER_TEMP/cli/bin/slop-code" repair --help | grep -q -- '--apply'
           "$RUNNER_TEMP/cli/bin/slop-console" --help | grep -q "start"
           cp docs/console/index.html "bundle/assets/anti-slop-console-demo-$version.html"
           test "$(node -p "require('./package.json').version")" = "$version"
