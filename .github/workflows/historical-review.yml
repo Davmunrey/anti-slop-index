@@ -1,0 +1,61 @@
+name: Historical Python fixes
+on:
+  pull_request:
+    paths:
+      - .github/workflows/historical-review.yml
+      - .github/tools/requirements.txt
+      - evals/results/2026-12-13-review-trial/**
+      - scorer/**
+      - tests/test_historical*.py
+  workflow_dispatch:
+  schedule:
+    - cron: '13 5 * * 4'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: historical-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned linter
+        run: |
+          python3 -m pip install --only-binary=:all: --no-deps ruff==0.17.7
+      - name: Read public histories without a working tree
+        timeout-minutes: 4
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/mirrors"
+          for repo in TheAlgorithms/Python pallets/click pytest-dev/pytest
+          do
+            git -c http.followRedirects=false clone --quiet --bare "https://github.com/$repo.git" "$RUNNER_TEMP/mirrors/${repo#*/}.git"
+          done
+      - name: Compare verified sources as data
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --verify HEAD)" = "$GITHUB_SHA"
+          unset ANTI_SLOP_AST
+          python3 -I evals/results/2026-12-13-review-trial/replay.py \
+            "$RUNNER_TEMP/mirrors" "$RUNNER_TEMP/historical.json" \
+            --commit "$GITHUB_SHA" --ruff-version "$(ruff --version)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Retain the report for the tested checkout
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: historical-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/historical.json
+          retention-days: 30
+          if-no-files-found: error

@@ -36,6 +36,25 @@ diff -u "$sample/result.json" "$work/result.json"
 
 Exit 0 means the runner completed the requested operation. Exit 2 means invalid input or incomplete coverage. A tool can miss every fault on a complete run. The last command shows any difference from the December run. The ordinary unit tests exercise the protocol on invented data without cloning anything.
 
+## Read a fresh CI result
+
+The [historical review workflow](../../../.github/workflows/historical-review.yml) runs on relevant pull requests, every Thursday and on demand. Open the Actions summary to compare today's Anti-Slop and Ruff F runs with the two recorded rows. The JSON artifact identifies the tested checkout by SHA. On a pull request this is the test merge commit. The artifact expires after 30 days.
+
+**Only two defects can earn credit under the frozen mapping.** The current adapter maps F821 to an undefined name. None of its other automatic labels match the remaining eight causes. A score of two says little about those eight behaviors. New diagnostic mappings need their own trial. The controls share Ruff and the historical rows reuse the same files.
+
+The table divides detections by checked originals and target alarms by checked fixes. A pair counts as *detected and clear* only when the original earns credit and the fix has no alarm at the target. An unavailable file earns no verdict. Compare coverage first. The JSON field `same_complete_pairs` compares the two live reviewers on their shared subset. In that field `submitted` means Ruff F.
+
+To reproduce the CI summary, run the three mirror commands above. From a clean checkout with Ruff on PATH, choose a new report path and run the following command.
+
+```sh
+unset ANTI_SLOP_AST
+python3 -I evals/results/2026-12-13-review-trial/replay.py \
+  "$work" "$work/historical.json" --commit "$(git rev-parse --verify HEAD)" \
+  --ruff-version "$(ruff --version)"
+```
+
+[Replay](replay.py) checks the hashes of the manifest, original results and two adapters before reading the snapshots. Ruff reads a private temporary packet of verified text files. The packet is removed after scoring. The workflow retains only the JSON report. Incomplete live results fail the run even when the recorded rows are complete. A complete run has no minimum detection score.
+
 ## Review a packet blind
 
 Give a local reviewer only the text files and the following instructions. Withhold the manifest, this page, Git history and previous results until all decisions are recorded. Freeze the first response per file. Use a second person to classify disputed evidence before revealing the labels.
