@@ -130,6 +130,7 @@ html:has(#preview[open]){overflow:hidden}
 .save h2{font-size:1.27rem;letter-spacing:-.034em;margin:0 0 .25rem}
 .save p{color:var(--label-2);font-size:.97rem}
 .save strong{font-weight:600;color:var(--ink)}
+.save .after-fix a{display:inline-flex;align-items:center;gap:.2rem;min-height:2rem;font-weight:600}
 .after-fix,#playground.is-fixed+.save .before-fix{display:none}
 #playground.is-fixed+.save .after-fix{display:inline}
 #playground[hidden]+.save>div{display:none}

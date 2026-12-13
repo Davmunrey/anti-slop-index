@@ -41,15 +41,21 @@
     get('playground').querySelector('.added i').textContent = fixed ? '2' : '+';
     const chosen = seats.get(selected).kind;
     const result = active.cases[chosen];
-    let open = 0, risks = 0;
+    let open = 0, risks = 0, proposedRisks = 0;
     for (const [id, {button,kind}] of seats) {
       const row = active.cases[kind];
+      button.tabIndex = id === selected ? 0 : -1;
       button.className = row.rule ? 'conflict' : row.actual === 409 ? 'blocked' : '';
       button.setAttribute('aria-pressed',String(id === selected));
       button.setAttribute('aria-label',id+' · '+names[kind]+' · '+status(row.actual));
       if (row.actual === 201) open++;
       if (row.rule) risks++;
+      if (proposal().cases[kind].rule) proposedRisks++;
     }
+    // Keep the summary about the proposal even when previewing the base.
+    const risk = get('proposal-risk');
+    const summary = fixed ? '' : 'The change puts '+proposedRisks+' seats at risk.';
+    if (risk.textContent !== summary) risk.textContent = summary;
     get('open-count').textContent = open+' available';
     const note = get('seat-result');
     note.parentElement.classList.toggle('at-risk',Boolean(result.rule));
@@ -74,6 +80,7 @@
   for (const variant of variants) condition.add(new Option(variant.condition));
   // 0 = free, 1 = held for checkout, 2 = sold. No seat has two owners.
   const layout = ['00220020','20100102','02011000','20000220'];
+  const moves = new Map([['ArrowLeft',[0,-1]], ['ArrowRight',[0,1]], ['ArrowUp',[-1,0]], ['ArrowDown',[1,0]]]);
   for (const [r, row] of layout.entries()) {
     for (const [c, kind] of [...row].entries()) {
       const id = 'ABCD'[r]+(c+1);
@@ -84,6 +91,16 @@
         selected = id;
         showTests(false);
         render();
+      };
+      button.onkeydown = event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !moves.has(event.key)) return;
+        event.preventDefault();
+        const [dy,dx] = moves.get(event.key);
+        const next = seats.get('ABCD'[r+dy]+(c+dx+1));
+        if (next) {
+          next.button.click();
+          next.button.focus();
+        }
       };
       seats.set(id,{button,kind:Number(kind)});
       get('seats').append(button);

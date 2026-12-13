@@ -554,8 +554,8 @@ def build() -> str:
 {asset("playground.html")}
 <section class="save" aria-labelledby="save-title">
 <div aria-live="polite" aria-atomic="true">
-<h2 id="save-title"><span class="before-fix">What should happen to C4?</span><span class="after-fix">All four checks pass.</span></h2>
-<p><span class="before-fix">Another customer is holding it. Choose <strong>Apply fix</strong> to block a second booking.</span><span class="after-fix">The fix protects held seats. Star the repo to keep the example handy.</span></p>
+<h2 id="save-title"><span class="before-fix" id="proposal-risk"></span><span class="after-fix">All four checks pass.</span></h2>
+<p><span class="before-fix">Choose <strong>Apply fix</strong> to block reservations for both sold and held seats.</span><span class="after-fix">Only free seats can be booked. <a href="{review}">Set up PR reviews {arrow}</a></span></p>
 </div>
 <a class="action star" href="{REPO_URL}">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 3.1 6.6 7.1.9-5.2 5.1 1.3 7.1-6.3-3.4-6.3 3.4L7 14.6 1.8 9.5l7.1-.9Z"/></svg>
