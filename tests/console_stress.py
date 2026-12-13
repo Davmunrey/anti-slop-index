@@ -138,6 +138,18 @@ def phase(port, teams, name, clients, cycles):
                 completed_per_second=round(len(latencies) / elapsed, 1), latency_ms=percentiles), saved
 
 
+def exit_status(results):
+    """The cloud launcher captures stdout. Keep failures visible on stderr."""
+    phases = [{"phase": row["phase"], "503": row["responses"].get("503", 0),
+               "disconnected": row["responses"].get("disconnected", 0)}
+              for row in results["phases"]]
+    if results["restart"] and not any(row["disconnected"] or row["503"] for row in phases):
+        return 0
+    summary = {key: results[key] for key in ("stored", "receipts", "restart")}
+    print(json.dumps(dict(summary, phases=phases)), file=sys.stderr)
+    return 1
+
+
 def main():
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "load.sqlite3"
@@ -165,8 +177,7 @@ def main():
             unit = 1024 ** (2 if sys.platform == "darwin" else 1)
             results["process_peak_mib"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / unit, 1)
         print(json.dumps(results, indent=2))
-        return int(observed != expected or any(
-            row["responses"].get("disconnected") or row["responses"].get("503") for row in phases))
+        return exit_status(results)
 
 
 if __name__ == "__main__":
