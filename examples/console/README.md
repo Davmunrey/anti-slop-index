@@ -2,6 +2,17 @@
 
 Import a comparison, check what changed and record the team's decision. The free console runs on your machine or a private server. It never syncs with GitHub, posts comments, approves or merges a PR.
 
+## Start with npx
+
+Run these commands from a trusted directory with Git, Node.js 18 or newer and Python 3.9 or newer. The first command starts the console. Stop it with Ctrl+C. The second shows comparison options.
+
+```sh
+npx --yes github:Davmunrey/anti-slop-index#v0.12.0 start
+npx --yes github:Davmunrey/anti-slop-index#v0.12.0 code compare --help
+```
+
+This fetches the GitHub project directly. Change `#v0.12.0` to `#COMMIT` to the project name to pin a full reviewed commit ID. Use `console`, `code`, `web` or `score` after the project name for the corresponding CLI. The example uses the default database and needs no provider key. For optional model reviews, [record token use with Trazum](trazum.md).
+
 ## Start locally
 
 The console needs only Python 3.9 or newer and its standard library. [Download the source archive](https://github.com/Davmunrey/anti-slop-index/archive/refs/heads/main.zip) and run these commands from your download folder.

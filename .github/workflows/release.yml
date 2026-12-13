@@ -55,8 +55,15 @@ jobs:
           "$RUNNER_TEMP/cli/bin/slop-score" --domain writing --max-score 6 README.md
           "$RUNNER_TEMP/cli/bin/slop-code" show | cmp - scorer/coding.md
           "$RUNNER_TEMP/cli/bin/slop-web" show | cmp - scorer/website.md
+          "$RUNNER_TEMP/cli/bin/slop-console" --help | grep -q "start"
+          cp docs/console/index.html "bundle/assets/anti-slop-console-demo-$version.html"
+          test "$(node -p "require('./package.json').version")" = "$version"
+          npm pack --ignore-scripts --pack-destination bundle/assets
+          tarball="$PWD/bundle/assets/anti-slop-index-$version.tgz"
+          test -s "$tarball"
+          (cd "$RUNNER_TEMP" && npx --yes --offline --ignore-scripts "file:$tarball" console --help | grep -q "start")
           cd bundle/assets
-          sha256sum *.html *.zip *.whl > SHA256SUMS
+          sha256sum *.html *.zip *.whl *.tgz > SHA256SUMS
           sha256sum -c SHA256SUMS
       - name: Save this run's downloads
         if: github.event_name == 'push' && steps.version.outputs.publish == 'yes'
@@ -103,7 +110,7 @@ jobs:
         with:
           name: release-bundle
           path: bundle
-      - name: Verify the three downloads
+      - name: Verify all downloads
         working-directory: bundle/assets
         run: sha256sum -c SHA256SUMS
       - name: Publish a new tag and release without replacing an existing tag

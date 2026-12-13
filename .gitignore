@@ -10,3 +10,5 @@ build/
 
 .coverage
 .coverage.*
+node_modules/
+anti-slop-index-*.tgz

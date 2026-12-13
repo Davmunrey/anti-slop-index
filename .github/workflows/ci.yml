@@ -289,6 +289,8 @@ jobs:
           assert "threshold" in change["check"]
           PY
           test -z "$(git diff --name-only HEAD)"
+      - name: Pack and run the npx launcher offline
+        run: node tests/test_npx.cjs
       - name: Smoke test the self-hosted console
         timeout-minutes: 5
         env:

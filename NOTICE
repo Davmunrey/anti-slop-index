@@ -14,7 +14,8 @@ This project has two licenses.
    Covers the Python programs in scorer/, scripts/, evals/ and tests/, the
    workflow files in .github/, the GitHub Action (action.yml), the pre-commit
    hook definition (.pre-commit-hooks.yaml) and the package metadata
-   (pyproject.toml).
+   (pyproject.toml and package.json). Also covers the Node launcher in bin/,
+   the console scripts and the container configuration.
 
 Credit is required under both licenses.
 

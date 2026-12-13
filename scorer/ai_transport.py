@@ -148,9 +148,12 @@ def _post(url: str, body: bytes, key: str, protocol: str):
     raise ValueError(error)
 
 
-def request(url: str, body: bytes, key: str, protocol="chat") -> str:
+def request(url: str, body: bytes, key: str, protocol="chat", *, on_usage=None) -> str:
     """Keep provider bodies, source text and credentials out of diagnostics."""
     data = _post(url, body, key, protocol)
+    if on_usage is not None and isinstance(data, dict) and data.get("error") is None:
+        # A paid request can return partial or invalid advice. Count it before parsing the text.
+        on_usage(data.get("usageMetadata" if protocol == "gemini" else "usage"))
     try:
         if protocol == "chat":
             return _content(data, key)
