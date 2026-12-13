@@ -37,3 +37,11 @@ CHROMIUM="$(command -v google-chrome)" node tests/cloud.cjs --load
 ```
 
 The [existing load tests](performance.md) run in sequence. A loopback server handles 816 requests across three teams. A separate server checks concurrent reads near the storage limit. Chromium opens the local viewer offline and imports 2 MiB comparisons at two screen widths. The scripts reject unexpected responses, lost records, storage leaks and unexpected viewer requests. Timings describe the test machine. They do not predict production throughput.
+
+If a phase fails, compare its client counts with `busy_attempts` in the Actions log. The server counts each 503 before sending it. A disconnect can prevent a client from receiving the reply.
+
+| Counter | Where the request stopped |
+| --- | --- |
+| `admission` | All workers were busy when the listener stopped waiting. |
+| `store_slot` | A worker timed out waiting for the local storage lock. |
+| `sqlite` | SQLite reported a busy or locked database. |

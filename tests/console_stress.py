@@ -13,6 +13,7 @@ import sys
 import tempfile
 import threading
 import time
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -79,6 +80,31 @@ def verify_state(data, name):
     return repos
 
 
+@contextmanager
+def busy_counts():
+    """Count 503 attempts in this load phase before the client can see the reply."""
+    counts = Counter()
+    lock = threading.Lock()
+    original = console_http._Handler._error
+
+    def observe(handler, status, message):
+        if status == 503:
+            # All three paths send the same public error. Only SQLite replies
+            # inside an OperationalError handler. Never retain the exception.
+            if isinstance(handler, console_http._BusyHandler):
+                source = "admission"
+            elif isinstance(sys.exc_info()[1], sqlite3.OperationalError):
+                source = "sqlite"
+            else:
+                source = "store_slot"
+            with lock:
+                counts[source] += 1
+        return original(handler, status, message)
+
+    with patch.object(console_http._Handler, "_error", observe):
+        yield counts
+
+
 def phase(port, teams, name, clients, cycles):
     # Per cycle: distinct import, read, duplicate, denied decision, revoked read, invalid input, health, read.
     barrier = threading.Barrier(clients, timeout=10)
@@ -123,7 +149,7 @@ def phase(port, teams, name, clients, cycles):
         return counts, timings, saved
 
     start = time.perf_counter()
-    with ThreadPoolExecutor(max_workers=clients) as workers:
+    with busy_counts() as busy, ThreadPoolExecutor(max_workers=clients) as workers:
         results = list(workers.map(simulate, range(clients)))
     elapsed = time.perf_counter() - start
     counts, latencies, saved = Counter(), [], set()
@@ -135,14 +161,18 @@ def phase(port, teams, name, clients, cycles):
     percentiles = {f"p{p}": round(latencies[math.ceil(p * len(latencies) / 100) - 1], 2)
                    for p in (50, 95, 99) if latencies}
     return dict(phase=name, clients=clients, requests=sum(counts.values()), responses=dict(counts),
+                busy_attempts=dict(busy),
                 completed_per_second=round(len(latencies) / elapsed, 1), latency_ms=percentiles), saved
 
 
 def exit_status(results):
     """The cloud launcher captures stdout. Keep failures visible on stderr."""
-    phases = [{"phase": row["phase"], "503": row["responses"].get("503", 0),
-               "disconnected": row["responses"].get("disconnected", 0)}
-              for row in results["phases"]]
+    phases = []
+    for row in results["phases"]:
+        attempts = row["busy_attempts"]
+        phases.append({"phase": row["phase"], "503": row["responses"].get("503", 0),
+                       "disconnected": row["responses"].get("disconnected", 0),
+                       "busy_attempts": {key: attempts.get(key, 0) for key in ("admission", "store_slot", "sqlite")}})
     if results["restart"] and not any(row["disconnected"] or row["503"] for row in phases):
         return 0
     summary = {key: results[key] for key in ("stored", "receipts", "restart")}
