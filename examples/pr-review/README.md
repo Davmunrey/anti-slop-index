@@ -1,8 +1,10 @@
 # Review a pull request on GitHub
 
-For automatic change explanations, copy [review.yml](../../.github/workflows/review.yml) into `.github/workflows/review.yml` on your default branch. The file pins both jobs to the same reviewed scanner. Your repository must allow GitHub Actions and grant the listed permissions. To compare two open proposals, [install the separate manual workflow](#compare-by-pr-number-in-github-actions).
+[**Review your own branch**](first-review.md) locally or on GitHub. The [current template](current-review.yml) calls a fixed revision of the workflow. See [the import trace on PR #213](https://github.com/Davmunrey/anti-slop-index/pull/213#issuecomment-7677581753). Choose one setup.
 
-For the shorter setup, use the [anti-slop.yml](anti-slop.yml) template. It calls the v0.15.0 workflow, which includes [Python boundary suggestions](python-boundaries.md) and the three [review questions](#ask-about-this-revision). To include the new import graph and test links, use the workflow from the first paragraph. The release template predates those additions.
+To maintain a copy of the workflow yourself, copy [review.yml](../../.github/workflows/review.yml) into `.github/workflows/review.yml` on your default branch. The file pins both jobs to the same reviewed scanner. Your repository must allow GitHub Actions and grant the listed permissions. To compare two open proposals, [install the separate manual workflow](#compare-by-pr-number-in-github-actions).
+
+For the last published release, use the [anti-slop.yml](anti-slop.yml) template. It calls the v0.15.0 workflow, which includes [Python boundary suggestions](python-boundaries.md) and the three [review questions](#ask-about-this-revision). To include the new import graph and test links, use [current-review.yml](current-review.yml). The release template predates those additions.
 
 Open a PR or push a change. Drafts get a review too. On a branch in the same repository, the bot updates one comment. For a fork or a Dependabot push, the automatic check runs with read access and reports in the Actions summary. GitHub may ask a maintainer to approve the run. The PR author, a collaborator or a maintainer can ask for a fresh comment on either kind of PR by posting this line in the conversation.
 

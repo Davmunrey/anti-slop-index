@@ -135,6 +135,8 @@
       }
     };
   }
+  enableCopy(document.getElementById('copy-compare'), document.getElementById('compare-command'),
+    document.getElementById('compare-state'), 'Copied. Run it at the root of your trusted clone.');
   enableCopy(document.getElementById('copy-replay'), document.querySelector('.replay code'),
     document.getElementById('replay-state'), 'Copied. Run it from the project root.');
   enableCopy(document.querySelector('.command'), document.querySelector('.command code'),
