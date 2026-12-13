@@ -1,0 +1,72 @@
+name: Cloud tests
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/cloud-tests.yml
+      - bin/**
+      - scorer/**
+      - tests/**
+      - integrations/github-app/**
+      - examples/**
+      - package.json
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/cloud-tests.yml
+      - bin/**
+      - scorer/**
+      - tests/**
+      - integrations/github-app/**
+      - examples/**
+      - package.json
+  workflow_dispatch:
+  schedule:
+    - cron: '27 5 * * 2'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-tests-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  cloud:
+    name: Cloud tests on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 9
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    env:
+      CLOUD_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check CLI, offline App demo and CRM against the runner's Node runtime
+        timeout-minutes: 2
+        run: node tests/cloud.cjs
+      - name: Measure loopback console and offline viewer
+        if: runner.os == 'Linux'
+        timeout-minutes: 6
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.62.1
+          export NODE_PATH="$RUNNER_TEMP/ui/node_modules"
+          export CHROMIUM="$(command -v google-chrome)"
+          node tests/cloud.cjs --load
+      - name: Save per-runner measurements
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cloud-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/cloud-smoke.json
+            ${{ runner.temp }}/cloud-load.json
+          if-no-files-found: error
+          retention-days: 7
