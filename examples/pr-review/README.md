@@ -2,7 +2,7 @@
 
 For automatic change explanations, copy [review.yml](../../.github/workflows/review.yml) into `.github/workflows/review.yml` on your default branch. The file pins both jobs to the same reviewed scanner. Your repository must allow GitHub Actions and grant the listed permissions. To compare two open proposals, [install the separate manual workflow](#compare-by-pr-number-in-github-actions).
 
-For the shorter setup, use the [anti-slop.yml](anti-slop.yml) template. It calls the v0.14.1 workflow, including the three [review questions](#ask-about-this-revision).
+For the shorter setup, use the [anti-slop.yml](anti-slop.yml) template. It calls the v0.14.1 workflow, including the three [review questions](#ask-about-this-revision). For [Python boundary suggestions](python-boundaries.md), copy the current workflow from the first paragraph. The v0.14.1 template predates those checks.
 
 Open a PR or push a change. Drafts get a review too. On a branch in the same repository, the bot updates one comment. For a fork or a Dependabot push, the automatic check runs with read access and reports in the Actions summary. GitHub may ask a maintainer to approve the run. The PR author, a collaborator or a maintainer can ask for a fresh comment on either kind of PR by posting this line in the conversation.
 
@@ -66,7 +66,7 @@ Use the current review workflow above. Put your expected results in [anti-slop.c
 To try the same check locally, start at the root of this repository in a clean virtual environment with npm available.
 
 ```sh
-python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@5760c5881b7adc29e1f6d31ada5ab394503e331b ruff==0.17.7 ast-grep-py==0.51.4
+python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@8ef63b9c616e6b719f2f95b5f52f376ac763ecb0 ruff==0.17.7 ast-grep-py==0.51.4
 npm install --prefix "$VIRTUAL_ENV" --ignore-scripts --no-save oxlint@1.97.0
 export PATH="$VIRTUAL_ENV/node_modules/.bin:$PATH"
 export ANTI_SLOP_AST=1
