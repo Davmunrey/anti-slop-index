@@ -54,6 +54,12 @@ _GUIDANCE = {
                        "A missing or unusually large input can interrupt processing."),
     "lookup table URL": ("Confirm each destination and which credentials it may receive.",
                          "An unchanged lookup key can now direct requests to a different service."),
+    "missing-value check": ("Test a missing value, zero, an empty string and a populated value.",
+                            "A default can replace a valid value if missing and empty inputs follow the same path."),
+    "numeric guard": ("Check one value below, at and above the boundary.",
+                      "A value at the boundary can take a different path from its neighbors."),
+    "truth test": ("Test the true and false paths and check the effects on each.",
+                   "A changed branch can skip work or run it when a value is empty."),
     "arithmetic": ("Check a nonzero example against an independently calculated result.",
                    "The same inputs can give a different result even when the code still runs."),
     "assertions": ("Verify that the test fails on the regression and passes with the fix.",
@@ -132,6 +138,25 @@ def _operations(http, process, write, env, read):
     )
 
 
+# Restrict branch advice to a complete, simple condition. Keep more specific
+# operations (such as permission checks) ahead of these templates.
+_FIELD = r"(?!true\b|false\b|null\b|undefined\b|True\b|False\b|None\b)[a-zA-Z_$][\w$]*(?:\.[a-zA-Z_$][\w$]*)*"
+_GUARDS = {"missing-value check", "numeric guard", "truth test"}
+
+
+def _guards(python):
+    start = r"if\s+" if python else r"if\s*\(\s*"
+    end = r"\s*:$" if python else r"\s*\)\s*(?:\{|return(?:\s+(?:true|false))?;?)?$"
+    absent = r"\s+is\s+(?:not\s+)?None" if python else r"\s*(?:===?|!==?)\s*(?:undefined|null)"
+    comparison = r"(?:==|!=|[<>]=?)" if python else r"(?:===?|!==?|[<>]=?)"
+    negative = r"(?:not\s+)?" if python else r"(?:!\s*)?"
+    return (
+        _pattern(start + _FIELD + absent + end, "missing-value check"),
+        _pattern(start + _FIELD + r"\s*" + comparison + r"\s*-?\d+" + end, "numeric guard"),
+        _pattern(start + negative + _FIELD + end, "truth test"),
+    )
+
+
 _PY = _operations(
     r"(?:(?:requests|httpx)\.(?:get|post|request|put|delete|patch|head)\(|urllib\.request\.urlopen\("
     r"|(?:conn|connection)\.request\(['\x22](?:GET|POST|DELETE|PUT|PATCH)['\x22],)",
@@ -139,13 +164,13 @@ _PY = _operations(
     r"(?:(?:[\w.]+|Path\([^()]{1,256}\))\.write_(?:text|bytes)\("
     r"|open\([^,()]{1,256},\s*(?:mode\s*=\s*)?['\x22][wax][bt+]{0,2}['\x22])",
     r"(?:os\.getenv\(|os\.environ(?:\.get\(|\[[^\]]{1,256}\](?!\s*=)))",
-    r"(?:[\w.]+\.read_(?:text|bytes)\(|(?:stream|file|handle)\.read\()")
+    r"(?:[\w.]+\.read_(?:text|bytes)\(|(?:stream|file|handle)\.read\()") + _guards(python=True)
 _JS = _operations(
     r"(?:fetch|window\.fetch|axios\.(?:get|post|request|put|delete|patch|head))\(",
     r"(?:child_process|childProcess)\.(?:exec|execFile|spawn)(?:Sync)?\(",
     r"fs\.(?:promises\.)?(?:writeFile|appendFile)(?:Sync)?\(",
     r"process\.env(?:\.\w+\b|\[[^\]]{1,256}\])(?!\s*=)",
-    r"fs\.(?:promises\.)?readFile(?:Sync)?\(")
+    r"fs\.(?:promises\.)?readFile(?:Sync)?\(") + _guards(python=False)
 _BY_SUFFIX = {".py": _PY, **dict.fromkeys(".js .jsx .cjs .mjs .ts .tsx .mts .cts".split(), _JS)}
 
 
@@ -299,21 +324,34 @@ def explain(path: str, status: str, patch: Optional[str]) -> dict:
     return result
 
 
+def _guard_key(line):
+    return tuple(re.findall(r"[\w$]+|\S", line.rstrip("{;")))
+
+
 def _operation(result, patterns, old, additions):
     """Compare matching statements, ignoring exact moves and unchanged context."""
     for pattern, label, check in patterns:
-        before = Counter(s for s in old if len(s) <= 1024 and pattern.match(s))
-        after = Counter(s for s, _ in additions if len(s) <= 1024 and pattern.match(s))
+        guard = label in _GUARDS
+        # Branch advice needs a validated hunk and a changed condition. Ignore
+        # whitespace and opening braces without normalizing arbitrary source.
+        if guard and (not additions or additions[0][1] is None):
+            continue
+        key = _guard_key if guard else str
+        before = Counter(key(s) for s in old if len(s) <= 1024 and pattern.match(s))
+        matches = [(key(s), n) for s, n in additions if len(s) <= 1024 and pattern.match(s)]
+        after = Counter(s for s, _ in matches)
         if before == after:
             continue
         added, removed = after - before, before - after
+        if guard and not added:
+            continue  # An edited condition may simply be too complex to recognize.
         if added and removed:
             summary = f"Edited lines with {label} syntax."
         else:
             count = sum((added or removed).values())
             summary = f"{'Added' if added else 'Removed'} {count} {label}{'s' if count != 1 else ''}."
         result.update(summary=summary, check=check)
-        line = next((number for text, number in additions if text in added), None)
+        line = next((number for text, number in matches if text in added), None)
         if line:
             result["line"] = line
         return True
