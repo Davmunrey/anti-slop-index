@@ -117,6 +117,21 @@ class LocalHistory(unittest.TestCase):
         self.assertEqual(pick(near, far, "packages/payments/src/fee.test.js", exact),
                          ["packages/payments/src/fee.test.js"])
 
+    def test_test_prefixes_rank_exact_stems_equally_in_either_order(self):
+        path = "src/fee.js"
+        hyphen = "tests/test-fee.js"
+        underscore = "tests/test_fee.js"
+        variant = "tests/test-fee-integer.js"
+        for first, second, expected in ((hyphen, variant, [hyphen]),
+                                        (underscore, variant, [underscore]),
+                                        (hyphen, underscore, [])):
+            for left, right in ((first, second), (second, first)):
+                with self.subTest(left=left, right=right):
+                    raw = entry(path) + entry(left) + entry(right)
+                    result = history.review(BASE, {path: (NEW, OLD)}, metadata(raw))
+                    self.assertEqual([match["test"] for match in result["matches"]], expected)
+                    self.assertFalse(history.review(BASE, {path: (OLD, NEW)}, metadata(raw))["matches"])
+
     def test_exclude_test_inputs_even_with_matching_stems(self):
         for folder in ("fixture", "fixtures", "__fixtures__", "Mock", "__mocks__", "snapshot", "__snapshots__"):
             raw = entry(SOURCE) + entry(f"tests/{folder}/subtotal.ts")
