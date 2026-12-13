@@ -27,7 +27,19 @@ For [Amplify Hosting manual deployments](https://docs.aws.amazon.com/amplify/hos
 aws amplifygen3 deploy --app anti-slop-review --env preview --prebuilt anti-slop-review-0.13.0.zip
 ```
 
-To test a preview you control, run the command below from this repository with Playwright Core and Chrome available. Set `AMPLIFY_URL` to the exact page URL, including its trailing slash. The test uses invented data and fails on unexpected network requests.
+## Deploy from GitHub
+
+For a dedicated viewer, use a trusted branch with reviewed changes. Check the [hosting plan](https://aws.amazon.com/amplify/pricing/) and limit GitHub access to the repository you intend to deploy. Leave pull request previews and automatic branch creation off. Build jobs run code from the selected branch. Keep deployment credentials and team or model keys out of the build.
+
+1. Connect the repository and branch in Amplify Hosting. Select the repository root and a build image with Python 3.9 or newer.
+2. Use [amplify.yml](amplify.yml) for the [build settings](https://docs.aws.amazon.com/amplify/hosting/userguide/build-settings.html). Paste the file in the console or copy it to the root of your deployment branch. Check for an existing configuration before replacing anything. Run `python3 -I -S scripts/build_amplify.py` in a clean checkout to try the build locally. It creates `review-public` and stops if that directory exists.
+3. Apply [customHttp.yml](customHttp.yml) in [Custom headers](https://docs.aws.amazon.com/amplify/hosting/userguide/setting-custom-headers.html) or place it at the root of that branch. These policies apply to every path. Use a separate app for the viewer. Redeploy after changing headers.
+
+Both templates live here to keep them opt-in. The build stages only the three static files. The ZIP is a separate manual option and carries no server settings.
+
+## Check a deployment
+
+To test a preview you control, run the command below from this repository with Playwright Core and Chrome available. Set `AMPLIFY_URL` to the exact page URL, including its trailing slash. Use a checkout at the deployed revision. The test compares the HTML, CSS and JavaScript with local files, uses invented data and fails on unexpected network requests. Add `AMPLIFY_HEADERS=1` to check the headers above on all three responses.
 
 ```sh
 CHROMIUM="$(command -v google-chrome)" AMPLIFY_URL="https://your-preview.example/" node tests/amplify_browser.cjs

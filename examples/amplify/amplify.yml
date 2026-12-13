@@ -1,0 +1,12 @@
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - python3 -I -S scripts/build_amplify.py
+  artifacts:
+    baseDirectory: review-public
+    files:
+      - index.html
+      - app.css
+      - app.js

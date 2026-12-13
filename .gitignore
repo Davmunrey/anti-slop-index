@@ -12,3 +12,5 @@ build/
 .coverage.*
 node_modules/
 anti-slop-index-*.tgz
+
+/review-public/
