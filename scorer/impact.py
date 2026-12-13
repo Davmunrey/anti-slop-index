@@ -10,12 +10,15 @@ import re
 import warnings
 
 from . import pr_context, pr_tree
+from .change_explain import _TEST
+from .verify_calls import _fenced_example
 
 MAX_REFERENCES = 4096
 MAX_TRACES = 40
 MAX_HOPS = 4
 MAX_TAIL_MATCHES = 256
 _JS = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".mts", ".cjs", ".cts")
+MODULES = (".py", *_JS)
 _REGULAR = {"100644", "100755"}
 # Only consume a known prefix of the module. Never look for edges inside
 # arbitrary expressions, comments, regular expressions or template literals.
@@ -246,6 +249,7 @@ def _trace(roots, edges):
     queue = deque((root, [{"file": root}]) for root in roots)
     seen = set(roots)
     traces = []
+    tests = []
     while queue:
         path, chain = queue.popleft()
         for dependent, line in sorted(edges[path]):
@@ -253,40 +257,78 @@ def _trace(roots, edges):
                 continue
             seen.add(dependent)
             route = []
-            if chain and len(chain) <= MAX_HOPS and len(traces) < MAX_TRACES:
-                route = chain + [dict(file=dependent, line=line)]
-                traces.append(route)
+            if chain and len(chain) <= MAX_HOPS:
+                route = chain + [{"file": dependent, "line": line}]
+                if len(traces) < MAX_TRACES:
+                    traces.append(route)
+                if len(tests) < min(3, MAX_TRACES) and _TEST.search(dependent.lower()):
+                    tests.append(route)
             # Continue counting reachable files even beyond the display limits.
             queue.append((dependent, route))
+    # An entire layer of importers can fill the preview before any tests.
+    # Preserve the shortest three test routes even in a wide graph.
+    if tests and tests[-1] not in traces:
+        others = [route for route in traces if route not in tests]
+        traces = others[:MAX_TRACES - len(tests)] + tests
+        traces.sort(key=len)
     return traces, len(seen) - len(roots) - len(traces)
 
 
 def analyze(old, new, names, read_many, unscanned):
     """Use only the remaining comparison budget. Include removed import targets."""
-    roots = sorted(name for name in names if name.endswith((".py", *_JS))
+    roots = sorted(name for name in names if name.endswith(MODULES)
                    and (new.get(name) or old[name])["mode"] in _REGULAR)
+
+    def read(selected):
+        for name, (oid, size) in selected.items():
+            yield name, oid, size, read_many([oid]).get(oid)
+
+    unchanged = {name: (entry["sha"], entry["size"]) for name, entry in new.items()
+                 if entry["mode"] in _REGULAR and old.get(name) == entry}
+    return _analyze(roots, old.keys() | new.keys(), unchanged, read, unscanned)
+
+
+def review(old, new, names, read_neighbors, unscanned, reserved=()):
+    """Adapt regular files from verified API trees to the local comparison engine."""
+    roots = sorted(name for name in names if name.endswith(MODULES) and (name in old or name in new))
+    if not roots:
+        return None
+
+    def read(selected):
+        blobs = read_neighbors(selected)
+        for name, (oid, size) in selected.items():
+            yield name, oid, size, blobs.get(name)
+
+    unchanged = {name: entry for name, entry in new.items() if old.get(name) == entry and name not in names}
+    return _analyze(roots, old.keys() | new.keys(), unchanged, read, unscanned, reserved)
+
+
+def _analyze(roots, paths, candidates, read, unscanned, reserved=()):
+    """Resolve against both full inventories, even when only some files fit."""
     suffixes = (".py",) if any(name.endswith(".py") for name in roots) else ()
     if any(name.endswith(_JS) for name in roots):
         suffixes += _JS
-    # Resolve against the complete inventories, including missing and
-    # unselected aliases. Never treat a partial read as a unique match.
-    paths = old.keys() | new.keys()
-    unchanged = {name: (entry["sha"], entry["size"]) for name, entry in new.items()
-                 if name.endswith(suffixes) and entry["mode"] in _REGULAR and old.get(name) == entry}
+    unchanged = {name: entry for name, entry in candidates.items() if name.endswith(suffixes)}
     dirs = {posixpath.dirname(name) for name in roots}
-    ranked = sorted(unchanged, key=lambda p: (posixpath.dirname(p) not in dirs, p))
+    sampled = (len(unchanged) > pr_context.MAX_NEIGHBORS
+               or sum(v[1] for v in unchanged.values()) > pr_context.NEIGHBOR_BYTES)
+    ranked = sorted(unchanged, key=lambda p: (sampled and p not in reserved, posixpath.dirname(p) not in dirs, p))
     selected = pr_context._select(ranked, unchanged, pr_context.MAX_NEIGHBORS, pr_context.NEIGHBOR_BYTES)
     edges = defaultdict(list)
     scanned = unresolved = 0
     remaining = MAX_REFERENCES
-    for name, (oid, size) in selected.items():
-        data = read_many([oid]).get(oid)
+    for name, oid, size, data in read(selected):
         if not pr_tree._matches(data, oid, size):
             continue
         source = data.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
         imports = _python if name.endswith(".py") else _javascript
         pending = []
         try:
+            # Archived fenced examples are data, not importers of project modules.
+            if source.startswith("```") and (example := _fenced_example(name, data)):
+                ast.parse(example.decode())
+                scanned += 1
+                continue
             for line, target in imports(name, source, paths):
                 if not remaining:
                     break
