@@ -13,6 +13,61 @@ def changed(before, after, path="src/price.py"):
 
 
 class Changes(unittest.TestCase):
+    def test_statement_evidence_takes_priority_over_new_function_counts(self):
+        examples = (
+            ("py", 'conn.request("POST", secret, data)', "HTTP request", "timeout"),
+            ("py", "response = requests.get(secret)", "HTTP request", "outgoing"),
+            ("ts", "const value = await fetch(secret)", "HTTP request", "timeout"),
+            ("py", 'key = os.environ.get("secret")', "environment lookup", "missing"),
+            ("js", "const key = process.env.secret", "environment lookup", "empty"),
+            ("py", 'return {"Authorization": secret}', "authentication header", "credentials"),
+            ("py", '"service": Client("https://secret")', "lookup table URL", "destination"),
+            ("py", "data = stream.read(secret)", "file read", "oversized"),
+            ("py", 'with open(secret, "wb") as file:', "file write", "existing"),
+            ("py", "Path(secret).write_text(content)", "file write", "existing"),
+            ("ts", "await fs.promises.writeFile(secret, body)", "file write", "read-only"),
+            ("py", "subprocess.run(secret)", "subprocess", "exit"),
+            ("js", "childProcess.spawn(secret)", "subprocess", "timeout"),
+            ("sql", "ALTER TABLE secret ADD name text", "schema statement", "migration"),
+            ("ts", 'await db.query("DELETE FROM secret")', "SQL write", "rows"),
+            ("py", 'cursor.execute("INSERT INTO secret VALUES (?)", data)', "SQL write", "rollback"),
+            ("py", "if not request.user.has_perm(secret):", "access condition", "denied"),
+            ("tsx", "if (!req.user.isAdmin) {", "access condition", "signed-out"),
+        )
+        for suffix, statement, label, check in examples:
+            with self.subTest(statement=statement):
+                header = "def example():" if suffix == "py" else ""
+                diff = f"@@ -0,0 +1,2 @@\n+{header}\n+    {statement}"
+                result = explain("private." + suffix, "added", diff)
+                self.assertIn("Added 1 " + label, result["summary"])
+                self.assertIn(check, result["check"])
+                self.assertEqual(result["line"], 2)
+                self.assertNotIn("secret", result["summary"])
+                self.assertNotIn("private", str(result))
+        result = explain("file.py", "added", "+def first():\n+def second():")
+        self.assertIn("2 function declarations", result["summary"])
+
+    def test_removed_edited_and_moved_calls(self):
+        deleted = explain("file.py", "removed", "-subprocess.run(cmd)")
+        self.assertIn("Removed 1 subprocess", deleted["summary"])
+        self.assertNotIn("line", deleted)
+        edited = changed("return fetch(a)", "return fetch(b)", "file.ts")
+        self.assertIn("Edited", edited["summary"])
+        result = explain("file.ts", "modified", "-fetch(a)\n+fetch(a)\n+fetch(b)\n+fetch(c)")
+        self.assertEqual(result["summary"], "Added 2 HTTP request calls.")
+        self.assertNotIn("line", result)
+        self.assertIn("Removed", explain("test_a.py", "removed", "-assert x")["summary"])
+        self.assertIn("Renamed", explain("file.py", "renamed", "+requests.get(url)")["summary"])
+
+    def test_comments_strings_lookalikes_and_env_assignments_are_not_calls(self):
+        for path, stmt in (("x.js", "// fetch(secret)"), ("x.ts", 'const s = "fetch(secret)"'),
+                           ("x.ts", "process.env.KEY = data"), ("x.py", "os.environ['KEY'] = value"),
+                           ("x.py", "with open(path, 'r') as f:"), ("x.py", "mock_requests.get(url)"),
+                           ("x.py", 'cursor.execute("SELECT id FROM items")'), ("x.py", "if user.is_admin_label:"),
+                           ("x.py", "fetch(url)"), ("x.py", "# os.getenv('key')"), ("x.js", "fetchLater()")):
+            with self.subTest(stmt=stmt):
+                self.assertEqual(explain(path, "modified", "+" + stmt)["summary"], "Changed a source file.")
+
     def test_sections_keep_their_own_evidence_and_coordinates(self):
         diff = ("@@ -1 +1,2 @@\n before\n+more context\n"
                 "@@ -10,2 +11,2 @@\n context\n-if x > y:\n+if x >= y:\n"
