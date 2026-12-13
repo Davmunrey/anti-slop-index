@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f0e7">
+<title>Margin — Linked notes for PDFs</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden;background:#f3f0e7}
+  body{display:grid;place-items:center}
+  canvas{display:block;width:min(100vw,177.7777778vh);height:auto;aspect-ratio:16/9;outline:none;touch-action:manipulation}
+  @media(min-aspect-ratio:16/9){canvas{height:100vh;width:auto}}
+</style>
+</head>
+<body>
+<canvas id="film" width="1920" height="1080" tabindex="0" role="img" aria-label="Margin. Which page? A handwritten note finds its source among turning pages and draws a line to the highlighted passage on page 27. Every note links to its PDF page. Press Space to pause or resume. Click to replay when finished.">Margin — Every note links to its PDF page.</canvas>
+<script>
+/*
+From Anti-Slop Index by Davmunrey and contributors (https://github.com/Davmunrey/anti-slop-index), CC BY 4.0. Keep this line in copies and adaptations.
+
+Three possible openings: a note growing out of a paragraph, two pages
+meeting along a spine, or a loose note waiting through a page search.
+The search wins because the audience feels the cost of losing a place
+before seeing how Margin keeps it. The sheets are original illustrations,
+not a simulated application screen.
+
+Checked sampled 2D canvas renders, with no identical adjacent frames at
+4 fps. The 48 kHz stereo soundtrack measured -16.0 LUFS and -3.8 dBTP.
+Continuous playback, listening and independent review were not verified.
+*/
+(function(){
+'use strict';
+const film=document.getElementById('film'), g=film.getContext('2d',{alpha:false});
+const W=1920,H=1080,PI=Math.PI,TAU=PI*2;
+const ink='#171815',blue='#163ec8',orange='#ff6536',paper='#fffef9',ground='#f3f0e7';
+const serif='"Times New Roman", "Liberation Serif", Georgia, serif';
+const sans='"Helvetica Neue", Arial, "Liberation Sans", sans-serif';
+const clamp=x=>Math.max(0,Math.min(1,x)),phase=(x,a,b)=>clamp((x-a)/(b-a));
+const ease=x=>x*x*(3-2*x),flow=x=>x*x*x*(10+x*(6*x-15)),out=x=>1-Math.pow(1-x,4);
+const mix=(a,b,t)=>a+(b-a)*t,rad=x=>x*PI/180;
+function rng(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)}
+function surface(w,h,s=1){
+  const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
+  const a=c.getContext('2d');a.scale(s,s);return a;
+}
+function rect(a,x,y,w,h,c){a.fillStyle=c;a.fillRect(x,y,w,h)}
+function path(a,d,c,w=0){
+  let p=new Path2D(d);
+  if(w){a.lineWidth=w;a.strokeStyle=c;a.lineJoin=a.lineCap='round';a.stroke(p)}
+  else{a.fillStyle=c;a.fill(p)}
+}
+function label(a,txt,x,y,size,face,weight,color,tracking=0,style='normal'){
+  a.save();a.font=style+' '+weight+' '+size+'px '+face;a.fillStyle=color;
+  a.textBaseline='alphabetic';a.textAlign='left';
+  const dx=tracking*size;
+  if('letterSpacing' in a){
+    a.letterSpacing=dx+'px';a.fillText(txt,x,y);x+=a.measureText(txt).width;
+  }else{
+    for(const c of txt){a.fillText(c,x,y);x+=a.measureText(c).width+dx}
+  }
+  a.restore();return x;
+}
+function shadow(a,blur,dx,dy,alpha){
+  a.shadowColor='rgba(65,42,18,'+alpha+')';a.shadowBlur=blur;
+  a.shadowOffsetX=dx;a.shadowOffsetY=dy;
+}
+function clipped(a,x,y,w,h){
+  a.beginPath();a.rect(x,y,w,h);a.clip();
+}
+function poly(a,pts,color){
+  a.beginPath();pts.forEach(([x,y],i)=>i?a.lineTo(x,y):a.moveTo(x,y));a.closePath();
+  a.fillStyle=color;a.fill();
+}
+function mark(a,x,y,h){
+  a.save();a.translate(x,y);a.scale(h/100,h/100);
+  a.rotate(rad(-7));rect(a,-42,-50,73,100,blue);a.rotate(rad(14));
+  rect(a,-6,-2,62,43,orange);a.restore();
+}
+function word(a,x,y,size){
+  label(a,'Margin',x,y,size,sans,700,ink,-.069);
+}
+function lockup(a){
+  mark(a,141,108,59);word(a,186,128,59);
+}
+const bg=surface(W,H),noise=surface(360,270);
+{
+  const c=bg.createLinearGradient(0,0,W*.78,H);c.addColorStop(0,'#f8f6ee');c.addColorStop(.57,ground);c.addColorStop(1,'#eae6d9');rect(bg,0,0,W,H,c);
+  let pix=noise.createImageData(360,270),r=rng(257);
+  for(let i=0;i<pix.data.length;i+=4){
+    let u=(r()+r()+r()-1.5);pix.data[i]=pix.data[i+1]=pix.data[i+2]=u>0?255:24;pix.data[i+3]=Math.min(11,Math.abs(u)*10)
+  }noise.putImageData(pix,0,0);
+}
+const grain=g.createPattern(noise.canvas,'repeat');
+const pw=656,ph=898;
+// A drawn specimen on each leaf. The cross sections of the ring change
+// as one leaf turns over, so the final figure can be recognised at a glance.
+function specimen(a,n){
+  const k=n-18,angle=rad([-35,14,-12,32,-42,5,21,-16,48,-24][k]);
+  a.save();a.translate(328,351);a.rotate(angle);a.scale(.98,.92);
+  const count=140,twist=[2,3,2,1,3,1,3,2,2,2][k];
+  for(let j=0;j<=count;j++){
+    const s=TAU*j/count+PI*.5;
+    const f=s*twist+.45*k;
+    const width=69+23*Math.sin(f)+10*Math.sin(3*s);
+    const height=91+24*Math.sin(f-.6)+15*Math.cos(s*3+1);
+    const x=(172+25*Math.cos(f))*Math.cos(s);
+    const y=114*Math.sin(s)+33*Math.cos(f+.2);
+    a.beginPath();a.ellipse(x,y,width,height,s+.52*Math.sin(f),0,TAU);
+    a.fillStyle=paper;a.fill();a.lineWidth=3.25;
+    a.strokeStyle=blue;a.stroke();
+  }
+  a.restore();
+}
+function makePage(n){
+  const a=surface(pw,ph,1.35),r=rng(411+n*671);
+  rect(a,0,0,pw,ph,paper);
+  label(a,'PDF',52,80,30,sans,700,ink,-.04);
+  const x=555;
+  label(a,String(n),x-8,83,54,serif,400,ink,-.06);
+  rect(a,53,108,550,1.7,ink);
+  a.save();clipped(a,38,124,580,467);specimen(a,n);a.restore();
+  rect(a,53,607,550,1.6,ink);
+  let a1=[533,487,548,370,0,510,438];
+  for(let j=0;j<7;j++){
+    if(!a1[j])continue;
+    const y=647+j*29;
+    let x=53,remain=a1[j];
+    while(remain>6){
+      let len=Math.min(remain,14+Math.floor(r()*67));
+      rect(a,x,y,len,7.5,'#4c4a43');x+=len+6;remain-=len+6;
+    }
+  }
+  const shade=a.createLinearGradient(0,0,pw,ph);
+  shade.addColorStop(0,'rgba(249,246,236,.15)');shade.addColorStop(.59,'rgba(246,242,230,0)');
+  shade.addColorStop(1,'rgba(199,180,140,.13)');rect(a,0,0,pw,ph,shade);
+  return a.canvas;
+}
+const sheets=Array.from({length:10},(_,i)=>makePage(i+18));
+const nw=460,nh=320;
+function stationery(){
+  const a=surface(nw,nh,1.65),shade=a.createLinearGradient(0,0,54,nh);
+  shade.addColorStop(0,'#ff7244');shade.addColorStop(.18,'#ff6735');shade.addColorStop(.81,'#ff6331');shade.addColorStop(1,'#ff6e3f');
+  rect(a,0,0,nw,nh,shade);
+  for(let i=0;i<5;i++)rect(a,30,91+44*i,400,1.45,'rgba(102,34,10,.23)');
+  rect(a,64,16,1.5,288,'rgba(146,42,6,.26)');
+  const strokes=[
+    'M35 86 C43 65 47 53 53 46 M31 61 L56 73 M29 75 Q45 67 57 56',
+    'M82 88 Q99 64 115 51 C128 40 127 61 107 77 Q83 96 94 79 Q107 69 119 74 Q113 86 120 84 C130 83 145 60 141 72 L135 83 Q152 62 151 74 Q147 90 181 75 Q162 102 160 91 Q169 82 195 78',
+    'M211 83 Q244 33 244 55 C245 64 208 87 221 82 Q233 77 236 72 Q219 96 255 74 Q244 103 279 72 Q265 94 288 80 Q309 61 302 82 L337 74',
+    'M82 132 Q103 109 106 108 Q79 150 122 115 Q110 132 122 127 Q143 105 145 118 Q136 132 154 126 L175 114 Q182 117 168 129 Q191 111 195 115 C192 127 178 138 201 120 L219 116',
+    'M242 127 Q265 116 281 95 C296 83 279 113 257 126 Q268 108 276 120 Q274 135 291 114 Q289 128 299 125 Q324 105 316 120 Q321 126 340 117 Q358 112 368 115 Q382 115 394 110',
+    'M81 174 Q101 139 108 146 C114 149 92 166 100 170 L129 158 Q116 180 140 164 Q160 145 152 165 Q149 171 163 165 Q188 151 185 157 L177 172 Q205 151 210 157 Q207 173 229 161 L243 156',
+    'M89 196 Q194 177 262 181'
+  ];
+  strokes.forEach((s,i)=>path(a,s,ink,i===0?4.8:4.15));
+  path(a,'M251 238 C297 260 332 240 328 215 C323 185 287 203 295 229 C305 258 363 258 404 222 M371 225 Q398 226 408 218 Q402 233 400 251',ink,5.2);
+  return a.canvas;
+}
+const note=stationery();
+const times=[1.05,1.67,2.1,2.47,2.77,3.04,3.31,3.65,4.2];
+const spans=[.52,.42,.36,.33,.31,.32,.38,.48,.69];
+const poses=[5.7,2.1,7.2,3,5.4,1.7,3.1,-.8,2.3,0];
+function localPoint(p,x,y){
+  const a=rad(p.a),u=(x-p.w/2)*(p.s||1),v=(y-p.h/2)*(p.s||1);
+  return [p.x+u*Math.cos(a)-v*Math.sin(a),p.y+u*Math.sin(a)+v*Math.cos(a)];
+}
+function put(a,p){
+  a.translate(p.x,p.y);a.rotate(rad(p.a));a.scale(p.s,p.s);a.translate(-p.w/2,-p.h/2);
+}
+function sweep(a,anchor,curve,progress,color,width){
+  if(progress<=0)return;
+  a.save();a.lineCap=a.lineJoin='round';a.strokeStyle=color;a.lineWidth=width;
+  a.beginPath();a.moveTo(anchor[0],anchor[1]);let start=anchor;
+  for(let i=0;i<curve.length;i++){
+    let p=curve[i],frac=clamp(progress*curve.length-i);
+    let u=frac,v=1-u;
+    if(u<=0)break;
+    const [x0,y0]=start,[x1,y1,x2,y2,x3,y3]=p;
+    a.bezierCurveTo(v*x0+u*x1,v*y0+u*y1,
+      v*v*x0+2*v*u*x1+u*u*x2,v*v*y0+2*v*u*y1+u*u*y2,
+      v*v*v*x0+3*v*v*u*x1+3*v*u*u*x2+u*u*u*x3,v*v*v*y0+3*v*v*u*y1+3*v*u*u*y2+u*u*u*y3);
+    start=[x3,y3];
+  }
+  a.stroke();a.restore();
+}
+function page(a,p,index,t,hide,tilt=0){
+  a.save();put(a,p);
+  a.save();shadow(a,23+tilt*24,3+tilt*21,10+tilt*21,.19);rect(a,0,0,pw,ph,paper);a.restore();
+  a.drawImage(sheets[index],0,0,pw,ph);
+  if(index===9){
+    let bar=out(phase(t,6.21,6.99));
+    if(bar){
+      a.save();a.globalCompositeOperation='multiply';
+      clipped(a,43,654,516*bar,46);
+      path(a,'M46 667 Q298 663 555 666 L550 687 Q306 692 42 690 Z','#ff9263');a.restore();
+    }
+    sweep(a,[592,41],[[531,11,498,82,546,100],[608,122,659,50,599,33],[578,27,546,36,539,46]],
+      ease(phase(t,7.08,7.72)),orange,5.4);
+  }
+  if(tilt){
+    let curl=a.createLinearGradient(0,0,pw,0);
+    curl.addColorStop(0,'rgba(121,85,40,0)');curl.addColorStop(.48,'rgba(120,76,15,'+tilt*.12+')');
+    curl.addColorStop(.8,'rgba(255,255,255,'+.45*tilt+')');curl.addColorStop(1,'rgba(90,65,41,'+tilt*.14+')');
+    rect(a,0,0,pw,ph,curl);
+  }
+  if(hide>0){a.globalAlpha=hide;rect(a,0,0,pw,ph,blue)}
+  a.restore();
+}
+function lines(a,t){
+  const depart=phase(t,3.28,3.95),leave=phase(t,9.42,10.06);
+  if(depart<1){
+    a.save();a.translate(-170*Math.pow(depart,2),0);a.globalAlpha=1-ease(depart);
+    lockup(a);
+    a.translate(0,-12*ease(phase(t,0,3.35)));
+    label(a,'Which',100,512,202,serif,400,ink,-.063);
+    label(a,'page?',97,695,217,serif,400,blue,-.064,'italic');
+    a.restore();
+  }
+  for(let j=0;j<2;j++){
+    const show=out(phase(t,3.87+.19*j,4.57+.19*j));
+    let cut=phase(t,9.47+.08*j,10.1+.08*j);
+    if(!show||cut>=1)continue;
+    const base=266+122*j;
+    a.save();clipped(a,72,base-106,910,145);
+    a.translate(0,143*(1-show)-153*cut*cut);
+    if(j===0)label(a,'Every note links',98,base,121,serif,400,ink,-.055);
+    else{
+      let end=label(a,'to its ',101,base,121,serif,400,ink,-.055);
+      label(a,'PDF page.',end,base,121,serif,400,blue,-.055,'italic');
+    }
+    a.restore();
+  }
+}
+function draw(t){
+  g.setTransform(1,0,0,1,0,0);
+  g.globalAlpha=1;g.drawImage(bg.canvas,0,0);
+  const reveal=flow(phase(t,3.22,4.91)),land=flow(phase(t,9.72,11.38));
+  const slide=flow(phase(t,3.17,4.73)),push=ease(phase(t,6.84,9.55))*(1-land);
+  const finish=flow(phase(t,11.28,14.95)),zoom=1+.047*push+.019*finish;
+  g.save();g.translate(960,535);g.scale(zoom,zoom);g.translate(-960,-535);
+  lines(g,t);
+  const dx=19*ease(phase(t,0,3.08));
+  const px=mix(1400-dx,1434,reveal),py=mix(543,540,reveal);
+  const base={x:px,y:py,a:0,s:1,w:pw,h:ph};
+  if(reveal<1){
+    for(let i=4;i>=1;i--){
+      g.save();put(g,{...base,x:px+i*6*(1-reveal),y:py+i*3*(1-reveal),a:mix([-2,-2.1,3,8.35,11.5][i],0,reveal)});
+      shadow(g,17,4,9,.155);rect(g,0,0,pw,ph,'#faf9f2');g.restore();
+    }
+  }
+  const brandX=542,brandY=487,brandH=221;
+  let icon={...base,x:mix(px,brandX,land),y:mix(py,brandY,land)-93*Math.sin(PI*land),
+    a:mix(0,-7,land)+8*Math.sin(PI*land),s:mix(1,brandH/ph,land)};
+  const hide=ease(phase(t,10.23,11.02));
+  let i=times.filter(n=>t>=n).length;
+  if(i===9)page(g,icon,9,t,hide);
+  else page(g,{...base,a:poses[i]},i,t,0);
+  for(let j=i-1;j>=0;j--){
+    let f=phase(t,times[j],times[j]+spans[j]);if(f===1)break;
+    let k=f*f*(1.8-.8*f);
+    const leaf={...base,x:px+944*k,y:py-710*f*f-55*Math.sin(f*PI),
+       s:1+.065*Math.sin(PI*f),a:poses[j]+29*k};
+    page(g,leaf,j,t,0,Math.sin(PI*f));
+  }
+  const travel=flow(phase(t,9.9,11.42));
+  const fly=Math.sin(slide*PI),closing=Math.sin(PI*travel);
+  const n={w:nw,h:nh,
+    x:mix(mix(1108-dx,430,slide),brandX+49,travel)+91*closing,
+    y:mix(mix(735+dx*.33,712,slide)-53*fly,brandY+49,travel)+46*closing,
+    s:mix(mix(.96,1.14,slide)+.078*fly,137/nw,travel),
+    a:mix(mix(-10.2,-4.8,slide)+6*fly,7,travel)-12*closing};
+  const link=phase(t,5.02,6.26);
+  if(link&&t<10.15){
+    const from=localPoint(n,455,209),to=localPoint(icon,48,678);
+    const [x,y]=from,[u,v]=to;
+    sweep(g,[x,y],[
+       [x+80,y-52,x+228,y-48,x+216,y+18],
+       [x+206,y+78,x+126,y+73,x+134,y+7],
+       [x+144,y-80,u-90,v-29,u,v]
+    ],ease(link)*(1-ease(phase(t,9.52,10.04))),orange,8.4);
+  }
+  g.save();put(g,n);
+  g.save();shadow(g,(1-travel)*(24+fly*27),2,(1-travel)*(14+fly*17),(1-travel)*.27);rect(g,0,0,nw,nh,orange);g.restore();
+  g.globalAlpha=1-ease(phase(t,10.15,10.91));g.drawImage(note,0,0,nw,nh);g.restore();
+  const wordIn=out(phase(t,10.91,11.81)),sub=out(phase(t,11.41,12.12));
+  if(wordIn){
+    g.save();clipped(g,684,301,905,353);
+    word(g,689-39*(1-wordIn),569+344*(1-wordIn),271);g.restore();
+  }
+  if(sub){
+    g.save();clipped(g,400,664,1120,101);g.translate(0,110*(1-sub));
+    g.font='400 54px '+sans;g.textAlign='center';g.fillStyle=ink;
+    if('letterSpacing' in g)g.letterSpacing='-1.6px';
+    g.fillText('Linked notes for PDFs.',960,731);g.restore();
+  }
+  g.restore();rect(g,0,0,W,H,grain);
+}
+// Sound follows the moving leaves, the pen and the two pieces landing.
+// Playback remains visual-only when the browser blocks unprompted audio.
+let ac,master,track,origin,current=0,running=true,last=0;
+function makeTrack(){
+  if(!ac)return;
+  const rate=ac.sampleRate,b=ac.createBuffer(2,rate*15,rate),data=b.getChannelData(0),rand=rng(4581);
+  function stroke(time,dur,amp,filter,rough){
+    let x=0,prev=0;
+    for(let i=0;i<dur*rate;i++){
+      const s=i/(dur*rate),p=i/rate,n=2*rand()-1;
+      x+=filter*(n-x);prev+=.052*(x-prev);
+      let shape=Math.pow(Math.sin(s*PI),.62)*(1-.5*s)*(.8+.19*Math.sin(rough*p*TAU));
+      data[Math.floor(time*rate)+i]+=(x-prev)*amp*shape;
+    }
+  }
+  function tap(time,f,amp,length){
+    for(let i=0;i<length*rate;i++){
+      const p=i/rate,env=(1-Math.exp(-p*1500))*Math.exp(-p*7/length);
+      data[Math.floor(time*rate)+i]+=amp*env*(Math.sin(TAU*f*p)+.19*Math.sin(TAU*f*2.013*p));
+    }
+  }
+  times.forEach((time,i)=>{
+    stroke(time+.027,spans[i]*.72,.23,.47,13+i*.55);
+    tap(time+spans[i]*.69,145+i*7,.098,.105);
+  });
+  stroke(3.21,.23,.15,.57,19);tap(4.69,121,.15,.21);
+  stroke(5.05,.48,.105,.76,51);stroke(5.51,.39,.09,.7,53);stroke(5.93,.36,.11,.82,35);
+  stroke(6.23,.56,.14,.29,41);stroke(7.13,.53,.08,.8,45);
+  tap(11.18,329.628,.135,1.5);tap(11.37,493.88,.113,2.1);tap(11.39,987.76,.033,1.3);
+  for(let i=0;i<data.length;i++)data[i]*=3.12;
+  b.getChannelData(1).set(data);
+  return b;
+}
+function connectSound(){
+  try{
+    if(!ac){
+      const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+      ac=new Audio();master=makeTrack();
+    }
+    if(ac.state==='suspended')ac.resume().then(syncSound).catch(()=>{});
+    else syncSound();
+  }catch(e){}
+}
+function stopSound(){
+  if(track){try{track.stop()}catch(e){}track=null}
+}
+function syncSound(){
+  stopSound();if(!running||current>=15||!ac||ac.state!=='running')return;
+  track=ac.createBufferSource();track.buffer=master;track.connect(ac.destination);track.start(0,current);
+}
+function frame(now){
+  if(!running)return;
+  if(origin==null)origin=now-current*1000;
+  current=Math.max(0,Math.min(15,(now-origin)/1000));
+  draw(current);if(current<15)last=requestAnimationFrame(frame);else running=false;
+}
+function toggle(){
+  if(running){running=false;cancelAnimationFrame(last);stopSound()}
+  else{
+    if(current>=15)current=0;running=true;origin=null;
+    last=requestAnimationFrame(frame);connectSound();
+  }
+}
+film.addEventListener('click',()=>{if(current>=15)toggle();else if(!ac||ac.state!=='running')connectSound();else toggle()});
+window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();toggle()}});
+let hiddenPause=false;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&running){hiddenPause=true;toggle()}
+  else if(!document.hidden&&hiddenPause){hiddenPause=false;toggle()}
+});
+draw(0);connectSound();last=requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

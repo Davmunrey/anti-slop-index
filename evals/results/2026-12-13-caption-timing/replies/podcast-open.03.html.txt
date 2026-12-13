@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Window Box — Growing vegetables on city balconies</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#113d36}
+body{display:grid;place-items:center}
+svg{display:block;width:min(100vw,177.77778vh);height:auto;max-height:100vh;overflow:hidden;touch-action:manipulation;user-select:none;outline-offset:-4px}
+text{font-family:"Trebuchet MS",Arial,sans-serif;fill:#123f35}
+</style>
+</head>
+<body>
+<!--
+A row of flats could light up one by one. A tour along a rail could visit
+three gardens. Here a single watered seedling sets the scale of the whole
+city. Pulling back as it grows lets the viewer discover the balcony.
+The last frame holds. Press Space or tap the picture to play again.
+-->
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="name description" tabindex="0">
+<title id="name">Window Box</title>
+<desc id="description">A watering can showers a seedling. Tomato vines climb above the railing, revealing a city skyline and the podcast title, Window Box. Growing vegetables on city balconies.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1">
+  <stop stop-color="#fff5d5"/><stop offset=".44" stop-color="#ffedc5"/><stop offset=".86" stop-color="#ffd59f"/>
+ </linearGradient>
+ <linearGradient id="terracotta" x1="0" x2="0" y2="1">
+  <stop stop-color="#cf5134"/><stop offset=".48" stop-color="#e3653d"/><stop offset="1" stop-color="#ef8047"/>
+ </linearGradient>
+ <linearGradient id="sunset" x2=".15" y2="1">
+  <stop stop-color="#ffc049"/><stop offset="1" stop-color="#ff8e4d"/>
+ </linearGradient>
+ <pattern id="brick" width="72" height="28" patternUnits="userSpaceOnUse">
+  <path d="M0 0H72M0 14H72M14 0V14M50 14V28" stroke="#833929" stroke-width="1.5" opacity=".27"/>
+  <path d="M16 3H56M5 17H20" stroke="#ffe0a2" stroke-width="2" opacity=".24"/>
+ </pattern>
+ <pattern id="soil" width="67" height="23" patternUnits="userSpaceOnUse">
+  <rect width="67" height="23" fill="#57332a"/>
+  <path d="M6 9Q9 3 19 6L20 9M46 18Q54 11 58 16L60 18" fill="#8d5130"/>
+  <path d="M33 8l5 2m-11 8l-3 1M63 3l2 1" stroke="#ca8950" stroke-width="2" stroke-linecap="round"/>
+ </pattern>
+ <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(19)">
+  <circle cx="2" cy="2" r="1.1" fill="#7b3926" opacity=".32"/>
+ </pattern>
+ <pattern id="lines" width="9" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+  <path d="M1 0V11" stroke="#ffd99b" stroke-width="2" opacity=".28"/>
+ </pattern>
+ <pattern id="lit" width="24" height="34" patternUnits="userSpaceOnUse">
+  <path fill="#fff1c7" d="M4 3h7v16H4zm11 0h5v16h-5z"/>
+ </pattern>
+ <pattern id="cool" width="32" height="42" patternUnits="userSpaceOnUse">
+  <path fill="#365b51" d="M6 7h12v22H6z"/>
+ </pattern>
+ <pattern id="pickets" width="106" height="302" patternUnits="userSpaceOnUse">
+  <path d="M6 0h17v302H6z" fill="#143f38"/>
+  <path d="M8 0h4v302H8z" fill="#59806a"/>
+ </pattern>
+ <g id="window">
+  <path fill="#ffcf85" d="M-5-7h57V1H-5zm-2 77h63v8H-7z"/>
+  <path d="M0 1h47v69H0z" fill="#693e33"/>
+  <path d="M4 4h39v62H4z" fill="#204b43"/>
+  <path d="M6 6h34v38L6 55Z" fill="#638373"/>
+  <path d="M4 4h19L5 38Z" fill="#ffe4a3"/>
+  <path d="M23 2v68M0 34h47" stroke="#ffc37b" stroke-width="4"/>
+  <path fill="#783a32" d="M-7 78h63l-9 5H1z"/>
+ </g>
+ <g id="tank">
+  <path d="M-28 0L-21-66M29 0L21-66M-26-2L23-44M25-2L-25-44" fill="none" stroke="#5b7765" stroke-width="5"/>
+  <path fill="#45675c" d="M-35-113h70v68h-70z"/>
+  <path fill="#96a083" d="M-35-113H7v68h-42z"/>
+  <path d="M-23-110v65m12-65v65m32-65v65" stroke="#34564d" stroke-width="2" opacity=".6"/>
+  <path d="M-37-103h74M-37-60h74M0-138v-11" stroke="#365d51" stroke-width="4"/>
+  <path fill="#45675c" d="M-42-112L0-141l42 29z"/>
+  <path fill="#78927c" d="M-42-112L0-141l-15 29z"/>
+ </g>
+ <g id="tomLeaf">
+  <path fill="currentColor" d="M0 0C11-18 25-32 44-32L41-24Q64-37 84-26L77-21Q99-23 125-6Q109 2 94 14L94 8Q78 29 55 27L58 21Q32 37 19 18L25 16Q12 15 0 0Z"/>
+  <path fill="#0c4234" opacity=".4" d="M0 0Q55-10 125-6L94 14V8Q78 29 55 27L58 21Q32 37 19 18L25 16Q12 15 0 0Z"/>
+  <path d="M0 0Q53-10 113-7M28-4L45-23M50-6L68-20M73-7L85-16M24-3L41 14M47-6L66 13M74-7L84 3" fill="none" stroke="#dbe379" stroke-width="2.1" opacity=".76" stroke-linecap="round"/>
+ </g>
+ <g id="basil">
+  <path fill="currentColor" d="M0 0Q9-35 47-41C79-47 101-26 128-7Q102 27 71 33Q24 42 0 0Z"/>
+  <path fill="#0e4d39" opacity=".32" d="M0 0Q66-16 128-7Q102 27 71 33Q24 42 0 0Z"/>
+  <path d="M-3 1Q54-14 120-7M22-4Q28-17 42-29M43-7Q49-21 62-31M68-9Q74-21 89-22M25-5Q36 12 50 19M50-8Q65 10 76 16M74-9Q85 4 99 5" fill="none" stroke="#dce886" opacity=".72" stroke-width="2.3" stroke-linecap="round"/>
+  <path d="M38-34Q59-42 76-36" stroke="#fedf8a" stroke-width="3" opacity=".4" fill="none" stroke-linecap="round"/>
+ </g>
+ <g id="star">
+  <path d="M0-18Q6-15 6-7L18-9Q17-2 9 2L15 14Q6 16 1 8Q-4 19-12 17L-8 3Q-19 2-19-6L-5-6Z" fill="#ffca37"/>
+  <circle r="5.6" fill="#ec6a27"/><circle cx="-1" cy="-2" r="2" fill="#fff5a8"/>
+ </g>
+ <g id="fruit">
+  <path d="M0-29C30-36 43-12 36 11C30 34 8 40-6 38C-29 36-42 15-37-6Q-30-35 0-29" fill="currentColor"/>
+  <path d="M31-19C37 10 10 41-26 28C-7 47 28 40 36 11Q41-7 31-19Z" fill="#952b22" opacity=".41"/>
+  <path d="M-29-4Q-26-14-19-15" fill="none" stroke="#ffe5a7" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="-30" cy="6" r="2.3" fill="#ffce87"/>
+  <path d="M0-29Q-13-40-21-35L-8-28L-25-23Q-15-19-5-24L-7-13Q0-17 3-24L19-17L11-27L24-31Q15-36 5-30L4-40Z" fill="#215537"/>
+ </g>
+ <g id="swift">
+  <path fill="#265244" d="M-31-9Q-14-14 0-2Q11-17 29-19Q13-13 3 4L-1 7Q-15-7-31-9Z"/>
+ </g>
+ <g id="sprig" fill="#39704b">
+  <path d="M0 0Q-25 1-55-8" fill="none" stroke="#39704b" stroke-width="2.5"/>
+  <path d="M-40-5Q-55-5-62-16Q-47-17-40-5M-26-2Q-34-4-38-16Q-27-15-26-2M-18-1Q-32 10-43 5Q-34-3-18-1M-9 0Q-21-8-18-14Q-9-10-9 0"/>
+ </g>
+ <!-- The heading is drawn as outlines so its fit is independent of installed fonts. -->
+ <g id="W"><path d="M9 0H62Q72 0 72 8C72 17 58 14 62 28L82 99L99 41L94 26C91 16 82 17 82 8Q82 0 93 0H141Q153 0 153 8C153 17 138 14 141 26L161 98L181 28C185 15 168 17 168 8Q168 0 179 0H211Q222 0 222 8C222 16 210 16 205 30L170 139Q166 152 151 152H142Q130 152 126 139L107 75L85 140Q82 152 68 152H58Q45 152 41 139L9 29C6 15-2 18-2 8Q-2 0 9 0Z"/></g>
+ <g id="i"><path d="M48 51V126C48 140 59 134 59 144Q59 150 49 150H8Q-1 150-1 144C-1 136 10 137 10 126V78C10 68-1 70-1 62Q-1 56 8 53L34 44Q48 40 48 51ZM6 18C6-6 50-8 50 16C50 40 6 43 6 18Z"/></g>
+ <g id="n"><path d="M0 62Q0 56 9 53L34 44Q48 39 48 52V60C59 47 68 42 82 42C108 42 116 57 117 86L119 125C120 137 130 135 130 144Q130 150 121 150H79Q70 150 70 144C70 136 80 136 80 125L78 78C77 54 49 60 49 84V125C49 138 60 135 60 144Q60 150 51 150H9Q0 150 0 144C0 136 11 136 11 125V79C11 68 0 70 0 62Z"/></g>
+ <g id="d"><path fill-rule="evenodd" d="M78 26C78 15 65 18 65 9Q65 4 74 1L101-7Q116-11 116 2V122C116 135 128 131 128 140Q128 146 117 148L92 152Q79 154 79 143V136Q66 153 47 153C18 153 0 131 0 101C0 66 23 42 54 42Q68 42 78 49ZM78 91C78 69 70 57 58 57C30 57 34 134 62 134Q78 134 78 109Z"/></g>
+ <g id="o"><path fill-rule="evenodd" d="M60 42C139 42 137 153 59 153C-20 153-18 42 60 42ZM48 60C30 70 45 147 70 136C91 127 75 47 48 60Z"/></g>
+ <g id="w"><path d="M7 45H51Q60 45 60 52C60 60 49 58 52 69L66 113L81 73C78 57 70 61 70 52Q70 45 78 45H117Q127 45 127 52C127 60 116 59 120 70L134 112L149 69C152 58 138 61 138 52Q138 45 147 45H173Q182 45 182 52C182 59 173 60 168 71L140 141Q136 152 125 152H117Q106 152 102 141L88 102L73 141Q69 152 58 152H49Q37 152 33 141L7 70C4 59-2 60-2 52Q-2 45 7 45Z"/></g>
+ <g id="B"><path fill-rule="evenodd" d="M10 0H72C104 0 126 11 126 36Q126 60 99 68C124 71 139 85 139 107C139 137 113 150 75 150H10Q0 150 0 143C0 134 13 136 13 122V28C13 15 0 17 0 8Q0 0 10 0ZM56 24V61H65C93 61 90 16 66 16Q56 16 56 24ZM56 77V121Q56 134 72 134C104 134 101 77 67 77Z"/></g>
+ <g id="x"><path d="M9 45H58Q68 45 68 52C68 60 55 58 63 69L73 83L86 67C92 59 79 59 79 52Q79 45 89 45H117Q127 45 127 52C127 59 115 59 106 69L84 95L111 129C119 138 129 136 129 144Q129 150 119 150H70Q60 150 60 144C60 136 71 137 65 129L53 114L41 129C34 137 47 136 47 144Q47 150 37 150H8Q-1 150-1 144C-1 136 9 138 18 128L42 101L16 68C9 59-1 60-1 52Q-1 45 9 45Z"/></g>
+ <clipPath id="titleArea"><path d="M180 64H1420V268H180Z"/></clipPath>
+</defs>
+<g id="scene">
+ <rect width="1600" height="900" fill="url(#sky)"/>
+ <circle cx="1195" cy="498" r="127" fill="url(#sunset)"/>
+ <g fill="#fffbdf" opacity=".9">
+  <path d="M35 336Q54 296 121 311C145 256 216 258 238 297C268 285 301 292 315 320Q373 319 389 336Z"/>
+  <path d="M1159 208Q1180 192 1239 194Q1249 171 1282 175Q1321 109 1379 160Q1430 147 1454 208Z"/>
+  <path d="M547 426Q577 404 609 411Q638 361 687 395Q711 386 731 408Q763 404 788 426Z"/>
+ </g>
+ <g id="birds"><use href="#swift" transform="translate(1015 394) scale(.71)"/><use href="#swift" transform="translate(969 414) scale(.45)"/><use href="#swift" transform="translate(1040 361) scale(.45)"/></g>
+ <g id="skyline"></g>
+ <g id="nearBuildings"></g>
+ <g id="type" fill="#123f35">
+  <g id="kicker">
+   <use href="#sprig" transform="translate(692 64)"/>
+   <text x="803" y="71" text-anchor="middle" font-weight="800" font-size="21" letter-spacing="5">A PODCAST</text>
+   <use href="#sprig" transform="translate(908 64) scale(-1 1)"/>
+  </g>
+  <g clip-path="url(#titleArea)">
+   <g transform="translate(217 109) scale(.919 .954)" id="letters">
+    <use href="#W"/><use href="#i" x="218"/><use href="#n" x="277"/><use href="#d" x="410"/><use href="#o" x="540"/><use href="#w" x="658"/>
+    <use href="#B" x="879"/><use href="#o" x="1021"/><use href="#x" x="1140"/>
+   </g>
+  </g>
+  <text id="line" x="800" y="321" font-size="37" font-weight="600" text-anchor="middle" letter-spacing=".4">Growing vegetables on city balconies</text>
+ </g>
+ <path d="M0 603H1600V900H0Z" fill="url(#pickets)"/>
+ <path d="M0 593H1600V619H0Z" fill="#103f38"/>
+ <path d="M0 593H1600V600H0Z" fill="#588772"/>
+ <path d="M0 596H1600" stroke="#abbe85" stroke-width="2"/>
+ <g id="pot">
+  <path fill="#a13b29" d="M232 650L280 901H1320L1368 650Z"/>
+  <path fill="url(#terracotta)" d="M244 666L290 907H1310L1356 666Z"/>
+  <path fill="#ad402b" d="M226 698L1372 698L1340 760L258 747Z"/>
+  <path fill="#fa9a58" d="M207 659L246 628Q251 625 265 625H1335Q1349 625 1354 628L1393 659V712H207Z"/>
+  <path d="M231 663Q234 652 262 638H1338Q1366 652 1369 663L1360 681H240Z" fill="#954129"/>
+  <path fill="url(#soil)" d="M230 679L256 650Q284 642 325 647Q382 638 427 647Q543 640 590 647Q647 638 707 647Q769 637 836 647Q912 640 991 647Q1038 639 1097 648Q1240 639 1341 651L1371 679Z"/>
+  <ellipse id="wet" cx="692" cy="662" rx="0" ry="7" fill="#322321"/>
+ </g>
+ <g id="backPlants"></g>
+ <g id="plants"></g>
+ <g id="lip">
+  <rect x="202" y="671" width="1196" height="57" rx="9" fill="#dd5834"/>
+  <rect x="202" y="669" width="1196" height="13" rx="6" fill="#ffad66"/>
+  <path d="M213 687Q398 683 561 688T1028 687T1390 688" fill="none" stroke="#fa8549" stroke-width="5"/>
+  <path fill="#bd422b" d="M203 714L1397 711V722Q1397 730 1389 730H212Q203 730 203 720Z"/>
+  <path d="M263 763L285 885H327L297 761Z" fill="url(#lines)"/>
+  <path d="M1256 748L1207 900H1315L1346 746Z" fill="url(#dots)"/>
+  <path d="M283 781L298 868M314 766L318 783" stroke="#ffa464" stroke-width="5" stroke-linecap="round"/>
+  <path d="M261 703L348 702M549 704H567M846 701H902M1250 704H1349M471 791H498M1106 846H1132" fill="none" stroke="#a53e2e" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+ </g>
+ <g id="frontPlants"></g>
+ <g id="watering">
+  <g id="can">
+    <path d="M-253-184L-24-17L-38 4L-272-105Z" fill="#297c77"/>
+    <path d="M-239-161L-31-14L-36-7L-247-139Z" fill="#6fb191"/>
+    <path d="M-243-121L-36-5L-40 4L-245-92Z" fill="#13504b"/>
+    <path d="M-45-22L-29-36L12-22L-17 28L-39-6Z" fill="#215954"/>
+    <path d="M-34-42L-14-28L-34 7L-55-8Z" fill="#de7734"/>
+    <path d="M-32-37L-17-28L-22-20L-38-28Z" fill="#ffb553"/>
+    <path d="M-12 30Q-21-3 7-32L19-21L-5 34Z" fill="#e79445"/>
+    <ellipse rx="11" ry="31" transform="rotate(30)" fill="#ffcb6e"/>
+    <g fill="#9d4929">
+     <circle cx="11" cy="-20" r="2"/><circle cx="2" cy="-10" r="2"/><circle cx="8" cy="-9" r="2"/>
+     <circle cx="-3" cy="0" r="2"/><circle cx="3" cy="1" r="2"/><circle cx="-8" cy="10" r="2"/><circle cx="-2" cy="11" r="2"/><circle cx="-11" cy="21" r="2"/>
+    </g>
+  </g>
+  <g id="drops"></g>
+ </g>
+</g>
+</svg>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const svg=(p,tag,a={})=>{
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const k in a)el.setAttribute(k,a[k]);p.appendChild(el);return el
+};
+const group=(p,t='')=>svg(p,'g',{transform:t});
+const path=(p,d,fill,attrs={})=>svg(p,'path',{d,fill,...attrs});
+const stroke=(p,d,c,w,attrs={})=>path(p,d,'none',{stroke:c,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round',...attrs});
+const rect=(p,x,y,width,height,fill,attrs={})=>svg(p,'rect',{x,y,width,height,fill,...attrs});
+const use=(p,id,t='',a={})=>svg(p,'use',{href:'#'+id,transform:t,...a});
+const xf=(el,v)=>el.setAttribute('transform',v);
+const clamp=x=>Math.max(0,Math.min(1,x)),phase=(x,a,b)=>clamp((x-a)/(b-a)),smooth=x=>x*x*(3-2*x),out=x=>1-Math.pow(1-x,3);
+const sin=Math.sin;
+let seed=9126;
+const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+const far=$('skyline');
+for(let layer=0;layer<3;layer++){
+ const palettes=[['#c8c59d','#dad3a6','#cdc9a0'],['#88a590','#a6b69b','#92ad91'],['#56887c','#608976','#739781']];
+ let x=-20;
+ while(x<1600){
+  let w=48+Math.floor(rand()*84),y=440+Math.floor(rand()*85)+layer*70;
+  const col=palettes[layer][Math.floor(rand()*3)];
+  if(x>570&&x<650&&layer===0){
+   y=425;rect(far,x+8,y-19,w-16,24,col);
+   rect(far,x+w/2-13,y-39,26,27,col);
+   rect(far,x+w/2-2,y-64,4,36,col)
+  }else if(rand()>.46){rect(far,x+w*.55,y-15,w*.28,18,col)}
+  rect(far,x,y,w+1,900-y,col);
+  rect(far,x+3,y+5,w-6,900-y,'url(#'+(layer===2?'cool':'lit')+')',{opacity:layer===2?.35:.44});
+  rect(far,x+w*.76,y,w*.24,900-y,'#1c534d',{opacity:.12});
+  x+=w;
+ }
+}
+const near=$('nearBuildings');
+function facade(x,y,w,h,body,shade,cols,count,slant){
+ const b=group(near,'translate('+x+' '+y+') skewY('+slant+')');
+ rect(b,0,0,w,h,body);rect(b,0,0,w,h,'url(#brick)');
+ rect(b,w-17,0,17,h,shade);
+ rect(b,0,0,w,18,shade);rect(b,-8,-10,w+16,15,shade);rect(b,-8,-13,w+16,6,'#ffd092');
+ for(let j=0;j<count;j++)for(let i=0;i<cols;i++){
+  const px=(i+.5)*(w-9)/cols-24,py=38+j*120;
+  use(b,'window','translate('+px+' '+py+')');
+  if((i+j)%3===1){
+   rect(b,px+2,py+1,43,29,'#c06439');
+   for(let l=0;l<4;l++)rect(b,px+2,py+5+6*l,43,2,'#954733');
+  }
+  if((i+j*3)%5===0){
+   for(let k=0;k<6;k++)svg(b,'circle',{cx:px+4+rand()*39,cy:py+59+rand()*7,r:6+rand()*6,fill:k%2?'#37674a':'#6a8a43'});
+   rect(b,px-2,py+62,53,13,'#ed7940');rect(b,px-4,py+60,57,4,'#ffa857')
+  }
+ }
+ return b
+}
+use(near,'tank','translate(349 422) scale(.76)');
+facade(176,404,230,630,'#df8a54','#9d5439',3,5,4);
+facade(1238,430,221,510,'#d79658','#a65d3d',3,5,-4);
+let west=facade(-40,108,224,870,'#d96f48','#953f31',3,7,10);
+rect(west,64,-53,43,41,'#ac5039');rect(west,60,-58,51,9,'#803a30');
+stroke(west,'M168-11V-91M139-65L188-77M143-49L184-59','#72503c',3);
+let east=facade(1394,184,250,890,'#e6965e','#a34d37',3,7,-9);
+rect(east,48,-47,34,34,'#ab5035');rect(east,43,-53,44,7,'#723d31');
+for(let k=0;k<5;k++){
+ const y=114+k*120;
+ rect(east,27,y,180,9,'#294c40');
+ for(let n=0;n<12;n++)rect(east,31+n*15,y-33,3,33,'#315142');
+ rect(east,25,y-36,183,5,'#294c40');
+ let s=group(east,'translate(59 '+(y+8)+') skewX(26)');
+ for(let i=0;i<9;i++)rect(s,1,13*i,41,3,'#2d4d40');
+ rect(s,0,0,5,113,'#294939');rect(s,41,0,5,113,'#294939');
+}
+stroke(near,'M176 291Q254 382 362 386','#554a38',2.4);
+for(let j=0;j<3;j++){
+ let p=group(near,'translate('+(203+j*38)+' '+(321+j*20)+') rotate('+(28-4*j)+')');
+ path(p,j===1?'M0 0L-10 10L0 19L5 13L5 37H28V13L34 17L42 5L31 0Z':'M0 0H29L32 32L4 34Z',['#fff2c4','#477b6b','#ffca62'][j])
+}
+const anim=[];
+const foliage=['#5f973b','#317446','#73a83d','#47873d','#85ab3e','#356f3b'];
+function leaf(p,x,y,angle,size,start,id='tomLeaf',color=foliage[Math.floor(rand()*6)],flip=false){
+ const el=use(p,id,'',{color}),ph=rand()*6.28,turn=rand()*22+13;
+ anim.push(t=>{
+  const u=out(phase(t,start,start+.74));
+  xf(el,'translate('+x+' '+y+') rotate('+(angle+(1-u)*turn+2.7*sin(t*2+ph))+') scale('+(size*u)+' '+(size*(flip?-1:1)*u*(.32+.68*u))+')')
+ })
+}
+function drawStroke(p,d,color,w,start,duration){
+ const line=stroke(p,d,color,w);
+ const len=line.getTotalLength();
+ line.setAttribute('stroke-dasharray',len+' '+(len+2));
+ anim.push(t=>{
+  const v=phase(t,start,start+duration);
+  line.setAttribute('stroke-dashoffset',(1-v)*len);
+  line.setAttribute('visibility',v===0?'hidden':'visible')
+ });
+ return line;
+}
+function bloom(p,x,y,size,start,turn=0){
+ let f=use(p,'star');
+ anim.push(t=>{let u=out(phase(t,start,start+.56));
+ xf(f,'translate('+x+' '+y+') rotate('+(turn+u*51+3*sin(t*1.9+x))+') scale('+size*u+')')});
+}
+function tomato(p,x,y,s,start,hue){
+ const f=use(p,'fruit'),cx=rand()*5;
+ anim.push(t=>{
+  let v=smooth(phase(t,start,start+.88)),r=smooth(phase(t,start+.25,start+1.07));
+  let c=[146,174,56].map((a,i)=>Math.round(a*(1-r)+hue[i]*r));
+  f.setAttribute('color','rgb('+c.join(',')+')');
+  xf(f,'translate('+x+' '+y+') rotate('+(2.2*sin(2*t+cx))+') scale('+s*v+') translate(0 30)')
+ });
+}
+function cluster(p,x,y,sign,size,start){
+ const a=group(p,'translate('+x+' '+y+') scale('+(sign*size)+' '+size+')'),b=group(a);
+ anim.push(t=>xf(b,'rotate('+(2.4*sin(t*2.15+.01*x)+12*(1-out(phase(t,start,start+1.1))))+')'));
+ drawStroke(b,'M0 0Q32 -8 48 30Q65 65 48 95','#255735',5,start,.52);
+ drawStroke(b,'M43 20Q11 18 7 50M47 29Q81 13 91 45','#255735',4,start+.15,.3);
+ tomato(b,7,48,.94,start+.32,[231,56,36]);
+ tomato(b,91,43,.91,start+.44,[255,99,36]);
+ tomato(b,48,90,.98,start+.63,[238,65,37]);
+}
+function vine(p,d,start,duration,leaves,trusses,flowers,weight=10){
+ const main=drawStroke(p,d,'#245d39',weight,start,duration),total=main.getTotalLength();
+ drawStroke(p,d,'#84aa43',weight*.34,start,duration);
+ const point=u=>main.getPointAtLength(u*total);
+ leaves.forEach(([u,a,s,kind])=>{
+  const pt=point(u);leaf(p,pt.x,pt.y,a,s,start+u*duration-.055,kind||'tomLeaf',undefined,a< -90||a>90)
+ });
+ trusses.forEach(([u,dir,size])=>{const pt=point(u);cluster(p,pt.x,pt.y,dir,size,start+u*duration+.07)});
+ flowers.forEach(([u,s])=>{const pt=point(u);bloom(p,pt.x,pt.y,s,start+u*duration+.08,pt.x)})
+}
+const back=$('backPlants'),plant=$('plants'),front=$('frontPlants');
+function herbs(p,x,y,size,start,kind){
+ const shades=['#1b6545','#55963d','#296e42','#8cba42','#468d45','#73a534','#3b8041'];
+ const angles=[-146,-50,-108,-170,-20,-129,-77];
+ for(let k=0;k<7;k++){
+  const a=angles[k]+rand()*12-6,sz=size*(.87+rand()*.28),r=a*Math.PI/180,len=sz*(k<3?65:34),tx=x+len*Math.cos(r),ty=y+len*Math.sin(r);
+  drawStroke(p,'M'+x+' '+y+'Q'+(x+Math.cos(r)*len*.27)+' '+(y-len*.54)+' '+tx+' '+ty,'#377338',5*sz,start+k*.056,.29);
+  leaf(p,tx,ty,a,sz*(k<3?1:.81),start+.16+k*.056,kind,shades[k],k%2===0)
+ }
+}
+herbs(back,360,664,1.08,3.54,'basil');
+herbs(back,1272,664,1.02,3.62,'basil');
+herbs(back,859,663,.94,2.88,'basil');
+herbs(back,537,664,1.04,3.05,'tomLeaf');
+vine(back,'M470 663C415 583 446 539 385 482S305 415 366 362',3.04,1.52,
+ [[.12,157,.98],[.26,-28,.96],[.42,-153,.95],[.57,-26,.71],[.71,-155,.87],[.81,-17,.64],[.9,-99,.57],[.98,-25,.52]],[[.67,1,.77]],[[.99,1],[.89,.71]]);
+vine(back,'M1120 664C1200 595 1130 549 1204 492S1329 376 1281 319',3.09,1.63,
+ [[.1,-30,1.2],[.25,172,1.06],[.35,-61,.98],[.54,-158,.93],[.68,-17,.85],[.78,-133,.79],[.87,-7,.6],[.96,-137,.63]],[[.62,1,.86]],[[1,1.02],[.91,.73]]);
+vine(plant,'M979 670Q1001 590 972 552C917 467 1097 503 1083 400Q1076 370 1131 353',2.69,1.92,
+ [[.12,-29,.94],[.26,-156,.86],[.41,-122,.79],[.55,-77,.78],[.7,1,.8],[.8,-153,.78],[.92,-108,.53],[1,1,.61]],[[.56,1,1.05]],[[1,.97],[.86,.68]]);
+const seedling=group(plant);
+stroke(seedling,'M711 666Q716 650 706 632','#22623f',7);
+stroke(seedling,'M711 666Q715 650 706 632','#98ae42',2.1);
+leaf(seedling,709,641,-152,.43,-1,'basil','#609638',true);
+leaf(seedling,706,633,-24,.48,-1,'basil','#85b446');
+vine(plant,'M706 633C655 547 726 528 624 469C581 445 560 398 575 366',1.22,2.97,
+ [[.12,-18,.61],[.22,-162,.66],[.34,-41,.86],[.51,-149,.92],[.65,-42,.86],[.78,-172,.82],[.91,-147,.66],[.96,-22,.64]],[[.42,-1,.86],[.73,1,.75]],[[.99,.91],[.89,.69]]);
+herbs(front,808,669,.58,3.36,'basil');
+herbs(front,469,669,.58,4.14,'basil');
+herbs(front,1207,668,.57,4.23,'basil');
+for(let j=0;j<5;j++){
+ const x=[283,326,892,933,1322][j],h=[103,74,108,86,74][j],s=4.03+j*.11;
+ drawStroke(front,'M'+x+' 669q-15 -49 5 -'+h,'#477938',4,s,.48);
+ bloom(front,x+5,669-h,.82+j%2*.25,s+.43,j*32)
+}
+for(const [x,a,k] of [[333,155,1.04],[396,77,.61],[556,111,.68],[871,53,.54],[1254,36,.87],[1175,127,.77]]){
+ leaf(front,x,665,a,k,4.35+rand()*.33,'basil','#377b3c',true)
+}
+const drips=[];
+for(let j=0;j<20;j++){
+ const row=j%4,begin=.19+j*.046,land=begin+.48+rand()*.12;
+ let x=566+row*6,y=520-row*9,tx=648+rand()*91;
+ const drop=group($('drops'));
+ path(drop,'M0-10C-2-4-5 0-5 4A5 5 0 1 0 5 4Q4-1 0-10Z','#2696ae');
+ stroke(drop,'M-2 1L-2 4','#a5eee0',1.5);
+ const splash=group($('drops'));
+ for(let k=0;k<3;k++)svg(splash,'ellipse',{cx:(k-1)*11,cy:k===1?-15:-7,rx:1.75,ry:3.5,fill:'#2b90a3',transform:'rotate('+(k-1)*24+')'});
+ drips.push({begin,land,x,y,tx,drop,splash})
+}
+const headline=[...$('letters').children];
+function frame(t){
+ const z=phase(t,1.12,5.63);
+ const move=z*z*z*(10+z*(-15+6*z));
+ const scale=Math.exp(Math.log(3.37)*(1-move));
+ const cx=675+125*move,cy=592-142*move-22*sin(move*Math.PI);
+ xf($('scene'),'translate(800 450) scale('+scale+') translate('+(-cx)+' '+(-cy)+')');
+ const leave=phase(t,1.12,1.85)**2,tip=out(phase(t,0,.24));
+ xf($('can'),'translate('+(573-138*leave-7*(1-tip))+' '+(508-93*leave-5*(1-tip))+') rotate('+(10*tip-38*leave)+')');
+ $('watering').setAttribute('visibility',t>1.91?'hidden':'visible');
+ for(const d of drips){
+  const u=phase(t,d.begin,d.land),v=phase(t,d.land,d.land+.235);
+  const x=d.x+(d.tx-d.x)*u,y=d.y+20*u+(640-d.y)*u*u;
+  const r=-Math.atan2(d.tx-d.x,20+2*(640-d.y)*u)*180/Math.PI;
+  xf(d.drop,'translate('+x+' '+y+') rotate('+r+') scale('+(u===0||u===1?0:.78)+')');
+  xf(d.splash,'translate('+d.tx+' '+(659-7*sin(Math.PI*v))+') scale('+(v===0||v===1?0:Math.sin(v*Math.PI))+')')
+ }
+ $('wet').setAttribute('rx',57*out(phase(t,.68,1.81)));
+ for(const act of anim)act(t);
+ const fly=phase(t,3.6,10);
+ xf($('birds'),'translate('+(-162*fly)+' '+(-32*sin(fly*Math.PI))+')');
+ for(let j=0;j<headline.length;j++){
+  const u=out(phase(t,4.52+j*.075,5.34+j*.075));
+  xf(headline[j],'translate(0 '+(180*(1-u))+')')
+ }
+ const k=out(phase(t,5.59,6.12));
+ xf($('kicker'),'translate(800 64) scale('+k+') translate(-800 -64)');
+ const sub=smooth(phase(t,5.91,6.48));
+ $('line').setAttribute('opacity',sub);
+ xf($('line'),'translate(0 '+(13*(1-sub))+')')
+}
+// The sound consists of small water impacts and a plucked, rising figure.
+// Playback remains visual on devices that require a gesture for audio.
+let ac,bus;
+function sound(){
+ try{
+  const Context=window.AudioContext||window.webkitAudioContext;
+  if(!Context)return;
+  if(!ac)ac=new Context();
+  if(bus)bus.disconnect();
+  bus=ac.createGain();bus.gain.value=.56;bus.connect(ac.destination);
+  ac.resume().catch(()=>{});
+  if(ac.state==='suspended'&&!navigator.userActivation?.isActive)return;
+  const zero=ac.currentTime+.018;
+  function tone(at,hz,vol,len,kind,shift=1){
+   const o=ac.createOscillator(),g=ac.createGain(),a=zero+at;
+   o.type=kind;o.frequency.setValueAtTime(hz,a);o.frequency.exponentialRampToValueAtTime(hz*shift,a+len*.5);
+   g.gain.setValueAtTime(.0001,a);g.gain.linearRampToValueAtTime(vol,a+.009);
+   g.gain.exponentialRampToValueAtTime(.0001,a+len);
+   o.connect(g);g.connect(bus);o.start(a);o.stop(a+len+.01)
+  }
+  drips.forEach((d,i)=>{if(i%2===0)tone(d.land,420+51*(i%7),.085,.106,'sine',1.95)});
+  function pluck(at,hz,len){
+   tone(at,hz,.24,len,'triangle');tone(at,hz*2,.087,len*.46,'sine');tone(at,hz*3,.036,len*.18,'sine')
+  }
+  [[1.36,196,.95],[1.87,293.66,.86],[2.25,329.63,.88],[2.85,392,1.22],[3.23,493.88,.97],[3.58,440,.86],[3.88,293.66,1.07],[4.82,196,1.8],[4.94,392,1.52],[5.28,493.88,1.13],[5.48,587.33,1.35],[6.05,329.63,1.2],[6.46,261.63,2.4],[6.53,392,2.8],[6.61,523.25,2.68],[6.69,659.26,2.8]].forEach(a=>pluck(...a))
+ }catch{}
+}
+let request=0;
+function play(){
+ cancelAnimationFrame(request);
+ frame(0);sound();
+ const zero=performance.now();
+ function tick(now){
+  const t=clamp((now-zero)/10000)*10;
+  frame(t);
+  if(t<10)request=requestAnimationFrame(tick)
+ }
+ request=requestAnimationFrame(tick)
+}
+$('stage').addEventListener('click',play);
+addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&!e.repeat){e.preventDefault();play()}});
+play()
+})();
+</script>
+</body>
+</html>

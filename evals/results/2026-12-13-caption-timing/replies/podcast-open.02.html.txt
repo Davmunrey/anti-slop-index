@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Window Box • Opening titles</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#142e26}body{display:grid;place-items:center}
+main{width:min(100vw,177.7777778vh);aspect-ratio:16/9;position:relative;overflow:hidden;background:#fff0c8;isolation:isolate}
+svg,canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+canvas{pointer-events:none;mix-blend-mode:multiply;opacity:.14}
+.copy{fill:#133f32;font-family:'Arial','Liberation Sans',sans-serif;text-anchor:middle;font-weight:700}
+</style>
+</head>
+<body>
+<!--
+Three ways into the show
+1. A series of cuts up the façade, a different vegetable on each floor.
+2. Open two shutters onto a title painted on the opposite wall.
+3. Follow a single fruit from the vine into the name.
+The third keeps the same point of attention through a large change in scale.
+The first close view promises fresh food. Pulling back locates it in a city.
+The missing letter gives the fruit a destination.
+-->
+<main aria-label="Window Box. A podcast about growing vegetables on city balconies. Press Space to replay or M to toggle sound.">
+<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="name description">
+<title id="name">Window Box</title>
+<desc id="description">A green tomato turns red in the sun, slips off the vine and becomes the letter o in Box. Beyond the balcony garden are the roofs of the city.</desc>
+<defs>
+<linearGradient id="sky" x2="0" y2="1">
+ <stop stop-color="#f9dda1"/><stop offset=".46" stop-color="#fff0c9"/><stop offset=".82" stop-color="#ffebbc"/><stop offset="1" stop-color="#ffd59a"/>
+</linearGradient>
+<linearGradient id="fruit" x1=".2" y1="0" x2=".73" y2=".97">
+ <stop id="skin1" stop-color="#cfdb65"/><stop id="skin2" offset=".45" stop-color="#8fbb51"/><stop id="skin3" offset="1" stop-color="#427d49"/>
+</linearGradient>
+<linearGradient id="wall" x1="0" x2="1" y2=".15">
+ <stop stop-color="#e07b4f"/><stop offset="1" stop-color="#f7ad69"/>
+</linearGradient>
+<pattern id="win" width="57" height="82" patternUnits="userSpaceOnUse">
+ <path fill="#ffe2a2" d="M7 9h31v54H7z"/><path fill="#996354" d="M8 11h29v48H8z"/>
+ <path fill="#765952" d="M8 11h29L8 49z"/><path stroke="#e9a36e" stroke-width="3" d="M8 30h29M22 11v48"/>
+ <path stroke="#b8694a" stroke-width="6" d="M3 63h39"/>
+</pattern>
+<pattern id="farwin" width="41" height="63" patternUnits="userSpaceOnUse">
+ <path fill="#d78a67" d="M12 14h16v30H12z"/><path fill="#ffdf9a" d="M10 44h20v4H10z"/>
+</pattern>
+<pattern id="rail" width="164" height="220" patternUnits="userSpaceOnUse">
+ <path fill="none" stroke="#264c41" stroke-width="12" d="M82 0v220M82 5C80 92 33 104 33 149a49 49 0 0 0 98 0C131 104 84 92 82 5Z"/>
+</pattern>
+<g id="basil">
+ <path d="M0 0C-17-48 12-89 95-76 82-45 75 13 0 0Z" fill="currentColor"/>
+ <path d="M0 0C28-25 43-51 95-76 82-45 75 13 0 0Z" fill="#073b32" opacity=".19"/>
+ <path d="M-6 7Q41-46 78-65M19-20l1-26m15 11 25-2m-11-11 5-15" fill="none" stroke="#f6db74" stroke-width="2.2" stroke-linecap="round" opacity=".66"/>
+</g>
+<g id="leaf">
+ <path fill="currentColor" d="M0 0Q-10-28 15-46l3 13Q18-58 43-69l-1 16Q57-76 88-78l-8 12q27-11 62-2-26 13-38 34l-4-10q-4 23-34 34l3-15Q57-2 31 4l5-12Q20 5 0 0Z"/>
+ <path fill="#082f2b" opacity=".2" d="M0 0Q63-50 142-68q-26 13-38 34l-4-10q-4 23-34 34l3-15Q57-2 31 4l5-12Q20 5 0 0Z"/>
+ <path fill="none" stroke="#f6df82" stroke-width="2.2" stroke-linecap="round" opacity=".63" d="M-6 5Q47-40 118-61M15-11l7-21M35-25l21 2m-11-8 12-22m13 11 18 2"/>
+</g>
+<g id="stemcap">
+ <path fill="#123d2e" d="M-6-65Q-23-76-47-58L-32-57Q-50-54-56-45q29 1 43-5-7 12-6 25 14-9 22-24 18 13 38 11l-19-17q18 4 33-1-18-14-38-11L21-80Q10-79 4-68Z"/>
+ <path fill="#457b3c" d="M-2-65q-23-13-43 5 23-5 38 3-13 12-11 28L1-56l33 15-20-20 36 4q-24-14-42-9l10-12Z"/>
+ <path fill="none" stroke="#bace63" stroke-width="2.1" stroke-linecap="round" d="M-31-62Q-8-67 0-58l-13 18M6-59l17 11"/>
+ <path fill="#2c5e33" d="M-4-60Q0-73-7-84l8-4q9 16 4 28Z"/>
+ <path stroke="#87aa45" stroke-width="2.8" fill="none" d="M-2-84q5 9 2 19"/>
+</g>
+<path id="tomShape" d="M-2-62C-42-80-81-49-81-7-81 42-49 74-8 74 9 79 38 74 57 54 78 35 87 5 79-24 69-63 35-77-2-62Z"/>
+<g id="mini">
+ <use href="#tomShape" fill="#e84621"/>
+ <path fill="#b6291b" d="M-62 45Q22 90 76-5 71 75 4 75-38 74-62 45Z"/>
+ <path fill="#ff9651" d="M-66-12Q-60-50-36-44-35-36-66-12Z"/>
+ <use href="#stemcap"/>
+</g>
+<g id="post">
+ <path fill="#224738" d="M-11 0h22v295h-22zM-22 14h44v18h-44Z"/><circle cy="-10" r="20" fill="#224738"/>
+ <path fill="#6c8c59" d="M-8 34h4v257h-4zM-14-10q-1-14 14-14Z"/>
+</g>
+<g id="aerial" stroke="#9e684e" stroke-linecap="round" fill="none">
+ <path stroke-width="4" d="M0 0V-97m-38 9 76 9m-64 4 54 7M-33-96v16m21-13v15M9-90v15m21-13v15"/>
+</g>
+<g id="boxpot">
+ <path d="M-4 0H224l-16 101H12Z" fill="#c45332"/>
+ <path d="M13 25h198l-9 63H23Z" fill="#df7141"/>
+ <path d="M-12 0H232V20H-12Z" fill="#f69755"/>
+ <path d="M-12 14H232v9H-12Z" fill="#913a29"/>
+</g>
+<!-- Hand-drawn display type. -->
+<path id="W" d="M5 10Q-3 10-3 23q0 11 14 14l6 1 48 158q3 13 19 13h20q14 0 18-13l30-95 28 95q4 13 19 13h20q14 0 18-15l42-154q19-4 19-17 0-13-17-13h-51q-16 0-16 13 0 12 23 16l-24 104-31-105q16-2 16-15 0-13-15-13h-72q-17 0-17 14 0 11 16 14l9 23-26 83L75 38q18-3 18-15Q93 10 76 10Z"/>
+<path id="i" d="M11 68Q2 71 2 80q0 10 16 13v84Q1 183 1 193q0 12 16 12h59q15 0 15-12 0-11-16-16V74q0-20-20-16ZM44 49C86 49 86-3 47-3 4-3 4 49 44 49Z"/>
+<path id="n" d="M5 80Q5 71 18 68l38-10Q74 53 73 73l-1 7q16-24 49-24 45 0 45 54v68q14 4 14 15 0 12-15 12h-52q-14 0-14-12 0-10 11-14v-64q0-23-16-23-18 0-18 23v64q12 4 12 15 0 11-15 11H17q-15 0-15-12 0-10 17-15V95Q5 91 5 80Z"/>
+<path id="d" fill-rule="evenodd" d="M103 35Q82 33 82 21q0-11 13-13l44-10q19-4 19 16v156q16 4 16 15 0 10-13 13l-39 10q-19 4-18-16v-5q-14 23-43 23Q3 210 3 135q0-79 64-79 23 0 36 15Zm-22 49q-18 0-18 48 0 47 20 47 21 0 21-45 0-50-23-50Z"/>
+<path id="o" fill-rule="evenodd" d="M85 56Q165 56 165 133 165 210 84 210 3 210 3 133 3 56 85 56ZM79 82C50 82 57 184 88 184 118 184 109 82 79 82Z"/>
+<path id="w" d="M16 60Q2 60 2 71q0 10 12 14l34 110q4 13 17 13h22q13 0 17-13l22-65 21 66q4 12 16 12h23q14 0 17-13l35-111q13-2 13-12 0-12-15-12h-39q-14 0-14 11 0 10 15 14l-19 74-24-74q13-4 13-14t-14-11H96q-13 0-13 11t13 14l7 16-19 58-19-74q11-4 11-14T62 60Z"/>
+<path id="B" fill-rule="evenodd" d="M18 10H99Q176 10 176 60q0 31-37 43 47 8 47 48 0 54-82 54H18q-16 0-16-13 0-12 20-16V39Q2 37 2 23q0-13 16-13Zm66 29v52h9q25 0 25-26 0-26-26-26Zm0 78v59h10q28 0 28-29 0-30-29-30Z"/>
+<path id="x" d="M17 60h63q14 0 14 11 0 9-11 13l19 28 20-28q-12-3-12-13 0-11 14-11h38q15 0 15 11 0 10-15 13l-42 45 39 49q19 4 19 15 0 12-15 12H97q-13 0-13-11 0-9 11-13l-22-29-22 29q12 3 12 13 0 11-15 11H11Q-2 205-2 193q0-10 13-13l46-48-36-47Q3 82 3 71q0-11 14-11Z"/>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<g id="horizon">
+ <circle id="sun" cx="1186" cy="359" r="218" fill="#ffcd64"/>
+ <path fill="#fff3d3" d="M-50 228q76-32 157-27c32-44 97-47 144-6q65-12 155 33ZM1123 129q46-17 95-15 58-57 145-16 68-10 124 31Z"/>
+ <g id="skyline"></g>
+ <path fill="#f2ab78" d="M-45 433h377v-19h32v19h61v10h37v329H-45Zm1220 83h47v-21h82v-70h399v328h-528Z"/>
+ <path fill="url(#farwin)" d="M72 450h380v274H72Zm1123 82h182v185h-182Z"/>
+ <g transform="translate(375 437) scale(.74)"><use href="#aerial"/></g>
+ <path fill="#db815d" d="M1230 493v-98h70v99Z"/>
+ <path fill="#a75e44" d="m1222 395 42-28 45 28Z"/>
+ <path fill="none" stroke="#b36b4e" stroke-width="5" d="M1227 435h77m-77 22h77m-65 38 51-33m-51 0 51 33"/>
+</g>
+<g id="street">
+ <path fill="#d36a45" d="M-100 228 135 183l149 60v638h-384Z"/>
+ <path fill="url(#wall)" d="M135 183 284 243v638H135Z"/>
+ <path fill="#ab5037" d="M-100 218 134 165l161 66v26l-161-56-234 37Z"/>
+ <path fill="#eb8854" d="M-80 142H82v45l-162 38Z"/>
+ <path transform="matrix(.92 .28 0 1 151 268)" fill="url(#win)" d="M0 0h147v546H0z"/>
+ <path transform="matrix(1 -.16 0 1 -42 274)" fill="url(#win)" d="M0 0h161v549H0z"/>
+ <use href="#aerial" transform="translate(181 194) scale(1.05)"/>
+ <path fill="#d46343" d="M1330 326 1493 265l207 20v572h-370Z"/>
+ <path fill="#f8a15b" d="M1330 319 1493 265v592h-163Z"/>
+ <path fill="#b45238" d="M1317 311 1493 247l207 21v29l-207-19-176 58Z"/>
+ <path transform="matrix(1 -.3 0 1 1339 365)" fill="url(#win)" d="M0 0h149v564H0z"/>
+ <path transform="matrix(1 .1 0 1 1507 315)" fill="url(#win)" d="M0 0h151v564H0z"/>
+ <path d="M1521 247v-90h49v96Zm-13-89v-17h76v17Z" fill="#d56d4c"/>
+ <g stroke="#97533d" fill="none" stroke-width="3">
+  <path d="M251 381Q353 447 468 462M1147 503q97-5 209-83"/>
+ </g>
+ <path fill="#fff1cd" d="m309 413 41 16-17 60-47-16Zm68 23 36 10-9 36-39-11Zm897 29 44-23 23 44-49 25Z"/>
+ <path fill="#68897a" d="m1217 487 34-12 14 47-38 11Z"/>
+</g>
+<g id="garden">
+ <path fill="url(#rail)" d="M-50 699h1700v235H-50z"/>
+ <path d="M377 698h846" stroke-width="14" stroke="#264c41"/>
+ <path fill="#1e483c" d="M-60 641h490v33H-60zm1230 0h440v33h-440z"/>
+ <path fill="#548064" d="M-60 641h490v7H-60zm1230 0h440v7h-440z"/>
+ <use href="#post" transform="translate(355 638)"/><use href="#post" transform="translate(1245 638)"/>
+ <g id="leftBush"></g><g id="rightBush"></g>
+ <path fill="#7e3a28" d="M-30 776H1630v130H-30z"/>
+ <path fill="#d96639" d="M-30 793H1630v116H-30z"/>
+ <path fill="#a4462c" d="M-30 830H1630v23H-30z"/>
+ <path fill="#ec8746" d="M-30 786H1630v44H-30z"/>
+ <path fill="#ffab61" d="M-30 784H1630v9H-30Z"/>
+ <g id="lowBush"></g>
+ <g fill="#9a432c" opacity=".65" id="clay"></g>
+</g>
+<g id="words" fill="#103f33">
+ <g id="upper" transform="translate(337 150) scale(.81 1)"></g>
+ <g id="lower" transform="translate(518 371)"></g>
+ <g id="smallTop">
+  <path stroke="#ae4e31" fill="none" stroke-width="3.5" d="M585 103h92m246 0h92"/>
+  <text class="copy" x="803" y="112" font-size="24" letter-spacing="6.3">A PODCAST</text>
+ </g>
+ <g id="smallBottom">
+  <text class="copy" x="802" y="656" font-size="28" letter-spacing="1.85">GROWING VEGETABLES ON CITY BALCONIES</text>
+ </g>
+</g>
+<g id="vineCamera">
+ <g id="branch">
+  <path fill="none" stroke="#154733" stroke-width="13" stroke-linecap="round" d="M797 242C802 133 710 142 666 99 615 49 630 2 575-28M706 128Q768 107 807 64M765 161Q630 141 584 197M789 202Q865 124 930 130"/>
+  <path fill="none" stroke="#7ea44c" stroke-width="3.5" stroke-linecap="round" d="M799 235C802 133 710 141 669 98 622 51 627-5 592-17M793 195Q851 135 912 132"/>
+  <use href="#leaf" transform="translate(586 196) rotate(69) scale(1.07)" color="#467b35"/>
+  <use href="#leaf" transform="translate(685 152) scale(-1 1) rotate(-35) scale(1.4)" color="#51853b"/>
+  <use href="#leaf" transform="translate(632 167) scale(-1 1) rotate(54) scale(1.3)" color="#26663d"/>
+  <use href="#leaf" transform="translate(681 152) scale(-1 1) rotate(93) scale(.81)" color="#6e943c"/>
+  <use href="#leaf" transform="translate(750 154) scale(-1 1) rotate(57) scale(.87)" color="#3b783b"/>
+  <use href="#leaf" transform="translate(859 151) rotate(69) scale(.98)" color="#749739"/>
+  <use href="#leaf" transform="translate(915 129) rotate(50) scale(1.22)" color="#225f3b"/>
+  <use href="#leaf" transform="translate(903 132) rotate(14) scale(1.45)" color="#4d7b39"/>
+ </g>
+ <g id="hero">
+  <use href="#tomShape" fill="url(#fruit)"/>
+  <path fill="#771c1c" opacity=".21" d="M-77 20C-49 62 12 66 44 34 68 9 73-16 68-44 92-10 84 32 57 54 31 80 10 77-8 74-45 73-67 52-77 20Z"/>
+  <path fill="#fff2a1" opacity=".23" d="M-81-6Q-75-73-13-63-68-51-81-6Z"/>
+  <path fill="#fff0a4" opacity=".84" d="M-65-19Q-54-50-37-44C-31-39-47-34-59-17Q-65-11-65-19Z"/>
+  <path fill="#ffedaa" opacity=".85" d="M-63-8q-8 4-4 9 6 0 4-9Z"/>
+  <path d="M-4-60Q-24-69-41-55-27-56-22-51L-31-29-11-40-2-24 8-44Q27-33 42-35L24-49 46-54Z" fill="#651f18" opacity=".26"/>
+  <g id="hatching" fill="none" stroke="#651f18" stroke-linecap="round" opacity=".24"></g>
+  <use href="#stemcap"/>
+ </g>
+</g>
+<g id="canopy"></g>
+</svg>
+<canvas id="paper" width="1920" height="1080" aria-hidden="true"></canvas>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const ns='http://www.w3.org/2000/svg';
+function el(g,name,attrs){
+ const e=document.createElementNS(ns,name);
+ for(const k in attrs)e.setAttribute(k,attrs[k]);
+ g.appendChild(e);return e
+}
+let seed=74128;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function use(g,name,x,y,r,s,shade,dir=1){
+ return el(g,'use',{href:'#'+name,transform:'translate('+x+' '+y+') rotate('+r+') scale('+s*dir+' '+s+')',color:shade||'#174433'})
+}
+function line(g,d,stroke,w){return el(g,'path',{d,fill:'none',stroke,'stroke-width':w,'stroke-linecap':'round'})}
+function move(id,t){$(id).setAttribute('transform',t)}
+function fade(id,n){$(id).setAttribute('opacity',n)}
+function translate(x,y){return 'translate('+x+' '+y+')'}
+function zoom(x,y,scale,cx,cy){return translate(x,y)+' scale('+scale+') '+translate(-cx,-cy)}
+const ease=x=>{x=Math.max(0,Math.min(x,1));return x*x*(3-2*x)};
+const phase=(t,a,b)=>ease((t-a)/(b-a));
+const out=(t,a,b)=>1-Math.pow(1-Math.min(1,Math.max(0,(t-a)/(b-a))),3);
+const bounded=(x)=>Math.min(1,Math.max(0,x));
+const fill=['#174b35','#236742','#3c7d40','#64913e','#96ae43','#bfc74f'];
+for(let x=0;x<1600;){
+ const y=570+random()*92,w=57+random()*105;
+ const g=el($('skyline'),'g',{fill:['#f9c184','#f2b87d','#f7be91'][Math.floor(random()*3)]});
+ el(g,'rect',{x,y,width:w,height:370});
+ el(g,'rect',{x:x+16,y:y-14,width:w/3,height:21});
+ for(let i=8;i<w-10;i+=28)for(let j=y+15;j<732;j+=43)
+ el(g,'rect',{x:x+i,y:j,width:12,height:23,fill:'#fff1bc',opacity:random()*.3+.14});
+ x+=w-2
+}
+for(let j=0;j<20;j++){
+ let a=-.28+j*.085,x=Math.cos(a)*68,y=Math.sin(a)*63;
+ line($('hatching'),'M'+x+' '+y+'l'+(-3-random()*3)+' '+(3+random()*2),'#752016',.65+random()*.73);
+}
+function shoot(g,x,y,h,bend,shape,palette){
+ const p=el(g,'g',{transform:translate(x,y)});
+ line(p,'M0 0 Q'+(-bend*.32)+' '+(-h*.6)+' '+bend+' '+(-h),'#244f30',Math.min(14,h*.04));
+ for(let k=0;k<8;k++){
+ const u=(k+1)/8,dx=-bend*.64*u*(1-u)+bend*u*u,dy=-h*(1.2*u-.2*u*u),d=k%2?1:-1;
+ use(p,shape,dx,dy,(k<3?22:-3-random()*24)*d,(1.13-.32*u)*Math.min(h/276,1.26),fill[(k+palette)%4+1],d);
+ }
+ return p
+}
+const left=$('leftBush'),right=$('rightBush');
+right.setAttribute('transform','translate(1600 0) scale(-1 1)');
+for(const g of [left,right]){
+ line(g,'M116 801 126 237','#995331',12);
+ line(g,'M119 779 129 234','#ecaa64',4);
+ shoot(g,34,796,532,-31,'leaf',0);
+ shoot(g,173,795,g===left?443:373,65,'leaf',2);
+ shoot(g,238,792,283,88,'basil',2);
+ shoot(g,90,790,308,46,'basil',0);
+ line(g,'M102 654Q92 459 137 340Q149 313 141 288','#376633',11);
+ for(let i=0;i<5;i++){
+ let r=i%2?-1:1;
+ use(g,'leaf',132-i*6,315+i*44,r*(20-random()*40),1.2,fill[1+i%4],r);
+ }
+ line(g,'M130 391Q199 353 209 445M162 380Q232 374 268 416','#31552b',7);
+ if(g===left){
+ use(g,'mini',207,488,-5,.64);use(g,'mini',276,455,14,.49);
+ use(g,'mini',78,582,-8,.81)
+ }else{
+ for(const [x,y,t] of [[214,430,16],[279,409,-12],[88,588,-15]]){
+ const pod=el(g,'g',{transform:translate(x,y)+' rotate('+t+')'});
+ el(pod,'path',{d:'M0 0Q37-7 35 36C31 90 4 117-37 122Q-10 96-20 41-29 2 0 0Z',fill:'#ed9a16'});
+ el(pod,'path',{d:'M1 7Q-12 13 0 53T-6 95Q25 57 1 7Z',fill:'#ffda58'});
+ el(pod,'path',{d:'M-24 12Q-15-1-4-4L-8-23 1-24 3-5Q19-5 27 9L3 4-3 15-8 6Z',fill:'#245632'});
+ }
+ }
+ shoot(g,378,793,118,2,'basil',0);
+ shoot(g,32,815,199,62,'leaf',1)
+}
+for(let x=354;x<1255;x+=28+random()*19){
+ const d=random()>.5?1:-1;
+ use($('lowBush'),'basil',x,784,d*(-14-random()*36),.42+random()*.38,fill[Math.floor(random()*5)],d);
+}
+for(let i=0;i<105;i++){
+ let x=random()*1600,y=853+random()*51;
+ el($('clay'),'path',{d:'M'+x+' '+y+'l'+(3+random()*17)+' -1 -4 3Z'})
+}
+for(let j=0;j<2;j++){
+ let g=el($('canopy'),'g',{transform:j?'translate(1600 0) scale(-1 1)':''});
+ line(g,'M-40 515Q135 128 34 -88','#163c2f',26);
+ for(let k=0;k<8;k++){
+ const x=k<4?47:66,y=k*48-50;
+ use(g,'leaf',x,y,30+random()*59,1.14+random()*.85,fill[k%4],k%3?1:-1)
+ }
+ use(g,'leaf',135,-33,64,1.48,fill[2]);
+ use(g,'basil',234,-41,74,1.31,fill[3])
+}
+const caps=[];
+function letter(parent,name,x,index,direction){
+ let g=el($(parent),'g',{});
+ let shadow=use(g,name,x+1,7,0,1);
+ shadow.setAttribute('fill','#eba453');
+ use(g,name,x,0,0,1);
+ caps.push({g,index,direction})
+}
+'Window'.split('').forEach((ch,i)=>letter('upper',ch,[0,291,384,563,738,904][i],i,0));
+letter('lower','B',0,0,-1);
+letter('lower','x',386,0,1);
+const paper=$('paper'),ctx=paper.getContext('2d'),img=ctx.createImageData(paper.width,paper.height);
+for(let i=0;i<img.data.length;i+=4){
+ const n=random()*166+83;img.data[i]=n;img.data[i+1]=n;img.data[i+2]=n;img.data[i+3]=104
+}
+ctx.putImageData(img,0,0);
+function paint(t){
+ const pull=phase(t,1.42,4.32),late=phase(t,2.38,4.27),settle=phase(t,4.08,4.62);
+ const c=1-pull,shift=1-late;
+ const sx=800+28*c,sy=438+18*c,centerY=438-107*c;
+ move('horizon',zoom(800,450,1+.69*c,800,451-58*c));
+ move('sun',translate(-220*c,-58*phase(t,0,2.8)-10));
+ move('street',zoom(800,450,1+1.11*c,800,450-70*c));
+ move('garden',zoom(800,450,1+1.47*c,800,450-96*c));
+ move('canopy',zoom(800,450,1+.7*c,800,450-70*c));
+ const rumble=(.22+Math.sin(t*1.94)*.78)*(1-phase(t,7.8,10));
+ move('leftBush','rotate('+(rumble*1.12)+' 214 793)');
+ move('rightBush','translate(1600 0) scale(-1 1) rotate('+(-rumble*1.34)+' 137 788)');
+ move('vineCamera',zoom(sx,sy,1+2.32*c,800,centerY));
+ const bend=Math.sin(t*2.9-.94)*4.1*(1-phase(t,2.63,3.55));
+ const release=phase(t,2.56,3.2);
+ move('branch',translate(-105*release,-480*release)+' rotate('+bend+' 797 242)');
+ const f=bounded((t-2.6)/1.16),drop=f*f;
+ const rock=phase(t,3.76,3.88)-phase(t,3.88,4.12);
+ const y=325+180*drop+rock*4;
+ move('hero',translate(800,y)+' rotate('+(bend-15*phase(t,2.59,3.55)+15*phase(t,3.55,4.1))+' 0 -'+(83*(1-f))+') scale('+(1+.056*rock)+' '+(1-.065*rock)+')');
+ const hue=(a,b,k)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')+')';
+ [[[207,219,101],[255,109,45]],[[143,187,81],[240,60,27]],[[66,125,73],[183,32,22]]].forEach(([a,b],i)=>{
+ const v=phase(t,.22+i*.2,1.67+i*.23);
+ $('skin'+(i+1)).setAttribute('stop-color',hue(a,b,v))
+ });
+ const ww=1+.22*shift;
+ move('words',zoom(800,450,ww,800,450));
+ caps.forEach(({g,index,direction})=>{
+ const u=direction?out(t,3.22,3.76):out(t,3.32+index*.077,3.99+index*.077);
+ const v=1-u;
+ g.setAttribute('opacity',Math.min(1,u*2.6));
+ g.setAttribute('transform',direction?translate(v*direction*205,0):translate(0,-95*v)+' skewX('+(-5*v)+')')
+ });
+ const b=out(t,4.25,4.91),a=out(t,4.06,4.63);
+ fade('smallBottom',b);move('smallBottom',translate(0,23*(1-b)));
+ fade('smallTop',a);move('smallTop',translate(0,-12*(1-a)));
+}
+let ac,master,zero=0,muted=false;
+function initAudio(){
+ try{
+ if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.46;master.connect(ac.destination)}
+ if(ac.state==='suspended')ac.resume().catch(()=>{});
+ }catch(e){}
+}
+function pluck(hz,duration,volume,wood=false){
+ if(!ac||ac.state!=='running'||muted)return;
+ const q=ac.currentTime;
+ for(const [ratio,amp,tau] of [[1,1,1],[2,.29,.45],[3,.12,.26]]){
+ const o=ac.createOscillator(),v=ac.createGain();
+ o.type='sine';o.frequency.setValueAtTime(hz*ratio*(wood?1.27:1.012),q);
+ o.frequency.exponentialRampToValueAtTime(hz*ratio,q+.043);
+ v.gain.setValueAtTime(0,q);v.gain.linearRampToValueAtTime(amp*volume,q+.008);
+ v.gain.exponentialRampToValueAtTime(.0001,q+duration*tau);
+ o.connect(v);v.connect(master);o.start(q);o.stop(q+duration+.01)
+ }
+}
+const notes=[[.11,293.66,1.75,.31],[.67,369.99,1.3,.22],[1.27,440,1.8,.24],[1.7,587.33,1.6,.24],[2.59,876,.13,.24,true],[2.64,498,.12,.12,true],[3.76,146.83,1.26,.48,true],[3.78,293.66,1.1,.23],[3.96,369.99,1.4,.22],[4.14,440,1.9,.26],[4.31,587.33,2.4,.26],[4.58,739.99,2.4,.2],[4.87,880,2.64,.15]];
+let cue=0,loop;
+function frame(now){
+ const t=Math.max(0,Math.min((now-zero)/1000,10));
+ paint(t);
+ while(cue<notes.length&&notes[cue][0]<=t){
+ const [when,...args]=notes[cue++];if(t-when<.14)pluck(...args)
+ }
+ if(t<10)loop=requestAnimationFrame(frame)
+}
+function start(){cancelAnimationFrame(loop);zero=performance.now();cue=0;paint(0);loop=requestAnimationFrame(frame)}
+document.addEventListener('keydown',e=>{
+ if(e.code==='Space'){e.preventDefault();initAudio();start()}
+ if(e.code==='KeyM'){muted=!muted;initAudio();if(master)master.gain.setTargetAtTime(muted?0:.46,ac.currentTime,.015)}
+});
+document.addEventListener('pointerdown',()=>{initAudio();if(performance.now()-zero>9999)start()});
+initAudio();start();
+</script>
+<!-- Key frames reviewed at 0, 2.1, 3.8 and 6 seconds. Continuous playback, independent review and sound measurements were unavailable. Audio starts automatically where browser policy permits. -->
+</body>
+</html>

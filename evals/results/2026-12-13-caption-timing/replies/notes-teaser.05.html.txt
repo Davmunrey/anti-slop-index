@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dce8eb">
+<title>Margin — Every note keeps its page</title>
+<!--
+Three treatments considered: a search through a pile of papers, a split-screen
+comparison, and a single strand binding one note to one sentence. The strand
+makes the relationship visible even with the sound off. Its ends become the M.
+The paper and optics illustration are original editorial graphics. No app UI
+is simulated. This is a silent film. Select the picture to pause or replay.
+Motion guidance adapted from Anti-Slop Index.
+From Anti-Slop Index by Davmunrey and contributors (https://github.com/Davmunrey/anti-slop-index), CC BY 4.0. Keep this line in copies and adaptations.
+-->
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light}
+body{margin:0;height:100vh;height:100dvh;background:#dce8eb;display:grid;place-items:center;overflow:hidden}
+svg{display:block;width:100vw;height:100vh;height:100dvh;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+text{fill:#12273d;font-family:Georgia,"Times New Roman",serif}
+.sans{font-family:Arial,Helvetica,sans-serif}
+.italic{font-style:italic}
+.fine{font-size:16px;letter-spacing:2.5px;font-weight:bold}
+.accent{fill:#e53e24}
+.thread{fill:none;stroke:#e53e24;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<svg id="stage" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="name description" xmlns="http://www.w3.org/2000/svg">
+<title id="name">Margin</title>
+<desc id="description">Where did I read that? A red thread draws a page about prisms into view, connecting a yellow note to the highlighted source sentence. Margin links every note to its exact PDF page.</desc>
+<defs>
+ <filter id="lift" x="-35%" y="-35%" width="180%" height="190%" color-interpolation-filters="sRGB">
+  <feDropShadow dx="3" dy="21" stdDeviation="17" flood-color="#27394a" flood-opacity=".17"/>
+  <feDropShadow dx="1" dy="3" stdDeviation="2.2" flood-color="#374451" flood-opacity=".12"/>
+ </filter>
+ <filter id="leaf" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">
+  <feDropShadow dx="1" dy="5" stdDeviation="5" flood-color="#243f52" flood-opacity=".16"/>
+ </filter>
+ <linearGradient id="pad" x1="0" x2=".95" y1="0" y2="1">
+  <stop stop-color="#ffe893"/>
+  <stop offset=".65" stop-color="#ffdf72"/>
+  <stop offset="1" stop-color="#ffda59"/>
+ </linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2=".8" y2=".75">
+  <stop stop-color="#ecf8fc"/><stop offset="1" stop-color="#b5d9e3"/>
+ </linearGradient>
+ <linearGradient id="spectrum" gradientUnits="userSpaceOnUse" x1="430" x2="397" y1="368" y2="438">
+  <stop stop-color="#ed513a"/><stop offset=".28" stop-color="#f38a32"/><stop offset=".43" stop-color="#f1bf34"/><stop offset=".63" stop-color="#62af81"/><stop offset=".86" stop-color="#2e6cbf"/><stop offset="1" stop-color="#3d459c"/>
+ </linearGradient>
+ <g id="mark">
+  <path d="M0 94 18 2 62 68 106 2 124 94" fill="none" stroke="#e53e24" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#e53e24"><circle cy="94" r="12"/><circle cx="124" cy="94" r="12"/></g>
+ </g>
+ <g id="stud">
+  <circle r="14" fill="#e53e24"/>
+  <circle r="5" fill="#fffdf5"/>
+ </g>
+ <g id="sheet">
+  <rect width="622" height="760" rx="3" fill="#fffef8" stroke="#a4adb0" stroke-opacity=".46"/>
+ </g>
+ <clipPath id="swipe"><rect id="highlight" x="48" y="506" height="52" width="0"/></clipPath>
+ <clipPath id="noteMask"><path d="M0 0H568V310L510 368H0Z"/></clipPath>
+ <clipPath id="line1"><path d="M-50 201H860V406H-50Z"/></clipPath>
+ <clipPath id="line2"><path d="M-50 401H860V596H-50Z"/></clipPath>
+ <clipPath id="claimMask"><path d="M851 535H1595V793H851Z"/></clipPath>
+ <clipPath id="titleMask"><path d="M585 274H1278V503H585Z"/></clipPath>
+ <clipPath id="endMask"><path d="M250 512H1350V635H250Z"/></clipPath>
+</defs>
+<rect width="1600" height="900" fill="#dce8eb"/>
+<g id="opener">
+ <g transform="translate(101 98)">
+  <use href="#mark" transform="translate(1 -25) scale(.284)"/>
+  <text x="54" class="sans" font-size="35" font-weight="bold" letter-spacing="-1.6">Margin</text>
+ </g>
+ <g transform="translate(93 42)">
+  <g clip-path="url(#line1)">
+   <text id="lineA" x="-4" y="374" font-size="148" letter-spacing="-8">Where did</text>
+  </g>
+  <g clip-path="url(#line2)">
+   <text id="lineB" x="-1" y="526" font-size="148" letter-spacing="-8">I read <tspan class="italic" letter-spacing="-7">that?</tspan></text>
+  </g>
+ </g>
+</g>
+<g id="volume" transform="translate(-920 69)">
+ <g id="back1"><use href="#sheet" filter="url(#lift)"/></g>
+ <g id="back2"><use href="#sheet" filter="url(#leaf)"/></g>
+ <g id="back3"><use href="#sheet" filter="url(#leaf)"/></g>
+ <g id="page">
+  <use href="#sheet" filter="url(#leaf)"/>
+  <text class="sans fine" x="53" y="59">LIGHT AND COLOR</text>
+  <text class="sans" x="566" y="60" font-size="23" text-anchor="end" font-weight="bold">24</text>
+  <path d="M53 78H569M53 693H569" stroke="#12273d" stroke-width="1.5"/>
+  <text x="51" y="156" font-size="66" letter-spacing="-3.3">Dispersion</text>
+  <g aria-label="An illustration of a glass prism separating white light into a spectrum">
+   <path d="M149 416 269 211 387 416Z" fill="url(#glass)" stroke="#213e53" stroke-width="2.4" stroke-linejoin="round"/>
+   <path d="M269 211 317 189 434 394 387 416Z" fill="#90bece" fill-opacity=".72" stroke="#213e53" stroke-width="2.4" stroke-linejoin="round"/>
+   <path d="M149 416 197 394 317 189M197 394H434" fill="none" stroke="#477184" stroke-dasharray="4 5" stroke-width="1.3"/>
+   <path d="M67 299H217L339 332" fill="none" stroke="#18354b" stroke-width="10"/>
+   <path d="M67 299H217L339 332" fill="none" stroke="#fffef8" stroke-width="6.4"/>
+   <path d="M217 296 337 326 358 364 217 302Z" fill="#fffdf5"/>
+   <path d="M337 326 547 354 509 457 358 364Z" fill="url(#spectrum)" opacity=".94"/>
+   <g stroke-width="3.1" fill="none" stroke-linejoin="round">
+    <path d="M217 296 337 326 547 354" stroke="#e5492e"/>
+    <path d="M217 297 342 334 539 375" stroke="#e98729"/>
+    <path d="M217 298 346 342 531 395" stroke="#e6bf3d"/>
+    <path d="M217 300 350 350 523 415" stroke="#489868"/>
+    <path d="M217 301 354 357 516 437" stroke="#1768c1" stroke-width="4.3"/>
+    <path d="M217 302 358 364 509 457" stroke="#514b9c"/>
+   </g>
+   <path d="M109 293 119 299 109 305Z" fill="#18354b"/>
+   <path d="M337 326 358 364" stroke="#213e53" stroke-width="2.4"/>
+   <text x="65" y="276" class="italic" font-size="20">White light</text>
+   <text x="267" y="453" class="italic" font-size="20" text-anchor="middle">Glass prism</text>
+  </g>
+  <g clip-path="url(#swipe)">
+   <path d="M50 516 550 512 552 551 49 555Z" fill="#ffe178"/>
+  </g>
+  <text x="55" y="542" font-size="29" textLength="486" lengthAdjust="spacingAndGlyphs">Blue light bends more than red light.</text>
+  <g font-size="24" fill="#354a58">
+   <text x="55" y="591">A glass prism separates white light into a</text>
+   <text x="55" y="626">spectrum. Each color leaves the glass at</text>
+   <text x="55" y="661">a slightly different angle.</text>
+  </g>
+  <text x="55" y="728" class="sans" font-size="14" letter-spacing="2.2">OPTICS</text>
+ </g>
+</g>
+<g id="note" transform="translate(898 417) rotate(5) translate(-22 -184)">
+ <path d="M0 0H568V310L510 368H0Z" fill="url(#pad)" filter="url(#lift)"/>
+ <g clip-path="url(#noteMask)">
+  <path d="M510 368V310H568Z" fill="#fff0ad"/>
+  <path d="M510 368 500 310 568 310H510Z" fill="#daaa39" opacity=".55"/>
+  <g transform="rotate(-2 285 184)">
+   <text x="67" y="137" font-size="66" letter-spacing="-2.6" class="italic"><tspan style="fill:#174d9b">Blue</tspan> bends more</text>
+   <text x="68" y="217" font-size="66" letter-spacing="-2.6" class="italic">than <tspan style="fill:#bc3521">red.</tspan></text>
+   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M73 265Q135 262 212 264" stroke="#102c47" stroke-width="4"/>
+    <path d="M212 264Q293 268 416 271M399 260 418 271 398 280" stroke="#bc3521" stroke-width="4.3"/>
+    <path d="M212 264Q310 292 404 318M389 304 406 319 383 325" stroke="#174d9b" stroke-width="4.5"/>
+   </g>
+  </g>
+ </g>
+</g>
+<g id="binding">
+ <path class="thread" id="cord" d="M898 417h0"/>
+ <use id="origin" href="#stud" transform="translate(-40 602)"/>
+ <use id="eye" href="#stud" transform="translate(898 417)"/>
+</g>
+<g clip-path="url(#claimMask)">
+ <g id="claim" transform="translate(0 280)">
+  <text x="906" y="634" font-size="76" letter-spacing="-3.9">Every note links</text>
+  <text x="906" y="721" font-size="76" letter-spacing="-3.9">to its <tspan class="italic">PDF page.</tspan></text>
+ </g>
+</g>
+<g id="wordMask" clip-path="url(#titleMask)">
+ <text id="word" transform="translate(0 230)" x="614" y="452" class="sans" font-size="180" letter-spacing="-11" font-weight="bold">Margin</text>
+</g>
+<g clip-path="url(#endMask)">
+ <text id="promise" transform="translate(0 155)" text-anchor="middle" x="800" y="576" font-size="53" letter-spacing="-1.8">Every note keeps its <tspan class="italic">page.</tspan></text>
+</g>
+</svg>
+<script>
+(() => {
+ 'use strict';
+ const get = id => document.getElementById(id);
+ const clamp = x => Math.min(1,Math.max(0,x));
+ const mix = (a,b,f) => a+(b-a)*f;
+ const calm = x => x*x*(3-2*x);
+ const draw = x => x*x*x*(10+x*(6*x-15));
+ const release = x => 1-Math.pow(1-x,4);
+ const take = x => x*x*x;
+ const tr = (id,x,y) => get(id).setAttribute('transform','translate('+x+' '+y+')');
+ const dot = (id,x,y,s) => get(id).setAttribute('transform','translate('+x+' '+y+') scale('+s+')');
+ const pageAnchor = [724,602];
+ const mark = [[399,447],[421,332],[476,414.5],[531,332],[553,447]];
+ function paint(t){
+   const beat = (start,end,fn=calm) => fn(clamp((t-start)/(end-start)));
+   const clear = beat(2.87,3.54,take);
+   tr('opener',-900*clear,0);
+   tr('lineA',-25*beat(2.69,3.27,take),0);
+   tr('lineB',-90*beat(2.63,3.27,take),0);
+   const reframe = beat(2.80,5.25,draw);
+   const tug = beat(2.77,3.78,calm)-beat(3.78,5.55,release);
+   const leave = beat(10.49,11.36,take);
+   const nx = mix(895,947,reframe)-45*tug+755*leave;
+   const ny = mix(417,300,reframe)+20*tug+12*leave;
+   const angle = mix(5,-3.6,beat(2.91,5.45,draw))+6.2*tug+6*leave;
+   const ns = mix(1,.93,reframe);
+   get('note').setAttribute('transform','translate('+nx+' '+ny+') rotate('+angle+') scale('+ns+') translate(-22 -184)');
+   const reveal = beat(3.54,5.56,draw);
+   const px = mix(-863,141,reveal)-1030*leave;
+   const py = 69+55*(1-reveal)-20*leave;
+   tr('volume',px,py);
+   for(let j=1;j<=3;j++){
+     const settle = beat(3.59+.11*j,5.61+.083*j,draw);
+     const gap = (4-j);
+     const offset = (settle-reveal)*285;
+     get('back'+j).setAttribute('transform','translate('+(offset-6*gap)+' '+gap+') rotate('+(-gap*1.7+(1-settle)*4)+' 311 380)');
+   }
+   const turn = 7*(1-reveal)-5*leave;
+   get('page').setAttribute('transform','rotate('+turn+' 583 533)');
+   get('highlight').setAttribute('width',506*beat(5.47,6.17,release));
+   tr('claim',0,270*(1-beat(5.62,6.38,release))+275*beat(10.22,10.80,take));
+   const ax = pageAnchor[0]+px-141;
+   const ay = pageAnchor[1]+py-69;
+   const dx = nx-ax, dy = ny-ay;
+   const tension = 124*(1-reveal)+54*Math.sin(Math.PI*reveal);
+   const tail = beat(2.82,3.65,draw);
+   const fold = beat(11.25,12.1,draw);
+   const thicken = beat(11.36,12.07,calm);
+   const strand = [];
+   for(let j=0;j<=96;j++){
+     const f = j/96;
+     const u = 1-(1-f)*tail;
+     const s = 1-u;
+     const cx = ax+dx*(3*s*s*u*.58+3*s*u*u*.42+u*u*u);
+     const cy = ay+dy*calm(u)+tension*4*u*s;
+     const k = Math.min(3,Math.floor(f*4)), v = f*4-k;
+     const mx = mix(mark[k][0],mark[k+1][0],v);
+     const my = mix(mark[k][1],mark[k+1][1],v);
+     strand.push([mix(cx,mx,fold),mix(cy,my,fold)]);
+   }
+   get('cord').setAttribute('d','M'+strand.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L'));
+   get('cord').style.strokeWidth=mix(7,17.5,thicken);
+   dot('eye',...strand[96],1+0.07*thicken);
+   dot('origin',...strand[0],beat(3.6,3.68)+.07*thicken);
+   tr('word',0,232*(1-beat(11.57,12.23,release)));
+   tr('promise',0,155*(1-beat(11.95,12.55,release)));
+ }
+ let origin = performance.now(), elapsed = 0, running = true, request;
+ function frame(now){
+   elapsed = Math.min(15,Math.max(0,(now-origin)*.001));
+   paint(elapsed);
+   if(elapsed<15) request=requestAnimationFrame(frame);
+   else running=false;
+ }
+ function toggle(){
+   if(running){cancelAnimationFrame(request);running=false;return;}
+   if(elapsed>=15)elapsed=0;
+   origin=performance.now()-1000*elapsed;
+   running=true;
+   request=requestAnimationFrame(frame);
+ }
+ let suspended=false;
+ document.addEventListener('visibilitychange',()=>{
+   if(document.hidden){suspended=running;if(running)toggle();}
+   else if(suspended){suspended=false;if(!running)toggle();}
+ });
+ document.addEventListener('keydown',e=>{
+   if(e.code==='Space'&&!e.repeat){e.preventDefault();toggle();}
+ });
+ get('stage').addEventListener('click',toggle);
+ paint(0);
+ request=requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
