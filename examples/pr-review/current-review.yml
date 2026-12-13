@@ -13,4 +13,4 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: Davmunrey/anti-slop-index/.github/workflows/review.yml@981eb5a81d5b0fa9b39e2b0f1230cc7ccf04ad6d
+    uses: Davmunrey/anti-slop-index/.github/workflows/review.yml@5cc10ade9a2070501dd2c0cac713322ac1943142

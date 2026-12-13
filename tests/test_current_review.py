@@ -28,7 +28,8 @@ class CurrentReview(unittest.TestCase):
         pins = re.findall(re.escape(source) + r"([a-f0-9]{40})\s", guide)
         self.assertEqual(len(pins), 1)
         command = (f"github:Davmunrey/anti-slop-index#{pins[0]} code compare "
-                   "--base HEAD~1 --head HEAD --impact")
+                   "--base HEAD~1 --head HEAD --impact --history")
+        self.assertIn('slop-code compare --base "$base" --head HEAD --impact --history', guide)
         for path in ("docs/index.html", ".github/workflows/ci.yml"):
             with self.subTest(path=path):
                 self.assertIn(command, (EXAMPLES.parents[1] / path).read_text(encoding="utf-8"))

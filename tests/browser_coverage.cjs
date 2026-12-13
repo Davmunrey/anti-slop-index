@@ -184,8 +184,8 @@ async function home(p) {
   assert(await p.locator('.local-review pre').evaluate(el => el.scrollWidth <= el.clientWidth));
   await p.setViewportSize({width:1280,height:800});
   await clipboard(p, true);
-  const compare = 'npx --ignore-scripts github:Davmunrey/anti-slop-index#9371e8d8ad5b628464a9369415353c53d8ae0e5d' +
-    ' code compare --base HEAD~1 --head HEAD --impact';
+  const compare = 'npx --ignore-scripts github:Davmunrey/anti-slop-index#15b352f529417128c12a59ca21f82a5c6313c1c6' +
+    ' code compare --base HEAD~1 --head HEAD --impact --history';
   await p.click('#copy-compare');
   assert.equal(await p.evaluate(() => window.copied), compare);
   assert.match(await p.getAttribute('.review-proof a', 'href'), /pull\/213#issuecomment-7677581753$/);
@@ -506,11 +506,16 @@ async function historyScenarios(browser) {
     assert.match(await p.locator('summary').first().innerText(),/16.67% growth/);
     const data=JSON.parse(await download(p,'#export'));
     assert.deepEqual(data.repos.map(row=>row.repo).sort(),[a,b,c].sort());
-    assert.equal(data.repos.find(row=>row.repo===a).stars,500);
-    assert.equal(data.repos.find(row=>row.repo===b).d1,201);
-    assert.equal(data.repos.find(row=>row.repo===a).d30,null);
-    assert.equal(data.repos.find(row=>row.repo===c).rate,null);
-    assert.equal(data.repos.find(row=>row.repo===b).d30,10);
+    const [first,second,third] = [a,b,c].map(name=>{
+      const row = data.repos.find(item=>item.repo===name);
+      assert.ok(row, 'Missing exported row for '+name);
+      return row;
+    });
+    assert.equal(first.stars,500);
+    assert.equal(second.d1,201);
+    assert.equal(first.d30,null);
+    assert.equal(third.rate,null);
+    assert.equal(second.d30,10);
     await p.selectOption('#order','stars');
     await p.selectOption('#date','2026-12-12');
     assert.deepEqual(await p.locator('details b').allTextContents(),[d,c,a]);
