@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 from test_pr_context import BAD, BASE, CALLER, HEAD, OLD, PATH, POLICY, TEST, Repository
 from test_pr_scan import blob, entry, snapshot
 
-from scorer import impact, pr_context, pr_scan, verify
+from scorer import impact, pr_context, pr_scan, verify, verify_compare
 from scorer.business import MANIFEST
 
 
@@ -159,3 +159,41 @@ class PullRequestImpact(unittest.TestCase):
     def test_non_regular_root_is_not_a_module(self):
         report = self.review({}, {"linked.js": b"target"}, links=["linked.js"])
         self.assertNotIn("impact", report)
+
+    def test_local_and_github_reviews_agree_on_the_same_mixed_change(self):
+        # A local user and a GitHub reviewer must see the same evidence on
+        # complete inputs, even when the changed modules use different languages.
+        old = {PATH: OLD, "src/store/checkout.py": CALLER, "tests/test_store.py": TEST, MANIFEST: POLICY,
+               "shipping.ts": b"export const price = 3;",
+               "cart.ts": b"export {price} from './shipping.js';",
+               "cart.spec.tsx": b"import {price} from './cart';",
+               "legacy.cjs": b"module.exports = {};",
+               "app.js": b"require('./legacy.cjs');"}
+        new = {**old, PATH: BAD, "shipping.ts": b"export const price = 7;",
+               "report.sql": b"SELECT * FROM orders WHERE referral = NULL;",
+               "Shop.java": b"switch (x) { case 1: a(); case 1: b(); }"}
+        del new["legacy.cjs"]
+        remote = self.review(old, new)
+        repo = Repository(old, new)
+        trees = {rev: {entry["path"]: entry for entry in repo.get(f"git/trees/{rev}?recursive=1")["tree"]}
+                 for rev in (BASE, HEAD)}
+
+        def read(command, kind, oid):
+            self.assertEqual((command, kind), ("cat-file", "blob"))
+            return repo.blobs[oid].decode()
+
+        with patch.object(verify_compare, "_commit", side_effect=lambda oid: oid), \
+                patch.object(verify_compare, "_tree", side_effect=trees.__getitem__), \
+                patch.object(verify_compare, "_git", side_effect=read), \
+                patch.object(verify, "check_python", return_value=[]), patch.object(verify, "check_js", return_value=[]):
+            local = verify_compare.compare(BASE, HEAD, impact=True)
+        for key in ("context", "impact", "removed", "unscanned"):
+            self.assertEqual(remote[key], local[key], key)
+        self.assertEqual(len(local["impact"]["traces"]), 5)
+
+        def evidence(report):
+            return {(file["file"], group, issue["rule"], issue["line"]) for file in report["files"]
+                    for group in ("findings", "advice") for issue in file.get(group, ())}
+
+        self.assertEqual(evidence(remote), evidence(local))
+        self.assertTrue({"LOGIC001", "LOGIC002", "QUALITY001", "QUALITY006"} <= {x[2] for x in evidence(remote)})

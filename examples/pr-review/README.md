@@ -2,7 +2,7 @@
 
 For automatic change explanations, copy [review.yml](../../.github/workflows/review.yml) into `.github/workflows/review.yml` on your default branch. The file pins both jobs to the same reviewed scanner. Your repository must allow GitHub Actions and grant the listed permissions. To compare two open proposals, [install the separate manual workflow](#compare-by-pr-number-in-github-actions).
 
-For the shorter setup, use the [anti-slop.yml](anti-slop.yml) template. It calls the v0.15.0 workflow, which includes [Python boundary suggestions](python-boundaries.md) and the three [review questions](#ask-about-this-revision).
+For the shorter setup, use the [anti-slop.yml](anti-slop.yml) template. It calls the v0.15.0 workflow, which includes [Python boundary suggestions](python-boundaries.md) and the three [review questions](#ask-about-this-revision). To include the new import graph and test links, use the workflow from the first paragraph. The release template predates those additions.
 
 Open a PR or push a change. Drafts get a review too. On a branch in the same repository, the bot updates one comment. For a fork or a Dependabot push, the automatic check runs with read access and reports in the Actions summary. GitHub may ask a maintainer to approve the run. The PR author, a collaborator or a maintainer can ask for a fresh comment on either kind of PR by posting this line in the conversation.
 
@@ -38,6 +38,12 @@ Expand **File coverage** to see the first 40 paths. The comment shows up to 12 f
 
 Some archived chart answers in this repository contain a single Python block inside Markdown fences. The comment counts these separately when it reads unchanged files. The checker parses the code inside each block and keeps it out of the project's call graph. Invalid blocks still appear in the list of files it could not parse.
 
+## Which tests depend on this change?
+
+The current workflow links [unchanged importers](impact.md#read-the-graph-in-a-pull-request) for Python, JavaScript and TypeScript. For example, edit only the shipping rule in [shipping.ts](checkout/shipping.ts). The report points back to the import in [cart.ts](checkout/cart.ts#L3). Check the three totals there. A path through an importer alone cannot tell you whether the result changed.
+
+Use `/anti-slop tests` for [links to assertions](assertion-evidence.md#find-the-test-in-a-large-pull-request) when the reviewer predicts that a test will fail. These predictions have stronger evidence than a filename that looks like a test. Keep an eye on skipped files and unresolved imports in large changes.
+
 ## What the bot checks
 
 | Files | Check | What to check yourself |
@@ -66,7 +72,7 @@ Use the current review workflow above. Put your expected results in [anti-slop.c
 To try the same check locally, start at the root of this repository in a clean virtual environment with npm available.
 
 ```sh
-python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@3f2d9edaaea97832cdd9ed60e72c11d39c49446a ruff==0.17.7 ast-grep-py==0.51.4
+python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@027edc19d83ec3231bdf2071549020750f9e01bb ruff==0.17.7 ast-grep-py==0.51.4
 npm install --prefix "$VIRTUAL_ENV" --ignore-scripts --no-save oxlint@1.97.0
 export PATH="$VIRTUAL_ENV/node_modules/.bin:$PATH"
 export ANTI_SLOP_AST=1
