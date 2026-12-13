@@ -3,9 +3,10 @@
 """Shared helpers for the index scripts. Standard library only."""
 from __future__ import annotations
 
+import asyncio
 import json
 import os
-import subprocess
+import shutil
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -75,10 +76,28 @@ def _token() -> str | None:
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         return token
+    # Only use a CLI installed on an absolute PATH outside the checkout.
+    dirs = [folder for folder in os.get_exec_path() if Path(folder).is_absolute()
+            and Path(folder).resolve() != ROOT and ROOT not in Path(folder).resolve().parents]
+    binary = shutil.which("gh", path=os.pathsep.join(dirs))
+    if not binary:
+        return None
+
+    async def read_token():
+        pipe = asyncio.subprocess
+        child = await asyncio.create_subprocess_exec(binary, "auth", "token", "--hostname", "github.com",
+                                                    stdin=pipe.DEVNULL, stdout=pipe.PIPE, stderr=pipe.DEVNULL)
+        try:
+            stdout, _ = await asyncio.wait_for(child.communicate(), 10)
+            return None if child.returncode else stdout.decode().strip() or None
+        finally:
+            if child.returncode is None:
+                child.kill()
+                await child.wait()
+
     try:
-        out = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=10)
-        return out.stdout.strip() or None
-    except (OSError, subprocess.SubprocessError):
+        return asyncio.run(read_token())
+    except (OSError, UnicodeError, asyncio.TimeoutError):
         return None
 
 
@@ -105,6 +124,8 @@ def github_get(path: str) -> dict | None:
         with urllib.request.build_opener(GitHubRedirects()).open(request, timeout=30) as response:
             return json.load(response)
     except urllib.error.HTTPError as exc:
+        # Callers need only the response status. Always release the error stream.
+        exc.close()
         if exc.code == 404:
             return None
         raise

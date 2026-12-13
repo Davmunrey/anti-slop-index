@@ -90,6 +90,7 @@ def _collect(names):
         try:
             result = github_get("repos/" + name)
         except HTTPError as error:
+            error.close()
             if error.code in (401, 403, 429):
                 raise ValueError("GitHub denied access or reached a rate limit.") from None
             continue
