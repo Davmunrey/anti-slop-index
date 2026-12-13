@@ -23,4 +23,14 @@ python3 -m scorer.console start
 
 If the import fails, check the file type. For a [business replay](https://github.com/Davmunrey/anti-slop-index/wiki/Business-rules), add `--json` to the replay command and import the resulting summary. Keep the input snippets private. The console tracks replay decisions separately from Git comparisons.
 
+## Revisit a previous decision
+
+In the sample console, choose **Prefer B** and export the last seven days as JSON from **Analytics**. From the trusted source checkout, replace the path with the private export on your machine.
+
+```sh
+python3 -m scripts.review_questions "$HOME/Downloads/anti-slop-reviews.json" --repo example/checkout --rule LOGIC001
+```
+
+Look for the same short commit ID in reviews 1 and 3. The tool counts one revision with mixed decisions. It leaves every finding intact. To check for independent precedents, [query a single review](https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/team-feedback.md) with `--review 3` in place of `--rule LOGIC001`.
+
 For a shared server, [issue separate keys](https://github.com/Davmunrey/anti-slop-index/blob/main/examples/console/README.md#manage-access). Reviewers can record decisions. An ingest key can only upload. Owner recovery creates a new key and leaves existing keys active, so revoke lost keys after recovery.

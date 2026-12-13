@@ -6,6 +6,10 @@ Choose **Apply fix**, then **Run checks**. Only a free seat should return 201. T
 
 [Replay the case locally](https://github.com/Davmunrey/anti-slop-index/wiki/Getting-started) or [open a sample pull request report](https://davmunrey.github.io/anti-slop-index/reports/).
 
+## Try the latest checks
+
+A shipping rule changed. The invoice code stayed the same. [Trace the extra €3.99 and generate regression tests](https://github.com/Davmunrey/anti-slop-index/wiki/Business-rules#follow-a-charge-across-files). For an open PR, [ask the bot which tests to run](https://github.com/Davmunrey/anti-slop-index/wiki/Pull-request-reviews#ask-about-the-current-commit).
+
 ## Pick a review task
 
 | I want to… | Start here |

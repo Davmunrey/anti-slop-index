@@ -11,6 +11,20 @@
 
 [Browse open tasks](https://github.com/Davmunrey/anti-slop-index/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22) or [report a security concern privately](SECURITY.md#report-a-problem).
 
+## Reproduce a missed bug
+
+A useful first contribution is a small example that a maintainer can run locally. Start from the [booking case](examples/booking/pair.json). From the root of a trusted clone with Node 18+ and Python 3.9+, check the supplied pair first.
+
+```sh
+node bin/anti-slop.cjs code cases --replay examples/booking/pair.json
+```
+
+1. Copy the file to a new `sold-seat.json`. Set `example.args` to `[true, false]`. A sold seat should still return `409`.
+2. In `original`, replace `if sold:` with `if held:`. Leave the corrected function alone.
+3. Run `node bin/anti-slop.cjs code cases --replay sold-seat.json --report`. The original should return `201` on line 4 and the correction should pass. The command prints a local draft.
+
+Now try your own [invented pair](examples/maintenance/#make-your-own-example). Include one input that exposes the error and a nearby input that should still work. If the checker misses the error or flags the correction, [share the steps](https://github.com/Davmunrey/anti-slop-index/issues/new?template=bug.yml). Remove private details first. For a change to the checker, turn the example and its control into a regression test in `tests/`.
+
 ## Plan your pull request
 
 From the root of a trusted clone, get a checklist for your changes. The planner prints commands and never runs the suggested checks. By default it reads staged, unstaged and untracked paths. Use `--staged` for the next commit or `--base main` for a branch. Git discovery requires Git with `--no-lazy-fetch`. Pass file names directly without Git. JSON output includes paths, so review it before sharing.

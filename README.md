@@ -1,25 +1,22 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img src="assets/banner-light.svg" alt="Anti-Slop with a red proofreader’s loop through Slop and a magnifying glass over a code diff" width="100%">
-</picture>
-
 # Anti-Slop Index
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Davmunrey/anti-slop-index/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Davmunrey/anti-slop-index/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/Davmunrey/anti-slop-index?style=flat-square&label=release&labelColor=6B7078&color=474C54)](https://github.com/Davmunrey/anti-slop-index/releases/latest)
 [![License: CC BY 4.0 for the content, Apache 2.0 for the code](https://img.shields.io/badge/license-CC%20BY%204.0%20%2B%20Apache%202.0-474C54?style=flat-square&labelColor=6B7078)](#license-and-credit)
 
-**Catch a change that breaks a business rule.** Anti-Slop Index reviews pull requests locally or in GitHub Actions. Give it an example and it shows which line changes the result. Free and open source. No model key required.
+**Check AI-generated pull requests against your own examples.** Give Anti-Slop an input and an expected result. When the predicted answer differs, the report points to the line to check. Run locally or in GitHub Actions without a model key.
 
-[**Try the booking demo**](https://davmunrey.github.io/anti-slop-index/#playground) · [Install PR reviews](examples/pr-review/) · [Wiki](https://github.com/Davmunrey/anti-slop-index/wiki) · [Browse the index](https://davmunrey.github.io/anti-slop-index/directory/#index)
+[**Try the booking demo**](https://davmunrey.github.io/anti-slop-index/#playground) · [Run locally](#quick-start) · [Set up PR reviews](examples/pr-review/) · [Browse the index](https://davmunrey.github.io/anti-slop-index/directory/#index) · [Wiki](https://github.com/Davmunrey/anti-slop-index/wiki)
 
-Seat **C4** is on hold. A one-line edit lets a second customer book it. Switch from **Base** to **Change** to see a conflict (`409`) turn into a booking (`201`). Select **Apply fix** and **Run checks** to test all four seat states.
+**Would you merge this change?** A customer is paying for seat **C4**. Checking only `sold` lets someone else book the seat while it is on hold. The second request gets `201 Created` instead of `409 Conflict`.
 
-[![Code review of a held seat. The terminal shows an unexpected 201 and the map highlights four seats at risk.](assets/booking-review.png)](https://davmunrey.github.io/anti-slop-index/#playground)
+[![The booking diff drops the check for held seats. The terminal flags line 4 and the seat map highlights four seats at risk. Open the interactive demo.](assets/booking-review.png)](https://davmunrey.github.io/anti-slop-index/#playground)
+
+Open the demo and select **Apply fix**, then **Run checks**. All four seat states should pass. Try `held` alone to see why fixing C4 can still leave a sold seat available.
 
 ## Quick start
 
-Replay the [same case](examples/booking/) with Git, Node 18+ and Python 3.9+. Use the source checkout for the latest commands. The v0.13.1 packages predate case replay.
+Replay [the C4 case](examples/booking/) with Git, Node 18+ and Python 3.9+. No package installation is needed. Use the source checkout for these commands. The v0.13.1 release predates case replay.
 
 ```sh
 git clone --depth 1 https://github.com/Davmunrey/anti-slop-index.git
@@ -33,36 +30,37 @@ Original LOGIC001 on line 4
 Correction no findings
 ```
 
-The checker reproduced the wrong response and verified the fix for one input. The demo shows precomputed results. To send actual HTTP requests, run the [isolated Docker example](integrations/runtime/).
+Here `matched` means the checker reproduced the bug and verified the correction for this input. The browser replays precomputed results. To send real HTTP requests, try the [isolated Docker example](integrations/runtime/).
 
-[Try all 12 cases](examples/maintenance/#check-a-discount-in-memory) · [Tell us where you got stuck](https://github.com/Davmunrey/anti-slop-index/issues/new?template=first-review.yml)
+If the example was useful, [**star the repository**](https://github.com/Davmunrey/anti-slop-index) to keep it handy. [Tell us where you got stuck](https://github.com/Davmunrey/anti-slop-index/issues/new?template=first-review.yml) or [contribute a small case](CONTRIBUTING.md#reproduce-a-missed-bug).
 
 ## What can I check?
 
-| Task | Start here |
+| Question | Try it |
 | --- | --- |
-| Review each push | [GitHub Actions](examples/pr-review/) or a [private GitHub App](examples/pr-review/github-app.md) |
-| Catch an off-by-one error | [Test a CRM export limit](examples/pr-review/conditional-pricing.md#check-a-crm-export-limit) and [preview a patch](examples/pr-review/repair/) |
-| Trace an edit across files | [Follow imports](examples/pr-review/impact.md) or [check a Python call](examples/pr-review/#check-a-call-across-files) |
-| Inspect a page or a report | [Compare two screenshots](https://davmunrey.github.io/anti-slop-index/reports/#screenshots) or [open a PR report](https://davmunrey.github.io/anti-slop-index/reports/) |
-| Choose between two fixes | [Compare two PRs](examples/pr-review/#compare-by-pr-number-in-github-actions) or [try the team console](https://davmunrey.github.io/anti-slop-index/console/) |
-| Check writing or guide an agent | [Review a draft](https://davmunrey.github.io/anti-slop-index/review/#blank), [brief an agent](#give-your-agent-a-brief) or [choose a skill](#use-the-skills) |
+| Can a change to shipping break an invoice nobody edited? | [Trace a €3.99 overcharge across two Python files](examples/pr-review/python-invoices.md). |
+| Which files depend on the shipping module? | [Follow imports in a diff](examples/pr-review/impact.md) or use [`slop-code graph`](examples/pr-review/repository-graph.md) to link local repositories and trace dependents. |
+| Can I keep the failing example as a test? | [Generate Python or Node tests](examples/pr-review/generate-tests.md) from your expected results. |
+| Can a free account export exactly 100 contacts? | [Preview a boundary fix](examples/pr-review/repair/) and apply it by its reviewed hash. |
+| Does this condition allow every row count? | [Check integer ranges](examples/pr-review/integer-guards.md) in Java, C#, Go, Rust and PHP with the optional parser. |
+| Which of two PRs follows the original rule? | [Compare both against the same examples](examples/pr-review/#compare-the-same-business-example) or [open a report](https://davmunrey.github.io/anti-slop-index/reports/). |
+| How did we handle this finding before? | [Look up prior team decisions](examples/pr-review/team-feedback.md) in a local export. |
 
-**Where it misses.** In [ten historical Python fixes](evals/results/2026-12-13-review-trial/), the checker flagged two target bugs. Both involved undefined names. It missed eight. Run your own tests for runtime behavior, concurrent requests and business rules you have yet to specify.
+### Turn a bug into a regression test
 
-[Cloud test results](https://github.com/Davmunrey/anti-slop-index/actions/workflows/cloud-tests.yml) · [Reproduce the load tests](tests/cloud.md) · [Daily advisories](https://github.com/Davmunrey/anti-slop-index/actions/workflows/maintenance.yml) · [First contribution](CONTRIBUTING.md#pick-a-first-contribution)
-
-## Review with your team
-
-[Try the console](https://davmunrey.github.io/anti-slop-index/console/). Compare two proposals, inspect the failed example and record a decision. To work with your own reports, start a local server from the checkout above.
+The [shipping rule](examples/pr-review/checkout/shipping.ts) grants free delivery starting at €50. [Three examples](anti-slop.contracts.json) cover €49.99, €50 and €50.01. From the checkout above, preview the tests for those orders.
 
 ```sh
-python3 -m scorer.console start
+node bin/anti-slop.cjs code generate-tests examples/pr-review/checkout/shipping.ts
 ```
 
-Save the owner key and open [your local console](http://127.0.0.1:8787). Your server starts empty. Give each team separate access keys and a retention period.
+Look for **Contract case 3**. It expects `shipsFree(5000, 5000)` to return `true`. In a trusted copy, [run the generated tests](examples/pr-review/generate-tests.md#run-trusted-code) with Node 24. Change `>=` to `>` and only case 3 should fail. Running the suite executes the selected module and its imports.
 
-[Install options](examples/console/) · [Docker Compose](examples/console/container.md) · [Host the viewer](infra/amplify/) · [Reuse team decisions](examples/console/memory.md) · [Model usage](examples/console/trazum.md)
+For guides that use `slop-code generate-tests`, `slop-code graph` or other CLI commands, install the checkout with `python3 -m pip install .` in a virtual environment. You can also use `node bin/anti-slop.cjs code` in place of `slop-code`.
+
+**Where it misses.** In [ten historical Python fixes](evals/results/2026-12-13-review-trial/), Anti-Slop and Ruff both flagged the same two undefined names. The automated scoring method only recognizes that cause. The other eight bugs need separate checks. [Check the latest replay](https://github.com/Davmunrey/anti-slop-index/actions/workflows/historical-review.yml) and run your own tests for behavior the examples leave out.
+
+[Replay 12 business cases](examples/maintenance/#check-a-discount-in-memory) · [Cloud test results](https://github.com/Davmunrey/anti-slop-index/actions/workflows/cloud-tests.yml) · [Load tests](tests/cloud.md) · [Daily advisories](https://github.com/Davmunrey/anti-slop-index/actions/workflows/maintenance.yml)
 
 ## See a review
 
@@ -78,9 +76,32 @@ Save the owner key and open [your local console](http://127.0.0.1:8787). Your se
 
 What if the name exists but the function now requires a keyword? [Try a broken call across two Python files](examples/pr-review/#check-a-call-across-files). The report links to both lines.
 
-The [GitHub workflow](examples/pr-review/) reviews each push, including drafts and forks. Expand **File coverage** to see how it checked the code, configuration, docs and assets. It updates one comment on same-repository PRs. For a fork, open the Actions summary or request a comment with `/anti-slop review`. Your tests still decide whether the discount calculation is right.
+### Ask the bot on GitHub
 
-[Choose a model](examples/pr-review/models.md) · [Review inside OpenCode](examples/opencode/) · [Check the coverage of changed Python lines](examples/project-guides/#which-changed-lines-did-the-tests-miss) · [See the four errors the verifier missed](evals/results/2026-12-13-code-review/)
+[Install the current review workflow](examples/pr-review/) on your default branch. The bot reviews pushes to open PRs, including drafts. For forks and Dependabot, open the Actions summary. The PR author or a project collaborator can post one of these commands as a standalone comment in the PR conversation.
+
+| Comment | What to look for |
+| --- | --- |
+| `/anti-slop explain` | Which finding to address first and where to look. |
+| `/anti-slop tests` | Which examples to replay and which nearby inputs to try. |
+| `/anti-slop coverage` | Files with limited checks, deletions and paths outside the scan. |
+| `/anti-slop review` | A fresh review of the current commit. |
+
+The bot updates a single comment. Expand **File coverage** to see how each path was checked. For executed lines and branches, use [test coverage](examples/project-guides/#which-changed-lines-did-the-tests-miss).
+
+[Private GitHub App](examples/pr-review/github-app.md) · [Choose a model](examples/pr-review/models.md) · [Review inside OpenCode](examples/opencode/) · [Inspect four missed errors](evals/results/2026-12-13-code-review/)
+
+## Review with your team
+
+[Try the console](https://davmunrey.github.io/anti-slop-index/console/). [Compare two PRs](examples/pr-review/#compare-by-pr-number-in-github-actions), inspect the failed example and record a decision. To work with your own reports, start a local server from the checkout above.
+
+```sh
+python3 -m scorer.console start
+```
+
+Save the owner key and open [your local console](http://127.0.0.1:8787). Import [the shipping comparison](examples/console/shipping.json) to see which proposal keeps a €50 order eligible for free shipping. Give each team separate access keys and a retention period.
+
+[Install options](examples/console/) · [Docker Compose](examples/console/container.md) · [Host the viewer](infra/amplify/) · [Reuse team decisions](examples/console/memory.md) · [Model usage](examples/console/trazum.md)
 
 ## Give your agent a brief
 
@@ -116,7 +137,6 @@ In [the archived runs](evals/results/2026-12-09-haiku-opus/), a dashboard scored
 
 ## Check your README
 
-
 Run the scorer locally or [try a draft in your browser](https://davmunrey.github.io/anti-slop-index/review/#demo-writing). The editor reviews writing in 33 languages and lets you share scores without sharing the draft.
 
 ```sh
@@ -132,6 +152,11 @@ To work offline, download [the standalone HTML file](https://github.com/Davmunre
 Translations: [Español](i18n/README.es.md) · [Português](i18n/README.pt-BR.md) · [Français](i18n/README.fr.md) · [Deutsch](i18n/README.de.md) · [日本語](i18n/README.ja.md) · [简体中文](i18n/README.zh-CN.md) · [한국어](i18n/README.ko.md) · [Русский](i18n/README.ru.md) · [all 51 languages](i18n/README.md)
 
 ## The index
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+  <img src="assets/banner-light.svg" alt="Anti-Slop with a red proofreader’s loop through Slop and a magnifying glass over a code diff" width="380">
+</picture>
 
 [Choose a library by the problem you need to solve](index/LIBRARIES.md), from a broken quickstart to a menu that opens offscreen. In the [searchable directory](https://davmunrey.github.io/anti-slop-index/directory/#index?area=writing&tier=core), narrow the list by language, license or evidence. See [the December 12 additions](https://davmunrey.github.io/anti-slop-index/directory/#index?added=2026-12-12). Share the search link or save individual entries in your browser and export the shortlist as Markdown.
 
@@ -265,11 +290,9 @@ The maintainer directed AI agents to read the listed projects. The reviews descr
 
 ## Contribute
 
-Add a repository, propose a scorer rule, or improve a skill. Each has a template and an automated check, and [CONTRIBUTING.md](CONTRIBUTING.md) walks through all three. Skill changes need eval numbers, and rule changes need examples that should and should not match.
+Start with [a first contribution](CONTRIBUTING.md#pick-a-first-contribution). You can reproduce a missed bug, [compare two screenshots](https://davmunrey.github.io/anti-slop-index/reports/#screenshots) or check keyboard access. [CONTRIBUTING.md](CONTRIBUTING.md) also explains how to add a repository, propose a rule or improve a skill.
 
 Questions and ideas that are not yet an issue go to [Discussions](https://github.com/Davmunrey/anti-slop-index/discussions).
-
-If the index saved you time, a star helps other people find it.
 
 ## License and credit
 

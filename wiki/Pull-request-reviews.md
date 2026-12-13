@@ -15,6 +15,28 @@ Pick one to avoid duplicate comments. The [Action at the repository root](https:
 
 On a fork or a Dependabot push, check the Actions summary. A maintainer may need to approve the run. The PR author or a collaborator can post `/anti-slop review` as a standalone conversation comment. An inline reply will not trigger it.
 
+## Ask about the current commit
+
+On a repository using the current [review workflow](https://github.com/Davmunrey/anti-slop-index/blob/main/.github/workflows/review.yml), post one command by itself in the open PR conversation. Use the PR author or a collaborator account. The bot scans again and updates the review comment. Check the commit ID at the top.
+
+| Comment | What to look for |
+| --- | --- |
+| `/anti-slop explain` | The first finding, its location and a suggested fix, or gaps in the scan. |
+| `/anti-slop tests` | Base examples to repeat and checks for up to three changed files. To create test code, [generate a suite locally](https://github.com/Davmunrey/anti-slop-index/wiki/Business-rules#generate-tests-for-the-shipping-rule). |
+| `/anti-slop coverage` | Deleted, limited and unscanned paths. Use your test runner for executed lines and branches. |
+
+If the command gets no response, check the default branch's workflow and its pinned scanner version. A copied workflow can lag behind the source.
+
+## Find importers before reviewing a change
+
+Install the current source checkout in a virtual environment with `python3 -m pip install .`. From the root of the Git checkout, run this with Git that supports `--no-lazy-fetch`.
+
+```sh
+slop-code graph --repo index=. --dependents index:scorer/verify_types.py
+```
+
+Look in `dependents` for `index:scorer/verify.py` at distance 1. Follow `via` to trace longer paths. The graph reads committed files at `HEAD`. Exit 1 means partial results. Inspect `gaps` before drawing conclusions. For a separate app and SDK, [map a package explicitly](https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/repository-graph.md) with `--link`. Keep private paths and commit IDs out of public logs.
+
 ## Try the private App offline
 
 From a [source checkout](https://github.com/Davmunrey/anti-slop-index/wiki/Getting-started), run the signed sample event.

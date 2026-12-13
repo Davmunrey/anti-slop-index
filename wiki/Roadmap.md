@@ -1,6 +1,6 @@
-## Which bugs still get through?
+## What did the historical trial measure?
 
-In [ten historical Python fixes](https://github.com/Davmunrey/anti-slop-index/blob/main/evals/results/2026-12-13-review-trial/README.md), the checker caught **2 of 10 target bugs**. Both involved undefined names. Ruff’s F rules caught the same two. The other eight involved boundaries, attributes or program state. None of the fixes raised the original alarm.
+In [ten historical Python fixes](https://github.com/Davmunrey/anti-slop-index/blob/main/evals/results/2026-12-13-review-trial/README.md), the checker caught **2 of 10 target bugs**. Both involved undefined names. Ruff’s F rules caught the same two. None of the fixes raised the original alarm. The [scoring method](https://github.com/Davmunrey/anti-slop-index/blob/main/evals/results/2026-12-13-review-trial/README.md#read-a-fresh-ci-result) can only credit those two name errors. Evaluating the other eight defects needs additional labels for boundaries, attributes and program state.
 
 The trial supplied single files without business examples or runtime tests. The authors knew the fixes. To see what an explicit requirement adds, run the separate [review trial](https://github.com/Davmunrey/anti-slop-index/blob/main/evals/results/2026-12-13-review-roadmap/README.md) from the [source folder](https://github.com/Davmunrey/anti-slop-index/wiki/Getting-started).
 
