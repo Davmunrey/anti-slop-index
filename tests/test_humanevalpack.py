@@ -38,6 +38,17 @@ class HumanEvalPack(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     reader(bad, "Go", "0" * 64)
 
+    def test_reject_missing_and_oversized_samples_before_parsing(self):
+        reader = EVAL["read_pack"]
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "missing.jsonl"
+            with self.assertRaises(FileNotFoundError):
+                reader(target, "Go", "0" * 64)
+            data = b"x" * (EVAL["LIMIT"] + 1)
+            target.write_bytes(data)
+            with patch.object(Path, "open", side_effect=AssertionError), self.assertRaises(ValueError):
+                reader(target, "Go", hashlib.sha256(data).hexdigest())
+
     def test_missing_lines_do_not_gain_the_neighbor_or_unchanged_context(self):
         edits = EVAL["edits"]
         self.assertEqual(edits("a\nc\n", "a\nb\nc\n"), (set(), {2}))

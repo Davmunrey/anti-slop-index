@@ -42,19 +42,21 @@ jobs:
           python3 -m pip install --only-binary=:all: --no-deps ruff==0.17.7 ast-grep-py==0.51.4
           npm install --prefix "$RUNNER_TEMP/lint" --ignore-scripts --no-audit --no-fund oxlint@1.97.0
       - name: Read pinned external samples as data
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: bigcode-project/octopack
-          ref: e17a8f6470264286bc6a52eb8263582083bf3bf6
-          path: comparison-data
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /evaluation/create/humaneval-x/data/*/data/humanevalpack.jsonl
+        run: |
+          set -euo pipefail
+          revision=e17a8f6470264286bc6a52eb8263582083bf3bf6
+          for lang in python js java go rust cpp
+          do
+            folder="evaluation/create/humaneval-x/data/$lang/data"
+            mkdir -p "$RUNNER_TEMP/pack/$folder"
+            curl --fail --silent --show-error --proto '=https' --max-filesize 1048576 --max-time 25 --retry 2 \
+              "https://raw.githubusercontent.com/bigcode-project/octopack/$revision/$folder/humanevalpack.jsonl" \
+              -o "$RUNNER_TEMP/pack/$folder/humanevalpack.jsonl"
+          done
       - name: Compare both sides and report the scope of each check
         run: |
           export PATH="$RUNNER_TEMP/lint/node_modules/.bin:$PATH" ANTI_SLOP_AST=1
-          python3 -I evals/results/2026-12-13-humanevalpack/check.py comparison-data > "$RUNNER_TEMP/results/external.json"
+          python3 -I evals/results/2026-12-13-humanevalpack/check.py "$RUNNER_TEMP/pack" > "$RUNNER_TEMP/results/external.json"
           python3 -I - "$RUNNER_TEMP/results" >> "$GITHUB_STEP_SUMMARY" <<'PY'
           import json, sys
           from pathlib import Path
