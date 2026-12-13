@@ -73,12 +73,30 @@ def _owns(fn, name):
             return True
 
 
-def _stable(target, later, cache):
-    # A nested handler can close over the caller's completion parameter.
-    # Require every use in that body to be a direct call. This excludes
-    # shadowed parameters, assignments and callbacks passed to other code.
-    name = target.text()
-    owner = target
+def _completion_scope(body, name):
+    # Reject assignments, shadowing and escapes. One exception is a direct
+    # rejection handler paired with an inline fulfillment handler in then.
+    scope = body
+    for ref in body.find_all(any=_BINDINGS):
+        if ref.text() != name:
+            continue
+        parent = ref.parent()
+        if parent.kind() == "call_expression" and parent.field("function") == ref:
+            continue
+        if scope != body or parent.kind() != "arguments":
+            return
+        call = _call(parent.parent())
+        if (_method(call) != "then" or len(call[1]) != 2 or call[1][1] != ref
+                or call[1][0].kind() not in ("arrow_function", "function_expression")):
+            return
+        scope = call[1][0].field("body")
+    return scope
+
+
+def _stable(early, later, cache):
+    # Both calls must be in the same allowed scope, even on a cache hit.
+    name = early[0].text()
+    owner = early[0]
     for _ in range(24):
         owner = owner.parent()
         if not owner or owner.kind() == "with_statement":
@@ -87,13 +105,15 @@ def _stable(target, later, cache):
             body = owner.field("body")
             if not body or body.range().end.index - body.range().start.index > 16384:
                 return False
-            if not body.range().start.index <= later.range().start.index < body.range().end.index:
-                return False
             key = body, name
             if key not in cache:
-                cache[key] = all(ref.parent().kind() == "call_expression" and ref.parent().field("function") == ref
-                                 for ref in body.find_all(any=_BINDINGS) if ref.text() == name)
-            return cache[key]
+                cache[key] = _completion_scope(body, name)
+            scope = cache[key]
+            if scope is None or (scope != body and not _opposite_results(early, later)):
+                return False
+            bounds = scope.range()
+            return all(bounds.start.index <= call[0].range().start.index < bounds.end.index
+                       for call in (early, later))
     return False
 
 
@@ -154,7 +174,37 @@ def _inline(fn):
     return _direct_call(parts[-1])
 
 
-def _iteration(stmt):
+def _opposite_results(early, later):
+    # Repeated progress notifications can be intentional. Require a clear
+    # error-first pair with one success and one constructed error.
+    if not early or not early[1] or not later[1]:
+        return False
+    success, error = early[1][0], later[1][0]
+    if error.kind() == "null":
+        success, error = error, success
+    ctor = error.field("constructor")
+    return (success.kind() == "null" and error.kind() == "new_expression"
+            and ctor and ctor.kind() == "identifier" and ctor.text().endswith("Error"))
+
+
+def _tests_item(binding, condition):
+    # A direct truth test or comparison must read the loop variable.
+    parts = _parts(condition)
+    if binding.kind() != "identifier" or len(parts) != 1:
+        return False
+    item = parts[0]
+    if item.kind() == "binary_expression":
+        if item.field("operator").kind() not in ("==", "===", "!=", "!==", "<", ">", "<=", ">="):
+            return False
+        item = item.field("left")
+    elif item.kind() == "unary_expression" and item.field("operator").kind() == "!":
+        item = item.field("argument")
+    if item.kind() == "member_expression":
+        item = item.field("object")
+    return item.kind() == "identifier" and item.text() == binding.text()
+
+
+def _iteration(stmt, later):
     # A break escapes the loop but not the enclosing function. A return
     # inside forEach likewise exits only the visitor.
     if stmt.kind() == "expression_statement":
@@ -173,10 +223,17 @@ def _iteration(stmt):
     parts = _parts(branch) if branch.kind() == "statement_block" else [branch]
     if stmt.kind() == "expression_statement":
         if len(parts) == 1 and parts[0].kind() in ("return_statement", "expression_statement"):
-            return _direct_call(parts[0])
+            yield _direct_call(parts[0]), later, "iteration"
     elif (len(parts) == 2 and parts[0].kind() == "expression_statement"
           and parts[1].kind() == "break_statement" and not _parts(parts[1])):
-        return _direct_call(parts[0])
+        yield _direct_call(parts[0]), later, "iteration"
+    elif (stmt.kind() == "for_in_statement" and stmt.field("operator").kind() == "of"
+          and len(items) == 1 and not items[0].field("alternative")
+          and len(parts) == 1 and parts[0].kind() == "expression_statement"):
+        early = _direct_call(parts[0])
+        if (_opposite_results(early, later)
+                and _tests_item(stmt.field("left"), items[0].field("condition"))):
+            yield early, later, "loop"
 
 
 def _handlers(first, second):
@@ -235,7 +292,7 @@ def _pairs(stmt):
         yield from _handlers(call, _call(following))
     later = _direct_call(following)
     if kind in ("for_in_statement", "for_statement", "while_statement", "expression_statement") and later:
-        yield _iteration(stmt), later, "iteration"
+        yield from _iteration(stmt, later)
     if kind in ("if_statement", "try_statement", "expression_statement"):
         if later:
             for early in _branches(stmt):
@@ -256,6 +313,7 @@ def _pairs(stmt):
 
 _FIX = {
     "branch": "Test this branch. If the callback should run once, return here or use an else branch.",
+    "loop": "Test a matching item. Return after completing it or the callback after the loop can run too.",
     "iteration": "Test an early exit. A break or a return inside a visitor can still reach the final callback.",
     "promise": "Test rejection. Returning normally from catch also runs the next fulfillment handler.",
     "continuation": "Test the early result. Return before scheduling another completion handler.",
@@ -276,7 +334,7 @@ def inspect(root, language):
     for stmt in root.find_all(any=[{"kind": k} for k in kinds]):
         for early, later, path in _pairs(stmt):
             if (early and later and early[0].text() == later[0].text()
-                    and _completions(early[0].text(), early[1], later[1]) and _stable(early[0], later[0], cache)):
+                    and _completions(early[0].text(), early[1], later[1]) and _stable(early, later, cache)):
                 loc = early[0].range().start
                 end = later[0].range().start.line + 1
                 yield {"rule": "JS-CALLBACK001", "name": "callback-fallthrough",
