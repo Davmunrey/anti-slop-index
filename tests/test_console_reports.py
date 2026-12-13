@@ -1,0 +1,186 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Import genuine scanner shapes and treat all uploaded fields as untrusted."""
+from copy import deepcopy
+import hashlib
+import json
+import unittest
+from unittest.mock import patch
+
+from scorer import compare_pair, console_reports, verify, verify_compare
+
+BASE, LEFT, RIGHT = "1" * 40, "2" * 40, "3" * 40
+
+
+class ConsoleReports(unittest.TestCase):
+    def setUp(self):
+        self.trees = {BASE: {}, LEFT: {}, RIGHT: {}}
+        self.blobs = {}
+        for target in (
+                patch.object(verify_compare, "_commit", side_effect=lambda oid: oid),
+                patch.object(verify_compare, "_tree", side_effect=self.tree),
+                patch.object(verify_compare, "_git", side_effect=lambda *args: self.blobs[args[-1]]),
+                patch.object(verify, "check_python", return_value=[])):
+            target.start()
+            self.addCleanup(target.stop)
+
+    def tree(self, oid):
+        if oid not in self.trees:
+            raise OSError("private_detail")
+        return self.trees[oid]
+
+    def put(self, oid, path, text="{}", mode="100644"):
+        data = text.encode("utf-8")
+        sha = hashlib.new("sha1", b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
+        self.trees[oid][path] = dict(path=path, type="blob", sha=sha, size=len(data), mode=mode)
+        self.blobs[sha] = text
+
+    def reject(self, report):
+        with self.assertRaisesRegex(ValueError, "^Invalid or inconsistent local comparison report[.]$"):
+            console_reports.summarize(report)
+
+    def test_examples_finding_and_change_line_but_no_source(self):
+        self.put(BASE, "price.py", "def free(total):\n    return total >= 50\n")
+        self.put(LEFT, "price.py", "def free(total):\n    return total > 50\n")
+        case = dict(file="price.py", function="free", args=[50], expected=True)
+        for oid in (BASE, LEFT):
+            self.put(oid, "anti-slop.contracts.json", json.dumps(dict(version=1, cases=[case])))
+        report = verify_compare.compare(BASE, LEFT)
+        item = report["files"][0]
+        item["findings"][0].update(message="private_detail", source="private_detail")
+        item["change"].update(patch="private_detail", sections=[{"text": "private_detail"}])
+        result = console_reports.summarize(json.loads(json.dumps(report)))
+        self.assertEqual(set(result), {"base", "status", "limited", "sides", "paths"})
+        self.assertEqual((result["status"], result["paths"]), ("findings", {}))
+        side, = result["sides"]
+        self.assertEqual((side["head"], side["examples"], side["unscanned"]), (LEFT, 1, 0))
+        file, = side["files"]
+        self.assertEqual(file["findings"], [{"rule": "LOGIC001", "line": 2}])
+        self.assertEqual(file["line"], 2)
+        self.assertIn("excludes equality", file["summary"])
+        self.assertIn("threshold", file["check"])
+        for value in ("private_detail", "return total", "problem", "definition", "sections"):
+            self.assertNotIn(value, str(result))
+
+    def test_calls_and_untrusted_prose(self):
+        self.put(LEFT, "task-implementation.py", "reply = requests.post(url)")
+        report = verify_compare.compare(BASE, LEFT)
+        file = console_reports.summarize(report)["sides"][0]["files"][0]
+        self.assertEqual(file["summary"], "Added 1 HTTP request call.")
+        report["files"][0]["change"].update(summary="private_detail()", check="Run private_detail()")
+        result = console_reports.summarize(report)
+        self.assertNotIn("private_detail", str(result))
+        self.assertEqual(result["sides"][0]["files"][0]["summary"], "Added a source file.")
+
+    def test_complete_pairs_and_identical_heads(self):
+        for oid in (LEFT, RIGHT):
+            self.put(oid, "same.json")
+            self.put(oid, "changed.json", "1" if oid == LEFT else "2")
+        self.put(LEFT, "new.json")
+        self.put(RIGHT, "other.json")
+        pair = compare_pair.compare(BASE, LEFT, RIGHT)
+        result = console_reports.summarize(pair)
+        self.assertEqual(result["paths"], dict(shared_same=["same.json"], shared_different=["changed.json"],
+                                               left_only=["new.json"], right_only=["other.json"], unknown=[]))
+        pair["paths"]["left_only"].clear()
+        self.assertEqual(result["paths"]["left_only"], ["new.json"])
+        self.assertEqual(result["status"], "passed")
+        for oid in (LEFT, BASE):
+            same = compare_pair.compare(BASE, oid, oid)
+            left, right = console_reports.summarize(same)["sides"]
+            self.assertEqual(left, right)
+            self.assertEqual(left["status"], "passed" if oid == LEFT else "unchanged")
+
+    def test_missing_revision_or_truncated_review_preserves_other_findings(self):
+        self.put(LEFT, "z.json", "{")
+        self.put(RIGHT, "a.json")
+        self.put(RIGHT, "z.json")
+        with patch.object(verify_compare, "MAX_FILES", 1):
+            report = compare_pair.compare(BASE, LEFT, RIGHT)
+        result = console_reports.summarize(report)
+        self.assertEqual(result["sides"][1]["unscanned"], 1)
+        self.assertEqual(result["paths"]["unknown"], ["z.json"])
+        self.assertTrue(result["limited"])
+        report["paths"].update(left_only=["z.json"], unknown=[])
+        self.reject(report)
+        del self.trees[RIGHT]
+        report = compare_pair.compare(BASE, LEFT, RIGHT)
+        report["right"]["error"] = "private_detail"
+        result = console_reports.summarize(report)
+        self.assertNotIn("private_detail", str(result))
+        self.assertEqual([s["status"] for s in result["sides"]], ["findings", "incomplete"])
+        self.assertEqual(result["status"], "incomplete")
+        self.assertEqual(result["paths"]["unknown"], ["z.json"])
+        report["right"]["finding_count"] = 1
+        self.reject(report)
+
+    def test_overlap_distinguishes_deletion_on_both_sides_from_a_modified_file(self):
+        self.put(BASE, "gone.json")
+        self.put(BASE, "changed.json")
+        self.put(RIGHT, "changed.json", "[]")
+        pair = compare_pair.compare(BASE, LEFT, RIGHT)
+        paths = console_reports.summarize(pair)["paths"]
+        self.assertEqual(paths["shared_different"], ["changed.json"])
+        self.assertEqual(paths["shared_same"], ["gone.json"])
+        pair["paths"].update(shared_same=["changed.json", "gone.json"], shared_different=[])
+        self.reject(pair)
+        pair["paths"].update(shared_same=[], shared_different=["changed.json", "gone.json"])
+        self.reject(pair)
+
+    def test_deleted_files_missing_objects_and_failed_context(self):
+        self.put(BASE, "old.json")
+        self.put(LEFT, "notes.md", "plain")
+        report = verify_compare.compare(BASE, LEFT)
+        self.assertEqual(console_reports.summarize(report)["status"], "limited")
+        self.put(LEFT, "link", "private_detail", mode="120000")
+        result = console_reports.summarize(verify_compare.compare(BASE, LEFT))
+        self.assertEqual(result["status"], "incomplete")
+        self.assertEqual(result["sides"][0]["files"][0]["status"], "incomplete")
+        report["context"]["error"] = "private_detail"
+        self.reject(report)
+        report["status"] = "incomplete"
+        self.assertNotIn("private_detail", str(console_reports.summarize(report)))
+
+    def test_reject_inconsistent_pairs(self):
+        self.put(LEFT, "x.json")
+        self.put(RIGHT, "x.json")
+        pair = compare_pair.compare(BASE, LEFT, RIGHT)
+        for update in (dict(limited=1), dict(identical_heads=True), dict(status="incomplete"),
+                       dict(head=LEFT), dict(base=RIGHT), dict(paths={}), dict(error="unexpected")):
+            self.reject(dict(pair, **update))
+        for group in (dict(shared_same=["y.json"]), dict(right_only=["x.json"]),
+                      dict(shared_same=[]), dict(shared_same="x.json")):
+            self.reject(dict(pair, paths=dict(pair["paths"], **group)))
+        pair["paths"].update(shared_same=[], unknown=["x.json"])
+        self.reject(pair)
+        pair.update(status="incomplete", limited=True)
+        self.assertEqual(console_reports.summarize(pair)["status"], "incomplete")
+
+    def test_counts_types_lengths_and_path_safety(self):
+        self.put(LEFT, "bad.json", "{")
+        report = verify_compare.compare(BASE, LEFT)
+        for malformed in (None, [], {}, {"status": "incomplete"}, {"base": BASE, "left": 2}):
+            self.reject(malformed)
+        for update in (dict(base="abc"), dict(head=BASE), dict(status="passed"), dict(limited=0),
+                       dict(finding_count=True), dict(unscanned=-1), dict(removed=1), dict(incomplete_count=1),
+                       dict(files=report["files"] * 2), dict(files=[{}] * 513), dict(context=[]),
+                       dict(unscanned=5), dict(finding_count=0)):
+            self.reject(dict(report, **update))
+        for update in (dict(limited=True), dict(removed_examples=True), dict(examples=1),
+                       dict(typescript={"limited": True}), dict(eligible=1, read=0), dict(error={})):
+            self.reject(dict(report, context=dict(report["context"], **update)))
+        item = report["files"][0]
+        for name in ("../a", "C:/bad", "x\ny", "<script>", "a" * 513, "é" * 260,
+                     "ghp_" + "Z" * 36, "sk-" + "Z" * 40, "asi_" + "Z" * 43, "api_key=value"):
+            self.reject(dict(report, files=[dict(item, file=name)]))
+        for update in (dict(status="passed"), dict(level="text"), dict(calls_limited=1),
+                       dict(findings=[{}] * 4097), dict(change=None), dict(duplicates_limited=True)):
+            self.reject(dict(report, files=[dict(item, **update)]))
+        for update in (dict(rule="bad\n"), dict(rule={"message": "private_detail"}), dict(line=0),
+                       dict(line=True), dict(line=10**14), dict(rule="sk-" + "Z" * 30)):
+            copy = deepcopy(report)
+            copy["files"][0]["findings"][0].update(update)
+            self.reject(copy)
+        for update in (dict(summary="a" * 161), dict(check="Bearer " + "A" * 40), dict(status="removed"),
+                       dict(line=False), dict(line=0), dict(summary=None)):
+            self.reject(dict(report, files=[dict(item, change=dict(item["change"], **update))]))

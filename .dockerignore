@@ -1,0 +1,10 @@
+**
+!LICENSE
+!LICENSE-CODE
+!NOTICE
+!scorer/*.py
+!scorer/rules/*.json
+!scorer/console/*.html
+!scorer/console/*.js
+!scorer/console/*.css
+!scorer/console/*.svg

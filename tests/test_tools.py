@@ -30,11 +30,12 @@ class Tools(unittest.TestCase):
     def test_the_package_points_at_the_scorer_and_its_rules(self):
         text = (ROOT / "pyproject.toml").read_text()
         self.assertIn('package-dir = { anti_slop = "scorer" }', text)
-        self.assertIn('anti_slop = ["rules/*.json", "website.md", "coding.md"]', text)
+        self.assertIn('anti_slop = ["rules/*.json", "website.md", "coding.md", "console/*"]', text)
         self.assertIn('slop-score = "anti_slop.slop_score:main"', text)
         self.assertIn('slop-web = "anti_slop.web:main"', text)
         self.assertIn('slop-code = "anti_slop.web:code_main"', text)
         self.assertTrue((ROOT / "scorer" / "__init__.py").is_file())
+        self.assertIn('slop-console = "anti_slop.console:main"', text)
         self.assertIn("def main(", (ROOT / "scorer" / "slop_score.py").read_text())
         self.assertIn("dependencies = []", text)
 

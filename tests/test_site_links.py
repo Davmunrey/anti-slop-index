@@ -11,7 +11,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 BASE = "https://davmunrey.github.io/anti-slop-index/"
 ORIGIN = urlsplit(BASE)
-ROUTES = ("", "directory/", "skills/", "review/", "compare/")
+ROUTES = ("", "directory/", "skills/", "review/", "compare/", "console/")
 
 
 class Page(HTMLParser):
@@ -81,7 +81,7 @@ class SiteLinkTests(unittest.TestCase):
             self.assertTrue(raw.hostname)
             self.assertIsNone(raw.username)
             try:
-                raw.port  # urllib validates the port only when accessed.
+                _ = raw.port  # urllib validates the port only when accessed.
             except ValueError as error:
                 self.fail(str(error))
             if raw.hostname != ORIGIN.hostname:

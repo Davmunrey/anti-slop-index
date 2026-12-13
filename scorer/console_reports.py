@@ -1,0 +1,210 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Validate a local comparison and retain only bounded dashboard fields."""
+import re
+
+from . import ai_inputs, change_explain, pr_tree, verify_compare
+
+_MAX_FINDINGS = 4096
+_GROUPS = ("shared_same", "shared_different", "left_only", "right_only", "unknown")
+_PRIORITY = ("incomplete", "findings", "limited", "passed", "unchanged")
+_RULE = re.compile(r"[A-Za-z][A-Za-z0-9-]{0,90}|[a-z][a-z0-9_-]{0,40}\([a-z][a-z0-9-]{0,90}\)")
+_CREDENTIAL = re.compile(
+    r"(?<![A-Za-z0-9])(?:asi_|gh[pousr]_|github_pat_|xox[baprs]-|[rs]k_live_|AKIA|sk-)[A-Za-z0-9_-]{12,}")
+
+
+def _require(condition):
+    if not condition:
+        raise ValueError
+
+
+def _count(value, maximum, minimum=0):
+    _require(type(value) is int and minimum <= value <= maximum)
+    return value
+
+
+def _text(value, limit):
+    _require(type(value) is str and 0 < len(value) <= limit and value.isprintable()
+             and not _CREDENTIAL.search(value) and not ai_inputs.sensitive(value))
+    return value
+
+
+def _checks():
+    """Only recognize templates emitted by change_explain. Never accept arbitrary instructions."""
+    checks = {
+        "A comparison now includes equality.": change_explain._BOUNDARY,
+        "A comparison now excludes equality.": change_explain._BOUNDARY,
+        "A comparison reverses direction.": change_explain._BOUNDARY,
+        "A comparison uses a different numeric threshold.": change_explain._BOUNDARY,
+        "A function's parameter count changes from # to #.": change_explain._CALLERS,
+        "A function now requires keywords for some parameters.": change_explain._CALLERS,
+        "A function's parameter list changes.": change_explain._CALLERS,
+    }
+    for before in change_explain._MATH.values():
+        for after in change_explain._MATH.values():
+            checks[f"An expression switches from {before} to {after}."] = (
+                "Check a nonzero example against an independently calculated result.")
+    for direction in ("more", "fewer"):
+        checks[f"The patch has {direction} assertion lines."] = (
+            "Verify that the test fails on the regression and passes with the fix.")
+        checks[f"The patch has {direction} function declarations."] = (
+            "Verify affected callers and run the relevant tests.")
+    for suffix in ("", "s"):
+        checks[f"Added # function declaration{suffix}."] = "Verify affected callers and run the relevant tests."
+    for _, label, check in change_explain._PY + change_explain._JS + change_explain._SQL:
+        checks[f"Edited lines with {label} syntax."] = check
+        for action in ("Added", "Removed"):
+            checks[f"{action} # {label}."] = checks[f"{action} # {label}s."] = check
+    return checks
+
+
+_CHECKS = _checks()
+
+
+def _change(name, change, removed):
+    status = change["status"]
+    _require(status in ("added", "removed", "modified", "mode") and (status == "removed") == removed)
+    fallback = change_explain.explain(name, status, None)
+    summary = _text(change["summary"], 160)
+    check = _text(change["check"], 240)
+    # A new or unrecognized template degrades to the local path-based description.
+    template = re.sub(r"\b[0-9]{1,4}\b", "#", summary)
+    if "#" not in summary and _CHECKS.get(template) == check:
+        fallback.update(summary=summary, check=check)
+    if "line" in change:
+        fallback["line"] = _count(change["line"], 10**9, 1)
+    return fallback
+
+
+def _file(item, remaining):
+    name = _text(item["file"], 512)
+    _require(pr_tree._path(name) and len(name.encode()) <= 512 and not re.search(r'[<>:=]', name))
+    issues = item["findings"]
+    status = item["status"]
+    _require(type(issues) is list and len(issues) <= remaining)
+    _require(status in ("passed", "findings", "removed", "incomplete"))
+    _require(status == "incomplete" or (status == "findings") == bool(issues))
+    findings = []
+    for issue in issues:
+        rule = _text(issue["rule"], 134)
+        _require(_RULE.fullmatch(rule))
+        findings.append(dict(rule=rule, line=_count(issue["line"], 10**9, 1)))
+    lead = _change(name, item["change"], status == "removed")
+    return dict(file=name, status=status, findings=findings, **lead)
+
+
+def _context(context):
+    limited = context["limited"]
+    _require(type(limited) is bool)
+    for section in (context, context.get("typescript", {})):
+        read = _count(section.get("read", 0), verify_compare.MAX_TREE)
+        eligible = _count(section.get("eligible", 0), verify_compare.MAX_TREE)
+        _require(read <= eligible and type(section.get("limited", False)) is bool)
+        _require(read == eligible or section["limited"])
+        _count(section.get("calls", 0), 10**9)
+        limited |= section.get("limited", False)
+    _require(not context.get("unparsed") or context["limited"])
+    _count(context.get("assertions", 0), 10**9)
+    _count(context["examples"], 128)
+    removed = _count(context["removed_examples"], 64)
+    if "error" in context:
+        _require(type(context["error"]) is str and bool(context["error"]))
+    return limited or bool(removed)
+
+
+def _side(report, base):
+    head = report["head"]
+    items = report["files"]
+    _require(pr_tree._oid(head) and report["base"] == base)
+    _require(type(items) is list and len(items) <= verify_compare.MAX_FILES)
+    if "error" in report:
+        # A pair can retain a valid review when the other revision is unavailable.
+        _require(report["status"] == "incomplete" and report["limited"] is True and not items
+                 and type(report["error"]) is str and bool(report["error"]))
+        for key in ("finding_count", "incomplete_count", "removed", "unscanned"):
+            _count(report.get(key, 0), 0)
+        return dict(head=head, status="incomplete", limited=True, examples=0, unscanned=0, files=[])
+    context = report["context"]
+    limited = _context(context)
+    unscanned = _count(report["unscanned"], 2 * verify_compare.MAX_TREE)
+    _require((head != base or not (items or unscanned)) and len(items) + unscanned <= 2 * verify_compare.MAX_TREE)
+    files = []
+    total = examples = 0
+    for item in items:
+        row = _file(item, _MAX_FINDINGS - total)
+        files.append(row)
+        total += len(row["findings"])
+        examples += _count(item.get("examples_checked", 0), 128)
+        _require(item.get("level") in (None, "text", "binary"))
+        for key in ("duplicates_limited", "calls_limited"):
+            _require(type(item.get(key, False)) is bool)
+            limited |= item.get(key, False)
+        limited |= bool(item.get("level"))
+    _require(len({row["file"] for row in files}) == len(files))
+    removed = sum(row["status"] == "removed" for row in files)
+    missing = sum(row["status"] == "incomplete" for row in files)
+    limited |= bool(removed)
+    _require(_count(report["finding_count"], _MAX_FINDINGS) == total and context["examples"] == examples)
+    _require(_count(report["removed"], len(files)) == removed and report["limited"] is limited)
+    _require(_count(report["incomplete_count"], len(files)) == missing)
+    if missing or unscanned or "error" in context:
+        status = "incomplete"
+    elif total:
+        status = "findings"
+    elif not files:
+        status = "unchanged"
+    else:
+        status = "limited" if limited else "passed"
+    _require(status == report["status"])
+    return dict(head=head, status=status, limited=limited, examples=examples, unscanned=unscanned, files=files)
+
+
+def _paths(report, left, right):
+    """Check that the groups partition the scanned files without guessing about missing trees."""
+    same = left["head"] == right["head"]
+    _require(report["identical_heads"] is same and (not same or left == right))
+    a, b = ({row["file"] for row in side["files"]} for side in (left, right))
+    pending = a | b
+    allowed = {"shared_same": a & b, "shared_different": set() if same else a & b, "unknown": set() if same else a & b}
+    for key, names, other in (("left_only", a - b, "right"), ("right_only", b - a, "left")):
+        uncertain = report[other].get("unscanned") or "error" in report[other]
+        allowed[key] = set() if uncertain else names
+        if uncertain:
+            allowed["unknown"].update(names)
+    result = {}
+    for key in _GROUPS:
+        group = report["paths"][key]
+        _require(type(group) is list and len(group) <= len(pending))
+        for name in group:
+            _require(type(name) is str and len(name) <= 512 and name in pending and name in allowed[key])
+            pending.remove(name)
+        result[key] = list(group)
+    _require(not pending)
+    deleted_a, deleted_b = ({row["file"] for row in side["files"] if row["status"] == "removed"}
+                            for side in (left, right))
+    _require((deleted_a ^ deleted_b).isdisjoint(result["shared_same"]))
+    _require((deleted_a & deleted_b).isdisjoint(result["shared_different"]))
+    return result
+
+
+def summarize(report: dict) -> dict:
+    """Return one or two independently validated reviews without source, diagnostics or extra fields."""
+    try:
+        base = report["base"]
+        _require(pr_tree._oid(base))
+        if "head" in report:
+            _require(not any(k in report for k in ("left", "right", "paths", "identical_heads")))
+            sides = [_side(report, base)]
+            paths = {}
+        else:
+            sides = [_side(report[key], base) for key in ("left", "right")]
+            paths = _paths(report, *sides)
+            states = {side["status"] for side in sides}
+            if paths["unknown"]:
+                states.add("incomplete")
+            expected = next(state for state in _PRIORITY if state in states)
+            limited = expected == "incomplete" or any(side["limited"] for side in sides)
+            _require(report["status"] == expected and report["limited"] is limited and "error" not in report)
+        return dict(base=base, status=report["status"], limited=report["limited"], sides=sides, paths=paths)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        raise ValueError("Invalid or inconsistent local comparison report.") from None

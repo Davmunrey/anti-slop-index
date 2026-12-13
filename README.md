@@ -15,6 +15,12 @@
 
 [Compare two PRs](examples/pr-review/#compare-by-pr-number-in-github-actions) · [Use your own model or server](examples/pr-review/models.md) · [Review inside OpenCode](examples/opencode/)
 
+## Review with your team
+
+[Try the console](https://davmunrey.github.io/anti-slop-index/console/) · [Download ZIP](https://github.com/Davmunrey/anti-slop-index/archive/refs/heads/main.zip) · [Run with Python](examples/console/) · [Docker Compose](examples/console/container.md)
+
+Run `python3 -m scorer.console start` from the extracted folder. Save the owner key and open [your local console](http://127.0.0.1:8787). Compare proposals, record decisions and track recurring findings. Give each team separate access keys and a retention period. The demo uses a sample history. Your server starts empty.
+
 ## See a review
 
 One deleted `=` makes customers pay for shipping on a €50 order. [Try the three totals](https://davmunrey.github.io/anti-slop-index/) or [run the check and compare two revisions](examples/pr-review/#check-free-shipping).

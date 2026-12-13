@@ -1,0 +1,80 @@
+# Run a team review console
+
+Import a comparison, check what changed and record the team's decision. The free console runs on your machine or a private server. It never syncs with GitHub, posts comments, approves or merges a PR.
+
+## Start locally
+
+The console needs only Python 3.9 or newer and its standard library. [Download the source archive](https://github.com/Davmunrey/anti-slop-index/archive/refs/heads/main.zip) and run these commands from your download folder.
+
+```sh
+unzip anti-slop-index-main.zip
+cd anti-slop-index-main
+python3 -m scorer.console start
+```
+
+On first use, `start` creates the **Personal** team and prints its owner key once. Save it in a password manager. Open [http://127.0.0.1:8787](http://127.0.0.1:8787) and paste the key. It stays in tab memory until you reload or close the tab.
+
+For the commands below, open a second terminal in the extracted folder. In a virtual environment, run `python3 -m pip install .` to install `slop-console` and `slop-code`. You can also [run the console in a container](container.md).
+
+## Import a review
+
+Try the included [shipping comparison](shipping.json) first. Select **Import report**, enter `example/checkout` and `Shipping`, then choose `examples/console/shipping.json`. Proposal A excludes orders at exactly €50. B keeps them eligible. The [browser demo](https://davmunrey.github.io/anti-slop-index/console/) shows this same comparison with sample dates and decisions.
+
+The archive has no commit history. Run either command from a trusted project clone with the commits available locally. Use Git with `--no-lazy-fetch`, Ruff for Python and Oxlint for JavaScript or TypeScript. For [two PR heads](../pr-review/README.md#compare-two-pull-requests), choose a common base.
+
+```sh
+slop-code compare --base main --head HEAD --json > review.json
+slop-code compare --base main --head origin/pr-12 --against origin/pr-17 --json > pair.json
+```
+
+In the browser, enter the repository (`owner/name`) and label (`PR 123`), then import one JSON file. Check the commit IDs, changed paths and suggested tests. For two proposals, inspect shared paths with different results first. Reproduce each finding.
+
+Exit 1 means findings. Exit 2 means an incomplete comparison or invalid arguments. You can import partial reports but not a bare error. Exit 0 can include limited checks.
+
+## Manage access
+
+Run `slop-console init 'Team name'` on the server to create a team. It prints only the owner key to standard output. Issue a revocable key per person or job.
+
+| Role | Access within one team |
+| --- | --- |
+| `viewer` | Read reports and trends |
+| `reviewer` | Read, import and record decisions |
+| `owner` | All reviewer actions, settings, key management and deletion |
+| `ingest` | Upload only via `POST /api/import` |
+
+If you lose owner access, run `slop-console recover 'Team name'` on the server. Sign in with the new owner key and revoke lost keys. Recovery leaves existing keys valid.
+
+## Upload from a trusted job
+
+Load an ingest key into `ANTI_SLOP_CONSOLE_KEY` from your secret manager. Never give it to a runner that executes untrusted PR code. Set `ANTI_SLOP_URL` or pass `--url` with the console origin. Use HTTPS except on loopback.
+
+```sh
+export ANTI_SLOP_URL=http://127.0.0.1:8787
+slop-console push --repo owner/name --label 'PR 123' review.json
+```
+
+Omit the filename or use `-` to read standard input. This CI script preserves exit 1 or 2 from the comparison even if the upload succeeds.
+
+```sh
+report=$(mktemp) || exit 2
+trap 'rm -f "$report"' EXIT
+scan=0
+upload=0
+slop-code compare --base main --head HEAD --json > "$report" || scan=$?
+slop-console push --repo owner/name --label 'PR 123' "$report" || upload=$?
+[ "$scan" -eq 0 ] || exit "$scan"
+exit "$upload"
+```
+
+## Interpret the queue
+
+New reviews start `open`. Accept a review, request changes or dismiss it locally. For two distinct proposals, record which one you prefer. Trends use UTC. Decision time runs from import to the latest decision. Reopening clears that time. Look at recurring findings to choose regression tests.
+
+Owners can set a triage threshold from 1 to 100. A threshold of 3 flags reviews with at least 3 findings. The console uses provider, model and language preferences to suggest [CLI preview commands](../pr-review/models.md). Keep model keys outside the console. Sending a confirmed request may incur provider charges.
+
+## Protect the data
+
+- Run `slop-console serve --host 127.0.0.1 --port 8787` for an existing database. For remote access, put an HTTPS reverse proxy in front of this listener. Restrict access and keep authorization headers and request bodies out of logs.
+- Set `ANTI_SLOP_DB` to the same file for all server commands. The default is `~/.anti-slop/console.sqlite3`. Teams share one SQLite database with logical separation. Anyone who controls that file can recover owner access. Restrict file access, stop the service before copying it and protect backups separately.
+- The server receives the comparison JSON and stores selected fields including paths, commit IDs, rule names and line numbers. Requests must fit in 2 MiB. Each team can store up to 500 reviews or 8 MiB of summaries, whichever comes first.
+- Retention defaults to 90 days from import. Owners can choose 1–365 days. The console removes expired reviews on team access. Shortening retention can delete reviews immediately. Apply a separate expiry policy to backups.

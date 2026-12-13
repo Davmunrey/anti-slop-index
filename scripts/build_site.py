@@ -15,6 +15,7 @@ Standard library only.
 from __future__ import annotations
 
 import html
+import json
 import sys
 from datetime import datetime, timezone
 from email.utils import format_datetime
@@ -36,6 +37,7 @@ import review_page  # noqa: E402
 import examples  # noqa: E402
 import skill_picker  # noqa: E402
 
+CONSOLE_ROOT = ROOT
 DOCS = ROOT / "docs"
 ASSETS = ROOT / "assets"
 FEED_TITLE = "Anti-Slop Index · New entries"
@@ -518,6 +520,7 @@ def build() -> str:
 <a class="text-action" href="{REPO_URL}/tree/main/examples/pr-review/#compare-by-pr-number-in-github-actions">Compare two PRs</a>
 </div>
 <p class="terms">Free and open source. No key required. <a href="{REPO_URL}/blob/main/examples/pr-review/models.md">Use your own model</a></p>
+<p class="terms"><a href="console/">Try the team console</a> · <a href="{REPO_URL}/tree/main/examples/console/">Self-host</a> · <a href="{REPO_URL}/archive/refs/heads/main.zip">Download ZIP</a></p>
 </section>
 {examples.checkout()}
 </div>
@@ -642,10 +645,34 @@ title="Added {facts["latest"]}" aria-pressed="false">Latest ({facts["latest_coun
 """
 
 
+def console_demo():
+    """Package the console UI and a verified local pair as a standalone, offline demo."""
+    from scorer import console_reports
+
+    folder = CONSOLE_ROOT / "scorer" / "console"
+    pair = json.loads((CONSOLE_ROOT / "examples/console/shipping.json").read_text(encoding="utf-8"))
+    data = json.dumps(console_reports.summarize(pair)).replace("<", "\\u003c")
+    page = (folder / "index.html").read_text(encoding="utf-8")
+    page = page.replace('<link rel="icon" href="mark.svg">', '<link rel="icon" href="data:,">')
+    page = page.replace('<img src="mark.svg" alt="" width="34" height="34">', MARK)
+    css = (folder / "console.css").read_text(encoding="utf-8")
+    page = page.replace('<link rel="stylesheet" href="console.css">', '<style>' + css + '</style>')
+    page = page.replace('<script defer src="console.js"></script>',
+                        '''<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">''')
+    before, after = page.split("<!-- private login -->")
+    banner = f'''<div class="demo"><strong>Interactive demo</strong> · Sample history. Changes reset on reload.
+<a href="{REPO_URL}/tree/main/examples/console/">Host your own console</a></div>'''
+    page = before + banner + after.split("<!-- end login -->")[1]
+    js = (folder / "console.js").read_text(encoding="utf-8")
+    return page.replace('</body>', f'<script type="application/json" id="sample">{data}</script>\n'
+                        f'<script>{js}</script>\n</body>')
+
+
 def stale_files() -> dict:
     """Files in docs/ that differ from what the builder would write, with the wanted bytes."""
     wanted = {DOCS / "index.html": build().encode("utf-8"), DOCS / ".nojekyll": b"",
               DOCS / "feed.xml": feed(entry for _, entry in load_entries()),
+              DOCS / "console" / "index.html": console_demo().encode("utf-8"),
               DOCS / "directory" / "index.html": directory().encode("utf-8"),
               DOCS / "skills" / "index.html": skills().encode("utf-8"),
               DOCS / "review" / "index.html": review_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8"),

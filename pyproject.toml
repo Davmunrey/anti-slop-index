@@ -25,6 +25,7 @@ Source = "https://github.com/Davmunrey/anti-slop-index"
 slop-score = "anti_slop.slop_score:main"
 slop-web = "anti_slop.web:main"
 slop-code = "anti_slop.web:code_main"
+slop-console = "anti_slop.console:main"
 
 # Installed as anti_slop, so the import name does not clash with other packages.
 [tool.setuptools]
@@ -32,4 +33,4 @@ packages = ["anti_slop"]
 package-dir = { anti_slop = "scorer" }
 
 [tool.setuptools.package-data]
-anti_slop = ["rules/*.json", "website.md", "coding.md"]
+anti_slop = ["rules/*.json", "website.md", "coding.md", "console/*"]

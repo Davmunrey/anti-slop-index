@@ -106,6 +106,7 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/ui/node_modules"
           export CHROMIUM="$(command -v google-chrome)"
           node tests/browser_coverage.cjs
+          node tests/console_browser.cjs
 
   browser:
     name: Site in ${{ matrix.browser }}
@@ -288,3 +289,22 @@ jobs:
           assert "threshold" in change["check"]
           PY
           test -z "$(git diff --name-only HEAD)"
+      - name: Smoke test the self-hosted console
+        timeout-minutes: 5
+        env:
+          COMPOSE_PROJECT_NAME: console-test-${{ github.run_id }}
+        run: |
+          trap 'docker compose down --volumes' EXIT
+          docker compose build
+          key="$(docker compose run --rm -T console init 'Console smoke')"
+          [[ "$key" =~ ^asi_[[:alnum:]_-]{43}$ ]]
+          docker compose up -d --wait --wait-timeout 60
+          url=http://127.0.0.1:8787
+          for path in /health / /console.css /console.js /mark.svg; do
+            curl -fsS --noproxy '*' --max-time 5 "$url$path" -o /dev/null
+          done
+          printf 'Authorization: Bearer %s\n' "$key" | curl -fsS --noproxy '*' --max-time 5 -H @- \
+            -H 'Content-Type: application/json' --data '{}' "$url/api/state" |
+            python3 -c 'import json, sys
+          data = json.load(sys.stdin)
+          assert (data["team"], data["role"]) == ("Console smoke", "owner")'

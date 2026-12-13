@@ -1,0 +1,17 @@
+services:
+  console:
+    build: .
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - console-data:/data
+
+volumes:
+  console-data:
