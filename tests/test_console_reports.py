@@ -55,12 +55,54 @@ class ConsoleReports(unittest.TestCase):
         side, = result["sides"]
         self.assertEqual((side["head"], side["examples"], side["unscanned"]), (LEFT, 1, 0))
         file, = side["files"]
-        self.assertEqual(file["findings"], [{"rule": "LOGIC001", "line": 2}])
+        self.assertEqual(file["findings"], [{"rule": "LOGIC001", "line": 2, "case": 1, "case_origin": "Base"}])
         self.assertEqual(file["line"], 2)
         self.assertIn("excludes equality", file["summary"])
         self.assertIn("threshold", file["check"])
         for value in ("private_detail", "return total", "problem", "definition", "sections"):
             self.assertNotIn(value, str(result))
+
+    def test_same_number_in_each_manifest_stays_distinct_after_upload(self):
+        self.put(BASE, "price.py", "def free(total): return total >= 50")
+        self.put(LEFT, "price.py", "def free(total): return total > 100")
+        for oid, total in ((BASE, 50), (LEFT, 60)):
+            case = dict(file="price.py", function="free", args=[total], expected=True)
+            self.put(oid, "anti-slop.contracts.json", json.dumps(dict(version=1, cases=[case])))
+        report = verify_compare.compare(BASE, LEFT)
+        summary = console_reports.summarize(report)
+        self.assertEqual(console_reports.summarize(console_reports.for_upload(report)), summary)
+        side, = summary["sides"]
+        self.assertEqual(side["examples"], 2)
+        self.assertEqual([issue for file in side["files"] for issue in file["findings"]],
+                         [dict(rule="LOGIC001", line=1, case=1, case_origin=origin)
+                          for origin in ("Base", "Proposed")])
+
+    def test_numbered_examples_check_bounds_without_guessing_the_manifest(self):
+        self.put(LEFT, "bad.json", "{")
+        report = verify_compare.compare(BASE, LEFT)
+        item, = report["files"]
+        finding, = item["findings"]
+        finding.update(case="private_detail", case_origin="private_detail")
+        self.assertNotIn("private_detail", str(console_reports.for_upload(report)))
+        finding.update(rule="LOGIC001", case=64, problem="private_detail")
+        del finding["case_origin"]
+        self.reject(report)  # No example was checked.
+        item["examples_checked"] = report["context"]["examples"] = 1
+        # A file can have one checked example at position 64 in the project manifest.
+        safe = console_reports.for_upload(report)
+        self.assertEqual(safe["files"][0]["findings"], [dict(rule="LOGIC001", line=1, case=64)])
+        self.assertNotIn("private_detail", str(safe))
+        for origin in ("Base", "Proposed"):
+            finding["problem"] = f"{origin} example 2 returns too little."
+            self.reject(report)
+        finding["problem"] = "Base example 64 returns too little."
+        for value in (None, True, 0, 65, 1.5, "1", [], {}):
+            finding["case"] = value
+            self.reject(report)
+        finding["case"] = 64
+        for value in ("Proposed", "private_detail", [], None):
+            finding["case_origin"] = value
+            self.reject(report)
 
     def test_calls_and_untrusted_prose(self):
         self.put(LEFT, "task-implementation.py", "reply = requests.post(url)")

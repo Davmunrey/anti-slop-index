@@ -9,6 +9,7 @@ _MAX_FINDINGS = 4096
 _GROUPS = ("shared_same", "shared_different", "left_only", "right_only", "unknown")
 _PRIORITY = ("incomplete", "findings", "limited", "passed", "unchanged")
 _RULE = re.compile(r"[A-Za-z][A-Za-z0-9-]{0,90}|[a-z][a-z0-9_-]{0,40}\([a-z][a-z0-9-]{0,90}\)")
+_EXAMPLE = re.compile(r"(Base|Proposed) example ([0-9]+) returns ")
 _CREDENTIAL = re.compile(
     r"(?<![A-Za-z0-9])(?:asi_|gh[pousr]_|github_pat_|xox[baprs]-|[rs]k_live_|AKIA|sk-)[A-Za-z0-9_-]{12,}")
 
@@ -76,6 +77,28 @@ def _change(name, change, removed):
     return fallback
 
 
+def _finding(issue):
+    rule = _text(issue["rule"], 134)
+    _require(_RULE.fullmatch(rule))
+    finding = dict(rule=rule, line=_count(issue["line"], 10**9, 1))
+    if rule != "LOGIC001" or "case" not in issue:
+        return finding
+    # Each manifest numbers its own examples. Never copy the diagnostic into the summary.
+    number = _count(issue["case"], 64, 1)
+    finding["case"] = number
+    if "case_origin" in issue:
+        # A CLI upload already discarded the original diagnostic.
+        _require(issue["case_origin"] in ("Base", "Proposed"))
+        finding["case_origin"] = issue["case_origin"]
+    problem = issue.get("problem")
+    match = _EXAMPLE.match(problem) if isinstance(problem, str) else None
+    if match:
+        origin, position = match.groups()
+        _require(position == str(number) and finding.get("case_origin", origin) == origin)
+        finding["case_origin"] = origin
+    return finding
+
+
 def _file(item, remaining):
     name = _text(item["file"], 512)
     _require(pr_tree._path(name) and len(name.encode()) <= 512 and not re.search(r'[<>:=]', name))
@@ -84,11 +107,7 @@ def _file(item, remaining):
     _require(type(issues) is list and len(issues) <= remaining)
     _require(status in ("passed", "findings", "removed", "incomplete"))
     _require(status == "incomplete" or (status == "findings") == bool(issues))
-    findings = []
-    for issue in issues:
-        rule = _text(issue["rule"], 134)
-        _require(_RULE.fullmatch(rule))
-        findings.append(dict(rule=rule, line=_count(issue["line"], 10**9, 1)))
+    findings = [_finding(issue) for issue in issues]
     lead = _change(name, item["change"], status == "removed")
     return dict(file=name, status=status, findings=findings, **lead)
 
@@ -134,7 +153,9 @@ def _side(report, base):
         row = _file(item, _MAX_FINDINGS - total)
         files.append(row)
         total += len(row["findings"])
-        examples += _count(item.get("examples_checked", 0), 128)
+        checked = _count(item.get("examples_checked", 0), 128)
+        _require(sum("case" in finding for finding in row["findings"]) <= checked)
+        examples += checked
         _require(item.get("level") in (None, "text", "binary"))
         for key in ("duplicates_limited", "calls_limited"):
             _require(type(item.get(key, False)) is bool)

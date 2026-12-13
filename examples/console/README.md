@@ -43,6 +43,10 @@ For the commands below, open a second terminal in the extracted folder. In a vir
 
 Try the included [shipping comparison](shipping.json) first. Select **Import report**, enter `example/checkout` and `Shipping`, then choose `examples/console/shipping.json`. Proposal A excludes orders at exactly €50. B keeps them eligible. The [browser demo](https://davmunrey.github.io/anti-slop-index/console/) shows this same comparison with sample dates and decisions.
 
+On A, **LOGIC001 · line 5 · Base example 3** points to the [third case](../../anti-slop.contracts.json) in the base revision. **Proposed** refers to the proposal's own `anti-slop.contracts.json`. Each file starts numbering at 1. The console keeps the reference without storing the inputs, expected result or diagnostic.
+
+Older summaries can show just the rule and line. Check the original report for the example. Importing a summary with new evidence creates a separate review and leaves the earlier decision in place.
+
 The archive has no commit history. Run either command from a trusted project clone with the commits available locally. Use Git with `--no-lazy-fetch`, Ruff for Python and Oxlint for JavaScript or TypeScript. For [two PR heads](../pr-review/README.md#compare-two-pull-requests), choose a common base.
 
 ```sh

@@ -14,6 +14,7 @@ const env = {...process.env, ANTI_SLOP_DB:path.join(root,'teams.sqlite3')};
 const args = ['-m','scorer.console'];
 const init = name => execFileSync('python3',[...args,'init',name],{env,encoding:'utf8'}).trim();
 const example = 'examples/console/shipping.json';
+const shippingFinding = 'LOGIC001 · line 5 · Base example 3';
 
 async function main() {
   const keys = [init('Shop'),init('Other team')];
@@ -67,7 +68,7 @@ async function main() {
     };
     await upload(example);
     await see('Report imported.');
-    await see('LOGIC001 · line 5');
+    await see(shippingFinding);
     await upload(example);
     await see('Opened the existing review. No duplicate saved.');
     await click('Prefer B');
@@ -98,7 +99,7 @@ async function main() {
     await click('Hide key');
     await clear();
     await login(viewer);
-    await see('LOGIC001 · line 5');
+    await see(shippingFinding);
     for (const name of ['Access','Delete','Accept','Import report']) {
       assert.equal(await p.getByRole('button',{name,exact:true}).count(),0);
     }
@@ -113,6 +114,8 @@ async function main() {
     const exported = JSON.parse(fs.readFileSync(await (await file).path(),'utf8'));
     assert.equal(exported.reviews.length,1);
     assert.equal(exported.threshold,2);
+    assert.deepEqual(exported.reviews[0].report.sides[0].files[0].findings,
+      [{rule:'LOGIC001',line:5,case:3,case_origin:'Base'}]);
     assert.deepEqual(await p.locator('.bars + .line time').allTextContents(),
       [exported.firstDayUTC,exported.lastDayUTC].map(t=>new Date(t*1000).toISOString().slice(0,10)));
     assert(!JSON.stringify(exported).includes(viewer));
@@ -131,6 +134,7 @@ async function main() {
     };
     const pair = JSON.parse(fs.readFileSync(example,'utf8'));
     const limited = structuredClone(pair);
+    delete limited.left.files[0].findings[0].case; // Legacy summaries carry only the rule and line.
     limited.limited = limited.left.limited = limited.left.context.limited = true;
     await decide('shop/orders',limited,'prefer_a');
     await decide('shop/orders',pair,'accepted');
@@ -149,6 +153,7 @@ async function main() {
     await mobile();
     await click('shop/orders · Repeated label · Preferred A · '+pair.left.head.slice(0,10));
     await see('Team decision · Preferred A');
+    await see('LOGIC001 · line 5');
     await click('Reopen');
     await see('Team decision · Open');
     await click('Analytics');
@@ -166,7 +171,7 @@ async function main() {
     await p.waitForSelector('#error:visible');
     await p.setViewportSize({width:1280,height:840});
     await p.goto(pathToFileURL(path.resolve('docs/console/index.html')).href);
-    await see('LOGIC001 · line 5');
+    await see(shippingFinding);
     assert.equal(await p.locator('input[type=password]').count(),0);
     await snapshot('queue');
     await click('Request changes');
@@ -179,7 +184,7 @@ async function main() {
     await click('Reviews');
     await label('Search').fill('missing');
     await click('Clear filters');
-    await see('LOGIC001 · line 5');
+    await see(shippingFinding);
     await mobile();
     await snapshot('mobile');
     await click('Settings');
