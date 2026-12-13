@@ -11,6 +11,8 @@ slop-code compare --base main --head origin/proposal-a --against origin/proposal
 
 Open the file even when the comparison exits with findings. Check the commit IDs, any limits, unreviewed paths and proposed tests. Run tests against trusted code. The viewer displays one report at a time and never approves a PR.
 
+Add [`--impact`](../pr-review/impact.md) to either command and expand **Import impact** under each revision. In `fees.ts ← cart.ts:8`, line 8 of `cart.ts` imports or re-exports from `fees.ts`. Check those callers for behavior changes. A partial graph warns about gaps even when the revision passes.
+
 For more than 50 findings on one file, use the range picker on either proposal. Searching by rule opens the first range containing that rule. The [browser workload](../../tests/performance.md) exercises the largest supported comparison on narrow and desktop screens.
 
 ## Compare screenshots

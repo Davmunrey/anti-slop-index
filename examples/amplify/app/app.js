@@ -178,6 +178,51 @@ function checkExamples(data) {
     rows.every(row => row.result !== 'mismatch' || failures.has(row.case)));
 }
 
+// scorer/impact.py reports each reachable file once, before its dependents.
+function checkImpact(graph,items,unscanned) {
+  shape(graph,'roots eligible scanned unresolved limited traces omitted');
+  list(graph.roots,items.size);
+  const roots = new Set(graph.roots);
+  requireValid(roots.size === graph.roots.length);
+  const modulePath = /\.(?:py|[cm]?[jt]s|[jt]sx)$/;
+  for (const root of roots) requireValid(items.has(root) && modulePath.test(root));
+  count(graph.eligible,roots.size ? 100000 : 0);
+  count(graph.scanned,Math.min(graph.eligible,512));
+  list(graph.traces,Math.min(graph.scanned,40));
+  count(graph.omitted,graph.scanned - graph.traces.length);
+  const reachable = graph.traces.length + graph.omitted;
+  count(graph.unresolved,graph.eligible ? 4096 - reachable : 0);
+  requireValid(graph.limited === Boolean(unscanned || graph.omitted || graph.unresolved ||
+    graph.scanned < graph.eligible));
+
+  const edges = new Map();
+  for (const trace of graph.traces) {
+    list(trace,5);
+    requireValid(trace.length >= 2);
+    shape(trace[0],'file');
+    const root = trace[0].file;
+    requireValid(roots.has(root));
+    for (let i = 1; i < trace.length; i++) {
+      const step = trace[i];
+      shape(step,'file line');
+      path(step.file);
+      count(step.line,1e9,1);
+      requireValid(!items.has(step.file) && modulePath.test(step.file) &&
+        step.file.endsWith('.py') === root.endsWith('.py'));
+      const from = trace[i-1].file;
+      const prior = edges.get(step.file);
+      if (i === trace.length - 1) {
+        requireValid(!prior);
+        edges.set(step.file,{from,line:step.line});
+      } else {
+        // A shared prefix must follow the same imports, so it cannot form a cycle.
+        requireValid(prior?.from === from && prior.line === step.line);
+      }
+    }
+  }
+  requireValid(!graph.omitted || graph.traces.length === 40 || graph.traces.some(trace => trace.length === 5));
+}
+
 function checkPage(data,sides,shown) {
   const page = data.page;
   shape(page,'number count size total');
@@ -210,7 +255,7 @@ function side(data,base,single) {
     requireValid(data.status === 'incomplete' && data.limited === true && !data.files.length);
     return new Map();
   }
-  shape(data,keys + ' context unscanned removed incomplete_count finding_count',single ? 'page' : '');
+  shape(data,keys + ' context unscanned removed incomplete_count finding_count',single ? 'page impact' : 'impact');
   const c = data.context;
   context(c);
   count(data.unscanned,200000 - data.files.length);
@@ -235,6 +280,7 @@ function side(data,base,single) {
     !items.size ? 'unchanged' : limited ? 'limited' : 'passed';
   requireValid(data.status === status);
   checkExamples(data);
+  if ('impact' in data) checkImpact(data.impact,items,data.unscanned);
   return items;
 }
 
@@ -323,6 +369,27 @@ const labelFor = status => ({findings:'Findings',incomplete:'Incomplete',limited
 const letter = index => index ? 'B' : 'A';
 let model, results, current, generation = 0;
 
+function showImpact(card,graph,unscanned) {
+  const panel = add(card,'details');
+  add(panel,'summary','Import impact · ' + quantity(graph.traces.length,'potential dependent') + ' shown');
+  add(panel,'p',quantity(graph.roots.length,'changed module') + ' · ' + graph.scanned + ' of ' +
+    quantity(graph.eligible,'unchanged file') + ' scanned','muted');
+  if (graph.traces.length) {
+    add(panel,'p','Each file after an arrow imports the previous file at the line shown.','muted');
+    for (const trace of graph.traces) {
+      add(panel,'code',trace.map(step => step.file + (step.line ? ':' + step.line : '')).join(' ← '));
+    }
+  }
+  if (graph.limited) {
+    const reasons = ['Partial import graph'];
+    if (unscanned) reasons.push(quantity(unscanned,'changed file') + ' outside this review');
+    if (graph.scanned < graph.eligible) reasons.push(quantity(graph.eligible - graph.scanned,'unchanged file') + ' skipped');
+    if (graph.unresolved) reasons.push(quantity(graph.unresolved,'unresolved reference'));
+    if (graph.omitted) reasons.push(quantity(graph.omitted,'path') + ' omitted');
+    add(card,'p',reasons.join(' · '),'warning');
+  }
+}
+
 function head(data,index) {
   const card = add($('heads'),'section',undefined,'head');
   const row = add(card,'div',undefined,'row');
@@ -340,6 +407,7 @@ function head(data,index) {
     add(stat,'b',amount);
     stat.append(unit + (amount === 1 ? '' : 's'));
   }
+  if (data.impact) showImpact(card,data.impact,data.unscanned);
 }
 
 function warnings() {
