@@ -83,3 +83,16 @@ python3 -I evals/results/2026-12-13-boundary-control/generalization.py
 ```
 
 The [script](generalization.py) verifies the SHA-256 digests after normalizing line endings. It passes only source text to the checker. A hit requires the expected suggestion and a labeled line on the original. Each pair earns at most one hit. The output lists any suggestions on a fix under `after`. The `other` field includes unexpected locations on an original or any suggestion on a valid control. A changed input or incomplete review fails the command. The examples are now public. Use a fresh group to assess later revisions.
+
+## Two more rounds with frozen inputs
+
+The [starting point](https://github.com/Davmunrey/anti-slop-index/commit/7f41bfbbfea5e765f9d0050c3fedd5a0e35f040b) matched 10 of 36 originals in V4. The next revision used V4 during development and matched all 36. We then measured it on V5, inspected misses and developed broader checks. A separate agent wrote V6 without access to the rules, earlier examples or results. We fixed the cases and labels by digest before measuring each group.
+
+| Set | Starting point | First run before reading this set | After inspecting this set |
+| --- | ---: | ---: | ---: |
+| [V5](blind-v5.json) | 6/54 | 9/54 | 52/54 |
+| [V6](blind-v6.json) | 11/45 | 19/45 | No further tuning in this comparison |
+
+V5's first run used an intermediate local scanner. The starting point and the final scanner can be compared on the same inputs by using their respective scorer packages with the current measurement script. For V6 the final scanner matched 8 of 15 precision cases, 3 of 15 zero denominators and 8 of 15 empty sequences. It missed 26 originals. None of the three suggestions appeared on the 99 V5 and V6 corrections or the 54 new controls ([V5](controls-v5.json), [V6](controls-v6.json)). All reviews completed. The separate sets use different examples and levels of difficulty.
+
+Use the same generalization command above. Each match is a suggestion at a labeled line, not a verified failure. These synthetic tests cover three kinds of Python defect. Keep [external tasks](../2026-12-13-humanevalpack/) and actual project histories separate. Avoid treating any public set here as a fresh test on the next revision.

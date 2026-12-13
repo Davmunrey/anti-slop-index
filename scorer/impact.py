@@ -109,6 +109,82 @@ def _one(names, paths, *, local=True):
     return matches.pop() if len(matches) == 1 else None
 
 
+def _directory(node, path, known):
+    """Interpret a small, file-relative subset of pathlib without touching the checkout."""
+    folders = []
+    while isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+        leaf = node.right
+        if not (isinstance(leaf, ast.Constant) and isinstance(leaf.value, str)
+                and re.fullmatch(r"[\w.-]+", leaf.value) and leaf.value not in (".", "..")):
+            return
+        folders.append(leaf.value)
+        node = node.left
+    if isinstance(node, ast.Name):
+        root = known.get(node.id)
+    else:
+        levels = 0
+        while isinstance(node, ast.Attribute) and node.attr == "parent":
+            levels += 1
+            node = node.value
+        if (isinstance(node, ast.Subscript) and isinstance(node.value, ast.Attribute)
+                and node.value.attr == "parents" and isinstance(node.slice, ast.Constant)
+                and type(node.slice.value) is int):
+            levels += 1 + node.slice.value
+            node = node.value.value
+        if not 0 < levels <= len(path.split("/")) or ast.unparse(node) not in (
+                "Path(__file__)", "Path(__file__).resolve()"):
+            return
+        root = "/".join(path.split("/")[:-levels])
+    if root is not None:
+        name = posixpath.join(root, *reversed(folders))
+        return name if len(name) <= 4096 else None
+
+
+def _import_roots(tree, path):
+    """Track only explicit top-level search paths up to each import."""
+    directories = {}
+    roots = ("", "src")
+    explicit, gaps = {}, []
+    imported = set()
+    for statement in tree.body:
+        if isinstance(statement, (ast.Import, ast.ImportFrom)):
+            explicit[statement] = roots
+            for alias in statement.names:
+                name = alias.asname or alias.name.split(".")[0]
+                directories.pop(name, None)
+                imported.discard(name)
+                if (isinstance(statement, ast.Import) and alias.name == name == "sys"
+                        or isinstance(statement, ast.ImportFrom) and not statement.level
+                        and statement.module == "pathlib" and alias.name == name == "Path"):
+                    imported.add(name)
+        elif isinstance(statement, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
+            for target in targets:
+                if isinstance(target, ast.Name):
+                    imported.discard(target.id)
+                    directories[target.id] = (_directory(statement.value, path, directories)
+                                              if isinstance(statement, ast.Assign) and "Path" in imported else None)
+        elif isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Call):
+            call = statement.value
+            if (not isinstance(call.func, ast.Attribute) or call.func.attr not in ("insert", "append")
+                    or ast.unparse(call.func.value) != "sys.path"):
+                continue
+            args = call.args
+            root = None
+            if ({"sys", "Path"} <= imported and not call.keywords
+                    and len(args) == (2 if call.func.attr == "insert" else 1)):
+                value = args[-1]
+                if (isinstance(value, ast.Call) and isinstance(value.func, ast.Name)
+                        and value.func.id == "str" and len(value.args) == 1 and not value.keywords):
+                    value = value.args[0]
+                root = _directory(value, path, directories)
+            if root is None or (root not in roots and len(roots) >= 10):
+                gaps.append(statement.lineno)
+            elif root not in roots:
+                roots += (root,)
+    return explicit, gaps
+
+
 def _python(path, source, paths, *, links=None):
     def bind(module, resolved):
         if not links or level or module not in links:
@@ -124,6 +200,9 @@ def _python(path, source, paths, *, links=None):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         tree = ast.parse(source)
+    explicit, gaps = _import_roots(tree, path) if "sys.path" in source else ({}, ())
+    for number in gaps:
+        yield number, None
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             modules, level = [alias.name for alias in node.names], 0
@@ -136,7 +215,7 @@ def _python(path, source, paths, *, links=None):
                     or isinstance(node.func, ast.Attribute) and node.func.attr == "import_module"):
                 yield node.lineno, None
             continue
-        roots = ("", "src")
+        roots = explicit.get(node, ("", "src"))
         if level:
             parts = path.split("/")
             if level >= len(parts):
@@ -303,6 +382,27 @@ def review(old, new, names, read_neighbors, unscanned, reserved=()):
     return _analyze(roots, old.keys() | new.keys(), unchanged, read, unscanned, reserved)
 
 
+def _select_imports(ranked, unchanged):
+    """Spend network slots on distinct objects. Still charge bytes per parse."""
+    selected = {}
+    objects = set()
+    budget = pr_context.NEIGHBOR_BYTES
+    for path in ranked:
+        entry = unchanged[path]
+        size = entry[1]
+        if size > min(pr_tree.MAX_BLOB_BYTES, budget):
+            continue
+        if entry not in objects and len(objects) >= pr_context.MAX_NEIGHBORS:
+            continue
+        selected[path] = entry
+        objects.add(entry)
+        budget -= size
+        # Bound work even for thousands of aliases of an empty file.
+        if len(selected) >= 2 * pr_context.MAX_NEIGHBORS:
+            break
+    return selected
+
+
 def _analyze(roots, paths, candidates, read, unscanned, reserved=()):
     """Resolve against both full inventories, even when only some files fit."""
     suffixes = (".py",) if any(name.endswith(".py") for name in roots) else ()
@@ -313,7 +413,7 @@ def _analyze(roots, paths, candidates, read, unscanned, reserved=()):
     sampled = (len(unchanged) > pr_context.MAX_NEIGHBORS
                or sum(v[1] for v in unchanged.values()) > pr_context.NEIGHBOR_BYTES)
     ranked = sorted(unchanged, key=lambda p: (sampled and p not in reserved, posixpath.dirname(p) not in dirs, p))
-    selected = pr_context._select(ranked, unchanged, pr_context.MAX_NEIGHBORS, pr_context.NEIGHBOR_BYTES)
+    selected = _select_imports(ranked, unchanged)
     edges = defaultdict(list)
     scanned = unresolved = 0
     remaining = MAX_REFERENCES

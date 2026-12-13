@@ -23,7 +23,7 @@ class GeneralizationTests(unittest.TestCase):
             self.assertEqual(len({case["id"] for case in cases}), len(cases))
             for case in cases:
                 self.assertIn(case["cause"], TRIAL["RULES"])
-                if name == "controls.json":
+                if name.startswith("controls"):
                     self.assertTrue(case["source"] and case["rationale"])
                     continue
                 self.assertTrue(case["probe"])
@@ -51,7 +51,8 @@ class GeneralizationTests(unittest.TestCase):
         self.assertEqual([call.args for call in review.call_args_list], [("a",), ("b",)] * 4 + [("c",)])
 
     def test_cli_fails_on_incomplete_reviews_and_keeps_each_control_separate(self):
-        sizes = {"independent-v3.json": 8, "blind-v4.json": 12, "controls.json": 10}
+        sizes = {"independent-v3.json": 8, "blind-v4.json": 12, "controls.json": 10,
+                 "blind-v5.json": 18, "controls-v5.json": 8, "blind-v6.json": 15, "controls-v6.json": 10}
         known = {"unix_microseconds", "archive_blocks", "sample_midpoint", "odd_component",
                  "fuel_consumption", "build_pass_rate", "weighted_grade",
                  "upper_median", "csv_fields", "path_is_absolute"}
@@ -72,7 +73,20 @@ class GeneralizationTests(unittest.TestCase):
                     self.assertEqual(row["cases"], sizes[name])
                     self.assertEqual(len(row["incomplete"]), row["cases"] if status else 0)
                     self.assertEqual((row["after"], row["other"]), ({}, {}))
-                    expected = 0 if status or name == "controls.json" else row["cases"]
+                    expected = 0 if status or name.startswith("controls") else row["cases"]
                     self.assertEqual(len(row["hits"]) + len(row["misses"]), expected)
-                    if name == "independent-v3.json":
+                    if name in ("independent-v3.json", "blind-v4.json"):
                         self.assertEqual(row["misses"], [])
+
+    def test_preserve_each_match_and_keep_new_controls_quiet(self):
+        # A gain on another function must not hide a regression.
+        first_v6 = {"aligned_offset", "archive_parts", "command_token", "event_millis", "first_label",
+                    "last_checkpoint", "ledger_window", "negative_tile", "period_change", "quickest_route",
+                    "request_sample", "reserve_blocks", "response_header", "revision_tags", "seek_midpoint",
+                    "sensor_scale", "token_prefix", "unit_price", "whole_adjustment"}
+        for name in ("blind-v5.json", "blind-v6.json"):
+            pairs = TRIAL["load"](HERE / name)
+            expected = (first_v6 if name == "blind-v6.json"
+                        else {x["id"] for x in pairs} - {"best_bid", "banner"})
+            scores = TRIAL["measure"](pairs)
+            self.assertLessEqual(expected, {key for row in scores.values() for key in row["hits"]})

@@ -1,0 +1,924 @@
+[
+  {
+    "id": "price_cents",
+    "cause": "precision",
+    "before": {
+      "source": "def price_cents(price: str) -> int:\n    \"\"\"Accept up to twelve whole digits and two fractional digits.\"\"\"\n    return int(float(price) * 100)\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "from decimal import Decimal\n\ndef price_cents(price: str) -> int:\n    \"\"\"Accept up to twelve whole digits and two fractional digits.\"\"\"\n    return int(Decimal(price) * 100)\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "The checkout accepts prices with two decimal places. Converting the price through a float drops a cent. For price_cents('0.29'), the original returns 28 and the fix returns 29."
+  },
+  {
+    "id": "convert_delta",
+    "cause": "precision",
+    "before": {
+      "source": "def convert_delta(delta: int, step: int) -> int:\n    if step < 1:\n        raise ValueError(\"invalid conversion step\")\n    return int(delta / step)\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def convert_delta(delta: int, step: int) -> int:\n    if step < 1:\n        raise ValueError(\"invalid conversion step\")\n    whole = abs(delta) // step\n    return -whole if delta < 0 else whole\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "The ledger discards any fractional unit toward zero, including on reversals. For convert_delta(-9007199254740995, 2), the original returns -4503599627370498 and the fix returns -4503599627370497."
+  },
+  {
+    "id": "revised_allowance",
+    "cause": "precision",
+    "before": {
+      "source": "def revised_allowance(base: int) -> int:\n    return round(base * 1.15)\n",
+      "lines": [
+        2
+      ]
+    },
+    "after": {
+      "source": "from fractions import Fraction\n\ndef revised_allowance(base: int) -> int:\n    return round(Fraction(base * 115, 100))\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "The new allowance includes a fifteen percent increase. An exact tie rounds to the even integer. For revised_allowance(50), the original returns 57 and the fix returns 58."
+  },
+  {
+    "id": "proposal_passes",
+    "cause": "precision",
+    "before": {
+      "source": "def proposal_passes(support: int, issued: int) -> bool:\n    if issued <= 0 or not 0 <= support <= issued:\n        raise ValueError(\"invalid vote totals\")\n    return support / issued >= 2 / 3\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def proposal_passes(support: int, issued: int) -> bool:\n    if issued <= 0 or not 0 <= support <= issued:\n        raise ValueError(\"invalid vote totals\")\n    return 3 * support >= 2 * issued\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "A proposal needs two thirds of all voting units. One unit is still missing. For proposal_passes(1999999999999999999, 3000000000000000000), the original returns True and the fix returns False."
+  },
+  {
+    "id": "seat_reservation",
+    "cause": "precision",
+    "before": {
+      "source": "import math\n\ndef seat_reservation(attendees):\n    if attendees < 1:\n        return 0\n    return math.ceil(attendees * 1.1)\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def seat_reservation(attendees):\n    if attendees < 1:\n        return 0\n    return (attendees * 11 + 9) // 10\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "Ordering ten percent extra should leave exactly ten spare seats for this group. For seat_reservation(100), the original returns 111 and the fix returns 110."
+  },
+  {
+    "id": "max_raster_side",
+    "cause": "precision",
+    "before": {
+      "source": "import math\n\ndef max_raster_side(pixel_budget: int) -> int:\n    if pixel_budget < 0:\n        raise ValueError(\"negative pixel budget\")\n    return int(math.sqrt(pixel_budget))\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "import math\n\ndef max_raster_side(pixel_budget: int) -> int:\n    if pixel_budget < 0:\n        raise ValueError(\"negative pixel budget\")\n    return math.isqrt(pixel_budget)\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "The largest square raster must fit in the pixel budget. Rounding the square root up exceeds the budget by one pixel. For max_raster_side(9999999999999999), the original returns 100000000 and the fix returns 99999999."
+  },
+  {
+    "id": "relative_bin",
+    "cause": "precision",
+    "before": {
+      "source": "from math import floor\n\ndef relative_bin(event_ns, origin_ns):\n    offset = event_ns - origin_ns\n    return floor(offset / 1_000_000)\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def relative_bin(event_ns, origin_ns):\n    offset = event_ns - origin_ns\n    return offset // 1_000_000\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "The archive uses the preceding time bin for events just before a boundary, even before the reference date. For relative_bin(999999999999999999, 2000000000000000000), the original returns -1000000000000 and the fix returns -1000000000001."
+  },
+  {
+    "id": "nearest_lot",
+    "cause": "precision",
+    "before": {
+      "source": "def nearest_lot(units: int, lot_size: int):\n    if lot_size <= 0:\n        raise ValueError(\"invalid lot size\")\n    lots = units / lot_size\n    return round(lots)\n",
+      "lines": [
+        4,
+        5
+      ]
+    },
+    "after": {
+      "source": "from fractions import Fraction\n\ndef nearest_lot(units: int, lot_size: int):\n    if lot_size <= 0:\n        raise ValueError(\"invalid lot size\")\n    lots = Fraction(units, lot_size)\n    return round(lots)\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "The exchange rounds to the nearest trading lot with even ties. A third of a lot rounds down. For nearest_lot(10000000000000000, 3), the original returns 3333333333333334 and the fix returns 3333333333333333."
+  },
+  {
+    "id": "best_bid",
+    "cause": "precision",
+    "before": {
+      "source": "def best_bid(bids):\n    offers = [(name, cost, qty) for name, cost, qty in bids if qty > 0]\n    if not offers:\n        return None\n    winner = min(offers, key=lambda row: row[1] / row[2])\n    return winner[0]\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "from fractions import Fraction\n\ndef best_bid(bids):\n    offers = [(name, cost, qty) for name, cost, qty in bids if qty > 0]\n    if not offers:\n        return None\n    winner = min(offers, key=lambda row: Fraction(row[1], row[2]))\n    return winner[0]\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "The auction selects the lowest unit price. Rounding distinct prices to the same float makes the first bid win. For best_bid([('A', 1000000000000000001, 100), ('B', 1000000000000000000, 100)]), the original returns 'A' and the fix returns 'B'."
+  },
+  {
+    "id": "can_settle",
+    "cause": "precision",
+    "before": {
+      "source": "def can_settle(atoms: int, unit: int) -> bool:\n    if unit < 1:\n        return False\n    return (atoms / unit).is_integer()\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def can_settle(atoms: int, unit: int) -> bool:\n    if unit < 1:\n        return False\n    return atoms % unit == 0\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "The importer accepts only exact multiples of the settlement unit. The extra atom must trigger rejection. For can_settle(1000000000000000001, 1000), the original returns True and the fix returns False."
+  },
+  {
+    "id": "second_of_day",
+    "cause": "precision",
+    "before": {
+      "source": "def second_of_day(epoch_ns: int) -> int:\n    if epoch_ns < 0:\n        raise ValueError(\"negative timestamp\")\n    elapsed = int(epoch_ns / 1_000_000_000)\n    return elapsed % 86_400\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def second_of_day(epoch_ns: int) -> int:\n    if epoch_ns < 0:\n        raise ValueError(\"negative timestamp\")\n    elapsed = epoch_ns // 1_000_000_000\n    return elapsed % 86_400\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "Only completed seconds count toward the daily rollup. This record precedes the boundary by one nanosecond. For second_of_day(1727999999999999999), the original returns 0 and the fix returns 86399."
+  },
+  {
+    "id": "booked_until",
+    "cause": "precision",
+    "before": {
+      "source": "from math import ceil as round_up\n\ndef booked_until(start, stop, interval):\n    if stop < start or interval <= 0:\n        raise ValueError(\"invalid booking\")\n    slots = round_up((stop - start) / interval)\n    return start + slots * interval\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def booked_until(start, stop, interval):\n    if stop < start or interval <= 0:\n        raise ValueError(\"invalid booking\")\n    slots = -((start - stop) // interval)\n    return start + slots * interval\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "The scheduler must reserve a final interval to cover the last nanosecond. For booked_until(70, 1000000000000000071, 1000000), the original returns 1000000000000000070 and the fix returns 1000000000001000070."
+  },
+  {
+    "id": "vouchers",
+    "cause": "precision",
+    "before": {
+      "source": "def vouchers(deposits: list[int]) -> int:\n    \"\"\"Deposits are nonnegative counts of tenths.\"\"\"\n    credits = 0.0\n    for amount in deposits:\n        credits += amount / 10\n    return int(credits)\n",
+      "lines": [
+        5,
+        6
+      ]
+    },
+    "after": {
+      "source": "def vouchers(deposits: list[int]) -> int:\n    \"\"\"Deposits are nonnegative counts of tenths.\"\"\"\n    return sum(deposits) // 10\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "Ten one-tenth credits make one redeemable voucher. Deposits are recorded in tenths. For vouchers([1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), the original returns 0 and the fix returns 1."
+  },
+  {
+    "id": "import_reference",
+    "cause": "precision",
+    "before": {
+      "source": "def import_reference(cell: str) -> int:\n    raw = cell.strip()\n    return int(float(raw))\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "from decimal import Decimal\n\ndef import_reference(cell: str) -> int:\n    raw = cell.strip()\n    return int(Decimal(raw))\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "The importer must preserve every digit of a decimal transaction number, including when a spreadsheet adds a zero fractional part. For import_reference(' 703000000000000001.0 '), the original returns 703000000000000000 and the fix returns 703000000000000001."
+  },
+  {
+    "id": "allocated_tiles",
+    "cause": "precision",
+    "before": {
+      "source": "def allocated_tiles(total: int, percent: int) -> int:\n    \"\"\"Return the allocation for a nonnegative tile count.\"\"\"\n    if not 0 <= percent <= 100:\n        raise ValueError(\"invalid allocation\")\n    fraction = percent / 100\n    return int(total * fraction)\n",
+      "lines": [
+        5,
+        6
+      ]
+    },
+    "after": {
+      "source": "def allocated_tiles(total: int, percent: int) -> int:\n    \"\"\"Return the allocation for a nonnegative tile count.\"\"\"\n    if not 0 <= percent <= 100:\n        raise ValueError(\"invalid allocation\")\n    return total * percent // 100\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "A design calls for twenty-nine percent of the tiles in blue. Multiplying by the rounded fraction loses one tile. For allocated_tiles(100, 29), the original returns 28 and the fix returns 29."
+  },
+  {
+    "id": "record_capacity",
+    "cause": "precision",
+    "before": {
+      "source": "import math\n\ndef record_capacity(file_size: int, header: int, width: int) -> int:\n    if width <= 0:\n        raise ValueError(\"invalid record width\")\n    payload = max(0, file_size - header)\n    return math.trunc(payload / width)\n",
+      "lines": [
+        7
+      ]
+    },
+    "after": {
+      "source": "def record_capacity(file_size: int, header: int, width: int) -> int:\n    if width <= 0:\n        raise ValueError(\"invalid record width\")\n    payload = max(0, file_size - header)\n    return payload // width\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "The importer stores a whole number of records. A short trailing record must be ignored. For record_capacity(18014398509482047, 64, 32), the original returns 562949953421312 and the fix returns 562949953421311."
+  },
+  {
+    "id": "storage_tier",
+    "cause": "precision",
+    "before": {
+      "source": "def storage_tier(used: int, included: int):\n    if included <= 0:\n        raise ValueError(\"invalid plan\")\n    ratio = used / included\n    if ratio >= 2:\n        return \"enterprise\"\n    return \"standard\"\n",
+      "lines": [
+        4,
+        5
+      ]
+    },
+    "after": {
+      "source": "def storage_tier(used: int, included: int):\n    if included <= 0:\n        raise ValueError(\"invalid plan\")\n    if used >= 2 * included:\n        return \"enterprise\"\n    return \"standard\"\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "The ratio sits just below the next integral upgrade. The service must stay on the lower tier. For storage_tier(1999999999999999999, 1000000000000000000), the original returns 'enterprise' and the fix returns 'standard'."
+  },
+  {
+    "id": "exported_links",
+    "cause": "precision",
+    "before": {
+      "source": "def exported_links(shard_totals: list[int]) -> int:\n    entries = sum(shard_totals)\n    if entries % 2:\n        raise ValueError(\"unpaired edges\")\n    return int(entries / 2)\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def exported_links(shard_totals: list[int]) -> int:\n    entries = sum(shard_totals)\n    if entries % 2:\n        raise ValueError(\"unpaired edges\")\n    return entries // 2\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "This export contains two entries per link. The link count is odd and loses its last bit in a float. For exported_links([9007199254740993, 9007199254740993]), the original returns 9007199254740992 and the fix returns 9007199254740993."
+  },
+  {
+    "id": "mean_gap",
+    "cause": "denominator",
+    "before": {
+      "source": "def mean_gap(times):\n    if not times:\n        return None\n    elapsed = max(times) - min(times)\n    return elapsed / (len(times) - 1)\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def mean_gap(times):\n    if not times:\n        return None\n    elapsed = max(times) - min(times)\n    if len(times) == 1:\n        return None\n    return elapsed / (len(times) - 1)\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "A survey with a single response has no gaps to average. For mean_gap([15]), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "margin_ratio",
+    "cause": "denominator",
+    "before": {
+      "source": "def margin_ratio(lines):\n    sales = sum(row[\"net\"] for row in lines)\n    costs = sum(row[\"cost\"] for row in lines)\n    return (sales - costs) / sales\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def margin_ratio(lines):\n    sales = sum(row[\"net\"] for row in lines)\n    costs = sum(row[\"cost\"] for row in lines)\n    if sales == 0:\n        return None\n    return (sales - costs) / sales\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "Refunds can cancel every sale. A zero net invoice has no margin ratio. For margin_ratio([{'net': 50, 'cost': 20}, {'net': -50, 'cost': 0}]), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "rotation_slot",
+    "cause": "denominator",
+    "before": {
+      "source": "def rotation_slot(day, staff):\n    slots = len(staff)\n    offset = day % slots\n    return staff[offset]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def rotation_slot(day, staff):\n    slots = len(staff)\n    if slots == 0:\n        return None\n    offset = day % slots\n    return staff[offset]\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "When no shift is staffed, the rotation has nobody to assign. For rotation_slot(3, []), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "distribute_pixels",
+    "cause": "denominator",
+    "before": {
+      "source": "def distribute_pixels(width, pane_count, pinned):\n    flexible = pane_count - pinned\n    base, spare = divmod(width, flexible)\n    return base, spare\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def distribute_pixels(width, pane_count, pinned):\n    flexible = pane_count - pinned\n    if flexible <= 0:\n        return 0, width\n    base, spare = divmod(width, flexible)\n    return base, spare\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "The split view is disabled when the user has pinned every pane. Keep all pixels in reserve. For distribute_pixels(800, 2, 2), the original raises ZeroDivisionError and the fix returns (0, 800)."
+  },
+  {
+    "id": "sell_through",
+    "cause": "denominator",
+    "before": {
+      "source": "def sell_through(sold, stock):\n    rates = {}\n    for sku, units in sold.items():\n        received = stock.get(sku, 0)\n        rates[sku] = units / received\n    return rates\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def sell_through(sold, stock):\n    rates = {}\n    for sku, units in sold.items():\n        received = stock.get(sku, 0)\n        if not received:\n            continue\n        rates[sku] = units / received\n    return rates\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "An unstocked item has no sell-through rate. Omit it while retaining other products. For sell_through({'A': 2, 'B': 0}, {'A': 4}), the original raises ZeroDivisionError and the fix returns {'A': 0.5}."
+  },
+  {
+    "id": "hourly_output",
+    "cause": "denominator",
+    "before": {
+      "source": "def hourly_output(runs):\n    return {name: units / hours for name, units, hours in runs}\n",
+      "lines": [
+        2
+      ]
+    },
+    "after": {
+      "source": "def hourly_output(runs):\n    return {name: units / hours for name, units, hours in runs if hours > 0}\n",
+      "lines": [
+        2
+      ]
+    },
+    "probe": "A machine with no runtime should be absent from the efficiency report. For hourly_output([('M', 10, 2), ('N', 0, 0)]), the original raises ZeroDivisionError and the fix returns {'M': 5.0}."
+  },
+  {
+    "id": "unit_heading",
+    "cause": "denominator",
+    "before": {
+      "source": "from math import hypot\n\ndef unit_heading(dx, dy):\n    length = hypot(dx, dy)\n    scale = 1.0 / length\n    return dx * scale, dy * scale\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "from math import hypot\n\ndef unit_heading(dx, dy):\n    length = hypot(dx, dy)\n    if length == 0:\n        return None\n    scale = 1.0 / length\n    return dx * scale, dy * scale\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "The heading is undefined when the vehicle has not moved. For unit_heading(0, 0), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "full_vans",
+    "cause": "denominator",
+    "before": {
+      "source": "def full_vans(crates, capacity):\n    if capacity < 0:\n        return None\n    return crates // capacity\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def full_vans(crates, capacity):\n    if capacity <= 0:\n        return None\n    return crates // capacity\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "A van with zero capacity cannot be used to calculate a shipment count. For full_vans(9, 0), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "weekly_average",
+    "cause": "denominator",
+    "before": {
+      "source": "def weekly_average(events, days):\n    if days <= 0:\n        return None\n    weeks = days // 7\n    return events / weeks\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def weekly_average(events, days):\n    if days <= 0:\n        return None\n    weeks = days // 7\n    if not weeks:\n        return None\n    return events / weeks\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "A reporting window shorter than one week has no complete weeks. For weekly_average(24, 6), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "delay_rate",
+    "cause": "denominator",
+    "before": {
+      "source": "def delay_rate(statuses):\n    delivered = statuses.count(\"late\") + statuses.count(\"on time\")\n    late = statuses.count(\"late\")\n    return late / delivered\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def delay_rate(statuses):\n    delivered = statuses.count(\"late\") + statuses.count(\"on time\")\n    late = statuses.count(\"late\")\n    if delivered == 0:\n        return None\n    return late / delivered\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "A cancelled order does not count as a delivery. With no deliveries, report an unknown delay rate. For delay_rate(['cancelled']), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "utilization",
+    "cause": "denominator",
+    "before": {
+      "source": "def utilization(load, quota, reserved):\n    if quota <= 0:\n        return None\n    quota -= reserved\n    return load / quota\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def utilization(load, quota, reserved):\n    if quota <= 0:\n        return None\n    quota -= reserved\n    if quota <= 0:\n        return None\n    return load / quota\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "The available amount can be fully reserved before a team asks for its utilization ratio. For utilization(8, 24, 24), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "polls_per_second",
+    "cause": "denominator",
+    "before": {
+      "source": "def polls_per_second(polls, duration_s):\n    if duration_s <= 0:\n        return None\n    return polls / int(duration_s)\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def polls_per_second(polls, duration_s):\n    if duration_s <= 0:\n        return None\n    seconds = int(duration_s)\n    if seconds == 0:\n        return None\n    return polls / seconds\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "Polling may finish before a whole second has passed. In this case the dashboard has no whole-second rate yet. For polls_per_second(2, 0.4), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "paid_seat_cost",
+    "cause": "denominator",
+    "before": {
+      "source": "def paid_seat_cost(account):\n    seats = account[\"paid_seats\"]\n    charge = account[\"charge\"]\n    charge /= seats\n    return round(charge, 2)\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def paid_seat_cost(account):\n    seats = account[\"paid_seats\"]\n    charge = account[\"charge\"]\n    if seats == 0:\n        return None\n    charge /= seats\n    return round(charge, 2)\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "A free plan has no meaningful cost per paid seat. For paid_seat_cost({'paid_seats': 0, 'charge': 0}), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "error_frequency",
+    "cause": "denominator",
+    "before": {
+      "source": "def error_frequency(readings):\n    if not readings:\n        return None\n    observed = sum(value is not None for value in readings)\n    return readings.count(\"error\") / observed\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def error_frequency(readings):\n    if not readings:\n        return None\n    observed = sum(value is not None for value in readings)\n    if not observed:\n        return None\n    return readings.count(\"error\") / observed\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "The reporting interval can contain only missing data. These slots do not count as observations. For error_frequency([None, None]), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "should_sample",
+    "cause": "denominator",
+    "before": {
+      "source": "def should_sample(sequence, every):\n    if sequence < 0:\n        return False\n    return sequence % every == 0\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def should_sample(sequence, every):\n    if sequence < 0:\n        return False\n    return every > 0 and sequence % every == 0\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "A disabled sampler should record no events. For should_sample(17, 0), the original raises ZeroDivisionError and the fix returns False."
+  },
+  {
+    "id": "contribution",
+    "cause": "denominator",
+    "before": {
+      "source": "def contribution(points):\n    total = sum(points.values())\n    return {part: score / total for part, score in points.items()}\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def contribution(points):\n    total = sum(points.values())\n    if not total:\n        return dict.fromkeys(points, 0.0)\n    return {part: score / total for part, score in points.items()}\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "Applicants can receive zero points in every section. The report should show zero contribution from each section. For contribution({'essay': 0, 'quiz': 0}), the original raises ZeroDivisionError and the fix returns {'essay': 0.0, 'quiz': 0.0}."
+  },
+  {
+    "id": "visible_rows",
+    "cause": "denominator",
+    "before": {
+      "source": "def visible_rows(items, width, tile_width):\n    if tile_width < 1:\n        return 0\n    columns = width // tile_width\n    return (items + columns - 1) // columns\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def visible_rows(items, width, tile_width):\n    if tile_width < 1:\n        return 0\n    columns = width // tile_width\n    if columns < 1:\n        return 0\n    return (items + columns - 1) // columns\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "The display holds no thumbnails if even the narrowest tile does not fit. For visible_rows(12, 80, 120), the original raises ZeroDivisionError and the fix returns 0."
+  },
+  {
+    "id": "transfer_seconds",
+    "cause": "denominator",
+    "before": {
+      "source": "def transfer_seconds(size, upload, download):\n    speed = min(upload, download)\n    return size / speed if size else 0.0\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def transfer_seconds(size, upload, download):\n    speed = min(upload, download)\n    if not size:\n        return 0.0\n    return size / speed if speed > 0 else None\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "If either side has zero throughput, no time estimate is available for the transfer. For transfer_seconds(256, 8, 0), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "banner",
+    "cause": "index",
+    "before": {
+      "source": "def banner(catalog, page):\n    if not catalog or page < 1:\n        return None\n    start = (page - 1) * 12\n    featured = catalog[start:start + 12]\n    return featured[0]\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def banner(catalog, page):\n    if not catalog or page < 1:\n        return None\n    start = (page - 1) * 12\n    featured = catalog[start:start + 12]\n    return featured[0] if featured else None\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "A page beyond the last product has no banner, even when the catalog itself contains products. For banner(['mug'], 2), the original raises IndexError and the fix returns None."
+  },
+  {
+    "id": "codes",
+    "cause": "index",
+    "before": {
+      "source": "def codes(rows):\n    result = []\n    for row in rows:\n        result.append(row[0].strip())\n    return result\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def codes(rows):\n    result = []\n    for row in rows:\n        if row:\n            result.append(row[0].strip())\n    return result\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "An empty line between two invoice lines should not contribute a product code. For codes([[' X '], [], ['Y']]), the original raises IndexError and the fix returns ['X', 'Y']."
+  },
+  {
+    "id": "monogram",
+    "cause": "index",
+    "before": {
+      "source": "def monogram(parts):\n    return \"\".join(part[0].upper() for part in parts)\n",
+      "lines": [
+        2
+      ]
+    },
+    "after": {
+      "source": "def monogram(parts):\n    return \"\".join(part[0].upper() for part in parts if part)\n",
+      "lines": [
+        2
+      ]
+    },
+    "probe": "The display should omit empty components of a customer name. For monogram(['Jo', '', 'Chen']), the original raises IndexError and the fix returns 'JC'."
+  },
+  {
+    "id": "ticket_reference",
+    "cause": "index",
+    "before": {
+      "source": "import re\n\ndef ticket_reference(note):\n    matches = re.findall(r\"REF-[0-9]+\", note)\n    return matches[-1]\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "import re\n\ndef ticket_reference(note):\n    matches = re.findall(r\"REF-[0-9]+\", note)\n    return matches[-1] if matches else None\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "The parser should leave an unmatched free-text note unclassified. For ticket_reference('pending review'), the original raises IndexError and the fix returns None."
+  },
+  {
+    "id": "undo",
+    "cause": "index",
+    "before": {
+      "source": "def undo(versions):\n    if not versions:\n        return None\n    versions.pop()\n    return versions[-1]\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def undo(versions):\n    if not versions:\n        return None\n    versions.pop()\n    return versions[-1] if versions else None\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "The last remaining edit was undone. There is no previous version to display. For undo(['first']), the original raises IndexError and the fix returns None."
+  },
+  {
+    "id": "remove_filter",
+    "cause": "index",
+    "before": {
+      "source": "def remove_filter(active, selected):\n    remaining = list(active)\n    if selected in remaining:\n        remaining.remove(selected)\n    return remaining[0]\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def remove_filter(active, selected):\n    remaining = list(active)\n    if selected in remaining:\n        remaining.remove(selected)\n    return next(iter(remaining), None)\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "The selected filter can be the only filter. Removing it should reset the panel. For remove_filter(['region'], 'region'), the original raises IndexError and the fix returns None."
+  },
+  {
+    "id": "coupon_value",
+    "cause": "index",
+    "before": {
+      "source": "import heapq\n\ndef coupon_value(subtotal, coupons):\n    usable = (amount for minimum, amount in coupons if subtotal >= minimum)\n    winners = heapq.nlargest(1, usable)\n    return winners[0]\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "import heapq\n\ndef coupon_value(subtotal, coupons):\n    usable = (amount for minimum, amount in coupons if subtotal >= minimum)\n    winners = heapq.nlargest(1, usable)\n    return winners[0] if winners else 0\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "No coupon qualifies for this basket. The customer should receive a zero discount. For coupon_value(20, [(50, 5)]), the original raises IndexError and the fix returns 0."
+  },
+  {
+    "id": "negative_amount",
+    "cause": "index",
+    "before": {
+      "source": "def negative_amount(field):\n    value = field.partition(\" \")[0]\n    return value[0] == \"-\"\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def negative_amount(field):\n    value = field.partition(\" \")[0]\n    return value.startswith(\"-\")\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "An empty record field has no leading sign. For negative_amount(''), the original raises IndexError and the fix returns False."
+  },
+  {
+    "id": "scan_dropped",
+    "cause": "index",
+    "before": {
+      "source": "def scan_dropped(scans):\n    previous = scans[:-1]\n    return previous[-1] > scans[-1]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def scan_dropped(scans):\n    previous = scans[:-1]\n    return bool(previous) and previous[-1] > scans[-1]\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "The first scan after startup has no earlier reading to compare against. For scan_dropped([34]), the original raises IndexError and the fix returns False."
+  },
+  {
+    "id": "primary_phone",
+    "cause": "index",
+    "before": {
+      "source": "def primary_phone(vendor):\n    numbers = vendor.get(\"phones\", [\"unlisted\"])\n    return numbers[0]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def primary_phone(vendor):\n    numbers = vendor.get(\"phones\", [\"unlisted\"])\n    return numbers[0] if numbers else \"unlisted\"\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "A vendor may explicitly supply an empty list of phone numbers. Use the same fallback as for a missing field. For primary_phone({'phones': []}), the original raises IndexError and the fix returns 'unlisted'."
+  },
+  {
+    "id": "key_cell",
+    "cause": "index",
+    "before": {
+      "source": "def key_cell(table):\n    if not table:\n        return None\n    first = table[0]\n    return first[0]\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def key_cell(table):\n    if not table:\n        return None\n    first = table[0]\n    return first[0] if first else None\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "A vendor can send a table with a blank first row. That row supplies no lookup key. For key_cell([[], [\"id\"]]), the original raises IndexError and the fix returns None."
+  },
+  {
+    "id": "first_pair",
+    "cause": "index",
+    "before": {
+      "source": "def first_pair(names, prices):\n    if not names:\n        return None\n    pairs = tuple(zip(names, prices))\n    return pairs[0]\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def first_pair(names, prices):\n    if not names:\n        return None\n    pairs = tuple(zip(names, prices))\n    return pairs[0] if pairs else None\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "The price feed can be empty even when names are present. The report then has no complete pair. For first_pair(['pen'], []), the original raises IndexError and the fix returns None."
+  },
+  {
+    "id": "queue_head",
+    "cause": "index",
+    "before": {
+      "source": "from collections import deque\n\ndef queue_head(tracks, skipped):\n    queue = deque(t for t in tracks if t not in skipped)\n    return queue[0]\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "from collections import deque\n\ndef queue_head(tracks, skipped):\n    queue = deque(t for t in tracks if t not in skipped)\n    return queue[0] if queue else None\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "A playlist can contain only skipped tracks. The queue is then empty. For queue_head(['one'], {'one'}), the original raises IndexError and the fix returns None."
+  },
+  {
+    "id": "deviations",
+    "cause": "index",
+    "before": {
+      "source": "def deviations(temperatures):\n    baseline = temperatures[0]\n    return [v - baseline for v in temperatures]\n",
+      "lines": [
+        2
+      ]
+    },
+    "after": {
+      "source": "def deviations(temperatures):\n    if not temperatures:\n        return []\n    baseline = temperatures[0]\n    return [v - baseline for v in temperatures]\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "With no samples there is no reference temperature. The result should contain no deviations. For deviations([]), the original raises IndexError and the fix returns []."
+  },
+  {
+    "id": "last_mileage",
+    "cause": "index",
+    "before": {
+      "source": "def last_mileage(trips):\n    distances = []\n    for trip in trips:\n        if trip.get(\"finished\"):\n            distances.extend(trip[\"mileages\"])\n    return distances[-1]\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def last_mileage(trips):\n    distances = []\n    for trip in trips:\n        if trip.get(\"finished\"):\n            distances.extend(trip[\"mileages\"])\n    return distances[-1] if distances else None\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "A completed trip can still have no mileage readings. In this case the report has no final reading. For last_mileage([{'finished': True, 'mileages': []}]), the original raises IndexError and the fix returns None."
+  },
+  {
+    "id": "preferred_branch",
+    "cause": "index",
+    "before": {
+      "source": "def preferred_branch(branches):\n    ranked = sorted(branches, key=lambda b: b[\"distance\"])\n    return ranked[0][\"name\"]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def preferred_branch(branches):\n    ranked = sorted(branches, key=lambda b: b[\"distance\"])\n    return ranked[0][\"name\"] if ranked else None\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "An empty branch list is a valid response for a search that found no stores. For preferred_branch([]), the original raises IndexError and the fix returns None."
+  },
+  {
+    "id": "mention",
+    "cause": "index",
+    "before": {
+      "source": "def mention(owner):\n    parts = owner.rsplit(maxsplit=1)\n    handle = parts[-1]\n    return \"@\" + handle.lower()\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def mention(owner):\n    parts = owner.rsplit(maxsplit=1)\n    if not parts:\n        return \"\"\n    handle = parts[-1]\n    return \"@\" + handle.lower()\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "A blank owner field has no handle to tag. For mention('   '), the original raises IndexError and the fix returns ''."
+  },
+  {
+    "id": "status_byte",
+    "cause": "index",
+    "before": {
+      "source": "def status_byte(frame: bytes):\n    data = memoryview(frame)\n    status = data[0]\n    return status & 15\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def status_byte(frame: bytes):\n    data = memoryview(frame)\n    if not data:\n        return -1\n    status = data[0]\n    return status & 15\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "An empty scan buffer has no status byte. Return the standard missing-value code. For status_byte(b''), the original raises IndexError and the fix returns -1."
+  }
+]

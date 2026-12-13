@@ -82,3 +82,7 @@ node bin/anti-slop.cjs code cases --replay examples/pr-review/suspended-export.j
 ```
 
 For 101 rows on a suspended Pro account, the original returns `true` on line 2. Expect `LOGIC001` there. Moving `if (!active) return false;` above the plan check fixes this case. The checker follows the first matching return and reads the remaining branches for syntax. A block can start with up to 32 Boolean `if` or `else if` guards that each return a value. End the block with a fallback return, optionally inside an `else` branch.
+
+## Follow a calculation through local constants
+
+A function or braced branch can assign intermediate values with `const`. The checker reads declarations in order and keeps branch bindings local. For example, a rule can compute a fee, return early for a waived charge and cap the result on the final line. It accepts up to 32 local names per function. Reassignment, uninitialized names and ambiguous helper references make the prediction unavailable. See the [JavaScript and TypeScript cases](../../tests/test_business_js_flow.py).

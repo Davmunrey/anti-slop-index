@@ -1,0 +1,767 @@
+[
+  {
+    "id": "event_millis",
+    "cause": "precision",
+    "before": {
+      "source": "def event_millis(epoch_ns: int) -> int:\n    if epoch_ns < 0:\n        raise ValueError(\"time precedes epoch\")\n    return int(epoch_ns / 1_000_000)\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def event_millis(epoch_ns: int) -> int:\n    if epoch_ns < 0:\n        raise ValueError(\"time precedes epoch\")\n    return epoch_ns // 1_000_000\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "event_millis(1767225599999999999) returns 1767225600000 before the fix and returns 1767225599999 after it."
+  },
+  {
+    "id": "archive_parts",
+    "cause": "precision",
+    "before": {
+      "source": "import math\n\ndef archive_parts(size: int, part_size: int) -> int:\n    if size < 0 or part_size <= 0:\n        raise ValueError(\"invalid archive parameters\")\n    count = math.ceil(size / part_size)\n    return max(1, count)\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def archive_parts(size: int, part_size: int) -> int:\n    if size < 0 or part_size <= 0:\n        raise ValueError(\"invalid archive parameters\")\n    count = -(-size // part_size)\n    return max(1, count)\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "archive_parts(9007199254740993, 1073741824) returns 8388608 before the fix and returns 8388609 after it."
+  },
+  {
+    "id": "whole_adjustment",
+    "cause": "precision",
+    "before": {
+      "source": "def whole_adjustment(change_micros: int) -> int:\n    \"\"\"Drop partial units toward zero for both debits and credits.\"\"\"\n    scale = 1_000_000\n    return int(change_micros / scale)\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def whole_adjustment(change_micros: int) -> int:\n    \"\"\"Drop partial units toward zero for both debits and credits.\"\"\"\n    scale = 1_000_000\n    whole = abs(change_micros) // scale\n    return -whole if change_micros < 0 else whole\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "whole_adjustment(-100000000000999999) returns -100000000001 before the fix and returns -100000000000 after it."
+  },
+  {
+    "id": "supermajority",
+    "cause": "precision",
+    "before": {
+      "source": "def motion_passes(yes_weight: int, eligible_weight: int) -> bool:\n    if eligible_weight <= 0:\n        return False\n    return yes_weight / eligible_weight >= 0.9\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def motion_passes(yes_weight: int, eligible_weight: int) -> bool:\n    if eligible_weight <= 0:\n        return False\n    return 10 * yes_weight >= 9 * eligible_weight\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "motion_passes(89999999999999999, 100000000000000000) returns True before the fix and returns False after it."
+  },
+  {
+    "id": "aligned_offset",
+    "cause": "precision",
+    "before": {
+      "source": "def check_alignment(offset: int, block: int = 4096) -> bool:\n    if offset < 0 or block <= 0:\n        return False\n    return (offset / block).is_integer()\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def check_alignment(offset: int, block: int = 4096) -> bool:\n    if offset < 0 or block <= 0:\n        return False\n    return offset % block == 0\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "check_alignment(18014398509481985) returns True before the fix and returns False after it."
+  },
+  {
+    "id": "clock_rounding",
+    "cause": "precision",
+    "before": {
+      "source": "def nearest_second(nanos: int) -> int:\n    \"\"\"Round to the nearest second, breaking ties toward even.\"\"\"\n    per_second = 10 ** 9\n    return round(nanos / per_second)\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "from fractions import Fraction\n\ndef nearest_second(nanos: int) -> int:\n    \"\"\"Round to the nearest second, breaking ties toward even.\"\"\"\n    per_second = 10 ** 9\n    return round(Fraction(nanos, per_second))\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "nearest_second(1700000001499999999) returns 1700000002 before the fix and returns 1700000001 after it."
+  },
+  {
+    "id": "seek_midpoint",
+    "cause": "precision",
+    "before": {
+      "source": "def next_probe(low: int, high: int):\n    \"\"\"Choose an internal revision when one is available.\"\"\"\n    if high - low <= 1:\n        return None\n    return int((low + high) / 2)\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def next_probe(low: int, high: int):\n    \"\"\"Choose an internal revision when one is available.\"\"\"\n    if high - low <= 1:\n        return None\n    return (low + high) // 2\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "next_probe(9007199254740994, 9007199254740996) returns 9007199254740996 before the fix and returns 9007199254740995 after it."
+  },
+  {
+    "id": "shard_routing",
+    "cause": "precision",
+    "before": {
+      "source": "def route_id(key: int, pools: list):\n    if not pools or key < 0:\n        raise ValueError(\"invalid route\")\n    batch = int(key / 1024)\n    return pools[batch % len(pools)]\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def route_id(key: int, pools: list):\n    if not pools or key < 0:\n        raise ValueError(\"invalid route\")\n    batch = key // 1024\n    return pools[batch % len(pools)]\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "route_id(1152921504606846975, ['red', 'blue', 'green', 'gold']) returns 'red' before the fix and returns 'gold' after it."
+  },
+  {
+    "id": "negative_tile",
+    "cause": "precision",
+    "before": {
+      "source": "import math\n\ndef tile_of(x: int, origin: int, width: int) -> int:\n    if width <= 0:\n        raise ValueError(\"empty tile\")\n    return math.floor((x - origin) / width)\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def tile_of(x: int, origin: int, width: int) -> int:\n    if width <= 0:\n        raise ValueError(\"empty tile\")\n    return (x - origin) // width\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "tile_of(-9007199254740992, 1, 16) returns -562949953421312 before the fix and returns -562949953421313 after it."
+  },
+  {
+    "id": "fill_meter",
+    "cause": "precision",
+    "before": {
+      "source": "def fill_meter(written: int, capacity: int) -> str:\n    if capacity <= 0 or written < 0:\n        return \"unknown\"\n    pct = int(100 * written / capacity)\n    return f\"{min(pct, 100)}%\"\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def fill_meter(written: int, capacity: int) -> str:\n    if capacity <= 0 or written < 0:\n        return \"unknown\"\n    pct = 100 * written // capacity\n    return f\"{min(pct, 100)}%\"\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "fill_meter(999999999999999999, 1000000000000000000) returns '100%' before the fix and returns '99%' after it."
+  },
+  {
+    "id": "stream_slots",
+    "cause": "precision",
+    "before": {
+      "source": "def stream_slots(ticks: list[int], interval: int) -> list[int]:\n    \"\"\"Ticks start at zero.\"\"\"\n    if interval < 1:\n        raise ValueError(\"invalid interval\")\n    return [int(t / interval) for t in ticks]\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def stream_slots(ticks: list[int], interval: int) -> list[int]:\n    \"\"\"Ticks start at zero.\"\"\"\n    if interval < 1:\n        raise ValueError(\"invalid interval\")\n    return [t // interval for t in ticks]\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "stream_slots([0, 99999999999999999, 100000000000000000], 100) returns [0, 1000000000000000, 1000000000000000] before the fix and returns [0, 999999999999999, 1000000000000000] after it."
+  },
+  {
+    "id": "uniform_lots",
+    "cause": "precision",
+    "before": {
+      "source": "def fits_exactly(total: int, lots: int, per_lot: int) -> bool:\n    if lots < 1:\n        return False\n    return total / lots == per_lot\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def fits_exactly(total: int, lots: int, per_lot: int) -> bool:\n    if lots < 1:\n        return False\n    return total == lots * per_lot\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "fits_exactly(1000000000000000001, 1000, 1000000000000000) returns True before the fix and returns False after it."
+  },
+  {
+    "id": "reserve_blocks",
+    "cause": "precision",
+    "before": {
+      "source": "def reserve_blocks(units: int, quantum: int) -> int:\n    if units < 0 or quantum <= 0:\n        raise ValueError(\"invalid reservation\")\n    blocks = int((units + quantum - 1) / quantum)\n    return blocks * quantum\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def reserve_blocks(units: int, quantum: int) -> int:\n    if units < 0 or quantum <= 0:\n        raise ValueError(\"invalid reservation\")\n    blocks = (units + quantum - 1) // quantum\n    return blocks * quantum\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "reserve_blocks(99999999999999000, 1000) returns 100000000000000000 before the fix and returns 99999999999999000 after it."
+  },
+  {
+    "id": "find_best_offer",
+    "cause": "precision",
+    "before": {
+      "source": "def best_offer(offers: list[tuple[int, int]]):\n    \"\"\"Each quote gives total cost and a positive quantity.\"\"\"\n    if not offers:\n        return None\n    return min(offers, key=lambda x: x[0] / x[1])\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def best_offer(offers: list[tuple[int, int]]):\n    \"\"\"Each quote gives total cost and a positive quantity.\"\"\"\n    if not offers:\n        return None\n    from fractions import Fraction\n    return min(offers, key=lambda x: Fraction(x[0], x[1]))\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "best_offer([(100000000000000001, 100000000000000000), (999, 999)]) returns (100000000000000001, 100000000000000000) before the fix and returns (999, 999) after it."
+  },
+  {
+    "id": "ledger_window",
+    "cause": "precision",
+    "before": {
+      "source": "def window_start(sequence: int) -> int:\n    \"\"\"Windows contain 1000 consecutive entries, numbered from zero.\"\"\"\n    if sequence < 0:\n        raise ValueError(\"negative ledger position\")\n    window = sequence / 1000\n    return int(window) * 1000\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def window_start(sequence: int) -> int:\n    \"\"\"Windows contain 1000 consecutive entries, numbered from zero.\"\"\"\n    if sequence < 0:\n        raise ValueError(\"negative ledger position\")\n    window = sequence // 1000\n    return window * 1000\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "window_start(999999999999999999) returns 1000000000000000000 before the fix and returns 999999999999999000 after it."
+  },
+  {
+    "id": "queue_delay",
+    "cause": "denominator",
+    "before": {
+      "source": "def mean_delay(records):\n    delays = [row['wait'] for row in records if row.get('done')]\n    return sum(delays) / len(delays)\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def mean_delay(records):\n    delays = [row['wait'] for row in records if row.get('done')]\n    if not delays:\n        return None\n    return sum(delays) / len(delays)\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "mean_delay([{'done': False}]) raises ZeroDivisionError before the fix and returns None after it."
+  },
+  {
+    "id": "transfer_speed",
+    "cause": "denominator",
+    "before": {
+      "source": "def bytes_per_second(total, started_ns, stopped_ns):\n    elapsed = stopped_ns - started_ns\n    if elapsed < 0:\n        raise ValueError(\"clock ran backwards\")\n    return total * 1_000_000_000 / elapsed\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def bytes_per_second(total, started_ns, stopped_ns):\n    elapsed = stopped_ns - started_ns\n    if elapsed < 0:\n        raise ValueError(\"clock ran backwards\")\n    if elapsed == 0:\n        return None\n    return total * 1_000_000_000 / elapsed\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "bytes_per_second(10, 5000, 5000) raises ZeroDivisionError before the fix and returns None after it."
+  },
+  {
+    "id": "unit_price",
+    "cause": "denominator",
+    "before": {
+      "source": "def blended_price(lines):\n    cost = sum(qty * price for qty, price in lines)\n    quantity = sum(qty for qty, price in lines)\n    return round(cost / quantity, 2)\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def blended_price(lines):\n    cost = sum(qty * price for qty, price in lines)\n    quantity = sum(qty for qty, price in lines)\n    return round(cost / quantity, 2) if quantity else None\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "blended_price([(0, 40), (0, 90)]) raises ZeroDivisionError before the fix and returns None after it."
+  },
+  {
+    "id": "allocate_workers",
+    "cause": "denominator",
+    "before": {
+      "source": "def worker_budgets(slots, workers):\n    \"\"\"Leave capacity unassigned if every worker is offline.\"\"\"\n    active = sorted(w for w, up in workers.items() if up)\n    base, extra = divmod(slots, len(active))\n    return {key: base + (i < extra) for i, key in enumerate(active)}\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def worker_budgets(slots, workers):\n    \"\"\"Leave capacity unassigned if every worker is offline.\"\"\"\n    active = sorted(w for w, up in workers.items() if up)\n    if not active:\n        return {}\n    base, extra = divmod(slots, len(active))\n    return {key: base + (i < extra) for i, key in enumerate(active)}\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "worker_budgets(4, {'a': False}) raises ZeroDivisionError before the fix and returns {} after it."
+  },
+  {
+    "id": "carousel_cursor",
+    "cause": "denominator",
+    "before": {
+      "source": "def next_cursor(items, cursor):\n    if cursor < -1:\n        raise ValueError(\"bad cursor\")\n    return (cursor + 1) % len(items)\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def next_cursor(items, cursor):\n    if cursor < -1:\n        raise ValueError(\"bad cursor\")\n    if len(items) == 0:\n        return None\n    return (cursor + 1) % len(items)\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "next_cursor([], -1) raises ZeroDivisionError before the fix and returns None after it."
+  },
+  {
+    "id": "period_change",
+    "cause": "denominator",
+    "before": {
+      "source": "def sales_change(current, prior):\n    if prior is None:\n        return \"n/a\"\n    delta = (current - prior) / prior\n    return f\"{delta:+.1%}\"\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def sales_change(current, prior):\n    if prior is None:\n        return \"n/a\"\n    if prior == 0:\n        return \"n/a\"\n    delta = (current - prior) / prior\n    return f\"{delta:+.1%}\"\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "sales_change(42, 0) raises ZeroDivisionError before the fix and returns 'n/a' after it."
+  },
+  {
+    "id": "sensor_scale",
+    "cause": "denominator",
+    "before": {
+      "source": "def stretch(values):\n    if not values:\n        return []\n    low = min(values)\n    span = max(values) - low\n    return [(x - low) / span for x in values]\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def stretch(values):\n    if not values:\n        return []\n    low = min(values)\n    span = max(values) - low\n    if span == 0:\n        return [0.0] * len(values)\n    return [(x - low) / span for x in values]\n",
+      "lines": [
+        8
+      ]
+    },
+    "probe": "stretch([27, 27]) raises ZeroDivisionError before the fix and returns [0.0, 0.0] after it."
+  },
+  {
+    "id": "match_quality",
+    "cause": "denominator",
+    "before": {
+      "source": "def f_score(found: set, wanted: set) -> float:\n    \"\"\"Treat two empty sets as a perfect match.\"\"\"\n    overlap = len(found & wanted)\n    return 2 * overlap / (len(found) + len(wanted))\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def f_score(found: set, wanted: set) -> float:\n    \"\"\"Treat two empty sets as a perfect match.\"\"\"\n    overlap = len(found & wanted)\n    if not found and not wanted:\n        return 1.0\n    return 2 * overlap / (len(found) + len(wanted))\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "f_score(set(), set()) raises ZeroDivisionError before the fix and returns 1.0 after it."
+  },
+  {
+    "id": "api_cache_share",
+    "cause": "denominator",
+    "before": {
+      "source": "def summarize_cache(stats):\n    hits = stats.get(\"hits\", 0)\n    reads = stats.get(\"reads\", 0)\n    return {\"hits\": hits, \"share\": hits / reads}\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def summarize_cache(stats):\n    hits = stats.get(\"hits\", 0)\n    reads = stats.get(\"reads\", 0)\n    return {\"hits\": hits, \"share\": hits / reads if reads else None}\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "summarize_cache({}) raises ZeroDivisionError before the fix and returns {'hits': 0, 'share': None} after it."
+  },
+  {
+    "id": "packing_limit",
+    "cause": "denominator",
+    "before": {
+      "source": "def full_crates(stock, units_per_crate):\n    \"\"\"A zero pack size means the item ships loose.\"\"\"\n    if stock < 0 or units_per_crate < 0:\n        raise ValueError(\"negative count\")\n    return stock // units_per_crate\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def full_crates(stock, units_per_crate):\n    \"\"\"A zero pack size means the item ships loose.\"\"\"\n    if stock < 0 or units_per_crate < 0:\n        raise ValueError(\"negative count\")\n    if units_per_crate == 0:\n        return 0\n    return stock // units_per_crate\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "full_crates(50, 0) raises ZeroDivisionError before the fix and returns 0 after it."
+  },
+  {
+    "id": "session_conversion",
+    "cause": "denominator",
+    "before": {
+      "source": "def conversion(rows):\n    visitors = {r[\"user\"] for r in rows if not r[\"bot\"]}\n    paid = {r[\"user\"] for r in rows if r.get(\"paid\")}\n    return len(visitors & paid) / len(visitors)\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def conversion(rows):\n    visitors = {r[\"user\"] for r in rows if not r[\"bot\"]}\n    paid = {r[\"user\"] for r in rows if r.get(\"paid\")}\n    if not visitors:\n        return None\n    return len(visitors & paid) / len(visitors)\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "conversion([{'user': 'crawl', 'bot': True}]) raises ZeroDivisionError before the fix and returns None after it."
+  },
+  {
+    "id": "category_shares",
+    "cause": "denominator",
+    "before": {
+      "source": "def percentages(counts):\n    total = sum(counts.values())\n    return {k: 100 * v / total for k, v in counts.items()}\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def percentages(counts):\n    total = sum(counts.values())\n    if not total:\n        return dict.fromkeys(counts, 0.0)\n    return {k: 100 * v / total for k, v in counts.items()}\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "percentages({'ok': 0, 'failed': 0}) raises ZeroDivisionError before the fix and returns {'ok': 0.0, 'failed': 0.0} after it."
+  },
+  {
+    "id": "direction_vector",
+    "cause": "denominator",
+    "before": {
+      "source": "import math\n\ndef heading(start, end):\n    dx, dy = end[0] - start[0], end[1] - start[1]\n    distance = math.hypot(dx, dy)\n    return dx / distance, dy / distance\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "import math\n\ndef heading(start, end):\n    dx, dy = end[0] - start[0], end[1] - start[1]\n    distance = math.hypot(dx, dy)\n    if distance == 0:\n        return None\n    return dx / distance, dy / distance\n",
+      "lines": [
+        8
+      ]
+    },
+    "probe": "heading((1, 2), (1, 2)) raises ZeroDivisionError before the fix and returns None after it."
+  },
+  {
+    "id": "inventory_coverage",
+    "cause": "denominator",
+    "before": {
+      "source": "def days_left(on_hand, daily_sales):\n    if not daily_sales:\n        return None\n    pace = sum(daily_sales) / len(daily_sales)\n    return on_hand / pace\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def days_left(on_hand, daily_sales):\n    if not daily_sales:\n        return None\n    pace = sum(daily_sales) / len(daily_sales)\n    return on_hand / pace if pace > 0 else None\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "days_left(20, [0, 0, 0]) raises ZeroDivisionError before the fix and returns None after it."
+  },
+  {
+    "id": "single_stop",
+    "cause": "denominator",
+    "before": {
+      "source": "def color_stops(colors):\n    \"\"\"The first stop belongs at zero.\"\"\"\n    if not colors:\n        return []\n    step = 1.0 / (len(colors) - 1)\n    return [(i * step, c) for i, c in enumerate(colors)]\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def color_stops(colors):\n    \"\"\"The first stop belongs at zero.\"\"\"\n    if not colors:\n        return []\n    if len(colors) == 1:\n        return [(0.0, colors[0])]\n    step = 1.0 / (len(colors) - 1)\n    return [(i * step, c) for i, c in enumerate(colors)]\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "color_stops(['red']) raises ZeroDivisionError before the fix and returns [(0.0, 'red')] after it."
+  },
+  {
+    "id": "response_header",
+    "cause": "index",
+    "before": {
+      "source": "def first_header(headers, key):\n    values = headers.get(key.lower(), [])\n    return values[0].strip()\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def first_header(headers, key):\n    values = headers.get(key.lower(), [])\n    return values[0].strip() if values else None\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "first_header({}, 'Via') raises IndexError before the fix and returns None after it."
+  },
+  {
+    "id": "last_checkpoint",
+    "cause": "index",
+    "before": {
+      "source": "def checkpoint(records):\n    saved = [r[\"offset\"] for r in records if r[\"committed\"]]\n    return saved[-1]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def checkpoint(records):\n    saved = [r[\"offset\"] for r in records if r[\"committed\"]]\n    return saved[-1] if saved else 0\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "checkpoint([{'committed': False}]) raises IndexError before the fix and returns 0 after it."
+  },
+  {
+    "id": "command_token",
+    "cause": "index",
+    "before": {
+      "source": "def command_name(line):\n    line = line.partition(\"#\")[0]\n    return line.split()[0].casefold()\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def command_name(line):\n    line = line.partition(\"#\")[0]\n    words = line.split()\n    return words[0].casefold() if words else None\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "command_name('  # temporary') raises IndexError before the fix and returns None after it."
+  },
+  {
+    "id": "first_label",
+    "cause": "index",
+    "before": {
+      "source": "def label_for(description):\n    \"\"\"Use the first line for the navigation label.\"\"\"\n    return description.splitlines()[0][:60]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def label_for(description):\n    \"\"\"Use the first line for the navigation label.\"\"\"\n    lines = description.splitlines()\n    return lines[0][:60] if lines else \"Untitled\"\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "label_for('') raises IndexError before the fix and returns 'Untitled' after it."
+  },
+  {
+    "id": "quickest_route",
+    "cause": "index",
+    "before": {
+      "source": "def fastest_route(routes):\n    open_routes = (r for r in routes if r[\"open\"])\n    return sorted(open_routes, key=lambda r: r[\"minutes\"])[0]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def fastest_route(routes):\n    open_routes = (r for r in routes if r[\"open\"])\n    return min(open_routes, key=lambda r: r[\"minutes\"], default=None)\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "fastest_route([{'open': False, 'minutes': 7}]) raises IndexError before the fix and returns None after it."
+  },
+  {
+    "id": "undo_history",
+    "cause": "index",
+    "before": {
+      "source": "def undo(document, history):\n    \"\"\"Leave the document unchanged at the start of history.\"\"\"\n    previous = history.pop()\n    return previous.copy()\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def undo(document, history):\n    \"\"\"Leave the document unchanged at the start of history.\"\"\"\n    if not history:\n        return document\n    previous = history.pop()\n    return previous.copy()\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "undo({'text': 'first'}, []) raises IndexError before the fix and returns {'text': 'first'} after it."
+  },
+  {
+    "id": "path_basename",
+    "cause": "index",
+    "before": {
+      "source": "def leaf_name(path):\n    segments = [part for part in path.split(\"/\") if part]\n    return segments[-1]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def leaf_name(path):\n    segments = [part for part in path.split(\"/\") if part]\n    return segments[-1] if segments else \"/\"\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "leaf_name('/') raises IndexError before the fix and returns '/' after it."
+  },
+  {
+    "id": "token_prefix",
+    "cause": "index",
+    "before": {
+      "source": "def is_mention(token: str) -> bool:\n    cleaned = token.lstrip()\n    return cleaned[0] == \"@\"\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def is_mention(token: str) -> bool:\n    cleaned = token.lstrip()\n    return cleaned.startswith(\"@\")\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "is_mention('   ') raises IndexError before the fix and returns False after it."
+  },
+  {
+    "id": "request_sample",
+    "cause": "index",
+    "before": {
+      "source": "def median_size(sizes):\n    \"\"\"Select the upper middle observation.\"\"\"\n    ranks = sorted(sizes)\n    middle = len(ranks) // 2\n    return ranks[middle]\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def median_size(sizes):\n    \"\"\"Select the upper middle observation.\"\"\"\n    ranks = sorted(sizes)\n    middle = len(ranks) // 2\n    return ranks[middle] if ranks else None\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "median_size([]) raises IndexError before the fix and returns None after it."
+  },
+  {
+    "id": "grid_width",
+    "cause": "index",
+    "before": {
+      "source": "def grid_shape(rows):\n    height = len(rows)\n    width = len(rows[0])\n    return height, width\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def grid_shape(rows):\n    height = len(rows)\n    width = len(rows[0]) if height else 0\n    return height, width\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "grid_shape([]) raises IndexError before the fix and returns (0, 0) after it."
+  },
+  {
+    "id": "nested_owners",
+    "cause": "index",
+    "before": {
+      "source": "def owner_names(groups):\n    \"\"\"Skip groups without an owner.\"\"\"\n    return [group[0][\"name\"] for group in groups]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def owner_names(groups):\n    \"\"\"Skip groups without an owner.\"\"\"\n    return [group[0][\"name\"] for group in groups if group]\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "owner_names([[], [{'name': 'Lee'}]]) raises IndexError before the fix and returns ['Lee'] after it."
+  },
+  {
+    "id": "revision_tags",
+    "cause": "index",
+    "before": {
+      "source": "import re\n\ndef last_ticket(title):\n    codes = re.findall(r\"\\b[A-Z]+-\\d+\\b\", title)\n    return codes[-1]\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "import re\n\ndef last_ticket(title):\n    codes = re.findall(r\"\\b[A-Z]+-\\d+\\b\", title)\n    return codes[-1] if codes else None\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "last_ticket('routine upgrade') raises IndexError before the fix and returns None after it."
+  },
+  {
+    "id": "payload_flag",
+    "cause": "index",
+    "before": {
+      "source": "def compressed(packet: bytes) -> bool:\n    body = packet[4:]\n    return bool(body[0] & 0x80)\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def compressed(packet: bytes) -> bool:\n    body = packet[4:]\n    return bool(body and body[0] & 0x80)\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "compressed(b'HEAD') raises IndexError before the fix and returns False after it."
+  },
+  {
+    "id": "endpoint_span",
+    "cause": "index",
+    "before": {
+      "source": "def elapsed_seconds(times):\n    \"\"\"Samples arrive in chronological order.\"\"\"\n    return times[-1] - times[0]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def elapsed_seconds(times):\n    \"\"\"Samples arrive in chronological order.\"\"\"\n    if not times:\n        return 0\n    return times[-1] - times[0]\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "elapsed_seconds([]) raises IndexError before the fix and returns 0 after it."
+  },
+  {
+    "id": "next_export",
+    "cause": "index",
+    "before": {
+      "source": "from collections import deque\n\ndef take_job(queue: deque):\n    \"\"\"Skip cancelled jobs and return the next available one.\"\"\"\n    while queue and queue[0].get(\"cancelled\"):\n        queue.popleft()\n    return queue.popleft()\n",
+      "lines": [
+        7
+      ]
+    },
+    "after": {
+      "source": "from collections import deque\n\ndef take_job(queue: deque):\n    \"\"\"Skip cancelled jobs and return the next available one.\"\"\"\n    while queue and queue[0].get(\"cancelled\"):\n        queue.popleft()\n    return queue.popleft() if queue else None\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "take_job(deque([{'cancelled': True}])) raises IndexError before the fix and returns None after it."
+  }
+]

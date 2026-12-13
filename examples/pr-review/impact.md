@@ -44,7 +44,7 @@ Look at `impact.traces`. One path starts at `fees.ts` and reaches `cart.ts` on l
 
 ## What the scan can miss
 
-Python supports static imports relative to the package, repository root or `src/`. A named package import can point to a submodule or to a package attribute. JavaScript and TypeScript support an opening block of relative ES imports and re-exports, including type imports. The scan tries explicit files, common extensions and directory indexes. It considers TypeScript source files for emitted extensions such as `.js`. It skips ambiguous matches.
+Python supports static imports relative to the package, repository root or `src/`. The graph also follows top-level imports after a simple `sys.path.insert` or `append` with a directory built from `Path(__file__)`. A script can assign the project root to a name first. The reader handles up to eight extra roots without evaluating calls or opening local files. Dynamic paths, shadowing and imports inside functions still need manual checks. A named package import can point to a submodule or to a package attribute. JavaScript and TypeScript support an opening block of relative ES imports and re-exports, including type imports. The scan tries explicit files, common extensions and directory indexes. It considers TypeScript source files for emitted extensions such as `.js`. It skips ambiguous matches.
 
 In `.cjs`, `.js`, `.cts` and `.ts` files, the scan also reads an opening block of literal CommonJS calls such as `require('./setup.js')`, `const cart = require('./cart.cjs')` and `const {fee: price} = require('./price')`. Use explicit extensions. A later reference that might redefine `require` can leave the entire block unresolved. The reader accepts the usual `require.main` check.
 
@@ -56,4 +56,4 @@ After an opening CommonJS block the parser can also recognize a later direct cal
 
 Aliases from build configuration, installed packages, computed imports and runtime conditions need manual checks. Even a graph without a limit warning can miss dependencies. The paths in the output may identify internal files. Inspect them before sharing.
 
-Each revision uses the remaining portion of its 32 MiB read budget after checks and diff details. The graph considers up to 512 unchanged files, 128 KiB per file, 3 MiB in total and 4,096 references. Files in the changed directories come first. The reader skips links, invalid UTF-8 and Git LFS pointers.
+Each revision uses the remaining portion of its 32 MiB read budget after checks and diff details. The graph considers up to 512 distinct unchanged Git objects across at most 1,024 paths, 128 KiB per file, 3 MiB in total and 4,096 references. Each alias uses its own byte allowance from the same 3 MiB. The reader resolves imports relative to each path. Files in the changed directories come first. The reader skips links, invalid UTF-8 and Git LFS pointers.

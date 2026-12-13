@@ -197,3 +197,61 @@ class PullRequestImpact(unittest.TestCase):
 
         self.assertEqual(evidence(remote), evidence(local))
         self.assertTrue({"LOGIC001", "LOGIC002", "QUALITY001", "QUALITY006"} <= {x[2] for x in evidence(remote)})
+
+    def test_graph_charges_aliases_for_bytes_but_shares_the_fetch(self):
+        alias = b"import './fee.js';"
+        old = {"m/cart.js": alias, "n/cart.js": alias, "z.test.js": b"import './m/cart.js';",
+               "n/fee.js": b"export const price = 3;"}
+        new = {**old, "m/fee.js": b"export const price = 2;"}
+        with patch.object(pr_context, "MAX_NEIGHBORS", 3):
+            graph = self.review(old, new)["impact"]
+        self.assertEqual(len(self.fetched), 3)
+        self.assertEqual((graph["scanned"], graph["limited"]), (4, False))
+        self.assertEqual([route[-1]["file"] for route in graph["traces"]], ["m/cart.js", "z.test.js"])
+        with patch.object(pr_context, "NEIGHBOR_BYTES", len(alias)):
+            graph = self.review(old, new)["impact"]
+        self.assertEqual((graph["scanned"], graph["limited"]), (1, True))
+
+    def test_identical_empty_files_cannot_exhaust_work(self):
+        old = {f"x{i}.js": b"" for i in range(500)}
+        with patch.object(pr_context, "MAX_NEIGHBORS", 3):
+            graph = self.review(old, {**old, "a.js": b"export const a = 1;"})["impact"]
+        self.assertEqual(len(self.fetched), 1)
+        self.assertEqual((graph["scanned"], graph["limited"]), (6, True))
+
+    def test_call_inputs_pay_once_even_when_the_graph_adds_a_different_language(self):
+        old = {"a.py": b"import fee", "b.py": b"import fee", "cart.js": b"import './fee.js';"}
+        new = {**old, "fee.py": b"fee = 1", "fee.js": b"export const price = 2;"}
+        with patch.object(pr_context, "MAX_NEIGHBORS", 2):
+            graph = self.review(old, new)["impact"]
+        self.assertEqual((graph["scanned"], len(self.fetched), len(graph["traces"])), (3, 2, 3))
+
+    def test_static_search_path_tracks_order_and_cross_folder_imports(self):
+        prelude = b"import sys\nfrom pathlib import Path\n"
+        source = (prelude + b"import early\nROOT = Path(__file__).resolve().parents[1]\n"
+                  b"sys.path.insert(0, str(ROOT / 'lib'))\nfrom fee import total\n")
+        old = {"tests/test_order.py": source, "tools/check.py": prelude +
+               b"sys.path.append(Path(__file__).parent.parent / 'lib')\nimport fee\n"}
+        new = {**old, "lib/early.py": b"first = 1", "lib/fee.py": b"total = 5"}
+        graph = self.review(old, new)["impact"]
+        self.assertFalse(graph["limited"])
+        self.assertEqual([path[-1] for path in graph["traces"]],
+                         [{"file": "tests/test_order.py", "line": 6}, {"file": "tools/check.py", "line": 4}])
+
+    def test_search_roots_do_not_execute_code_or_guess_through_ambiguity(self):
+        prelude = "import sys\nfrom pathlib import Path\nROOT = Path(__file__).resolve().parents[1]\n"
+        paths = {"lib/fee.py", "fee.py"}
+        end = "sys.path.append(ROOT / 'lib')\nimport fee"
+        def inspect(code, inventory):
+            return [(line, item) for line, item in impact._python("tests/x.py", prelude + code, inventory)
+                    if item != ""]
+        self.assertEqual(inspect(end, paths), [(5, None)])
+        for unknown in ("ROOT / '../lib'", "ROOT / '..'", "ROOT / x", "load()", "Path(__file__).parents[3]"):
+            self.assertEqual(inspect(f"sys.path.append({unknown})\nimport fee", {"lib/fee.py"}), [(4, None)])
+        for shadow in ("sys = other", "Path = other", "ROOT += other", "import other as ROOT"):
+            self.assertEqual(inspect(shadow + "\n" + end, {"lib/fee.py"}), [(5, None)])
+        self.assertEqual(inspect("sys.path.append(ROOT)\nrun()\nregistry.append(ROOT)\n", set()), [])
+        self.assertEqual(inspect("sys.path.append()\n", set()), [(4, None)])
+        self.assertEqual(inspect("sys.path.append(ROOT / '" + "a" * 4100 + "')", set()), [(4, None)])
+        added = "".join(f"sys.path.append(ROOT / 'd{n}')\n" for n in range(9))
+        self.assertEqual(inspect(added, set()), [(12, None)])

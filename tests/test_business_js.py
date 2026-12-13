@@ -50,7 +50,8 @@ class BusinessJS(unittest.TestCase):
         self.assertEqual(predict(source, "free", [5000]), (True, 4, 18))
         self.assertEqual(predict(source, "reciprocal", [0])[0], 0)
 
-    def test_only_parameters_in_scope_supply_values(self):
+    def test_parameters_and_initialized_locals_supply_values(self):
+        self.assertEqual(predict("const f = x => { const y = x; return y; }", "f", [1])[0], 1)
         for source in ("const f = f => { return f; }", "const f = g => { return g; }; const g = x => x;",
                        "const g = x => x; const f = g => { return g; }"):
             self.assertEqual(predict(source, "f", [42])[0], 42)
@@ -65,7 +66,7 @@ class BusinessJS(unittest.TestCase):
 
     def test_blocks_reject_other_statements_ambiguous_names_and_unbounded_expressions(self):
         for body in ("", "return", "return;", "x;", "return x;;", "return x; return 0;",
-                     "return x\nprivate_name(x)", "const y = x; return y;", "let x = 0; return x;",
+                     "return x\nprivate_name(x)", "const y = x; y = 0; return y;", "let x = 0; return x;",
                      "if (x) return 1;", "{return x;}", "return x = 2;", "return x > 0 ? 1 : private_name();",
                      "return " + "(" * 33 + "x" + ")" * 33, "return " + "x+" * 1022 + "x"):
             with self.subTest(body=body[:40]), self.assertRaises(ValueError) as error:

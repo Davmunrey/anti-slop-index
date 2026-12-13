@@ -11,8 +11,8 @@ from .verify_precision import inspect_precision
 MAX_SUGGESTIONS = 10
 CHECKS = (
     (inspect_precision, "PY-PRECISION001", "integer-division-precision",
-     "True division can round an integer quotient.",
-     "Try a large exact multiple. Use // only if the quotient must stay integral."),
+     "Binary floating point can change an integer decision.",
+     "Test a large integer and a rounding boundary. Compare with exact arithmetic."),
     (inspect_denominators, "PY-ZERO001", "zero-denominator",
      "The divisor may be zero.",
      "Test an empty batch or zero total. Decide what to return before dividing."),
