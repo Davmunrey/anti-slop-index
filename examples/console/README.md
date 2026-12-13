@@ -2,6 +2,18 @@
 
 Import a comparison, check what changed and record the team's decision. The free console runs on your machine or a private server. It never syncs with GitHub, posts comments, approves or merges a PR.
 
+## Install with Homebrew
+
+This repository doubles as a tap. Review the [formula](../../Formula/anti-slop.rb), then install it with the fully qualified name.
+
+```sh
+brew tap davmunrey/anti-slop https://github.com/Davmunrey/anti-slop-index.git
+brew install davmunrey/anti-slop/anti-slop
+slop-console start
+```
+
+The formula pins the reviewed source and installs Python, Ruff and Oxlint. It provides `slop-code`, `slop-console`, `slop-web` and `slop-score`. Run `brew update` followed by `brew upgrade davmunrey/anti-slop/anti-slop` to update an existing installation. The installed commands use the same local database as the other installation methods.
+
 ## Start with npx
 
 Run these commands from a trusted directory with Git, Node.js 18 or newer and Python 3.9 or newer. The first command starts the console. Stop it with Ctrl+C. The second shows comparison options.
@@ -11,7 +23,7 @@ npx --yes github:Davmunrey/anti-slop-index#v0.12.0 start
 npx --yes github:Davmunrey/anti-slop-index#v0.12.0 code compare --help
 ```
 
-This fetches the GitHub project directly. Change `#v0.12.0` to `#COMMIT` to the project name to pin a full reviewed commit ID. Use `console`, `code`, `web` or `score` after the project name for the corresponding CLI. The example uses the default database and needs no provider key. For optional model reviews, [record token use with Trazum](trazum.md).
+This fetches the GitHub project directly. Change `#v0.12.0` to `#COMMIT` to pin a full reviewed commit ID. Use `console`, `code`, `web` or `score` after the project name for the corresponding CLI. The example uses the default database and needs no provider key. For optional model reviews, [record token use with Trazum](trazum.md).
 
 ## Start locally
 

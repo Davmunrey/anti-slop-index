@@ -15,7 +15,7 @@ const { chromium } = require('playwright-core');
 
 const origin = 'https://davmunrey.github.io/anti-slop-index/';
 const pages = new Map();
-for (const name of ['home', 'directory', 'skills', 'review', 'compare']) {
+for (const name of ['home', 'directory', 'skills', 'review', 'compare', 'trends']) {
   const part = name === 'home' ? '' : name + '/';
   const html = fs.readFileSync(path.join('docs', part, 'index.html'), 'utf8');
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
@@ -65,7 +65,7 @@ function report() {
 }
 
 const errors = [];
-async function visit(browser, name, test, hash = '', options = {}) {
+async function visit(browser, name, test, hash = '', options = {}, setup) {
   const page = await browser.newPage({ reducedMotion: 'reduce', ...options });
   page.on('pageerror', e => errors.push(e.message));
   page.setDefaultTimeout(10000);
@@ -73,6 +73,7 @@ async function visit(browser, name, test, hash = '', options = {}) {
     const fixture = [...pages.values()].find(x => x.url === route.request().url().split(/[?#]/)[0]);
     return fixture ? route.fulfill({ contentType: 'text/html; charset=utf-8', body: fixture.html }) : route.abort();
   });
+  if (setup) await setup(page);
   await page.coverage.startJSCoverage({ resetOnNavigation: false });
   await page.goto(pages.get(name).url + hash);
   if (test) await test(page);
@@ -359,7 +360,66 @@ async function review(p) {
   assert.match(await p.innerText('#alert'), /100,000/);
 }
 
+async function trends(p) {
+  await p.getByText(/Live data unavailable/).waitFor();
+  assert.equal(await p.inputValue('#date'),'2026-12-08');
+  assert.match(await p.innerText('#count'),/82 rising/);
+  await p.click('#more');
+  await p.fill('#search','tt-a1i/archify');
+  assert.match(await p.innerText('#results'),/\+469/);
+  await p.click('summary');
+  assert.match(await p.innerText('#results'),/105,240/);
+  await p.selectOption('#period','30');
+  assert.match(await p.innerText('#results'),/No matching pair/);
+  await p.fill('#search','');
+  await p.selectOption('#evidence','verified');
+  await p.selectOption('#area','Code');
+  await p.selectOption('#order','rate');
+  await p.setViewportSize({width:350,height:790});
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+  await p.fill('#search','not_in_any_project_name_00');
+  assert.equal(await p.locator('details').count(),0);
+}
+
+// End each V8 coverage session before navigating away from that document.
+// Some versions of Chromium discard the old script's ranges across reloads.
+async function historyScenarios(browser) {
+  const snapshot = JSON.parse(pages.get('trends').html.match(/<script type="application\/json" id="data">([^<]+)<\/script>/)[1]);
+  const remote='https://raw.githubusercontent.com/Davmunrey/anti-slop-index/star-history/history.json';
+  const [a,b,c] = Object.keys(snapshot.catalog);
+  const history={'2026-12-13':{[a]:50,[b]:140,[c]:10},'2026-12-12':{[a]:80,[b]:115,[c]:10},
+    '2026-12-06':{[a]:100,[b]:120,[c]:0},'2026-11-13':{[b]:130}};
+  const reply=json=>p=>p.route(remote,route=>route.fulfill({json,headers:{'Access-Control-Allow-Origin':'*'}}));
+  const options={viewport:{width:350,height:790}};
+  await visit(browser,'trends',async p=>{
+    await p.getByText(/GitHub history/).waitFor();
+    assert.match(await p.innerText('#count'),/1 rising · 1 falling · 1 unchanged/);
+    await p.selectOption('#order','losses');
+    assert.equal(await p.locator('details b').first().innerText(),a);
+    await p.selectOption('#period','7');
+    await p.selectOption('#order','rate');
+    assert.match(await p.locator('summary').first().innerText(),/16.67% growth/);
+    const data=JSON.parse(await download(p,'#export'));
+    assert.equal(data.repos.find(row=>row.repo===a).d30,null);
+    assert.equal(data.repos.find(row=>row.repo===c).rate,null);
+    assert.equal(data.repos.find(row=>row.repo===b).d30,10);
+    await p.selectOption('#order','stars');
+    await p.selectOption('#date','2026-12-06');
+    assert.equal(await p.locator('details b').first().innerText(),b);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+  },'',options,reply(history));
+  for (const invalid of [{'2026-12-13':{[a]:'wrong'}}, [], {'2035-13-31':{}}, {'2026-12-13':{}}]) {
+    await visit(browser,'trends',async p=>{
+      await p.waitForLoadState('networkidle');
+      assert.match(await p.innerText('#source'),/Built-in history/);
+      assert.match(await p.innerText('#count'),/82 rising/);
+    },'',options,reply(invalid));
+  }
+}
+
 async function exercise(browser) {
+  await visit(browser, 'trends', trends);
+  await historyScenarios(browser);
   await visit(browser, 'home', home, '', { reducedMotion: 'no-preference', viewport: { width: 1050, height: 540 } });
   await visit(browser, 'directory', directory);
   await visit(browser, 'directory', async p => {
