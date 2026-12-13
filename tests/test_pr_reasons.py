@@ -3,11 +3,12 @@
 """Verify default explanations in an adopting repository and read-only Actions runs."""
 import base64
 from copy import deepcopy
+import json
 import os
 import unittest
 from unittest.mock import Mock, patch
 
-from scorer import change_explain, pr_bot, pr_comment, pr_scan, verify
+from scorer import business, change_explain, pr_bot, pr_comment, pr_context, pr_scan, verify
 
 REPO = "example/shop"
 SHA = "b" * 40
@@ -66,6 +67,32 @@ class ReviewReasons(unittest.TestCase):
                 self.assertEqual("Static checks can miss" in text, truncated)
             self.assertEqual(get.call_count, 4)
 
+    def test_tight_preview_keeps_a_whole_reason_and_the_import_paths_that_fit(self):
+        change = change_explain.explain("price0.py", "modified",
+            "@@ -4 +4 @@\n-return private_total > 50\n+return private_total >= 50")
+        files = [dict(checked(change=change), file=f"price{i}.py") for i in range(4)]
+        traces = [[dict(file="price0.py"), dict(file=f"views/{n}/cart.py", line=n)] for n in range(1, 4)]
+        graph = dict(roots=["price0.py"], scanned=3, eligible=3, traces=traces, omitted=0, limited=False)
+        data = report(*files, impact=graph)
+        comment, summary = self.outputs(data, False)
+        self.assertEqual(comment.count("**Why it matters**"), 3)
+        self.assertEqual(summary.count("**Why it matters**"), 4)
+        for budget in (1450, 2000):
+            with self.subTest(budget=budget), patch.object(pr_comment, "COMMENT_BYTES", budget):
+                body, full = self.outputs(data, False)
+                self.assertEqual(full, summary)
+                self.assertLessEqual(len(body.encode("utf-8")), budget)
+                self.assertIn("exact threshold", body)
+                self.assertIn("remaining changes", body)
+                self.assertEqual(body.count("**Why it matters**"), body.count("**Suggested check**"))
+                self.assertIn("File coverage · 4 paths", body)
+                self.assertIn("price3.py", body)
+                self.assertTrue(body.endswith("`github-actions[bot]`"))
+                if budget == 2000:
+                    self.assertEqual(body.count("→"), 3)
+                else:
+                    self.assertIn("of 3 import paths", body)
+
     def test_findings_report_line_evidence_and_effect_without_claiming_causation(self):
         for scope, reason in (("changed", "on edited lines"), ("context", "outside the edited lines"),
                               ("@team", "could not place")):
@@ -92,6 +119,28 @@ class ReviewReasons(unittest.TestCase):
         for text in self.outputs(report(checked(advice=[issue("changed")])), False):
             self.assertIn("Suggestions need confirmation", text)
             self.assertNotIn("found no issues", text)
+
+    def test_dropping_an_example_needs_review_even_when_the_remaining_case_passes(self):
+        path = business.MANIFEST
+        cases = [dict(file="price.py", function="private_fee", args=[n], expected=n + 1) for n in (0, 1)]
+        base = {path: json.dumps(dict(version=1, cases=cases)).encode(),
+                "price.py": b"def private_fee(n): return n + 1\n"}
+        for removed, proposed in ((0, cases[::-1]), (1, cases[:1])):
+            with self.subTest(removed=removed):
+                head = {**base, path: json.dumps(dict(version=1, cases=proposed)).encode()}
+                item = verify.review_bytes(path, head[path])
+                context = {}
+                pr_context._examples(dict, head, base, {path: item}, context)
+                self.assertEqual((context["removed_examples"], context["examples"]), (removed, len(proposed)))
+                data = report(item, context=context)
+                for text in self.outputs(data, False):
+                    self.assertEqual("found no issues" in text, not removed)
+                    self.assertEqual("future checks" in text, bool(removed))
+                    self.assertEqual("manual review" in text, bool(removed))
+                for question in ("coverage", "explain", "tests"):
+                    body = pr_comment.render(data, 12, REPO, question=question)
+                    self.assertEqual("Manual review required" in body, bool(removed))
+                    self.assertEqual("Replay the removed inputs" in body, bool(removed))
 
     def test_manual_review_includes_deleted_paths_and_limited_scope(self):
         deleted = dict(file="old.py", tool="deletion", status="removed", findings=[])

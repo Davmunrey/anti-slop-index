@@ -123,6 +123,8 @@ def _why_result(report):
         reasons.append("Suggestions need confirmation before treating them as defects.")
     if report.get("removed") or any(item["status"] == "removed" for item in files):
         reasons.append("Deleted paths need manual review for broken references.")
+    if report.get("context", {}).get("removed_examples"):
+        reasons.append("Removed examples need manual review because future checks may miss regressions on those inputs.")
     if _limited(report):
         reasons.append("Limited checks leave part of the change for manual review.")
     if not reasons:
@@ -272,17 +274,20 @@ def _change_priority(item):
     return (not is_code(item["file"]), "line" not in item["change"], "added" not in item["change"])
 
 
-def _change_preview(base, files):
-    changes = [item for item in files if "change" in item]
-    if not changes:
-        return []
+def _row_bytes(rows):
+    """Count complete UTF-8 lines, including the separator from the next section."""
+    return sum(len(row.encode("utf-8")) + 1 for row in rows)
 
+
+def _change_previews(base, files):
+    """Offer up to three complete previews, shortest first, with a disclosure for hidden edits."""
+    changes = [item for item in files if "change" in item]
     rows = ["", "#### What changed", ""]
-    for item in sorted(changes, key=_change_priority)[:CHANGE_LIMIT]:
+    for count, item in enumerate(sorted(changes, key=_change_priority)[:CHANGE_LIMIT], 1):
         rows.append(_change_row(base, item))
-    if len(changes) > CHANGE_LIMIT:
-        rows.extend(["", "See the Actions summary for the remaining changes and suggested checks."])
-    return rows
+        note = ["", "See the Actions summary for the remaining changes and suggested checks."]
+        preview = rows + note if count < len(changes) else rows
+        yield _row_bytes(preview), preview
 
 
 def _inventory(files, budget):
@@ -396,8 +401,6 @@ def _answer(report, question, base):
             yield "Checked base examples agree. Add a neighboring input to test where the answer should change."
         else:
             yield "No base examples were evaluated. Add one failing input and a passing control for the changed behavior."
-        if context.get("removed_examples"):
-            yield "Replay the removed inputs from the base revision before accepting the changed expectations."
         yield from _test_plan(base, files)
     elif question == "coverage":
         yield "#### What still needs manual review?"
@@ -459,8 +462,12 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
             rows.append("Checks cover whole files, including lines outside the diff.")
     if total:
         rows.append("Findings may predate this PR, even on changed lines.")
-    if limited or removed:
+    dropped = report.get("context", {}).get("removed_examples")
+    if limited or removed or dropped:
         rows.extend(["", "**Manual review required before merging.**", ""])
+        if dropped:
+            rows.append("- **Business examples** · Replay the removed inputs from the base revision "
+                        "before accepting the changed expectations.")
         if removed:
             rows.append("- **Deletions** · Check for broken links, imports and other references to removed files.")
         if report.get("impact", {}).get("limited"):
@@ -509,12 +516,19 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
     if files:
         remaining = COMMENT_BYTES - len("\n".join(rows + footer).encode("utf-8"))
         inventory = _inventory(files, remaining)
-        space = remaining - len("\n".join(inventory).encode("utf-8")) - 1
-        if space >= 128:
-            rows.extend(_impact_rows(base, report.get("impact"), space))
-        preview = _change_preview(base, files)
-        # Preserve diagnostics, coverage and the footer even for very long paths.
-        if len("\n".join(rows + preview + inventory + footer).encode("utf-8")) <= COMMENT_BYTES:
-            rows.extend(preview)
+        space = remaining - _row_bytes(inventory)
+        graph = report.get("impact")
+        # Reserve one whole explanation and room to disclose omitted import routes.
+        notice = 128 if graph and graph["traces"] else 0
+        previews = [(size, lines) for size, lines in _change_previews(base, files) if size + notice <= space]
+        spare = space - (previews[0][0] if previews else 0)
+        if spare >= 128:
+            routes = _impact_rows(base, graph, spare)
+            rows.extend(routes)
+            space -= _row_bytes(routes)
+        for size, lines in reversed(previews):
+            if size <= space:
+                rows.extend(lines)
+                break
         rows.extend(inventory)
     return "\n".join(rows + footer)
