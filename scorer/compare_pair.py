@@ -6,9 +6,9 @@ import json
 from . import verify_compare
 
 
-def _review(base, head):
+def _review(base, head, selection):
     try:
-        return verify_compare.compare(base, head)
+        return verify_compare.compare(base, head, selection=selection)
     except verify_compare._ERRORS:
         # A missing tree on one side must not erase the other side's findings.
         return {"base": base, "head": head, "status": "incomplete", "limited": True, "files": [],
@@ -40,12 +40,13 @@ def _paths(left, right):
     return {key: sorted(names) for key, names in paths.items()}
 
 
-def compare(base, head, against):
+def compare(base, head, against, *, selection=None):
     # Freeze all named refs before either scan. A repeated name resolves only once.
-    refs = {ref: verify_compare._commit(ref) for ref in dict.fromkeys((base, head, against))}
+    refs = {ref: ref if selection is not None else verify_compare._commit(ref)
+            for ref in dict.fromkeys((base, head, against))}
     same = refs[head] == refs[against]
-    left = _review(refs[base], refs[head])
-    right = left if same else _review(refs[base], refs[against])
+    left = _review(refs[base], refs[head], selection)
+    right = left if same else _review(refs[base], refs[against], selection)
     paths = _paths(left, right)
     states = {left["status"], right["status"]}
     if paths["unknown"]:
@@ -76,13 +77,17 @@ def _display(report):
             verify_compare._display(review)
 
 
-def main(base, head, against, as_json):
+def main(base, head, against, as_json, *, selection=None, info=None):
     try:
-        report = compare(base, head, against)
+        report = compare(base, head, against, selection=selection)
     except verify_compare._ERRORS:
         error = "Cannot resolve all three local Git revisions. Check the shared base and both heads."
         print(json.dumps({"status": "incomplete", "error": error}) if as_json else error)
         return 2
+    if info:
+        report["page"] = info
+        if not as_json:
+            verify_compare._display_page(info)
     if as_json:
         print(json.dumps(report))
     else:
