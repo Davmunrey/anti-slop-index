@@ -2,7 +2,7 @@
 
 Import a comparison, check what changed and record the team's decision. The free console runs on your machine or a private server. It never syncs with GitHub, posts comments, approves or merges a PR.
 
-For **business replays** and **checks by example**, [start from the main branch](#start-locally). Homebrew and the npx commands below use v0.13.1. That version can compare revisions but cannot import a replay or run `cases --check` and `cases --replay`.
+To import a business replay or run `cases --check` and `cases --replay`, use v0.14.0 or later. Try the npx commands below or [start from source](#start-locally).
 
 ## Install with Homebrew
 
@@ -21,11 +21,11 @@ The formula pins the reviewed source and installs Python, Ruff and Oxlint. It pr
 Run these commands from a trusted directory with Git, Node.js 18 or newer and Python 3.9 or newer. The first command starts the console. Stop it with Ctrl+C. The second shows comparison options.
 
 ```sh
-npx --yes github:Davmunrey/anti-slop-index#v0.13.1 start
-npx --yes github:Davmunrey/anti-slop-index#v0.13.1 code compare --help
+npx --yes github:Davmunrey/anti-slop-index#v0.14.0 start
+npx --yes github:Davmunrey/anti-slop-index#v0.14.0 code compare --help
 ```
 
-This fetches the GitHub project directly. Change `#v0.13.1` to `#COMMIT` to pin a full reviewed commit ID. Use `console`, `code`, `web` or `score` after the project name for the corresponding CLI. The example uses the default database and needs no provider key. For optional model reviews, [record token use with Trazum](trazum.md).
+This fetches the GitHub project directly. Change `#v0.14.0` to `#COMMIT` to pin a full reviewed commit ID. Use `console`, `code`, `web` or `score` after the project name for the corresponding CLI. The example uses the default database and needs no provider key. For optional model reviews, [record token use with Trazum](trazum.md).
 
 ## Start locally
 

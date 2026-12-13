@@ -2,8 +2,14 @@
 
 Changes a reader of the index or a user of the skills would notice. Dates are year, month, day.
 
-## Unreleased
+## 0.14.0 (2026-12-13)
 
+- [Follow a shipping fee into a Python invoice](examples/pr-review/python-invoices.md). A comparison can flag a new failure in an unchanged caller when a pull request edits only the imported rule.
+- [Find importers across local checkouts](examples/pr-review/repository-graph.md) with `slop-code graph`. The report includes commit IDs, import lines and gaps in the scan.
+- [Generate tests](examples/pr-review/generate-tests.md) from business examples in Python, JavaScript and TypeScript. [Apply a reviewed boundary edit](examples/pr-review/repair/) with the SHA-256 from the preview.
+- With the optional parser, check [integer conditions](examples/pr-review/integer-guards.md) that always pass or always fail in Java, C#, Go, Rust and PHP.
+- Ask the PR reviewer which finding to address first, which tests to run and what needs manual review. [Look up earlier team decisions](examples/pr-review/team-feedback.md) in a private console export.
+- [Replay ten historical Python fixes](evals/results/2026-12-13-review-trial/) against the current reviewer and Ruff F. The report separates missed defects, alarms on fixes and incomplete checks.
 - [Compare screenshots](examples/amplify/#compare-screenshots) at the same size, move the divider and highlight changed pixels locally.
 - [Try the booking review](examples/booking/) and see which seats a proposed change puts back on sale. The checker verifies all four combinations of sold and held.
 - [Replay a local case](examples/maintenance/#replay-a-business-rule), inspect each side of a comparison and record a decision in the [team console](examples/console/#review-a-reproduction). The console keeps replays separate from Git reports.

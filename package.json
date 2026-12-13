@@ -1,7 +1,8 @@
 {
   "name": "anti-slop-index",
-  "version": "0.13.1",
-  "description": "Review code changes, launch the team console and score drafts. Requires local Python 3.9 or newer.",
+  "version": "0.14.0",
+  "description": "Review pull requests against business examples, generate tests and score drafts. Requires local Python 3.9 or newer.",
+  "keywords": ["code-review", "pull-requests", "github-actions", "static-analysis", "regression-testing"],
   "license": "(Apache-2.0 AND CC-BY-4.0)",
   "repository": {
     "type": "git",
