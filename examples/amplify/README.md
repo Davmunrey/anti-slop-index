@@ -11,6 +11,8 @@ slop-code compare --base main --head origin/proposal-a --against origin/proposal
 
 Open the file even when the comparison exits with findings. Check the commit IDs, any limits, unreviewed paths and proposed tests. Run tests against trusted code. The viewer displays one report at a time and never approves a PR.
 
+For more than 50 findings on one file, use the range picker on either proposal. Searching by rule opens the first range containing that rule. The [browser workload](../../tests/performance.md) exercises the largest supported comparison on narrow and desktop screens.
+
 ## Data boundary
 
 The browser reads UTF-8 comparison JSON up to 2 MiB. Keep each side within 512 files and 4,096 findings. The app rejects malformed reports, unknown fields and some unusual paths or credential-like strings. Reports can include sensitive paths and untrusted advice. Open only reports you are allowed to view. Use a reviewed, offline copy for confidential work.

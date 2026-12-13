@@ -68,6 +68,8 @@ class ConsoleHTTP(unittest.TestCase):
                 if status >= 400:
                     self.assertEqual(set(value), {"error"})
                     self.assertIsInstance(value["error"], str)
+                if status == 503:
+                    self.assertEqual(reply.getheader("Retry-After"), "1")
                 if status == 401:
                     self.assertEqual(reply.getheader("WWW-Authenticate"), "Bearer")
                 return value
@@ -176,6 +178,30 @@ class ConsoleHTTP(unittest.TestCase):
                 self.request("/api/state", 400, size=3)
             store.assert_not_called()
         self.request("/api/state")
+
+    def test_saturated_console_replies_and_recovers_without_processing_the_request(self):
+        for _ in range(httpd.MAX_ACTIVE):
+            self.assertTrue(self.server.slots.acquire(False))
+        try:
+            with patch.object(Store, "request") as store:
+                self.assertEqual(self.request("/api/state", 503), {"error": httpd._BUSY})
+                self.request("/health", 503, method="GET")
+                store.assert_not_called()
+        finally:
+            for _ in range(httpd.MAX_ACTIVE):
+                self.server.slots.release()
+        self.assertEqual(self.request("/api/state")["team"], "Personal")
+
+    def test_busy_database_does_not_block_health_or_replay_a_write(self):
+        with self.server.store_slot, patch.object(httpd, "STORE_WAIT", .01), patch.object(Store, "request") as store:
+            self.request("/api/key", 503, body=b'{"label":"QA","role":"viewer"}')
+            self.assertEqual(self.request("/health", method="GET"), {"ok": True})
+            store.assert_not_called()
+        with patch.object(Store, "request", side_effect=sqlite3.OperationalError("database is locked")):
+            self.request("/api/state", 503)
+        with patch.object(Store, "request", side_effect=sqlite3.OperationalError("private")):
+            self.request("/api/state", 500)
+        self.assertEqual(len(self.request("/api/state")["keys"]), 1)
 
     def test_capacity_limits_and_failure_to_start_a_worker(self):
         with httpd.make_server(None, 0, self.database) as server:

@@ -6,6 +6,7 @@ import json
 import math
 import re
 import socket
+import sqlite3
 import threading
 from contextlib import suppress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,6 +17,9 @@ from .ai_transport import unique_fields
 
 MAX_BODY = 2 * 1024 * 1024
 MAX_ACTIVE = 8
+ADMISSION_WAIT = 0.1
+STORE_WAIT = 2
+_BUSY = "Console busy. Wait a moment and check the current state before retrying."
 READ_DEADLINE = 30
 ASSETS = Path(__file__).with_name("console")
 _FILES = {"/": ("index.html", "text/html"), "/console.js": ("console.js", "text/javascript"),
@@ -73,6 +77,8 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        if status == 503:
+            self.send_header("Retry-After", "1")
         if status == 401:
             self.send_header("WWW-Authenticate", "Bearer")
         self.end_headers()
@@ -127,7 +133,15 @@ class _Handler(BaseHTTPRequestHandler):
                               parse_constant=_number, parse_int=_number, parse_float=_number)
             if not isinstance(data, dict):
                 return self._error(400, "Send a JSON object.")
-            result = self.server.store.request(bearer[1], route[1], data, normalize_report=console_reports.summarize)
+            # Store transactions all take a write lock. Queue here instead of making
+            # every worker compete in SQLite's busy handler. Other processes still
+            # coordinate through BEGIN IMMEDIATE and the membership check.
+            if not self.server.store_slot.acquire(timeout=STORE_WAIT):
+                return self._error(503, _BUSY)
+            try:
+                result = self.server.store.request(bearer[1], route[1], data, normalize_report=console_reports.summarize)
+            finally:
+                self.server.store_slot.release()
             payload = json.dumps(result, allow_nan=False).encode()
         except PermissionError:
             return self._error(401, "A valid bearer token is required.")
@@ -136,6 +150,13 @@ class _Handler(BaseHTTPRequestHandler):
             return self._error(400, hint if hint in _HINTS else "Check the action, JSON fields and values.")
         except socket.timeout:
             return self._error(408, "Request timed out.")
+        except sqlite3.OperationalError as error:
+            # sqlite_errorname was added in Python 3.11. Older drivers only give a message.
+            if (getattr(error, "sqlite_errorname", "").startswith(("SQLITE_BUSY", "SQLITE_LOCKED"))
+                    or str(error) in ("database is locked", "database table is locked")):
+                return self._error(503, _BUSY)
+            self._error(500, "The console could not complete this request.")
+            raise
         except Exception:
             # Send a generic response, then let the server handle the failed worker.
             self._error(500, "The console could not complete this request.")
@@ -148,10 +169,24 @@ def _stop_reading(connection):
         connection.shutdown(socket.SHUT_RD)
 
 
+class _BusyHandler(_Handler):
+    """Reply without reading a queued request or starting another worker."""
+    timeout = 0.1
+
+    def handle(self):
+        self.command = None
+        self.request_version = self.default_request_version
+        self._error(503, _BUSY)
+
+
 class _Server(ThreadingHTTPServer):
+    # Absorb brief bursts in the socket backlog, keeping the worker limit fixed.
+    request_queue_size = 4 * MAX_ACTIVE
+
     def __init__(self, address, port, path):
         self.address_family = socket.AF_INET6 if address.version == 6 else socket.AF_INET
         self.store = console_store.Store(path, create=False)
+        self.store_slot = threading.Lock()
         self.slots = threading.BoundedSemaphore(MAX_ACTIVE)
         super().__init__((str(address), port), _Handler)
 
@@ -159,7 +194,9 @@ class _Server(ThreadingHTTPServer):
         pass  # Tracebacks can include request data. Also covers disconnected clients.
 
     def process_request(self, request, client_address):
-        if not self.slots.acquire(blocking=False):
+        if not self.slots.acquire(timeout=ADMISSION_WAIT):
+            with suppress(OSError):
+                _BusyHandler(request, client_address, self)
             return self.shutdown_request(request)
         try:
             super().process_request(request, client_address)
