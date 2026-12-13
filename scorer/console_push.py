@@ -19,6 +19,10 @@ _ORIGIN = re.compile(r"(?i:(https?))://([A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(?::([
 _ERRORS = (OSError, ValueError, OverflowError, RecursionError, http.client.HTTPException)
 
 
+class _Busy(Exception):
+    """The console requested a pause. Never replay a write automatically."""
+
+
 class _Parser(argparse.ArgumentParser):
     def error(self, message):
         # argparse normally repeats unrecognized arguments, which may contain secrets.
@@ -72,6 +76,8 @@ def _post(origin, key, body):
         conn.set_debuglevel(0)
         conn.request("POST", "/api/import", body, headers)
         reply = conn.getresponse()
+        if reply.status == 503:
+            raise _Busy
         if reply.status != 200:
             raise ValueError
         data = _read(reply)
@@ -114,6 +120,9 @@ def main(argv=None):
         return 2
     try:
         review = _post(origin, key, body)
+    except _Busy:
+        print("Console busy. Wait a moment and check the console before retrying.", file=sys.stderr)
+        return 1
     except _ERRORS:
         print("Could not confirm the import. Check the console before retrying.", file=sys.stderr)
         return 1

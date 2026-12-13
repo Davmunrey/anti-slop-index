@@ -1,0 +1,35 @@
+# Measure review performance locally
+
+Run from a trusted checkout. The workloads create disposable teams and synthetic changes. They take no host, repository URL or credential arguments. Run them one at a time. Compare the same commit, runtime and machine across several runs. Timing results depend on competing work.
+
+## Team console
+
+```sh
+python3 -I tests/console_stress.py
+```
+
+The test starts its own server on loopback with a temporary database. Each client imports a new review, reads the team history, repeats an import and checks a restricted decision, a revoked key, invalid input and health. It reads the history again. HTTP 401 and 400 are expected for the refusal cases. Unexpected status, disclosure, disconnects, busy responses and failed recovery fail the test. Stop and inspect the results before retrying.
+
+Five paired runs on Linux with Python 3.12 used three teams. Each run sent 144 requests at six clients, 576 at 24 and 96 at six before restarting. The baseline was commit `cad07fa`. The table shows the burst phase. Latencies are medians of the five per-run percentiles for completed requests. The totals cover all five bursts.
+
+| Measure | Baseline | With bounded waiting |
+| --- | ---: | ---: |
+| Disconnected requests | 805 of 2,880 | 0 of 2,880 |
+| Completed requests per second, median | 192 | 606 |
+| p50 | 3.2 ms | 39.2 ms |
+| p95 | 58.4 ms | 56.2 ms |
+| p99 | 1,106 ms | 61 ms |
+
+More requests wait their turn. The median rises and the long waits shrink. All five updated runs recovered every acknowledged review after restart, with 105 distinct reviews each. The combined client and server process peaked at 31–32 MiB with these small reports. Measure your own storage and memory needs with representative report sizes. These results do not set a production capacity limit.
+
+## Local viewer
+
+Use the [browser test prerequisites](README.md#website-coverage).
+
+```sh
+CHROMIUM="$(command -v google-chrome)" node tests/viewer_stress.cjs
+```
+
+Chromium opens local files offline. The test imports pairs at 2 MiB with 512 files and 4,096 findings per side. It exercises both distributed findings and a single file containing all findings, at widths of 320 and 1,280 pixels. It measures operations through the next animation frame. A second sample one byte over the limit must fail. The next valid upload must work. Every clear must return to the original element count. Storage checks and unexpected requests also fail the run.
+
+With concentrated findings, the page went from 33,779 elements to 1,581 when each side showed 50 at a time. Both proposals still expose finding 4,096. Inspect per-run timings and heap after garbage collection in the JSON output. Two imports per concentrated case are insufficient to predict latency on another device.

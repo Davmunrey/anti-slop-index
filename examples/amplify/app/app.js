@@ -332,6 +332,34 @@ function evidence(parent,finding,advice = false) {
   }
 }
 
+// A single path can contain the entire 4,096-finding budget on each side.
+// Keep all findings searchable while mounting only one range per proposal.
+function showFindings(cell,findings,index) {
+  const size = 50;
+  if (findings.length <= size) {
+    findings.forEach(f => evidence(cell,f));
+    return;
+  }
+  const label = add(cell,'label','Findings','row check');
+  const picker = add(label,'select');
+  const subject = model.sides.length > 1 ? ' for proposal ' + letter(index) : '';
+  picker.setAttribute('aria-label','Finding range' + subject);
+  for (let start = 0; start < findings.length; start += size) {
+    const end = Math.min(start + size,findings.length);
+    add(picker,'option',(start + 1) + '–' + end + ' of ' + findings.length);
+  }
+  const query = $('search').value.toLowerCase().trim();
+  const match = query ? findings.findIndex(f => f.rule.toLowerCase().includes(query)) : -1;
+  if (match >= 0) picker.selectedIndex = Math.floor(match / size);
+  const rows = add(cell,'div');
+  picker.onchange = () => {
+    const start = picker.selectedIndex * size;
+    rows.replaceChildren();
+    findings.slice(start,start + size).forEach(f => evidence(rows,f));
+  };
+  picker.onchange();
+}
+
 function pane(grid,item,index,unknown) {
   const cell = add(grid,'section',undefined,'pane');
   const row = add(cell,'div',undefined,'row');
@@ -366,7 +394,7 @@ function pane(grid,item,index,unknown) {
     add(box,'strong','No findings reported');
     add(box,'p','Check the behavior with a regression test before merging.');
   }
-  item.findings.forEach(f => evidence(cell,f));
+  showFindings(cell,item.findings,index);
   for (const hint of item.advice || []) evidence(cell,hint,true);
   const check = add(cell,'div',undefined,'check');
   add(check,'h4','What to test');

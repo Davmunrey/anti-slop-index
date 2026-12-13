@@ -169,6 +169,17 @@ class Push(unittest.TestCase):
         self.rejected(raw=over)
         self.assertEqual(invoke(OPTIONS, padded)[0], 0)
 
+    def test_busy_console_never_replays_a_write_or_echoes_a_remote_error(self):
+        self.reply.status = 503
+        self.reply.read.return_value = KEY.encode()
+        code, stdout, stderr = invoke(OPTIONS)
+        self.assertEqual((code, stdout), (1, ""))
+        self.assertIn("Console busy", stderr)
+        self.assertNotIn(KEY, stderr)
+        self.conn.request.assert_called_once()
+        self.reply.read.assert_not_called()
+        self.conn.close.assert_called_once()
+
     def test_non_success_status_never_redirects_or_reads_body(self):
         for status in (201, 301, 302, 307, 308, 401, 403, 413, 429, 500):
             self.reply.status = status

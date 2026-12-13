@@ -161,6 +161,23 @@ async function main() {
     await see('Some calls or duplicates were outside the review.');
     await page.getByText('2 diff sections',{exact:true}).click();
     await see('−19 +19');
+    const busy = sample().left;
+    busy.finding_count = 51;
+    busy.files[0].findings = Array.from({length:51},(_,index) => ({
+      ...busy.files[0].findings[0],line:index + 1,
+    }));
+    busy.files[0].findings[50].rule = 'F821';
+    await upload(busy);
+    const range = page.getByLabel('Finding range',{exact:true});
+    await range.waitFor();
+    assert.equal(await page.locator('.evidence.bad').count(),50);
+    await range.selectOption({label:'51–51 of 51'});
+    await see('F821 · line 51');
+    await range.selectOption({index:0});
+    await page.fill('#search','f821');
+    await see('F821 · line 51');
+    assert.equal(await page.locator('.evidence.bad').count(),1);
+    await fits();
     const binary = sample().right;
     binary.context.examples = 0;
     binary.status = 'incomplete';

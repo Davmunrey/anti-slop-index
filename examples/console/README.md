@@ -95,6 +95,12 @@ New reviews start `open`. Accept a review, request changes or dismiss it locally
 
 Owners can set a triage threshold from 1 to 100. A threshold of 3 flags reviews with at least 3 findings. The console uses provider, model and language preferences to suggest [CLI preview commands](../pr-review/models.md). Keep model keys outside the console. Sending a confirmed request may incur provider charges.
 
+## Busy periods and recovery
+
+The server runs up to eight handlers. New connections wait briefly for room. If the console cannot accept more work, it tries to return HTTP 503 with a one-second retry hint. Database requests wait up to two seconds for their turn in this process. SQLite still coordinates access across processes. Health checks verify the HTTP listener only.
+
+After a timeout or busy response, check the team history before repeating a change. The uploader never replays a write automatically. Importing the same summary for the same repository and team returns the existing review. Use the [local workload](../../tests/performance.md) to measure a machine before increasing traffic.
+
 ## Protect the data
 
 - Use a private directory. On Linux and macOS the database must belong to the service user, with mode `0600` and no links. Stop the service before restoring a backup. Restart it afterwards. The server refuses to switch to a replacement file while running.
