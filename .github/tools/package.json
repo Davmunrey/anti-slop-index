@@ -1,0 +1,8 @@
+{
+  "name": "anti-slop-ci-tools",
+  "private": true,
+  "devDependencies": {
+    "oxlint": "1.97.0",
+    "playwright-core": "1.62.1"
+  }
+}
