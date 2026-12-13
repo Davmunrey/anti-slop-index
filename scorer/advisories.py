@@ -17,7 +17,7 @@ PINS = (
     ("PyPI", "ast-grep-py", "0.51.4"),
     ("npm", "oxlint", "1.97.0"),
     ("npm", "playwright-core", "1.62.1"),
-    ("PyPI", "coverage", "7.10.7"),
+    ("PyPI", "coverage", "7.18.0"),
     ("npm", "@trazum/cli", "3.0.6"),
 )
 _LIMIT = 1024 * 1024

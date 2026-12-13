@@ -16,7 +16,7 @@ python3 -m unittest discover -s tests
 Use Python 3.12 in a virtual environment to reproduce the CI run. The optional parser enables tests for TypeScript calls and return types. Without it, the remaining tests can pass while coverage falls below the required threshold.
 
 ```sh
-python3 -m pip install --only-binary=:all: coverage==7.10.7 ast-grep-py==0.51.4
+python3 -m pip install --only-binary=:all: coverage==7.18.0 ast-grep-py==0.51.4
 ANTI_SLOP_AST=1 python3 -m coverage run --branch --source=scorer,scripts,evals -m unittest discover -s tests
 python3 -m coverage report --show-missing --precision=2
 python3 -m coverage json -o - | python3 tests/check_coverage.py
