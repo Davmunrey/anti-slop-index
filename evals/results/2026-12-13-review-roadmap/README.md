@@ -10,17 +10,35 @@ Give those teams a short way to try the check. Carry the example number through 
 
 Each row describes a different use of the same team's time. The milestones after the first experiment are proposals.
 
-| Route | First 30 days | Days 31–60 | Days 61–90 | Decision at day 90 |
-| --- | --- | --- | --- | --- |
-| **A. Verify business rules** | Catch boundary errors using existing Python assertions and JS or TS fee examples. Publish the clean rewrites and the misses. | Collect 20 previously unseen changes from at least three consenting projects. Have a maintainer label each change before the checker runs. Include ten regressions and ten correct rewrites. | Repeat on a second revision. Count detected regressions, false alarms, skipped inputs and incomplete checks separately. | Expand only if at least eight regressions surface, all ten controls are checked without alarms and two projects use it again. Otherwise publish the failures and fix the most common gap. |
-| **B. Help teams choose between two changes** | Preserve the failed example through import and export. Distinguish the base requirement from a new expectation. | Ask three teams to review at least five genuine pairs each. Randomize which proposal appears first. Record decisions on complete pairs separately from pages and retries. | Compare time to a justified decision with and without the case reference. Have a second reviewer check the cited evidence. | Invest if two teams return and at least 12 of 15 decisions cite the right evidence. Stop if duplicate or incomplete reports distort counts. |
-| **C. Grow through open source contributions** | Offer one local command to check a known error and its correction. Keep issue drafts local. | Observe ten first-time users trying it without help. Count successful reproductions within five minutes and the step where others stop. | Turn external bug reports into small, consented pairs of a regression and a clean control. Publish results with the next release. | Expand distribution if eight users succeed and two independent reports become reproducible tests. Otherwise fix onboarding first. |
+### A. Verify business rules
+
+- Days 1–30. Catch boundary errors using existing Python assertions and JS or TS fee examples. Publish the clean rewrites and the misses.
+- Days 31–60. Collect 20 previously unseen changes from at least three consenting projects. Have a maintainer label each change before the checker runs. Include ten regressions and ten correct rewrites.
+- Days 61–90. Repeat on a second revision. Count detected regressions, false alarms, skipped inputs and incomplete checks separately.
+
+Expand only if at least eight regressions surface, all ten controls are checked without alarms and two projects use it again. Otherwise publish the failures and fix the most common gap.
+
+### B. Help teams choose between two changes
+
+- Days 1–30. Preserve the failed example through import and export. Distinguish the base requirement from a new expectation.
+- Days 31–60. Ask three teams to review five genuine pairs each. Randomize which proposal appears first. Record decisions on complete pairs separately from pages and retries.
+- Days 61–90. Compare time to a justified decision with and without the case reference. Have a second reviewer check the cited evidence.
+
+Invest if two teams return and at least 12 of 15 decisions cite the right evidence. Stop if duplicate or incomplete reports distort counts.
+
+### C. Grow through open source contributions
+
+- Days 1–30. Offer one local command to check a known error and its correction. Keep issue drafts local.
+- Days 31–60. Observe ten first-time users trying it without help. Count successful reproductions within five minutes and the step where others stop.
+- Days 61–90. Turn external bug reports into small, consented pairs of a regression and a clean control. Publish results with the next release.
+
+Expand distribution if eight users succeed and two independent reports become reproducible tests. Otherwise fix onboarding first.
 
 These thresholds are proposed product decisions. No customers or community members took part in the local measurements below. Track participation through voluntary reports. Keep private source, prices and prompts out of reports.
 
 ## What we tested
 
-From a trusted checkout with Python 3.9 or later, run the [trial](check.py). It uses the standard library and the local checker. It never runs the sample programs or contacts a model.
+From a trusted checkout with Python 3.9 or later, run the [trial](check.py). CI runs the same command on each pull request. It uses the standard library and the local checker. It never runs the sample programs or contacts a model.
 
 ```sh
 python3 evals/results/2026-12-13-review-roadmap/check.py

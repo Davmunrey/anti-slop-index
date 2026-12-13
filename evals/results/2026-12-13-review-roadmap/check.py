@@ -74,7 +74,12 @@ def replay():
         return False
     result = json.loads(out.getvalue())
     print("Catalog", result["matched"], "of", result["count"], "pairs matched")
-    return result["matched"] == result["count"] == 12 and result["scope"] == "business-contracts"
+    # Keep these original pairs covered when the offline catalog grows.
+    names = "discount last-day minutes threshold stock packaging seats grace-period budget shipping batch race"
+    required = {name + "-example" for name in names.split()}
+    matched = {case["id"] for case in result["cases"] if case["check"]["status"] == "matched"}
+    return (result["scope"] == "business-contracts" and required <= matched
+            and result["matched"] == result["count"] == len(matched))
 
 
 if __name__ == "__main__":
