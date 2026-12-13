@@ -8,8 +8,8 @@ import warnings
 from collections import Counter
 from pathlib import PurePath
 
-from . import (verify_js_async, verify_js_callbacks, verify_js_lookup, verify_js_numeric, verify_js_variants,
-               verify_ranges, verify_recursion)
+from . import (verify_js_async, verify_js_callbacks, verify_js_date, verify_js_lookup, verify_js_numeric,
+               verify_js_variants, verify_ranges, verify_recursion)
 from .verify_calls import MAX_MODULE, _bindings
 
 # A finding names only a known type and a category, never the literal or source.
@@ -344,7 +344,8 @@ def inspect_types(filename, source, *, suggestions=None):
             suggestions.extend(verify_recursion.parsed(root, language))
         flow = suggestions is not None and language in ("javascript", "typescript", "tsx")
         if flow:
-            for check in (verify_js_async, verify_js_callbacks, verify_js_lookup, verify_js_numeric, verify_js_variants):
+            for check in (verify_js_async, verify_js_callbacks, verify_js_date, verify_js_lookup,
+                          verify_js_numeric, verify_js_variants):
                 suggestions.extend(check.inspect(root, language))
         if language == "javascript":
             return "Tree-sitter JS flow", []

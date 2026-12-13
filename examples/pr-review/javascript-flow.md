@@ -18,10 +18,17 @@ The reviewer uses the optional syntax parser on files up to 128 KiB. It suggests
 | JS-LOOKUP001 | Omit a match, then put the match first. Check the index, removal or property access. |
 | JS-ASYNC001 | Resolve the predicate to false. Check whether a synchronous array operation uses the promise as a truthy value. |
 | JS-CALLBACK001 | Follow both the error path and the continuation. Count how many times the completion handler runs. |
+| JS-DATE001 | Run the same offset calculation on a UTC host and one whose clocks change. Keep the destination fixed. |
 | JS-NUMERIC001 | Supply a question mark to a numeric range check. Ordered comparisons with NaN are false. |
 | JS-VARIANT001 | Supply a string, a list and an empty list. Check the receiver before a method call. |
 
 The rules follow selected local branches and aliases. A custom collection can define different behavior. The checks can miss dynamic dispatch, long functions, values crossing files and effects inside other handlers. Suggestions alone do not fail a review. When there are many, GitHub gives added lines priority if the patch is complete.
+
+## Why a time zone test can fail on just one machine
+
+A program can format a time for another zone and then parse that display string as a local date. [ECMAScript](https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-date.parse) gives no guarantee that this recovers the original instant. The [host offset](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getTimezoneOffset) can change between the two times.
+
+The [regression test](../../tests/test_js_date.py) uses a fixed destination in Barbados. In a separate Node 24 reproduction, the calculation returned −240 minutes on March 29, 30 and 31 of 2025 with the host set to UTC. In Berlin it returned −180 on March 30. The reviewer points to the parse and suggests checking both hosts. Display alone gives no such advice. See the [Day.js test](https://github.com/iamkun/dayjs/blob/e27ee8021a512b5770ffe683e010830bb9b6fb6d/test/plugin/timezone.test.js#L374-L386) for the original failure.
 
 ## Recover a test from history
 
