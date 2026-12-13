@@ -12,6 +12,22 @@ Save the owner key printed by `init` in a password manager. Open [the console](h
 
 [Compose waits](https://docs.docker.com/reference/cli/docker/compose/up/) for the HTTP health check. To check again, run `docker compose ps` or open [the health endpoint](http://127.0.0.1:8787/health). The service listens on port 8787 in its container. The host publishes the port on loopback. For a remote host, keep this binding and run `ssh -N -L 127.0.0.1:8787:127.0.0.1:8787 user@host` on your own machine. Open the same local URL while the tunnel is active.
 
+## Size a small host
+
+Compose limits the service to one CPU, 512 MiB of memory and 64 tasks including threads. Docker rotates [local logs](https://docs.docker.com/engine/logging/drivers/local/) at 5 MiB and keeps up to three files. The SQLite volume grows separately. Leave room for the host, backups and any other containers.
+
+On Linux with Python 3.12.16, a local run peaked at about 23 MiB of resident memory. Three teams each imported the [shipping example](shipping.json) under 20 repository names. Four concurrent clients then read team state 120 times in total. The server and clients shared a single Python process outside Docker. Larger reports and concurrent imports can use much more memory. Each team can store up to 8 MiB of summaries, which expand when decoded.
+
+Measure your own workload with `docker compose stats`. To change the [CPU and memory limits](https://docs.docker.com/reference/compose-file/container-spec/), set both variables in the shell or the project's `.env` file. Check the resolved settings and recreate the service.
+
+```sh
+export ANTI_SLOP_CPUS=1.5 ANTI_SLOP_MEMORY=768m
+docker compose config
+docker compose up -d --wait
+```
+
+The [health check](https://docs.docker.com/reference/dockerfile/#healthcheck) connects directly to loopback and expects HTTP 200 with `{"ok":true}`. It runs every two seconds during startup and every 30 seconds after the first success. Three consecutive failures after startup mark the container unhealthy. Check `docker compose ps`, `docker compose stats` and `docker compose logs --tail 30 console`. The probe checks HTTP responsiveness only. Sign in and open a review to check database access.
+
 ## Keep the database
 
 The container runs as UID and GID 10001 with a read-only root filesystem. Compose mounts the named volume `console-data` at `/data`. The image sets `ANTI_SLOP_DB` to `/data/console.sqlite3`. Restrict access to the Docker host and volume. Anyone who controls the database can issue owner keys.

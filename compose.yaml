@@ -7,7 +7,14 @@ services:
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
-    pids_limit: 128
+    cpus: "${ANTI_SLOP_CPUS:-1.0}"
+    mem_limit: "${ANTI_SLOP_MEMORY:-512m}"
+    pids_limit: 64
+    logging:
+      driver: local
+      options:
+        max-size: "5m"
+        max-file: "3"
     ports:
       - "127.0.0.1:8787:8787"
     volumes:

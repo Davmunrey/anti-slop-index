@@ -10,7 +10,8 @@ COPY scorer/ ./scorer/
 USER 10001:10001
 
 EXPOSE 8787
-HEALTHCHECK --interval=10s --timeout=3s --start-period=5s \
-    CMD ["python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8787/health', timeout=2).close()"]
+# Check loopback directly, without environment proxies or redirects.
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --start-interval=2s --retries=3 \
+    CMD ["python", "-IS", "-c", "from http.client import HTTPConnection; from urllib.parse import urlsplit; u=urlsplit('http://127.0.0.1:8787/health'); c=HTTPConnection(u.netloc,timeout=2); c.request('GET',u.path); r=c.getresponse(); raise SystemExit(0 if r.status==200 and r.read(12)==b'{\"ok\":true}' else 1)"]
 ENTRYPOINT ["python", "-m", "scorer.console"]
 CMD ["serve", "--host", "0.0.0.0", "--port", "8787"]
