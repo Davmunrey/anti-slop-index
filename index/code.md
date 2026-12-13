@@ -6,7 +6,7 @@ Agent-written code that is larger than the task: speculative abstractions, swall
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-code`](../skills/anti-slop-code/SKILL.md), [`code.json`](../scorer/rules/code.json)
 
-23 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
+13 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-08.
 
 ## Read first
 
@@ -25,14 +25,6 @@ rules-file · evidence: benchmark · license: MIT · 206.8k stars
 Rules file built on a six-step ladder for the smallest complete change, with a list of things an agent must never cut.
 
 Our verdict: Short, and the only rules file here with an A/B benchmark: about half the code at the same correctness, by the author's own runs.
-
-### [MrZoyo/deslop-GPT](https://github.com/MrZoyo/deslop-GPT)
-
-skill · evidence: evals · license: MIT · 145 stars
-
-Deletion-first cleanup skill for test bloat, verification theatre and speculative fallbacks, with paired delete and preserve eval cases.
-
-Our verdict: Small audience, highest rigour. Its published results also show the risk: behaviour preservation fell as deletion recall rose.
 
 ## Worth knowing
 
@@ -116,30 +108,6 @@ Scanner that wraps existing formatters and linters and adds its own rules for AI
 
 Our verdict: The broadest list of checkable patterns. Its own rules are mostly regex, and telemetry is on unless you switch it off.
 
-### [modem-dev/slop-scan](https://github.com/modem-dev/slop-scan)
-
-scanner · evidence: benchmark · license: MIT · 343 stars
-
-Scanner for JavaScript and TypeScript that flags catch-block behaviour, pass-through wrappers and generic casts, with a delta mode for CI.
-
-Our verdict: Small and evidence-minded: compared on nine AI-built repositories against nine mature ones, all chosen by its author.
-
-### [LeonardNJU/code-humanizer](https://github.com/LeonardNJU/code-humanizer)
-
-skill · license: MIT · 114 stars
-
-Sixteen code patterns in five tiers, with a scan mode and a guard mode.
-
-Our verdict: Good rules for a safe clean-up: report before rewriting, and report only when there are no tests. Python examples only, and one anecdote as evidence.
-
-### [MrSpideyNihal/FixMySlop](https://github.com/MrSpideyNihal/FixMySlop)
-
-scanner · evidence: tests · license: MIT · 66 stars
-
-Checks code and interfaces for unfinished functions, swallowed exceptions, comments that echo the next line and repeated visual effects.
-
-Our verdict: The comment check compares words in a short comment with nearby identifiers and skips many explanations. A comment over nine words escapes that check entirely.
-
 ## For a narrow case
 
 ### [obra/superpowers](https://github.com/obra/superpowers)
@@ -149,54 +117,6 @@ skill-pack · license: MIT · 334.6k stars
 General agent workflow library. Its verification skill forbids any claim of completion without fresh output from a command.
 
 Our verdict: Not an anti-slop project as a whole. Listed for that one 580-word skill, the clearest statement of the rule.
-
-### [elixir-vibe/ex_slop](https://github.com/elixir-vibe/ex_slop)
-
-linter · evidence: tests · license: MIT · 180 stars
-
-Credo plugin for Elixir that checks generated code for broad rescues, needless collection passes, queries in loops and comments that narrate each step.
-
-Our verdict: The query check spots Repo calls inside anonymous functions passed to Enum.map. It can miss a query hidden behind a named helper.
-
-### [antfu/eslint-plugin-slop](https://github.com/antfu/eslint-plugin-slop)
-
-linter · evidence: tests · license: MIT · 136 stars
-
-ESLint plugin for JavaScript and TypeScript that flags thin wrappers, needless type aliases and chains of type assertions.
-
-Our verdict: The wrapper check skips exported functions and counts outside references. Its default minimum of five can flag a useful local helper with four callers.
-
-### [flamehaven01/AI-SLOP-Detector](https://github.com/flamehaven01/AI-SLOP-Detector)
-
-scanner · evidence: tests · license: MIT · 130 stars
-
-Python-first scanner for hollow code: constant-return stubs, ignored parameters, failure reported as success, imports that do not exist.
-
-Our verdict: Worth it for the hollow-code rules. Expect a very large volume of documentation around a small core.
-
-### [millionco/deslop-js](https://github.com/millionco/deslop-js)
-
-scanner · evidence: tests · license: MIT · 60 stars
-
-Analyzer for JavaScript and TypeScript: unused files and exports, cycles, duplicate blocks, identity wrappers and type escape hatches.
-
-Our verdict: Solid and deterministic. It overlaps heavily with knip, so it matters most where knip is not already in use.
-
-### [scale-venture-partners/windbag](https://github.com/scale-venture-partners/windbag)
-
-linter · evidence: tests · license: MIT · 26 stars
-
-Scans comments in source files for a running history of edits, vague caveats and explanations that repeat the code.
-
-Our verdict: The ticket rule can spare tracked tasks while flagging old change notes. Tune its ticket pattern first if your team uses issue IDs to explain lasting constraints.
-
-### [tarek-zy/anti-slopware](https://github.com/tarek-zy/anti-slopware)
-
-skill-pack · evidence: examples · license: MIT · 8 stars
-
-Ten cleanup skills. The test skill proves a test is weak by breaking the code and showing that the test still passes.
-
-Our verdict: Almost no adoption, but its test and error-handling skills are the most careful rule texts we read in this area.
 
 ---
 

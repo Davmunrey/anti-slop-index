@@ -4,6 +4,7 @@
 import json
 
 from common import REPO_URL, ROOT, load_config, load_entries
+from project_listing import MIN_PROJECT_STARS, listed_project
 from site_frame import asset, footer, intro, start
 from star_history import analytics
 
@@ -14,12 +15,18 @@ def build():
     areas = {item["id"]: item["title"] for item in load_config()["domains"]}
     catalog = {}
     for _, entry in load_entries():
-        if entry.get("repo"):
+        if listed_project(entry):
             catalog.setdefault(entry["repo"], []).append(
                 dict(area=areas[entry["domain"]], evidence=entry["evidence"], summary=entry["summary"],
                      archived=entry.get("stats", {}).get("archived", False)))
-    payload = json.dumps(dict(catalog=catalog, history=history), separators=(",", ":")).replace("<", "\\u003c")
-    description = "Compare daily, weekly and 30-day changes in GitHub stars. Filter by task and inspect the evidence."
+    # Preserve the original observations for deltas, including a project crossing the threshold.
+    names = {name.lower(): name for name in catalog}
+    snapshots = {day: {names[repo.lower()]: count for repo, count in values.items() if repo.lower() in names}
+                 for day, values in history.items()}
+    payload = json.dumps(dict(catalog=catalog, history=snapshots, minimum=MIN_PROJECT_STARS),
+                         separators=(",", ":")).replace("<", "\\u003c")
+    description = ("Compare directory projects with at least "
+                   f"{MIN_PROJECT_STARS} GitHub stars on the selected date. See daily, weekly and 30-day changes.")
     page = start("Repository trends · Anti-Slop Index", description, "trends", asset("trends.css"))
     return page + intro("Repository", "trends.", description) + f"""
 <section class="paper tracker" aria-label="Public GitHub star counts">
@@ -45,7 +52,8 @@ def build():
 <section class="method">
 <h2>How to read the changes</h2>
 <p>Each row counts a repository once. Open it for the indexed use cases and the dated totals.
-A dash means one date is missing. Growth rates need a positive starting count. Scores and recommendations do not change with popularity.</p>
+A dash means a comparison date is missing. We keep earlier counts below {MIN_PROJECT_STARS} to measure
+the change. Growth rates need a positive starting count. Star counts do not affect editorial verdicts.</p>
 <p>The daily job reads public GitHub totals. The page requests the last 60 days of data. An offline copy uses the built-in history. Filter text stays in this tab.
 <a href="{REPO_URL}/tree/main/research/star-history">Dates and method</a> · <a href="../directory/">Read the full reviews</a></p>
 </section>

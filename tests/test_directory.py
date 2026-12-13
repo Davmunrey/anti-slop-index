@@ -47,7 +47,8 @@ class Directory(HTMLParser):
 class DirectoryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.entries = [entry for _, entry in load_entries()]
+        cls.entries = [e for _, e in load_entries() if e.get("repo") and
+                       (e.get("stats") or {}).get("stars", 0) >= 500]
         cls.page = Directory(build_site.directory())
 
     def test_bookmark_keys_are_unique_and_independent_of_sort_order(self):

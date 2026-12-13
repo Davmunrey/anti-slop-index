@@ -6,7 +6,7 @@ Generated images with the familiar sheen, and field guides for spotting them.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-images`](../skills/anti-slop-images/SKILL.md), [`images.json`](../scorer/rules/images.json)
 
-11 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
+3 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-08.
 
 ## Worth knowing
 
@@ -26,30 +26,6 @@ Skill for code-drawn illustration and animation in 32 styles, with a craft bar t
 
 Our verdict: Its craft bar is the clearest list we found of what makes agent-drawn pictures look machine-made, each tell paired with a fix. Large, and most checks need its own render engine.
 
-### [hikaku-io/hikaku-extension](https://github.com/hikaku-io/hikaku-extension)
-
-extension · evidence: benchmark · license: Apache-2.0 · 404 stars
-
-Browser extension that scores images and video on a page with a SwinV2 detector and reads C2PA, XMP and EXIF metadata, with a published benchmark on Reddit posts.
-
-Our verdict: Unusually frank about limits: its own benchmark catches 65% of AI images and flags 25% of real film photos. Good as one signal when checking an image, never as proof.
-
-### [Emily2040/nano-banana-image-skill](https://github.com/Emily2040/nano-banana-image-skill)
-
-skill-pack · license: Apache-2.0 · 37 stars
-
-Modular prompt skill with a machine-readable list of prestige keywords, a rewrite for each and rules for styles that collide.
-
-Our verdict: The only checkable list of prompt slop we found. Its validator checks the structure of the repository and never looks at an image.
-
-### [second-line-labs/ai-slop-images: ai-slop-images](https://github.com/second-line-labs/ai-slop-images/tree/HEAD/skills/ai-slop-images)
-
-field-guide · evidence: tests · license: MIT · 0 stars
-
-A field guide and scorer for the generic look in still images, from rendered layouts to generator pictures, with picture signs P1 to P19 and five decisive combinations.
-
-Our verdict: The best field guide we found for the generated look: it scores signs, keeps disputed ones unscored and never rules on whether an image is generated. Days old; some signs rest on search summaries.
-
 ## For a narrow case
 
 ### [AgriciDaniel/banana-claude](https://github.com/AgriciDaniel/banana-claude)
@@ -59,48 +35,6 @@ tool · license: MIT · 1.3k stars
 Claude Code plugin for image generation that includes a read-only critic agent.
 
 Our verdict: Mostly a generation tool. Listed for the critic: required facts first, craft second, then a verdict, with the image treated as untrusted data.
-
-### [bhaumikkaji/art-direction](https://github.com/bhaumikkaji/art-direction)
-
-skill · license: MIT · 1 stars
-
-A short image prompt guide that separates framing, surface wear, palette and light so an agent can vary one choice at a time.
-
-Our verdict: The camera and lighting prompts suit photographs, but requiring a lens and depth of field for a line drawing can steer it back towards a photo.
-
-### [SwiftlyAside/codex-imagegen-skill](https://github.com/SwiftlyAside/codex-imagegen-skill)
-
-skill · evidence: evals · license: MIT · 0 stars
-
-A Codex image skill with twelve guides for media from pixel art to editorial illustration and a review pass for unwanted text, grain and changes in style.
-
-Our verdict: The published runs record extra props that crept into a flat illustration, a useful reminder to check the background as closely as the subject.
-
-## Other languages
-
-### [threerocks/sweety-image-art-direction](https://github.com/threerocks/sweety-image-art-direction)
-
-skill · zh · license: MIT · 102 stars
-
-Chinese art-direction skill for image prompts that names the usual failures: fragmented detail, plastic surfaces, fake lighting, the template look.
-
-Our verdict: The best art-direction source we found, and it keeps the user's named style above its own defaults. No tests.
-
-### [Jimmy-ai-studio/cinematic-image-prompt-skill](https://github.com/Jimmy-ai-studio/cinematic-image-prompt-skill)
-
-skill · zh · license: custom · 15 stars
-
-Chinese prompt skill with a catalogue of default image failures and the practice of locking only the failures a given image risks.
-
-Our verdict: Small, and a credited derivative of another prompt skill. The failure catalogue is the useful part.
-
-### [qkgecn93/portrait-prompt-director-skill](https://github.com/qkgecn93/portrait-prompt-director-skill)
-
-skill · zh · license: MIT · 13 stars
-
-Chinese prompt skill for portrait images that defaults to a restrained, believable face with real skin texture instead of the smoothed AI influencer face.
-
-Our verdict: Names a trade-off others hide: a believable face scores lower at first glance than the smoothed template. Small, Chinese only, tuned for GPT Image 2, with no test results.
 
 ---
 

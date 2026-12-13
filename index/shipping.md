@@ -6,17 +6,7 @@ Apps an agent calls finished before they are: routes that never check who is ask
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md), [`shipping.json`](../scorer/rules/shipping.json)
 
-34 entries, star counts from 2026-12-13. Each has a summary of what it does and our verdict on it.
-
-## Read first
-
-### [prodlint/prodlint](https://github.com/prodlint/prodlint)
-
-linter · evidence: tests · license: MIT · 15 stars
-
-A no-LLM linter with 52 rules for JS/TS and Next.js apps: route auth, secrets in public env vars, rate limits, CORS, verbose errors, Supabase RLS, missing loading and error states.
-
-Our verdict: Covers most vibe-coded launch gaps with a test per rule. The auth rule only checks that an auth call exists, not ownership, and exempts routes named webhook, cron or public.
+18 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-13.
 
 ## Worth knowing
 
@@ -148,78 +138,6 @@ The production readiness checklist Mercari used for its Go microservices on Kube
 
 Our verdict: Made for services with an on-call team, not a first app. Worth reading for one standard: a backup counts only once a restore has been defined and tested. Last changed in 2021.
 
-### [github/accessibility-scanner](https://github.com/github/accessibility-scanner)
-
-github-action · evidence: tests · license: MIT · 404 stars
-
-Checks pages in Chromium for accessibility regressions and can group findings into GitHub issues, with optional screenshots and Copilot assignment.
-
-Our verdict: Start with a dry run to preview the issue volume. Set a selector to wait for on each dynamic page so the checks reach the actual interface.
-
-### [cyesuta/Code-Guardian-Aegis](https://github.com/cyesuta/Code-Guardian-Aegis)
-
-prompt · license: none · 210 stars
-
-A security audit prompt for vibe-coded projects, in 15 languages, that asks a model for an OWASP review and an attacker's story for each serious flaw.
-
-Our verdict: Good on the leaks beginners make. It casts the model as an expert with 30 years of experience and asks for file and line, but gives no way to report a check it could not make.
-
-### [preflightsh/preflight](https://github.com/preflightsh/preflight)
-
-scanner · evidence: tests · license: MIT · 112 stars
-
-A Go CLI that scans a project before launch: env parity, health endpoint, secrets, debug statements, security headers, SSL, error and legal pages, SEO tags and 72 service checks.
-
-Our verdict: Treats skipped and inconclusive checks as not passed, which is right. Many checks are launch polish such as favicon and OG tags, and it does not check route auth or ownership.
-
-### [PinoyFreeCoder/deployment-checklist](https://github.com/PinoyFreeCoder/deployment-checklist)
-
-list · license: none · 50 stars
-
-A pre-deployment checklist for web and mobile apps, graded blocker, should or nice, with a prompt that has an agent audit a repository against it.
-
-Our verdict: Short and practical. An item passes only with a file and line, a config value or command output, and not applicable needs a reason. That rule makes an agent's audit worth reading.
-
-### [Taimoorkhan1122/prod-readiness](https://github.com/Taimoorkhan1122/prod-readiness)
-
-harness · evidence: tests · license: none · 33 stars
-
-A Claude Code plugin that audits a whole repository before launch: one evidence pass, eight read-only reviewer agents, and a verdict of ship, fix then ship, or hold.
-
-Our verdict: The best handling of evidence we read: each control is confirmed, searched for and not found, or out of sight from the code. Heavy to run, and it starts a local dashboard.
-
-### [bikr/TRAP](https://github.com/bikr/TRAP)
-
-prompt · evidence: examples · license: MIT · 21 stars
-
-A versioned audit prompt that turns a coding agent into an adversarial review board and grades each control VERIFIED, NOT PRESENT or UNKNOWN, with a file and line per finding.
-
-Our verdict: Closest prompt to the shipping consensus: unknown is not a pass, an untested backup or RLS policy does not count, and paid AI routes need limits. Its one example audit is of a fictional app.
-
-### [oskar-makarov/pipeline-md](https://github.com/oskar-makarov/pipeline-md)
-
-rules-file · license: MIT · 14 stars
-
-A file an agent keeps in the repository as the release checklist of a vibe-coded app, in 16 stages, with blocking stages it must refuse to skip.
-
-Our verdict: No stage closes without a check you can repeat, and every screen needs loading, empty and error states. In English and Russian. The README sells a Pro version.
-
-### [vladmesh/ready-for-traffic](https://github.com/vladmesh/ready-for-traffic)
-
-list · license: CC0-1.0 · 8 stars
-
-A one-file launch checklist for new and vibe-coded products in eight sections, from server and repo to agent pipelines and cost caps, with a starred before-launch minimum.
-
-Our verdict: Short items with the risk named, and it matches the consensus: a backup counts once restored, per-user limits on AI features, hard spend caps. README only, with no tests or worked example.
-
-### [fractal-nyc/software-engineering-go-launch-checklist](https://github.com/fractal-nyc/software-engineering-go-launch-checklist)
-
-prompt · license: none · 6 stars
-
-A launch review written for an agent: 62 numbered checks from data and identity to billing and AI features, each marked pass, fail, unknown or not applicable.
-
-Our verdict: The most complete of the agent checklists. A test file, a comment or a vendor's claim does not count as evidence, and nothing gets built just to tick a box. New, with few users.
-
 ## For a narrow case
 
 ### [GoogleChrome/web-vitals](https://github.com/GoogleChrome/web-vitals)
@@ -237,54 +155,6 @@ harness · evidence: tests · license: LGPL-3.0 · 650 stars
 Runs accessibility checks on a list of URLs or a sitemap, with shared settings and per-page overrides for a release build.
 
 Our verdict: The threshold applies to each page. A site with one error on every page can pass if you allow one error, so check the individual reports before launch.
-
-### [kgoralski/microservice-production-readiness-checklist](https://github.com/kgoralski/microservice-production-readiness-checklist)
-
-list · license: Apache-2.0 · 218 stars
-
-One engineer's readiness checklist for microservices: documentation, tests, observability, resilience, databases, security and cost.
-
-Our verdict: Sound, and written for teams that run many services on cloud infrastructure. It credits the Mercari list among its sources.
-
-### [datamade/site-launch-checklist](https://github.com/datamade/site-launch-checklist)
-
-list · license: MIT · 127 stars
-
-A launch checklist for public websites from a civic tech studio: load testing, DNS, search indexing, analytics, accessibility, share cards and error pages.
-
-Our verdict: Plain and practical for a content site. It says nothing about accounts, payments or secrets, so an app needs more than this.
-
-### [MarinJursic/production-readiness-checklist](https://github.com/MarinJursic/production-readiness-checklist)
-
-list · evidence: tests · license: MIT · 42 stars
-
-A catalogue of 10,042 production-readiness controls merged from 215 documents, with a local prc scanner that runs 40 checks and an optional AI advice mode.
-
-Our verdict: Rigorous where it is deterministic: Pass, Fail, Blocked and NA, with AI off by default. But 9,356 controls need judgment, and the local checks favour repo and infra hygiene over app auth.
-
-### [Perufitlife/supabase-security-skill](https://github.com/Perufitlife/supabase-security-skill)
-
-scanner · evidence: tests · license: MIT · 23 stars
-
-A Node scanner and skill for Supabase projects: RLS off with anon grants, SECURITY DEFINER functions open to anon, default grants, public buckets and auto-confirmed signups.
-
-Our verdict: Proves a leak by probing with the anon key, and its migrations linter has 28 tests. The repo doubles as a funnel: marketing posts, landing-page generators, a done-for-you offer on install.
-
-### [boxed-dev/vibe-coding-security](https://github.com/boxed-dev/vibe-coding-security)
-
-list · license: none · 17 stars
-
-69 pre-launch checks for apps made with AI app builders, strongest on Supabase row-level security, leaked keys and model features.
-
-Our verdict: Specific, and many items say how to test them. The README sells a paid kit, and its incident figures come from third parties we did not verify.
-
-### [tawgroup/vibesec](https://github.com/tawgroup/vibesec)
-
-skill · license: MIT · 14 stars
-
-A security review skill for vibe-coded Next.js and Supabase apps that detects the stack, loads matching checklists and reports each finding with a file and line.
-
-Our verdict: Tight Supabase checks: RLS off, service key in client code, user_metadata in auth, UPDATE without SELECT. The passed list is capped. Its CI script checks only the skill's structure.
 
 ---
 

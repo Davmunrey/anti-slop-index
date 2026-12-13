@@ -6,7 +6,7 @@ Prompts and output styles that make an agent's replies short and direct.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md), [`chat-style.json`](../scorer/rules/chat-style.json)
 
-18 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
+8 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-08.
 
 ## Read first
 
@@ -33,14 +33,6 @@ skill-pack · evidence: benchmark · license: AGPL-3.0 · 1.6k stars
 Three output styles and a summary skill, benchmarked on 12 coding tasks with hidden tests and no model as judge.
 
 Our verdict: The best-evidenced style source: same pass rate, replies about 43% shorter, the answer in the first line 75% of the time against 3%. AGPL, and heavy on bold and emoji.
-
-### [andykear/Peer](https://github.com/andykear/Peer)
-
-skill · evidence: evals · license: CC-BY-4.0 · 32 stars
-
-A skill that has the agent work out its own answer, hold it under pushback that brings no new argument, and drop simulated warmth and padding, with three rounds of evals.
-
-Our verdict: Best evidence in the area: judged better 112 to 16, gave in 1 time to 15. Its own tests show the catch: as a plain skill it loaded in 15 and 8 of 34 chats, never on a pushback turn.
 
 ## Worth knowing
 
@@ -76,14 +68,6 @@ Standing prompts and turn reminders for GPT coding agents, packaged for 12 tools
 
 Our verdict: Distinctive reply rules: disclose only what changes the reader's next action, and drop the list of what was left alone. Tuned for GPT models.
 
-### [ehmo/slopkit](https://github.com/ehmo/slopkit)
-
-skill-pack · evidence: benchmark · license: MIT · 118 stars
-
-Two skills, one for writing that ships and one for the agent's own replies, each with benchmark notes.
-
-Our verdict: Candid about its own results: on real output from five tools, 23 of 25 cases tied and its own skill came last on the mean. The headline table in its README is a coverage rubric.
-
 ## For a narrow case
 
 ### [openai/model_spec](https://github.com/openai/model_spec)
@@ -93,70 +77,6 @@ policy · evidence: examples · license: CC0-1.0 · 847 stars
 OpenAI's published Model Spec, the behaviour rules for its models, with a section against sycophancy that keeps factual answers stable however a question is phrased.
 
 Our verdict: A citable source for the rule that stance should not shift to please. Most of its 40,000 words are about safety, not reply style, and its good example for critique is long and florid.
-
-### [aaddrick/attention-control](https://github.com/aaddrick/attention-control)
-
-skill · evidence: evals · license: MIT · 168 stars
-
-Reply-style skill that adds a controlled-English layer with numeric limits on top of the i-have-adhd rules.
-
-Our verdict: The most checkable reply rules we read, with two eval runs and a ledger that criticises its own rubric. Very few stars.
-
-### [smixs/awesome-claude-output-styles](https://github.com/smixs/awesome-claude-output-styles)
-
-skill-pack · evidence: examples · license: MIT · 156 stars
-
-17 output styles for Claude Code, a benchmark harness and a field guide to the model's verbal habits.
-
-Our verdict: Mostly novelty styles. Two are well made, and it explains why its list of tells stays out of the prompt: a model repeats what a ban mentions.
-
-### [millwright-labs/minto-pyramid-skill](https://github.com/millwright-labs/minto-pyramid-skill)
-
-skill · evidence: evals · license: MIT · 104 stars
-
-A skill that puts the conclusion first in writing that asks for a judgment, per Minto's pyramid, with a gate to offer rather than rewrite when the user only asked for a look.
-
-Our verdict: Real evals with failures shown: the offer gate failed on Sonnet, was rewritten and held 4 of 4, but Haiku ignored it and invented figures. Closer to writing than chat; eight cases.
-
-### [myracheng/elephant](https://github.com/myracheng/elephant)
-
-benchmark · evidence: benchmark · license: CC0-1.0 · 53 stars
-
-Code for ELEPHANT, a benchmark of social sycophancy that scores validation, indirectness and framing, plus moral sycophancy on flipped AITA posts, against human answers.
-
-Our verdict: Tests the soft side of sycophancy that pushback tests miss. Needs an OpenAI judge key, the full data sits on OSF, and the README names an elephant.py that is not in the tree.
-
-### [talhapythoneer/anti-sycophancy-prompt](https://github.com/talhapythoneer/anti-sycophancy-prompt)
-
-prompt · license: MIT · 29 stars
-
-A 760-word system prompt against flattery and agreement by default, with 42 cited sources.
-
-Our verdict: Clear and small: judge the content, hold a position unless given new evidence, never open with praise. States its own limit.
-
-### [LuciferDono/deglaze](https://github.com/LuciferDono/deglaze)
-
-skill · evidence: examples · license: MIT · 12 stars
-
-A follow-up skill that asks an agent to match each claim in a completion report to the work the user requested.
-
-Our verdict: The examples show how to challenge a claim with a file path, a commit or a test result. Check that evidence yourself before trusting the second report.
-
-### [Bobby-cell-commits/steelman-skill](https://github.com/Bobby-cell-commits/steelman-skill)
-
-skill · evidence: examples · license: MIT · 9 stars
-
-A second pass on an agent’s recommendations that checks ranked options against project files, usage history and competing explanations.
-
-Our verdict: The rubric treats an empty folder as inconclusive until other evidence explains it. The tests cover the helper scripts, so judge the recommendations from the worked examples.
-
-### [nagisanzenin/less](https://github.com/nagisanzenin/less)
-
-prompt · license: MIT · 9 stars
-
-A Claude Code plugin whose hook re-sends a 320-word quiet-reply protocol on every prompt: answer first, keep load-bearing facts, use a picker for choices. Modes on, off, zen.
-
-Our verdict: Re-sent each turn, so it does not rely on the model choosing to load a skill. It keeps numbers, paths and risks and never trims other skills' reports. No examples or evals.
 
 ---
 

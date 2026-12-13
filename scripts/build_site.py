@@ -25,6 +25,7 @@ from xml.etree import ElementTree as ET
 
 from common import (REPO_URL, ROOT, RULES_DIR, SKILLS_DIR, entry_identity, entry_name, entry_url,
                     load_config, load_entries)
+from project_listing import MIN_PROJECT_STARS, listed_project, web_reference
 
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scorer"))
@@ -404,7 +405,8 @@ def feed(entries) -> bytes:
         # The catalog records a day, so use midnight UTC in every build environment.
         return datetime.fromisoformat(entry["added"]).replace(tzinfo=timezone.utc)
 
-    recent = sorted(entries, key=lambda e: (-published(e).toordinal(), entry_identity(e)))[:FEED_LIMIT]
+    projects = (e for e in entries if listed_project(e))
+    recent = sorted(projects, key=lambda e: (-published(e).toordinal(), entry_identity(e)))[:FEED_LIMIT]
     if recent:
         ET.SubElement(channel, "pubDate").text = format_datetime(published(recent[0]), usegmt=True)
     for entry in recent:
@@ -464,7 +466,10 @@ def options(values, names: dict) -> str:
 
 def index_html() -> tuple[str, dict]:
     config = load_config()
-    entries = [entry for _, entry in load_entries()]
+    catalog = load_entries()
+    entries = [entry for _, entry in catalog if listed_project(entry)]
+    references = [f'<a href="{esc(source_url(e))}">{esc(entry_name(e))}</a> ({esc(e["license"])})'
+                  for _, e in catalog if web_reference(e)]
     used = [d for d in config["domains"] if any(e["domain"] == d["id"] for e in entries)]
     sections, nav = [], []
     for domain in used:
@@ -489,10 +494,12 @@ def index_html() -> tuple[str, dict]:
     kinds = sorted({e["kind"] for e in entries})
     languages = {code for entry in entries for code in entry.get("languages", ["en"])}
     licenses = sorted({entry["license"] for entry in entries}, key=lambda v: (v.casefold(), v))
-    latest = max(e["added"] for e in entries)
+    latest = max((e["added"] for e in entries), default="")
     facts = {
         "latest": latest, "latest_count": sum(e["added"] == latest for e in entries),
         "entries": len(entries), "areas": len(used),
+        "references": '<p class="small directory-note">Web references · ' + " · ".join(references) + "</p>"
+                      if references else "",
         "checked": max(((e.get("stats") or {}).get("checked", "") for e in entries), default=""),
         "area_options": "".join(f'<option value="{esc(d["id"])}">{esc(d["title"])}</option>' for d in used),
         "kind_options": options(kinds, {}),
@@ -577,7 +584,7 @@ def directory():
     alternate = f'<link rel="alternate" type="application/rss+xml" title="{esc(FEED_TITLE)}" href="../feed.xml">'
     page = page.replace("</head>", alternate + "\n</head>", 1)
     lead = intro("Explore the", "index.", f'Search {facts["entries"]} entries across {facts["areas"]} areas. '
-                 'Save your picks and share a shortlist.')
+                 f'Each repository had at least {MIN_PROJECT_STARS} GitHub stars at its last check.')
     follow = '<a class="text-action" href="../feed.xml">Follow new entries via RSS</a> · <a class="text-action" href="../trends/">Repository trends</a>'
     return page + lead.replace("</header>", follow + "</header>") + f"""
 <section class="index paper" id="index" aria-label="Repository directory">
@@ -631,8 +638,9 @@ title="Added {facts["latest"]}" aria-pressed="false">Latest ({facts["latest_coun
 <div class="catalogue-body">{sections}</div>
 <!-- slop-ignore-end -->
 </div>
-<p class="small directory-note">Bold names mark our first picks. Star counts last checked on {facts["checked"]}.
+<p class="small directory-note">Bold names mark our first picks. Latest star count check on {facts["checked"]}.
 <a href="{REPO_URL}/issues/new/choose">Suggest a correction</a></p>
+{facts["references"]}
 </section>
 
 <div class="pair">

@@ -6,7 +6,7 @@ Prose that reads as machine-written: stock vocabulary, formula sentences, inflat
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md), [`writing.json`](../scorer/rules/writing.json)
 
-42 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
+21 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-08.
 
 ## Read first
 
@@ -33,14 +33,6 @@ skill · evidence: benchmark · license: MIT · 6.6k stars
 Audit and rewrite skill with a detector, published with a per-rule test on 903 human and 775 machine paragraphs.
 
 Our verdict: The only project we found that tests each rule against human text and publishes the failures. Its em dash rule fired more on people than on models.
-
-### [Wikipedia: Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
-
-field-guide · evidence: examples · license: CC-BY-SA-4.0
-
-The guide Wikipedia editors keep for spotting generated text. Most lists on GitHub descend from it.
-
-Our verdict: The root source. It now also lists signs of human writing and tells that have stopped working, which several popular repositories still ban.
 
 ## Worth knowing
 
@@ -100,62 +92,6 @@ Generates an avoid-list for one model and one domain by sampling about a hundred
 
 Our verdict: The contribution is the method: measure your own model's habits in place of borrowing a list. You have to run code to use it.
 
-### [seyedehsanhadi/sloptrim](https://github.com/seyedehsanhadi/sloptrim)
-
-linter · evidence: benchmark · license: Apache-2.0 · 444 stars
-
-Local linter, editor hooks and skill with 71 patterns, benchmarked on a published human and machine dataset.
-
-Our verdict: Honest about its limits: at the default threshold it catches little, and it says it is no authorship classifier. A cleaning flag strips invisible characters.
-
-### [manavmishra/ZeroSlop](https://github.com/manavmishra/ZeroSlop)
-
-skill · evidence: benchmark · license: MIT · 188 stars
-
-Writing skill with a local scorer and a large bench folder of saved comparisons against three rival skills.
-
-Our verdict: Sound hard rules and the most evidence in its batch. Rivals are scored with its own metric, about 10,000 words load before work starts, and the plugin registers a hosted service.
-
-### [tbhb/vale-ai-tells](https://github.com/tbhb/vale-ai-tells)
-
-linter · evidence: tests · license: MIT · 152 stars
-
-Rule pack for the Vale prose linter, with 137 rule files aimed at docs and commit messages.
-
-Our verdict: Best record of substitution chains, the tic that replaces a banned tic. Overreaches on single common words, and every rule defaults to error.
-
-### [phuryn/work-humanizer](https://github.com/phuryn/work-humanizer)
-
-skill · evidence: evals · license: MIT · 147 stars
-
-Skill for work writing that builds from the writer's own notes and asks for missing facts. Tested blind with four AI judges and a meaning-change audit.
-
-Our verdict: Its test shows the trade-off most tools hide: the rewrite that read most human also changed the meaning most often.
-
-### [etodanik/deslop](https://github.com/etodanik/deslop)
-
-skill · evidence: evals · license: MIT · 56 stars
-
-Skill, scanner and blind A/B tests of its own passes, with the numbers published.
-
-Our verdict: Small audience, strong evidence. Shows that a second pass makes text worse and that a model misses its own tells without a sentence-by-sentence check.
-
-### [DanRWilloughby/snifftest](https://github.com/DanRWilloughby/snifftest)
-
-linter · evidence: benchmark · license: MIT · 38 stars
-
-A paragraph linter that runs pattern checks locally and offers a model review for questions that need context.
-
-Our verdict: Its benchmark compares results on 54 clean paragraphs and 112 with deliberate faults. Use --dry-run to keep the draft on your machine.
-
-### [adewale/anti-slop-writing](https://github.com/adewale/anti-slop-writing)
-
-skill · evidence: evals · license: MIT · 26 stars
-
-A prose review skill that asks what evidence supports each claim and how the next paragraph follows from it.
-
-Our verdict: Useful for drafts where every paragraph reads well in isolation. The authors report longer answers and mixed judgments on factual fidelity in their 67-case study.
-
 ## For a narrow case
 
 ### [wshobson/agents: avoid-ai-writing](https://github.com/wshobson/agents/tree/HEAD/plugins/avoid-ai-writing)
@@ -189,46 +125,6 @@ skill · evidence: examples · license: MIT · 2.6k stars
 Removes stacked hedges and reflex disclaimers from academic prose.
 
 Our verdict: Keeps unfavourable results and real limitations by rule. Some of its own examples replace a caveat with a stronger claim.
-
-### [JensHeitmann/humanizer-stack](https://github.com/JensHeitmann/humanizer-stack)
-
-skill-pack · license: MIT, modified · 391 stars
-
-An older copy of the blader tell list, paired with a skill that audits the outline of a piece before its sentences.
-
-Our verdict: The structural audit is the one original part. It has no tests, and the README promotes the author's community.
-
-### [eric-tramel/slop-guard](https://github.com/eric-tramel/slop-guard)
-
-linter · evidence: tests · license: MIT · 173 stars
-
-Rule-based prose scorer with 24 rules at word, sentence, paragraph and passage level, as a command line tool and MCP server.
-
-Our verdict: Clean and small. Ships tools for fitting weights against a human baseline, with no published accuracy figures.
-
-### [FeedHive/ai-slop-detector](https://github.com/FeedHive/ai-slop-detector)
-
-skill · license: MIT · 121 stars
-
-Skill and pattern file with 120 patterns, from a social media scheduling company.
-
-Our verdict: Overlaps heavily with the lists above. Worth it for the social post and LinkedIn category, which the others lack.
-
-### [zhuyansen/awesome-humanizer-skills](https://github.com/zhuyansen/awesome-humanizer-skills)
-
-list · evidence: evals · license: CC0-1.0 · 24 stars
-
-List of 316 repositories with an end-to-end test of 41 tools on three texts, judged by one model.
-
-Our verdict: The cross-tool test is the useful part: no tool rewrote structure. Selection is done by a model, and tools built to defeat detectors sit beside writing aids.
-
-### [s04/awesome-anti-slop](https://github.com/s04/awesome-anti-slop)
-
-list · license: CC0-1.0 · 0 stars
-
-Neutral alphabetical list of 191 resources with pinned revisions, licenses and a similarity analysis of 70 skill files.
-
-Our verdict: New and careful. It ranks nothing, which makes it a good complement to an index that does.
 
 ## Other languages
 
@@ -288,69 +184,15 @@ Eight pattern families for Chinese, each with a column for when to change and on
 
 Our verdict: The clearest presentation format we saw. Stops when no edit was requested. Other-language READMEs exist, but the rules are for Chinese.
 
-### [beaverbeard/slopotron](https://github.com/beaverbeard/slopotron)
+## Web references
 
-skill · ru · evidence: evals · license: MIT · 90 stars
+### [Wikipedia: Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
 
-A Russian editing skill that looks for clusters of stock phrases in posts, essays and newsletters and can show its findings before editing.
+field-guide · evidence: examples · license: CC-BY-SA-4.0
 
-Our verdict: It counts several matches on one phrase as a single flag. A small six-text pilot shows how a second review method can inflate the count by repeating the same quote.
+The guide Wikipedia editors keep for spotting generated text. Most lists on GitHub descend from it.
 
-### [alvinindra/bahasa-skills](https://github.com/alvinindra/bahasa-skills)
-
-skill-pack · id · evidence: evals · license: MIT · 68 stars
-
-Indonesian writing skills and a Python checker that flags shifts in how a writer addresses the reader, stock openings and vague attributions.
-
-Our verdict: The authors publish all 24 drafts from an eight-prompt trial. Their checker found fewer issues with the skill, but the differences were too small to draw a firm conclusion.
-
-### [tns-research/slopcheck-fr](https://github.com/tns-research/slopcheck-fr)
-
-linter · fr · evidence: benchmark · license: MIT · 12 stars
-
-A French prose checker with editable rules for stock phrases, formulaic headings and punctuation, plus a corpus for testing new rules.
-
-Our verdict: Repeated phrases can turn a warning into a blocking issue. Its authors also publish generated examples that pass every check yet still say very little.
-
-### [AIwithDiego/humanizer-es](https://github.com/AIwithDiego/humanizer-es)
-
-skill · es · evidence: evals · license: MIT · 3 stars
-
-Spanish skill, paste-in prompt and checker, tested blind on a locked set with the verdicts published.
-
-Our verdict: A handful of stars and the best evidence of any Spanish option: its rewrites changed no facts across 180 verdicts, by its authors' own test.
-
-### [alvaromieres9/humanizer-es](https://github.com/alvaromieres9/humanizer-es)
-
-skill · es · evidence: examples · license: MIT · 2 stars
-
-Spanish skill with a layer of 23 lexical calques and 5 calqued structures from English, plus a correction log.
-
-Our verdict: Written for Spanish and no translation of the English list. Tiny audience. Says plainly that it is no detector.
-
-### [Milevan/humanizer-es](https://github.com/Milevan/humanizer-es)
-
-skill · es · evidence: examples · license: MIT · 0 stars
-
-Spanish skill built around the calque: twelve patterns, among them the gerund that narrates what came next, missing ¿ and ¡, and Title Case, with a list of Spanish forms it must not flag.
-
-Our verdict: Its list of what to leave alone protects regional and formal Spanish, and it adapts Orwell's six rules for a Romance language. Before and after examples only, and no tests.
-
-### [madebydiego/humanizador](https://github.com/madebydiego/humanizador)
-
-skill · es · evidence: examples · license: MIT · 0 stars
-
-Spanish skill that picks its patterns by text type, country and trade, with packs for Bolivia, Mexico and real-estate listings.
-
-Our verdict: Leaves legal text, interface lists and dialogue dashes alone, and marks a missing fact instead of inventing one. It labels its Mexican pack as researched rather than native. No tests.
-
-### [omelyanchuk2593/humanizer-es](https://github.com/omelyanchuk2593/humanizer-es)
-
-skill · es · evidence: tests · license: MIT · 0 stars
-
-Spanish skill with 69 patterns, an audit-then-repair process and a linter that needs no model, built on blader/humanizer and smixs/humanizer-ru.
-
-Our verdict: The widest Spanish catalogue in the index, with a note per pattern on what not to flag. The linter has a self-test, but the 19 eval cases have no published results and the CI file is not installed.
+Our verdict: The root source. It now also lists signs of human writing and tells that have stopped working, which several popular repositories still ban.
 
 ---
 

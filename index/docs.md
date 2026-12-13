@@ -6,7 +6,7 @@ READMEs and guides that read as generated: a wall of badges, emoji on every head
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md)
 
-17 entries, star counts from 2026-12-13. Each has a summary of what it does and our verdict on it.
+10 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-12.
 
 ## Read first
 
@@ -17,22 +17,6 @@ field-guide · license: CC-BY-SA-4.0 · 1.3k stars
 Daniele Procida's framework that sorts documentation into tutorials, how-to guides, reference and explanation, each serving a different reader need.
 
 Our verdict: The root source for docs built around the reader's task. It warns against empty four-part scaffolds and how-tos that narrate buttons. It says nothing about READMEs, badges or emoji.
-
-### [mblode/agent-skills: ghostwriter](https://github.com/mblode/agent-skills/tree/HEAD/skills/ghostwriter)
-
-skill · evidence: evals · license: MIT · 242 stars
-
-A ghostwriting skill for messages, docs and READMEs. Its README and docs references set a reader-first outline, a two-badge limit and Diataxis page types.
-
-Our verdict: The most direct counter to the template README: badges only for registry packages, no Tech Stack or Contributing sections, no emoji. Has README evals. Docs are one part of a broad skill.
-
-### [NateBJones-Projects/developer-documentation-skill](https://github.com/NateBJones-Projects/developer-documentation-skill)
-
-skill · evidence: tests · license: CC-BY-4.0 and MIT · 88 stars
-
-A 986-word skill for READMEs, quickstarts, reference, runbooks and migration guides, with a stdlib Markdown validator and its tests.
-
-Our verdict: Strongest on truth: read the code first, never document a proposal as shipped, report what was not tested. Its validator checks structure only, and nothing covers badges or emoji.
 
 ## Worth knowing
 
@@ -92,38 +76,6 @@ A Python CLI that sends a repository to an LLM and assembles a README from fixed
 
 Our verdict: A clear record of the generated README, not a guide. Its prompts ask for a 10-row emoji features table, a 'Why X?' list of 4-6 emoji bullets and a tagline in a '10x Tech Leader' tone.
 
-### [doc-detective/doc-detective](https://github.com/doc-detective/doc-detective)
-
-tool · evidence: tests · license: AGPL-3.0-only · 140 stars
-
-Doc Detective runs tests embedded in documentation and checks the exit codes and output of code samples and shell commands.
-
-Our verdict: Set stdio to a phrase the quickstart promises readers will see, so the test catches a command that exits successfully but omits the expected result.
-
-### [danicat/speedgrapher](https://github.com/danicat/speedgrapher)
-
-tool · evidence: tests · license: Apache-2.0 · 53 stars
-
-A Markdown editor and MCP server that reports clichés, repetitive sentence lengths and readability problems by paragraph.
-
-Our verdict: The tests cover Hugo links, table separators and hyphenated words. Start with the paragraph findings to see which lines pushed up the score.
-
-### [tommy0103/better-readme-skill](https://github.com/tommy0103/better-readme-skill)
-
-skill · license: MIT · 33 stars
-
-A skill that audits and rewrites a README in reader-funnel order, from noffle's Art of README, with checks for tests that pin README wording.
-
-Our verdict: Good on audience mixing, duplication and stale links. It keeps badges and star charts unless the author agrees to cut them, and ships a verbatim Art of README copy with no licence stated for it.
-
-### [anivar/developer-docs-framework](https://github.com/anivar/developer-docs-framework)
-
-skill · license: MIT · 20 stars
-
-A Diataxis skill with 27 rule files, six house styles and a catalogue of 35 named documentation anti-patterns.
-
-Our verdict: Its anti-pattern list is the best part: Empty Scaffold, Feature Mirror, UI Narrator, Admonition Avalanche. Long at 2,389 words plus a 14,616-word AGENTS.md, and its evals test triggering only.
-
 ## For a narrow case
 
 ### [matiassingers/awesome-readme](https://github.com/matiassingers/awesome-readme)
@@ -141,14 +93,6 @@ linter · evidence: tests · license: MIT · 1.0k stars
 This remark-lint rule flags repeated Markdown headings at the same level within a section, even when capitalization differs.
 
 Our verdict: It catches two setup headings under one command while letting each command in a reference have its own setup section.
-
-### [jsath/simplified-technical-english](https://github.com/jsath/simplified-technical-english)
-
-skill · evidence: examples · license: MIT · 90 stars
-
-A writing skill that separates instructions from descriptions and checks technical English against a different word limit for each.
-
-Our verdict: Audit mode pairs each flagged sentence with a suggested edit. It leaves commands and error messages intact, which matters when a reader needs to copy them.
 
 ---
 

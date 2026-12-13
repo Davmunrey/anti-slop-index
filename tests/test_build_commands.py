@@ -28,6 +28,7 @@ class BuildCommands(unittest.TestCase):
         common.write_entry(catalog / "code/example--lint.json", {
             "repo": "example/lint", "domain": "code", "kind": "linter", "tier": "notable",
             "evidence": "tests", "license": "MIT", "added": "2026-02-01",
+            "stats": {"checked": "2026-02-01", "stars": 500},
             "summary": "Finds repeated checks.", "verdict": "Points to the first check.",
         })
         stack.enter_context(patch.object(common, "INDEX_DIR", catalog))

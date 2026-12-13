@@ -6,7 +6,7 @@ Charts left on library defaults or crowded with decoration, and diagrams that ar
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md), [`dataviz.json`](../scorer/rules/dataviz.json)
 
-27 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
+12 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-12.
 
 ## Read first
 
@@ -33,30 +33,6 @@ skill · evidence: examples · license: none · 5.4k stars
 A skill for Excalidraw diagrams that make an argument, with a Playwright render-and-inspect loop and a checklist for arrows, overlap and spacing.
 
 Our verdict: Aims straight at the identical-box diagram: bans rows of equal boxes and card grids and keeps most text out of containers. A new pattern per concept can over-correct. No licence.
-
-### [holtzy/dataviz-skills](https://github.com/holtzy/dataviz-skills)
-
-skill-pack · license: MIT · 214 stars
-
-Skills for d3, ggplot2 and matplotlib, plus a chart review built on 61 caveats, each with what to look for, why, a fix and when it is fine.
-
-Our verdict: The best chart source, written by known practitioners. The caveat list alone is non-commercial (CC BY-NC) inside an MIT repository.
-
-### [royal-statistical-society/datavisguide](https://github.com/royal-statistical-society/datavisguide)
-
-field-guide · evidence: examples · license: CC-BY-4.0 · 166 stars
-
-The Royal Statistical Society's guide to charts for statistics, as Quarto pages with R and Python code, covering layout, colour, axes, legends and fonts.
-
-Our verdict: Opens with a default plot beside a styled one and gives checklists with numbers: fonts at least 12 pt, at most two fonts, colour to pick out one element. Not written for agents.
-
-### [skthewimp/karthik-data-visualization-skill](https://github.com/skthewimp/karthik-data-visualization-skill)
-
-skill-pack · evidence: evals · license: MIT · 54 stars
-
-Pack of 18 chart and slide skills with a fixed eval page and a public post-mortem of six weeks spent adding a rule per failing chart.
-
-Our verdict: Strong rules, and the most honest account of overcorrection in any area: the rule set nearly doubled, 16% of commits were reverts, and it was rolled back.
 
 ## Worth knowing
 
@@ -123,104 +99,6 @@ skill · evidence: examples · license: MIT · 521 stars
 A skill for research-paper architecture and mechanism figures drawn as SVG in points, with numbers measured from published figures and a geometry and style linter.
 
 Our verdict: Bans gradients, 3D, drop shadows, rainbow fills and a new shape per box, and its rated corpus finds loud and empty figures score worst. Narrow: paper figures only.
-
-### [aref-vc/tufte-claude-skill](https://github.com/aref-vc/tufte-claude-skill)
-
-skill · evidence: examples · license: MIT · 355 stars
-
-A Tufte-based chart and dashboard skill with a kill list, a 20-item checklist, prose rules for surrounding text and six before-and-after pairs in one HTML page.
-
-Our verdict: Its kill list reaches dashboards: bare KPI tiles, gauges, traffic lights. It also names the over-correction of an all-grey chart whose accent colour is never applied.
-
-### [caylent/tufte-data-viz](https://github.com/caylent/tufte-data-viz)
-
-skill · evidence: examples · license: MIT · 250 stars
-
-A Tufte-style chart skill with 22 universal rules and per-library code patterns for finding defaults in Recharts, ECharts, Chart.js, matplotlib, Plotly and D3.
-
-Our verdict: Code patterns such as <Legend /> and <CartesianGrid /> make defaults easy to find. It swaps one default for a fixed house look and cites an unsourced 40% figure.
-
-### [visa/visa-chart-components](https://github.com/visa/visa-chart-components)
-
-tool · evidence: tests · license: MIT · 187 stars
-
-Visa Chart Components pairs interactive charts with keyboard navigation and separate fields for a short summary and a longer description.
-
-Our verdict: Both fields start empty, so put the main comparison in the summary and use the longer text to explain outliers or missing data.
-
-### [z3tt/dataviz-skills](https://github.com/z3tt/dataviz-skills)
-
-skill-pack · license: MIT · 19 stars
-
-Compact chart principles, a review skill, typography and ggplot2 guidance from a known practitioner.
-
-Our verdict: Short and sound. Its caveat list is a credited condensation of holtzy's, and the pack ships its author's own palette and fonts.
-
-### [fangdididi/chart-says-so](https://github.com/fangdididi/chart-says-so)
-
-skill · evidence: tests · license: MIT · 0 stars
-
-A chart review skill that checks English and Chinese claims in titles, notes and alt text against the plotted series and catches misleading baselines.
-
-Our verdict: The tests cover percentages versus percentage points, but the checker needs a JSON description of the chart and leaves ambiguous comparisons to the reader.
-
-## For a narrow case
-
-### [Chartability/POUR-CAF](https://github.com/Chartability/POUR-CAF)
-
-field-guide · license: none · 120 stars
-
-Chartability: accessibility heuristics for charts and data interfaces in 7 groups, the 4 POUR principles plus compromising, assistive and flexible.
-
-Our verdict: Tests are phrased as failures to look for, some marked critical, which suits a review. It covers access, not generic look, and the repository has no licence.
-
-### [cmudig/draco2](https://github.com/cmudig/draco2)
-
-tool · evidence: tests · license: MIT · 119 stars
-
-Chart design knowledge written as Answer Set Programming constraints that reject or rank Vega-Lite-style chart specs, with hard rules and weighted soft rules.
-
-Our verdict: Hard rules such as bars without a zero baseline or log scales on bars are precise and tested. It reads chart specs, not rendered output, and needs the Clingo solver.
-
-### [idvxlab/vega-lite-linter](https://github.com/idvxlab/vega-lite-linter)
-
-linter · evidence: tests · license: MIT · 68 stars
-
-A Python linter for Vega-Lite charts that finds suspect field encodings and ranks possible edits to the chart specification.
-
-Our verdict: The fixer scores each change for the errors it resolves and the new ones it creates, but its last push was in 2021 so check the result against your Vega-Lite version.
-
-### [quzhi-ai/tufte-viz](https://github.com/quzhi-ai/tufte-viz)
-
-skill · evidence: examples · license: MIT · 12 stars
-
-A chart design skill with separate layouts for phone reading, projected slides, dense desktop reports and portrait cards.
-
-Our verdict: The layout notes spell out what to move or drop when a chart changes format, with HTML examples you can inspect at actual size.
-
-### [UKPLab/acl2026-misviz](https://github.com/UKPLab/acl2026-misviz)
-
-benchmark · evidence: benchmark · license: Apache-2.0 AND CC-BY-SA-4.0 · 6 stars
-
-Misviz: 2,604 real charts labelled with 12 kinds of misleading design, a synthetic matplotlib set, and a rule-based linter for axis problems.
-
-Our verdict: A tested list of chart misleaders and a small linter for truncated, inverted and dual axes. Its two READMEs disagree on the synthetic set's size.
-
-### [SNL-UCSB/data-visualization-skill](https://github.com/SNL-UCSB/data-visualization-skill)
-
-skill · license: MIT · 5 stars
-
-Skill for research-paper figures, with a presentation gate of runnable checks on fonts and rendered output.
-
-Our verdict: Thorough for LaTeX papers and heavy elsewhere at about 7,000 words. Source of the rule that a paper figure carries no title inside it.
-
-### [Quansight-Labs/a11y-data-viz](https://github.com/Quansight-Labs/a11y-data-viz)
-
-tool · evidence: tests · license: BSD-3-Clause · 3 stars
-
-Quansight’s Matplotlib themes replace the default colours with separate palettes for plots on light and dark backgrounds.
-
-Our verdict: The tests check each themed colour against the background at 3:1 contrast, so still check whether two lines are easy to tell apart where they cross.
 
 ## Other languages
 

@@ -9,28 +9,28 @@ Repositories that help an agent avoid generic output, grouped by area. Each one 
 - Each area page groups its entries under **Read first**, **Worth knowing** and **For a narrow case**. Entries written for another language come last.
 - **Kind** says what you get: a skill, a pack of skills, a rules file, a linter, a scanner, a list and so on.
 - **Evidence** is the strongest proof we found that it works. `evals` means a comparison with and without it, `benchmark` a published test set, `tests` tests of its own scripts, and `examples` sample output. An entry with no evidence line has none that we found.
-- **Stars** measure reach, not quality. Read the verdict first.
+- **Stars** measure reach. Read the verdict first. We keep the original catalog for research and refresh every repository. Projects without a known count or below the threshold stay out of recommendations. Web references appear separately on area pages.
 - **To make it yours**, on UI kits and design systems, names the tokens or files to change first, so the kit stops looking like its defaults.
 
 <!-- areas:start -->
 
-352 entries in 13 areas. Star counts last refreshed 2026-12-13.
+211 entries from 208 repositories in 13 areas. Each repository had at least 500 GitHub stars at its last check. Latest check on 2026-12-13.
 
 | Area | Entries | What it covers |
 |---|---|---|
-| [Writing](writing.md) | 42 | Prose that reads as machine-written: stock vocabulary, formula sentences, inflated significance, chat filler. |
-| [Documentation](docs.md) | 17 | READMEs and guides that read as generated: a wall of badges, emoji on every heading, a features list with no example, and pages that describe the code instead of the reader's task. |
-| [Code](code.md) | 23 | Agent-written code that is larger than the task: speculative abstractions, swallowed errors, comments that restate the line, tests that assert nothing. |
-| [Interface design](design.md) | 39 | Sites and apps with the default generated look: the same gradients, fonts, card grids and motion on every page. |
-| [UI kits and design systems](ui-kits.md) | 64 | The component libraries, CSS frameworks, design systems, icon sets and typefaces agents build with. Most look generic only because nobody changes the defaults, so each verdict names the defaults to change. |
-| [Shipping and launch](shipping.md) | 34 | Apps an agent calls finished before they are: routes that never check who is asking, keys in the browser bundle, screens with no error state, backups nobody restored, and readiness claimed without proof. |
-| [Charts and diagrams](dataviz.md) | 27 | Charts left on library defaults or crowded with decoration, and diagrams that are identical boxes joined by glowing arrows. |
-| [Slides](slides.md) | 17 | Decks made of bullet walls, topic titles and stock layouts. |
-| [Images](images.md) | 11 | Generated images with the familiar sheen, and field guides for spotting them. |
-| [Video and motion](video.md) | 16 | Generated video and motion graphics, and skills that give them direction. |
-| [Agent reply style](chat-style.md) | 18 | Prompts and output styles that make an agent's replies short and direct. |
-| [Measurement](measurement.md) | 23 | Tools that count slop: over-represented phrases, scores, samplers and benchmarks. Use them to check whether a rule changes anything. |
-| [Defences](defences.md) | 21 | For people on the receiving end: triage for low-effort pull requests, blocklists and filters. |
+| [Writing](writing.md) | 21 | Prose that reads as machine-written: stock vocabulary, formula sentences, inflated significance, chat filler. |
+| [Documentation](docs.md) | 10 | READMEs and guides that read as generated: a wall of badges, emoji on every heading, a features list with no example, and pages that describe the code instead of the reader's task. |
+| [Code](code.md) | 13 | Agent-written code that is larger than the task: speculative abstractions, swallowed errors, comments that restate the line, tests that assert nothing. |
+| [Interface design](design.md) | 29 | Sites and apps with the default generated look: the same gradients, fonts, card grids and motion on every page. |
+| [UI kits and design systems](ui-kits.md) | 63 | The component libraries, CSS frameworks, design systems, icon sets and typefaces agents build with. Most look generic only because nobody changes the defaults, so each verdict names the defaults to change. |
+| [Shipping and launch](shipping.md) | 18 | Apps an agent calls finished before they are: routes that never check who is asking, keys in the browser bundle, screens with no error state, backups nobody restored, and readiness claimed without proof. |
+| [Charts and diagrams](dataviz.md) | 12 | Charts left on library defaults or crowded with decoration, and diagrams that are identical boxes joined by glowing arrows. |
+| [Slides](slides.md) | 7 | Decks made of bullet walls, topic titles and stock layouts. |
+| [Images](images.md) | 3 | Generated images with the familiar sheen, and field guides for spotting them. |
+| [Video and motion](video.md) | 9 | Generated video and motion graphics, and skills that give them direction. |
+| [Agent reply style](chat-style.md) | 8 | Prompts and output styles that make an agent's replies short and direct. |
+| [Measurement](measurement.md) | 5 | Tools that count slop: over-represented phrases, scores, samplers and benchmarks. Use them to check whether a rule changes anything. |
+| [Defences](defences.md) | 13 | For people on the receiving end: triage for low-effort pull requests, blocklists and filters. |
 
 ## Best known
 

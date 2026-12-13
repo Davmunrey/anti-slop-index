@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Rebuild the generated Markdown: the short tables in README.md, the overview in index/README.md,
-and one page per area, index/<area>.md, with every entry in that area.
+and one page per area, index/<area>.md, with eligible projects and separate web references.
 
     python3 scripts/build_index.py          # rewrite them
     python3 scripts/build_index.py --check  # exit 1 if any is out of date
@@ -15,6 +15,7 @@ import sys
 
 from common import (INDEX_DIR, README, SKILLS_DIR, RULES_DIR, entry_name, entry_url, load_config,
                     load_entries)
+from project_listing import MIN_PROJECT_STARS, listed_project, web_reference
 
 START, END = "<!-- index:start -->", "<!-- index:end -->"
 AREAS_START, AREAS_END = "<!-- areas:start -->", "<!-- areas:end -->"
@@ -54,7 +55,7 @@ def best_known(entries: list[dict], config: dict, count: int = BEST_KNOWN) -> li
     for entry in entries:
         if entry["domain"] in NOT_IN_BEST_KNOWN or entry["kind"] in NOT_IN_BEST_KNOWN_KINDS:
             continue
-        if entry.get("repo") and (entry.get("stats") or {}).get("stars"):
+        if listed_project(entry):
             by_repo.setdefault(entry["repo"].lower(), []).append(entry)
     top = sorted(by_repo.values(), key=lambda group: -group[0]["stats"]["stars"])[:count]
     out = ["## Best known", "",
@@ -103,7 +104,7 @@ def tools_for(domain: str, prefix: str) -> list[str]:
 def render() -> str:
     """The README region: one line per area, linking to its page."""
     config = load_config()
-    entries = [entry for _, entry in load_entries()]
+    entries = [entry for _, entry in load_entries() if listed_project(entry)]
     used = areas_in_use(entries, config)
     out = [START, "",
            "| Area | Entries | Read first | Skill and scorer rules |", "|---|---|---|---|"]
@@ -113,8 +114,9 @@ def render() -> str:
         tools = " · ".join(tools_for(domain["id"], "")) or "none yet"
         out.append(f"| [{domain['title']}](index/{domain['id']}.md) | {len(mine)} | "
                    f"[{entry_name(first)}]({entry_url(first)}) | {tools} |")
-    out += ["", f"{len(entries)} entries in {len(used)} areas, star counts from "
-            f"{last_checked(entries)}. The [index overview](index/README.md) lists the "
+    out += ["", f"{len(entries)} entries in {len(used)} areas. Each repository had at least "
+            f"{MIN_PROJECT_STARS} GitHub stars at its last check. Latest check on {last_checked(entries)}. "
+            "The [index overview](index/README.md) lists the "
             "best-known repositories and says how entries are chosen.", "", END]
     return "\n".join(out)
 
@@ -122,11 +124,12 @@ def render() -> str:
 def render_overview() -> str:
     """The region of index/README.md: every area, then the best-known repositories."""
     config = load_config()
-    entries = [entry for _, entry in load_entries()]
+    entries = [entry for _, entry in load_entries() if listed_project(entry)]
     used = areas_in_use(entries, config)
     out = [AREAS_START, "",
-           f"{len(entries)} entries in {len(used)} areas. Star counts last refreshed "
-           f"{last_checked(entries)}.", "",
+           f"{len(entries)} entries from {len({e['repo'].lower() for e in entries})} repositories "
+           f"in {len(used)} areas. Each repository had at least {MIN_PROJECT_STARS} GitHub stars "
+           f"at its last check. Latest check on {last_checked(entries)}.", "",
            "| Area | Entries | What it covers |", "|---|---|---|"]
     for domain in used:
         count = sum(e["domain"] == domain["id"] for e in entries)
@@ -150,7 +153,7 @@ def block(entry: dict, with_language: bool = False) -> list[str]:
     if entry["evidence"] != "none":
         facts.append(f"evidence: {entry['evidence']}")
     facts.append(f"license: {entry['license']}")
-    stars = stars_text(entry)
+    stars = stars_text(entry) if entry.get("repo") else "n/a"
     if stars != "n/a":
         facts.append(f"{stars} stars")
     lines = [f"### {title}", "", " · ".join(facts), "", entry["summary"], "",
@@ -162,7 +165,9 @@ def block(entry: dict, with_language: bool = False) -> list[str]:
 
 def render_area(domain: dict, entries: list[dict]) -> str:
     """The page for one area: index/<id>.md."""
-    mine = [e for e in entries if e["domain"] == domain["id"]]
+    area = [e for e in entries if e["domain"] == domain["id"]]
+    mine = [e for e in area if listed_project(e)]
+    references = [e for e in area if web_reference(e)]
     english = [e for e in mine if "en" in e.get("languages", ["en"])]
     other = [e for e in mine if e not in english]
     out = [PAGE_NOTE.format(id=domain["id"]), "", f"# {domain['title']}", "", domain["blurb"], ""]
@@ -170,9 +175,10 @@ def render_area(domain: dict, entries: list[dict]) -> str:
     tools = tools_for(domain["id"], "../")
     if tools:
         links.append("Skill and scorer rules: " + ", ".join(tools))
-    out += [" · ".join(links), "",
-            f"{len(mine)} entries, star counts from {last_checked(mine)}. Each has a summary of what it "
-            "does and our verdict on it.", ""]
+    out += [" · ".join(links), ""]
+    if mine:
+        out += [f"{len(mine)} entries from repositories with at least {MIN_PROJECT_STARS} GitHub stars "
+                f"at their last check. Latest check on {last_checked(mine)}.", ""]
     for tier, heading in TIER_HEADINGS.items():
         group = by_reach([e for e in english if e["tier"] == tier])
         if group:
@@ -183,6 +189,10 @@ def render_area(domain: dict, entries: list[dict]) -> str:
         out += ["## Other languages", ""]
         for e in by_reach(other):
             out += block(e, with_language=True)
+    if references:
+        out += ["## Web references", ""]
+        for reference in references:
+            out += block(reference)
     if domain.get("note"):
         out += [domain["note"], ""]
     out += ["---", "", f"Each entry is one file in [{domain['id']}/]({domain['id']}/). To add one, see "
@@ -296,7 +306,7 @@ def apply(text: str) -> str:
 def expected() -> dict:
     """Every generated file, mapped to the text it should have. None marks a page to delete."""
     config = load_config()
-    entries = [entry for _, entry in load_entries()]
+    entries = [e for _, e in load_entries() if listed_project(e) or web_reference(e)]
     used = areas_in_use(entries, config)
     files = {README: apply(README.read_text(encoding="utf-8"))}
     if OVERVIEW.exists():
