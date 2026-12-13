@@ -4,9 +4,53 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "monday"
+      time: "05:15"
+      timezone: "Europe/Madrid"
+    open-pull-requests-limit: 3
     labels: ["tooling"]
+    groups:
+      github-actions-compatible:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "monday"
+      time: "06:15"
+      timezone: "Europe/Madrid"
+    open-pull-requests-limit: 3
     labels: ["tooling"]
+
+  - package-ecosystem: "pip"
+    directories: ["/", "/.github/tools"]
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:15"
+      timezone: "Europe/Madrid"
+    open-pull-requests-limit: 3
+    labels: ["tooling"]
+    groups:
+      pip-compatible:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
+    directories: ["/", "/.github/tools"]
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:15"
+      timezone: "Europe/Madrid"
+    open-pull-requests-limit: 3
+    labels: ["tooling"]
+    groups:
+      npm-compatible:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

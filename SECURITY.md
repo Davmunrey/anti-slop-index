@@ -12,6 +12,14 @@ A skill is a set of instructions that an agent follows on someone's machine. A h
 - The Python tools have no third-party runtime dependencies. The release process and optional checks use external tools. Review the revision of each Action and skill before installing it.
 - The index links to other projects. A listing records what the reviewer read. It does not certify third-party code.
 
+## Pull requests and dependency updates
+
+[CodeQL](https://github.com/Davmunrey/anti-slop-index/actions/workflows/codeql.yml) runs extended security queries for Python, JavaScript and TypeScript, and Actions workflows. It runs on pull requests to main, pushes to main, weekly and on request. Check the [code scanning results](https://github.com/Davmunrey/anti-slop-index/security/code-scanning) separately. A completed analysis can still produce alerts.
+
+[Dependency review](.github/workflows/dependency-review.yml) checks new dependencies reported by the GitHub dependency graph, including development and unknown scopes. A known vulnerability of low severity or higher fails the job. The [branch rules template](.github/main-rules.json) requires these jobs when activated.
+
+[Dependabot](.github/dependabot.yml) checks Actions, Docker, Python and npm versions weekly. Routine minor and patch proposals for the same ecosystem may share a PR. Review release notes, update matching tool pins and wait for CI. A maintainer must approve bot changes. Repository settings control Dependabot alerts and automated security fixes separately.
+
 ## Daily checks
 
 The [maintenance job](https://github.com/Davmunrey/anti-slop-index/actions/workflows/maintenance.yml) checks published advisories for the public Python and npm tool versions we test. It also collects recent issue links. Read the run date and any gaps in coverage. See the [scope, exit codes and response steps](examples/maintenance/). Report concerns about this project privately.
