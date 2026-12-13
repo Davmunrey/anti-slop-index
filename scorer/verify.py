@@ -148,7 +148,7 @@ def check_input(filename, data, calls):
     """Use exactly the bytes reviewed by the linter, even for recovered blobs."""
     result = calls.review_blob(filename, data) if isinstance(calls, ReviewInputs) else review_bytes(filename, data)
     if calls is not None and result["tool"] == "ruff" and result["status"] != "incomplete":
-        calls.add(str(filename), data, on_tree=lambda tree, lines: suggest(tree, lines, result))
+        calls.add(str(filename), data, on_tree=lambda tree, lines: suggest(tree, lines, result, calls.select_added))
         if str(filename).endswith(".py") and str(filename) not in calls.files:
             result["calls_limited"] = True
             result["edge_checks_limited"] = True

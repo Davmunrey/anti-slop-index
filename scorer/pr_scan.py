@@ -2,6 +2,7 @@
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Review changed blobs from an open pull request without checking out its branch."""
 import base64
+from functools import partial
 from http.client import HTTPException
 from io import StringIO
 import re
@@ -231,8 +232,15 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
             removed += 1
             report = dict(file=filename, tool="deletion", status="removed", findings=[])
         else:
-            report = (verify.check_input(filename, data, calls) if data is not None else
-                      _review_blob(get, filename, entry.get("sha"), read_large, calls))
+            # Scope the selector to this one read, including batch and raw fallbacks.
+            # Release the callback before advancing to a different patch.
+            if entry["status"] != "added" and filename.endswith(".py"):
+                calls.select_added = partial(_added_lines, entry)
+            try:
+                report = (verify.check_input(filename, data, calls) if data is not None else
+                          _review_blob(get, filename, entry.get("sha"), read_large, calls))
+            finally:
+                calls.select_added = None
         if base:
             report["change"] = _describe(entry)
         files.append(report)
@@ -246,6 +254,9 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
                 patches[filename] = {k: entry.get(k) for k in ("status", "patch", "additions", "deletions", "truncated")}
         candidates = calls.lines(filename)
         diagnostics = report["findings"] + report.get("advice", [])
+        # Duplicates.finish attaches these same objects once all files have been read.
+        if isinstance(calls, verify.ReviewInputs):
+            diagnostics.extend(calls.duplicates.advice.get(filename, ()))
         if diagnostics or candidates:
             candidates.update(i["line"] for i in diagnostics)
             lines = candidates if entry["status"] == "added" else _added_lines(entry, candidates)

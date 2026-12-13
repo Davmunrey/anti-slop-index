@@ -147,6 +147,7 @@ class PythonCalls:
         self.remaining = MAX_REVIEW
         self.files = {}
         self.changes = {}
+        self.select_added = None
         self.context_unparsed = []
         self.fenced_examples = []
 
