@@ -12,8 +12,8 @@ const root = path.resolve(__dirname, '..');
 const python = process.platform === 'win32' ? 'python' : 'python3';
 const flags = ['-I', '-B', '-X', 'utf8'];
 
-function run(command, args, {cwd = root, input, timeout = 30000, status = 0} = {}) {
-  const result = spawnSync(command, args, {cwd, input, timeout, encoding: 'utf8'});
+function run(command, args, {cwd = root, input, timeout = 30000, status = 0, env = process.env} = {}) {
+  const result = spawnSync(command, args, {cwd, input, env, timeout, encoding: 'utf8'});
   if (result.error) throw result.error;
   assert.equal(result.status, status, args.join(' ') + ' failed. ' + result.stderr);
   return result.stdout;
@@ -42,6 +42,41 @@ function quickstart() {
     pair.corrected = pair.original;
     assert.equal(replay(1).corrected.status, 'findings');
     return {matched: all.matched, rejectedBadCorrection: true};
+  } finally {
+    fs.rmSync(cwd, {force: true, recursive: true});
+  }
+}
+
+// Generate and run only our fixed fixtures in an empty project.
+function checkGenerated(cwd, filename, signature) {
+  const source = `export const free = (${signature}) => n >= 5000;\nexport const zero = () => -0;\n`;
+  const cases = [
+    {file: filename, function: 'free', args: [4999], expected: false},
+    {file: filename, function: 'free', args: [5000], expected: true},
+    {file: filename, function: 'zero', args: [], expected: 0},
+  ];
+  const target = path.join(cwd, filename);
+  fs.writeFileSync(target, source);
+  fs.writeFileSync(path.join(cwd, 'anti-slop.contracts.json'), JSON.stringify({version: 1, cases}));
+  const suite = run(python, ['-B', '-m', 'scorer.generate_tests', filename],
+    {cwd, env: {...process.env, PYTHONPATH: root, PYTHONSAFEPATH: '1'}});
+  fs.writeFileSync(path.join(cwd, 'suite.test.mjs'), suite);
+  const args = ['--test', '--test-reporter=tap', 'suite.test.mjs'];
+  assert.match(run(process.execPath, args, {cwd}), /# pass 3\b/);
+  fs.writeFileSync(target, source.replace('n >= 5000', 'n > 5000'));
+  assert.match(run(process.execPath, args, {cwd, status: 1}), /not ok 2 - Contract case 2/);
+  fs.writeFileSync(target, source.replace('n >= 5000', '1'));
+  assert.match(run(process.execPath, args, {cwd, status: 1}), /# fail 2\b/);
+}
+
+function generatedSuites() {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'contract tests '));
+  try {
+    fs.writeFileSync(path.join(cwd, 'package.json'), '{"type":"module"}');
+    checkGenerated(cwd, 'fees.js', 'n');
+    const typescript = Number(process.versions.node.split('.')[0]) >= 24;
+    if (typescript) checkGenerated(cwd, 'fees.ts', 'n: number');
+    return {languages: typescript ? ['JS', 'TS'] : ['JS']};
   } finally {
     fs.rmSync(cwd, {force: true, recursive: true});
   }
@@ -153,6 +188,8 @@ try {
     stress();
   } else {
     measure('CLI', quickstart, data => `${data.matched} pairs, bad correction rejected`);
+    measure('Generated tests', generatedSuites, data =>
+      `${data.languages.join('/')} caught a boundary error and a wrong result type`);
     measure('App', appDemo, () => 'Signed fixture caught a duplicate key');
     measure('CRM', crm, data =>
       `${data.nodeCalls} Node calls, ${data.predictions} JS/TS predictions, ${data.findings} expected findings`);
