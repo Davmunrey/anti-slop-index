@@ -4,6 +4,12 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+## 0.12.0 (2026-12-13)
+
+- [Compare proposals](examples/pr-review/) against the same base and test examples. [Ask a model](examples/pr-review/models.md) for a second opinion and optionally [record token usage](examples/console/trazum.md).
+- [Run a private team console](examples/console/) with npx, Docker Compose or Python. Import reports, manage access and track decisions.
+- [Daily star measurements](research/star-history/) record public repository totals separately from private review data.
+
 ## 0.11.0 (2026-12-13)
 
 - [Python call checks](examples/pr-review/#check-a-call-across-files) report missing, extra and misbound arguments. The CLI and bot show the call and the definition when both are in scope.

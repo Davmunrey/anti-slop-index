@@ -2,10 +2,12 @@
 
 [Compare the commits](README.md#compare-two-pull-requests) first. The verifier works without a key. The optional `advise` command asks a model what each edit changes, who might be affected and which input to test. It keeps that answer separate from the verifier's findings. It cannot approve a PR, modify files, run suggested tests or change the automated check.
 
-Install this reviewed revision in a virtual environment. The v0.11.0 tag predates this command. Run the remaining commands from your target repository.
+For optional local token logs, see the [Trazum guide](../console/trazum.md).
+
+Install this release in a virtual environment. Run the remaining commands from your target repository.
 
 ```sh
-python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@4a96ab5c4eced1f24dbee61a9e7402907b690213
+python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@v0.12.0
 slop-code advise --list-providers
 ```
 

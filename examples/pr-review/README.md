@@ -2,7 +2,7 @@
 
 For automatic change explanations, copy [review.yml](../../.github/workflows/review.yml) into `.github/workflows/review.yml` on your default branch. The file pins both jobs to the same reviewed scanner. Your repository must allow GitHub Actions and grant the listed permissions. To compare two open proposals, [install the separate manual workflow](#compare-by-pr-number-in-github-actions).
 
-If you prefer the v0.11.0 release, use the smaller [anti-slop.yml](anti-slop.yml) template instead. That release predates the business examples and change explanations.
+For the shorter setup, use the [anti-slop.yml](anti-slop.yml) template. It calls the same workflow through the v0.12.0 release.
 
 Open a PR or push a change. Drafts get a review too. On a branch in the same repository, the bot updates one comment. For a fork or a Dependabot push, the automatic check runs with read access and reports in the Actions summary. GitHub may ask a maintainer to approve the run. The PR author, a collaborator or a maintainer can ask for a fresh comment on either kind of PR by posting this line in the conversation.
 

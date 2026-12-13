@@ -79,6 +79,8 @@ def _reviews(text, locations, key):
 
 
 def _run(args):
+    if args.trazum_usage is not None and args.send is None:
+        raise ValueError("Use --trazum-usage only with --send and the preview ID.")
     if not args.provider or not args.model:
         raise ValueError("Choose --provider and --model. See --list-providers.")
     if not 512 <= args.max_tokens <= 8192:
@@ -107,7 +109,12 @@ def _run(args):
             raise ValueError("Preview mismatch. Check the selection, destination and options again.")
         if not key and route.url.lower().startswith("https://"):
             raise ValueError(f"Set {route.key_env} in your environment to send this request.")
-        answer = ai_transport.request(route.url, body, key, route.protocol)
+        if args.trazum_usage is None:
+            answer = ai_transport.request(route.url, body, key, route.protocol)
+        else:
+            from . import trazum_usage
+            with trazum_usage.writer(args.trazum_usage, args.model, route.protocol) as record:
+                answer = ai_transport.request(route.url, body, key, route.protocol, on_usage=record)
         report.update(status="unverified", reviews=_reviews(answer, locations, key))
     return report
 
@@ -137,6 +144,8 @@ def main(argv=None):
     mode.add_argument("--list-providers", action="store_true", help="List protocols, destinations and key names.")
     mode.add_argument("--show-request", action="store_true", help="Include the source-bearing request in the preview.")
     mode.add_argument("--send", metavar="PREVIEW_ID", help="Send the exact previewed request once.")
+    parser.add_argument("--trazum-usage", metavar="FILE.jsonl",
+                        help="With --send, append model and token counts to a private local Trazum log.")
     parser.add_argument("--provider", choices=ai_providers.PROVIDERS)
     parser.add_argument("--model", help="Model ID at the selected provider.")
     parser.add_argument("--endpoint", help="Full chat completions URL for --provider custom only.")
@@ -148,7 +157,7 @@ def main(argv=None):
     parser.add_argument("--json", action="store_true")
     parser.add_argument("files", nargs="*", help="Project-relative source paths. Required without a comparison.")
     args = parser.parse_args(argv)
-    if args.list_providers:
+    if args.list_providers and args.trazum_usage is None:
         entries = {name: {"url": route.url, "protocol": route.protocol, "key_env": route.key_env}
                    for name, route in ai_providers.PROVIDERS.items()}
         if args.json:
