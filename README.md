@@ -13,6 +13,8 @@
 
 [Set up PR reviews](examples/pr-review/) · [Build a website](examples/project-guides/) · [Check a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Browse the index](https://davmunrey.github.io/anti-slop-index/directory/#index)
 
+[Compare two PRs](examples/pr-review/#compare-two-pull-requests) · [Use your own model or server](examples/pr-review/models.md) · [Review inside OpenCode](examples/opencode/)
+
 ## See a review
 
 One deleted `=` makes customers pay for shipping on a €50 order. [Try the three totals](https://davmunrey.github.io/anti-slop-index/) or [run the check and compare two revisions](examples/pr-review/#check-free-shipping).
