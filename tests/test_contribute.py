@@ -151,6 +151,10 @@ class ContributionPlan(unittest.TestCase):
             self.assertIn("node tests/amplify_browser.cjs", plan["checks"])
             self.assertIn(SITE, plan["rebuild"])
 
+    def test_hosting_specs_remind_contributors_to_check_the_output(self):
+        for path in ("scripts/build_amplify.py", "examples/amplify/amplify.yml", "examples/amplify/customHttp.yml"):
+            self.assertIn("response headers", " ".join(self.invoke(path, "--json")["checklist"]))
+
     def test_main_prints_a_checklist_without_running_commands(self):
         with patch.object(sys, "argv", ["contribute", "README.md"]), redirect_stdout(io.StringIO()) as out, \
                 self.assertRaises(SystemExit) as result:

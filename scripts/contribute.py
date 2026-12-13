@@ -108,6 +108,8 @@ def plan(paths):
             rebuild.append(_SITE)
         checks.append("node tests/amplify_browser.cjs")
         checklist.append("Use an invented comparison. Check that opening a report makes no network requests.")
+    if touches("scripts/build_amplify.py", "examples/amplify/amplify.yml", "examples/amplify/customHttp.yml"):
+        checklist.append("Use a clean checkout to test the hosting build. Check the three files and response headers.")
     if touches("Formula/"):
         checklist.append("Check the pinned commit and review the macOS install job for the proposed formula.")
     if touches("bin/", "package.json", "tests/test_npx.cjs"):

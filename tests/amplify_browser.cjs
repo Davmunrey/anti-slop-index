@@ -12,7 +12,26 @@ const url = process.env.AMPLIFY_URL || pathToFileURL(path.join(root,'examples/am
 const fixture = fs.readFileSync(path.join(root,'examples/console/shipping.json'),'utf8');
 const sample = () => JSON.parse(fixture);
 
+function checkHeaders(headers) {
+  assert.equal(headers['x-content-type-options'],'nosniff');
+  assert.equal(headers['x-frame-options'],'DENY');
+  assert.equal(headers['referrer-policy'],'no-referrer');
+  assert.match(headers['cache-control'] || '',/\bmust-revalidate\b/);
+  const permissions = (headers['permissions-policy'] || '').split(',').map(rule => rule.trim());
+  for (const rule of ['camera=()','microphone=()','geolocation=()']) assert(permissions.includes(rule));
+  const html = fs.readFileSync(path.join(root,'examples/amplify/app/index.html'),'utf8');
+  const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  assert.equal(headers['content-security-policy'],policy + "; frame-ancestors 'none'");
+}
+
 async function main() {
+  const strict = process.env.AMPLIFY_HEADERS === '1';
+  if (strict) {
+    const target = new URL(url);
+    assert(target.protocol === 'https:' ||
+      (target.protocol === 'http:' && ['127.0.0.1','[::1]'].includes(target.hostname)),
+      'Set AMPLIFY_URL to a trusted HTTPS preview or a loopback test server');
+  }
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
   try {
     const page = await browser.newPage({viewport:{width:1280,height:840},serviceWorkers:'block'});
@@ -20,6 +39,10 @@ async function main() {
     const errors = [];
     const assets = [url,new URL('app.css',url).href,new URL('app.js',url).href];
     const resources = new Set(assets);
+    const responses = new Map();
+    page.on('response',response => {
+      if (assets.includes(response.url())) responses.set(response.url(),response);
+    });
     await page.route('**/*',route => {
       const request = route.request();
       if (request.method() === 'GET' && resources.delete(request.url())) return route.continue();
@@ -41,6 +64,13 @@ async function main() {
     };
     const fits = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.goto(url);
+    for (const [index,name] of ['index.html','app.css','app.js'].entries()) {
+      const response = responses.get(assets[index]);
+      assert(response && response.ok(),name + ' did not load');
+      const original = fs.readFileSync(path.join(root,'examples/amplify/app',name));
+      assert(original.equals(await response.body()),name + ' differs from the checkout');
+      if (strict) checkHeaders(response.headers());
+    }
     await see('Free shipping at €50');
     await see('LOGIC001 · line 5');
     await fits();
