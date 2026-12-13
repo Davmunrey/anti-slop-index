@@ -5,7 +5,7 @@ import argparse
 import json
 import sys
 
-from . import business
+from . import business, case_replay
 
 # Wheels do not include evals/. tests/test_review_cases.py checks these small
 # literals against the original fixtures without importing any eval runner.
@@ -195,30 +195,18 @@ def _detail(case):
     return "\n".join(lines)
 
 
-def _check_version(source, examples):
-    report = {"status": "passed", "findings": []}
-    business.apply(report, source.encode(), examples)
-    if report.get("examples_checked") != 1:
-        report["status"] = "incomplete"
-    return report
-
-
 def _check_pair(case):
     """Compare actual static diagnostics on both versions to the catalog entry."""
     try:
         examples = business.parse(json.dumps(case["contracts"]).encode())[case["file"]]
     except (ValueError, KeyError):
         examples = []
-    original = _check_version(case["source"], examples)
-    corrected = _check_version(case["corrected"], examples)
-    if original["status"] == "incomplete" or corrected["status"] == "incomplete":
-        status = "incomplete"
-    elif (original["status"] == "findings" and corrected["status"] == "passed" and not corrected["findings"]
-          and [(f["rule"], f["line"]) for f in original["findings"]] == [(case["rule"], case["line"])]):
-        status = "matched"
-    else:
-        status = "mismatch"
-    return {"original": original, "corrected": corrected, "status": status}
+    check = case_replay.check_versions(case["source"], case["corrected"], examples,
+                                       rule=case["rule"], line=case["line"])
+    # Keep the published --check format stable.
+    for key in ("original", "corrected"):
+        del check[key]["result"]
+    return check
 
 
 def _observed(report):
@@ -267,19 +255,63 @@ def _matches(args, case):
                                          for key in ("id", "title", "source", "file"))))
 
 
+def _replay(args):
+    if len(args.replay) != 1 or args.id or (args.json and args.report):
+        raise ValueError
+    try:
+        _, check = case_replay.replay(args.replay[0])
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    data = case_replay.public_summary(check)
+    if args.json:
+        print(json.dumps(data))
+    else:
+        if args.report:
+            print(f"Local issue draft. Nothing was sent. Remove private data before sharing.\nBug form {_ISSUE}\n")
+            print("What happened\nslop-code cases --replay PAIR.json")
+        print(f'Local pair  {data["status"]}  Business contracts only. No linters or sample code ran.')
+        print("Original", _observed(data["original"]))
+        print("Correction", _observed(data["corrected"]))
+        if args.report:
+            print("\nWhat you expected\nLOGIC001 on the original and no finding on the correction.")
+            print("Provide an invented example. Leave private paths, code and inputs out of the report.")
+    return {"matched": 0, "mismatch": 1, "incomplete": 2}[data["status"]]
+
+
+def _template(args):
+    if args.template != 1 or not args.id or args.json or args.report or args.replay:
+        raise ValueError
+    case = next((c for c in _catalog() if c["id"] == args.id and c["contracts"]), None)
+    if not case:
+        raise ValueError
+    print(json.dumps({"version": 1, "example": case["example"], "original": case["source"],
+                      "corrected": case["corrected"]}, indent=2))
+    return 0
+
+
 def main(argv=None):
     parser = _Parser(prog="slop-code cases", description=__doc__, allow_abbrev=False)
     parser.add_argument("--language", type=_query, help="Language or extension, e.g. python, ts or c++.")
     parser.add_argument("--keyword", type=_query, help="Literal text in the ID, title, filename or sample.")
     parser.add_argument("--outcome", type=_query, choices=("detected", "missed", "control"))
     parser.add_argument("--rule", type=_query, help="Exact reported rule, e.g. LOGIC001.")
-    parser.add_argument("--id", type=_query, help="Show the full sample and reproduction steps.")
+    parser.add_argument("--id", type=_query, action="append", help="Show the full sample and reproduction steps.")
     parser.add_argument("--check", action="store_true",
                         help="Check both versions of matching LOGIC001 examples in memory. No linters run.")
-    parser.add_argument("--report", action="store_true", help="Print a private issue draft for --id.")
-    parser.add_argument("--json", action="store_true", help="Print complete matching cases as JSON.")
+    parser.add_argument("--template", action="count", help="Print a replay template for one LOGIC001 --id.")
+    parser.add_argument("--replay", metavar="PATH", action="append",
+                        help="Check one local JSON pair. Use --json for a summary or --report for a draft.")
+    parser.add_argument("--report", action="store_true", help="Print a private issue draft for --id or --replay.")
+    parser.add_argument("--json", action="store_true", help="Print matching cases or a local replay summary as JSON.")
     try:
         args = parser.parse_args(argv)
+        if args.id:
+            args.id, = args.id
+        if args.template or args.replay:
+            if args.check or args.language or args.keyword or args.outcome or args.rule:
+                raise ValueError
+            return _template(args) if args.template else _replay(args)
         if args.language and args.language not in _LANGUAGES and args.language not in _LANGUAGES.values():
             raise ValueError
         cases = [case for case in _catalog() if _matches(args, case) and (not args.check or case["contracts"])]
@@ -288,8 +320,8 @@ def main(argv=None):
     except SystemExit as exc:
         return exc.code
     except ValueError:
-        print("Check filters with slop-code cases --help. A report needs one matching --id. "
-              "Use --check with LOGIC001 cases such as --id discount-example.", file=sys.stderr)
+        print("Check filters with slop-code cases --help. Use --check or --template with a LOGIC001 case "
+              "such as --id discount-example. Use --replay PATH separately with --json or --report.", file=sys.stderr)
         return 2
     data = {"count": len(cases), "cases": cases}
     code = 0
