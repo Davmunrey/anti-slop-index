@@ -224,6 +224,7 @@ jobs:
           export PATH="$RUNNER_TEMP/lint/node_modules/.bin:$PATH"
           python3 -m pip install --only-binary=:all: --no-deps --target "$RUNNER_TEMP/parsers" ast-grep-py==0.51.4
           export ANTI_SLOP_AST=1 PYTHONPATH="$RUNNER_TEMP/parsers"
+          python3 evals/results/2026-12-13-mixed-review/check.py
           python3 evals/results/2026-12-13-multilingual/check.py
           python3 evals/results/2026-12-13-multilingual/test_reviewbench.py
           python3 evals/results/2026-12-13-business-examples/check.py
@@ -306,6 +307,15 @@ jobs:
           assert change["line"] == 5 and "excludes equality" in change["summary"]
           assert "threshold" in change["check"]
           PY
+          test -z "$(git diff --name-only HEAD)"
+      - name: Check the homepage command against the two latest checkout commits
+        timeout-minutes: 2
+        run: |
+          export PATH="$RUNNER_TEMP/lint/node_modules/.bin:$PATH"
+          grep -Fq 'github:Davmunrey/anti-slop-index#027edc19d83ec3231bdf2071549020750f9e01bb code compare --base HEAD~1 --head HEAD --impact' docs/index.html
+          cd "$RUNNER_TEMP/order-history"
+          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#027edc19d83ec3231bdf2071549020750f9e01bb code compare --base HEAD~1 --head HEAD --impact > impact.txt
+          grep -F '"examples/pr-review/checkout/shipping.ts" ← "examples/pr-review/checkout/cart.ts":3' impact.txt
           test -z "$(git diff --name-only HEAD)"
       - name: Exercise local bursts, isolated teams and large comparisons
         timeout-minutes: 4

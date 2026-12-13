@@ -14,6 +14,7 @@ body:
       options:
         - Booking demo
         - Local case replay
+        - Local comparison on my own branch
         - Review on a pull request
         - Team comparison
     validations:
@@ -26,16 +27,29 @@ body:
         - Reproduced the bug and verified the correction unaided in five minutes
         - Reproduced both with more time or help
         - Reproduced only the bug
+        - Found a problem or test worth checking in my project
+        - Reviewed my change without a useful result
+        - The review missed a problem I expected it to catch
+        - The review flagged correct code
         - Stopped before the first result
     validations:
       required: true
   - type: textarea
     id: observation
     attributes:
-      label: Which step was hardest?
+      label: What helped, got in the way or went unnoticed?
       description: Describe the expected and actual behavior in your own words. Include your OS or browser if relevant.
     validations:
       required: true
+  - type: dropdown
+    id: reuse
+    attributes:
+      label: Have you used it on another change?
+      options:
+        - Only tried the example
+        - Tried one change in my project
+        - Reviewed another change
+        - Set up automatic reviews
   - type: dropdown
     id: discovery
     attributes:

@@ -520,6 +520,9 @@ def build() -> str:
                  css=asset("playground.css") + asset("landing.css"))
     review = f"{REPO_URL}/tree/main/examples/pr-review"
     guide = f"{REPO_URL}/blob/main/examples/pr-review"
+    scanner = "027edc19d83ec3231bdf2071549020750f9e01bb"
+    reviewed = f"{REPO_URL}/blob/95fa77c18ed6c816b8f74a28c691b2c2f5eeeabc"
+    workflow = f"{REPO_URL}/blob/cb6151270ba8e5ed1d0f5db34e81da13b3c41bd1/.github/workflows/review.yml"
     arrow = ('<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" '
              'stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg>')
     guides = (
@@ -562,20 +565,41 @@ def build() -> str:
 Star on GitHub</a>
 </section>
 <div class="opening">
-<section class="intro" aria-labelledby="review-title">
-<h2 id="review-title">Review a real pull request</h2>
-<p>Give Anti-Slop an input and the result you expect. Compare two proposals against the same examples and inspect the line that changed the answer.</p>
-<div class="paths">
-<a class="action" href="{review}/#compare-by-pr-number-in-github-actions">Compare two PRs {arrow}</a>
-<a class="text-action" href="reports/">Open a PR report</a>
+<section class="intro" id="your-repo" aria-labelledby="review-title">
+<h2 id="review-title">Review your latest commit</h2>
+<p>Compare the last commit with its parent. Trace unchanged files that import the code you edited.</p>
+<div class="local-review">
+<div class="review-bar"><strong>Run at the repo root</strong>
+<button class="text-action" id="copy-compare" type="button" aria-label="Copy comparison command" hidden>Copy command
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5V3H3V15H5"/></svg></button></div>
+<pre><code id="compare-command">npx --ignore-scripts github:Davmunrey/anti-slop-index#{scanner} code compare --base HEAD~1 --head HEAD --impact</code></pre>
+<output id="compare-state" aria-live="polite"></output>
 </div>
-<p class="terms"><a href="reports/#screenshots">Compare screenshots</a><a href="console/">Team console</a><a href="{REPO_URL}/tree/main/examples/console/">Self-host</a></p>
+<p class="requirements">Use Node 18+, Python 3.9+ and a trusted clone with both commits. Git must support <code>--no-lazy-fetch</code>. Put Ruff (Python) and Oxlint (JS/TS) on your <code>PATH</code> outside the repo as needed.</p>
+<div class="paths">
+<a class="action" href="{guide}/first-review.md">Set up GitHub Actions {arrow}</a>
+<a class="text-action" href="{workflow}">View review.yml</a>
+</div>
+<div class="review-proof">
+<a class="text-action" href="{REPO_URL}/pull/213#issuecomment-7677581753">Read the bot’s review on PR #213 {arrow}</a>
+<p>The bot traced <a href="{reviewed}/examples/pr-review/checkout/cart.ts#L3"><code>cart.ts:3</code></a> → <code>shipping.ts</code>. All three shipping examples matched.</p>
+<p>It scanned 512 of 529 unchanged files, skipped 17 and left 6 import references unresolved.</p>
+</div>
 </section>
+<div class="shipping-guide">
 {examples.checkout()}
+<p class="report-note">Give Anti-Slop an input and the result you expect. Compare two proposals against the same examples and inspect the line that changed the answer.</p>
+<nav class="report-links" aria-label="Review tools">
+<a href="{review}/#compare-by-pr-number-in-github-actions">Compare two PRs</a>
+<a href="reports/">Open a PR report</a>
+<a href="reports/#screenshots">Compare screenshots</a>
+</nav>
+</div>
 </div>
 <section class="guides" aria-labelledby="guides-title">
 <div>
-<h2 id="guides-title">Run the check locally</h2>
+<h2 id="guides-title">Replay the booking bug</h2>
 <p>Download the open-source project and unpack it. From the project root, replay the booking case with Node 18+ and Python 3.9+.</p>
 <div class="local-tools">
 <a class="text-action" href="{REPO_URL}/archive/refs/heads/main.zip">Download ZIP <span aria-hidden="true">↓</span></a>
@@ -593,6 +617,8 @@ Star on GitHub</a>
 </div>
 </section>
 <nav class="more" aria-label="Project resources">
+<a href="{REPO_URL}/tree/main/evals/results/2026-12-13-mixed-review/">Detection results</a>
+<a href="console/">Team console</a><a href="{REPO_URL}/tree/main/examples/console/">Self-host</a>
 <a href="{guide}/models.md">Use your own model</a><a href="{REPO_URL}/tree/main/examples/maintenance/#replay-a-business-rule">Contribute a case</a><a href="trends/">Repo trends</a>
 </nav>
 <section class="editing" aria-labelledby="edit-title">

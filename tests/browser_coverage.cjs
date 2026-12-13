@@ -181,14 +181,23 @@ async function home(p) {
   await p.click('#apply-rule');
   assert.equal(await p.isVisible(setup), true);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth), 320);
+  assert(await p.locator('.local-review pre').evaluate(el => el.scrollWidth <= el.clientWidth));
   await p.setViewportSize({width:1280,height:800});
   await clipboard(p, true);
+  const compare = 'npx --ignore-scripts github:Davmunrey/anti-slop-index#027edc19d83ec3231bdf2071549020750f9e01bb' +
+    ' code compare --base HEAD~1 --head HEAD --impact';
+  await p.click('#copy-compare');
+  assert.equal(await p.evaluate(() => window.copied), compare);
+  assert.match(await p.getAttribute('.review-proof a', 'href'), /pull\/213#issuecomment-7677581753$/);
+  assert.match(await p.getAttribute('#your-repo .action', 'href'), /first-review\.md$/);
   const replay = 'node bin/anti-slop.cjs code cases --replay examples/booking/pair.json';
   await p.click('#copy-replay');
   assert.equal(await p.evaluate(() => window.copied), replay);
   await p.click('.command');
   assert.match(await p.evaluate(() => window.copied), /npx skills add/);
   await clipboard(p, false);
+  await p.click('#copy-compare');
+  assert.equal(await p.inputValue('#compare-state input'), compare);
   await p.click('#copy-replay');
   assert.equal(await p.inputValue('#replay-state input'), replay);
   await p.click('.command');

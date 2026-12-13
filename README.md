@@ -4,9 +4,9 @@
 [![Latest release](https://img.shields.io/github/v/release/Davmunrey/anti-slop-index?style=flat-square&label=release&labelColor=6B7078&color=474C54)](https://github.com/Davmunrey/anti-slop-index/releases/latest)
 [![License: CC BY 4.0 for the content, Apache 2.0 for the code](https://img.shields.io/badge/license-CC%20BY%204.0%20%2B%20Apache%202.0-474C54?style=flat-square&labelColor=6B7078)](#license-and-credit)
 
-**Check AI-generated pull requests against your own examples.** Give Anti-Slop an input and an expected result. When the predicted answer differs, the report points to the line to check. Run locally or in GitHub Actions without a model key.
+**Review AI-generated code before you merge it.** Trace a change to the files that depend on it. Check business rules against your own examples and turn a missed case into a regression test. Run locally or in GitHub Actions without a model key.
 
-[**Try the booking demo**](https://davmunrey.github.io/anti-slop-index/#playground) · [Run locally](#quick-start) · [Set up PR reviews](examples/pr-review/) · [Browse the index](https://davmunrey.github.io/anti-slop-index/directory/#index) · [Wiki](https://github.com/Davmunrey/anti-slop-index/wiki)
+[**Try the booking demo**](https://davmunrey.github.io/anti-slop-index/#playground) · [Review your own branch](examples/pr-review/first-review.md) · [Read a real review](https://github.com/Davmunrey/anti-slop-index/pull/213#issuecomment-7677581753) · [Browse the index](https://davmunrey.github.io/anti-slop-index/directory/#index) · [Wiki](https://github.com/Davmunrey/anti-slop-index/wiki)
 
 **Would you merge this change?** A customer is paying for seat **C4**. Checking only `sold` lets someone else book the seat while it is on hold. The second request gets `201 Created` instead of `409 Conflict`.
 
@@ -32,7 +32,7 @@ Correction no findings
 
 Here `matched` means the checker reproduced the bug and verified the correction for this input. The browser replays precomputed results. To send real HTTP requests, try the [isolated Docker example](integrations/runtime/).
 
-If the example was useful, [**star the repository**](https://github.com/Davmunrey/anti-slop-index) to keep it handy. [Tell us where you got stuck](https://github.com/Davmunrey/anti-slop-index/issues/new?template=first-review.yml) or [contribute a small case](CONTRIBUTING.md#reproduce-a-missed-bug).
+[**Try a change in your own project**](examples/pr-review/first-review.md). Pick a caller you expect the review to find. [Tell us what it found or missed](https://github.com/Davmunrey/anti-slop-index/issues/new?template=first-review.yml) or [contribute a small case](CONTRIBUTING.md#reproduce-a-missed-bug).
 
 ## What can I check?
 
@@ -60,9 +60,13 @@ For guides that use `slop-code generate-tests`, `slop-code graph` or other CLI c
 
 **What the benchmark measures.** Across [20 historical Python fixes](evals/results/2026-12-13-review-trial/), Anti-Slop and Ruff F flagged the same four undefined names. That comparison only scores undefined names. On [36 new synthetic pairs](evals/results/2026-12-13-boundary-control/#compare-the-next-revision-on-new-inputs), the [Python checks](examples/pr-review/python-boundaries.md) suggested a test at the expected line on 10 originals. They missed 26. The three checks stayed quiet on all 36 fixes and 30 separate controls. [Check the latest replay](https://github.com/Davmunrey/anti-slop-index/actions/workflows/historical-review.yml) and run your own tests for behavior the examples leave out.
 
+[Review a renewal reminder across nine languages](evals/results/2026-12-13-mixed-review/). Replay three implementations of a business rule, five integer guards and a SQL suggestion. See why a second Go function still drops the last day of the reminder window.
+
 [Replay 12 business cases](examples/maintenance/#check-a-discount-in-memory) · [Cloud test results](https://github.com/Davmunrey/anti-slop-index/actions/workflows/cloud-tests.yml) · [Load tests](tests/cloud.md) · [Daily advisories](https://github.com/Davmunrey/anti-slop-index/actions/workflows/maintenance.yml)
 
 ## See a review
+
+In [PR #213](https://github.com/Davmunrey/anti-slop-index/pull/213#issuecomment-7677581753), the bot traced a change in `shipping.ts` to [line 3 of `cart.ts`](https://github.com/Davmunrey/anti-slop-index/blob/95fa77c18ed6c816b8f74a28c691b2c2f5eeeabc/examples/pr-review/checkout/cart.ts#L3). All three shipping examples matched. The import scan covered 512 of 529 unchanged files and left six references unresolved. Check those gaps before choosing which tests to run.
 
 [Read the bot’s review](https://github.com/Davmunrey/anti-slop-index/pull/93#issuecomment-7662029122). The function accepts `discount_cents` but tries to subtract `discount`.
 
