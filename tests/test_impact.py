@@ -1,0 +1,179 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Import reachability across verified local Git snapshots."""
+import hashlib
+import io
+import json
+import unittest
+from contextlib import redirect_stdout
+from unittest.mock import patch
+
+from scorer import impact, pr_context, verify, verify_compare, web
+
+BASE, HEAD, OTHER = ("1" * 40, "2" * 40, "3" * 40)
+
+
+class Impact(unittest.TestCase):
+    def setUp(self):
+        self.blobs = {}
+        self.reads = []
+        self.trees = {BASE: {}, HEAD: {}, OTHER: {}}
+        for target in (
+                patch.object(verify_compare, "_commit", side_effect=lambda oid: oid),
+                patch.object(verify_compare, "_tree", side_effect=self.trees.__getitem__),
+                patch.object(verify_compare, "_git", side_effect=self.read),
+                patch.object(verify, "check_python", return_value=[]),
+                patch.object(verify, "check_js", return_value=[])):
+            target.start()
+            self.addCleanup(target.stop)
+
+    def put(self, name, text, commits=(BASE, HEAD, OTHER), mode="100644"):
+        data = text.encode("utf-8", "surrogateescape")
+        oid = hashlib.new("sha1", b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
+        self.blobs[oid] = text
+        for commit in commits:
+            self.trees[commit][name] = dict(path=name, type="blob", mode=mode, size=len(data), sha=oid)
+        return oid
+
+    def read(self, command, kind, oid):
+        self.assertEqual((command, kind), ("cat-file", "blob"))
+        self.reads.append(oid)
+        return self.blobs[oid]
+
+    def cli(self, *args, plain=False, expected=0):
+        argv = ["compare", "--base", BASE, "--head", HEAD, "--impact", *args]
+        with redirect_stdout(io.StringIO()) as output:
+            result = web.code_main(argv if plain else argv + ["--json"])
+        text = output.getvalue()
+        self.assertEqual(result, expected, text)
+        self.assertNotIn("private_name", text)
+        return text if plain else json.loads(text)
+
+    def test_python_package_aliases_relative_imports_and_a_cycle(self):
+        self.put("src/shop/fee.py", "def fee(): return 10", (HEAD,))
+        self.put("src/shop/__init__.py", "")
+        self.put("src/shop/cart.py", "from . import fee as private_name\nfrom . import api")
+        self.put("src/shop/api.py", "from shop.cart import run")
+        self.put("test_api.py", "import os\nfrom shop import api")
+        self.put("src/shop/tasks/main.py", "from ..api import run")
+        clean = verify_compare.compare(BASE, HEAD)
+        result = self.cli()
+        graph = result.pop("impact")
+        self.assertEqual(result, clean)
+        self.assertEqual((graph["scanned"], graph["eligible"], graph["unresolved"]), (5, 5, 0))
+        self.assertFalse(graph["limited"])
+        a = [{"file": "src/shop/fee.py"}, {"file": "src/shop/cart.py", "line": 1}]
+        b = a + [{"file": "src/shop/api.py", "line": 1}]
+        self.assertEqual(graph["traces"], [a, b, b + [{"file": "src/shop/tasks/main.py", "line": 1}],
+                                           b + [{"file": "test_api.py", "line": 2}]])
+        self.assertIn('"src/shop/cart.py":1', self.cli(plain=True))
+
+    def test_typescript_index_reexports_multiline_and_side_effect_imports(self):
+        self.put("store/price.ts", "export const price = 3", (HEAD,))
+        self.put("store/index.ts", "'use client';\r\n/* note */ export {price} from './price.js';")
+        self.put("app.tsx", "// note\u2028import type {\n price as private_name\n} from './store';")
+        self.put("start.js", "import 'external';\nimport './app.tsx'")
+        self.put("views/main.jsx", "import * as p from '../store/';")
+        graph = self.cli()["impact"]
+        self.assertFalse(graph["limited"])
+        first = [dict(file="store/price.ts"), dict(file="store/index.ts", line=2)]
+        app = first + [dict(file="app.tsx", line=2)]
+        self.assertEqual(graph["traces"], [first, app, first + [dict(file="views/main.jsx", line=1)],
+                                           app + [dict(file="start.js", line=2)]])
+
+    def test_shortest_path_deterministic_ties_and_no_duplicates(self):
+        for name in ("b.js", "a.js"):
+            self.put(name, "export const n = 1", (HEAD,))
+        self.put("mid.js", "import n from './b';\nimport './a';\nimport './a';")
+        self.put("entry.js", "import './mid';\nimport './b';")
+        graph = self.cli()["impact"]
+        self.assertEqual(graph["roots"], ["a.js", "b.js"])
+        self.assertEqual(graph["traces"], [
+            [dict(file="a.js"), dict(file="mid.js", line=2)],
+            [dict(file="b.js"), dict(file="entry.js", line=2)]])
+
+    def test_ambiguity_dynamic_imports_and_strings_are_never_edges(self):
+        self.put("a.js", "export const n = 1", (HEAD,))
+        self.put("a/index.ts", "")
+        self.put("ambiguous.js", "import './a';")
+        self.put("late.js", "const x = 1;\nimport './a.js';")
+        self.put("fake.ts", "/* import './a.js'; */\nconst x = `\nimport './a.js';\n`;")
+        self.put("outside.js", "import '../a.js';\nimport './a?bad';")
+        self.put("dynamic.js", "import('./a.js')")
+        self.put("private.py", "pass", (HEAD,))
+        self.put("src/private.py", "pass")
+        self.put("x.py", "import private\n__import__('private')\nfrom .. import private")
+        graph = self.cli()["impact"]
+        self.assertEqual(graph["traces"], [])
+        self.assertTrue(graph["limited"])
+        self.assertGreaterEqual(graph["unresolved"], 8)
+        self.assertIn("Partial import graph", self.cli(plain=True))
+
+    def test_deleted_module_is_a_root_but_links_are_never_read(self):
+        self.put("old.js", "export const old = 1", (BASE,))
+        self.put("consumer\nfile.js", "import './old.js';")
+        link = self.put("symlink.js", "private_name", mode="120000")
+        result = self.cli()
+        self.assertEqual(result["removed"], 1)
+        self.assertEqual(result["impact"]["traces"], [
+            [dict(file="old.js"), dict(file="consumer\nfile.js", line=1)]])
+        self.assertNotIn(link, self.reads)
+        self.assertIn('consumer\\nfile.js', self.cli(plain=True))
+
+    def test_corrupt_missing_and_oversized_data_leave_coverage_gaps(self):
+        self.put("a.js", "export const n = 1", (HEAD,))
+        self.put("p.py", "def f(x): return x", (HEAD,))
+        self.put("invalid.py", "def private_name(")
+        self.put("bad.js", "import './a.js';\udcff")
+        self.put("ptr.js", "version https://git-lfs.github.com/spec/v1\n")
+        digest = self.put("tampered.js", "import './a.js';")
+        self.blobs[digest] = "private_name"
+        huge = self.put("oversize.js", "x" * (128 * 1024 + 1))
+        graph = self.cli()["impact"]
+        self.assertTrue(graph["limited"])
+        self.assertEqual((graph["eligible"], graph["scanned"], graph["traces"]), (5, 0, []))
+        self.assertNotIn(huge, self.reads)
+
+    def test_count_bytes_and_reference_limits_do_not_change_primary_checks(self):
+        code = "export const n = 1"
+        self.put("a.js", code, (HEAD,))
+        self.put("b.js", "import './a.js';\nimport './a.js';")
+        self.put("c.js", "import './a.js';")
+        for module, attribute, limit, scanned in (
+                (pr_context, "MAX_NEIGHBORS", 1, 1),
+                (pr_context, "NEIGHBOR_BYTES", 1, 0),
+                (impact, "MAX_REFERENCES", 1, 0),
+                (verify_compare, "MAX_BYTES", len(code), 0)):
+            with self.subTest(attribute=attribute), patch.object(module, attribute, limit):
+                report = self.cli()
+                self.assertEqual(report["status"], "passed")
+                graph = report["impact"]
+                self.assertEqual((graph["limited"], graph["scanned"]), (True, scanned))
+                self.assertEqual(len(graph["traces"]), scanned)
+
+    def test_omissions_count_reachable_files_at_both_display_limits(self):
+        self.put("root.mjs", "export const n = 1", (HEAD,))
+        before = "root"
+        for name in "abcdef":
+            self.put(name + ".mjs", f"import './{before}.mjs';")
+            before = name
+        graph = self.cli()["impact"]
+        self.assertEqual((len(graph["traces"]), graph["omitted"], graph["limited"]), (4, 2, True))
+        with patch.object(impact, "MAX_TRACES", 1):
+            self.assertEqual(self.cli()["impact"]["omitted"], 5)
+
+    def test_pair_pages_use_only_unchanged_files_and_no_work_for_empty_side(self):
+        self.put("a.js", "export const n = 1", (HEAD,))
+        self.put("b.js", "import './a.js';", (HEAD,))
+        oid = self.put("use.js", "import './b.js';")
+        self.assertNotIn("impact", verify_compare.compare(BASE, HEAD))
+        self.assertNotIn(oid, self.reads)
+        with patch.object(verify_compare, "MAX_FILES", 1):
+            report = self.cli("--page", "1", "--against", OTHER, expected=2)
+            self.assertEqual(report["left"]["impact"]["eligible"], 1)
+            self.assertEqual(report["left"]["impact"]["traces"], [])
+            self.assertTrue(report["left"]["impact"]["limited"])
+            self.assertEqual(report["right"]["impact"]["eligible"], 0)
+            report = self.cli("--page", "2", "--against", OTHER, expected=2)
+            self.assertEqual(report["left"]["impact"]["traces"],
+                             [[dict(file="b.js"), dict(file="use.js", line=1)]])

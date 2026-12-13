@@ -1,0 +1,43 @@
+# Find unchanged files that import a changed module
+
+A change to the shipping fee can affect an order form through the cart. From a trusted clone with both commits available locally, add `--impact` to a [local comparison](README.md#compare-two-revisions).
+
+```sh
+slop-code compare --base main --head HEAD --impact
+```
+
+Use a checkout with this option installed. The usual verifier requirements still apply. The import scan reads Git objects. It never checks out a revision, imports the project or runs its tests.
+
+## Try a two-step dependency
+
+In a disposable Git repository, commit these three files at the root.
+
+| File | Line 1 |
+| --- | --- |
+| `fees.ts` | `export const shipping = (total: number) => total >= 5000 ? 0 : 399;` |
+| `cart.ts` | `export {shipping} from './fees';` |
+| `checkout.ts` | `import {shipping} from './cart';` |
+
+Change only `>=` to `>` in `fees.ts` and commit. Run the following command with Oxlint available.
+
+```sh
+slop-code compare --base HEAD~1 --head HEAD --impact --json
+```
+
+Look at `impact.traces`. One path starts at `fees.ts` and reaches `cart.ts` on line 1. The next continues to `checkout.ts` on line 1. Each line identifies the import or re-export in that file. Check whether the order form still shows free shipping at exactly €50. A dependency can exist even if no user takes that path. Use [expected prices](conditional-pricing.md) to check the fee.
+
+## Read the graph
+
+- `roots` lists changed and deleted Python, JavaScript and TypeScript modules on this page. The scan considers unchanged regular files in the corresponding languages.
+- `eligible` counts those files. `scanned` counts how many the reader processed within its limits. `unresolved` counts uncertain references, including ambiguous targets. A JavaScript file with possible imports outside the opening block adds one uncertainty.
+- `traces` shows one shortest path per reachable file in the scanned graph, starting at the changed module. A shared dependent appears once. The scan visits nearer files first and breaks ties by path within each step. `omitted` counts additional reachable files beyond four hops or 40 displayed paths.
+- `limited` flags unresolved references, skipped files, omitted paths or a partial revision. The comparison keeps its own status and exit code. The graph adds context without raising findings.
+- With `--against`, read `left.impact` and `right.impact` separately. An unavailable revision has no graph. With `--page`, check the remaining pages using the same commit IDs.
+
+## What the scan can miss
+
+Python supports static imports relative to the package, repository root or `src/`. A named package import can point to a submodule or to a package attribute. JavaScript and TypeScript support an opening block of relative ES imports and re-exports, including type imports. The scan tries explicit files, common extensions and directory indexes. It considers TypeScript source files for emitted extensions such as `.js`. It skips ambiguous matches.
+
+Aliases from build configuration, installed packages, CommonJS, computed imports and runtime conditions need manual checks. Even a graph without a limit warning can miss dependencies. The paths in the output may identify internal files. Inspect them before sharing.
+
+Each revision uses the remaining portion of its 32 MiB read budget after checks and diff details. The graph considers up to 512 unchanged files, 128 KiB per file, 3 MiB in total and 4,096 references. Files in the changed directories come first. The reader skips links, invalid UTF-8 and Git LFS pointers.
