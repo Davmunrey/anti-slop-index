@@ -101,6 +101,14 @@ function crm() {
   return {limits: limits.length, inputs: inputs.length, nodeCalls: calls, ...result};
 }
 
+function invoices() {
+  const data = JSON.parse(run(python, [...flags, 'tests/cloud_invoices.py'], {timeout: 60000}));
+  assert.equal(data.orders, 2688);
+  assert.equal(data.predictions, 13440);
+  assert.deepEqual(data.findings, {boundary: 9, beforeDiscount: 45, pickup: 671, clean: 0, equivalent: 0});
+  return data;
+}
+
 const load = process.argv[2] === '--load';
 assert.deepEqual(process.argv.slice(2), load ? ['--load'] : []);
 const suite = load ? 'load' : 'smoke';
@@ -148,6 +156,8 @@ try {
     measure('App', appDemo, () => 'Signed fixture caught a duplicate key');
     measure('CRM', crm, data =>
       `${data.nodeCalls} Node calls, ${data.predictions} JS/TS predictions, ${data.findings} expected findings`);
+    measure('Invoices', invoices, data =>
+      `${data.orders} orders, ${data.predictions} Python predictions, 725 expected findings, 0 on both controls`);
   }
 } finally {
   const json = JSON.stringify(report, null, 2) + '\n';
