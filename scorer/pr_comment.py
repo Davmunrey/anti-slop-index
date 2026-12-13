@@ -92,6 +92,9 @@ def _context_rows(report):
                f'{_count(context["assertions"], "assertion")} compared before and after.')
     elif context.get("assertions"):
         yield f'{_count(context["assertions"], "assertion")} compared before and after.'
+    if context.get("fenced_examples"):
+        count = _count(len(context["fenced_examples"]), "fenced Python example")
+        yield f"Parsed {count} separately from project code."
     unparsed = context.get("unparsed", [])
     if unparsed:
         names = ", ".join(f"`{_filename(path)}`" for path in unparsed[:5])

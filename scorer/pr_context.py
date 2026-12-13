@@ -140,6 +140,8 @@ def _python(read, head, base, files, reports, calls, result):
     _keep_collisions(paths, reports, modules)
     if candidates:
         result["calls"] = calls.compare_context(files, modules, before)
+    if calls.fenced_examples:
+        result["fenced_examples"] = calls.fenced_examples
     if calls.context_unparsed:
         result["unparsed"] = calls.context_unparsed
         result["sampled"] = result["limited"]

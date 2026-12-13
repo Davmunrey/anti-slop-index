@@ -242,6 +242,40 @@ class PullRequestContext(unittest.TestCase):
         text = list(pr_comment._context_rows({"context": result, "files": files}))
         self.assertIn("could not parse 2 file versions", "\n".join(text))
 
+    def test_fenced_chart_is_data_and_a_real_caller_still_fails(self):
+        from scorer import pr_comment
+        path = "evals/results/run/model/dataviz/chart.baseline.3.py"
+        source = b"from store.pricing import total\ntotal(5, 1)\n"
+        caller = path.replace("baseline", "skill")
+        base = {PATH: OLD, path: b"```python\n" + source + b"```\n", caller: source}
+        head = {**base, PATH: OLD.replace(b", discount", b", *, discount")}
+        result, files = run(base, head, PATH)
+        self.assertEqual((result["read"], result["eligible"], result["calls"]), (2, 2, 1))
+        self.assertEqual(result["fenced_examples"], [path])
+        self.assertFalse(result["limited"])
+        issue, = files[0]["findings"]
+        self.assertEqual((issue["rule"], issue["caller"]["file"]), ("PY-CALL001", caller))
+        rows = list(pr_comment._context_rows({"context": result, "files": files}))
+        self.assertIn("1 fenced Python example", "\n".join(rows))
+
+    def test_fence_handling_requires_one_valid_unchanged_archived_reply(self):
+        path = "evals/results/run/dataviz/chart.skill.1.py"
+        valid = b"```python\npass\n```"
+        for name, data in (
+                ("client.py", valid), ("evals/results/run/dataviz/check.py", valid),
+                (path, b"text\n" + valid), (path, valid + b"\ntext"), (path, valid + b"\n" + valid),
+                (path, b"```python\ndef bad(\n```"), (path, b"```python\n  \n```")):
+            with self.subTest(name=name, data=data):
+                base = {name: data}
+                result, _ = run(base, {**base, PATH: OLD}, PATH)
+                self.assertEqual(result["unparsed"], [name])
+                self.assertTrue(result["limited"])
+                self.assertNotIn("fenced_examples", result)
+        base = {path: valid, "other.py": b"pass"}
+        result, _ = run(base, {**base, path: OLD}, path)
+        self.assertEqual(result["unparsed"], [path])
+        self.assertTrue(result["limited"])
+
     def test_expose_only_explicit_base_outcomes(self):
         from scorer import pr_comment
         second = dict(CASE, args=[0, 0], expected=0)
