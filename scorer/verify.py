@@ -26,6 +26,7 @@ from .verify_text import inspect_text
 from .verify_python import check_python
 
 LIMIT = 2 * 1024 * 1024
+MAX_CLEAN_BLOBS = 512
 TOOLS = {".py": "ruff", ".pyi": "ruff",
          **{ext: "oxlint" for ext in (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts")}}
 # Keep advice independent of the file contents. A linter's message can quote sensitive data.
@@ -103,6 +104,26 @@ class ReviewInputs(PythonCalls):
         self.duplicates = Duplicates()
         self.typescript = {}
         self.ts_remaining = 2 * 1024 * 1024
+        self._clean = {}
+
+    def review_blob(self, filename, data):
+        """Reuse only clean, path-independent checks within this review."""
+        suffix = Path(filename).suffix.lower()
+        if suffix not in TOOLS or len(data) > LIMIT:
+            return review_bytes(filename, data)
+        # Both linters use an isolated input file with this suffix. Never keep
+        # source, locations or mutable reports, including paths in type findings.
+        key = (suffix, os.environ.get("ANTI_SLOP_AST") == "1", hashlib.sha256(data).digest())
+        if key in self._clean:
+            result = dict(file=filename, tool=TOOLS[suffix], status="passed", findings=[])
+            if self._clean[key]:
+                result["checks"] = list(self._clean[key])
+            return result
+        result = review_bytes(filename, data)
+        if (len(self._clean) < MAX_CLEAN_BLOBS and result["status"] == "passed"
+                and result["tool"] == TOOLS[suffix] and not result.get("advice")):
+            self._clean[key] = tuple(result.get("checks", ()))
+        return result
 
     def add_typescript(self, result, data):
         filename = str(result["file"])
@@ -115,6 +136,7 @@ class ReviewInputs(PythonCalls):
         self.ts_remaining -= len(data)
 
     def finish(self, reports, *, inventory=()):
+        self._clean.clear()
         super().finish(reports, inventory=inventory)
         self.duplicates.finish(reports)
         if self.root is not None and self.typescript:
@@ -124,7 +146,7 @@ class ReviewInputs(PythonCalls):
 
 def check_input(filename, data, calls):
     """Use exactly the bytes reviewed by the linter, even for recovered blobs."""
-    result = review_bytes(filename, data)
+    result = calls.review_blob(filename, data) if isinstance(calls, ReviewInputs) else review_bytes(filename, data)
     if calls is not None and result["tool"] == "ruff" and result["status"] != "incomplete":
         calls.add(str(filename), data, on_tree=lambda tree, lines: suggest(tree, lines, result))
         if str(filename).endswith(".py") and str(filename) not in calls.files:
