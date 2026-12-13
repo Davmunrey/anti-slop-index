@@ -32,8 +32,8 @@ Skip style, naming, formatting, comments, refactoring ideas and anything you can
 If you are not confident, leave it out. An empty list is a good answer.
 For each defect give the item id, the line in the new version of that item, severity "bug" when a
 concrete input triggers it or "risk" when it depends on code you cannot see, a one-sentence claim,
-evidence copied exactly from that line and up to five following lines of the new version, and one test input
-with the expected result. In a patch hunk count lines from the + start of its @@ header over context and
+evidence copied exactly from the defective line of the new version, at most three lines and never a whole
+function, and one test input with the expected result. In a patch hunk count lines from the + start of its @@ header over context and
 added lines. In a full file count from its first_line, or from 1 when it has none. Report at most 3 defects per item and 12 in total.
 Never claim a test ran, approve a merge, suggest commands or invent evidence.
 Return only a JSON object of this shape:

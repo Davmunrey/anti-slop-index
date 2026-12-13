@@ -17,7 +17,7 @@ Work in this order.
 
 Targets for the next 90 days, with a free open-weight model: 50% holdout recall at 65% strict precision, with at most five comments on a pull request and zero cost for each review.
 
-The first task is to make [the offline runner](evals/results/2026-12-13-projects/check.py) write every scanner location as bench findings, with one case per row. Then score the scanner on the 59 pairs with `slop-code bench`. That gives the baseline that every later change must beat. The Day.js task further down remains, as development data.
+The first task is to start the [Free model benchmark](.github/workflows/free-model-bench.yml) from the Actions tab once it is on the default branch. It scores the scanner and `qwen3:8b` on the 59 development pairs at no cost and writes both tables to the job summary. Record the result in [the study](evals/results/2026-12-13-free-model/), with the model digest and both tolerances. That gives the baseline that every later change must beat. Read the matched claims as well: the benchmark checks locations, not explanations. The Day.js task further down remains, as development data.
 
 ## Check what changed
 

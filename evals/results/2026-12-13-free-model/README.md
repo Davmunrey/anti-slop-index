@@ -1,0 +1,37 @@
+# Score a free model and the scanner on the same 59 fixes
+
+This study asks whether an open-weight model running on a free GitHub runner finds more of the 59 known regressions than the scanner, and at what precision. Both reviewers read the whole original file of each fix. Neither sees the labelled lines, the cause or the test.
+
+The 59 fixes are the [48 project pairs and the 11 Day.js pairs](../2026-12-13-projects/). Earlier work read these cases while tuning rules, so they are development data. A score here guides the work. It is not a claim about unseen code.
+
+## Run it
+
+Start the [Free model benchmark](../../../.github/workflows/free-model-bench.yml) workflow from the Actions tab and choose an Ollama model tag. The default is `qwen3:8b`. The workflow:
+
+1. Downloads each original file from `raw.githubusercontent.com` at the parent of its fix and keeps it only if its Git blob ID matches the frozen manifest.
+2. Runs the scanner with the pinned linters on every file.
+3. Installs the pinned Ollama release after checking its SHA-256, pulls the model and reviews the files in eight parallel jobs with `--json-mode --no-think`.
+4. Scores both reviewers with `slop-code bench`, once with exact lines and once with a tolerance of three lines, and writes the tables to the job summary.
+
+A public repository pays nothing for these minutes. No job needs a secret.
+
+To run it locally, start Ollama, then run each step of the [runner](run.py) from the repository root.
+
+```sh
+python3 -I evals/results/2026-12-13-free-model/run.py fetch bench
+python3 -I evals/results/2026-12-13-free-model/run.py scanner bench bench/scanner.json
+python3 -I evals/results/2026-12-13-free-model/run.py model bench bench/model.json --model qwen3:8b --json-mode --no-think
+slop-code bench bench/truth.json bench/scanner.json bench/model.json --markdown
+```
+
+## How to read the result
+
+A finding counts when it names the right file near a labelled line. The benchmark does not read the claim. On a synthetic sample the model reported a division by zero three lines below an off-by-one loop. The location matched with a tolerance of three, but the explanation was wrong. Report both tolerances, and read the matched claims before you quote a recall figure. A later version can compare each claim with the `cause` field of the manifest.
+
+Files longer than 20 KiB are split into chunks that share 20 lines. A chunk loses the rest of its file, so a defect that depends on distant code is harder to find. The scanner reviews each file whole.
+
+On a machine like the runner, with four CPU cores and no GPU, `qwen3:8b` read about 48 prompt tokens and wrote about 4 tokens a second. A 20 KiB chunk then takes about two to three minutes.
+
+## Results
+
+No run yet. The first run starts once this workflow reaches the default branch.

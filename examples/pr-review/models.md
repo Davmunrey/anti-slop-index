@@ -90,6 +90,6 @@ The truth file lists defects as `{"defects": [{"id": "order-12", "case": "order-
 
 - The CLI accepts up to eight selected UTF-8 source files, 32 KiB of combined source or patch text and 16 diff hunks. Both sides of a patch must fit the local diff limits. Large changes need separate selections. The client rejects the entire selection if a path fails a check.
 - The client checks for possible credentials, including deletions. Detection is heuristic. Confirm that your organization allows this destination and review the exact request. Even a local proxy can forward code remotely. A model provider may retain the request under its own policies.
-- Choose `--max-tokens` from 512 to 8192. The default is 4096. The client accepts responses up to 256 KiB and uses a 30-second socket timeout. Use `--language es` for Spanish. Run `slop-code advise --help` for other languages.
+- Choose `--max-tokens` from 512 to 8192. The default is 4096. The client accepts responses up to 256 KiB. It waits 30 seconds on a remote socket and 15 minutes on the loopback interface, where a model may run on a CPU. Use `--language es` for Spanish. Run `slop-code advise --help` for other languages.
 - The GitHub workflow never calls these providers. Run the CLI in a trusted clone with a trusted installation. Never give credentials to code or configuration from an unreviewed PR.
 - Automated tests cover provider formats with simulated responses and a real loopback HTTP exchange. They cannot establish account permissions, current model availability or the quality of a live model's advice.

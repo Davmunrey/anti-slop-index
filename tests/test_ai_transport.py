@@ -64,7 +64,9 @@ class Transport(unittest.TestCase):
         for address, expected in (("127.0.0.1", "127.0.0.1"), ("[::1]", "::1")):
             url = f"http://{address}:11434/v1/chat/completions"
             self.assertEqual(transport.request(url, BODY, ""), "check this")
-            self.http.assert_called_once_with(expected, 11434, timeout=transport.TIMEOUT)
+            # A local CPU model can take minutes. Remote providers keep the short limit.
+            self.http.assert_called_once_with(expected, 11434, timeout=transport.LOCAL_TIMEOUT)
+            self.assertGreater(transport.LOCAL_TIMEOUT, transport.TIMEOUT)
             self.assertNotIn("Authorization", self.http.return_value.request.call_args.args[3])
             self.http.return_value.close.assert_called_once_with()
             self.http.reset_mock()

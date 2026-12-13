@@ -1,0 +1,240 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Score the scanner and a free open-weight model on the same 59 historical fixes.
+
+Every reviewer sees the whole original file, with no hint of the labelled lines.
+The files come from raw.githubusercontent.com at the parent of each fix and are
+kept only when their Git blob ID matches the frozen manifest.
+
+    python3 -I run.py fetch OUT
+    python3 -I run.py scanner OUT OUT/scanner.json
+    python3 -I run.py model OUT OUT/model-1.json --model qwen3:8b --shard 1/8
+    python3 -I run.py merge OUT/model.json OUT/model-*.json
+    slop-code bench OUT/truth.json OUT/scanner.json OUT/model.json --markdown
+
+Upstream code is data. Nothing here runs it.
+"""
+import argparse
+import hashlib
+import json
+import re
+import sys
+import time
+import urllib.request
+from pathlib import Path, PurePosixPath
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT))
+from scorer import advise, ai_providers, ai_transport, review_bench
+
+STUDY = ROOT / "evals/results/2026-12-13-projects"
+# Freeze the inputs. A changed manifest is a different benchmark.
+MANIFESTS = {
+    "pairs.json": "59c5fad651ccf85fc4342876c49f1587cb156d549d88e984afa7ca656bce222a",
+    "dayjs.json": "ddc313681fa6ce45cf3ef3287f9816a53fde783071394b9452b6dfe33e882f9e",
+    "dayjs-followup.json": "8a8c792c38d01e148a904553db4dc4c581e4d6dc48bdc2520595eae2bdc5f4e8",
+}
+MAX_FILE = 2 * 1024 * 1024
+CHUNK_BYTES = 20 * 1024
+OVERLAP = 20
+_OID = re.compile(r"[0-9a-f]{40}")
+_REPO = re.compile(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+")
+
+
+def _digest(raw):
+    return hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def rows():
+    """Return every labelled fix with its case key, in a stable order."""
+    result = []
+    for name, expected in MANIFESTS.items():
+        raw = (STUDY / name).read_bytes()
+        if _digest(raw) != expected:
+            raise ValueError(f"{name} changed. Freeze a new benchmark instead of editing this one.")
+        data = json.loads(raw)
+        for row in data["rows"] if isinstance(data, dict) else data:
+            path = PurePosixPath(row["path"])
+            if (not _REPO.fullmatch(row["repo"]) or not all(_OID.fullmatch(row[k]) for k in ("commit", "parent", "before"))
+                    or path.is_absolute() or ".." in path.parts):
+                raise ValueError(f"{name} has an invalid row.")
+            result.append(dict(row, case=f'{row["repo"]}@{row["commit"][:12]}', manifest=name))
+    return result
+
+
+def blob_id(data):
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def local(folder, row):
+    return Path(folder) / "files" / row["case"].replace("/", "__") / row["path"]
+
+
+def read(folder, row):
+    """Check the Git identity again, so a changed artifact cannot enter a score."""
+    data = local(folder, row).read_bytes()
+    if blob_id(data) != row["before"]:
+        raise ValueError(f'{row["case"]} {row["path"]} does not match the frozen blob.')
+    return data
+
+
+def fetch(folder, opener=urllib.request.urlopen):
+    """Download each original file once and keep it only if its Git identity matches."""
+    for row in rows():
+        target = local(folder, row)
+        if target.is_file() and blob_id(target.read_bytes()) == row["before"]:
+            continue
+        url = f'https://raw.githubusercontent.com/{row["repo"]}/{row["parent"]}/{row["path"]}'
+        with opener(url, timeout=60) as reply:
+            data = reply.read(MAX_FILE + 1)
+        if len(data) > MAX_FILE or blob_id(data) != row["before"]:
+            raise ValueError(f'{row["case"]} {row["path"]} does not match the frozen blob.')
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    truth = []
+    for name in MANIFESTS:
+        truth.extend(review_bench.load_truth(json.loads((STUDY / name).read_bytes())))
+    (Path(folder) / "truth.json").write_text(json.dumps({"defects": truth}, indent=1))
+
+
+def chunks(text, limit=CHUNK_BYTES, overlap=OVERLAP):
+    """Split on line boundaries. Neighbouring chunks share a few lines of context."""
+    lines = advise._git_lines(text)
+    start = 0
+    while start < len(lines):
+        size, end = 0, start
+        while end < len(lines) and (end == start or size + len(lines[end].encode()) + 1 <= limit):
+            size += len(lines[end].encode()) + 1
+            end += 1
+        yield start + 1, "\n".join(lines[start:end]) + "\n"
+        if end >= len(lines):
+            return
+        start = max(end - overlap, start + 1)
+
+
+def shard(selected, folder, index, count):
+    """Balance by file size, largest first, so every job ends at about the same time."""
+    loads = [0] * count
+    owner = {}
+    for row in sorted(selected, key=lambda r: (-local(folder, r).stat().st_size, r["case"], r["path"])):
+        slot = loads.index(min(loads))
+        loads[slot] += local(folder, row).stat().st_size
+        owner[(row["case"], row["path"])] = slot + 1
+    return [row for row in selected if owner[(row["case"], row["path"])] == index]
+
+
+def scanner(folder, out):
+    from scorer import verify
+    findings, skipped = [], 0
+    for row in rows():
+        data = read(folder, row)
+        inputs = verify.ReviewInputs()
+        inputs.select_added = set  # Treat every line as new. The labels stay hidden.
+        report = verify.check_input(row["path"], data, inputs)
+        inputs.finish([report])
+        if report["status"] == "incomplete":
+            skipped += 1
+            continue
+        for kind, label in (("findings", "finding"), ("advice", "suggestion")):
+            for item in report.get(kind, []):
+                if isinstance(item.get("line"), int) and item["line"] > 0:
+                    findings.append({"case": row["case"], "file": row["path"], "line": item["line"],
+                                     "kind": label, "message": item.get("rule", "")})
+    Path(out).write_text(json.dumps({"tool": "anti-slop scanner", "findings": findings,
+                                     "stats": {"files": len(rows()), "incomplete": skipped}}, indent=1))
+
+
+def model(folder, out, args, request=ai_transport.request):
+    route = ai_providers.resolve(args.provider, args.model, args.endpoint)
+    system = advise._FINDINGS + " Write the values in English. Keep the JSON field names unchanged."
+    index, count = (int(n) for n in args.shard.split("/"))
+    selected = shard(rows(), folder, index, count)
+    findings, seen = [], set()
+    stats = {"files": len(selected), "chunks": 0, "errors": 0, "rejected": 0, "seconds": 0.0,
+             "prompt_tokens": 0, "completion_tokens": 0}
+    for row in selected:
+        text = read(folder, row).decode("utf-8", errors="replace")
+        for first, source in chunks(text):
+            item = {"id": 1, "file": row["path"], "source": source, "first_line": first}
+            data = ai_providers.payload(route, args.model, system, advise._json({"items": [item]}), args.max_tokens)
+            if args.json_mode:
+                data["response_format"] = {"type": "json_object"}
+            if args.no_think:
+                data["reasoning_effort"] = "none"
+            usage = []
+            began = time.monotonic()
+            try:
+                answer = request(route.url, advise._json(data).encode(), "", route.protocol, on_usage=usage.append)
+                kept, rejected = advise._findings(answer, [item], "", row["case"])
+            except ValueError:
+                stats["errors"] += 1
+                kept, rejected = [], []
+            stats["seconds"] += time.monotonic() - began
+            stats["chunks"] += 1
+            stats["rejected"] += len(rejected)
+            for entry in usage:
+                if isinstance(entry, dict):
+                    stats["prompt_tokens"] += entry.get("prompt_tokens") or 0
+                    stats["completion_tokens"] += entry.get("completion_tokens") or 0
+            for finding in kept:
+                key = (finding["case"], finding["file"], finding["line"])
+                if key not in seen:  # Overlapping chunks can report the same quote twice.
+                    seen.add(key)
+                    findings.append(finding)
+            print(f'{row["case"]} {row["path"]}:{first} kept {len(kept)} dropped {len(rejected)} '
+                  f'{time.monotonic() - began:.0f}s', file=sys.stderr, flush=True)
+    stats["seconds"] = round(stats["seconds"], 1)
+    Path(out).write_text(json.dumps({"tool": f"{args.model} via {args.provider}", "findings": findings,
+                                     "stats": stats}, indent=1))
+
+
+def merge(out, paths):
+    tools, findings, stats = set(), [], {}
+    for path in paths:
+        data = json.loads(Path(path).read_text())
+        tools.add(data["tool"])
+        findings.extend(data["findings"])
+        for key, value in data.get("stats", {}).items():
+            stats[key] = round(stats.get(key, 0) + value, 1)
+    if len(tools) != 1:
+        raise ValueError("Merge results from one reviewer at a time.")
+    Path(out).write_text(json.dumps({"tool": tools.pop(), "findings": findings, "stats": stats}, indent=1))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("fetch").add_argument("folder")
+    command = commands.add_parser("scanner")
+    command.add_argument("folder")
+    command.add_argument("out")
+    command = commands.add_parser("model")
+    command.add_argument("folder")
+    command.add_argument("out")
+    command.add_argument("--provider", default="ollama", choices=["ollama", "llamacpp", "vllm", "lmstudio", "sglang"])
+    command.add_argument("--endpoint")
+    command.add_argument("--model", required=True)
+    command.add_argument("--shard", default="1/1")
+    command.add_argument("--max-tokens", type=int, default=2048)
+    command.add_argument("--json-mode", action="store_true", help="Ask the server for a JSON object.")
+    command.add_argument("--no-think", action="store_true", help="Ask a reasoning model to answer directly.")
+    command = commands.add_parser("merge")
+    command.add_argument("out")
+    command.add_argument("paths", nargs="+")
+    args = parser.parse_args(argv)
+    if args.command == "model" and not re.fullmatch(r"([1-9]\d?)/([1-9]\d?)", args.shard):
+        parser.error("Use --shard INDEX/COUNT, such as 2/8.")
+    if args.command == "fetch":
+        fetch(args.folder)
+    elif args.command == "scanner":
+        scanner(args.folder, args.out)
+    elif args.command == "model":
+        model(args.folder, args.out, args)
+    else:
+        merge(args.out, args.paths)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
