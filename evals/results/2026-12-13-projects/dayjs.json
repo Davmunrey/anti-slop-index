@@ -1,0 +1,150 @@
+{
+  "selection": "First six non-merge ^fix commits (case-insensitive, git log --date-order) on iamkun/dayjs at HEAD with a single changed src/**/*.js file (including direct src children), one changed test/**/*.test.js, and at least one replaced nonblank source line. Limit to correctness in existing behavior, including locale output. Exclude new capabilities (new token support), additions with no old code to mark, and multi-source edits.",
+  "head": "86949ca09f12ad94762ce676ba9611b44369be44",
+  "metric": "Run the existing projects inspector on each whole JS blob. Require finding/advice on pre-labelled old lines matching the tested cause, rule absent throughout fix, no signal on added lines. Record incomplete pairs and flagged fixes separately.",
+  "scanner": "5bbbf386a6e2720b4b22660cd08863fe44feac58",
+  "rows": [
+    {
+      "repo": "iamkun/dayjs",
+      "commit": "e27ee8021a512b5770ffe683e010830bb9b6fb6d",
+      "parent": "98364bcebc047529345cc8c2bbcc44a6a8c18e79",
+      "path": "src/plugin/timezone/index.js",
+      "before": "bcacf9ab67cc4229203bc7ccbffc571d6be3b99a",
+      "after": "44e78c1ac4d6d5fc910e8e3b57f3a89875dd30ab",
+      "test": "test/plugin/timezone.test.js",
+      "test_oid": "e5a406e1dadd19808b04ec20a799d2e69210c407",
+      "test_name": "keeps UTC−4 when converting an instant around host spring DST",
+      "test_line": 382,
+      "lines": [
+        99,
+        100
+      ],
+      "added": [
+        99
+      ],
+      "cause": "Do not import host DST into fixed-offset Guadeloupe"
+    },
+    {
+      "repo": "iamkun/dayjs",
+      "commit": "99691c5f3bd1371d3b763d5f9dfaed9a1945a477",
+      "parent": "9d2b6a1ec744ad5db13afd4d701f93349135dfec",
+      "path": "src/plugin/updateLocale/index.js",
+      "before": "7126f7e1fd3361ae2dfadf2522082c0414d96bb7",
+      "after": "bf3e53875653700e4e791e805f31b5aeb4db77cd",
+      "test": "test/plugin/updateLocale.test.js",
+      "test_oid": "4bb2a60cb6c818afd0c53a022fda06b6791f1ad6",
+      "test_name": "Partial update to nested object (formats)",
+      "test_line": 72,
+      "lines": [
+        8
+      ],
+      "added": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "cause": "Preserve LT when patching L"
+    },
+    {
+      "repo": "iamkun/dayjs",
+      "commit": "9e9f76cf117fa834260b30193434bc4481b4b6be",
+      "parent": "1b0989a651c2371408417cb760e6db9c915a0e20",
+      "path": "src/locale/it.js",
+      "before": "08f660bef9e2e7c0651cc48a1b97a5ddc9a25a67",
+      "after": "b4bceb00d7acf85b50c4178b494335678fad7c60",
+      "test": "test/locale/it.test.js",
+      "test_oid": "56043b1de575ab5d596a6a3bb450c76b7b1aa793",
+      "test_name": "RelativeTime: Time from X",
+      "test_line": 41,
+      "lines": [
+        26
+      ],
+      "added": [
+        26
+      ],
+      "cause": "Italian an hour ago has no extra space after the apostrophe"
+    },
+    {
+      "repo": "iamkun/dayjs",
+      "commit": "fefdcd4b6b807786f65139b6dd801e0014d7dc6f",
+      "parent": "1547bffb048e5a2a716cd39b79ffd52e51e21777",
+      "path": "src/plugin/utc/index.js",
+      "before": "f1473570b56e1035a07b83b894e5743cc33cca8c",
+      "after": "e93027e32b2313b2e9f63af5c92b02bd49191067",
+      "test": "test/plugin/utc-utcOffset.test.js",
+      "test_oid": "e69daf1f0cb8288533a617eedb24af899a34e74d",
+      "test_name": "cloning dates modified with utcOffset",
+      "test_line": 153,
+      "lines": [
+        90,
+        93,
+        96,
+        103
+      ],
+      "added": [
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        99,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108
+      ],
+      "cause": "Clone with the same formatted time for zero offset and keepLocalTime"
+    },
+    {
+      "repo": "iamkun/dayjs",
+      "commit": "d0e6738a66e1b65d3706aad2f9168ebb43d4f887",
+      "parent": "9635a93aa32bdcabf79536e41bd300b83ec1c12c",
+      "path": "src/index.js",
+      "before": "061ade178d4da899741005699482950990b41c8c",
+      "after": "f28d6498421dd4f7618bf0422d128e28200f47d9",
+      "test": "test/timezone.test.js",
+      "test_oid": "9d61fe0602bb6650ace57c7ea2ce9be9cfb4bc27",
+      "test_name": "TZ with Locale",
+      "test_line": 85,
+      "lines": [
+        53
+      ],
+      "added": [
+        53
+      ],
+      "cause": "Changing locale after selecting Etc/UTC preserves zero hour"
+    },
+    {
+      "repo": "iamkun/dayjs",
+      "commit": "4f4501256fa1bc72128aae1d841bbd782df86aed",
+      "parent": "0a910564d76dc7c128da8e0d85d8e11ebdb5660b",
+      "path": "src/plugin/timezone/index.js",
+      "before": "c8f8a46753694fd709b609e6c79a66634a8f72fc",
+      "after": "832fb4a73b62bccc2c87012c5cfd01c26a6a6514",
+      "test": "test/plugin/timezone.test.js",
+      "test_oid": "c4529c6c8e3d383e050f5e03bb38616b6e87844c",
+      "test_name": "preserves locality when tz is called",
+      "test_line": 322,
+      "lines": [
+        100,
+        123
+      ],
+      "added": [
+        100,
+        123
+      ],
+      "cause": "Respect the selected locale week start when calling startOf on a zoned instance"
+    }
+  ]
+}
