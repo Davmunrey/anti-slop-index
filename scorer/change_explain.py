@@ -27,6 +27,12 @@ _EXPR = re.compile(
 _MATH = {"+": "addition", "-": "subtraction", "*": "multiplication", "/": "division"}
 _BOUNDARY = "Test one value below the threshold, one at it and one above it."
 _CALLERS = "Check existing calls against the new signature, including callers outside the diff."
+_MERGE_SUMMARY = "A direct assignment replaces a nested object merge."
+_JS_NAME = r"[A-Za-z_$][\w$]*"
+_JS_TARGET = rf"({_JS_NAME})(\.{_JS_NAME}|\[{_JS_NAME}\])\s*=\s*"
+_DIRECT = re.compile(_JS_TARGET + rf"({_JS_NAME})\2;?")
+_MERGE = re.compile(_JS_TARGET + r"\{\s*\.\.\.\1\2\s*,\s*\.\.\.(" + _JS_NAME + r")\2\s*(?:,\s*)?\};?")
+_GUARDED = re.compile(r"if\s*\([^{};`]{1,1024}\)\s*\{\n(.+)\n\}\s*else\s*\{\n([^\n]+)\n\}", re.S)
 _ACTION = {"added": "Added", "removed": "Removed", "renamed": "Renamed", "copied": "Copied"}
 
 # Anchor each pattern at a statement. A call site is evidence of syntax, not execution.
@@ -63,6 +69,8 @@ _GUIDANCE = {
                       "A value at the boundary can take a different path from its neighbors."),
     "truth test": ("Test the true and false paths and check the effects on each.",
                    "A changed branch can skip work or run it when a value is empty."),
+    "nested merge": ("Ask whether a partial update should keep other fields. Change one of two fields and check the other.",
+                     "Replacing the nested object can discard fields omitted from the update."),
     "arithmetic": ("Check a nonzero example against an independently calculated result.",
                    "The same inputs can give a different result even when the code still runs."),
     "assertions": ("Verify that the test fails on the regression and passes with the fix.",
@@ -194,7 +202,8 @@ def repeats_overview(part: dict, change: dict) -> bool:
 def _edits(lines):
     """Keep replacements within a contiguous edit. Never pair lines across hunks or context."""
     old, new, pairs = [], [], []
-    previous = prior = ""
+    previous = ""
+    removed_at = None
     line = None
     ranges = []
     before = after = 0
@@ -213,23 +222,44 @@ def _edits(lines):
             ranges.append((int(header[1]), line, len(old), len(new), len(pairs)))
         elif row.startswith(("-", "+", " ")):
             if row.startswith("-"):
+                if not previous.startswith(("-", "+")):
+                    removed_at = len(old)
                 old.append(row[1:].strip())
             elif row.startswith("+"):
                 value = row[1:].strip()
                 new.append((value, line))
-                if (previous.startswith("-") and not prior.startswith(("-", "+"))
+                if (previous.startswith("-") and removed_at is not None
                         and (i + 1 == len(rows) or not rows[i + 1].startswith(("-", "+")))):
-                    pairs.append((old[-1], value, line))
+                    pairs.append((old[removed_at:], value, line))
+                removed_at = None
             if line is not None:
                 before -= int(not row.startswith("+"))
                 after -= int(not row.startswith("-"))
                 line += int(not row.startswith("-"))
         else:
             return None
-        prior, previous = previous, row
+        previous = row
     if before or after:
         return None
     return old, new, pairs, ranges
+
+
+def _drops_merge(removed, added):
+    """Match both operands and the same property in one contiguous edit."""
+    direct = _DIRECT.fullmatch(added)
+    if not direct or direct[1] == direct[3]:
+        return False
+    block = "\n".join(removed)
+    # A removed conditional can contain the very assignment that replaces it.
+    # Require the entire first branch to merge and the fallback to match the edit.
+    guarded = _GUARDED.fullmatch(block)
+    if guarded:
+        fallback = _DIRECT.fullmatch(guarded[2])
+        if not fallback or fallback.groups() != direct.groups():
+            return False
+        block = guarded[1]
+    merge = _MERGE.fullmatch(block)
+    return bool(merge and direct.groups() == merge.groups())
 
 
 def _expression(old, new):
@@ -382,14 +412,18 @@ def _describe(fallback, path, status, category, old, additions, pairs):
                           check=_CHECK["assertions"])
         if delta or test:
             return result
+    patterns = _BY_SUFFIX.get(PurePosixPath(path).suffix, ())
     for before, after, line in pairs:
-        evidence = _replacement(before, after)
+        if line and status == "modified" and patterns is _JS and _drops_merge(before, after):
+            result.update(summary=_MERGE_SUMMARY, check=_CHECK["nested merge"], line=line)
+            return result
+        evidence = _replacement(before[0], after) if len(before) == 1 else None
         if evidence:
             result["summary"], result["check"] = evidence
             if line:
                 result["line"] = line
             return result
-    if _operation(result, _BY_SUFFIX.get(PurePosixPath(path).suffix, ()), old, additions):
+    if _operation(result, patterns, old, additions):
         return result
     if status == "removed":
         return result

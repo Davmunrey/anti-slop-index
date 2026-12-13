@@ -33,6 +33,7 @@ def _text(value, limit):
 def _checks():
     """Only recognize templates emitted by change_explain. Never accept arbitrary instructions."""
     checks = {
+        change_explain._MERGE_SUMMARY: change_explain._CHECK["nested merge"],
         "A comparison now includes equality.": change_explain._BOUNDARY,
         "A comparison now excludes equality.": change_explain._BOUNDARY,
         "A comparison reverses direction.": change_explain._BOUNDARY,
