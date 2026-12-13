@@ -43,6 +43,51 @@ def direct(example, old=b"def f(x): return x", new=b"def f(x): return x + 1"):
 
 
 class BehaviorTrace(unittest.TestCase):
+    def test_free_shipping_at_the_threshold_and_on_both_sides(self):
+        source = b"def f(x): return x >= 5000"
+        for expression, error in (
+                (b"work(5000)", b"x > 5000"), (b"not work(4999)", b"x >= 4999"),
+                (b"work(5000) is True", b"x > 5000"), (b"False is work(x=4999)", b"x >= 4999"),
+                (b"True == work(5000)", b"x > 5000"), (b"False is not work(5001)", b"x > 5001"),
+                (b"work(4999) is not True", b"x >= 4999")):
+            with self.subTest(expression=expression):
+                count, (bad,) = direct(expression, source, b"def f(x): return " + error)
+                self.assertEqual((count, bad["status"]), (1, "findings"))
+                issue, = bad["findings"]
+                self.assertEqual((issue["rule"], issue["line"], issue["column"]), ("LOGIC002", 1, 18))
+                self.assertEqual(issue["test"], dict(file="math_test.py", line=3, column=5))
+                count, (good,) = direct(expression, source, b"def f(x): return x > 4999")
+                self.assertEqual((count, good["findings"]), (1, []))
+
+    def test_equality_identity_and_truth_use_different_python_rules(self):
+        for assertion, before, after, findings in (
+                (b"work(5)", b"True", b"-2", 0), (b"work(5)", b"True", b"0", 1),
+                (b"not work(5)", b"False", b"0", 0), (b"not work(5)", b"False", b"3", 1),
+                (b"work(5) == True", b"True", b"1", 0), (b"0 == work(5)", b"False", b"0", 0),
+                (b"work(5) is True", b"True", b"1", 1), (b"False is work(5)", b"False", b"0", 1),
+                (b"work(5) is not True", b"1", b"True", 1), (b"-5 == work(5)", b"-x", b"x", 1)):
+            with self.subTest(assertion=assertion, after=after):
+                code = b"def f(x): return "
+                count, (report,) = direct(assertion, code + before, code + after)
+                self.assertEqual((count, len(report["findings"])), (1, findings))
+
+    def test_no_inference_from_invalid_or_previously_failing_predicates(self):
+        for assertion in (b"work(1) is True", b"not work(0)", b"work(1) is 1", b"not 0",
+                          b"not work(1) == 1", b"1 == work.x(1)", b"work(1) == work(1)"):
+            with self.subTest(assertion=assertion):
+                self.assertEqual(direct(assertion)[0], 0)
+        self.assertEqual(direct(b"work(1)", old=b"def f(x): return False")[0], 0)
+        self.assertEqual(direct(b"not work(1)", old=b"def f(x): return True")[0], 0)
+
+    def test_different_input_types_do_not_implicate_an_unchanged_helper(self):
+        for argument in (b"True", b"x=True"):
+            source = b"def echo(x): return x\ndef f(x): return echo(" + argument + b")"
+            count, (report,) = direct(b"work(1) is True", source, source.replace(b"True", b"1"))
+            self.assertEqual((count, report["findings"][0]["line"]), (1, 2))
+        old = b"def fee(x): return 0\ndef f(x): return fee(x) + x"
+        new = b"def fee(x): return False\ndef f(x): return fee(x) - x"
+        self.assertEqual(direct(b"1 == work(1)", old, new)[1][0]["findings"][0]["line"], 2)
+
     def test_promotion_boundary_includes_shipping_and_links_both_ends(self):
         changed = PRICE.replace(b">=", b">")
         count, (report,) = check(FILES, {PATH: PRICE}, {PATH: changed})
@@ -139,6 +184,16 @@ def f(x):
 class RetainedExamples(unittest.TestCase):
     test_path = "tests/test_store.py"
     source = b"from tools import f as work\ndef test_price():\n    assert work(1) == 1\n"
+
+    def test_shifted_boolean_assertions_keep_their_operator_and_location(self):
+        source = self.source.replace(b"work(1) == 1", b"work(1) is True")
+        before = {"tools.py": b"def f(x): return x >= 1", self.test_path: source}
+        after = {"tools.py": b"def f(x): return x > 1", self.test_path: b"# comment\n" + source}
+        count, (report, _) = check({}, before, after)
+        self.assertEqual((count, report["findings"][0]["test"]["line"]), (1, 4))
+        for change in (b" == True", b" is False", b"", b" is not False"):
+            after[self.test_path] = source.replace(b" is True", change)
+            self.assertEqual(check({}, before, after)[0], 0)
 
     def edited(self, proposal, *, neighbors=None):
         before = {"tools.py": b"def f(x): return x", self.test_path: self.source}
