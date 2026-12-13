@@ -11,13 +11,28 @@ https://github.com/scikit-learn/scikit-learn/pull/35609
 """
 import ast
 
-from .verify_calls import _bindings
+from .verify_calls import _bindings, _symbols
 
 
-def _float_only(dtype):
+def _float_only(train, fit, imports):
+    """Require NumPy or the local array namespace for this training input."""
+    _, keywords, data, index = fit
+    owners = {name for name, binding in imports.items() if binding == ("numpy", 0, None)}
+    previous = train.body[index - 1] if index else None
+    if (isinstance(previous, ast.Assign) and len(previous.targets) == 1
+            and isinstance(previous.targets[0], ast.Tuple) and len(previous.targets[0].elts) == 2):
+        owner, _ = previous.targets[0].elts
+        call = previous.value
+        if (isinstance(owner, ast.Name) and isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
+                and imports.get(call.func.id) == ("sklearn.utils._array_api", 0, "get_namespace")
+                and not call.keywords and len(call.args) == 1 and isinstance(call.args[0], ast.Name)
+                and call.args[0].id == data and _bindings(train)[owner.id] == 1):
+            owners.add(owner.id)
+    dtype = keywords.get("dtype")
     options = dtype.elts if isinstance(dtype, (ast.List, ast.Tuple)) else [dtype]
     return bool(options) and all(isinstance(item, ast.Attribute) and isinstance(item.value, ast.Name)
-                                 and item.attr in ("float32", "float64") for item in options)
+                                 and item.value.id in owners and item.attr in ("float32", "float64")
+                                 for item in options)
 
 
 def _forwards(result, data):
@@ -57,13 +72,14 @@ def _validation(fn, validator):
         return call, keywords, data, i
 
 
-def _mismatch(train, infer, validator):
-    if infer.decorator_list or any(not isinstance(d, ast.Call) or not isinstance(d.func, ast.Name)
-                                   or d.func.id != "_fit_context" for d in train.decorator_list):
+def _mismatch(train, infer, validator, imports):
+    if infer.decorator_list or any(
+            not isinstance(d, ast.Call) or not isinstance(d.func, ast.Name)
+            or imports.get(d.func.id) != ("sklearn.base", 0, "_fit_context") for d in train.decorator_list):
         return
     fit = _validation(train, validator)
     prediction = _validation(infer, validator)
-    if not fit or not prediction or not _float_only(fit[1].get("dtype")):
+    if not fit or not prediction or not _float_only(train, fit, imports):
         return
     call, keywords, data, i = prediction
     reset = keywords.get("reset")
@@ -79,8 +95,8 @@ def inspect_dtype(tree):
              for item in node.names if item.name == "validate_data"]
     if len(names) != 1:
         return
-    bindings = _bindings(tree)
-    if bindings["*"] or bindings[names[0]] != 1:
+    _, imports = _symbols(tree)
+    if names[0] not in imports:
         return
     for cls in tree.body:
         if not isinstance(cls, ast.ClassDef):
@@ -90,6 +106,6 @@ def inspect_dtype(tree):
         for name in ("predict", "transform"):
             fit = "fit_" + name
             if fit in methods and name in methods and counts[fit] == counts[name] == 1:
-                site = _mismatch(methods[fit], methods[name], names[0])
+                site = _mismatch(methods[fit], methods[name], names[0], imports)
                 if site:
                     yield site

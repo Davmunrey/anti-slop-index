@@ -46,6 +46,44 @@ class DtypeAdvice(unittest.TestCase):
         source = source.replace("rows = validate_data", "np, _ = get_namespace(rows)\n        rows = validate_data")
         self.assertEqual([i["rule"] for i in scan(source)["files"][0].get("advice", [])], ["PY-DTYPE001"])
 
+    def test_float_attributes_need_a_known_unshadowed_namespace(self):
+        fake = MODEL.replace("import numpy as np", "class Types:\n    float64 = int")
+        fake = fake.replace("[np.float64, np.float32]", "Types.float64")
+        fake = fake.replace("np.argmax(self._scores(rows), axis=1)", "self._scores(rows)")
+        for source in (
+            fake,
+            MODEL.replace("import numpy as np", "import custom as np"),
+            MODEL.replace("import numpy as np", "from custom import numpy as np"),
+            MODEL.replace("fit_predict(self, rows)", "fit_predict(self, rows, np)"),
+            MODEL.replace("import numpy as np", "import numpy as np\nnp = other"),
+            MODEL.replace("np.float32", "custom.float32"),
+            MODEL.replace("import numpy as np", "import numpy as np\nfrom custom import *"),
+        ):
+            with self.subTest(source=source):
+                self.assertNotIn("advice", scan(source)["files"][0])
+        for alias in ("numpy", "numeric"):
+            source = MODEL.replace("import numpy as np", "import numpy" + (" as numeric" if alias == "numeric" else ""))
+            source = source.replace("np.", alias + ".")
+            self.assertEqual([i["rule"] for i in scan(source)["files"][0]["advice"]], ["PY-DTYPE001"])
+
+    def test_namespace_must_come_from_the_validated_data(self):
+        source = MODEL.replace("import numpy as np", "from sklearn.utils._array_api import get_namespace as ns")
+        source = source.replace("rows = validate_data", "np, _ = ns(rows)\n        rows = validate_data")
+        self.assertEqual([i["rule"] for i in scan(source)["files"][0]["advice"]], ["PY-DTYPE001"])
+        for old, new in (
+                ("sklearn.utils._array_api", ".sklearn.utils._array_api"),
+                ("sklearn.utils._array_api", "other"),
+                ("fit_predict(self, rows)", "fit_predict(self, rows, ns)"),
+                ("np, _ = ns(rows)", "_, np = ns(rows)"),
+                ("ns(rows)", "ns(other)"),
+                ("ns(rows)", "ns(rows, xp=other)"),
+                ("np, _ = ns(rows)", "np, _ = ns(rows)\n        np = other"),
+                ("np, _ = ns(rows)", "np = ns(rows)")):
+            with self.subTest(new=new):
+                self.assertNotIn("advice", scan(source.replace(old, new))["files"][0])
+        self.assertNotIn("advice", scan(MODEL.replace("    def fit_predict",
+                                                       "    @_fit_context()\n    def fit_predict"))["files"][0])
+
     def test_matching_dtypes_and_uncertain_inputs_are_quiet(self):
         for source in (
             MODEL.replace("reset=False", "reset=False, dtype=[np.float64, np.float32]"),
