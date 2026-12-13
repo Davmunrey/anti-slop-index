@@ -4,9 +4,10 @@ Pick a small change with a test you know. Check whether the review points to tha
 
 ## On GitHub
 
-1. Copy [current-review.yml](current-review.yml) to `.github/workflows/anti-slop.yml` on your default branch. Use one review workflow per repository. Allow GitHub Actions to call the [pinned workflow](https://github.com/Davmunrey/anti-slop-index/blob/5cc10ade9a2070501dd2c0cac713322ac1943142/.github/workflows/review.yml).
-2. Open a PR or push a commit to an open PR. Match the comment to the latest commit, as in [PR #213](https://github.com/Davmunrey/anti-slop-index/pull/213#issuecomment-7677581753). For fork and Dependabot runs, open the Actions summary.
-3. Check **File coverage** for missing paths. Ask [`/anti-slop tests`](README.md#ask-about-this-revision) in a PR comment. Follow an [import path](impact.md) and check what the test asserts.
+1. Copy [current-review.yml](current-review.yml) to `.github/workflows/anti-slop.yml` on your default branch. Use one review workflow per repository. Allow GitHub Actions to call the [pinned workflow](https://github.com/Davmunrey/anti-slop-index/blob/2f90c0fe1942a7114c443d6ed20f06ca82383fda/.github/workflows/review.yml).
+2. Open a PR or push a commit to an open PR. Match the comment to the latest commit, as in [PR #237](https://github.com/Davmunrey/anti-slop-index/pull/237#issuecomment-7681743138). For fork and Dependabot runs, open the Actions summary.
+3. Read **Why this result**. Under **What changed**, look for the risk and the suggested check. If the advice is general, compare both versions on an input whose expected result you know.
+4. Check **File coverage** for missing paths. Ask [`/anti-slop tests`](README.md#ask-about-this-revision) in a PR comment. Follow an [import path](impact.md) and check what the test asserts.
 
 ## Locally
 
@@ -21,7 +22,7 @@ Install the scanner used by the pinned workflow in a temporary directory. From y
   tools=$(mktemp -d)
   python3 -I -m venv "$tools"
   "$tools/bin/python" -I -m pip install \
-    git+https://github.com/Davmunrey/anti-slop-index@15b352f529417128c12a59ca21f82a5c6313c1c6 \
+    git+https://github.com/Davmunrey/anti-slop-index@bbec5fda53397305e7967267c674af002d31be3b \
     ruff==0.17.7 ast-grep-py==0.51.4
   npm install --prefix "$tools" --no-save --ignore-scripts --no-audit --no-fund oxlint@1.97.0
   export PATH="$tools/bin:$tools/node_modules/.bin:$PATH" ANTI_SLOP_AST=1

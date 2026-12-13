@@ -32,6 +32,10 @@ These are three fixed questions. They use the static report and never send your 
 
 ## What appears in the comment
 
+**Why this result** explains the outcome on every automatic review. It separates findings from suggestions and flags missing evidence. The Actions summary carries the same explanation. No command is needed. If your workflow calls an older revision, update its `uses` line from [current-review.yml](current-review.yml). Keep the full commit hash.
+
+**Why it matters** connects an edit to a check. If a comparison excludes equality, an order exactly at the threshold can move to a different branch. Test just below, at and above the threshold. When a patch is truncated or the reviewer cannot identify a specific operation, the advice stays general. A reviewer still needs to confirm the intended behavior.
+
 Each finding links to its file and line at the reviewed commit. It includes a column, rule, explanation and suggested change. A missing tool or unreadable file gets a reason and a next step. A new review replaces the earlier comment. If the head commit changes before publication, the publisher discards the obsolete report.
 
 Findings on changed lines appear first. The review groups findings elsewhere in the file separately. If the patch is missing or incomplete, affected findings stay visible in a separate group. A changed line can still contain an older problem.

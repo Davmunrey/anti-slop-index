@@ -1,0 +1,207 @@
+{
+  "selection": "Five distinct Day.js corrections after the previous sample, scanning backward from parent of 4f45012 in date order. One production and one test JS file per commit. Keep a single occurrence per production path. Exclude pure additions, new features and c79e2f5 because the old guard already checks null. Labels chosen by reading the changes and assertions, before scanner use. This is a targeted sample from the same library.",
+  "head": "0a910564d76dc7c128da8e0d85d8e11ebdb5660b",
+  "metric": "Apply project evaluator to both full blobs. Require a signal at the specified old line for the tested cause, absent throughout correction, no signals on added lines. Keep irrelevant signals, missed and incomplete cases separate.",
+  "rows": [
+    {
+      "repo": "iamkun/dayjs",
+      "commit": "5470a15e437fac803797363063b24f3ba3bd5299",
+      "parent": "dd55ee2aadd1009242235e47d558bbf028827896",
+      "path": "src/locale/sl.js",
+      "before": "f09e3bfcef0f3b4d320651dc2e3d43ef89d113d4",
+      "after": "1e0e4f8850507f8e88b6c7c5af4d242b74ac1d21",
+      "lines": [
+        26
+      ],
+      "added": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        84,
+        85,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100
+      ],
+      "test": "test/locale/sl.test.js",
+      "test_oid": "672d6064be5f7f3d4929e9f1b2a1f05397df6692",
+      "test_lines": [
+        22,
+        23,
+        78,
+        80
+      ],
+      "cause": "Slovenian dual minutes require different inflections for past and future."
+    },
+    {
+      "repo": "iamkun/dayjs",
+      "commit": "a9d7d0398d22ebd4bfc3812ca0134a97606d54d9",
+      "parent": "5f3f8786c796cd432fe6bcb6966a810daea89203",
+      "path": "src/plugin/duration/index.js",
+      "before": "70d49296ceac14ef9601b8440af5e4c6bccc0d6e",
+      "after": "e2060c344f2b2bf39efb8b5becc536f8216d655f",
+      "lines": [
+        142
+      ],
+      "added": [
+        142,
+        143
+      ],
+      "test": "test/plugin/duration.test.js",
+      "test_oid": "3e726af914e7ae838dcd95e22097d4e24abdbdca",
+      "test_lines": [
+        85,
+        86,
+        87
+      ],
+      "cause": "ISO duration for -2812 ms is -PT2.812S without a floating-point tail."
+    },
+    {
+      "repo": "iamkun/dayjs",
+      "commit": "5f3f8786c796cd432fe6bcb6966a810daea89203",
+      "parent": "8c7de64276ad4b1f0fb792d8b7a24eabd6de199c",
+      "path": "src/index.js",
+      "before": "16c2e351a6b0504264f8b4ff66419edaa50b1bb2",
+      "after": "d26a401a6fa90d4d100e3f5505f9fc30a4f170a6",
+      "lines": [
+        9
+      ],
+      "added": [
+        9,
+        10,
+        11,
+        12,
+        78,
+        89
+      ],
+      "test": "test/constructor.test.js",
+      "test_oid": "66cdbfc6846da65d70451e12bf3b31c3c4dade81",
+      "test_lines": [
+        20,
+        25
+      ],
+      "cause": "Accept the marked instance from a second copy, but reject native Date."
+    },
+    {
+      "repo": "iamkun/dayjs",
+      "commit": "3c2c6ee4db00bbb43a7a3bb0b56bc0d0f03daddc",
+      "parent": "013968f609c32e2269df69b4dd1feb2e8e1e035a",
+      "path": "src/plugin/minMax/index.js",
+      "before": "f515c60d9c07de6c5c4297f6594f1c1289aff018",
+      "after": "8b3e2d3fee0c5fd88ce50e3a07b5f62a80b51cc5",
+      "lines": [
+        3
+      ],
+      "added": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        14,
+        15
+      ],
+      "test": "test/plugin/minMax.test.js",
+      "test_oid": "f8a5080013de7ff4421d6edf087bccc4da81a509",
+      "test_lines": [
+        60,
+        61,
+        67,
+        68
+      ],
+      "cause": "A leading null must not hide valid candidates and a single date should survive."
+    },
+    {
+      "repo": "iamkun/dayjs",
+      "commit": "c93c85eaa11564a1aae2d823480a417812c01bf4",
+      "parent": "dd192a72fc5d26ce56481e89b0c1ccf5f939be0c",
+      "path": "src/locale/nl.js",
+      "before": "6d9ff7b049746d70b9dcac2c2a6072221237af77",
+      "after": "49dc6bbcc3d1501c57e4d30fcd9cd19f53a1069c",
+      "lines": [
+        11
+      ],
+      "added": [
+        11
+      ],
+      "test": "test/plugin/advancedFormat.test.js",
+      "test_oid": "2905538f63a57c07638a3b367856daaec73698dd",
+      "test_lines": [
+        56,
+        64
+      ],
+      "cause": "A Dutch day ordinal must preserve its suffix for days 8 and 19."
+    }
+  ]
+}
