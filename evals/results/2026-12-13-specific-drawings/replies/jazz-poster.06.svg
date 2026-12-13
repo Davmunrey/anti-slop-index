@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="850" viewBox="0 0 600 850" role="img" aria-labelledby="name details">
+  <title id="name">Jazz in the Hall.</title>
+  <desc id="details">Friday 14 March, 8 pm. Elm Street Community Centre. Free entry.</desc>
+  <defs>
+    <path id="a" fill-rule="evenodd" d="M3 28C14 9 31 1 54 1C85 1 101 13 101 46L100 95L110 113L64 116L61 103Q50 118 31 118C11 118 0 104 0 85C0 57 23 48 61 43V35C61 23 51 20 44 24Q37 28 37 40L5 45ZM61 62Q37 65 37 82C37 98 52 99 60 88Z"/>
+    <path id="z" d="M4 5L93 1L94 20L44 92L70 91L81 69L95 70L92 115L0 117L0 96L51 25L27 26L16 47L3 47Z"/>
+    <path id="l" d="M0 5L43 0L42 116L51 133L1 135L8 118L8 23Z"/>
+    <path id="hole" d="M-1 -79C15 -79 19 -67 17 -54C14 -30 -4 -16 -4 1L9 -4L5 6L-5 8C-5 33 4 41 2 59C0 76 -14 86 -27 77C-38 70 -30 54 -19 57Q-10 59 -12 70C0 64 -6 46 -12 28Q-15 18 -15 10L-27 14L-23 5L-15 3C-14 -20 10 -39 10 -61Q10 -70 4 -71C9 -58 -5 -52 -12 -61C-18 -69 -10 -79 -1 -79Z"/>
+    <clipPath id="frame"><path d="M0 0H600V694H0Z"/></clipPath>
+  </defs>
+  <path fill="#101d2c" d="M0 0H600V850H0Z"/>
+  <g clip-path="url(#frame)">
+    <path fill="#ed5036" d="M403 277C383 304 347 303 322 351C310 375 305 421 277 445L284 453Q250 511 205 505L191 498L182 510C102 510 37 565 19 661L9 721H637V398C591 379 553 333 485 329L457 304Z"/>
+    <path fill="#101d2c" d="M326 359Q308 423 288 444L300 446Q278 503 219 516L194 514L196 528Q104 516 47 611Q95 522 177 520L188 505L204 513Q257 514 289 450L283 445Q307 417 326 359Z"/>
+    <path fill="#ffb936" d="M33 677Q39 616 82 579Q49 616 33 677ZM214 535L232 525Q279 513 299 472Q286 516 214 535Z"/>
+    <g transform="translate(500 140) rotate(23)">
+      <path fill="#ed5036" d="M-32 233L-24 0L-34 -80L-31 -101L-15 -121L3 -126L23 -118L31 -101L25 -80L17 -74L26 -4L34 229Z"/>
+      <path fill="#ffb936" d="M-23 -1L-30 -88L-17 -98L-9 -2L-15 226L-27 230Z"/>
+      <path fill="#101d2c" d="M-21 -81L9 -84L19 -11L-12 -7Z"/>
+      <path fill="#101d2c" d="M-18 -85C-39 -111 3 -134 18 -109C31 -84 -7 -76 -11 -96C-15 -109 5 -114 7 -99Q-2 -106 -4 -99C-4 -87 15 -94 13 -103C9 -121 -26 -113 -18 -85Z"/>
+      <path fill="#ffb936" d="M-20 -114Q-4 -133 19 -117Q1 -126 -20 -114Z"/>
+      <g fill="#ffb936">
+        <path d="M-7 -67L-42 -61L-49 -51L-56 -52L-61 -76L-54 -81L-43 -72L-8 -74Z"/>
+        <path d="M-4 -29L-39 -22L-43 -12L-51 -12L-57 -37L-51 -41L-40 -33L-4 -36Z"/>
+        <path d="M1 -55L33 -60L38 -71L46 -69L50 -45L44 -41L35 -51L1 -48Z"/>
+        <path d="M5 -20L39 -25L43 -34L51 -34L54 -10L48 -7L39 -16L5 -13Z"/>
+      </g>
+      <path fill="#101d2c" d="M-20 -1L20 -3L43 422Q7 414 -42 425Z"/>
+      <path fill="#ed5036" d="M-19 9L-35 405L-23 209Z"/>
+      <path fill="#ffedc9" d="M-21 0L21 -3L22 4L-21 7Z"/>
+      <use href="#hole" x="-113" y="554" fill="#101d2c"/>
+      <use href="#hole" transform="translate(123 496) scale(-1 1)" fill="#101d2c"/>
+      <path fill="#101d2c" d="M-79 525Q-10 506 82 522L69 548L46 551Q26 568 76 579L78 593L21 593L26 578C13 559 -18 564 -29 581L-25 594L-79 594L-81 582C-33 569 -39 551 -63 551Z"/>
+      <path fill="#ffb936" fill-rule="evenodd" d="M-81 513Q-5 494 77 512L70 533C41 529 29 549 47 559L68 571L68 580L22 579L25 568C6 547 -22 555 -31 570L-28 581L-77 581L-78 571C-34 560 -38 533 -70 536ZM-19 529L-6 545L11 528L6 522L-5 526L-12 522Z"/>
+      <g stroke="#ffedc9" fill="none">
+        <path d="M-10 -69L-15 4L-31 505L-20 663" stroke-width="3.3"/>
+        <path d="M-6 -31L-5 4L-10 505L-8 663" stroke-width="2.8"/>
+        <path d="M6 -53L5 4L12 330L10 505L8 663" stroke-width="2.3"/>
+        <path d="M10 -17L15 4L36 330L31 505L20 663" stroke-width="1.8"/>
+      </g>
+    </g>
+    <path fill="#101d2c" d="M614 217L536 271L486 294L430 352L411 396L410 436L443 475L454 498L480 504L503 495L526 475L549 438L564 386L619 348Z"/>
+    <path fill="#ffedc9" d="M575 256L531 278L487 301L438 352L420 386L411 431L436 464L461 495L478 497L490 486L484 452L500 427L516 395L558 367L599 324Z"/>
+    <path fill="#101d2c" d="M510 386L455 445L447 468L465 487L462 466L496 431L524 415Z"/>
+    <path fill="#ffedc9" d="M506 386L468 451L470 473L481 494L496 490L525 444L539 401Z"/>
+    <path fill="#101d2c" d="M533 386L501 430L482 468L486 490L492 470L512 449L545 415Z"/>
+    <path fill="#ffedc9" d="M531 390L532 414L505 445L492 474L499 482L512 478L539 445L555 402L551 364Z"/>
+    <path fill="#101d2c" d="M515 334L464 382L443 419L420 444L402 445L396 454L396 470L408 481L426 482L454 466L479 420L502 405L538 348Z"/>
+    <path fill="#ffedc9" d="M535 289L485 308L435 359L418 429L405 444L398 448L395 462Q394 474 406 474L427 466L447 445L472 396L520 368L556 353Z"/>
+    <path fill="#101d2c" d="M411 464L428 448L422 457ZM457 332L491 302L522 296L485 312ZM463 396L482 371L521 361L478 381ZM547 364L534 380L544 355Z"/>
+    <path fill="#101d2c" d="M542 270L572 378L622 356V216Z"/>
+    <path fill="#ffb936" d="M534 275L548 264L575 364L561 373Z"/>
+    <path fill="#ed5036" d="M559 256L587 355L566 251Z"/>
+    <path fill="#ffb936" d="M364 462L343 457L352 464ZM365 471L346 480L354 471ZM368 477L355 496L360 482Z"/>
+    <g fill="#ffedc9" aria-label="Jazz" transform="translate(27 37) skewY(-2)">
+      <path d="M27 8L128 2L117 25L117 110C117 151 94 174 51 174C18 174 -2 157 -3 124L-3 100L42 93L39 126C38 143 50 150 61 140Q66 134 66 117L67 28L26 31Z"/>
+      <use href="#a" transform="translate(125 48) scale(.93 1.06)"/>
+      <use href="#z" transform="translate(227 49) scale(.92 1.045)"/>
+      <use href="#z" transform="translate(319 47) scale(.92 1.045)"/>
+    </g>
+    <text x="34" y="268" transform="rotate(-2 34 268)" font-family="DejaVu Serif,Georgia,serif" font-size="61" font-weight="bold" font-style="italic" letter-spacing="-3" fill="#ffb936">in the</text>
+    <g fill="#ffedc9" aria-label="Hall." transform="translate(30 289) skewY(-2) scale(.661 1.02)">
+      <path d="M-1 5L61 2L54 21L53 55L85 54L85 21L77 3L139 0L131 21L131 118L140 137L79 138L86 118L85 79L53 80L53 118L61 139L0 140L8 119L8 26Z"/>
+      <use href="#a" transform="translate(143 25) scale(.98 .97)"/>
+      <use href="#l" x="250" y="2"/>
+      <use href="#l" x="303" y="1"/>
+      <path d="M376 103C401 101 401 138 375 138C351 138 351 104 376 103Z"/>
+    </g>
+  </g>
+  <g font-family="DejaVu Sans,Arial,sans-serif" font-weight="700">
+    <text x="30" y="754" font-size="29" fill="#ffedc9">Friday 14 March, 8 pm.</text>
+    <text x="570" y="754" font-size="25" fill="#ffb936" text-anchor="end">Free entry.</text>
+    <text x="30" y="809" font-size="31.2" fill="#ffedc9">Elm Street Community Centre.</text>
+  </g>
+</svg>

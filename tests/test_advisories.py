@@ -6,6 +6,10 @@ import io
 import json
 import os
 import re
+import runpy
+import shutil
+import sys
+import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timedelta
@@ -19,6 +23,39 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PublicToolPins(unittest.TestCase):
+    def sync(self, root, *args):
+        script = str(root / ".github/tools/sync.py")
+        with patch.object(sys, "argv", [script, *args]), redirect_stdout(io.StringIO()):
+            runpy.run_path(script, run_name="__main__")
+
+    def test_dependabot_manifests_match_the_workflows_and_advisory_pins(self):
+        self.sync(ROOT)
+
+    def test_sync_checks_before_writing_and_rejects_ranges(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for folder in (".github/tools", ".github/workflows"):
+                shutil.copytree(ROOT / folder, root / folder)
+            (root / "scorer").mkdir()
+            shutil.copyfile(ROOT / "scorer/advisories.py", root / "scorer/advisories.py")
+            requirements = root / ".github/tools/requirements.txt"
+            requirements.write_text(re.sub(r"ruff==.*", "ruff==123.4.5", requirements.read_text()))
+            review = root / ".github/workflows/review.yml"
+            before = review.read_bytes()
+            with self.assertRaisesRegex(SystemExit, "sync.py --write"):
+                self.sync(root)
+            self.assertEqual(review.read_bytes(), before)
+            self.sync(root, "--write")
+            self.assertIn(b"ruff==123.4.5", review.read_bytes())
+            self.assertIn(b'"ruff", "123.4.5"', (root / "scorer/advisories.py").read_bytes())
+            self.sync(root)
+            package = root / ".github/tools/package.json"
+            data = json.loads(package.read_bytes())
+            data["devDependencies"]["oxlint"] = "^1.0.0"
+            package.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "exact version for oxlint"):
+                self.sync(root, "--write")
+
     def test_exact_pins_match_workflow_tools_and_the_optional_trazum_cli(self):
         # Match package pins, including scoped npm names, without treating action SHAs as packages.
         packages = re.compile(r"(?<![\w@./-])((?:@[\w.-]+/)?[\w.-]+)(==|@)(\d+\.\d[\w.+-]*)")

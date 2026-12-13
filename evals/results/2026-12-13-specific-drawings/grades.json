@@ -1,0 +1,86 @@
+{
+  "jazz-poster.01": {
+    "R": true,
+    "F": true,
+    "T": true,
+    "P": false,
+    "evidence": "R 600×850, horn and copy clear. F Only event copy. T Four phrases once, ‘Free entry’ on red square. P Trumpeter and red disc could stay for any venue or hour."
+  },
+  "jazz-poster.02": {
+    "R": true,
+    "F": true,
+    "T": true,
+    "P": false,
+    "evidence": "R 600×850, sax and text intact. F No extra details. T All four once, ‘Friday 14 March, 8 pm’ below player. P Saxophonist and sound marks need no change for another hall."
+  },
+  "jazz-poster.03": {
+    "R": true,
+    "F": true,
+    "T": true,
+    "P": false,
+    "evidence": "R 600×850, bass scroll and footer in frame. F Only supplied wording. T All four once, ‘Free entry’ at left. P Red bass and accents could travel to any venue unchanged."
+  },
+  "jazz-poster.04": {
+    "R": true,
+    "F": true,
+    "T": true,
+    "P": false,
+    "evidence": "R 600×850, trumpet and footer clear. F No added claims. T Four phrases once, gold ‘Free entry’ at bottom right. P Player and red circle give no venue or time cue."
+  },
+  "jazz-poster.05": {
+    "R": true,
+    "F": true,
+    "T": true,
+    "P": false,
+    "evidence": "R 600×850, horn and lettering intact. F Only event copy. T All four once, red ‘Free entry’ below venue. P Bow tie and trumpet suit any jazz date or hall."
+  },
+  "jazz-poster.06": {
+    "R": true,
+    "F": true,
+    "T": true,
+    "P": false,
+    "evidence": "R 600×850, intentional bass close-up, copy clear. F No extra details. T Four phrases once, venue across bottom. P Plucking hand and dark background could stay for another venue or date."
+  },
+  "llm-header.01": {
+    "R": true,
+    "F": true,
+    "L": true,
+    "C": false,
+    "evidence": "R 1200×630, cards and loop intact. F Illustrative tokens only. L Target ‘mat’ strikes out the network guess ‘rug’ and the red error arrow returns to the nodes. C ‘The cat sat on the mat.’"
+  },
+  "llm-header.02": {
+    "R": true,
+    "F": true,
+    "L": false,
+    "C": true,
+    "evidence": "R 1200×630, whole sentence visible. F No added claim. L Pencil edits ‘made’ to ‘trained’ on paper, without showing a prediction or a model learning from the edit. C Sentence concerns language models."
+  },
+  "llm-header.03": {
+    "R": true,
+    "F": true,
+    "L": true,
+    "C": true,
+    "evidence": "R 1200×630, selector and crank clear. F Illustrative words only. L Underlined target ‘honey’ directs the crank to set the prediction wheel to ‘honey’ between ‘milk’ and ‘bread’. C Bee example."
+  },
+  "llm-header.04": {
+    "R": true,
+    "F": true,
+    "L": true,
+    "C": true,
+    "evidence": "R 1200×630, network and dial intact. F No factual text. L Red arrow from starred output returns to the dial a hand turns inside the network. C No sample sentence."
+  },
+  "llm-header.05": {
+    "R": true,
+    "F": true,
+    "L": true,
+    "C": true,
+    "evidence": "R 1200×630, tape and bars readable. F Illustrative tokens only. L Target ‘whistle’ extends its prediction bar in red, with feedback returning to highlighted cells. C Kettle example."
+  },
+  "llm-header.06": {
+    "R": true,
+    "F": true,
+    "L": false,
+    "C": true,
+    "evidence": "R 1200×630, gull and choices in frame. F Illustrative words only. L Red arrow matches the torn ‘chips’ target to the already highlighted answer. No prediction or weight visibly changes. C Gull example."
+  }
+}

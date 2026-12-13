@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">Learning the next word</title>
+  <desc id="description">A cat rests on the last word of the sentence “The cat sat on the mat.” The first five words feed a network that guesses “rug.” A vermilion correction crosses out the guess and loops back through the network.</desc>
+  <defs>
+    <g id="input">
+      <circle r="17" cx="1" cy="3" fill="#192139"/>
+      <circle r="16" fill="#3657be" stroke="#192139" stroke-width="2.6"/>
+      <circle r="5.6" fill="#faf4e5"/>
+    </g>
+    <g id="hidden">
+      <circle r="19" cx="2" cy="3" fill="#192139"/>
+      <circle r="18" fill="#bacdeb" stroke="#192139" stroke-width="2.6"/>
+      <circle r="7" fill="#192139"/>
+    </g>
+    <g id="output">
+      <circle r="15" cy="2" fill="#192139"/>
+      <circle r="14" fill="#3657be" stroke="#192139" stroke-width="2.6"/>
+    </g>
+    <g id="paw">
+      <path d="M-21-9Q-19 6-16 13C-13 22-4 23 0 20C8 24 15 20 17 14Q20 5 16-9Z" fill="#faf4e5" stroke="#192139" stroke-width="3.3"/>
+      <path d="M-6 10l1 10M5 10l1 10" fill="none" stroke="#192139" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <style>
+      .wire{fill:none;stroke:#3657be;stroke-linecap:round;stroke-linejoin:round}
+      .word{font-family:Georgia,'Liberation Serif','Times New Roman',serif;font-weight:700;font-size:74px;text-anchor:middle;fill:#192139}
+    </style>
+  </defs>
+
+  <path fill="#faf4e5" d="M0 0h1200v630H0z"/>
+  <g class="wire">
+    <path d="M151 201v83M319 204v79M468 204v79M609 202v82M759 204v80" stroke-width="4"/>
+    <path d="M151 282L241 382M151 282L549 382M319 282L395 382M319 282L692 382M468 282L241 382M468 282L549 382M609 282L395 382M609 282L692 382M759 282L549 382M759 282L241 382" stroke-width="2.3" opacity=".66"/>
+    <path d="M151 282L395 382M319 282L241 382M468 282L395 382M609 282L549 382M759 282L692 382" stroke-width="5.4"/>
+    <path d="M151 282L692 382M319 282L549 382M468 282L692 382M609 282L241 382M759 282L395 382" stroke-width="1.7" opacity=".65"/>
+    <path d="M241 382L351 478M241 382L677 478M395 382L514 478M395 382L677 478M549 382L351 478M549 382L514 478M692 382L514 478M692 382L351 478" stroke-width="2.5" opacity=".78"/>
+    <path d="M241 382L514 478M395 382L351 478M549 382L677 478M692 382L677 478" stroke-width="5.3"/>
+    <path d="M351 478C530 562 730 528 813 456M514 478Q674 545 813 456" stroke-width="3.3"/>
+    <path d="M677 478Q753 482 813 456H855" stroke-width="5.5"/>
+  </g>
+  <path d="M845 443l25 13-25 13 5-13z" fill="#3657be"/>
+  <g>
+    <use href="#input" x="151" y="282"/>
+    <use href="#input" x="319" y="282"/>
+    <use href="#input" x="468" y="282"/>
+    <use href="#input" x="609" y="282"/>
+    <use href="#input" x="759" y="282"/>
+    <use href="#hidden" x="241" y="382"/>
+    <use href="#hidden" x="395" y="382"/>
+    <use href="#hidden" x="549" y="382"/>
+    <use href="#hidden" x="692" y="382"/>
+    <use href="#output" x="351" y="478"/>
+    <use href="#output" x="514" y="478"/>
+    <use href="#output" x="677" y="478"/>
+  </g>
+
+  <g fill="#192139" stroke="#192139" stroke-width="3.2" stroke-linejoin="round">
+    <path d="M66 118H235L239 225H65ZM252 118H387L390 225H252ZM404 118H531L533 225H404ZM548 118H671L673 225H548ZM687 118H832L834 225H687Z"/>
+    <path d="M878 118H1086L1089 225H878Z"/>
+    <path fill="#d2e0f2" d="M63 113H234V217H63ZM249 113H384V217H249ZM400 113H528V217H400ZM544 113H668V217H544ZM683 113H829V217H683Z"/>
+    <path fill="#ffb448" d="M874 113H1083V217H874Z"/>
+  </g>
+  <g class="word">
+    <text x="149" y="190">The</text>
+    <text x="317" y="190">cat</text>
+    <text x="464" y="190">sat</text>
+    <text x="606" y="190">on</text>
+    <text x="756" y="190">the</text>
+    <text x="978" y="190">mat</text>
+    <circle cx="1109" cy="184" r="8.5"/>
+  </g>
+
+  <g fill="#192139">
+    <path d="M934 105C934 55 973 29 1028 35C1071 40 1091 77 1075 105Q1071 113 1052 113H908Z"/>
+    <path d="M1056 92C1095 74 1137 91 1147 133C1157 178 1138 218 1152 242C1162 258 1176 242 1179 257C1182 275 1140 282 1128 249C1113 210 1133 151 1115 130C1103 115 1080 114 1054 115Z"/>
+    <path d="M879 85Q869 67 876 26Q882 22 906 48Q922 44 941 51L968 28Q974 53 962 78C967 98 951 114 922 113Q884 117 879 85Z"/>
+    <path d="M885 90C864 79 835 85 823 103Q819 114 848 113H908ZM945 95C966 79 994 80 1015 99L1024 113H945Z"/>
+    <path d="M877 43l18 13-14 8zM961 45l-4 20-11-8z" fill="#e85739"/>
+    <path d="M887 76Q899 68 909 76Q899 90 887 76ZM929 76Q940 68 951 76Q941 90 929 76Z" fill="#ffb448"/>
+    <path d="M899 71q-4 7 0 12q4-6 0-12M940 71q-4 7 0 12q4-6 0-12"/>
+    <path d="M913 87q6-3 12 0l-6 5z" fill="#faf4e5"/>
+    <g stroke="#faf4e5" stroke-width="1.8" fill="none" stroke-linecap="round">
+      <path d="M919 91q0 8-7 6M919 91q0 8 7 6M901 88l-22-3M902 93l-21 4M937 88l23-3M937 93l22 4"/>
+    </g>
+    <path d="M879 85l-25-3M880 97l-24 5" fill="none" stroke="#192139" stroke-width="2" stroke-linecap="round"/>
+    <g fill="#3657be">
+      <path d="M986 39q6 22 24 29-8-15-6-33zM1016 34q3 19 18 27l-3-26zM1044 38q3 14 15 24l-1-18z"/>
+      <path d="M1128 168q13 8 22 5l-1 14q-13 3-23-6zM1126 202q9 7 21 5v12q-10 4-22-2z"/>
+    </g>
+    <use href="#paw" transform="translate(854 111) rotate(8) scale(.83)"/>
+    <use href="#paw" transform="translate(1012 111) rotate(-6) scale(.86)"/>
+  </g>
+
+  <g transform="rotate(-3 980 455)">
+    <path d="M884 404H1083V510H884Z" fill="#faf4e5" stroke="#3657be" stroke-width="3.5" stroke-dasharray="11 8"/>
+    <text class="word" x="984" y="476" style="fill:#3657be;font-size:87px">rug</text>
+  </g>
+
+  <g fill="#df462d">
+    <path d="M980 247C1008 280 1018 321 992 374L985 370C1004 320 1004 285 975 249Z"/>
+    <path d="M967 331Q982 352 998 356Q1009 350 1024 341Q1001 370 981 388Q983 362 967 331Z"/>
+    <path d="M892 486Q986 452 1069 418L1079 421Q1022 450 899 493Z"/>
+    <path d="M902 421C950 430 1015 461 1070 479L1065 488Q970 450 895 426Z"/>
+    <path d="M1099 448C1153 464 1149 529 1088 555C997 592 804 586 616 582C389 578 186 586 124 502Q86 448 140 374L148 378Q102 451 134 495C190 571 387 568 615 574C817 580 996 580 1085 548C1140 527 1141 473 1099 455Z"/>
+    <path d="M103 385Q139 368 164 348Q157 383 159 406L142 380Z"/>
+  </g>
+</svg>

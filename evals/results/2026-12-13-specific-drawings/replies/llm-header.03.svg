@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">Learning the next word</title>
+  <desc id="description">An illustrated brass and blue printing machine reads the sentence “A bee makes honey.” A paper strip supplies “A bee makes” and a wheel offers possible endings. A vermilion arrow connects the word in the training text to the highlighted word honey. A crank and linked gears turn the wheel.</desc>
+  <defs>
+    <pattern id="engraving" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M1 0V7" stroke="#142f3a" stroke-width="2"/>
+    </pattern>
+    <pattern id="paper" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(39)">
+      <path d="M1 0V9" stroke="#c7b99b" stroke-width="1.6"/>
+    </pattern>
+    <g id="bolt" stroke="#142f3a" stroke-width="3">
+      <circle cx="2" cy="3" r="8" fill="#142f3a"/>
+      <circle r="8" fill="#f3c261"/>
+      <path d="M-5 3 5-3"/>
+    </g>
+    <g id="gear" fill="#ffbf48" stroke="#142f3a" stroke-width="4" stroke-linejoin="round">
+      <path d="M-8-50 8-50 10-40 20-36 29-42 41-30 35-21 40-10 50-8 50 8 40 10 36 20 42 29 30 41 21 35 10 40 8 50-8 50-10 40-20 36-29 42-41 30-35 21-40 10-50 8-50-8-40-10-36-20-42-29-30-41-21-35-10-40Z"/>
+      <circle r="29" fill="#d48636"/>
+      <path d="M-24 13Q-5 30 16 17T23-17A28 28 0 0 1-24 13" fill="#142f3a" stroke="none"/>
+      <circle r="13" fill="#f8d980"/>
+      <circle r="5" fill="#142f3a" stroke="none"/>
+    </g>
+    <g id="rule" fill="#afaa96">
+      <path d="M0 0h46v5H0zM55 0h21v5H55zM85 0h64v5H85zM158 0h50v5h-50zM217 0h20v5h-20zM246 0h55v5h-55zM310 0h34v5h-34z"/>
+    </g>
+    <g id="beeWing" stroke="#142f3a" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-5-13C-42-27-110-92-64-98-28-102-11-55-5-13Z" stroke-width="4" fill="#fffdf3"/>
+      <path d="M-6-15-51-80-67-94M-51-80-72-75M-43-68-38-85M-34-55-56-53M-24-41-22-58M-34-55Q-39-69-64-83" fill="none" stroke-width="2.3"/>
+    </g>
+    <clipPath id="abdomen"><path d="M-3-15Q-40-42-75-7-83 2-88 3-37 33-5 12Z"/></clipPath>
+    <clipPath id="drum"><rect x="661" y="185" width="286" height="246" rx="18"/></clipPath>
+    <style>
+      .ink{stroke:#142f3a;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+      .letter{font-family:Georgia,'Liberation Serif','Times New Roman',serif;font-weight:700;fill:#142f3a}
+    </style>
+  </defs>
+  <path fill="#f6ecd4" d="M0 0H1200V630H0Z"/>
+  <path fill="url(#paper)" d="M167 544Q305 523 504 517L1007 530 1112 570Q1033 589 811 588L302 580Z"/>
+  <path fill="#142f3a" d="M244 543H952L1030 567H301Z"/>
+  <g class="ink">
+    <path d="M253 506H397V558H255Q243 558 243 547V518Z M793 520H937V558H792Z" fill="#142f3a"/>
+    <path d="M272 145H886Q922 145 949 169L971 190Q990 208 990 242V499Q990 542 950 542H279L237 510Z" fill="#142f3a"/>
+    <path d="M934 173 964 197Q977 207 977 240V497Q977 523 951 526H923Z" fill="url(#engraving)" stroke="#486c72" stroke-width="3"/>
+    <path d="M264 142H897Q947 142 947 191V492Q947 530 906 530H263Q220 530 220 488V190Q220 142 264 142Z" fill="#33757a"/>
+    <path d="M232 241V190Q232 154 265 154H877" fill="none" stroke="#78aca0" stroke-width="6"/>
+    <path d="M225 442 301 524H265Q225 524 225 483ZM905 445H944V490Q944 527 905 527H841Z" fill="url(#engraving)" stroke="none"/>
+    <rect x="283" y="171" width="449" height="36" rx="18" fill="#1e4b54"/>
+    <rect x="297" y="180" width="421" height="17" rx="8" fill="#142f3a" stroke="none"/>
+  </g>
+  <g>
+    <path class="ink" d="M321 188C329 119 287 97 307 24L698 24C679 95 721 131 709 188Z" fill="#b9ac8d"/>
+    <path class="ink" d="M315 188C323 119 281 88 298 17H692C675 88 718 119 703 188Z" fill="#fffdf1"/>
+    <path d="M307 149H705L704 184H317Z" fill="url(#paper)"/>
+    <use href="#rule" transform="translate(317 40)"/>
+    <use href="#rule" transform="translate(317 57) scale(.83 1)"/>
+    <text class="letter" x="320" y="111" font-size="40" textLength="359" lengthAdjust="spacingAndGlyphs">A bee makes honey.</text>
+    <path d="M550 124Q597 119 665 123" fill="none" stroke="#d4482c" stroke-width="6" stroke-linecap="round"/>
+    <use href="#rule" transform="translate(333 142) scale(.91 1)"/>
+    <path d="M308 188H709" stroke="#142f3a" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <g class="ink">
+    <rect x="253" y="225" width="69" height="161" rx="23" fill="#173c46"/>
+    <rect x="270" y="237" width="29" height="136" rx="14" fill="#142f3a"/>
+    <path d="M284 249H652V376H284Z" fill="#142f3a"/>
+    <path d="M783 251H1004V370H783Z" fill="#173c46"/>
+    <path d="M965 279H1030V337H965Z" fill="#d88b36"/>
+    <path d="M968 280H1025V295H968Z" stroke="none" fill="#ffd47a"/>
+    <rect x="1002" y="260" width="47" height="96" rx="18" fill="#142f3a"/>
+    <path d="M1027 300Q1033 279 1052 292L1119 404Q1126 424 1103 433 1088 436 1080 418Z" fill="#e9a43c"/>
+    <path d="M1034 307 1098 411" fill="none" stroke="#ffe096" stroke-width="6"/>
+    <circle cx="1035" cy="305" r="17" fill="#ffd473"/>
+    <circle cx="1035" cy="305" r="6" fill="#142f3a"/>
+    <rect x="1083" y="391" width="89" height="50" rx="24" fill="#963825"/>
+    <path d="M1107 394H1146Q1163 394 1168 413H1107Z" stroke="none" fill="#e45431"/>
+    <ellipse cx="1105" cy="416" rx="21" ry="25" fill="#ed633d"/>
+    <ellipse cx="1103" cy="416" rx="9" ry="11" fill="#142f3a"/>
+    <path d="M1092 343Q1115 354 1120 377M1119 342Q1135 352 1139 367" fill="none" stroke-width="4"/>
+  </g>
+  <g class="ink">
+    <path d="M666 171H940Q978 171 978 207V418Q978 457 942 457H662Q630 457 630 418V210Q630 171 666 171Z" fill="#173c46"/>
+    <rect x="629" y="161" width="336" height="284" rx="30" fill="#73a79e"/>
+    <rect x="651" y="176" width="302" height="261" rx="23" fill="#142f3a"/>
+  </g>
+  <g clip-path="url(#drum)">
+    <path fill="#ddd7be" d="M657 177H950V439H657Z"/>
+    <path fill="url(#paper)" d="M660 177H950V204H660ZM660 405H950V436H660Z"/>
+    <path fill="#aea789" d="M661 185H947V196H661ZM661 419H947V431H661Z"/>
+    <g class="letter" font-size="48" text-anchor="middle" opacity=".67">
+      <text x="802" y="238" transform="translate(0 42) scale(1 .82)">milk</text>
+      <text x="802" y="405" transform="translate(0 73) scale(1 .82)">bread</text>
+    </g>
+    <path d="M662 246H947M662 367H947" stroke="#142f3a" stroke-width="6"/>
+    <path d="M670 193V243M670 373V422M935 193V243M935 373V422" stroke="#fffef3" stroke-width="6"/>
+  </g>
+  <g>
+    <path fill="#142f3a" d="M0 269Q74 284 140 270T288 253H658V382H288Q223 375 146 394T0 400Z" opacity=".17"/>
+    <path class="ink" d="M-8 238C107 278 119 227 277 242H665V364H277C143 349 81 406-8 360Z" fill="#fffdf2"/>
+    <path d="M-5 247C85 269 116 245 189 244L189 355C106 365 71 387-5 359Z" fill="url(#paper)"/>
+    <path d="M-5 257Q47 270 93 262M-5 344Q40 361 92 349" fill="none" stroke="#bbad8d" stroke-width="3" stroke-dasharray="11 11"/>
+    <text x="136" y="326" class="letter" font-size="77" textLength="454" lengthAdjust="spacingAndGlyphs">A bee makes</text>
+    <path d="M614 286 636 304 614 322Z" fill="#d4482c"/>
+    <rect x="652" y="251" width="315" height="117" rx="10" fill="#142f3a"/>
+    <rect class="ink" x="648" y="243" width="310" height="116" rx="10" fill="#ffc149"/>
+    <path d="M658 255H945M658 348H945" stroke="#ffe398" stroke-width="5"/>
+    <text class="letter" x="803" y="325" font-size="81" text-anchor="middle" textLength="225" lengthAdjust="spacingAndGlyphs">honey</text>
+  </g>
+  <g>
+    <path d="M676 121C807 9 1015 75 990 249" fill="none" stroke="#f6ecd4" stroke-width="18" stroke-linecap="round"/>
+    <path d="M676 121C807 9 1015 75 990 249" fill="none" stroke="#d4482c" stroke-width="10" stroke-linecap="round"/>
+    <path d="M963 226 995 268 1017 217 992 234Z" fill="#d4482c" stroke="#d4482c" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+  <g class="ink">
+    <rect x="271" y="387" width="319" height="124" rx="61" fill="#102f39"/>
+    <rect x="282" y="399" width="296" height="100" rx="50" fill="#28505a" stroke="none"/>
+    <path d="M316 409H531Q568 409 568 450T532 488H316Z" stroke="none" fill="url(#engraving)"/>
+    <use href="#gear" transform="translate(340 449) rotate(-8) scale(1.09)"/>
+    <use href="#gear" transform="translate(426 464) rotate(21) scale(.74)"/>
+    <use href="#gear" transform="translate(503 436) rotate(4) scale(.98)"/>
+    <path d="M642 476H861M642 491H861M642 506H861" stroke="#153c47" stroke-width="7"/>
+    <path d="M642 481H861M642 496H861M642 511H861" stroke="#77a496" stroke-width="2"/>
+    <use href="#bolt" x="251" y="179"/>
+    <use href="#bolt" x="247" y="484"/>
+    <use href="#bolt" x="907" y="488"/>
+  </g>
+  <g fill="none" stroke="#142f3a" stroke-linecap="round">
+    <path d="M-10 141C31 132 72 153 68 180 65 203 32 200 39 175 45 150 73 154 98 141" stroke-width="3.5" stroke-dasharray="8 10"/>
+  </g>
+  <g transform="translate(177 118) rotate(-14) scale(.92)">
+    <use href="#beeWing" transform="translate(9 -1) rotate(31) scale(.78 .95)"/>
+    <use href="#beeWing"/>
+    <path class="ink" d="M-3-15Q-40-42-75-7-83 2-88 3-37 33-5 12Z" fill="#ffc149"/>
+    <g clip-path="url(#abdomen)" fill="none" stroke="#142f3a" stroke-width="13">
+      <path d="M-62-21Q-49-2-58 21M-39-31Q-22-3-35 24"/>
+    </g>
+    <path d="M-3 9-17 33-38 35M6 9 13 29 3 40M19 3 34 22H47M-5 9-28 25-43 24M8 7 1 24-10 27M18 1 35 12 47 8" stroke="#142f3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <path d="M-17 12-22 8-20 3-25-3-20-7-21-16-16-16-14-23-8-22-2-28 4-24 12-25 16-18 25-16 20-6 23 0 16 6 14 12 6 13 1 18-5 14-13 18Z" fill="#142f3a"/>
+    <circle cx="26" cy="-9" r="15" fill="#142f3a"/>
+    <path d="M27-20Q24-42 43-43M34-17Q42-34 54-28" stroke="#142f3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <circle cx="32" cy="-11" r="3" fill="#fffdf2"/>
+    <path d="M-15-12-10-17M-9-10-3-18M-2-9 4-16" stroke="#ffce6b" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -5,7 +5,7 @@ description: Use when writing a prompt for an image model, drawing a picture in 
 
 # Pictures that show a decision
 
-Generated pictures look alike because every gap in the prompt is filled with the model's average: a centred subject, a soft glow, smooth skin, an empty background. Words such as masterpiece or cinematic leave the gaps open. What helps is a prompt made of decisions, and a careful look at what came back.
+A model fills gaps with familiar choices. Specify the subject, its surroundings and how light falls. Check the result.
 
 ## Before the prompt
 
@@ -40,7 +40,7 @@ Each suits some brief. Keep one only if the brief asks for it or you can say why
 
 - Plastic or waxy surfaces, and fake HDR.
 - Neon edges and glow.
-- The topic's stock metaphor, such as a glowing brain for anything about AI.
+- The topic's stock image or textbook example. Swapping one for another leaves the same problem. For an event, build the main shape or layout around a detail from the supplied place, name, audience or date. Cover all lettering. If the drawing fits another venue or occasion unchanged, redraw. For an explanation, show what changes, what causes it and what follows.
 - A colour cast the scene does not explain.
 - Everything equally sharp.
 

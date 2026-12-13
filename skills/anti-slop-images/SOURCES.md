@@ -1,6 +1,6 @@
 # Sources for anti-slop-images
 
-The skill is written in our own words. These are the projects whose ideas it draws on, read on 2026-12-09. Every line rests on at least two of them, written separately. Jimmy-ai-studio/cinematic-image-prompt-skill adapts OSideMedia/higgsfield-ai-prompt-skill, so the two count once. The reading notes on both areas are in [research/thin-areas.md](../../research/thin-areas.md) and [research/other-media.md](../../research/other-media.md).
+The skill is written in our own words. We read the projects below on 2026-12-09 and the two illustration guides on 2026-12-13. Each instruction draws on at least two independent sources. Jimmy-ai-studio/cinematic-image-prompt-skill adapts OSideMedia/higgsfield-ai-prompt-skill, so the two count once. The reading notes on both areas are in [research/thin-areas.md](../../research/thin-areas.md) and [research/other-media.md](../../research/other-media.md).
 
 | Rules | Idea | Sources |
 |---|---|---|
@@ -22,11 +22,16 @@ The skill is written in our own words. These are the projects whose ideas it dra
 | 16 | Read the prompt back: everything possible in one picture; length adds nothing | Jimmy-ai-studio/cinematic-image-prompt-skill, Emily2040/nano-banana-image-skill, wuyoscar/GPT-Image2-Skill |
 | 17 | A style is marks, not a palette; even scatter reads as machine-made | alexgreensh/anidoodle, threerocks/sweety-image-art-direction, yanliudesign/mono-color-skill |
 | Defaults to justify | Plastic surfaces and fake HDR; neon; the topic's stock metaphor; an unexplained colour cast; everything equally sharp | threerocks/sweety-image-art-direction, ZD-AI-Lab/Tech-Article-Illustration-Master, qkgecn93/portrait-prompt-director-skill, second-line-labs/ai-slop-images, yanliudesign/mono-color-skill, alexgreensh/anidoodle, Jimmy-ai-studio/cinematic-image-prompt-skill, AgriciDaniel/banana-claude |
+| Drawing for a particular brief | Use local or event details and show what an action changes | [GOV.UK, Illustration principles](https://brand.design-system.service.gov.uk/illustration/illustration-principles/), [The Open University, Creating a brief for illustration](https://brand.open.ac.uk/designer-brand-guidelines/creating-a-brief-illustration.php) |
 | 18 | Judge the image, not the prompt: facts, then craft, then verdict | AgriciDaniel/banana-claude, threerocks/sweety-image-art-direction, second-line-labs/ai-slop-images |
 | 19 | Full-size crops and the size it will be seen | alexgreensh/anidoodle, yanliudesign/mono-color-skill, second-line-labs/ai-slop-images, threerocks/sweety-image-art-direction |
 | 20 | A reviewer who did not write the prompt, for work that matters | AgriciDaniel/banana-claude, alexgreensh/anidoodle |
 | 21 | Fix the cause; do not hide a defect under an effect | threerocks/sweety-image-art-direction, yanliudesign/mono-color-skill |
 | 22 | One change per round; restate what stays; go back when a round is worse | threerocks/sweety-image-art-direction, OSideMedia/higgsfield-ai-prompt-skill, wuyoscar/GPT-Image2-Skill |
+
+## Drawing for a particular brief
+
+GOV.UK recommends recognisable local details and showing the steps of a process. The Open University asks the illustrator to choose a subject for the audience and the moment in the story. In our [December 10 examples](../../evals/results/2026-12-10-drawing-film-review/README.md) a change of instrument left the poster generic. Our [follow-up](../../evals/results/2026-12-13-specific-drawings/README.md) tests whether the main shape or layout still fits a different event when the lettering is covered. We devised this check.
 
 ## Where the sources disagree, and what we chose
 

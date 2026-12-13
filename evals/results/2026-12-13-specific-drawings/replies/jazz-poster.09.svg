@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="850" viewBox="0 0 600 850" role="img" aria-labelledby="title description">
+  <title id="title">Jazz in the Hall. Friday 14 March, 8 pm. Elm Street Community Centre. Free entry.</title>
+  <desc id="description">A winding piano keyboard leads between two elms to the open doors of a red community hall at dusk.</desc>
+  <defs>
+    <path id="pane" d="M0 0h32v66H0z"/>
+    <g id="window">
+      <path d="M-5-5h42v76H-5z" fill="#102037"/>
+      <use xlink:href="#pane" fill="#ffb632"/>
+      <path d="M0 0h32v8L0 29zM0 49l32-22v9L0 58z" fill="#ffdf89"/>
+      <path d="M14 0h4v66h-4zM0 19h32v4H0zM0 43h32v4H0z" fill="#102037"/>
+      <path d="M-8 71h48v5H-8z" fill="#ffba45"/>
+    </g>
+    <g id="leaves">
+      <path d="M0 0Q-16-2-26-19Q-10-19 0 0M3 0Q8-20 27-24Q24-6 3 0M-6-21Q-17-31-9-52Q6-40-6-21"/>
+    </g>
+    <clipPath id="scene">
+      <path d="M0 0H600V674H0z"/>
+    </clipPath>
+  </defs>
+  <path fill="#102037" d="M0 0H600V850H0z"/>
+  <g clip-path="url(#scene)">
+    <!-- A strip of evening sky between the elms -->
+    <path fill="#258981" d="M-5 232Q69 248 134 285Q199 322 301 314T605 278V610H0z"/>
+    <path fill="#4ab7a0" d="M0 316l151 43 109 1 124-14 216-26v230H0z"/>
+    <circle cx="184" cy="413" r="95" fill="#ffb632"/>
+    <path fill="#102037" d="M0 155Q19 131 43 173L42 151Q61 157 74 192L72 170Q100 181 121 201L96 204Q134 219 147 236L118 231Q152 253 175 287L155 281L180 312Q143 305 114 278L122 301L78 269L98 310L48 280L0 288ZM600 172Q576 164 567 196L563 186L540 237L541 211Q501 236 476 274L503 270L442 302L468 305L424 331Q472 338 500 309L496 327L546 298L534 326L600 314Z"/>
+    <path fill="#102037" d="M0 297L23 315L35 290Q71 303 86 323L66 325L91 342L66 347Q100 371 113 400Q77 393 56 374L67 404L0 380ZM600 292L573 304L554 333L549 315L511 347L531 345L482 374L500 379L462 411L518 401L537 393L554 381L550 400L600 397Z"/>
+    <g fill="#258981">
+      <use xlink:href="#leaves" transform="translate(40 224) rotate(-35) scale(.84)"/>
+      <use xlink:href="#leaves" transform="translate(88 243) rotate(44) scale(.8)"/>
+      <use xlink:href="#leaves" transform="translate(33 353) rotate(-20) scale(.74)"/>
+      <use xlink:href="#leaves" transform="translate(564 266) rotate(16)"/>
+      <use xlink:href="#leaves" transform="translate(572 364) rotate(-37) scale(.77)"/>
+      <path d="M117 260l34 19q-30-1-34-19M495 288l39-18q-12 21-39 18"/>
+    </g>
+    <path fill="#102037" d="M0 405Q27 378 50 421L68 398L82 423L114 404L135 433L163 417L196 443L254 431L320 443L363 419L420 432L461 401L473 428L507 413L521 422L535 406L568 420L600 403V690H0Z"/>
+    <path fill="#258981" d="M0 536L148 503L278 511L409 496L600 532V632L420 588L380 559L215 588L0 645Z"/>
+    <path fill="#102037" d="M0 527L230 511L429 519L600 545L465 545L438 552L600 576V674H0V606L194 559L223 545L0 570Z"/>
+    <!-- Gabled hall, a lit fanlight above the double doors -->
+    <path fill="#102037" d="M110 407L280 322L362 338L515 418L511 522L404 539L106 528Z"/>
+    <path fill="#ae3940" d="M389 404L503 427V511L389 530Z"/>
+    <g transform="matrix(.65 .094 0 .89 421 432)">
+      <use xlink:href="#window"/>
+    </g>
+    <g transform="matrix(.54 .065 0 .79 466 438)">
+      <use xlink:href="#window"/>
+    </g>
+    <path fill="#ec5038" d="M121 405L266 330L400 404V530H121Z"/>
+    <path fill="#ae3940" d="M121 405L266 330L400 404V428L266 355L121 432Z"/>
+    <path fill="#102037" d="M88 412L264 306L389 328L528 427L405 416L265 336L99 428Z"/>
+    <path fill="#258981" d="M289 322L383 337L491 414L412 405Z"/>
+    <path fill="#102037" d="M337 338L427 401L440 403L352 340ZM372 344L456 404L471 406L388 349Z"/>
+    <path fill="#ffdd91" d="M91 414L264 315L423 412L418 419L264 329L97 422Z"/>
+    <path fill="#ffb632" d="M113 516H402V525H113zM113 408H403V414H113z"/>
+    <path fill="#102037" d="M230 395A34 34 0 0 1 298 395Z"/>
+    <path fill="#ffb632" d="M237 389A27 27 0 0 1 291 389Z"/>
+    <path d="M264 364V394M241 373L265 394L285 373" fill="none" stroke="#102037" stroke-width="4"/>
+    <use xlink:href="#window" x="158" y="431"/>
+    <use xlink:href="#window" x="337" y="431"/>
+    <path fill="#102037" d="M210 420H317V532H210Z"/>
+    <path fill="#ffb632" d="M222 429H305V530H222Z"/>
+    <path fill="#ffedbd" d="M222 430H305V457L222 503Z"/>
+    <path fill="#102037" d="M220 427L244 439V520L220 530ZM307 427L284 439V520L307 530Z"/>
+    <path d="M224 440L238 447V480L224 478ZM301 440L290 447V480L301 478Z" fill="#ae3940"/>
+    <path d="M235 488h5v5h-5zM288 488h5v5h-5z" fill="#ffb632"/>
+    <path fill="#ffedbd" d="M244 514L284 497V521L306 531H220L244 520Z"/>
+    <!-- The trees grow toward the arch above the street -->
+    <path fill="#102037" d="M-6 579L4 440L34 368L15 306L-9 284V269L26 298L51 345L51 299L11 242L12 208L29 245L57 274L56 241L69 286L119 273L75 302L73 364L118 336L146 289L138 329L188 308L149 342L107 360L76 389Q63 425 82 462Q101 496 117 508L153 525L108 521L126 543L65 531L51 546Z"/>
+    <path fill="#258981" d="M15 496L48 377L65 334L53 396L57 459L48 433L44 479L63 508L35 485L7 526Z"/>
+    <path fill="#102037" d="M606 560L533 537L501 549L508 530L450 540L494 518Q531 475 533 431L527 392L494 356L450 348L478 340L457 317L505 343L536 369L546 309L513 276L551 293L563 244L562 302L586 274L613 209L611 265L574 327L567 368L611 327L614 354L572 399L583 460Z"/>
+    <path fill="#258981" d="M598 524L561 476L550 417L546 380L559 404L555 446L572 433L570 464Z"/>
+    <g fill="#4ab7a0">
+      <path d="M76 546l27-4 37 2-23 4zM157 537l36-5 18 2-27 4zM442 533l25-5-8 5-18 3zM492 560l55-7-21 8z"/>
+      <use xlink:href="#leaves" transform="translate(55 581) rotate(-33) scale(.7)"/>
+      <use xlink:href="#leaves" transform="translate(568 592) rotate(18) scale(.95)"/>
+    </g>
+    <!-- Fourteen white keys turn out of the doorway and down Elm Street -->
+    <path fill="#ffedbd" d="M220 530H306C420 548 421 579 339 603C289 617 240 637 230 674H-21C34 598 173 599 260 576C314 562 298 545 220 530Z"/>
+    <g fill="none" stroke="#102037" stroke-width="3.1" stroke-linecap="round">
+      <path d="M251 538L338 536M272 545L366 546M286 552L389 557M289 560L392 567M282 568L382 581M258 577L355 598M225 584L327 607M191 590L296 617M154 597L272 628M118 605L251 641M79 616L238 657M43 633L188 678M10 650L95 677"/>
+    </g>
+    <g fill="#102037">
+      <path d="M286 535L325 534L340 538L301 539ZM312 543L360 543L368 548L319 548ZM331 561L389 565L388 572L329 567ZM324 571L382 578L373 587L315 577ZM301 582L357 595L344 603L286 589ZM249 600L300 613L287 622L231 607ZM224 607L278 623L264 633L205 616ZM169 624L246 645L241 652L148 631ZM122 640L211 670L195 678L99 649ZM76 657L139 676H98L54 668Z"/>
+    </g>
+    <!-- Knockout lettering on the verge -->
+    <g fill="#ffb632" transform="rotate(-7 478 629)" font-family="DejaVu Serif,Georgia,serif" font-weight="bold" font-style="italic">
+      <text x="400" y="606" font-size="46">Free</text>
+      <text x="380" y="652" font-size="47">entry.</text>
+    </g>
+  </g>
+  <!-- Hand-cut display lettering -->
+  <g fill="#ffedbd" aria-label="Jazz" transform="translate(29 9) scale(.96) rotate(-5 259 104)">
+    <path d="M53 22L228 14L225 43L190 49L171 138Q160 195 97 195Q43 195 31 161Q24 138 38 122Q49 109 67 114Q85 118 84 135Q84 151 68 155Q72 168 91 166Q112 164 118 131L132 51L50 57Z"/>
+    <path fill-rule="evenodd" d="M266 85L270 72L316 69L301 151Q298 164 315 156L316 175Q305 189 282 189Q261 189 256 174Q241 193 219 193Q184 193 184 152Q184 111 209 86Q222 73 240 73Q257 73 266 85ZM255 104Q246 98 239 107Q227 121 227 147Q227 163 237 162Q250 161 254 139L259 113Q260 107 255 104Z"/>
+    <path d="M329 70L436 66L432 90L366 156L399 154L408 132L430 132L421 183L313 187L317 163L384 96L353 97L343 118L319 118Z"/>
+    <path d="M451 66L557 62L553 87L486 152L519 150L529 128L551 128L542 179L432 183L436 159L505 92L474 93L464 114L440 114Z"/>
+  </g>
+  <g transform="translate(22 16) scale(.93) rotate(-5 320 241)">
+    <text x="151" y="252" fill="#ffb632" font-family="DejaVu Serif,Georgia,serif" font-style="italic" font-weight="bold" font-size="37" text-anchor="middle" textLength="130" lengthAdjust="spacingAndGlyphs">in the</text>
+    <g fill="#ffedbd" aria-label="Hall.">
+      <path d="M233 196L312 193L309 213L293 215L288 241L326 239L330 213L315 212L318 193L392 190L388 210L374 212L360 284L375 284L372 304L298 307L302 287L316 284L321 259L283 261L279 286L294 287L290 307L214 310L218 290L234 288L247 217L230 218Z"/>
+      <path fill-rule="evenodd" d="M435 226L438 218L469 216L459 277Q457 285 468 281L468 295Q460 301 447 301Q431 301 427 292Q416 305 402 305Q377 305 377 276Q377 249 393 230Q402 219 417 219Q429 219 435 226ZM427 239Q418 234 412 252Q404 283 415 283Q426 283 429 256Q432 241 427 239Z"/>
+      <path d="M477 189L521 184L503 277L513 277L511 296L467 299L485 208L474 208Z"/>
+      <path d="M527 186L570 181L553 274L563 274L560 294L516 296L535 204L524 205Z"/>
+      <circle cx="580" cy="281" r="13"/>
+    </g>
+  </g>
+  <path d="M0 674H600V850H0Z" fill="#ec5038"/>
+  <g font-family="DejaVu Sans,Arial,sans-serif" font-weight="bold">
+    <text x="31" y="746" font-size="43" fill="#ffedbd" textLength="538" lengthAdjust="spacingAndGlyphs">Friday 14 March, 8 pm.</text>
+    <text x="33" y="803" font-size="31" fill="#102037" textLength="534" lengthAdjust="spacingAndGlyphs">Elm Street Community Centre.</text>
+  </g>
+</svg>

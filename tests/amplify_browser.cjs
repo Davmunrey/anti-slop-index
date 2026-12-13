@@ -174,6 +174,81 @@ async function checkScreenshots(page,button,see,snapshot,fits) {
   await button('Open example');
 }
 
+async function checkImpact(page,upload,see,fits,snapshot,invalid) {
+  const pair = sample();
+  const root = pair.right.files[0].file;
+  const first = [{file:root},{file:'cart.ts',line:8}];
+  const second = [...first,{file:'checkout.ts',line:12}];
+  const third = [...second,{file:'form.tsx',line:4}];
+  const fourth = [...third,{file:'src/' + 'a'.repeat(480) + '.tsx',line:3}];
+  pair.left.impact = {roots:[root],eligible:1,scanned:1,unresolved:0,limited:false,traces:[],omitted:0};
+  pair.right.impact = {roots:[root],eligible:6,scanned:5,unresolved:2,limited:true,
+    traces:[first,second,third,fourth],omitted:1};
+  await page.setViewportSize({width:320,height:740});
+  await upload(pair.right);
+  const panel = page.locator('#heads details');
+  await see('Reviewed revision');
+  await see('Passed');
+  await see('Partial import graph · 1 unchanged file skipped · 2 unresolved references · 1 path omitted');
+  assert.equal(await panel.locator('code').first().isVisible(),false);
+  await panel.locator('summary').click();
+  await see('1 changed module · 5 of 6 unchanged files scanned');
+  await see(root + ' ← cart.ts:8 ← checkout.ts:12');
+  assert.equal(await panel.locator('code').count(),4);
+  await fits();
+  await snapshot('impact-mobile');
+  await upload(pair);
+  await see('Compare proposals');
+  assert.equal(await panel.count(),2);
+  await panel.first().locator('summary').click();
+  await see('1 changed module · 1 of 1 unchanged file scanned');
+  assert.equal(await panel.first().locator('code').count(),0);
+  await panel.last().locator('summary').click();
+  await see(root + ' ← cart.ts:8');
+  await see('LOGIC001 · line 5');
+  await fits();
+  await page.setViewportSize({width:1280,height:840});
+  await snapshot('impact');
+
+  for (const change of [
+    g => { g.extra = 'sensitive-content'; },
+    g => { g.roots.push(root); },
+    g => { g.roots[0] = 'missing.ts'; },
+    g => { g.eligible = 4; },
+    g => { g.scanned = 4; },
+    g => { g.unresolved = 4097; },
+    g => { g.limited = false; },
+    g => { g.omitted = -1; },
+    g => { g.traces[0] = []; },
+    g => { g.traces[0][0].file = 'other.ts'; },
+    g => { g.traces[0][0].line = 1; },
+    g => { g.traces[0][1].line = 0; },
+    g => { g.traces[0][1].file = '../sensitive-content.ts'; },
+    g => { g.traces[0][1].file = '<img src="sensitive-content">.ts'; },
+    g => { g.traces[1][1].line++; },
+    g => { g.traces[1][2].file = root; },
+    g => { g.traces[2][3].file = 'cart.ts'; },
+    g => { g.traces[3].push({file:'last.ts',line:1}); },
+    g => {
+      g.scanned = g.eligible = 42;
+      g.traces = Array.from({length:41},(_,i) => [{file:root},{file:i+'.ts',line:1}]);
+    },
+  ]) {
+    const report = JSON.parse(JSON.stringify(pair));
+    change(report.right.impact);
+    await invalid(report);
+  }
+  pair.left.impact.limited = true;
+  await invalid(pair.left);
+  pair.left.impact.limited = false;
+  pair.left.status = 'incomplete';
+  pair.left.unscanned = 1;
+  await invalid(pair.left);
+  pair.left.impact.limited = true;
+  await upload(pair.left);
+  await see('Partial import graph · 1 changed file outside this review');
+}
+
 async function main() {
   const strict = process.env.AMPLIFY_HEADERS === '1';
   if (strict) {
@@ -407,8 +482,10 @@ async function main() {
       await page.waitForSelector('#error:visible');
       assert.equal(await page.locator('.pane').count(),0);
       assert.equal(await page.locator('#examples').textContent(),'');
+      assert.equal(await page.locator('#heads').textContent(),'');
       assert(!/private-file|sensitive-content/.test(await page.locator('body').textContent()));
     };
+    await checkImpact(page,upload,see,fits,snapshot,invalid);
     for (const problem of ['Proposed example 2 returns too much.', 'Business example 3 returns too much.']) {
       changed.files[0].findings[0].problem = problem;
       await invalid(changed);

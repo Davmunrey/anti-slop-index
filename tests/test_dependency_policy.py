@@ -35,5 +35,6 @@ class DependencyPolicy(unittest.TestCase):
         rules = json.loads((WORKFLOWS.parent / "main-rules.json").read_text())
         checks, = [rule["parameters"]["required_status_checks"] for rule in rules["rules"]
                    if rule["type"] == "required_status_checks"]
-        self.assertLessEqual({"Dependency changes", "Owner approval", "CI required", "Review result"},
+        self.assertLessEqual({"Analyze actions", "Analyze python", "Analyze javascript-typescript",
+                              "Dependency changes", "Owner approval", "CI required", "Review result"},
                              {item["context"] for item in checks})
