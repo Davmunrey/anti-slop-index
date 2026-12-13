@@ -19,6 +19,23 @@ slop-code compare --base main --head proposal-a --against proposal-b
 
 For the addition, look for `LOGIC002` on the changed return expression. Follow the test link to its line in the proposed revision. Check the assertion count for both proposals. A separate `S101` warning asks you to review the use of `assert` in the edited file.
 
+## Check a Boolean boundary
+
+Suppose shipping is free on orders of 5000 cents or more. The checker can use these assertions directly.
+
+```python
+from pricing import ships_free
+
+def test_shipping():
+    assert not ships_free(4999)
+    assert ships_free(5000)
+    assert ships_free(5001) is True
+```
+
+Changing `return cents >= 5000` to `return cents > 5000` breaks the middle assertion. Changing the function to return the integers 0 and 1 breaks only the last assertion. Python treats 1 as true in a condition, but `1 is True` fails.
+
+Bare calls and `not` require a Boolean result in the base revision. The checker also accepts `is` and `is not` with a Boolean literal, and `==` with an integer or Boolean literal. The literal may appear on either side of the comparison. Keep the arguments literal too.
+
 ## What counts as evidence
 
 - The checker reads the two Git snapshots. It never imports or runs the project.

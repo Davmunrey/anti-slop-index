@@ -30,7 +30,19 @@ class _Example(NamedTuple):
     args: list
     kwargs: dict
     expected: int
+    comparison: str
     identity: tuple
+
+    def holds(self, value, *, base=False):
+        if self.comparison == "truth":
+            # Only take bare assertions as evidence for Boolean predicates.
+            # A replacement may return a number. Python tests its truth value.
+            return (not base or type(value) is bool) and bool(value) is self.expected
+        if self.comparison == "is":
+            return value is self.expected
+        if self.comparison == "is not":
+            return value is not self.expected
+        return value == self.expected
 
 
 def _literal(node):
@@ -45,6 +57,26 @@ def _literal(node):
     return sign * node.value
 
 
+def _claim(expr):
+    """Keep Python's different meanings of truth, identity and equality."""
+    if isinstance(expr, ast.Call):
+        return expr, True, "truth"
+    if isinstance(expr, ast.UnaryOp) and isinstance(expr.op, ast.Not):
+        return expr.operand, False, "truth"
+    if not isinstance(expr, ast.Compare) or len(expr.ops) != 1:
+        raise ValueError
+    call, literal = expr.left, expr.comparators[0]
+    if isinstance(literal, ast.Call):
+        call, literal = literal, call
+    expected = _literal(literal)
+    op = expr.ops[0]
+    if isinstance(op, ast.Eq):
+        return call, expected, "=="
+    if type(expected) is bool and isinstance(op, (ast.Is, ast.IsNot)):
+        return call, expected, "is" if isinstance(op, ast.Is) else "is not"
+    raise ValueError
+
+
 def _examples(tree, definitions):
     for fn in tree.body:
         if not (isinstance(fn, ast.FunctionDef) and fn.name.startswith("test_") and fn.name in definitions):
@@ -57,23 +89,21 @@ def _examples(tree, definitions):
             continue
         for stmt in body:
             expr = stmt.test
-            if not (isinstance(expr, ast.Compare) and len(expr.ops) == 1 and isinstance(expr.ops[0], ast.Eq)
-                    and isinstance(expr.left, ast.Call) and isinstance(expr.left.func, ast.Name)):
-                continue
-            call = expr.left
-            if len(call.args) + len(call.keywords) > 32:
-                continue
             try:
+                call, expected, comparison = _claim(expr)
+                if (not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name)
+                        or len(call.args) + len(call.keywords) > 32):
+                    continue
                 args = [_literal(a) for a in call.args]
                 kwargs = {k.arg: _literal(k.value) for k in call.keywords}
-                expected = _literal(expr.comparators[0])
             except ValueError:
                 continue
             if None not in kwargs and len(kwargs) == len(call.keywords):
                 # Ignore line shifts and comments. Keep test names and literal types
                 # distinct, including True vs 1 and False vs 0.
                 identity = fn.name, ast.dump(expr)
-                yield _Example(stmt.lineno, stmt.col_offset + 1, call.func.id, args, kwargs, expected, identity)
+                yield _Example(stmt.lineno, stmt.col_offset + 1, call.func.id, args, kwargs,
+                               expected, comparison, identity)
 
 
 class _Review:
@@ -137,7 +167,9 @@ class _Review:
                 raise ValueError
             if path in changed:
                 # Insert children first. Compare only invocations with the same inputs.
-                key = path, name, tuple(args), tuple(sorted(kwargs.items()))
+                # True and 1 compare equal but are distinct inputs to a helper.
+                key = (path, name, tuple((type(v), v) for v in args),
+                       tuple((k, type(v), v) for k, v in sorted(kwargs.items())))
                 results[key] = value, line, column
             return value
 
@@ -188,15 +220,16 @@ def check_regressions(reports, modules: dict[str, bytes], before: dict[str, byte
                 examples = list(_retained(review, before[path], after[path]))
         except _UNAVAILABLE:
             continue
-        for line, column, local, args, kwargs, expected, _ in examples:
+        for example in examples:
             if attempts >= MAX_ASSERTIONS or not review.calls:
                 return checked
             attempts += 1
             try:
-                original, old = review.trace(base, changed, path, local, args, kwargs)
-                if original != expected or not old:
+                inputs = path, example.local, example.args, example.kwargs
+                original, old = review.trace(base, changed, *inputs)
+                if not old or not example.holds(original, base=True):
                     continue
-                proposed, new = review.trace(head, changed, path, local, args, kwargs)
+                proposed, new = review.trace(head, changed, *inputs)
             except _UNAVAILABLE:
                 continue
             paths = {key[0] for key in old.keys() | new.keys()}
@@ -205,15 +238,19 @@ def check_regressions(reports, modules: dict[str, bytes], before: dict[str, byte
             report = targets[paths.pop()]
             checked += 1
             report["assertions_checked"] = report.get("assertions_checked", 0) + 1
-            if proposed == expected:
+            if example.holds(proposed):
                 continue
+            # Only an identity check can fail when the two answers compare
+            # equal. Otherwise skip type-only changes in unrelated helpers.
+            identity_change = original == proposed
             for key, (value, row, col) in new.items():
-                if key in old and old[key][0] != value:
+                if key in old and (old[key][0] != value or identity_change and type(old[key][0]) is not type(value)):
                     _record(report, dict(
                         rule="LOGIC002", name="python-assertion-regression", line=row, column=col,
                         problem="This return value changed for the same inputs. Static analysis predicts "
                                 "the linked assertion would now fail.",
                         fix="Check this calculation against the linked test and run the test before merging.",
-                        test=dict(file=path, line=line, column=column), scope="unknown", reference=None))
+                        test=dict(file=path, line=example.line, column=example.column),
+                        scope="unknown", reference=None))
                     break
     return checked
