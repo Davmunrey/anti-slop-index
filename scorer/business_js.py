@@ -1,9 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
-"""Predict small numeric arrow expressions using a closed grammar for JS and TS."""
+"""Predict small numeric and Boolean functions using a closed grammar for JS and TS."""
+from __future__ import annotations
+
 import math
 import operator
 import re
+from typing import NamedTuple
 
 _MAX_INTEGER = 2 ** 53 - 1
 _IDENTIFIER = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*")
@@ -16,13 +19,14 @@ _RESERVED = {
 }
 _TOKEN = re.compile(
     r"[ \t\n]+|//[^\n]*|/\*.*?\*/|[A-Za-z_$][A-Za-z0-9_$]*|"
-    r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?|=>|===|!==|<=|>=|\+\+|--|/(?![/*])|[,?:;(){}=*%<>+-]", re.DOTALL)
+    r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?|=>|===|!==|&&|\|\||<=|>=|\+\+|--|/(?![/*])|[,?:;(){}=*%<>+-]", re.DOTALL)
 # Higher numbers bind more tightly. All binary operators associate to the left.
 _BINARY = {
-    "===": (1, operator.eq), "!==": (1, operator.ne),
-    "<": (2, operator.lt), "<=": (2, operator.le), ">": (2, operator.gt), ">=": (2, operator.ge),
-    "+": (3, operator.add), "-": (3, operator.sub),
-    "*": (4, operator.mul), "/": (4, operator.truediv), "%": (4, math.fmod),
+    "||": (1, None), "&&": (2, None),
+    "===": (3, operator.eq), "!==": (3, operator.ne),
+    "<": (4, operator.lt), "<=": (4, operator.le), ">": (4, operator.gt), ">=": (4, operator.ge),
+    "+": (5, operator.add), "-": (5, operator.sub),
+    "*": (6, operator.mul), "/": (6, operator.truediv), "%": (6, math.fmod),
 }
 
 
@@ -49,6 +53,13 @@ def _safe(value):
     return value
 
 
+class _Function(NamedTuple):
+    params: dict[str, str | None]
+    output: str | None
+    start: int
+    calls: list[tuple[str, int]]
+
+
 class _Parser:
     def __init__(self, source, typed):
         self.source = source
@@ -56,6 +67,8 @@ class _Parser:
         self.tokens = _tokens(source)
         self.index = 0
         self.values = {}
+        self.functions = {}
+        self.calls = None
 
     def peek(self):
         return self.tokens[self.index][0]
@@ -73,11 +86,10 @@ class _Parser:
         self.index += 1
         return True
 
-    def require_same_line(self):
+    def line_break(self):
         # Inspect the original gap. A multiline comment can hide a line break.
         lexeme, start = self.tokens[self.index - 1]
-        if "\n" in self.source[start + len(lexeme):self.tokens[self.index][1]]:
-            raise ValueError
+        return "\n" in self.source[start + len(lexeme):self.tokens[self.index][1]]
 
     def name(self):
         name = self.take()
@@ -107,6 +119,22 @@ class _Parser:
         self.take(")")
         return params, self.annotation()
 
+    def call(self, name, depth, evaluate):
+        self.take("(")
+        args = []
+        while self.peek() != ")":
+            if len(args) >= 32:
+                raise ValueError
+            args.append(self.expression(1, depth + 1, evaluate))
+            if not self.accept(","):
+                break
+        self.take(")")
+        if self.calls is not None:
+            self.calls.append((name, len(args)))
+        if evaluate:
+            return self.invoke(name, args)[0]
+        return None
+
     def expression(self, minimum=1, depth=0, evaluate=True):
         if depth > 32:
             raise ValueError
@@ -115,7 +143,7 @@ class _Parser:
             left = self.expression(1, depth + 1, evaluate)
             self.take(")")
         elif lexeme in ("+", "-"):
-            left = self.expression(5, depth + 1, evaluate)
+            left = self.expression(7, depth + 1, evaluate)
             if type(left) is bool:
                 raise ValueError
             if lexeme == "-" and left is not None:
@@ -125,7 +153,10 @@ class _Parser:
         elif lexeme in ("true", "false"):
             left = lexeme == "true"
         elif lexeme in self.values:
+            # A parameter shadows any same-named function. Its value is never callable.
             left = self.values[lexeme]
+        elif self.peek() == "(" and _IDENTIFIER.fullmatch(lexeme) and lexeme not in _RESERVED:
+            left = self.call(lexeme, depth, evaluate)
         else:
             raise ValueError
 
@@ -137,14 +168,20 @@ class _Parser:
             strength, operation = _BINARY[self.peek()]
             if strength < minimum:
                 break
-            self.take()
+            symbol = self.take()
+            if symbol in ("||", "&&"):
+                # Finite numbers and Booleans have the same truthiness here as
+                # in JS. Logical operators return the chosen operand unchanged.
+                use_right = evaluate and bool(left) == (symbol == "&&")
+                right = self.expression(strength + 1, depth + 1, use_right)
+                if use_right:
+                    left = right
+                continue
             right = self.expression(strength + 1, depth + 1, evaluate)
-            # Other declarations are syntax-checked without substituting fake inputs.
-            if left is None or right is None:
-                left = None
+            if not evaluate:
                 continue
             if ((type(left) is bool or type(right) is bool)
-                    and (strength != 1 or type(left) is not type(right))):
+                    and (symbol not in ("===", "!==") or type(left) is not type(right))):
                 raise ValueError
             left = _safe(operation(left, right))
 
@@ -159,55 +196,104 @@ class _Parser:
             return yes if left is True else no
         return left
 
-    def body(self):
-        block = self.accept("{")
-        if block:
-            self.take("return")
-            # A line break here ends the return before its expression.
-            self.require_same_line()
+    def returned(self, evaluate):
+        self.take("return")
+        if self.line_break():
+            raise ValueError
         offset = self.tokens[self.index][1]
-        value = self.expression()
-        if block:
-            self.accept(";")
-            self.take("}")
+        value = self.expression(evaluate=evaluate)
+        if not self.accept(";") and self.peek() != "}" and not self.line_break():
+            raise ValueError
+        return value, offset
+
+    def body(self, evaluate):
+        if not self.accept("{"):
+            offset = self.tokens[self.index][1]
+            return self.expression(evaluate=evaluate), offset
+        if self.accept("if"):
+            self.take("(")
+            guard = self.expression(evaluate=evaluate)
+            self.take(")")
+            if evaluate and type(guard) is not bool:
+                raise ValueError
+            braced = self.accept("{")
+            early = self.returned(guard is True)
+            if braced:
+                self.take("}")
+            fallback = self.returned(guard is False)
+            result = early if guard is True else fallback
+        else:
+            result = self.returned(evaluate)
+        self.take("}")
+        return result
+
+    def declarations(self):
+        # Parse every body first, including unselected paths. Record token
+        # positions so a later declaration can supply an earlier helper call.
+        while self.peek():
+            self.accept("export")
+            named = self.accept("function")
+            if not named:
+                self.take("const")
+            name = self.name()
+            if name in self.functions:
+                raise ValueError
+            if named:
+                if self.peek() != "(":
+                    raise ValueError
+            else:
+                self.take("=")
+            params, output = self.parameters()
+            if named:
+                if self.peek() != "{":
+                    raise ValueError
+            else:
+                if self.line_break():
+                    raise ValueError
+                self.take("=>")
+            self.values = dict.fromkeys(params)
+            self.calls = []
+            self.functions[name] = _Function(params, output, self.index, self.calls)
+            self.body(False)
+            if not self.accept(";") and not named and self.peek() and not self.line_break():
+                raise ValueError
+        self.calls = None
+        # One level of direct calls only. No recursion, indirect calls or
+        # unresolved names, even in a short-circuited branch.
+        for fn in self.functions.values():
+            if len(fn.calls) > 32:
+                raise ValueError
+            for name, arity in fn.calls:
+                helper = self.functions.get(name)
+                if helper is None or helper.calls or len(helper.params) != arity:
+                    raise ValueError
+
+    def invoke(self, name, args):
+        fn = self.functions[name]
+        if len(fn.params) != len(args):
+            raise ValueError
+        previous = self.index, self.values
+        self.index, self.values = fn.start, {}
+        for i, (param, kind) in enumerate(fn.params.items()):
+            arg = args[i]
+            if kind and (kind == "boolean") != (type(arg) is bool):
+                raise ValueError
+            self.values[param] = arg if type(arg) is bool else float(arg)
+        value, offset = self.body(True)
+        self.index, self.values = previous
+        if fn.output and (fn.output == "boolean") != (type(value) is bool):
+            raise ValueError
         return value, offset
 
     def predict(self, function, args):
-        result = None
-        names = set()
-        while self.peek():
-            self.accept("export")
-            self.take("const")
-            name = self.name()
-            if name in names:
-                raise ValueError
-            names.add(name)
-            self.take("=")
-            params, output = self.parameters()
-            self.require_same_line()
-            self.take("=>")
-            self.values = dict.fromkeys(params)
-            if name == function:
-                if len(params) != len(args):
-                    raise ValueError
-                for i, (param, kind) in enumerate(params.items()):
-                    arg = args[i]
-                    if kind and (kind == "boolean") != (type(arg) is bool):
-                        raise ValueError
-                    self.values[param] = arg if type(arg) is bool else float(arg)
-            value, offset = self.body()
-            if name == function:
-                if output and (output == "boolean") != (type(value) is bool):
-                    raise ValueError
-                if type(value) is float and value.is_integer():
-                    value = int(value)
-                line = self.source.count("\n", 0, offset) + 1
-                result = value, line, offset - self.source.rfind("\n", 0, offset)
-            if not self.accept(";") and self.peek():
-                raise ValueError
-        if result is None:
+        self.declarations()
+        if function not in self.functions:
             raise ValueError
-        return result
+        value, offset = self.invoke(function, args)
+        if type(value) is float and value.is_integer():
+            value = int(value)
+        line = self.source.count("\n", 0, offset) + 1
+        return value, line, offset - self.source.rfind("\n", 0, offset)
 
 
 def predict(source: str, function: str, args: list, *, typed=True):
