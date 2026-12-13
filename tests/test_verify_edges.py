@@ -58,6 +58,14 @@ class BoundaryAdvice(unittest.TestCase):
         self.assertNotIn("edge_checks", item)
         self.assertEqual(item["findings"][0]["rule"], "PY-CALL001")
 
+    def test_limit_keeps_earliest_locations_including_class_methods(self):
+        source = ("class Summary:\r    @staticmethod\r    def first(été): return été[0].isalpha()\r"
+                  + "".join(f"def later{i}(text): return text[0].isdigit()\r" for i in range(12)))
+        item, = scan(source)["files"]
+        self.assertTrue(item["edge_checks_limited"])
+        self.assertEqual([row["line"] for row in item["advice"]], list(range(3, 13)))
+        self.assertEqual(item["advice"][0]["column"], source.split("\r")[2].index("été[") + 1)
+
     @staticmethod
     def fail_analysis(tree):
         raise RecursionError
