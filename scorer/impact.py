@@ -4,6 +4,7 @@
 import ast
 from collections import defaultdict, deque
 import json
+import os
 import posixpath
 import re
 import warnings
@@ -13,6 +14,7 @@ from . import pr_context, pr_tree
 MAX_REFERENCES = 4096
 MAX_TRACES = 40
 MAX_HOPS = 4
+MAX_TAIL_MATCHES = 256
 _JS = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".mts", ".cjs", ".cts")
 _REGULAR = {"100644", "100755"}
 # Only consume a known prefix of the module. Never look for edges inside
@@ -32,7 +34,45 @@ _BINDING = rf"(?:{_LOCAL}|\{{\s*{_FIELD}(?:\s*,\s*{_FIELD})*\s*(?:,\s*)?\}})"
 _REQUIRE = re.compile(
     rf"""(?:const\s+{_BINDING}\s*=\s*)?require\s*\(\s*"""
     r"""(["'])([^"'\\\n]+)\1\s*\)(?=[ \t]*(?:;|\n|//|/\*|$))""")
-_OTHER = re.compile(r"\b(?:import\b|require\s*\(|export\s+(?:type\s+)?[\{*])")
+_SHADOW = re.compile(r"\brequire\b(?!\s*\.main\b)|\\u")
+# ASCII identifier characters may also be written as Unicode escapes.
+_OTHER = re.compile(r"\b(?:import\b|require\b(?!\s*\.main\b)|export\s*(?:type\s*)?(?:[\{*]|/[/*]))|\\u(?:00[0-7]|\{)")
+_KEEP = ("subscript_expression", "computed_property_name", "template_string")
+
+
+def _tail(path, source, pos):
+    """Only discount false signals. The parser never supplies an import path."""
+    tail = source[pos:]
+    if os.environ.get("ANTI_SLOP_AST") != "1" or not (_OTHER.search(tail) or _SHADOW.search(tail)):
+        return tail
+    language = "typescript" if path.endswith((".ts", ".cts", ".mts")) else "javascript"
+    try:
+        from ast_grep_py import SgRoot
+        root = SgRoot(source, "tsx" if path.endswith(".tsx") else language).root()
+        if root.find(kind="ERROR"):
+            return tail
+        # Bound conversions from parser offsets to Python string indices.
+        kinds = ("string", "comment", "property_identifier", "export_statement")
+        nodes = root.find_all(any=[{"kind": kind} for kind in kinds], regex=r"import|require|export|\\u")
+        if len(nodes) > MAX_TAIL_MATCHES:
+            return tail
+        masked = list(source)
+        for node in nodes:
+            span = node.range()
+            start, end = span.start.index, span.end.index
+            # A computed lookup can hide a loader name inside parentheses.
+            if start < pos or any(parent.kind() in _KEEP for parent in node.ancestors()):
+                continue
+            if node.kind() == "export_statement":
+                if node.field("source") or not any(c.kind() == "export_clause" for c in node.children()):
+                    continue
+                end = start + len("export")
+            elif node.kind() == "property_identifier" and node.parent().kind() != "pair":
+                continue
+            masked[start:end] = " " * (end - start)
+        return "".join(masked[pos:])
+    except (ImportError, OSError, ValueError, RecursionError, OverflowError):
+        return tail
 
 
 def _one(names, paths, *, local=True):
@@ -128,7 +168,8 @@ def _commonjs(path, source, paths, links, pos, line):
             pending.append((line, match[2]))
         line += source.count("\n", pos, match.end())
         pos = match.end()
-    if re.search(r"\brequire\b(?!\s*\.main\b)|\\u", source[pos:]):
+    tail = _tail(path, source, pos)
+    if _SHADOW.search(tail):
         yield line, None
         return
     for start, spec in pending:
@@ -144,7 +185,7 @@ def _commonjs(path, source, paths, links, pos, line):
             yield start, ""  # An unlinked external package or a Node built-in.
         else:
             yield start, None
-    if _OTHER.search(source, pos):
+    if _OTHER.search(tail):
         yield line, None
 
 
@@ -168,7 +209,7 @@ def _javascript(path, source, paths, *, links=None):
                 yield line, _relative(path, match[2], paths)
         line += source.count("\n", pos, match.end())
         pos = match.end()
-    if _OTHER.search(source, pos):
+    if _OTHER.search(_tail(path, source, pos)):
         yield line, None  # Possible further imports outside the supported prefix.
 
 

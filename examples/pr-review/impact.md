@@ -40,6 +40,8 @@ Python supports static imports relative to the package, repository root or `src/
 
 In `.cjs`, `.js`, `.cts` and `.ts` files, the scan also reads an opening block of literal CommonJS calls such as `require('./setup.js')`, `const cart = require('./cart.cjs')` and `const {fee: price} = require('./price')`. Use explicit extensions. A later reference that might redefine `require` can leave the entire block unresolved. The reader accepts the usual `require.main` check.
 
+With the optional `ast-grep-py` parser installed and `ANTI_SLOP_AST=1`, the scan can distinguish a label like `'Partial import graph'` from a later import. It checks ordinary strings, comments, object keys and local exports. Without a usable syntax tree or with more than 256 candidate matches in a file, similar text can still leave a gap. Template literals, regular expressions and computed paths can also leave gaps. The parser never adds paths to the graph.
+
 Aliases from build configuration, installed packages, computed imports and runtime conditions need manual checks. Even a graph without a limit warning can miss dependencies. The paths in the output may identify internal files. Inspect them before sharing.
 
 Each revision uses the remaining portion of its 32 MiB read budget after checks and diff details. The graph considers up to 512 unchanged files, 128 KiB per file, 3 MiB in total and 4,096 references. Files in the changed directories come first. The reader skips links, invalid UTF-8 and Git LFS pointers.
