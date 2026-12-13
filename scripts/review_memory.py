@@ -7,9 +7,10 @@ from datetime import datetime, timezone
 import json
 import math
 from pathlib import Path
+import stat
 import sys
 
-from scorer import business, console_reports, console_store, pr_tree
+from scorer import business, console_reports, console_store, pr_tree, web
 
 DAY = 86400
 CHOICES = {"accepted": "Accepted", "prefer_a": "Preferred A", "prefer_b": "Preferred B"}
@@ -29,7 +30,9 @@ def _unique(items):
 def _load(path):
     # The console stores up to 8 MiB of summaries. Allow room for pretty printing.
     limit = 32 * 1024 * 1024
-    with path.open("rb") as source:
+    info = path.lstat()
+    _require(stat.S_ISREG(info.st_mode) and info.st_size <= limit)
+    with web.existing_file(path, info, "rb") as source:
         data = source.read(limit + 1)
     _require(len(data) <= limit)
     return json.loads(data.decode("utf-8"), object_pairs_hook=_unique)
@@ -96,7 +99,6 @@ def _choice(row, sides, rules):
     decision = row["decision"]
     if decision == "accepted" and len(sides) != 1:
         return None
-    _require(decision == "accepted" or len(sides) == 2)
     index = int(decision == "prefer_b")
     chosen = sides[index]
     report = row["report"]
@@ -116,19 +118,17 @@ def _choice(row, sides, rules):
     return line
 
 
-def render(data, repo, receipt=None):
+def history(data, repo):
+    """Select one repository, validate saved rule IDs and keep page exclusions explicit."""
     repo, _ = console_store.import_labels(repo, "Review")
     start, last = _count(data["firstDayUTC"]), _count(data["lastDayUTC"])
     _require(start % DAY == last % DAY == 0 and start <= last)
     stop = last + DAY
-    first_date, last_date = (datetime.fromtimestamp(t, timezone.utc).date() for t in (start, last))
     reviews = data["reviews"]
     _require(isinstance(reviews, list) and len(reviews) <= console_store.MAX_REVIEWS)
-    heads = defaultdict(set)
-    decisions = Counter()
     seen = set()
-    choices = []
-    pages = ambiguous = 0
+    records = []
+    pages = 0
     for row in reviews:
         if row["repo"] != repo:
             continue
@@ -149,6 +149,22 @@ def render(data, repo, receipt=None):
             _require(sides[0] == sides[1])
             sides = sides[:1]
         rules = [_rules(side) for side in sides]
+        decision = row["decision"]
+        _require(decision in ("accepted", "changes", "open", "dismissed")
+                 or (decision in ("prefer_a", "prefer_b") and len(sides) == 2))
+        records.append((row, sides, rules))
+    _require(seen)
+    return repo, start, stop, pages, records
+
+
+def render(data, repo, receipt=None):
+    repo, start, stop, pages, records = history(data, repo)
+    first_date, last_date = (datetime.fromtimestamp(t, timezone.utc).date() for t in (start, stop - DAY))
+    heads = defaultdict(set)
+    decisions = Counter()
+    choices = []
+    ambiguous = 0
+    for row, sides, rules in records:
         for index, found in enumerate(rules):
             for rule in found:
                 heads[rule].add(sides[index]["head"])
@@ -156,20 +172,18 @@ def render(data, repo, receipt=None):
         if decision in CHOICES:
             choice = _choice(row, sides, rules)
             if choice:
-                choices.append((_count(row["decided"]), key, choice))
+                choices.append((_count(row["decided"]), row["id"], choice))
             else:
                 ambiguous += 1
         else:
-            _require(decision in ("changes", "open", "dismissed"))
             decisions[decision] += 1
-    _require(seen)
     counts = sorted((len(ids), rule) for rule, ids in heads.items() if len(ids) > 1)
     repeated = [f"- `{rule}` on {n} distinct revisions. {_reminder(rule)}" for n, rule in reversed(counts[-10:])]
     recent = [item[2] for item in sorted(choices, reverse=True)[:5]]
     return "\n".join([
         f"# Review context for `{repo}`", "",
         (f"Git reports imported {first_date} through {last_date} UTC. "
-         f"Reports: {len(seen)}. Excluded pages: {pages}. Business replays excluded."),
+         f"Reports: {len(records) + pages}. Excluded pages: {pages}. Business replays excluded."),
         (f"Open: {decisions['open']}. Changes requested: {decisions['changes']}. "
          f"Dismissed: {decisions['dismissed']}. Accepted pairs without a choice: {ambiguous}."),
         "", "## Recurring findings across all reviewed sides", "",

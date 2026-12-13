@@ -27,6 +27,8 @@ Read example 3 in `anti-slop.contracts.json` at that base. A later manifest can 
 
 The command reads local files and prints to standard output. It does not update agent instructions, disable checks, contact a model or upload data. The brief includes the repository label, short commit IDs, review IDs and rule IDs. It omits paths, free-form labels, code, model names and diagnostics. Inspect these identifiers before sharing. A choice records a local decision. Check GitHub for the merge and run the project's own tests.
 
+To ask about a single rule or bring earlier decisions to an incoming report, [query the same export](../pr-review/team-feedback.md).
+
 ## Include optional model costs
 
 Use a separate [Trazum usage log](trazum.md) for this project's `slop-code advise` calls within the selected period. The log carries no repository or PR identifier. You choose which log belongs to the project. Skip this step if the log mixes projects.
