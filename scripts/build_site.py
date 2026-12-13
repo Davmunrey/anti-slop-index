@@ -520,9 +520,9 @@ def build() -> str:
                  css=asset("playground.css") + asset("landing.css"))
     review = f"{REPO_URL}/tree/main/examples/pr-review"
     guide = f"{REPO_URL}/blob/main/examples/pr-review"
-    scanner = "027edc19d83ec3231bdf2071549020750f9e01bb"
+    scanner = "ebb6ca23f3f6ce829aeccd53aa2d8b959b8bb562"
     reviewed = f"{REPO_URL}/blob/95fa77c18ed6c816b8f74a28c691b2c2f5eeeabc"
-    workflow = f"{REPO_URL}/blob/cb6151270ba8e5ed1d0f5db34e81da13b3c41bd1/.github/workflows/review.yml"
+    workflow = f"{REPO_URL}/blob/195537e9ec0b607b9fa708ed82e30cbc1d0c3f7c/.github/workflows/review.yml"
     arrow = ('<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" '
              'stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg>')
     guides = (

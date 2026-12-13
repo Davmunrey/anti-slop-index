@@ -19,6 +19,19 @@ class CurrentReview(unittest.TestCase):
         self.assertEqual(re.sub(r"@v\d+\.\d+\.\d+$", "@" + pins[0], release, flags=re.M), template)
         guide = (EXAMPLES / "first-review.md").read_text(encoding="utf-8")
         self.assertIn(f"/blob/{pins[0]}/.github/workflows/review.yml", guide)
+        homepage = (EXAMPLES.parents[1] / "docs/index.html").read_text(encoding="utf-8")
+        self.assertIn(f"/blob/{pins[0]}/.github/workflows/review.yml", homepage)
+
+    def test_local_install_and_impact_smoke_test_use_the_homepage_revision(self):
+        guide = (EXAMPLES / "first-review.md").read_text(encoding="utf-8")
+        source = "git+https://github.com/Davmunrey/anti-slop-index@"
+        pins = re.findall(re.escape(source) + r"([a-f0-9]{40})\s", guide)
+        self.assertEqual(len(pins), 1)
+        command = (f"github:Davmunrey/anti-slop-index#{pins[0]} code compare "
+                   "--base HEAD~1 --head HEAD --impact")
+        for path in ("docs/index.html", ".github/workflows/ci.yml"):
+            with self.subTest(path=path):
+                self.assertIn(command, (EXAMPLES.parents[1] / path).read_text(encoding="utf-8"))
 
     def test_only_the_review_job_can_post_a_comment(self):
         template = (EXAMPLES / "current-review.yml").read_text(encoding="utf-8")

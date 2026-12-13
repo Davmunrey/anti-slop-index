@@ -4,7 +4,7 @@ Pick a small change with a test you know. Check whether the review points to tha
 
 ## On GitHub
 
-1. Copy [current-review.yml](current-review.yml) to `.github/workflows/anti-slop.yml` on your default branch. Use one review workflow per repository. Allow GitHub Actions to call the [pinned workflow](https://github.com/Davmunrey/anti-slop-index/blob/cb6151270ba8e5ed1d0f5db34e81da13b3c41bd1/.github/workflows/review.yml).
+1. Copy [current-review.yml](current-review.yml) to `.github/workflows/anti-slop.yml` on your default branch. Use one review workflow per repository. Allow GitHub Actions to call the [pinned workflow](https://github.com/Davmunrey/anti-slop-index/blob/195537e9ec0b607b9fa708ed82e30cbc1d0c3f7c/.github/workflows/review.yml).
 2. Open a PR or push a commit to an open PR. Match the comment to the latest commit, as in [PR #213](https://github.com/Davmunrey/anti-slop-index/pull/213#issuecomment-7677581753). For fork and Dependabot runs, open the Actions summary.
 3. Check **File coverage** for missing paths. Ask [`/anti-slop tests`](README.md#ask-about-this-revision) in a PR comment. Follow an [import path](impact.md) and check what the test asserts.
 
@@ -21,7 +21,7 @@ Install the scanner used by the pinned workflow in a temporary directory. From y
   tools=$(mktemp -d)
   python3 -I -m venv "$tools"
   "$tools/bin/python" -I -m pip install \
-    git+https://github.com/Davmunrey/anti-slop-index@027edc19d83ec3231bdf2071549020750f9e01bb \
+    git+https://github.com/Davmunrey/anti-slop-index@ebb6ca23f3f6ce829aeccd53aa2d8b959b8bb562 \
     ruff==0.17.7 ast-grep-py==0.51.4
   npm install --prefix "$tools" --no-save --ignore-scripts --no-audit --no-fund oxlint@1.97.0
   export PATH="$tools/bin:$tools/node_modules/.bin:$PATH" ANTI_SLOP_AST=1
