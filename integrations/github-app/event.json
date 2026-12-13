@@ -1,0 +1,12 @@
+{
+  "action": "opened",
+  "number": 7,
+  "installation": {"id": 41},
+  "repository": {"id": 42, "full_name": "example/checkout"},
+  "pull_request": {
+    "number": 7,
+    "state": "open",
+    "base": {"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "repo": {"id": 42}},
+    "head": {"sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+  }
+}
