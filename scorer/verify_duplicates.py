@@ -22,18 +22,29 @@ _GENERATED = re.compile(r"(?im)^[ \t]*(?:#|//|/\*|\*)[ \t]*(?:@generated|auto[- 
 _HEADER = re.compile(r"(?:import|package|using|use|require|include|namespace|export\s+\*|from\s+\S+\s+import)\b")
 _WORD = re.compile(r"\w")
 _MARKS = re.compile(r'"""|' + "'''" + r"|`|/\*")
+_LUA_COMMENT = re.compile(r"--\[(=*)\[")
 
 
-def _lines(source):
+def _lines(source, suffix):
     """Keep exact inner spacing and physical locations. A None breaks the current run."""
     closing = None
     for number, raw in enumerate(StringIO(source, newline=None), 1):
         text = raw.strip()
+        # A leading -- can change a counter. Only Lua uses it for comments.
+        if not closing and suffix == ".lua" and text.startswith("--"):
+            opener = _LUA_COMMENT.match(text)
+            if not opener:
+                continue
+            closing = "]" + opener[1] + "]"
+            text = text[opener.end():]
         if closing:
-            if closing in text:
+            _, found, tail = text.partition(closing)
+            if found:
                 closing = None
+                if tail.strip():
+                    yield None
             continue
-        if not text or text.startswith(("#", "//", "--")):
+        if not text or text.startswith(("#", "//")):
             continue
         mark = _MARKS.search(text)
         if mark:
@@ -75,7 +86,7 @@ class Duplicates:
         self.remaining -= len(source)
         window = deque()
         total = last_end = 0
-        for line in _lines(source):
+        for line in _lines(source, path.suffix):
             if line is None:
                 window.clear()
                 total = 0
