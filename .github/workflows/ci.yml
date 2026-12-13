@@ -215,3 +215,16 @@ jobs:
           slop-code verify sample.py page.ts
           cd "$GITHUB_WORKSPACE"
           slop-code verify README.md assets/banner-light.svg assets/estimate.jpg CITATION.cff pyproject.toml docs/index.html
+      - name: Verify the two-file example and a regression in a temporary copy
+        run: |
+          cp -R examples/pr-review/checkout "$RUNNER_TEMP/checkout"
+          cd "$RUNNER_TEMP"
+          slop-code verify --json checkout/__main__.py checkout/pricing.py > fixed.json
+          grep -q '"calls_checked": 1' fixed.json
+          test "$(python3 -m checkout)" = 850
+          sed -i 's/discount=150/150/' checkout/__main__.py
+          result=0
+          slop-code verify --json checkout/__main__.py checkout/pricing.py > broken.json || result=$?
+          test "$result" = 1
+          grep -q '"rule": "PY-CALL001"' broken.json
+          grep -q '"definition": {"file": "checkout/pricing.py", "line": 6}' broken.json

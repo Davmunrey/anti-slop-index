@@ -4,6 +4,11 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+## 0.11.0 (2026-12-13)
+
+- [Python call checks](examples/pr-review/#check-a-call-across-files) report missing, extra and misbound arguments. The CLI and bot show the call and the definition when both are in scope.
+- The Actions summary now includes locations, explanations and fixes beyond the first 12 findings in the PR comment. A notice identifies truncated summaries.
+
 ## 0.10.0 (2026-12-13)
 
 - [PR reviews](examples/pr-review/) list the check used on each path. The reader pages through changes, batches Git blobs and retries failed reads. Drafts and forks get automatic checks. Fork results appear in Actions.
