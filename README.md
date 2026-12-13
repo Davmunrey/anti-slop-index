@@ -17,7 +17,7 @@
 
 ## Review with your team
 
-[Try the console](https://davmunrey.github.io/anti-slop-index/console/) · [Download ZIP](https://github.com/Davmunrey/anti-slop-index/archive/refs/heads/main.zip) · [Run with Python](examples/console/) · [Docker Compose](examples/console/container.md)
+[Try the console](https://davmunrey.github.io/anti-slop-index/console/) · [Homebrew](examples/console/#install-with-homebrew) · [Download ZIP](https://github.com/Davmunrey/anti-slop-index/archive/refs/heads/main.zip) · [Run with Python](examples/console/) · [Docker Compose](examples/console/container.md)
 
 With Node 18+, Git and Python 3.9+, run the console from GitHub in a trusted directory.
 
@@ -27,7 +27,7 @@ npx --yes github:Davmunrey/anti-slop-index#v0.12.0 start
 
 Or run `python3 -m scorer.console start` from the extracted folder. Save the owner key and open [your local console](http://127.0.0.1:8787). Compare proposals, record decisions and track recurring findings. Give each team separate access keys and a retention period. The demo uses a sample history. Your server starts empty.
 
-[Measure model usage with Trazum](examples/console/trazum.md) · [Daily project star counts](research/star-history/)
+[Measure model usage with Trazum](examples/console/trazum.md) · [Repository trends](https://davmunrey.github.io/anti-slop-index/trends/) · [Star history](research/star-history/)
 
 ## See a review
 

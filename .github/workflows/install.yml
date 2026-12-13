@@ -1,0 +1,38 @@
+name: Install from Homebrew and GitHub
+
+on:
+  pull_request:
+    paths: ['Formula/*.rb', '.github/workflows/install.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    name: Homebrew and npx on macOS
+    runs-on: macos-latest
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install and test the proposed tap with its pinned source
+        run: |
+          set -euo pipefail
+          tap="$RUNNER_TEMP/tap"
+          git init -q "$tap"
+          cp -R Formula "$tap/"
+          git -C "$tap" add Formula
+          git -C "$tap" -c user.email=ci@example.invalid -c user.name=ci commit -qm 'Test tap'
+          brew tap davmunrey/anti-slop "file://$tap"
+          brew install davmunrey/anti-slop/anti-slop
+          brew test davmunrey/anti-slop/anti-slop
+      - name: Check GitHub npx installation outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.12.0 console --help | grep -q 'start'

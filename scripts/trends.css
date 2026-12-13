@@ -1,0 +1,42 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+.tracker{padding:clamp(1.05rem,3vw,2.1rem);font-variant-numeric:tabular-nums}
+.tracker .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem 1.15rem}
+.filters label{font-size:.875rem;line-height:1.4;font-weight:580}
+.field{display:block;width:100%;margin-top:.28rem}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1.55rem 0 1.2rem}
+#count{font-size:1.025rem;font-weight:640}
+#source,.details,.headings,summary small,.method p{color:var(--label-2)}
+#source{font-size:.89rem;margin-top:.25rem}
+.headings,summary{display:grid;grid-template-columns:2.7fr repeat(4,1fr);align-items:center;gap:.5rem;
+text-align:right;padding:.95rem 0}
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover b{color:var(--blue)}
+summary small{display:block;font-size:.81rem}
+summary b{font-weight:620;letter-spacing:-.02em}
+.headings{font-size:.86rem;border-top:2px solid var(--label)}
+.headings span:first-child,summary .name{text-align:left;overflow-wrap:anywhere}
+.name b::before{content:'▸ ';color:var(--blue)}
+[open] .name b::before{content:'▾ '}
+details,.details p{border-top:1px solid var(--rule)}
+.details{max-width:52rem;padding:.2rem 0 1.35rem}
+.details p{padding-top:.75rem}
+.details a{display:inline-block;margin-top:.7rem;overflow-wrap:anywhere}
+.details ul{display:flex;flex-wrap:wrap;gap:.65rem 1.25rem;font-size:.9rem;padding:0;list-style:none}
+.delta{font-weight:640}
+.negative{color:var(--red-text)}
+.positive{color:var(--blue)}
+.method{max-width:48rem;margin:2.2rem auto}
+.method h2{font-size:1.28rem}
+@media(max-width:740px){
+.tracker .filters{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.7rem}
+.headings,summary{grid-template-columns:repeat(4,1fr);gap:.5rem .3rem;text-align:right;font-size:.89rem}
+summary .name{grid-column:1/-1;font-size:1rem}
+.headings span:first-child{display:none}
+.headings span:nth-child(2),summary .name+span{text-align:left}
+}
+@media(max-width:490px){
+.tracker .filters label:nth-child(-n+2){grid-column:1/-1}
+.headings,summary{font-size:.82rem}
+.tracker .field{font-size:1rem;padding-inline:.35rem}
+}

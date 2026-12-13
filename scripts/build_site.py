@@ -36,6 +36,7 @@ import compare_page  # noqa: E402
 import review_page  # noqa: E402
 import examples  # noqa: E402
 import skill_picker  # noqa: E402
+import trends_page  # noqa: E402
 
 CONSOLE_ROOT = ROOT
 DOCS = ROOT / "docs"
@@ -520,7 +521,7 @@ def build() -> str:
 <a class="text-action" href="{REPO_URL}/tree/main/examples/pr-review/#compare-by-pr-number-in-github-actions">Compare two PRs</a>
 </div>
 <p class="terms">Free and open source. No key required. <a href="{REPO_URL}/blob/main/examples/pr-review/models.md">Use your own model</a></p>
-<p class="terms"><a href="console/">Try the team console</a> · <a href="{REPO_URL}/tree/main/examples/console/">Self-host</a> · <a href="{REPO_URL}/archive/refs/heads/main.zip">Download ZIP</a></p>
+<p class="terms"><a href="console/">Try the team console</a> · <a href="{REPO_URL}/tree/main/examples/console/">Self-host</a> · <a href="{REPO_URL}/archive/refs/heads/main.zip">Download ZIP</a> · <a href="trends/">Repo trends</a></p>
 </section>
 {examples.checkout()}
 </div>
@@ -567,7 +568,7 @@ def directory():
     page = page.replace("</head>", alternate + "\n</head>", 1)
     lead = intro("Explore the", "index.", f'Search {facts["entries"]} entries across {facts["areas"]} areas. '
                  'Save your picks and share a shortlist.')
-    follow = '<a class="text-action" href="../feed.xml">Follow new entries via RSS</a>'
+    follow = '<a class="text-action" href="../feed.xml">Follow new entries via RSS</a> · <a class="text-action" href="../trends/">Repository trends</a>'
     return page + lead.replace("</header>", follow + "</header>") + f"""
 <section class="index paper" id="index" aria-label="Repository directory">
 <form class="tools" id="tools" hidden autocomplete="off" role="search" aria-label="Index">
@@ -672,6 +673,7 @@ def stale_files() -> dict:
     """Files in docs/ that differ from what the builder would write, with the wanted bytes."""
     wanted = {DOCS / "index.html": build().encode("utf-8"), DOCS / ".nojekyll": b"",
               DOCS / "feed.xml": feed(entry for _, entry in load_entries()),
+              DOCS / "trends" / "index.html": trends_page.build().encode("utf-8"),
               DOCS / "console" / "index.html": console_demo().encode("utf-8"),
               DOCS / "directory" / "index.html": directory().encode("utf-8"),
               DOCS / "skills" / "index.html": skills().encode("utf-8"),
