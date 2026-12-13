@@ -2,7 +2,7 @@
 
 For automatic change explanations, copy [review.yml](../../.github/workflows/review.yml) into `.github/workflows/review.yml` on your default branch. The file pins both jobs to the same reviewed scanner. Your repository must allow GitHub Actions and grant the listed permissions. To compare two open proposals, [install the separate manual workflow](#compare-by-pr-number-in-github-actions).
 
-For the shorter setup, use the [anti-slop.yml](anti-slop.yml) template. It calls the same workflow through the v0.13.1 release.
+For the shorter setup, use the [anti-slop.yml](anti-slop.yml) template. It calls the version packaged with v0.13.1. Use the workflow on this branch for the newer assertion checks and case results.
 
 Open a PR or push a change. Drafts get a review too. On a branch in the same repository, the bot updates one comment. For a fork or a Dependabot push, the automatic check runs with read access and reports in the Actions summary. GitHub may ask a maintainer to approve the run. The PR author, a collaborator or a maintainer can ask for a fresh comment on either kind of PR by posting this line in the conversation.
 
@@ -28,8 +28,8 @@ Expand **File coverage** to see the first 40 paths. The comment shows up to 12 f
 
 | Files | Check | What to check yourself |
 | --- | --- | --- |
-| Python | Ruff plus [resolved calls](#check-a-call-across-files) across the reviewed files | Behavior, types and dynamic imports |
-| JavaScript, TypeScript | Oxlint on the entire source file | Behavior, types and project conventions |
+| Python | Ruff, [resolved calls](#check-a-call-across-files) and [selected assertions](assertion-evidence.md) | Other behavior, types and dynamic imports |
+| JavaScript, TypeScript | Oxlint and [explicit fee examples](conditional-pricing.md) for supported expressions | Other behavior, types and project conventions |
 | JSON, JSONL, TOML | Parsing, including duplicate JSON keys. TOML gets basic checks on Python 3.9 and 3.10 | Required fields and schema |
 | YAML and CFF | Basic layout | Parse with your application and validate the schema |
 | HTML, XML, SVG | Selected HTML checks, XML parsing, SVG root and script tags | Rendering and interactions |
@@ -51,7 +51,7 @@ Use the current review workflow above. Put your expected results in [anti-slop.c
 To try the same check locally, start at the root of this repository in a clean virtual environment with npm available.
 
 ```sh
-python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@498d85531c5c9d95b3f64b01ac0d9fa851196f8d ruff==0.17.7 ast-grep-py==0.51.4
+python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@a662dac8f54b84c359cf7a9d66a30e2871ed220d ruff==0.17.7 ast-grep-py==0.51.4
 npm install --prefix "$VIRTUAL_ENV" --ignore-scripts --no-save oxlint@1.97.0
 export PATH="$VIRTUAL_ENV/node_modules/.bin:$PATH"
 export ANTI_SLOP_AST=1
