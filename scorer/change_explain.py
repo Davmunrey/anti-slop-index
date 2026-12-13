@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Describe evidence from one bounded unified diff. Never copy source into a review."""
+from collections import Counter
 from pathlib import PurePosixPath
 import re
 from typing import Optional
@@ -24,6 +25,57 @@ _MATH = {"+": "addition", "-": "subtraction", "*": "multiplication", "/": "divis
 _BOUNDARY = "Test one value below the threshold, one at it and one above it."
 _CALLERS = "Check existing calls against the new signature, including callers outside the diff."
 _ACTION = {"added": "Added", "removed": "Removed", "renamed": "Renamed", "copied": "Copied"}
+
+# Anchor each pattern at a statement. A call site is evidence of syntax, not execution.
+_VALUE = r"(?:(?:return|with)\s+|(?:(?:const|let|var)\s+)?[\w.$]+\s*=\s*)?(?:await\s+)?"
+_SQL_CALL = _VALUE + r"(?:cursor|cur|db|conn|connection|pool|client)\.(?:execute(?:many)?|query|run)\(\s*['\x22\x60]\s*"
+_SCHEMA = r"(?i:(?:CREATE|ALTER|DROP)\s+(?:UNIQUE\s+)?(?:TABLE|INDEX|VIEW)\b)"
+_WRITE = r"(?i:(?:INSERT\s+INTO|DELETE\s+FROM|UPDATE)\s+\S)"
+_ROLLBACK = "Apply the migration to a populated copy and verify rollback."
+_ROWS = "Check affected rows with two accounts and verify rollback on failure."
+_SQL = ((re.compile(_SCHEMA), "schema statement", _ROLLBACK),
+        (re.compile(_WRITE), "SQL write statement", _ROWS))
+
+
+def _operations(http, process, write, env, read):
+    return (
+        (re.compile(r"if\s*\(?\s*(?:not\s+|!\s*)?(?:(?:req|request)\.)?user\."
+                    r"(?:is_admin|isAdmin|is_authenticated|isAuthenticated|has_perm|hasPermission)\b"),
+         "access condition", "Test allowed, denied and signed-out requests separately."),
+        (re.compile(_VALUE + process), "subprocess call",
+         "Check the argument list and simulate a nonzero exit and a timeout."),
+        (re.compile(_SQL_CALL + _SCHEMA), "schema statement", _ROLLBACK),
+        (re.compile(_SQL_CALL + _WRITE), "SQL write statement", _ROWS),
+        (re.compile(_VALUE + http), "HTTP request call",
+         "Mock the destination, inspect the outgoing data and test a timeout."),
+        (re.compile(_VALUE + write), "file write call",
+         "Test an existing file and a read-only destination in a temporary directory."),
+        (re.compile(_VALUE + env), "environment lookup",
+         "Test missing and empty values and check that logs omit secrets."),
+        (re.compile(r"(?:return\s+\{|\{)?\s*['\x22](?i:authorization|x-api-key|x-goog-api-key|api-key)['\x22]\s*:"),
+         "authentication header field", "Check which destinations receive credentials and inspect redacted logs."),
+        (re.compile(_VALUE + read), "file read call",
+         "Test missing and oversized files and confirm which paths are allowed."),
+        (re.compile(r"['\x22][\w.-]+['\x22]\s*:\s*[\w.]+\(\s*['\x22]https?://"),
+         "lookup table URL", "Confirm each destination and which credentials it may receive."),
+    )
+
+
+_PY = _operations(
+    r"(?:(?:requests|httpx)\.(?:get|post|request|put|delete|patch|head)\(|urllib\.request\.urlopen\("
+    r"|(?:conn|connection)\.request\(['\x22](?:GET|POST|DELETE|PUT|PATCH)['\x22],)",
+    r"subprocess\.(?:run|Popen|call|check_call|check_output)\(",
+    r"(?:(?:[\w.]+|Path\([^()]{1,256}\))\.write_(?:text|bytes)\("
+    r"|open\([^,()]{1,256},\s*(?:mode\s*=\s*)?['\x22][wax][bt+]{0,2}['\x22])",
+    r"(?:os\.getenv\(|os\.environ(?:\.get\(|\[[^\]]{1,256}\](?!\s*=)))",
+    r"(?:[\w.]+\.read_(?:text|bytes)\(|(?:stream|file|handle)\.read\()")
+_JS = _operations(
+    r"(?:fetch|window\.fetch|axios\.(?:get|post|request|put|delete|patch|head))\(",
+    r"(?:child_process|childProcess)\.(?:exec|execFile|spawn)(?:Sync)?\(",
+    r"fs\.(?:promises\.)?(?:writeFile|appendFile)(?:Sync)?\(",
+    r"process\.env(?:\.\w+\b|\[[^\]]{1,256}\])(?!\s*=)",
+    r"fs\.(?:promises\.)?readFile(?:Sync)?\(")
+_BY_SUFFIX = {".py": _PY, **dict.fromkeys(".js .jsx .cjs .mjs .ts .tsx .mts .cts".split(), _JS)}
 
 
 def is_code(path: str) -> bool:
@@ -65,7 +117,7 @@ def _edits(lines):
                 old.append(row[1:].strip())
             elif row.startswith("+"):
                 value = row[1:].strip()
-                new.append(value)
+                new.append((value, line))
                 if (previous.startswith("-") and not prior.startswith(("-", "+"))
                         and (i + 1 == len(rows) or not rows[i + 1].startswith(("-", "+")))):
                     pairs.append((old[-1], value, line))
@@ -155,9 +207,11 @@ def explain(path: str, status: str, patch: Optional[str]) -> dict:
     if not changes:
         return fallback
     old, new, pairs, ranges = changes
-    code = status not in ("removed", "renamed") and is_code(path)
-    tests = category == "a test file"
-    result = _describe(fallback, code, tests, old, new, pairs)
+
+    def describe(before, after, edits):
+        return _describe(fallback, path, status, category, before, after, edits)
+
+    result = describe(old, new, pairs)
     result["hunks"] = len(ranges)
     if len(ranges) > 1:
         # Slice the validated edits at each hunk boundary, retaining original line numbers.
@@ -166,7 +220,7 @@ def explain(path: str, status: str, patch: Optional[str]) -> dict:
         for index, start in enumerate(ranges[:MAX_SECTIONS]):
             stop = ranges[index + 1] if index + 1 < len(ranges) else end
             old_start, new_start, i, j, k = start
-            section = _describe(fallback, code, tests, old[i:stop[2]], new[j:stop[3]], pairs[k:stop[4]])
+            section = describe(old[i:stop[2]], new[j:stop[3]], pairs[k:stop[4]])
             section.update(old_start=old_start, new_start=new_start)
             result["sections"].append(section)
         if len(ranges) > MAX_SECTIONS:
@@ -174,11 +228,40 @@ def explain(path: str, status: str, patch: Optional[str]) -> dict:
     return result
 
 
-def _describe(fallback, code, tests, old, new, pairs):
+def _operation(result, patterns, old, additions):
+    """Compare matching statements, ignoring exact moves and unchanged context."""
+    for pattern, label, check in patterns:
+        before = Counter(s for s in old if len(s) <= 1024 and pattern.match(s))
+        after = Counter(s for s, _ in additions if len(s) <= 1024 and pattern.match(s))
+        if before == after:
+            continue
+        added, removed = after - before, before - after
+        if added and removed:
+            summary = f"Edited lines with {label} syntax."
+        else:
+            count = sum((added or removed).values())
+            summary = f"{'Added' if added else 'Removed'} {count} {label}{'s' if count != 1 else ''}."
+        result.update(summary=summary, check=check)
+        line = next((number for text, number in additions if text in added), None)
+        if line:
+            result["line"] = line
+        return True
+    return False
+
+
+def _describe(fallback, path, status, category, old, additions, pairs):
+    new = [text for text, _ in additions]
     result = dict(fallback, added=len(new), removed=len(old))
-    if not code:
+    if status == "renamed":
         return result
-    if tests:
+    if path.endswith(".sql"):
+        _operation(result, _SQL, old, additions)
+        return result
+    if not is_code(path):
+        return result
+    if category == "a test file":
+        if status == "removed":
+            return result
         delta = sum(bool(_ASSERT.match(s)) for s in new) - sum(bool(_ASSERT.match(s)) for s in old)
         if delta:
             direction = "more" if delta > 0 else "fewer"
@@ -192,9 +275,16 @@ def _describe(fallback, code, tests, old, new, pairs):
             if line:
                 result["line"] = line
             return result
+    if _operation(result, _BY_SUFFIX.get(PurePosixPath(path).suffix, ()), old, additions):
+        return result
+    if status == "removed":
+        return result
     delta = sum(bool(_SIGNATURE.match(s)) for s in new) - sum(bool(_SIGNATURE.match(s)) for s in old)
     if delta:
         direction = "more" if delta > 0 else "fewer"
-        result.update(summary=f"The patch has {direction} function declarations.",
+        summary = f"The patch has {direction} function declarations."
+        if status == "added" and delta > 0:
+            summary = f"Added {delta} function declaration{'s' if delta != 1 else ''}."
+        result.update(summary=summary,
                       check="Verify affected callers and run the relevant tests.")
     return result
