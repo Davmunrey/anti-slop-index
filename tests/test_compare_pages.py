@@ -36,6 +36,11 @@ class ComparePages(unittest.TestCase):
         if "error" not in report:
             summary = console_reports.summarize(report)
             self.assertEqual(summary, console_reports.summarize(console_reports.for_upload(report)))
+            if page is None:
+                self.assertNotIn("page", summary)
+            else:
+                self.assertEqual(summary["page"], report["page"])
+                self.assertIsNot(summary["page"], report["page"])
         return report
 
     def test_tail_reveals_error_without_claiming_completeness(self):
@@ -85,6 +90,32 @@ class ComparePages(unittest.TestCase):
         self.assertTrue(self.cli(1, 0, against=LEFT)["identical_heads"])
         self.assertIn("Page 1 of 1", self.cli(1, 0, head=BASE, plain=True))
         self.assertEqual(self.cli(1, 0, head=BASE)["page"]["total"], 0)
+
+    @patch.object(verify_compare, "MAX_FILES", 2)
+    def test_console_rejects_pages_that_disagree_with_both_revisions(self):
+        for name in ("a.json", "b.json", "c.json"):
+            self.repo.put(LEFT, name)
+        self.repo.put(RIGHT, "c.json")
+        tail = self.cli(2, against=RIGHT)
+        self.assertEqual(tail["page"], dict(number=2, count=2, size=1, total=3))
+
+        def reject(report):
+            with self.assertRaisesRegex(ValueError, "Invalid or inconsistent"):
+                console_reports.for_upload(report)
+
+        for change in (dict(number=0), dict(number=3), dict(count=1), dict(size=2), dict(total=4, size=2),
+                       dict(extra="private"), dict(size=True), dict(count=2.0), dict(total=300001)):
+            reject(dict(tail, page=dict(tail["page"], **change)))
+        for page in (None, [], {}, {"number": 2}):
+            reject(dict(tail, page=page))
+        for skipped in (1, 3):
+            reject(dict(tail, left=dict(tail["left"], unscanned=skipped)))
+        for key in ("left", "right"):
+            reject(dict(tail, **{key: dict(tail[key], page=tail["page"])}))
+        reject(dict(tail["right"], page=tail["page"]))  # This side alone has no skipped paths.
+        same = self.cli(2, against=LEFT)
+        side = dict(same["left"], unscanned=1)
+        reject(dict(same, left=side, right=side))  # Count omitted paths on an identical revision once.
 
     @patch.object(verify_compare, "MAX_FILES", 2)
     @patch.object(verify, "check_python", return_value=[])

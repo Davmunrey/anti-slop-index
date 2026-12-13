@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
-const {spawn,execFileSync} = require('node:child_process');
+const {spawn,spawnSync,execFileSync} = require('node:child_process');
 const {once} = require('node:events');
 const {chromium} = require('playwright-core');
 const root = fs.mkdtempSync(path.join(os.tmpdir(),'review-console-'));
@@ -15,6 +15,31 @@ const args = ['-m','scorer.console'];
 const init = name => execFileSync('python3',[...args,'init',name],{env,encoding:'utf8'}).trim();
 const example = 'examples/console/shipping.json';
 const shippingFinding = 'LOGIC001 · line 5 · Base example 3';
+
+function pageReports() {
+  const cwd = fs.mkdtempSync(path.join(root,'repo-'));
+  const options = {cwd,encoding:'utf8',env:{PATH:process.env.PATH,PYTHONPATH:process.cwd(),GIT_CONFIG_NOSYSTEM:'1',HOME:cwd}};
+  const git = (...args)=>execFileSync('git',['-c','user.name=Test','-c','user.email=test@example.invalid',...args],options).trim();
+  git('init','--object-format=sha1','-q');
+  const commit = (...parents)=>git('commit-tree',git('write-tree'),'-m','Fixture',...parents);
+  const base = commit();
+  const tail = path.join(cwd,'tail.json');
+  fs.writeFileSync(tail,'{}');
+  git('add','tail.json');
+  const b = commit('-p',base);
+  for (let i=0;i<512;i++) fs.writeFileSync(path.join(cwd,'item'+i+'.json'),'{}');
+  fs.writeFileSync(tail,'{');
+  git('add','*.json');
+  const a = commit('-p',base);
+  return ['1','2'].map(number=>{
+    const result = spawnSync('python3',['-c','from scorer.web import code_main; raise SystemExit(code_main())',
+      'compare','--json','--base',base,'--head',a,'--against',b,'--page',number],options);
+    assert.equal(result.status,2,result.stderr);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.page.number,Number(number));
+    return report;
+  });
+}
 
 async function main() {
   const keys = [init('Shop'),init('Other team')];
@@ -146,6 +171,29 @@ async function main() {
     await click('Analytics');
     await checkChoices(2,2,4);
     await see('Excluded accepted pairs without a preferred side · 1');
+    const [first,last] = pageReports();
+    assert.equal(last.right.status,'passed');
+    await decide('shop/pages',first,'prefer_b');
+    await decide('shop/pages',last,'prefer_b');
+    await decide('shop/other',{...pair.right,page:{number:1,count:1,size:1,total:1}},'accepted');
+    await click('Reviews');
+    await click('Analytics');
+    await checkChoices(2,2,5);
+    await see('Excluded page choices · 2');
+    assert.equal(await p.locator('.stats .stat strong').first().innerText(),'9');
+    await label('Repository').selectOption('shop/pages');
+    await checkChoices(0,0,0);
+    assert.equal(await p.locator('.stats .stat strong').first().innerText(),'2');
+    await p.getByText('Excluded page choices · 2',{exact:true}).click();
+    await click('shop/pages · Repeated label · Page 2 of 2 · Preferred B');
+    await see('1 of 513 changed paths on this page.');
+    await see('json-invalid-syntax · line 1');
+    await see('Repeated label · Page 1 of 2');
+    await mobile();
+    await click('Reopen');
+    await see('Team decision · Open');
+    await click('Analytics');
+    await see('Excluded page choices · 1');
     await label('Repository').selectOption('shop/orders');
     await checkChoices(1,1,1);
     await p.getByText('Inspect 1 choice',{exact:true}).click();
