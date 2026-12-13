@@ -50,7 +50,10 @@ def _commit(revision):
 
 
 def _tree(oid):
-    raw = _git("ls-tree", "--full-tree", "-rzl", oid)
+    return _decode_tree(_git("ls-tree", "--full-tree", "-rzl", oid))
+
+
+def _decode_tree(raw):
     if len(raw.encode()) > 32 * 1024 * 1024 or raw.count("\0") > MAX_TREE or (raw and not raw.endswith("\0")):
         raise ValueError
     result = {}
