@@ -1,21 +1,22 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Exercise emitted tests only against hand-written fixtures in temporary directories."""
-from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
 import os
-from pathlib import Path
-from runpy import run_path
+import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from runpy import run_path
 from unittest.mock import patch
 
 from scorer import business, generate_tests
 
 
 def case(filename="shop/price.py", **kwargs):
-    return dict(dict(file=filename, function="total", args=[5000], expected=5000), **kwargs)
+    return {"file": filename, "function": "total", "args": [5000], "expected": 5000, **kwargs}
 
 
 class GeneratedTests(unittest.TestCase):
@@ -32,7 +33,7 @@ class GeneratedTests(unittest.TestCase):
         self.write(case())
 
     def write(self, *cases):
-        self.manifest.write_text(json.dumps(dict(version=1, cases=cases)), encoding="utf-8")
+        self.manifest.write_text(json.dumps({"version": 1, "cases": cases}), encoding="utf-8")
 
     def cli(self, *args, status=0):
         with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
@@ -89,6 +90,45 @@ class GeneratedTests(unittest.TestCase):
         self.target.write_text("def total(n): return n\n", encoding="utf-8")
         self.assertEqual(self.run_suite(2), ["test_case_01", "test_case_02"])
 
+    def test_keyword_arguments_keep_the_manifest_order(self):
+        self.target.write_text("def total(**values): return list(values.values())\n", encoding="utf-8")
+        for expected, failures in (([5000, 10], []), ([10, 5000], ["test_case_01"])):
+            self.write(case(args=[], kwargs={"subtotal": 5000, "discount": 10}, expected=expected))
+            self.assertEqual(self.run_suite(1), failures)
+
+    def test_invoice_uses_the_project_root_only_when_requested(self):
+        self.write(*(case("invoice.py", function="invoice", args=[n], expected=amount)
+                     for n, amount in ((4999, 5398), (5000, 5000), (5001, 5001))))
+        Path("invoice.py").write_text("from shipping import free\n"
+                                      "def invoice(n): return n if free(n) else n + 399\n", encoding="utf-8")
+        shipping = Path("shipping.py")
+        shipping.write_text("def free(n): return n >= 5000\n", encoding="utf-8")
+
+        def replay(*options):
+            suite = Path("suite.py")
+            suite.write_text(self.cli("invoice.py", *options), encoding="utf-8")
+            cls = run_path(str(suite))["ContractTests"]
+            results = unittest.TestResult()
+            # Simulate an isolated runner with no project imports already loaded.
+            with patch.dict(sys.modules), patch.object(sys, "path", []) as original:
+                sys.modules.pop("shipping", None)
+                unittest.defaultTestLoader.loadTestsFromTestCase(cls).run(results)
+                self.assertIs(sys.path, original)
+                self.assertEqual(sys.path, [])
+            return results
+
+        self.assertIn("ModuleNotFoundError", replay().errors[0][1])
+        correct = replay("--project-imports")
+        self.assertEqual(correct.testsRun, 3)
+        self.assertTrue(correct.wasSuccessful())
+        shipping.write_text("def free(n): return n > 5000\n", encoding="utf-8")
+        broken = replay("--project-imports")
+        self.assertEqual(broken.testsRun, 3)
+        self.assertEqual(broken.errors, [])
+        self.assertEqual([test.id().split(".")[-1] for test, _ in broken.failures], ["test_case_02"])
+        shipping.unlink()
+        self.assertIn("ModuleNotFoundError", replay("--project-imports").errors[0][1])
+
     def test_javascript_and_typescript_emit_runnable_module_tests(self):
         for ext in ("js", "ts"):
             filename = "shop/prices." + ext
@@ -102,6 +142,7 @@ class GeneratedTests(unittest.TestCase):
             self.assertEqual(output.count('test("Contract case '), 3)
             self.assertIn("fn(...[4999])", output)
             self.assertIn(" : actual, false)", output)
+            self.cli(filename, "--project-imports", status=2)
 
     def test_unsafe_paths_and_manifest_fields_cannot_become_code(self):
         for name in ("", "file.ts#x", "z.js?x.js", "test/../other.js", "a//b.js", "/x.py", "C:/file.py",
