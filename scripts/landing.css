@@ -1,13 +1,4 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-.opening{display:grid;grid-template-columns:1fr 1.07fr;align-items:center;gap:clamp(2rem,5vw,5rem);
-padding:clamp(2.5rem,7svh,6rem) 0 clamp(3rem,8svh,6.5rem)}
-.intro h1{font-size:clamp(3.6rem,7.7vw,6.4rem);letter-spacing:-.06em;line-height:.96;word-spacing:.018em;font-weight:680}
-.intro .inked svg{width:120%;height:102%;top:-1%;bottom:auto}
-.intro .inked path{stroke-width:6}
-.intro p{max-width:24em;margin-top:1.65rem;color:var(--label-2);text-wrap:pretty;
-font-size:clamp(1.0625rem,1.55vw,1.3rem);line-height:1.45;letter-spacing:-.02em}
-.intro .terms{font-size:.9rem;letter-spacing:-.01em;margin-top:1rem;max-width:none}
-.intro .terms a{white-space:nowrap}
 .paths,.install{display:flex;align-items:stretch;gap:.65rem 1.35rem;flex-wrap:wrap;margin-top:1.65rem}
 .checkout{padding:.75rem clamp(1.4rem,2.7vw,2.5rem) .6rem}
 .example-source{display:flex;align-items:center;justify-content:space-between;font-size:.92rem;font-weight:600;
@@ -15,7 +6,7 @@ padding-bottom:.65rem;border-bottom:1px solid var(--rule)}
 .example-source a,.reproduce{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 .example-source a{font:.87rem var(--mono)}
 .example-source a:hover,.reproduce:hover{text-decoration:underline}
-.checkout h2,.editing h2{font:500 clamp(2rem,3.2vw,2.9rem)/1.12 var(--serif);letter-spacing:-.045em}
+.checkout h2{font:500 clamp(2rem,3.2vw,2.9rem)/1.12 var(--serif);letter-spacing:-.045em}
 .checkout h2{margin:1.4rem 0 .45rem}
 .checkout>p,.editing>p{color:var(--label-2);font-size:1.04rem;line-height:1.42;text-wrap:pretty}
 .checkout fieldset{border:0;min-width:0;margin:1.3rem 0 .25rem;padding:0}
@@ -118,23 +109,92 @@ html:has(#preview[open]){overflow:hidden}
 @media(prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference){
 #preview::backdrop{backdrop-filter:blur(8px)}
 }
+/* The first review and the guide index share the alignment of the printed proof. */
+.home{background:var(--paper)}
+.home .mast{border-bottom:1px solid var(--rule)}
+.home .pitch{padding:clamp(1.7rem,4.2vh,3.2rem) 0;gap:1.35rem}
+.home .pitch h1{font-size:clamp(2.85rem,4.85vw,4.25rem);line-height:1.06;font-weight:680;letter-spacing:-.064em}
+.pitch .inked svg{bottom:-.17em;height:.45em;width:116%}
+.pitch .inked path{stroke-width:5.8}
+.home .pitch p{margin-top:1.25rem;font-size:clamp(1rem,1.31vw,1.13rem);line-height:1.48}
+.pitch .paths{align-items:center;margin:0;gap:1.05rem}
+.home :is(.action,.secondary,.command){border-radius:.5rem;min-height:3rem;padding:.68rem 1.15rem;font-size:.95rem;gap:.55rem}
+.home .lab,.home .paper{border-radius:1rem}
+.home .lab{box-shadow:0 0 0 1px var(--rule),var(--soft-shadow)}
+.home .lab-heading h2{font-size:clamp(1.05rem,1.6vw,1.28rem)}
+.home .lab-caption{margin-top:.7rem}
+.home .lab-heading a,.home .lab-caption a{display:inline-flex;align-items:center;min-height:1.6rem}
+.home .lab-bar :is(button,#apply-rule),.home #run-check{min-height:2.45rem}
+.home #seats button{font-size:.77rem}
+.save{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.45rem 0 1.6rem}
+.save h2{font-size:1.27rem;letter-spacing:-.034em;margin:0 0 .25rem}
+.save p{color:var(--label-2);font-size:.97rem}
+.save strong{font-weight:600;color:var(--ink)}
+.after-fix,#playground.is-fixed+.save .before-fix{display:none}
+#playground.is-fixed+.save .after-fix{display:inline}
+#playground[hidden]+.save>div{display:none}
+.home .star{flex:none;padding-inline:1.4rem}
+.home .opening,.guides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(2rem,6.6vw,6.5rem);border-top:1px solid var(--rule);
+margin:0;padding:clamp(2.5rem,5vw,4.7rem) 0}
+.home .intro h2,.guides h2,.editing h2{font:650 clamp(2rem,3.2vw,2.85rem)/1.1 var(--text);letter-spacing:-.055em;text-wrap:balance}
+.home .intro>p:not(.terms),.guides>div>p{color:var(--label-2);font-size:1.1rem;line-height:1.55;max-width:28em;margin-top:1.2rem;text-wrap:pretty}
+.home .opening{align-items:center}
+.home .intro .terms{font-size:.95rem}
+.home .intro .paths{align-items:center;gap:.5rem 1.3rem}
+.local-tools{display:flex;flex-wrap:wrap;gap:0 1.15rem;margin-top:.85rem}
+.local-tools .text-action{padding-inline:0}
+#replay-state{display:block;color:var(--label-2);font-size:.92rem}
+#replay-state input{width:100%;min-height:44px;font:1rem var(--mono)}
+.guides h3{margin:0 0 1.15rem;font-size:1.28rem;letter-spacing:-.03em}
+.guides .replay{margin:.5rem 0;padding:1.1rem;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font-size:.92rem}
+.replay code{user-select:all;letter-spacing:0}
+.replay span{white-space:nowrap}
+.guides>div>.expected{font-size:.96rem;margin-top:.85rem}
+.expected code{color:var(--red-text);font-weight:600}
+.guides ul{list-style:none;padding:0;margin:0}
+.guides li{position:relative;padding:.92rem 2rem 1.08rem 0}
+.guides li:first-child{padding-top:0}
+.guides li:last-child{padding-bottom:0}
+.guides li+li{border-top:1px solid var(--rule)}
+.guides li a{font-size:1.12rem;font-weight:610;letter-spacing:-.025em;text-decoration:none}
+.guides li a::after{content:"";position:absolute;inset:0}
+.guides li a svg{position:absolute;right:0;top:1.22rem}
+.guides li:first-child a svg{top:.3rem}
+.guides li a:hover,.guides li a:focus-visible{text-decoration:underline}
+.guides li p{color:var(--label-2);font-size:.98rem;margin-top:.12rem;text-wrap:pretty}
+.more{display:flex;gap:.3rem 2rem;border-top:1px solid var(--rule);padding:.8rem 0;flex-wrap:wrap;justify-content:center}
+.more a{display:inline-flex;align-items:center;min-height:44px;font-size:.95rem}
+
+@media(max-width:69rem){
+.home .pitch{display:block}
+.home .pitch .paths{margin-top:1.2rem}
+.home .pitch h1{font-size:clamp(2.85rem,6.3vw,4.25rem)}
+}
 @media(max-width:61rem){
-.opening{grid-template-columns:minmax(0,1fr);max-width:36rem;margin:auto;gap:2rem;padding:2.5rem 0}
-.intro{text-align:center}
-.intro h1{font-size:4.85rem}
-.intro p{margin-inline:auto;text-wrap:balance;max-width:29em}
-.paths{justify-content:center}
+.home .opening,.guides{grid-template-columns:minmax(0,1fr);max-width:38rem;margin:auto;gap:2rem;padding:2.5rem 0}
+.home .intro .terms{justify-content:flex-start}
 .checkout{padding-inline:1.8rem}
 }
 @media(max-width:46rem){
-.opening{padding:clamp(1.5rem,4svh,2.5rem) 0 2rem;gap:1.5rem}
-.intro h1{font-size:clamp(2.25rem,11.5vw,4.8rem)}
-.intro p{margin:1rem auto 0;max-width:23em}
-.intro .terms{font-size:.83rem;margin-top:.55rem}
-.intro .terms a{display:block;width:fit-content;margin:.15rem auto 0}
-.paths{margin-top:1.1rem;gap:0 .9rem}
-.paths a{font-size:.9rem;gap:.35rem;padding-inline:.1rem}
-.paths .action{padding-inline:1rem;min-height:46px}
+.home .pitch{padding:1.5rem 0 1.75rem}
+.home .pitch h1{font-size:clamp(1.55rem,8.4vw,3.5rem);letter-spacing:-.061em}
+.home .pitch p{margin-top:.87rem;font-size:1rem;text-wrap:pretty}
+.home .pitch .paths,.home .intro .paths{gap:.35rem .8rem;margin-top:1rem}
+.home .pitch .paths :is(a,button),.home .intro .paths a{font-size:.87rem}
+.home .pitch .paths .primary,.home .intro .paths .action{padding-inline:.8rem;min-height:44px}
+.home .lab-heading{margin-bottom:.55rem;gap:.12rem .5rem}
+.home .lab-heading a{font-size:.8rem}
+.home .lab-caption{gap:.25rem}
+.home .ide,.home #lab-tests{font-size:clamp(.75rem,3.2vw,.91rem)}
+.home .seat-key{font-size:.76rem}
+.home .save{align-items:flex-start;flex-direction:column;padding:1rem 0 1.5rem}
+.home .opening,.guides{gap:1.5rem;padding:2rem 0}
+.home .intro>p:not(.terms),.guides>div>p{font-size:1rem;margin-top:.7rem}
+.home .intro .terms,.more{gap:0 1rem}
+.home .intro .terms a{font-size:.88rem}
+.guides li p{font-size:.93rem}
+.guides li a{font-size:1.04rem}
+.more a{font-size:.88rem}
 .checkout{padding:.35rem min(1.2rem,5vw) .3rem}
 .example-source{padding-bottom:.25rem;font-size:.85rem}
 .example-source a{font-size:.8rem}
@@ -169,6 +229,12 @@ html:has(#preview[open]){overflow:hidden}
 #preview{width:100%;height:100dvh;border:0;border-radius:0;padding-top:env(safe-area-inset-top)}
 }
 @media(max-width:22rem){
+.home .pitch .paths{gap:.15rem .4rem}
+.home .pitch .paths :is(a,button){font-size:.8rem;gap:.3rem}
+.home .pitch .paths .primary{padding-inline:.56rem}
+.home .pitch .paths .text-action{padding-inline:0}
+.home .lab-tools button,.home #run-check{font-size:.76rem}
+
 .modes{width:100%;flex-wrap:wrap;justify-content:space-evenly}
 .toolbar{justify-content:center}
 }

@@ -1,46 +1,95 @@
 <!doctype html>
 <!--
-  Source of assets/social-preview.png (1280 x 640, the size GitHub asks for).
-  Render it with a browser at exactly that window size, for example:
-
-    chrome --headless --hide-scrollbars --force-device-scale-factor=1 \
-      --window-size=1280,640 --screenshot=assets/social-preview.png assets/social-preview.html
-
-  The picture is the same screenshot used in the README. See BRAND.md for the capture steps.
+  Render this file in Chromium in light mode at 1280 × 640 CSS pixels and 1×.
+  Capture the viewport as assets/social-preview.png, then run python3 scripts/build_site.py.
+  The seat map is a detail from the README screenshot with an illustrated lens over C4.
+  See BRAND.md for the original capture.
+  The change and its correction are in examples/booking/pair.json.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Anti-Slop Index social card</title>
+<title>Anti-Slop Index · Review a booking change</title>
 <style>
+:root {
+  --ink: #16181d;
+  --red: #c4260f;
+  --blue: #1f49b6;
+  --rule: #d9dbdf;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
 body {
   box-sizing: border-box;
   width: 1280px;
   height: 640px;
   margin: 0;
-  padding: 17px 62px;
-  color: #16181d;
-  background: #f6f6f8;
+  padding: 0 64px;
+  background: white;
+  color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
 }
-.name { display: flex; align-items: center; gap: 16px; height: 50px; margin-bottom: 8px; }
-.name svg { width: 54px; height: 54px; margin-top: -10px; }
-h1 { margin: 0; font-size: 41px; font-weight: 680; letter-spacing: -.05em; }
-p { margin: 0 0 0 auto; color: #495062; font-size: 29px; letter-spacing: -.025em; }
-img { display: block; width: 1156px; height: auto; margin: auto; }
+header, main, footer { display: flex; align-items: center; justify-content: space-between; }
+header { height: 114px; border-bottom: 2px solid var(--rule); font-size: 32px; }
+strong {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 46px;
+  letter-spacing: -.055em;
+}
+strong img { width: 60px; margin-top: -6px; }
+main { height: 414px; }
+h1 { margin: 0 0 42px -4px; font-size: 85px; line-height: 1.02; letter-spacing: -.045em; }
+code { display: block; position: relative; font: 700 46px/1.26 var(--mono); letter-spacing: -.04em; }
+code svg { position: absolute; width: 288px; height: 84px; left: 47px; bottom: 14px; }
+ins { display: block; color: var(--blue); text-decoration: none; }
+del { display: block; position: relative; text-decoration: none; }
+del span { color: var(--red); }
+figure {
+  flex: 0 0 534px;
+  height: 298px;
+  margin: 0;
+  overflow: hidden;
+  position: relative;
+}
+figure img { position: absolute; width: 1433.44px; left: -808px; top: -178px; }
+.lens { position: absolute; width: 132px; left: 172px; top: 145px; }
+footer { height: 108px; border-top: 2px solid var(--rule); font-size: 35px; }
+samp { font: 700 33px/1 var(--mono); color: var(--red); letter-spacing: -.03em; }
+a { color: var(--blue); font-weight: 700; text-underline-offset: 7px; text-decoration-thickness: 2px; letter-spacing: -.045em; }
 </style>
 </head>
 <body>
-<div class="card">
-  <div class="name">
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <rect x="3" y="36" width="38" height="18" rx="1.5" fill="#16181d"/>
-      <path d="M1 45H36C48 45 56 36 56 25C56 15 44 13 43 23C42 32 50 37 60 33" fill="none" stroke="#e5321b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+<header>
+  <strong><img src="mark.svg" alt="">Anti-Slop Index</strong>
+  Open-source code review
+</header>
+<main>
+  <section>
+    <h1>Can you book<br>seat C4 twice?</h1>
+    <code><del><span>−</span> if sold:<svg viewBox="0 0 288 84" aria-hidden="true">
+      <path d="M6 67 Q106 64 205 58 C245 56 260 40 256 21 C253 4 232 6 231 22 C230 37 248 47 278 33"
+            fill="none" stroke="#e5321b" stroke-width="7" stroke-linecap="round"/>
+    </svg></del><ins>+ if sold or held:</ins></code>
+  </section>
+  <figure>
+    <img src="booking-review.png" alt="The change would let a second customer book any of four held seats. C4 is selected.">
+    <svg class="lens" viewBox="0 0 168 168" aria-hidden="true">
+      <path d="M92 93L144 145" fill="none" stroke="#fff" stroke-width="31" stroke-linecap="round"/>
+      <path d="M92 93L144 145" fill="none" stroke="#16181d" stroke-width="22" stroke-linecap="round"/>
+      <path d="M112 108L146 142" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="60" cy="60" r="56" fill="white" stroke="#16181d" stroke-width="7"/>
+      <circle cx="60" cy="60" r="46" fill="#c4260f"/>
+      <text x="60" y="78" text-anchor="middle" fill="#fff" font-size="50" font-weight="700">C4</text>
     </svg>
-    <h1>Anti-Slop Index</h1>
-    <p>Review AI-generated code before you merge</p>
-  </div>
-  <img src="booking-review.png" alt="The change would let a second customer book a held seat. The terminal reports LOGIC001 and the preview shows the four seats at risk.">
-</div>
+  </figure>
+</main>
+<footer>
+  <samp>LOGIC001</samp>
+  <span>C4 is on hold. Expected 409, got 201.</span>
+  <a href="https://davmunrey.github.io/anti-slop-index/#playground">Try the demo</a>
+</footer>
 </body>
 </html>
