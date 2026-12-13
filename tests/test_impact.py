@@ -177,3 +177,34 @@ class Impact(unittest.TestCase):
             report = self.cli("--page", "2", "--against", OTHER, expected=2)
             self.assertEqual(report["left"]["impact"]["traces"],
                              [[dict(file="b.js"), dict(file="use.js", line=1)]])
+
+    def test_commonjs_prefix_links_direct_and_destructured_imports(self):
+        self.put("src/rate.js", "throw Error('must not run');", (HEAD,))
+        self.put("src/cart.cjs", "#!/usr/bin/env node\n'use strict';\nconst fs = require('node:fs');\n"
+                                 "const {\n price: fee, total,\n} = require('./rate');\nif(require.main === module) run();")
+        self.put("main.js", "// entry\nrequire('./src/cart.cjs')\n")
+        graph = self.cli()["impact"]
+        first = [dict(file="src/rate.js"), dict(file="src/cart.cjs", line=4)]
+        self.assertEqual(graph["traces"], [first, first + [dict(file="main.js", line=2)]])
+        self.assertFalse(graph["limited"])
+        linked = ("sdk", "cost.cjs")
+        self.assertEqual(list(impact._javascript("a.cjs", "const price = require('@shop/cost')", {},
+                                                 links={"@shop/cost": linked})), [(1, linked)])
+
+    def test_commonjs_unsupported_or_shadowed_loader_is_uncertain(self):
+        for body in [
+            "require(name);", "require('./' + name);", "const {x = 0} = require('./x.js');",
+            "const require = loader; require('./x.js');", "const {x: require} = require('./x.js');",
+            "require('./x.js'); function require() {}", "require('./x.js'); const require = loader;",
+            r"require('./x.js'); function requ\u0069re() {}", "module.require('./x.js');",
+            "const fake = `require('./x.js')`;", "require('/x.js');", "require('./missing.js');",
+            "require('./other');", "require('./x');",
+        ]:
+            with self.subTest(body=body):
+                refs = list(impact._javascript("a.cjs", body, {"x.js", "x.ts", "other.cjs"}))
+                self.assertEqual([target for _, target in refs], [None])
+        self.assertEqual(list(impact._javascript("a.mjs", "require('./x.js');", {"x.js"})), [(1, None)])
+        late = "require('./x.js');\nimport(name);"
+        self.assertEqual(list(impact._javascript("a.cjs", late, {"x.js"})), [(1, "x.js"), (2, None)])
+        with patch.object(impact, "MAX_REFERENCES", 1):
+            self.assertEqual(list(impact._javascript("a.cjs", "require('./x.js');" * 2, {"x.js"})), [(1, None)])
