@@ -240,7 +240,8 @@ def main(mode):
         budget = ReadBudget()
         report = scan(budget.get, number, read_large=budget.raw, read_many=read_texts, calls=budget.calls,
                       with_context=True, expected=event_head(), deadline=time.monotonic() + 40 * 60)
-        body = render(report, number, os.environ["GITHUB_REPOSITORY"])
+        question = os.environ.get("REVIEW_QUESTION") if os.environ.get("GITHUB_EVENT_NAME") == "issue_comment" else None
+        body = render(report, number, os.environ["GITHUB_REPOSITORY"], question=question)
         write_summary(report)
         # JSON keeps even unusual filenames on one line in the runner output file.
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
