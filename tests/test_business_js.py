@@ -56,6 +56,46 @@ class BusinessJS(unittest.TestCase):
                 self.assertIs(type(value), type(expected))
         self.assertIs(predict("const f = (b: boolean): boolean => b", "f", [False])[0], False)
 
+    def test_conditional_precedence_and_nesting(self):
+        samples = {
+            "x + 1 >= 6 === true ? 3 * 2 : 1": 6,
+            "1 + (x < 5 ? 2 : 3) * 2": 7,
+            "x < 5 ? 1 : x < 6 ? 2 : 3": 2,
+            "x > 0 ? x < 4 ? 1 : 2 : 3": 2,
+            "(x < 0 ? false : x > 3) ? -x : +x": -5,
+            "x > 2 ? x === 5 : false": True,
+            "x !== 5 ? true : x < 1": False,
+        }
+        for expression, expected in samples.items():
+            with self.subTest(expression=expression):
+                value = predict("const f = x => " + expression, "f", [5], typed=False)[0]
+                self.assertEqual(value, expected)
+                self.assertIs(type(value), type(expected))
+        typed = "const fee = (free: boolean): number => free ? 0 : 399"
+        self.assertEqual(predict(typed, "fee", [False])[0], 399)
+        with self.assertRaises(ValueError):
+            predict(typed.replace("0", "true"), "fee", [True])
+
+    def test_only_selected_arm_performs_arithmetic(self):
+        prefix = "const other = n => n > 0 ? 1 / n : 0; const f = x => "
+        for expression in ("x === 0 ? 7 : -(1 / x)",
+                           "x > 0 ? 1 + (1 % x) : 7",
+                           "x > 0 ? 1 / x > 1 ? 2 : 3 : 7",
+                           "x === 0 ? 7 : 9007199254740991 * 2"):
+            with self.subTest(expression=expression):
+                self.assertEqual(predict(prefix + expression, "f", [0])[0], 7)
+        with self.assertRaises(ValueError):
+            predict(prefix + "x === 0 ? 1 / x : 0", "f", [0])
+
+    def test_conditional_requires_boolean_and_parses_both_arms_within_limits(self):
+        for expression in ("x ? 1 : 2", "0 ? 1 : 2", "x + 1 ? 1 : 2", "true ? 1", "true ? 1 :",
+                           "false ? : 2", "false ? 1 + : 2", "true ? 1 : (x + 2", "true ? 1 : 2 : 3",
+                           "true ? 1 : private_name", "false ? x(2) : 0", "true ? 1 : x.hidden",
+                           "true ? 1 : 9007199254740992", "true ? 1 : " * 33 + "2"):
+            with self.subTest(expression=expression), self.assertRaises(ValueError) as error:
+                predict("const f = x => " + expression, "f", [1])
+            self.assertNotIn("private_name", str(error.exception))
+
     def test_unsupported_syntax_does_not_guess_or_quote_the_source(self):
         for text in (
                 "", "const", "const f = x", "const f = () =>", "const 5 = x => 0",
