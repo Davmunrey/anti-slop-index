@@ -28,6 +28,8 @@ class Workflow(unittest.TestCase):
         pins = re.findall(r"ref: ([0-9a-f]{40})\n", FLOW)
         self.assertEqual(len(pins), 2)
         self.assertEqual(pins[0], pins[1])
+        guide = (Path(__file__).resolve().parents[1] / "examples/pr-review/README.md").read_text(encoding="utf-8")
+        self.assertIn(f"git+https://github.com/Davmunrey/anti-slop-index@{pins[0]} ", guide)
         self.assertEqual(FLOW.count("repository: Davmunrey/anti-slop-index"), 2)
         self.assertEqual(FLOW.count("persist-credentials: false"), 2)
         self.assertEqual(len(re.findall(r"uses: actions/checkout@[a-f0-9]{40}", FLOW)), 2)
