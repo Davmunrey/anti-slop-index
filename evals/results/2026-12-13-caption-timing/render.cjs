@@ -99,7 +99,7 @@ function sheet(count) {
 }
 
 async function render(browser, out, file) {
-  const stem = path.basename(file, '.html');
+  const stem = path.basename(file).replace(/\.html(?:\.txt)?$/, '');
   const duration = lengths[stem.split('.')[0]];
   if (!duration) throw new Error('Unrecognized film name');
   const target = path.join(out, stem);

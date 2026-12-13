@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two keys, one bucket · Separate chaining</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--paper:#f8f6ed;--ink:#172e35;--blue:#174fa7;--red:#b6401b;--green:#00694e;--gold:#ffda69;--fade:#566965}
+body{margin:0;min-height:100vh;min-height:100dvh;background:#e6e5dc;display:grid;place-items:center;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+main{width:min(100vw,177.7778vh);width:min(100vw,177.7778dvh);aspect-ratio:16/9;position:relative;background:var(--paper);overflow:hidden}
+svg{display:block;width:100%;height:100%;fill:var(--ink);font-variant-numeric:tabular-nums}
+.mono,.label,.small,.formula,output{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+.label{font-size:19px;font-weight:700;letter-spacing:1.55px;fill:var(--fade)}
+.small{font-size:15px;letter-spacing:.6px;font-weight:700}
+.formula{font-size:38px;font-weight:600;letter-spacing:-1.6px}
+.route,.trace{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.trace{stroke:var(--green);stroke-width:7}
+.title{font-size:72px;letter-spacing:-3px;font-weight:700}
+.sub{font-size:30px;letter-spacing:-.3px}
+.num{font-family:Consolas,"Liberation Mono",monospace;font-size:37px;font-weight:700}
+.null{font-size:29px;font-family:Georgia,serif;fill:#637571}
+footer{display:flex;align-items:center;gap:1.7%;position:absolute;left:4.7%;right:5%;top:89%;bottom:1.8%}
+button{color:inherit;cursor:pointer;border:none;background:none;width:4.5%;aspect-ratio:1/1;display:grid;place-items:center;padding:1%}
+button:hover{background:#e2e5dd;border-radius:50%}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+input{flex:1;min-width:0;margin:0;height:60%;cursor:pointer;appearance:none;background:linear-gradient(to right,var(--ink) var(--progress,0%),#c9cebf var(--progress,0%)) 0 50% / 100% 4px no-repeat}
+input::-webkit-slider-thumb{appearance:none;width:min(1.05vw,1.87vh);height:min(1.05vw,1.87vh);border-radius:50%;background:var(--ink)}
+input::-moz-range-thumb{border:none;background:var(--ink);width:1vw;height:1vw;border-radius:50%}
+output{white-space:nowrap;font-size:min(1.38vw,2.45vh);font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<!--
+Three possible openings were a tour of the array, a failed search, and two
+different keys with the same remainder. The third lets the viewer predict
+the conflict, then watch the same pointers explain insertion and retrieval.
+The film is silent. Its twenty-second timeline can also be stepped or scrubbed.
+-->
+<main aria-label="Separate chaining in a hash table">
+<svg viewBox="0 0 1440 810" role="img" aria-labelledby="name description">
+<title id="name">Two keys, one bucket</title>
+<desc id="description">Keys 6 and 10 both leave remainder 2 when divided by 4. Bucket 2 points to the entry for key 6, Ada. Linking it to the entry for key 10, Lin, preserves both values. Looking up 10 compares 6 first, follows the link and returns Lin.</desc>
+<defs>
+ <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="15" refY="9" orient="auto"><path d="M0 0 17 9 0 18Z"/></marker>
+ <marker id="blue" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0 0 16 8 0 16Z" fill="#174fa7"/></marker>
+ <marker id="red" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0 0 16 8 0 16Z" fill="#b6401b"/></marker>
+ <pattern id="paper" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1" fill="#c6ccbd"/></pattern>
+</defs>
+<path d="M72 84H1368M72 712H1368" fill="none" stroke="#a4aea3" stroke-width="1.5"/>
+<g transform="translate(72 38)" fill="none" stroke="#172e35" stroke-width="3">
+ <rect x="0" y="0" width="18" height="18" fill="#ffda69"/><path d="M18 9H35"/><rect x="35" y="0" width="18" height="18"/>
+</g>
+<text x="146" y="55" class="label" style="fill:#172e35">HASH TABLES<tspan fill="#819088">  /  </tspan>SEPARATE CHAINING</text>
+<text x="1368" y="56" text-anchor="end" class="mono" font-weight="700" font-size="24">h(key) = key mod 4</text>
+<g id="copy">
+ <text class="title" id="headline" x="69" y="166">Two keys, one bucket.</text>
+ <text class="sub" id="explain" x="72" y="218">Divide each key by 4. The remainder tells us which bucket to use.</text>
+</g>
+<rect x="58" y="311" width="1324" height="376" fill="url(#paper)" opacity=".55"/>
+<g class="label">
+ <text x="72" y="287">HASH CALCULATION</text>
+ <text x="608" y="287" text-anchor="middle">BUCKETS</text>
+ <text id="aLabel" x="913" y="287" text-anchor="middle">STORED ENTRY</text>
+ <text id="bLabel" x="1248" y="287" text-anchor="middle" style="fill:#b6401b">NEW ENTRY</text>
+</g>
+<g id="oldHash">
+ <g transform="translate(72 365)">
+  <rect x="0" y="-35" width="80" height="70" rx="8" fill="#174fa7"/>
+  <text class="formula" text-anchor="middle" x="40" y="13" fill="white">6</text>
+  <text class="formula" x="105" y="13">mod 4 =</text>
+  <rect x="273" y="-35" width="70" height="70" rx="8" fill="#dae7ff"/>
+  <text class="formula" x="308" text-anchor="middle" y="13" fill="#174fa7">2</text>
+ </g>
+ <path class="route" stroke="#174fa7" d="M428 365H445Q466 365 466 386V473Q466 494 487 494H518" marker-end="url(#blue)"/>
+</g>
+<g id="newHash">
+ <g transform="translate(72 534)">
+  <rect x="0" y="-35" width="80" height="70" rx="8" fill="#b6401b"/>
+  <text class="formula" text-anchor="middle" x="40" y="13" fill="white">10</text>
+  <text class="formula" x="105" y="13">mod 4 =</text>
+  <rect x="273" y="-35" width="70" height="70" rx="8" fill="#fbe0d4"/>
+  <text class="formula" id="result" x="308" text-anchor="middle" y="13" fill="#b6401b">?</text>
+ </g>
+ <path class="route" id="redLine" stroke="#b6401b" d="M428 534H518" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+</g>
+<g transform="translate(532 314)">
+ <rect width="152" height="320" rx="9" fill="#fffef8" stroke="#172e35" stroke-width="3"/>
+ <rect id="bucket" x="1.5" y="160" width="149" height="80" fill="#ffda69"/>
+ <path d="M0 80H152M0 160H152M0 240H152M74 0V320" fill="none" stroke="#172e35" stroke-width="2.5"/>
+ <g text-anchor="middle" class="num">
+  <text x="37" y="53">0</text><text x="37" y="133">1</text><text x="37" y="213">2</text><text x="37" y="293">3</text>
+ </g>
+ <g text-anchor="middle" class="null"><text x="113" y="50">∅</text><text x="113" y="130">∅</text><text x="113" y="290">∅</text></g>
+ <circle cx="113" cy="200" r="8"/>
+</g>
+<rect id="both" x="525" y="467" width="166" height="94" rx="8" fill="none" stroke="#b6401b" stroke-width="4" opacity="0"/>
+<path class="route" stroke="#172e35" d="M645 514H782" marker-end="url(#head)"/>
+<g id="first" transform="translate(793 449)">
+ <rect width="240" height="130" rx="9" fill="#fffef8"/>
+ <path d="M9 0H76V130H9Q0 130 0 121V9Q0 0 9 0" fill="#174fa7"/>
+ <path d="M76 0V130M181 0V130" stroke="#172e35" stroke-width="2.5"/>
+ <rect width="240" height="130" rx="9" fill="none" stroke="#172e35" stroke-width="3"/>
+ <g text-anchor="middle">
+  <text class="small" x="38" y="34" fill="white">KEY</text>
+  <text class="small" x="128" y="34">VALUE</text>
+  <text class="small" x="210" y="34">NEXT</text>
+  <text class="num" x="38" y="93" fill="white" style="font-size:43px">6</text>
+  <text x="128" y="93" font-size="38" font-weight="700">Ada</text>
+  <text id="endA" class="null" x="210" y="90">∅</text>
+ </g>
+</g>
+<g id="second" transform="translate(1128 314)">
+ <rect width="240" height="130" rx="9" fill="#fffef8"/>
+ <path d="M9 0H76V130H9Q0 130 0 121V9Q0 0 9 0" fill="#b6401b"/>
+ <path d="M76 0V130M181 0V130" stroke="#172e35" stroke-width="2.5"/>
+ <rect width="240" height="130" rx="9" fill="none" stroke="#172e35" stroke-width="3"/>
+ <rect id="value" x="77.5" y="1.5" width="102" height="127" fill="#ffda69" opacity="0"/>
+ <g text-anchor="middle">
+  <text class="small" x="38" y="34" fill="white">KEY</text>
+  <text class="small" x="128" y="34">VALUE</text>
+  <text class="small" x="210" y="34">NEXT</text>
+  <text class="num" x="38" y="93" fill="white" style="font-size:43px">10</text>
+  <text x="128" y="93" font-size="38" font-weight="700">Lin</text>
+  <text class="null" x="210" y="90">∅</text>
+ </g>
+</g>
+<g id="connection" opacity="0">
+ <circle cx="1003" cy="529" r="8"/>
+ <path id="link" class="route" stroke="#172e35" d="M1003 529H1117" marker-end="url(#head)"/>
+</g>
+<g id="chain" opacity="0">
+ <path id="brace" d="M793 604V620H1368V604" stroke="#566965" stroke-width="2.5" fill="none"/>
+ <text class="label" x="1080" y="655" text-anchor="middle">ONE LINKED LIST</text>
+</g>
+<g id="search" opacity="0">
+ <path id="under" class="trace" d="M74 586H414" pathLength="1" stroke-dasharray="1"/>
+ <path id="toBucket" class="trace" d="M428 534H515" pathLength="1" stroke-dasharray="1"/>
+ <rect id="selected" x="525" y="467" width="166" height="94" rx="8" stroke="#00694e" stroke-width="4" fill="none"/>
+ <path id="toA" class="trace" d="M645 514H782" pathLength="1" stroke-dasharray="1"/>
+ <rect id="focusA" x="786" y="442" width="90" height="144" rx="12" stroke="#00694e" stroke-width="5" fill="none"/>
+ <path id="toB" class="trace" d="M1003 529H1117" pathLength="1" stroke-dasharray="1"/>
+ <rect id="focusB" x="1121" y="442" width="90" height="144" rx="12" stroke="#00694e" stroke-width="5" fill="none"/>
+ <g id="miss" text-anchor="middle" fill="#566965">
+  <text class="mono" x="913" y="638" font-size="30" font-weight="700">6 ≠ 10</text>
+  <text x="913" y="671" font-size="23">Follow next</text>
+ </g>
+ <g id="match" text-anchor="middle" fill="#00694e">
+  <text class="mono" x="1248" y="638" font-size="30" font-weight="700">10 = 10</text>
+  <text x="1248" y="671" font-size="23" font-weight="700">Return Lin</text>
+ </g>
+</g>
+</svg>
+<footer aria-label="Playback controls">
+<button id="toggle" aria-label="Pause" title="Pause (space)"><svg viewBox="0 0 30 30" aria-hidden="true"><path id="symbol" d="M6 4H12V26H6ZM18 4H24V26H18Z"/></svg></button>
+<input id="timeline" type="range" min="0" max="20" step=".01" value="0" aria-label="Time in seconds">
+<output id="clock" for="timeline">0:00 / 0:20</output>
+</footer>
+<p class="sr" id="summary" aria-live="polite"></p>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const set=(id,attr,v)=>$(id).setAttribute(attr,v);
+const alpha=(id,v)=>set(id,'opacity',v);
+const clamp=v=>Math.max(0,Math.min(1,v));
+const smooth=x=>x*x*(3-2*x);
+const settle=x=>1-Math.pow(1-x,3);
+const messages=[
+ [0,'Two keys, one bucket.','Divide each key by 4. The remainder tells us which bucket to use.'],
+ [3.1,'That’s a collision.','Both 6 and 10 hash to bucket 2, which already points to Ada’s entry.'],
+ [6.8,'Link the entries.','Keep Ada’s entry in place. Set its next pointer to Lin’s entry.'],
+ [11.25,'Look up key 10.','Hash the key again, then start at the first entry in bucket 2.'],
+ [14.2,'Check the keys.','6 doesn’t match 10, so follow the next pointer.'],
+ [16.95,'Key 10 returns Lin.','The keys share a bucket. Comparing them tells us which value to return.']
+];
+let time=0,playing=true,base=performance.now(),scene=-1,frame;
+const scrub=$('timeline');
+function draw(t){
+ time=Math.max(0,Math.min(t,20));
+ const ramp=(a,b)=>clamp((time-a)/(b-a));
+ const progress=(id,a,b)=>set(id,'stroke-dashoffset',1-ramp(a,b));
+ const which=messages.reduce((found,m,i)=>time>=m[0]?i:found,0);
+ if(which!==scene){
+  scene=which;
+  $('headline').textContent=messages[scene][1];
+  $('explain').textContent=messages[scene][2];
+  $('summary').textContent=messages[scene].slice(1).join(' ');
+ }
+ const intro=which?settle(ramp(messages[which][0],messages[which][0]+.31)):1;
+ set('copy','transform','translate(0 '+(9*(1-intro))+')');
+ const turn=ramp(.96,1.39);
+ $('result').textContent=turn<.5?'?':'2';
+ set('result','transform','translate(0 '+(turn<.5?-13*turn:13*(1-turn))+')');
+ alpha('result',Math.abs(1-2*turn));
+ progress('redLine',1.52,2.32);
+ set('redLine','marker-end',time>=2.31?'url(#red)':'none');
+ alpha('both',settle(ramp(2.28,2.55))*(1-ramp(6.75,7.06)));
+ const drop=smooth(ramp(7.43,8.48));
+ set('second','transform','translate(1128 '+(314+135*drop)+')');
+ set('bLabel','transform','translate(0 '+(135*drop)+')');
+ set('aLabel','transform','translate(0 '+(135*drop)+')');
+ $('aLabel').textContent=time>=8.52?'FIRST ENTRY':'STORED ENTRY';
+ $('bLabel').textContent=time>=9.67?'SECOND ENTRY':'NEW ENTRY';
+ alpha('endA',1-ramp(8.7,8.92));
+ alpha('connection',ramp(8.87,9.05));
+ set('link','d','M1003 529H'+(1003+114*smooth(ramp(9.03,9.72))));
+ set('link','marker-end',time>=9.13?'url(#head)':'none');
+ alpha('chain',ramp(9.78,10.05)*(1-ramp(11,11.23)));
+ alpha('oldHash',1-.65*ramp(11.25,11.66));
+ alpha('search',ramp(11.25,11.42));
+ progress('under',11.4,11.98);
+ progress('toBucket',12,12.41);
+ alpha('selected',ramp(12.32,12.53));
+ progress('toA',12.76,13.43);
+ alpha('focusA',ramp(13.45,13.63)*(1-ramp(15.17,15.53)));
+ alpha('miss',ramp(13.89,14.12));
+ progress('toB',15.47,16.18);
+ alpha('focusB',ramp(16.2,16.4));
+ alpha('match',ramp(16.48,16.74));
+ alpha('value',settle(ramp(16.95,17.41)));
+ scrub.value=time;
+ scrub.style.setProperty('--progress',time*5+'%');
+ $('clock').textContent='0:'+String(Math.floor(time)).padStart(2,'0')+' / 0:20';
+}
+function icon(){
+ const ended=time>=20;
+ const label=ended?'Replay':playing?'Pause':'Play';
+ set('toggle','aria-label',label);
+ $('toggle').title=label+' (space)';
+ set('symbol','d',ended?'M7 6A12 12 0 1 1 3 16H7A8 8 0 1 0 10 9L15 14H3V2Z':playing?'M6 4H12V26H6ZM18 4H24V26H18Z':'M6 3L26 15 6 27Z');
+}
+function animate(now){
+ draw((now-base)/1000);
+ if(time>=20){playing=false;icon();return}
+ frame=requestAnimationFrame(animate);
+}
+function play(on){
+ cancelAnimationFrame(frame);
+ playing=on;
+ if(on){
+  if(time>=20)draw(0);
+  base=performance.now()-1000*time;
+  frame=requestAnimationFrame(animate);
+ }
+ icon();
+}
+$('toggle').onclick=()=>play(!playing);
+scrub.oninput=()=>{draw(+scrub.value);play(false)};
+document.addEventListener('keydown',e=>{
+ if(e.code==='Space'&&e.target!==$('toggle')){
+  e.preventDefault();if(!e.repeat)play(!playing);
+ }else if(e.target!==scrub&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
+  e.preventDefault();draw(time+(e.key==='ArrowRight'?1:-1));play(false);
+ }
+});
+let resume=false;
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){resume=playing;play(false)}
+ else if(resume){resume=false;play(true)}
+});
+draw(0);play(true);
+})();
+</script>
+</body>
+</html>

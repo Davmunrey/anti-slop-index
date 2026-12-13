@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hash tables · A collision with separate chaining</title>
+<!--
+Three possible sequences: replay a finished chain in reverse, compare two
+tables side by side, or follow one insertion through a lookup. The third
+keeps one bucket in view and tests whether its original key is still there.
+The film is silent. The arrows themselves mark each change in the links.
+From Anti-Slop Index by Davmunrey and contributors (https://github.com/Davmunrey/anti-slop-index), CC BY 4.0. Keep this line in copies and adaptations.
+-->
+<style>
+:root {color-scheme:light;--paper:#fbf8ef;--ink:#172e31;--green:#00675e;--red:#b64321;--gold:#ffdb78}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;background:#e6e3db;display:grid;place-items:center;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+main{position:relative;width:min(100vw,177.77778vh);width:min(100vw,177.77778dvh);aspect-ratio:16/9;background:var(--paper);overflow:hidden;container-type:inline-size}
+svg{display:block;width:100%;height:100%;fill:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.serif{font-family:Georgia,'Times New Roman',serif}
+.mono,.label{font-family:'Courier New',monospace;font-variant-numeric:tabular-nums}
+.label{font-size:23px;font-weight:bold;letter-spacing:2.5px}
+.small{font-size:22px;letter-spacing:1px}
+.math{font-size:46px;font-weight:600}
+.index{font-size:36px;font-weight:bold;text-anchor:middle}
+.empty{font-size:31px;fill:#73807c;text-anchor:middle}
+.wire{stroke:#172e31;fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.cardkey{fill:white;font-size:66px;font-weight:700;text-anchor:middle}
+.note{font-size:32px;font-weight:600}
+footer{position:absolute;inset:auto 4.8% 2.3%;height:6.7%;display:flex;align-items:center;gap:1.55cqw}
+button{color:inherit;cursor:pointer;background:none;border:0;padding:0;width:3.35cqw;height:3.35cqw;display:grid;place-items:center;border-radius:50%}
+button:hover{background:#e8e5db}
+button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+button svg{width:63%;height:63%}
+input{cursor:pointer;flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:transparent;height:100%;margin:0}
+input::-webkit-slider-runnable-track{height:.27cqw;background:linear-gradient(to right,var(--green) var(--progress),#cbd1c7 var(--progress))}
+input::-moz-range-track{height:.27cqw;background:linear-gradient(to right,var(--green) var(--progress),#cbd1c7 var(--progress))}
+input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;background:var(--green);height:1.03cqw;width:1.03cqw;border-radius:50%;margin-top:-.38cqw}
+input::-moz-range-thumb{background:var(--green);height:1.03cqw;width:1.03cqw;border-radius:50%;border:0}
+output{white-space:nowrap;font:bold 1.4cqw 'Courier New',monospace}
+</style>
+</head>
+<body>
+<main aria-label="Twenty-second animated explanation of separate chaining">
+<svg viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
+<title id="title">How separate chaining handles a hash collision</title>
+<desc id="description">Keys 7 and 12 both hash to bucket 2 using the remainder modulo 5. Bucket 2 starts with 7. A new node for 12 points to 7, and bucket 2 now points to 12. A search for 7 looks at 12 and follows its link to 7.</desc>
+<defs>
+ <g id="null"><text class="mono empty" x="735" y="12">null</text></g>
+ <g id="remaining"><text x="0" y="0" class="mono math" text-anchor="middle">mod 5 =</text></g>
+ <g id="edgeTip"><path d="M-23 -13 L0 0 L-23 13 Z"/></g>
+ <g id="card">
+   <rect width="202" height="114" rx="13"/>
+   <line x1="137" x2="137" y1="0" y2="114" stroke="#fff" stroke-opacity=".52" stroke-width="3"/>
+   <circle cx="170" cy="57" r="10" fill="white"/>
+ </g>
+</defs>
+<rect width="1600" height="900" fill="#fbf8ef"/>
+<g transform="translate(82 65)" fill="none" stroke="#00675e" stroke-width="5">
+ <rect x="0" y="-10" width="36" height="20" rx="10"/>
+ <rect x="23" y="-10" width="36" height="20" rx="10"/>
+</g>
+<text x="166" y="73" class="label" fill="#00675e">HASH TABLES</text>
+<text x="375" y="73" class="label" fill="#75837f">/</text>
+<text x="420" y="73" class="label">SEPARATE CHAINING</text>
+<text x="1518" y="73" text-anchor="end" class="label" id="step">01 / 04</text>
+<text id="headline" x="76" y="173" class="serif" font-size="86" letter-spacing="-2.5">Two keys, one bucket.</text>
+<text id="caption" x="82" y="236" font-size="37">For each key, divide by 5 and take the remainder.</text>
+<path d="M80 277 H1520 M80 796 H1520" stroke="#b3bcb3" stroke-width="2"/>
+<g class="label" fill="#465955">
+ <text x="82" y="344">HASH FUNCTION</text>
+ <text x="601" y="344">BUCKETS</text>
+ <text x="922" y="344">LINKED LIST</text>
+</g>
+<path d="M551 318 V753" stroke="#ced3ca" stroke-width="2"/>
+<g id="row7" transform="translate(82 470)">
+ <rect x="0" y="-44" width="100" height="88" rx="11" fill="#00675e"/>
+ <text x="50" y="19" font-size="54" font-weight="bold" text-anchor="middle" fill="white">7</text>
+ <use href="#remaining" x="230" y="15"/>
+ <g id="result7"><circle cx="385" r="42" fill="#ffdb78"/><text x="385" y="18" class="mono index" style="font-size:54px">2</text></g>
+</g>
+<g id="row12" transform="translate(82 640)">
+ <rect x="0" y="-44" width="100" height="88" rx="11" fill="#b64321"/>
+ <text x="50" y="19" font-size="54" font-weight="bold" text-anchor="middle" fill="white">12</text>
+ <use href="#remaining" x="230" y="15"/>
+ <g id="result12"><circle cx="385" r="42" fill="#ffdb78"/><text x="385" y="18" class="mono index" style="font-size:54px">2</text></g>
+</g>
+<g id="comparison" opacity="0">
+ <path d="M84 567 H501" stroke="#b3bcb3" stroke-width="2"/>
+ <text class="label" x="84" y="619">COMPARE KEYS</text>
+ <text id="test" class="mono" font-weight="bold" x="81" y="699" font-size="61" fill="#b64321">12 ≠ 7</text>
+</g>
+<path id="route7" d="M513 470 H532 Q560 470 560 498 V524 Q560 551 592 551" fill="none" stroke="#00675e" stroke-width="5" pathLength="1"/>
+<path id="route12" d="M513 640 H532 Q560 640 560 612 V594 Q560 567 592 567" fill="none" stroke="#b64321" stroke-width="5" pathLength="1"/>
+<g>
+ <rect x="600" y="379" width="224" height="360" rx="12" fill="#fffdf7" stroke="#7d918a" stroke-width="3"/>
+ <path d="M600 451 H824 M600 523 H824 M600 595 H824 M600 667 H824" stroke="#9eaaa3" stroke-width="2"/>
+ <rect x="600" y="523" width="224" height="72" fill="#ffdb78" stroke="#172e31" stroke-width="3"/>
+ <path d="M666 379 V739" stroke="#7d918a" stroke-width="2"/>
+ <g class="mono index">
+  <text x="633" y="427">0</text><text x="633" y="499">1</text>
+  <text x="633" y="571">2</text><text x="633" y="643">3</text><text x="633" y="715">4</text>
+ </g>
+ <use href="#null" y="415"/><use href="#null" y="487"/><use href="#null" y="631"/><use href="#null" y="703"/>
+ <circle cx="745" cy="559" r="11"/>
+ <rect id="focusBucket" x="593" y="516" width="238" height="86" fill="none" stroke="#b64321" stroke-width="4" rx="5" opacity="0"/>
+</g>
+<g id="headLink">
+ <path class="wire" id="headWire" d="M745 559 H1203"/>
+ <use id="headTip" href="#edgeTip" transform="translate(1220 559)"/>
+</g>
+<g id="nextLink" opacity="0">
+ <path class="wire" id="nextWire"/>
+ <use id="nextTip" href="#edgeTip"/>
+</g>
+<g id="end">
+ <path d="M1416 559 H1451" class="wire"/>
+ <use href="#edgeTip" transform="translate(1465 559) scale(.8)"/>
+ <text x="1475" y="569" class="mono" font-size="27" fill="#536763">null</text>
+</g>
+<g id="node7" transform="translate(1222 502)">
+ <rect id="ring7" x="-9" y="-9" width="220" height="132" rx="21" fill="none" stroke="#00675e" stroke-width="5" opacity="0"/>
+ <use href="#card" fill="#00675e"/>
+ <text x="69" y="80" class="cardkey">7</text>
+</g>
+<g id="node12" opacity="0" transform="translate(921 367)">
+ <rect id="ring12" x="-9" y="-9" width="220" height="132" rx="21" fill="none" stroke="#b64321" stroke-width="5" opacity="0"/>
+ <use href="#card" fill="#b64321"/>
+ <text x="69" y="80" class="cardkey">12</text>
+</g>
+<g id="found" opacity="0" fill="#00675e">
+ <path d="M1237 677 l11 11 22 -25" fill="none" stroke="#00675e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+ <text x="1284" y="688" class="note">Found 7</text>
+</g>
+<circle id="tracer" r="13" fill="#ffdb78" stroke="#172e31" stroke-width="4" opacity="0"/>
+</svg>
+<footer aria-label="Playback controls">
+<button id="toggle" type="button" aria-label="Pause" title="Play or pause (space)">
+ <svg viewBox="0 0 32 32" aria-hidden="true"><path id="symbol" d="M7 4h7v24H7zM18 4h7v24h-7z"/></svg>
+</button>
+<input id="timeline" type="range" min="0" max="20" step=".001" value="0" aria-label="Seek through animation">
+<output id="time" aria-live="off">0:00 / 0:20</output>
+<button id="replay" type="button" aria-label="Replay" title="Replay">
+ <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" d="M6 12a11 11 0 1 1 0 10M6 4v9h9"/></svg>
+</button>
+</footer>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const set=(id,attr,value)=>byId(id).setAttribute(attr,value);
+const show=(id,value)=>set(id,'opacity',+value);
+const move=(id,x,y)=>set(id,'transform','translate('+x+' '+y+')');
+const clamp=x=>Math.min(1,Math.max(0,x));
+const phase=(t,a,b)=>clamp((t-a)/(b-a));
+const smooth=x=>x*x*(3-2*x);
+const enter=x=>1-Math.pow(1-x,3);
+const lines=[
+ ['Two keys, one bucket.','For each key, divide by 5 and take the remainder.'],
+ ['That’s a collision.','Bucket 2 already points to the key 7.'],
+ ['Put 12 at the front.','Link 12 to 7, then point bucket 2 to 12.'],
+ ['Look up 7.','Hash 7 again and follow the links until a key matches.']
+];
+function route(id,p){
+ show(id,p>0);
+ set(id,'stroke-dasharray','1 1');
+ set(id,'stroke-dashoffset',1-p);
+}
+function connect(name,d,progress){
+ const path=byId(name+'Wire');
+ path.setAttribute('d',d);
+ const length=path.getTotalLength(), distance=progress*length;
+ const tip=path.getPointAtLength(distance),prev=path.getPointAtLength(Math.max(0,distance-2));
+ path.setAttribute('stroke-dasharray',Math.max(.01,distance-15)+' '+(length+1));
+ set(name+'Tip','transform','translate('+tip.x+' '+tip.y+') rotate('+(Math.atan2(tip.y-prev.y,tip.x-prev.x)*180/Math.PI)+')');
+ show(name+'Tip',clamp(distance/23));
+}
+let lastBeat=-1;
+function render(t){
+ const beat=t<4.6?0:t<8?1:t<14?2:3;
+ if(beat!==lastBeat){
+  byId('headline').textContent=lines[beat][0];
+  byId('caption').textContent=lines[beat][1];
+  byId('step').textContent='0'+(beat+1)+' / 04';
+  lastBeat=beat;
+ }
+ const looking=t>=14;
+ show('row12',1-phase(t,13.55,13.95));
+ const reveal=enter(phase(t,.68,1.08));
+ show('result12',reveal);
+ move('result12',0,14*(1-reveal));
+ show('result7',looking?enter(phase(t,14.18,14.65)):1);
+ const first=looking?phase(t,14.65,15.2):phase(t,1.12,1.84)*(1-phase(t,6.6,7.15));
+ route('route7',smooth(first));
+ route('route12',smooth(phase(t,1.75,2.52)*(1-phase(t,6.6,7.15))));
+ const hit=smooth(phase(t,2.5,2.86))*(1-phase(t,6.8,7.3));
+ show('focusBucket',looking?phase(t,15.13,15.3)*(1-phase(t,15.85,16.12)):hit);
+ set('focusBucket','stroke',looking?'#00675e':'#b64321');
+ show('ring7',looking?phase(t,17.74,17.96):phase(t,4.87,5.25)*(1-phase(t,6.58,7.04)));
+ const arrival=enter(phase(t,6.8,7.58));
+ const settle=smooth(phase(t,11.38,12.64));
+ const ny=424+135*settle-28*(1-arrival);
+ show('node12',arrival);
+ move('node12',921,ny-57);
+ const link=phase(t,8.48,9.43);
+ show('nextLink',link>0);
+ const targetY=559-24*(1-settle);
+ connect('next','M1091 '+ny+' C1179 '+ny+' 1156 '+targetY+' 1220 '+targetY,smooth(link));
+ const turn=smooth(phase(t,10.05,11.08));
+ const hx=1220-301*enter(turn), hy=559+(ny-559)*turn*turn;
+ const control=0.52*(hx-831);
+ connect('head','M745 559 H831 C'+(831+control)+' 559 '+(hx-control*.87)+' '+hy+' '+hx+' '+hy,1);
+ show('ring12',phase(t,15.93,16.12)*(1-phase(t,17,17.26)));
+ const active=t>=15.36&&t<15.98||t>=17.1&&t<17.82;
+ show('tracer',active);
+ if(active){
+  const firstLeg=t<16;
+  const path=byId(firstLeg?'headWire':'nextWire');
+  const p=path.getPointAtLength(path.getTotalLength()*smooth(firstLeg?phase(t,15.36,15.98):phase(t,17.1,17.82)));
+  move('tracer',p.x,p.y);
+ }
+ show('comparison',phase(t,15.94,16.12));
+ const match=t>=17.82;
+ byId('test').textContent=match?'7 = 7':'12 ≠ 7';
+ set('test','fill',match?'#00675e':'#b64321');
+ const success=enter(phase(t,17.84,18.16));
+ show('found',success);move('found',0,10*(1-success));
+ byId('timeline').value=t;
+ byId('timeline').style.setProperty('--progress',5*t+'%');
+ const label='0:'+String(Math.floor(t)).padStart(2,'0');
+ byId('time').textContent=label+' / 0:20';
+ set('timeline','aria-valuetext',label+' of 0:20');
+}
+let t=0,playing=true,base=performance.now(),frame;
+function icon(){
+ set('symbol','d',playing?'M7 4h7v24H7zM18 4h7v24h-7z':'M7 3L29 16L7 29Z');
+ set('toggle','aria-label',playing?'Pause':t>=20?'Replay':'Play');
+}
+function tick(now){
+ t=Math.min(20,Math.max(0,(now-base)/1000));
+ render(t);
+ if(t>=20){playing=false;icon();return}
+ frame=requestAnimationFrame(tick);
+}
+function play(on){
+ cancelAnimationFrame(frame);
+ if(on&&t>=20)t=0;
+ playing=on;base=performance.now()-1000*t;
+ render(t);icon();
+ if(on)frame=requestAnimationFrame(tick);
+}
+byId('toggle').onclick=()=>play(!playing);
+byId('replay').onclick=()=>{t=0;play(true)};
+let resume=false;
+byId('timeline').addEventListener('pointerdown',()=>{resume=playing;play(false)});
+byId('timeline').addEventListener('input',event=>{
+ t=Number(event.target.value);base=performance.now()-1000*t;render(t);icon();
+});
+window.addEventListener('pointerup',()=>{if(resume&&t<20)play(true);resume=false});
+window.addEventListener('keydown',event=>{
+ if(event.code==='Space'&&event.target.tagName!=='BUTTON'){event.preventDefault();play(!playing)}
+});
+play(true);
+</script>
+</body>
+</html>
