@@ -208,6 +208,28 @@ def _paths(report, left, right):
     return result
 
 
+def _page(report, sides):
+    """Reconcile the shared page with distinct paths and per-revision omissions."""
+    page = report["page"]
+    _require(type(page) is dict and set(page) == {"number", "count", "size", "total"})
+    limit = verify_compare.MAX_FILES
+    skipped = {side["head"]: side["unscanned"] for side in sides}
+    total = _count(page["total"], (1 + len(skipped)) * verify_compare.MAX_TREE)
+    count = max(1, (total + limit - 1) // limit)
+    _require(_count(page["count"], count, 1) == count)
+    number = _count(page["number"], count, 1)
+    size = _count(page["size"], limit)
+    _require(size == min(limit, total - (number - 1) * limit))
+    omitted = total - size
+    _require(not omitted or report["status"] == "incomplete")
+    shown = len({row["file"] for side in sides for row in side["files"]})
+    # A missing revision can hide paths on this page as well as on other pages.
+    unavailable = len(sides) == 2 and any("error" in report[k] for k in ("left", "right"))
+    _require(shown <= size and max(skipped.values()) <= omitted)
+    _require(unavailable or (shown == size and sum(skipped.values()) >= omitted))
+    return dict(number=number, count=count, size=size, total=total)
+
+
 def summarize(report: dict) -> dict:
     """Return one or two independently validated reviews without source, diagnostics or extra fields."""
     try:
@@ -218,6 +240,7 @@ def summarize(report: dict) -> dict:
             sides = [_side(report, base)]
             paths = {}
         else:
+            _require("page" not in report["left"] and "page" not in report["right"])
             sides = [_side(report[key], base) for key in ("left", "right")]
             paths = _paths(report, *sides)
             states = {side["status"] for side in sides}
@@ -226,7 +249,10 @@ def summarize(report: dict) -> dict:
             expected = next(state for state in _PRIORITY if state in states)
             limited = expected == "incomplete" or any(side["limited"] for side in sides)
             _require(report["status"] == expected and report["limited"] is limited and "error" not in report)
-        return dict(base=base, status=report["status"], limited=report["limited"], sides=sides, paths=paths)
+        summary = dict(base=base, status=report["status"], limited=report["limited"], sides=sides, paths=paths)
+        if "page" in report:
+            summary["page"] = _page(report, sides)
+        return summary
     except (AttributeError, KeyError, TypeError, ValueError):
         raise ValueError("Invalid or inconsistent local comparison report.") from None
 
@@ -260,8 +286,12 @@ def for_upload(report: dict) -> dict:
     """Send only validated comparison fields, retaining the existing import format."""
     safe = summarize(report)
     if len(safe["sides"]) == 1:
-        return _upload_side(report, safe["sides"][0])
-    left, right = safe["sides"]
-    return dict(base=safe["base"], status=safe["status"], limited=safe["limited"], paths=safe["paths"],
-                identical_heads=left["head"] == right["head"],
-                left=_upload_side(report["left"], left), right=_upload_side(report["right"], right))
+        data = _upload_side(report, safe["sides"][0])
+    else:
+        left, right = safe["sides"]
+        data = dict(base=safe["base"], status=safe["status"], limited=safe["limited"], paths=safe["paths"],
+                    identical_heads=left["head"] == right["head"],
+                    left=_upload_side(report["left"], left), right=_upload_side(report["right"], right))
+    if "page" in safe:
+        data["page"] = safe["page"]
+    return data

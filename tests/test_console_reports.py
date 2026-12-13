@@ -156,6 +156,10 @@ class ConsoleReports(unittest.TestCase):
         self.assertEqual([s["status"] for s in result["sides"]], ["findings", "incomplete"])
         self.assertEqual(result["status"], "incomplete")
         self.assertEqual(result["paths"]["unknown"], ["z.json"])
+        # A revision lost after planning the page can hide some of its scheduled paths.
+        report["page"] = dict(number=1, count=1, size=2, total=2)
+        upload = console_reports.for_upload(report)
+        self.assertEqual(console_reports.summarize(upload), dict(result, page=report["page"]))
         report["right"]["finding_count"] = 1
         self.reject(report)
 

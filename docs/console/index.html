@@ -183,6 +183,8 @@ const issues = side => side.files.flatMap(file => file.findings);
 const findings = row => uniqueSides(row.report).flatMap(issues);
 const hasGap = result => result.limited || result.status === 'incomplete';
 const partial = row => hasGap(row.report);
+const pageLabel = report => 'Page '+report.page.number+' of '+report.page.count;
+const pageTitle = row => row.label+(row.report.page ? ' · '+pageLabel(row.report) : '');
 const flagged = row => findings(row).length >= state.settings.threshold;
 const owner = () => state.role === 'owner';
 let token = '', busy = false, state, page = 'reviews', selected, days = 30, repo = '', mode = '', query = '';
@@ -336,7 +338,7 @@ function reviews() {
       if (repo && row.repo !== repo) return false;
       if (mode === 'flagged' && !flagged(row) || mode === 'partial' && !partial(row)
           || mode === 'pair' && row.report.sides.length !== 2 || Object.hasOwn(choices,mode) && row.decision !== mode) return false;
-      return !needle || [row.label,row.repo,row.report.base,...row.report.sides.flatMap(s=>[s.head,...s.files.map(f=>f.file)])]
+      return !needle || [pageTitle(row),row.repo,row.report.base,...row.report.sides.flatMap(s=>[s.head,...s.files.map(f=>f.file)])]
         .some(value=>value.toLowerCase().includes(needle));
     });
     list.replaceChildren();
@@ -346,7 +348,7 @@ function reviews() {
       const count = findings(row).length;
       const item = el('button',{'data-id':row.id,onclick:()=>choose(row)},
         el('span',{class:'meta'},row.repo, row.report.sides.length === 2 ? ' · Pair' : ''),
-        strong(row.label), el('span',{class:'meta'},choices[row.decision]+' · ',
+        strong(pageTitle(row)), el('span',{class:'meta'},choices[row.decision]+' · ',
           el('span',{class:flagged(row)?'problem':''},plural(count,'finding')),partial(row)?' · Partial':''));
       list.append(item);
     }
@@ -360,7 +362,8 @@ function reviews() {
 }
 function review(panel,row) {
   const report = row.report, sides = uniqueSides(report);
-  panel.append(el('h2',{},row.label),note(row.repo+' · '+clock(row.created)+' · Base '+short(report.base)));
+  panel.append(el('h2',{},pageTitle(row)),note(row.repo+' · '+clock(row.created)+' · Base '+short(report.base)));
+  if (report.page) panel.append(note(report.page.size+' of '+plural(report.page.total,'changed path')+' on this page.'));
   if (partial(row)) panel.append(text('Limited or incomplete checks. Inspect the original report before deciding.','problem'));
   if (report.sides.length === 2) {
     const paths = report.paths;
@@ -379,6 +382,7 @@ function review(panel,row) {
   panel.append(block(sides.length === 2 ? 'twins' : '',sides.map((side,i)=>proposal(side,report,i))));
   const decision = block('section',el('h3',{},'Team decision · '+choices[row.decision]),
     note((row.decided ? clock(row.decided)+' · ' : '')+'Recorded here only. GitHub stays unchanged.'));
+  if (report.page?.count > 1) decision.append(note('This decision applies only to this page. Check calls across pages separately.'));
   if (state.role !== 'viewer') {
     const actions = block('actions');
     const choose = sides.length === 2 ? {prefer_a:'Prefer A',prefer_b:'Prefer B'} : {accepted:'Accept'};
@@ -391,7 +395,7 @@ function review(panel,row) {
             !confirm('This selection has findings or gaps. Record your decision anyway?')) return;
         await api('decision',{id:row.id,decision:value});
         await refresh();
-        message('Decision saved for '+row.label+' · '+choices[value]);
+        message('Decision saved for '+pageTitle(row)+' · '+choices[value]);
       })));
     }
     if (owner() && !sample) actions.append(button('Delete',()=>run(async()=>{
@@ -523,11 +527,26 @@ function ranked(heading,counts,empty) {
   for (const [k,v] of items.slice(0,10)) box.append(block('line',mono(k),strong(v)));
   return box;
 }
+function choiceButton(row) {
+  return button(row.repo+' · '+pageTitle(row)+' · '+choices[row.decision],()=>{
+    mode = query = '';
+    selected = row.id;
+    render('reviews');
+    const detail = content.querySelector('article');
+    detail.tabIndex = -1;
+    detail.focus();
+    detail.scrollIntoView();
+  });
+}
 function selections(rows) {
   const box = block('section',el('h2',{},'Chosen proposals'));
-  const followUp = [];
+  const followUp = [], pages = [];
   let total = 0, hits = 0, gaps = 0, ambiguous = 0;
   for (const row of rows) {
+    if (row.report.page?.count > 1) {
+      if (['accepted','prefer_a','prefer_b'].includes(row.decision)) pages.push(block('line',choiceButton(row)));
+      continue;
+    }
     const sides = uniqueSides(row.report);
     let side;
     if (row.decision === 'accepted') {
@@ -543,15 +562,8 @@ function selections(rows) {
     if (count) hits++;
     if (gap) gaps++;
     if (count || gap) {
-      const open = button(row.repo+' · '+row.label+' · '+choices[row.decision]+' · '+short(side.head),()=>{
-        mode = query = '';
-        selected = row.id;
-        render('reviews');
-        const detail = content.querySelector('article');
-        detail.tabIndex = -1;
-        detail.focus();
-        detail.scrollIntoView();
-      });
+      const open = choiceButton(row);
+      open.append(' · '+short(side.head));
       followUp.push(block('line',open,el('span',{},plural(count,'finding')+(gap?' · Coverage gap':''))));
     }
   }
@@ -561,7 +573,9 @@ function selections(rows) {
       note('Each accepted revision or preferred side counts once. The two counts can overlap. '+
         'These local choices do not confirm a merge.'));
     if (followUp.length) box.append(el('details',{},el('summary',{},'Inspect '+plural(followUp.length,'choice')),followUp));
-  } else box.append(note('No accepted revision or preferred side in these reports.'));
+  } else if (!pages.length) box.append(note('No accepted revision or preferred side in these reports.'));
+  if (pages.length) box.append(el('details',{},el('summary',{},'Excluded page choices · '+pages.length),
+    note('Each page counts as one report. A decision on a single page covers only that page.'),pages));
   if (ambiguous) box.append(note('Excluded accepted pairs without a preferred side · '+ambiguous));
   return box;
 }
@@ -609,7 +623,7 @@ function analytics() {
       ranked('Reports by rule',rules,'No findings in these reports.'),
       ranked('Files with findings',files,'No files flagged.')),
     block('section',el('h2',{},'What to review next'),
-      text(pending.length ? 'Oldest open report · '+pending[pending.length-1].label+' · '+clock(pending[pending.length-1].created)
+      text(pending.length ? 'Oldest open report · '+pageTitle(pending[pending.length-1])+' · '+clock(pending[pending.length-1].created)
         : 'No decisions pending for this selection.'),
       text(limited ? plural(limited,'report')+' with limited or incomplete checks. Check the original diffs.' :
         'No coverage gaps reported in this selection.',limited?'problem':''),

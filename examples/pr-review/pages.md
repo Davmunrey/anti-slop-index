@@ -28,4 +28,10 @@ Omit `--against "$b"` on every page for a single proposal. Without `--page`, the
 - Each partial report returns `incomplete` and exit code 2, including the last page. Inspect findings on every page. An invalid page or an unreadable inventory also returns 2 with an error. Check the message before continuing.
 - Each invocation keeps the 2 MiB file and 32 MiB per-side read limits. Extra pages take extra work. Check calls and duplicates across page boundaries manually. Reading every page cannot establish that all related files were checked together.
 
-Keep the original JSON files. The team console stores a separate review for each distinct summary and does not combine pages. Use a label such as `Checkout 2 of 4` to keep track. Avoid treating those entries as separate pull requests when interpreting team counts.
+## Track pages in the team console
+
+Keep the original JSON files. Import each page in the [team console](../console/) or use `slop-console push`. The queue shows the page number beside your label. Open a review to see how many paths the page covers. Check the base and proposal IDs before comparing pages.
+
+Each distinct page counts as a report. A decision applies only to its page. For example, choosing B on two pages adds two entries under **Excluded page choices** in **Analytics** and zero to the **Chosen proposals** totals. You can reopen either entry independently. A report marked **Page 1 of 1** counts like an ordinary review.
+
+Older summaries may lack page numbers. The console keeps their original decisions and counts. Check the original JSON to identify those pages before interpreting historical totals.
