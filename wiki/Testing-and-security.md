@@ -6,9 +6,15 @@ From a trusted [source checkout](https://github.com/Davmunrey/anti-slop-index/wi
 node tests/cloud.cjs
 ```
 
-Look for `passed` under **CLI**, **App** and **CRM** in the JSON. Compare with [cloud run 49108850297](https://github.com/Davmunrey/anti-slop-index/actions/runs/49108850297). On each operating system the CLI matched 12 pairs and rejected a bad correction. The signed App event exposed a duplicate key.
+Look for `passed` on each check. The CLI must reproduce 12 pairs and reject a bad correction. The signed App event should expose a duplicate key.
 
-**Why are 256 errors a passing result?** The [export test](https://github.com/Davmunrey/anti-slop-index/blob/main/tests/cloud.md) tries six functions on 640 inputs. Each OS compared 7,680 JavaScript and TypeScript predictions with 3,840 Node results. Two functions deliberately reject free accounts at the exact limit. The policy check expects 2 faulty functions × 64 limits × 2 languages = 256 findings. A different count needs investigation.
+**Why are 384 findings a passing result?** The [CRM export test](https://github.com/Davmunrey/anti-slop-index/blob/main/tests/cloud.md) compares 11,520 JavaScript and TypeScript predictions with 5,760 Node results. Three faulty functions reject free accounts at their exact limit. The policy check expects 3 faulty functions × 64 limits × 2 languages = 384 findings.
+
+The invoice test uses 2,688 synthetic orders. Three faulty implementations should flag 9, 45 and 671 orders respectively. Both correct implementations should flag none.
+
+## Compare with historical fixes
+
+Open a [Historical Python fixes run](https://github.com/Davmunrey/anti-slop-index/actions/workflows/historical-review.yml). Compare the original and corrected files that both reviewers checked. A green run means the comparison finished. The [frozen scoring method](https://github.com/Davmunrey/anti-slop-index/blob/main/evals/results/2026-12-13-review-trial/README.md#read-a-fresh-ci-result) can credit only two of the ten historical defects. Inspect coverage and alarms on fixes alongside the detection count.
 
 ## Check recovery after a burst
 
