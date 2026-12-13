@@ -111,6 +111,13 @@ async function test() {
   assert.equal(replay.matched, 1);
   assert.equal(replay.cases[0].check.original.findings[0].rule, 'LOGIC001');
   assert.equal(replay.cases[0].check.corrected.status, 'passed');
+  const template = cli('code', 'cases', '--template', '--id', 'discount-example');
+  const localPair = path.join(project, 'private-pair.json');
+  fs.writeFileSync(localPair, template);
+  const summary = cli('code', 'cases', '--replay', localPair, '--json');
+  assert.doesNotMatch(summary, /private-pair|sample\.py|subtotal|discount/);
+  assert.equal(JSON.parse(summary).scope, 'business-replay');
+  assert.equal(JSON.parse(summary).status, 'matched');
   assert.equal(cli('web', 'show'), fs.readFileSync(path.join(source, 'scorer/website.md'), 'utf8'));
   assert.equal(cli('code', 'show'), fs.readFileSync(path.join(source, 'scorer/coding.md'), 'utf8'));
   run(process.execPath, [bin, 'code', 'check'], 1);
