@@ -1,0 +1,57 @@
+name: Project milestones
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/milestones.yml]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: project-milestones
+  cancel-in-progress: false
+
+jobs:
+  organize:
+    if: github.repository == 'Davmunrey/anti-slop-index' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Create missing milestones and group only unassigned issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          gh api --paginate --slurp "$api/milestones?state=all&per_page=100" | jq 'add // []' > "$RUNNER_TEMP/existing.json"
+          group_issues() {
+            local title="$1" description="$2" item number state issue previous updated
+            shift 2
+            item=$(jq -c --arg name "$title" '[.[] | select(.title == $name)] | first // empty' "$RUNNER_TEMP/existing.json")
+            if [[ -z "$item" ]]; then
+              item=$(gh api --method POST "$api/milestones" -f title="$title" -f description="$description")
+            fi
+            number=$(jq -er '.number' <<< "$item")
+            state=$(jq -er '.state' <<< "$item")
+            [[ "$number" =~ ^[1-9][0-9]*$ ]]
+            echo "## [$title]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/milestone/$number) ($state)" >> "$GITHUB_STEP_SUMMARY"
+            echo "Milestone $number ($state) $title"
+            if [[ "$state" != open ]]; then return 0; fi
+            for issue in "$@"; do
+              previous=$(gh api "$api/issues/$issue" --jq 'if .pull_request then "pr" else (.milestone.number // "none") end')
+              if [[ "$previous" == none ]]; then
+                updated=$(gh api --method PATCH "$api/issues/$issue" -F milestone="$number" --jq .milestone.number)
+                [[ "$updated" == "$number" ]]
+                previous="$updated"
+              fi
+              echo "Issue $issue -> $previous"
+              echo "- [#$issue]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/$issue) → $previous" >> "$GITHUB_STEP_SUMMARY"
+            done
+          }
+          group_issues 'Review and adoption' 'Track the reviewer roadmap and verify first use on real desktop and mobile browsers.' 31 14
+          group_issues 'Independent evaluation' 'Publish blind human comparisons and reproducible runs in fresh model sessions.' 9 10
+          group_issues 'Writing across languages' 'Review rules with native speakers, extend language coverage and test requested length.' 11 52 61
+          group_issues 'Images and video' 'Grade rendered drawings and caption timing against criteria fixed before generation.' 58 65 66
