@@ -40,6 +40,8 @@ for row in dependents(graph, "sdk:src/pricing.py"):
 
 The version 1 JSON records the commit for each checkout. Its `nodes` are regular Python, JavaScript and TypeScript files. Each edge runs from the importer (`source`) to the imported file (`target`) and gives a one-based `line`. Paths and commit IDs can identify private projects. Check them before sharing the file.
 
+The `fenced_examples` list names archived chart replies under `evals/results/` that contain a single Python code block. The reader checks the syntax and keeps these samples outside the module graph. A link that tries to import one leaves a gap for its caller. An invalid sample or a fenced block in ordinary project code still produces a parse error.
+
 ## Check the limits
 
 - Exit 0 means the scan finished with `status` set to `complete`. It uses the [static import rules](impact.md#what-the-scan-can-miss). It ignores unbound external packages. A missing edge cannot establish that a change is safe.

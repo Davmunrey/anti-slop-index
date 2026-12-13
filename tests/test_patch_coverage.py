@@ -56,14 +56,50 @@ class PatchCoverage(unittest.TestCase):
         self.assertIn('"new.py"  L3, L6', output)
         self.assertNotIn("L1", output)
         self.assertNotIn("b.js", output)
+        self.assertIn("Changed Python files in the report  2/2", output)
+        self.assertIn("Untracked files counted from report entries only  1", output)
+
+    def test_only_changed_exclusions_and_unlisted_lines_are_counted(self):
+        # A multiline expression can have just one entry in coverage.py.
+        out = self.compare({"a.py": {3, 5, 11, 13, 14, 15}, "b.py": {1}},
+                           {"a.py": row([1, 2, 8, 9, 15, 16, 17], [], [13, 14, 18]),
+                            "b.py": row([1], [], [1])})
+        self.assertIn("1/1 (100.0%)", out)
+        self.assertIn("Changed lines excluded from coverage  3", out)
+        self.assertIn("Tracked changes without a line entry in reported files  3", out)
+        self.assertNotIn("Untracked", out)
+
+    def test_untracked_files_only_count_reported_lines(self):
+        out = self.compare({"new.py": None}, {"new.py": row([3], [8], [5])})
+        self.assertIn("1/2 (50.0%)", out)
+        self.assertIn("Changed lines excluded from coverage  1", out)
+        self.assertNotIn("without a line entry", out)
+        self.assertIn("Untracked files counted from report entries only  1", out)
+
+    def test_rounding_never_claims_full_or_zero_coverage_for_a_mixed_result(self):
+        many = list(range(2, 2002))
+        for executed, missing, expected in ((many, [1], "2000/2001 (>99.9%)"),
+                                            ([1], many, "1/2001 (<0.1%)"),
+                                            ([], [1], "0/1 (0.0%)")):
+            with self.subTest(expected=expected):
+                out = self.compare({"a.py": None}, {"a.py": row(executed, missing)})
+                self.assertIn(expected, out)
+                self.assertIn("Uncovered", out)
 
     def test_unmeasured_files_make_the_result_incomplete_even_with_full_measured_coverage(self):
         output = self.compare({"ok.py": {2}, "new\n##[message].py": None}, {"ok.py": row([2], [])}, status=2)
         self.assertIn("Unmeasured", output)
         self.assertIn("Incomplete", output)
+        self.assertIn("Changed Python files in the report  1/2", output)
         self.assertIn("1/1", output)
         self.assertNotIn("##[", output)
         self.assertNotIn("new\n", output)
+
+    def test_no_python_changes_are_distinct_from_unmeasured_files(self):
+        out = self.compare({"new.js": None}, {})
+        self.assertIn("No changed Python files in scope", out)
+        self.assertIn("n/a", out)
+        self.assertNotIn("0/0", out)
 
     def test_zero_statements_is_not_a_perfect_score(self):
         out = self.compare({"notes.py": {1}}, {"notes.py": row([2], [4])})
@@ -78,6 +114,7 @@ class PatchCoverage(unittest.TestCase):
                            "--include", "src", "--include", "evals", "--exclude", "evals/runs")
         self.assertIn("1/2", out)
         self.assertIn("evals/b.py", out)
+        self.assertIn("Changed Python files in the report  2/2", out)
 
     def test_missing_and_malformed_reports_fail_without_echoing_content(self):
         with patch.object(slop_score, "_git", return_value=str(self.root)), \

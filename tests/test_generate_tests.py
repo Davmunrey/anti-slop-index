@@ -109,12 +109,14 @@ class GeneratedTests(unittest.TestCase):
             suite.write_text(self.cli("invoice.py", *options), encoding="utf-8")
             cls = run_path(str(suite))["ContractTests"]
             results = unittest.TestResult()
-            # Simulate an isolated runner with no project imports already loaded.
-            with patch.dict(sys.modules), patch.object(sys, "path", []) as original:
+            # Like -I, omit the project root but keep the standard library.
+            # Python 3.15 can import zipfile while formatting a missing-module error.
+            paths = [entry for entry in sys.path if entry and Path(entry).resolve() != Path.cwd()]
+            with patch.dict(sys.modules), patch.object(sys, "path", paths.copy()) as original:
                 sys.modules.pop("shipping", None)
                 unittest.defaultTestLoader.loadTestsFromTestCase(cls).run(results)
                 self.assertIs(sys.path, original)
-                self.assertEqual(sys.path, [])
+                self.assertEqual(sys.path, paths)
             return results
 
         self.assertIn("ModuleNotFoundError", replay().errors[0][1])
