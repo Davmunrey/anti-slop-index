@@ -168,13 +168,13 @@ class Compare(unittest.TestCase):
 
     def test_unavailable_old_bytes_keep_a_path_description(self):
         self.put(BASE, "one.json", b"x" * (verify_compare.review_diff.MAX_BLOB + 1))
-        self.put(BASE, "two.json", b"\xff")
+        binary = self.put(BASE, "two.json", b"\xff")
         self.put(BASE, "three.json", b"private_name", "120000")
         for path in ("one.json", "two.json", "three.json"):
-            self.put(HEAD, path, b"{}")
+            current = self.put(HEAD, path, b"{}")
         report = self.cli(0)
         self.assertEqual(report["status"], "passed")
-        self.assertEqual(len(self.read), 4)
+        self.assertEqual(self.read, [current, binary])
         for item in report["files"]:
             self.assertIn("configuration", item["change"]["summary"])
             self.assertNotIn("line", item["change"])
@@ -237,6 +237,26 @@ class Compare(unittest.TestCase):
         with patch.object(verify_compare, "MAX_BYTES", 2):
             self.assertEqual(self.cli(2)["incomplete_count"], 1)
         self.assertEqual(self.read, [oid])
+
+    def test_cached_blobs_still_charge_every_path_and_run_each_format_check(self):
+        oid = self.put(HEAD, "a.json", b"42")
+        self.put(HEAD, "b.png", b"42")
+        self.put(HEAD, "c.json", b"42")
+        with patch.object(verify_compare, "MAX_BYTES", 4):
+            report = self.cli(2)
+        first, second, third = report["files"]
+        self.assertEqual([item["status"] for item in report["files"]], ["passed", "findings", "incomplete"])
+        self.assertEqual((first["tool"], second["findings"][0]["rule"]), ("json", "asset-structure"))
+        self.assertIn("read budget", third["next_step"])
+        self.assertEqual(self.read, [oid])
+
+    def test_failed_verification_is_never_cached(self):
+        oid = self.put(HEAD, "a.json", b"42")
+        self.put(HEAD, "b.json", b"42")
+        self.blobs[oid] = "43"
+        report = self.cli(2)
+        self.assertEqual(report["incomplete_count"], 2)
+        self.assertEqual(self.read, [oid, oid])
 
     def test_report_lists_unparsed_neighbors_without_copying_source(self):
         for commit in (BASE, HEAD):
