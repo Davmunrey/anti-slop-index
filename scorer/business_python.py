@@ -219,9 +219,10 @@ def _run(fn, args, kwargs, invoke):
     return result
 
 
-def _local(tree, bindings, lines, root, args, kwargs):
+def _local(tree, bindings, lines, root, args, kwargs, imports):
     """Check the reachable definitions once, then evaluate only selected branches."""
     functions = _local_functions(tree, bindings)
+    targets = functions.keys() | imports.keys()
     checked = {}
 
     def prepare(fn, active):
@@ -232,13 +233,16 @@ def _local(tree, bindings, lines, root, args, kwargs):
         if len(checked) > _MAX_CALLS:  # Includes the entry point.
             raise ValueError
         checked[fn.name] = signature(fn.args)
-        for call in _validate(_body(fn), bindings, functions):
-            target = prepare(functions[call.func.id], active + (fn.name,))
+        for call in _validate(_body(fn), bindings, targets):
+            name = call.func.id
+            target = imports[name][0] if name in imports else prepare(functions[name], active + (fn.name,))
             if mismatch(target, len(call.args), tuple(k.arg for k in call.keywords)):
                 raise ValueError
         return checked[fn.name]
 
     def resolve(name, positional, named, line, column):
+        if name in imports:
+            return imports[name][1](positional, named, line, column)
         return _run(functions[name], positional, named, invoke)[0]
 
     prepare(root, ())
@@ -246,8 +250,8 @@ def _local(tree, bindings, lines, root, args, kwargs):
     return _run(root, args, kwargs, invoke)
 
 
-def predict(source: str, function: str, args: list, kwargs=None, resolver=None):
-    """Predict locally unless trusted analysis supplies its own call resolver."""
+def predict(source: str, function: str, args: list, kwargs=None, resolver=None, *, imports=None):
+    """Trusted snapshot analysis may supply verified import signatures and callbacks."""
     if kwargs is None:
         kwargs = {}
     try:
@@ -269,7 +273,7 @@ def predict(source: str, function: str, args: list, kwargs=None, resolver=None):
             raise ValueError
         lines = source.split("\n")
         if resolver is None:
-            value, expr = _local(tree, bindings, lines, fn, args, kwargs)
+            value, expr = _local(tree, bindings, lines, fn, args, kwargs, imports or {})
         else:
             _validate(_body(fn), bindings, _targets(tree, bindings, function))
             value, expr = _run(fn, args, kwargs, _resolve(lines, resolver))

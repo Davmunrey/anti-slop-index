@@ -168,6 +168,126 @@ class PullRequestContext(unittest.TestCase):
                 self.assertEqual(result["base_examples"], [{"case": 1, "result": "match"}])
                 self.assertEqual((report["status"], report["findings"]), ("passed", []))
 
+    def test_untouched_invoice_uses_the_changed_provider_without_executing_code(self):
+        client = "src/store/invoice.py"
+        source = (b"from .pricing import total as due\n"
+                  b"def invoice(amount):\n"
+                  b"    return amount + due(amount, threshold=5000)\n")
+        prices = b"def total(amount, *, threshold):\n    return 0 if amount >= threshold else 399\n"
+        cases = [dict(file=client, function="invoice", args=[n], expected=answer)
+                 for n, answer in ((4999, 5398), (5000, 5000), (5001, 5001))]
+        base = {MANIFEST: policy(*cases), client: source, PATH: prices}
+        head = {**base, PATH: prices.replace(b">=", b">")}
+        with patch("subprocess.Popen", side_effect=AssertionError), patch("socket.socket", side_effect=AssertionError):
+            result, (report,) = run(base, head, PATH)
+        self.assertEqual(result["examples"], 3)
+        self.assertEqual([item["result"] for item in result["base_examples"]], ["match", "mismatch", "match"])
+        finding, = report["findings"]
+        self.assertEqual((finding["rule"], finding["line"], finding["column"], finding["case"]),
+                         ("LOGIC001", 2, 12, 2))
+        self.assertEqual(finding["caller"], {"file": client, "line": 3, "column": 21})
+        for private in ("5000", "threshold", "5398", "due", "399"):
+            self.assertNotIn(private, str((result, report)))
+        corrected, (report,) = run(head, base, PATH)
+        self.assertEqual((corrected["examples"], report["status"]), (3, "passed"))
+        # Replacing the contract in this PR cannot hide the previous policy.
+        replacement = policy(dict(cases[1], expected=5399))
+        result, (report, _) = run(base, {**head, MANIFEST: replacement}, PATH, MANIFEST)
+        self.assertEqual((result["examples"], result["removed_examples"]), (4, 2))
+        self.assertEqual(report["findings"][0]["case"], 2)
+
+    def test_imported_provider_is_reached_through_local_invoice_helpers(self):
+        client, supplier = "invoice.py", "shipping.py"
+        source = (b"from shipping import free\n"
+                  b"def fee(n): return 0 if free(n) else 399\n"
+                  b"def invoice(n): return n + fee(n)\n")
+        prices = b"def free(n): return n >= 5000\n"
+        contract = policy({"file": client, "function": "invoice", "args": [5000], "expected": 5000})
+        base = {MANIFEST: contract, client: source, supplier: prices}
+        changed = prices.replace(b">=", b">")
+        for caller in [source, source.replace(b"n + fee(n)", b"n + due(n)") + b"def due(n): return fee(n)\n"]:
+            original = {**base, client: caller}
+            proposal = {**original, supplier: changed}
+            result, (report,) = run(original, proposal, supplier)
+            self.assertEqual(result["base_examples"], [{"case": 1, "result": "mismatch"}])
+            issue, = report["findings"]
+            self.assertEqual((issue["rule"], issue["line"]), ("LOGIC001", 1))
+            self.assertEqual(issue["caller"], {"file": client, "line": 2, "column": 25})
+            fixed, (report,) = run(proposal, original, supplier)
+            self.assertEqual(fixed["base_examples"], [{"case": 1, "result": "match"}])
+            self.assertEqual(report["status"], "passed")
+        # A helper which never receives a call from the contract is irrelevant.
+        untouched = {**base, client: source.replace(b"n + fee(n)", b"n")}
+        result, _ = run(untouched, {**untouched, supplier: changed}, supplier)
+        self.assertNotIn("base_examples", result)
+        for dubious in [source.replace(b"else 399", b"else invoice(n)"),
+                        source.replace(b"free(n)", b"free(n, n)"),
+                        source + b"def fee(n): return 0\n",
+                        source.replace(b"import free", b"import free as list").replace(b"free(n)", b"list(n)")]:
+            original = {**base, client: dubious}
+            result, (report,) = run(original, {**original, supplier: changed}, supplier)
+            self.assertEqual(result["base_examples"], [{"case": 1, "result": "unknown"}])
+            self.assertEqual((report["status"], report["findings"]), ("incomplete", []))
+
+    def test_direct_invoice_and_manifest_changes_can_use_unchanged_provider(self):
+        client = "checkout.py"
+        caller = b"from store.pricing import total\ndef bill(n): return total(n, 100)\n"
+        contract = policy(dict(file=client, function="bill", args=[1000], expected=900))
+        base = {client: caller, PATH: BAD}
+        result, (report,) = run(base, {**base, MANIFEST: contract}, MANIFEST)
+        self.assertEqual(result["examples"], 1)
+        self.assertEqual(report["findings"][0]["definition"]["file"], client)
+        base = {**base, MANIFEST: contract, PATH: OLD}
+        result, (report,) = run(base, {**base, client: caller.replace(b"100", b"120")}, client)
+        self.assertEqual((result["examples"], report["findings"][0]["line"]), (1, 2))
+        self.assertNotIn("caller", report["findings"][0])
+        mixed = (b"from store.pricing import total\ndef bill(n): return total(n, 1) + helper(n)\n"
+                 b"def helper(n): return n")
+        result, (report,) = run(base, {**base, client: mixed}, client)
+        self.assertEqual((result["examples"], report["findings"][0]["rule"]), (1, "LOGIC001"))
+        for invalid in [b"from .pricing import total\ndef bill(n): return total(n, 1)",
+                        b"from store.pricing import total\ndef bill(n): return",
+                        mixed + b"()",
+                        b"from store.pricing import total\ndef bill("]:
+            result, (report,) = run(base, {**base, client: invalid}, client)
+            self.assertEqual((result["examples"], report["status"]), (0, "incomplete"))
+
+    def test_imported_contracts_do_not_guess_a_provider_or_blame_existing_failures(self):
+        client = "checkout.py"
+        caller = b"from store.pricing import total\ndef bill(n): return total(n, 100)\n"
+        contract = policy(dict(file=client, function="bill", args=[1000], expected=900))
+        base = {client: caller, MANIFEST: contract, PATH: OLD}
+        for extra in [{"store/pricing.py": OLD}, {"src/store/pricing/__init__.py": b" " * 131073},
+                      {PATH: BAD}, {client: caller + b"def f(total): return total"},
+                      {client: caller + b"def other(): return 1\nsetup()"},
+                      {client: caller.replace(b"total(n, 100)", b"total(n, 50) + total(n, 50) - n")},
+                      {client: caller.replace(b"total(n, 100)", b"total(n, 100) + other(n)") +
+                       b"from fees import other\n"}]:
+            before = {**base, **extra}
+            result, (report,) = run(before, {**before, PATH: BAD + b"\n"}, PATH)
+            self.assertEqual(result["base_examples"], [{"case": 1, "result": "unknown"}])
+            self.assertEqual((report["status"], report["findings"]), ("incomplete", []))
+        for bad in (b"def total(", b"\0", b"@wrapper\ndef total(a,b): return 100",
+                    b"def total(a,b): return 100\nsetup()", b"def total(a,b): return 1 / 0",
+                    b"def total(a,b): return run(a)", b"x" * 131073):
+            result, (report,) = run(base, {**base, PATH: bad}, PATH)
+            self.assertEqual((result["examples"], report["status"]), (0, "incomplete"))
+        result, (report,) = run(base, {client: caller, MANIFEST: contract}, PATH)
+        self.assertIn("removed", result["error"])
+        self.assertEqual((report["status"], result["base_examples"][0]["result"]), ("removed", "unknown"))
+        # A newly added provider has no baseline. A caller changed on another
+        # page cannot be used to attribute the mismatch to this page either.
+        for before in [{client: caller, MANIFEST: contract}, {**base, client: caller + b"\n"}]:
+            result, (report,) = run(before, {**base, PATH: BAD}, PATH)
+            self.assertEqual((result["examples"], report["status"]), (0, "incomplete"))
+        for limit in ("MAX_FILES", "MAX_BYTES", "MAX_PARSE"):
+            with patch.object(context.business_imports, limit, 0):
+                result, (report,) = run(base, {**base, PATH: BAD}, PATH)
+            self.assertEqual((result["examples"], report["status"]), (0, "incomplete"))
+        result, _ = run(base, {**base, "other.py": b"pass"}, "other.py")
+        self.assertNotIn("base_examples", result)
+        self.assertEqual(result["examples"], 0)
+
     def test_changing_expectation_cannot_hide_a_base_failure(self):
         base = {MANIFEST: POLICY, PATH: OLD}
         head = {MANIFEST: policy(dict(CASE, expected=1100)), PATH: BAD}

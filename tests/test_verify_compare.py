@@ -61,6 +61,21 @@ class Compare(unittest.TestCase):
         self.assertNotIn("private_name", text)
         return text if plain else json.loads(text)
 
+    def test_changed_supplier_alone_breaks_an_unchanged_invoice_contract(self):
+        contract = {"version": 1, "cases": [{"file": "invoice.py", "function": "invoice",
+                                             "args": [5000], "expected": 5000}]}
+        for commit, comparison in ((BASE, ">="), (HEAD, ">")):
+            self.put(commit, business.MANIFEST, json.dumps(contract).encode())
+            self.put(commit, "invoice.py", b"from shipping import free\ndef invoice(n): return n if free(n) else n + 399")
+            self.put(commit, "shipping.py", f"def free(n):\n    return n {comparison} 5000".encode())
+        report = self.cli(1)
+        self.assertEqual(report["context"]["base_examples"], [{"case": 1, "result": "mismatch"}])
+        supplier, = report["files"]
+        self.assertEqual((supplier["file"], supplier["examples_checked"]), ("shipping.py", 1))
+        issue, = supplier["findings"]
+        self.assertEqual((issue["rule"], issue["line"], issue["caller"]["file"]), ("LOGIC001", 2, "invoice.py"))
+        self.assertNotIn("5000", json.dumps(report))
+
     def test_ref_resolution_and_empty_comparison(self):
         report = self.cli(0, BASE, HEAD)
         self.assertEqual((report["base"], report["head"], report["status"]), (BASE, HEAD, "unchanged"))
