@@ -5,7 +5,7 @@ Use the [website guide](../../scorer/website.md) for a build or redesign. Use th
 Install the commands with [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uv tool install git+https://github.com/Davmunrey/anti-slop-index@v0.14.0
+uv tool install git+https://github.com/Davmunrey/anti-slop-index@v0.14.1
 slop-web show
 slop-code show
 ```
@@ -62,7 +62,9 @@ python3 -m coverage json -o coverage.json
 slop-code coverage --base origin/main coverage.json
 ```
 
-The command intersects changed Python lines with executed and missing lines in the report. It prints each uncovered path and line number. Repeat `--include DIR` and `--exclude DIR` to match your measurement scope. Missing files make the review incomplete. An empty set of measured changes gives `n/a`. The command cannot detect a stale report. Coverage gaps are advisory. A measured review exits 0 and a missing file or invalid input exits 2.
+Read the file count first. A result of `2/3` means the report lacks one changed Python file. The line percentage covers only changed lines that the report marks as executed or missing. The command prints each uncovered path and line number. It counts exclusions separately, along with tracked changes that have no line entry, such as comments. For untracked files it can count only lines in the report.
+
+Repeat `--include DIR` and `--exclude DIR` to match your measurement scope. An empty set of measured changes gives `n/a`. The command cannot detect a stale report. Coverage gaps are advisory. A measured review exits 0 and a missing file or invalid input exits 2.
 
 This repository runs that command in the coverage job. The PR comment job does not run the proposed code or read its test artifacts.
 

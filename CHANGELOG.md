@@ -2,6 +2,15 @@
 
 Changes a reader of the index or a user of the skills would notice. Dates are year, month, day.
 
+## 0.14.1 (2026-12-13)
+
+- [Trace an invoice](examples/pr-review/python-invoices.md) through a call such as `shipping.free(total)`, including an alias for the imported module.
+- [Generate Python tests](examples/pr-review/generate-tests.md#test-a-python-import) with `--project-imports` to let them load code from a trusted project root. Generated tests preserve keyword argument order.
+- [Follow literal CommonJS imports](examples/pr-review/impact.md) at the start of a file. The [repository graph](examples/pr-review/repository-graph.md) lists archived Python chart examples separately from modules.
+- [Review patch coverage](examples/project-guides/#which-changed-lines-did-the-tests-miss) with separate counts for missing files, excluded lines and changes without a line entry.
+- Duplicate checks count prefix decrements such as `--count` as code and skip Lua block comments.
+- [Replay a second group of ten Python fixes](evals/results/2026-12-13-review-trial/#ten-additional-fixes) and inspect results by cause. Only the two undefined names in each group can earn automatic credit.
+
 ## 0.14.0 (2026-12-13)
 
 - [Follow a shipping fee into a Python invoice](examples/pr-review/python-invoices.md). A comparison can flag a new failure in an unchanged caller when a pull request edits only the imported rule.

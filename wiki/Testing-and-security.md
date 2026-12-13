@@ -14,7 +14,7 @@ The invoice test uses 2,688 synthetic orders. Three faulty implementations shoul
 
 ## Compare with historical fixes
 
-Open a [Historical Python fixes run](https://github.com/Davmunrey/anti-slop-index/actions/workflows/historical-review.yml). Compare the original and corrected files that both reviewers checked. A green run means the comparison finished. The [frozen scoring method](https://github.com/Davmunrey/anti-slop-index/blob/main/evals/results/2026-12-13-review-trial/README.md#read-a-fresh-ci-result) can credit only two of the ten historical defects. Inspect coverage and alarms on fixes alongside the detection count.
+Open a [Historical Python fixes run](https://github.com/Davmunrey/anti-slop-index/actions/workflows/historical-review.yml). Compare the original and corrected files that both reviewers checked. A green run means the comparison finished. The [frozen scoring method](https://github.com/Davmunrey/anti-slop-index/blob/main/evals/results/2026-12-13-review-trial/README.md#read-a-fresh-ci-result) can credit only the two undefined names in each group of ten fixes. Inspect coverage and alarms on fixes alongside the detection count.
 
 ## Check recovery after a burst
 
