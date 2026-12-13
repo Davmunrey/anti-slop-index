@@ -3,6 +3,29 @@ description: A script crashes, a check is wrong, or an index entry has a wrong f
 title: "Bug: "
 labels: ["bug"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Invent a small example and remove private content, keys, logs and paths.
+        [Report security concerns privately](https://github.com/Davmunrey/anti-slop-index/security/advisories/new).
+        For a verifier issue, try `slop-code cases --outcome missed` and include the closest case ID.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What broke?
+      options:
+        - Incorrect result
+        - Missed diagnostic (false negative)
+        - False alarm (false positive)
+        - Crash or installation error
+        - Regression in a newer version
+        - Other
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Smallest reproducible example
+      description: Give the version, optional case ID, inferred rule and an invented input. Include a working example too.
+      render: text
   - type: textarea
     id: what
     attributes:

@@ -95,6 +95,8 @@ def run(prog: str, topic: str, argv: list[str] | None) -> int:
         command.add_argument("--target", choices=TARGETS, default="agents",
                              help="Choose AGENTS.md (default), CLAUDE.md or .github/copilot-instructions.md.")
     if prog == "slop-code":
+        commands.add_parser("cases", help="Explore rule examples, missed bugs and controls offline.")
+        commands.add_parser("advisories", help="Preview public tool versions or check published advisories.")
         commands.add_parser("verify", help="Check files with slop-code verify [--json] FILE ...")
         commands.add_parser("advise", help="Preview optional model advice with --list-providers or --provider.")
         commands.add_parser("compare", help="Review two local commits with --base REV --head REV.")
@@ -118,6 +120,12 @@ def main(argv: list[str] | None = None) -> int:
 def code_main(argv: list[str] | None = None) -> int:
     if argv is None:
         argv = sys.argv[1:]
+    if argv and argv[0] == "cases":
+        from .review_cases import main as cases_main
+        return cases_main(argv[1:])
+    if argv and argv[0] == "advisories":
+        from .advisories import main as advisories_main
+        return advisories_main(argv[1:])
     if argv and argv[0] == "verify":
         from .verify import main as verify_main
         return verify_main(argv[1:])
