@@ -14,16 +14,16 @@ MAX_BYTES = 2 * 1024 * 1024
 MAX_PARSE = 8 * 1024 * 1024
 
 
-def _paths(caller, node):
+def _paths(caller, module, level=0):
     """Keep both module and package candidates, even when a rival cannot be read."""
     parents = PurePosixPath(caller).parents
-    if node.level:
-        if node.level >= len(parents):
+    if level:
+        if level >= len(parents):
             return set()
-        roots = [parents[node.level - 1]]
+        roots = [parents[level - 1]]
     else:
         roots = [PurePosixPath("."), PurePosixPath("src")]
-    modules = [root.joinpath(*(node.module or "").split(".")) for root in roots]
+    modules = [root.joinpath(*(module or "").split(".")) for root in roots]
     return {str(module) + suffix for module in modules for suffix in (".py", "/__init__.py")}
 
 
@@ -42,15 +42,20 @@ def _reachable(tree, root):
     for fn in tree.body:
         if isinstance(fn, ast.FunctionDef):
             edges.setdefault(fn.name, set()).update(
-                node.func.id for node in ast.walk(fn)
-                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name))
+                name for node in ast.walk(fn)
+                if isinstance(node, ast.Call) and (name := business_python._call_name(node.func)))
     pending, called = [root], set()
     while pending:
         for name in edges.get(pending.pop(), ()):
             if name not in called:
                 called.add(name)
                 pending.append(name)
-    return called
+    members = {}
+    for name in called:
+        local, _, member = name.partition(".")
+        if member:
+            members.setdefault(local, set()).add(member)
+    return called, members
 
 
 class Imports:
@@ -89,10 +94,14 @@ class Imports:
         tree = _parse(data)
         if tree is None:
             return None
-        calls = _reachable(tree, function)
-        imports = [(alias.asname or alias.name, alias.name, _paths(path, node))
+        calls, members = _reachable(tree, function)
+        imports = [(alias.asname or alias.name, alias.name, _paths(path, node.module, node.level))
                    for node in tree.body if isinstance(node, ast.ImportFrom)
                    for alias in node.names if (alias.asname or alias.name) in calls]
+        # A dotted import needs an alias to bind the module itself.
+        imports.extend((alias.asname or alias.name, None, _paths(path, alias.name))
+                       for node in tree.body if isinstance(node, ast.Import)
+                       for alias in node.names if (alias.asname or alias.name) in members)
         touched = {p for _, _, paths in imports for p in paths if p in self.reports}
         if not imports or not (direct or touched):
             return None
@@ -104,6 +113,10 @@ class Imports:
             if len(imports) != 1 or not eligible:
                 raise ValueError
             local, remote, paths = imports[0]
+            target = local
+            if remote is None:
+                remote, = members[local]
+                target = local + "." + remote
             provider, = (p for p in paths if p in self.head)
             if bindings[local] != 1 or provider == path or local in ("list", "range"):
                 raise ValueError
@@ -122,7 +135,7 @@ class Imports:
                     return value
 
                 result = self._predict(data, function, case["args"], case.get("kwargs", {}),
-                                       imports={local: (parameters, resolve)})
+                                       imports={target: (parameters, resolve)})
                 return result, locations
 
             (value, line, column), locations = evaluate(self.head)
