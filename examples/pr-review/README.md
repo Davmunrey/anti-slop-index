@@ -12,6 +12,8 @@ You can also write `/anti-slop review`. The workflow matches standalone commands
 
 [Read the review on PR #93](https://github.com/Davmunrey/anti-slop-index/pull/93#issuecomment-7662029122) · [See the automatic check on PR #94](https://github.com/Davmunrey/anti-slop-index/pull/94#issuecomment-7662040570)
 
+For a second opinion, [preview a patch and choose a model](models.md) or [compare commits inside OpenCode](../opencode/). Both options are separate from the GitHub workflow.
+
 ## What appears in the comment
 
 Each finding links to its file and line at the reviewed commit. It includes a column, rule, explanation and suggested change. A missing tool or unreadable file gets a reason and a next step. A new review replaces the earlier comment. If the head commit changes before publication, the publisher discards the obsolete report.

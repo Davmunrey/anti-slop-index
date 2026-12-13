@@ -262,6 +262,7 @@ jobs:
           slop-code compare --json --base original --head broken > broken.json || result=$?
           test "$result" = 1
           slop-code compare --json --base original --head HEAD > fixed.json
+          slop-code advise --provider litellm --model reviewer --base original --head broken --json > preview.json
           result=0
           slop-code compare --json --base original --head broken --against HEAD > pair.json || result=$?
           test "$result" = 1
@@ -275,6 +276,9 @@ jobs:
               assert report["context"]["examples"] == 3
               assert report["context"]["typescript"]["read"] == 1
               assert report["status"] == ("findings" if rules else "passed")
+          preview = json.loads(Path("preview.json").read_text())
+          assert preview["status"] == "preview" and "request" not in preview
+          assert preview["files"] == ["examples/pr-review/checkout/shipping.ts"] and preview["items"] == 1
           pair = json.loads(Path("pair.json").read_text())
           assert pair["paths"]["shared_different"] == ["examples/pr-review/checkout/shipping.ts"]
           assert pair["left"] == json.loads(Path("broken.json").read_text())
