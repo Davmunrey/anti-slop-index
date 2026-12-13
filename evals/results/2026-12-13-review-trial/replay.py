@@ -44,6 +44,67 @@ def by_cause(cases):
     return groups
 
 
+SIGNALS = {
+    "name": ("findings", "F821"),
+    "precision": ("advice", "PY-PRECISION001"),
+    "zero": ("advice", "PY-ZERO001"),
+    "index": ("advice", "PY-INDEX001"),
+}
+
+
+def observe(verify, data):
+    """Run a separate review without giving the reviewer the target or its partner."""
+    calls = verify.ReviewInputs()
+    report = verify.check_input("sample.py", data, calls)
+    calls.finish([report])
+    if (report["status"] not in {"passed", "findings"} or report.get("level")
+            or report.get("calls_limited") or report.get("duplicates_limited")):
+        return None
+    advice_complete = report.get("edge_checks") is True and not report.get("edge_checks_limited")
+    locations = {(channel, item["rule"], item["line"]) for channel in ("findings", "advice")
+                 for item in report.get(channel, [])}
+    return advice_complete, locations
+
+
+def assess(observation, cause, lines):
+    """Count a target at most once, even if several labelled lines match."""
+    if observation is None:
+        return dict(outcome="incomplete", matches=[], ungraded=0)
+    advice_complete, locations = observation
+    if cause not in SIGNALS:
+        return dict(outcome="unmapped", matches=[], ungraded=len(locations))
+    channel, rule = SIGNALS[cause]
+    if channel == "advice" and not advice_complete:
+        return dict(outcome="incomplete", matches=[], ungraded=len(locations))
+    matched = locations.intersection((channel, rule, line) for line in lines)
+    return dict(outcome="match" if matched else "no_match", matches=sorted(line for _, _, line in matched),
+                ungraded=len(locations - matched))
+
+
+def exploratory(trial, pairs, files):
+    observed = {key: observe(trial["verify"], data) if data is not None else None for key, data in files.items()}
+    # Track every scan, including targets whose label has no advice rule.
+    checked = {key for key, sample in observed.items() if sample is not None and sample[0]}
+    groups, cases = {}, []
+    for pair in pairs:
+        cause = pair["cause"]
+        row = dict(fix=pair["fix"], cause=cause)
+        if cause not in groups:
+            channel, rule = SIGNALS.get(cause, (None, None))
+            groups[cause] = dict(channel=channel, rule=rule)
+        for side in trial["SIDES"]:
+            target = pair[side]
+            row[side] = assess(observed[target["sha256"]], cause, target["lines"])
+            row[side]["advice_complete"] = target["sha256"] in checked
+            counts = groups[cause].setdefault(side, Counter(match=0, no_match=0, unmapped=0,
+                                                            incomplete=0, ungraded=0))
+            counts[row[side]["outcome"]] += 1
+            counts["ungraded"] += row[side]["ungraded"]
+        cases.append(row)
+    return dict(complete=len(checked) == len(files), checked_files=len(checked),
+                incomplete_files=len(files) - len(checked), by_cause=groups, cases=cases)
+
+
 def score(mirrors, trial, baseline, pairs, archive=None):
     files = trial["snapshots"](mirrors, pairs)
     with tempfile.TemporaryDirectory() as temp:
@@ -71,7 +132,7 @@ def score(mirrors, trial, baseline, pairs, archive=None):
     shared = live["same_complete_pairs"]
     return dict(verified=sum(data is not None for data in files.values()),
                 counts=counts, cases=cases, by_cause=by_cause(cases), same_complete_pairs=shared,
-                complete=len(shared["fixes"]) == len(pairs))
+                complete=len(shared["fixes"]) == len(pairs), exploratory=exploratory(trial, pairs, files))
 
 
 def replication(trial):
@@ -121,15 +182,44 @@ def table(result):
               + " | ".join(cells) + " |")
 
 
+def signal_table(result):
+    def ratio(counts):
+        total = counts["match"] + counts["no_match"]
+        return f'{counts["match"]}/{total}' if total else "—"
+
+    print("\n### Exploratory Anti-Slop signals\n")
+    for label, group in (("Original", result), ("Additional", result["replication"])):
+        checks = group["exploratory"]
+        total = checks["checked_files"] + checks["incomplete_files"]
+        print(f'{label} group completed advice checks on {checks["checked_files"]}/{total} files.  ')
+    print()
+    print("We designed the advice checks after reading these fixes. A match means the rule marked a labelled "
+          "line. Advice suggests a test. It does not confirm a defect or change the frozen scores.\n")
+    print("| Group | Cause | Signal | Original matches | Fix matches | Unmapped files | Incomplete files | "
+          "Ungraded locations |")
+    print("| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |")
+    for label, group in (("Original", result), ("Additional", result["replication"])):
+        for cause, row in sorted(group["exploratory"]["by_cause"].items()):
+            signal = f'{row["rule"]} ({row["channel"]})' if row["rule"] else "—"
+            before, after = row["before"], row["after"]
+            totals = [str(before[k] + after[k]) for k in ("unmapped", "incomplete", "ungraded")]
+            print(f'| {label} | {cause} | {signal} | {ratio(before)} | {ratio(after)} | ' + " | ".join(totals) + " |")
+
+
 def summary(result):
     print("## Historical Python fixes\n")
     print(f'Commit `{result["commit"]}` · Python {result["python"]} · {result["ruff"]}\n')
+    missing = sum(group["exploratory"]["incomplete_files"] for group in (result, result["replication"]))
+    if missing:
+        print(f"**Partial exploratory review.** Advice checks did not finish on {missing} file(s). "
+              "The exit status covers the frozen comparison only.\n")
     print("Only F821 maps to a labelled cause. This rubric can credit two defects in each group of ten. "
           "Other locations are ungraded. Zero denominators mean no observations.")
     print("\n### Original trial\n")
     table(result)
     print("\n### Ten additional fixes\n")
     table(result["replication"])
+    signal_table(result)
 
 
 def main(argv=None):

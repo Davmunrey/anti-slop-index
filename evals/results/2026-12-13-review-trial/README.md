@@ -57,9 +57,26 @@ python3 -I evals/results/2026-12-13-review-trial/replay.py \
   --ruff-version "$(ruff --version)"
 ```
 
-[Replay](replay.py) checks the hashes of both manifests, the original results and two adapters before reading the snapshots. Ruff reads a private temporary packet of verified text files. The packet is removed after scoring. The workflow retains only the JSON report. An incomplete live result in either group fails the run. A complete run has no minimum detection score.
+[Replay](replay.py) checks the hashes of both manifests, the original results and two adapters before reading the snapshots. Ruff reads a private temporary packet of verified text files. The packet is removed after scoring. The workflow retains only the JSON report. An incomplete frozen comparison in either group fails the run. A complete run has no minimum detection score.
 
-In the JSON report, the original group keeps its top-level fields. The second group has its own `replication` object with the same fields and no historical rows. Read both `complete` flags. Each group's `by_cause` counts detections, misses, target alarms, clear fixes and unavailable results by reviewer.
+In the JSON report, the original group keeps its top-level fields. The second group has its own `replication` object with the same fields and no historical rows. Read `complete` and `replication.complete` for the frozen comparison. Each group's `by_cause` counts detections, misses, target alarms, clear fixes and unavailable results by reviewer.
+
+## Read the exploratory signals
+
+The last CI table shows a separate Anti-Slop review of the same files. We designed the advice checks after reading these fixes. A match can suggest a regression test. It cannot establish that the code has a bug or estimate performance on unseen changes. The frozen comparison with Ruff F stays unchanged.
+
+| Label | Required signal | Kind |
+| --- | --- | --- |
+| Undefined name | `F821` | Finding |
+| Numeric precision | `PY-PRECISION001` | Advice |
+| Zero handling | `PY-ZERO001` | Advice |
+| Lookup index | `PY-INDEX001` | Advice |
+
+The two match columns count files where the expected signal appears on a labelled line for that side of the change. Multiple target lines still earn one match. A match on a fix deserves inspection. A dash means no eligible observations. An absent mapping, such as a missing attribute, leaves the file ungraded. A missing snapshot, an incomplete review or an unavailable advice check cannot earn a match or a miss. A complete name check remains usable if only the advice checks were limited.
+
+Check `exploratory.complete` and `replication.exploratory.complete` for advice coverage. A partial review prints a warning above the frozen tables. The counts in `checked_files` and `incomplete_files` cover all 20 snapshots per group, even when the target has no advice rule. Read `advice_complete` on each side of a case to identify a skipped or limited scan.
+
+Each group has an `exploratory` object in the JSON report. Its `cases` list names the matching lines for each fix. Its `by_cause` counts separate `match`, `no_match`, `unmapped` and `incomplete` files for each side. The `ungraded` count covers other distinct combinations of rule, line and kind, including unrelated lint findings. The last three columns combine both sides. Only the frozen comparison determines the exit status.
 
 ## Review a packet blind
 
