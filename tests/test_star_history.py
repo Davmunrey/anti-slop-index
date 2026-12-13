@@ -74,6 +74,8 @@ class StarHistory(unittest.TestCase):
             with self.subTest(error=error):
                 self.get.side_effect = [public(A, 0), error]
                 result = stars.update({ago(1): {B: 9}}, [A, B])
+                if isinstance(error, HTTPError):
+                    self.assertTrue(error.closed)
                 self.assertEqual(result[ago(0)], {A: 0})
                 self.assertIsNone(stars.analytics(result)["repos"][B]["d1"])
         self.assertNotIn("private", self.logs.getvalue())
@@ -84,9 +86,11 @@ class StarHistory(unittest.TestCase):
             stars.update(old, [A])
         self.get.assert_not_called()
         for code in (401, 403, 429):
-            self.get.side_effect = [public(A, 11), HTTPError("private", code, "private", {}, None)]
+            error = HTTPError("private", code, "private", {}, None)
+            self.get.side_effect = [public(A, 11), error]
             with self.assertRaisesRegex(ValueError, "denied"):
                 stars.update(old, [A, B])
+            self.assertTrue(error.closed)
         self.get.side_effect = [None, public(A, 9)]
         with self.assertRaisesRegex(ValueError, "No verifiable"):
             stars.update(old, [A])

@@ -11,7 +11,7 @@ import urllib.error
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
 from datetime import date
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import common  # noqa: E402
@@ -23,15 +23,28 @@ import refresh_stats  # noqa: E402
 class RepositoryMetadata(unittest.TestCase):
     def test_environment_precedence_and_optional_cli_fallback(self):
         env = {"GITHUB_TOKEN": "fixture-one", "GH_TOKEN": "fixture-two"}
-        with patch.object(common.os, "environ", env), patch.object(common.subprocess, "run") as run:
+        with patch.object(common.os, "environ", env), patch.object(common.shutil, "which", return_value="/usr/bin/gh") as which, \
+                patch.object(common.asyncio, "create_subprocess_exec") as run:
             self.assertEqual(common._token(), "fixture-one")
             del env["GITHUB_TOKEN"]
             self.assertEqual(common._token(), "fixture-two")
             run.assert_not_called()
             env.clear()
-            run.return_value.stdout = "fixture-three\n"
+            child = Mock(returncode=0, communicate=AsyncMock(return_value=(b"fixture-three\n", None)))
+            run.return_value = child
             self.assertEqual(common._token(), "fixture-three")
-            self.assertEqual(run.call_args.args[0], ["gh", "auth", "token"])
+            self.assertEqual(run.call_args.args, ("/usr/bin/gh", "auth", "token", "--hostname", "github.com"))
+            child.returncode = 1
+            self.assertIsNone(common._token())
+            child.returncode = None
+            child.communicate.side_effect = common.asyncio.TimeoutError
+            child.wait = AsyncMock()
+            self.assertIsNone(common._token())
+            child.kill.assert_called_once()
+            child.wait.assert_awaited_once()
+            which.return_value = None
+            self.assertIsNone(common._token())
+            which.return_value = "/usr/bin/gh"
             run.side_effect = FileNotFoundError()
             self.assertIsNone(common._token())
 
@@ -42,6 +55,7 @@ class RepositoryMetadata(unittest.TestCase):
             fetch = build.return_value.open
             fetch.side_effect = urllib.error.HTTPError(url, 404, "Missing", {}, None)
             self.assertIsNone(common.repo_stats("example/lib"))
+            self.assertTrue(fetch.side_effect.closed)
             request = fetch.call_args.args[0]
             self.assertEqual(request.full_url, url)
             self.assertEqual(request.get_header("Authorization"), "Bearer fixture")
@@ -49,6 +63,7 @@ class RepositoryMetadata(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as error:
                 common.repo_stats("example/lib")
             self.assertEqual(error.exception.code, 503)
+            self.assertTrue(error.exception.closed)
 
     def test_distinguishes_unrecognized_and_missing_licenses(self):
         data = {"full_name": "Example/Lib", "stargazers_count": 12, "description": None,
