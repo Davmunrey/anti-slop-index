@@ -42,7 +42,7 @@
     <g fill="#fff9e9">
       <use href="#unit" x="321" y="182"/><use href="#unit" x="321" y="277" fill="#ffbc28"/><use href="#unit" x="321" y="372" fill="#a2abe0"/><use href="#unit" x="321" y="467"/>
       <use href="#unit" x="456" y="136" fill="#a2abe0"/><use href="#unit" x="456" y="231"/><use href="#unit" x="456" y="326" fill="#ffbc28"/><use href="#unit" x="456" y="421"/><use href="#unit" x="456" y="516" fill="#a2abe0"/>
-      
+
       <use href="#unit" x="759" y="136"/><use href="#unit" x="759" y="231" fill="#ffbc28"/><use href="#unit" x="759" y="326" fill="#a2abe0"/><use href="#unit" x="759" y="421"/><use href="#unit" x="759" y="516"/>
       <use href="#unit" x="894" y="182" fill="#a2abe0"/><use href="#unit" x="894" y="277"/><use href="#unit" x="894" y="372" fill="#ffbc28"/><use href="#unit" x="894" y="467"/>
     </g>
