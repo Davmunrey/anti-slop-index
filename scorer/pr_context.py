@@ -37,9 +37,11 @@ def _inputs(groups):
 def _examples(read, head, base, reports, result):
     original = _manifest(read, base, result, "base")
     reviewed = set()
+    outcomes = {}
     for label in ("Base", "Proposed"):
         if label == "Base":
             groups = {name: items for name, items in original.items() if name in reports}
+            outcomes = {number: "unknown" for items in groups.values() for number, _ in items}
             if any(name in base and name not in head for name in original):
                 result.setdefault("error", "A target of a base example is missing. Check renamed or deleted files.")
         else:
@@ -67,7 +69,12 @@ def _examples(read, head, base, reports, result):
                 if key not in reviewed:
                     reviewed.add(key)
                     fresh.append((number, case))
-            business.apply(report, data[name], fresh, origin=label, target=name if name not in reports else None)
+            checked = business.apply(report, data[name], fresh, origin=label,
+                                     target=name if name not in reports else None)
+            if label == "Base":
+                outcomes.update(checked)
+    if outcomes:
+        result["base_examples"] = [dict(case=n, result=outcomes[n]) for n in sorted(outcomes)]
     result["examples"] = sum(r.get("examples_checked", 0) for r in reports.values())
 
 

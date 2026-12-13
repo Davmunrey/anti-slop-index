@@ -199,3 +199,21 @@ class PairSummary(unittest.TestCase):
             with self.assertRaises(ValueError) as raised:
                 render(data)
             self.assertNotIn("private", str(raised.exception))
+
+    def test_examples_are_aligned_by_explicit_base_id_only(self):
+        data = review()
+        data["left"]["context"] = dict(examples=2, base_examples=[
+            dict(case=3, result="mismatch"), dict(case=5, result="match")])
+        data["right"]["context"] = dict(examples=1, base_examples=[
+            dict(case=5, result="unknown"), dict(case=3, result="match"), dict(case=64, result="unknown")])
+        text = render(data)
+        self.assertIn("/blob/" + BASE + "/anti-slop.contracts.json", text)
+        self.assertIn("| 3 | mismatch | match |\n| 5 | match | unknown |\n| 64 | not checked | unknown |", text)
+        data["left"]["context"] = dict(examples=20)
+        self.assertIn("| 3 | not checked | match |", render(data))
+        row = dict(case=1, result="match")
+        for bad in ([row, row], [row] * 65, [dict(row, result="private")], [dict(row, case=True)],
+                    [dict(row, case=0)], [dict(row, case=65)], {}, [None], [dict()]):
+            data["left"]["context"] = dict(base_examples=bad)
+            with self.assertRaises(ValueError):
+                render(data)

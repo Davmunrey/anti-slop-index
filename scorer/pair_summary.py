@@ -4,7 +4,7 @@
 import re
 from itertools import zip_longest
 
-from . import pr_comment
+from . import business, pr_comment
 
 MAX_BYTES = 128 * 1024
 _NOTICE = "\n**Summary truncated.** Run slop-code compare with the three commit IDs and --json for omitted rows.\n"
@@ -106,6 +106,15 @@ def _rows(report, repository, numbers):
         if context.get("error"):
             yield f'\n**#{number} repository checks incomplete.** ' + pr_comment._advice(context["error"])
 
+    examples = business.paired_results(*sides)
+    if examples:
+        manifest = f'{repo}/blob/{report["base"]}/{business.MANIFEST}'
+        yield f"\n#### Static predictions against the [base examples]({manifest})\n"
+        yield f"| Example | #{numbers[0]} | #{numbers[1]} |"
+        yield "| ---: | --- | --- |"
+        for number, left, right in examples:
+            yield f"| {number} | {left} | {right} |"
+        yield "\nCheck mismatches against the original requirement. Run tests for unknown or unchecked cases."
     changed = paths["shared_different"]
     yield f"\n**Shared paths with different results · {len(changed)}**"
     for name in changed[:5]:

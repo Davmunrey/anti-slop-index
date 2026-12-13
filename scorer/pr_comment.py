@@ -6,6 +6,7 @@ from collections import Counter
 from itertools import islice
 from urllib.parse import quote
 
+from . import business
 from .change_explain import hunk_label, is_code, repeats_overview
 
 MARKER = "<!-- anti-slop-review:v1 -->"
@@ -89,6 +90,8 @@ def _context_rows(report):
         yield (f'Read {context["read"]} of {context["eligible"]} unchanged Python files for related code. '
                f'{_count(context["calls"], "call")} checked across the change. '
                f'{_count(context["assertions"], "assertion")} compared before and after.')
+    elif context.get("assertions"):
+        yield f'{_count(context["assertions"], "assertion")} compared before and after.'
     unparsed = context.get("unparsed", [])
     if unparsed:
         names = ", ".join(f"`{_filename(path)}`" for path in unparsed[:5])
@@ -104,6 +107,14 @@ def _context_rows(report):
         yield "Call checks limited. See file coverage and run the project type checker."
     if context.get("examples"):
         yield f'Checked {_count(context["examples"], "business example")} from the repository.'
+    outcomes = business.base_results(context)
+    if outcomes:
+        groups = []
+        for result in ("mismatch", "unknown", "match"):
+            ids = [str(n) for n in sorted(outcomes) if outcomes[n] == result]
+            if ids:
+                groups.append(result + " " + ", ".join(ids))
+        yield "Base examples · static predictions · " + " · ".join(groups)
     if context.get("removed_examples"):
         yield f'**Check removed cases.** The proposed policy drops {_count(context["removed_examples"], "input")}.'
     if any(f.get("duplicates_limited") for f in report["files"]):
