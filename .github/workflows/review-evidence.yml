@@ -1,0 +1,83 @@
+name: Review evidence
+on:
+  pull_request:
+    paths:
+      - .github/workflows/review-evidence.yml
+      - evals/results/2026-12-13-humanevalpack/**
+      - evals/results/2026-12-13-boundary-control/**
+      - scripts/source_catalog.py
+      - scorer/verify*.py
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/review-evidence.yml
+      - scripts/source_catalog.py
+      - index/**/*.json
+      - scorer/verify*.py
+      - evals/results/2026-12-13-humanevalpack/**
+      - evals/results/2026-12-13-boundary-control/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Build the public catalog and replay frozen Python pairs
+        run: |
+          mkdir "$RUNNER_TEMP/results"
+          python3 scripts/source_catalog.py --database "$RUNNER_TEMP/results/sources.sqlite"
+          python3 -I evals/results/2026-12-13-boundary-control/generalization.py > "$RUNNER_TEMP/results/boundaries.json"
+      - name: Install the pinned tools
+        run: |
+          python3 -m pip install --only-binary=:all: --no-deps ruff==0.17.7 ast-grep-py==0.51.4
+          npm install --prefix "$RUNNER_TEMP/lint" --ignore-scripts --no-audit --no-fund oxlint@1.97.0
+      - name: Read pinned external samples as data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: bigcode-project/octopack
+          ref: e17a8f6470264286bc6a52eb8263582083bf3bf6
+          path: comparison-data
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /evaluation/create/humaneval-x/data/*/data/humanevalpack.jsonl
+      - name: Compare both sides and report the scope of each check
+        run: |
+          export PATH="$RUNNER_TEMP/lint/node_modules/.bin:$PATH" ANTI_SLOP_AST=1
+          python3 -I evals/results/2026-12-13-humanevalpack/check.py comparison-data > "$RUNNER_TEMP/results/external.json"
+          python3 -I - "$RUNNER_TEMP/results" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, sys
+          from pathlib import Path
+          root = Path(sys.argv[1])
+          print("## External tasks\n")
+          print("|Language|Pairs|Checked|Unsupported|Candidate findings|Advice alone|Reference edit flagged|")
+          print("|---|---:|---:|---:|---:|---:|---:|")
+          for language, data in json.loads((root / "external.json").read_text())["languages"].items():
+              print("|", language, *(data[k] for k in ("total", "checked", "unsupported", "candidate_finding",
+                                                        "candidate_advice_only", "reference_edit")), "", sep="|")
+          print("\nA candidate is a changed-line signal that disappears on the reference. Verify the cause manually.")
+          print("\n## Python suggestions\n")
+          print("|Set|Cause|Cases|Matches|Misses|Fixes flagged|Other signals or controls flagged|Incomplete|")
+          print("|---|---|---:|---:|---:|---:|---:|---:|")
+          for name, groups in json.loads((root / "boundaries.json").read_text()).items():
+              for cause, row in groups.items():
+                  print("|", name, cause, row["cases"], *(len(row[k]) for k in (
+                      "hits", "misses", "after", "other", "incomplete")), "", sep="|")
+          PY
+      - name: Save reports and public metadata without external source code
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: review-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/results/
+          retention-days: 30
+          if-no-files-found: error

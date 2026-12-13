@@ -233,11 +233,38 @@ class _Parser:
             raise ValueError
         return value, offset
 
+    def constants(self, evaluate):
+        # A declaration is visible only after its initializer. The first
+        # pass records all local names, even on paths skipped at runtime.
+        while self.accept("const"):
+            while True:
+                name = self.name()
+                if name in self.values or name == "Math":
+                    raise ValueError
+                if self.calls is not None:
+                    if len(self.bindings) >= 32:
+                        raise ValueError
+                    self.bindings.append(name)
+                kind = self.annotation()
+                self.take("=")
+                value = self.expression(evaluate=evaluate)
+                if evaluate and kind and (kind == "boolean") != (type(value) is bool):
+                    raise ValueError
+                self.values[name] = value
+                if not self.accept(","):
+                    break
+            if not self.accept(";") and not self.line_break():
+                raise ValueError
+
     def branch(self, evaluate):
-        braced = self.accept("{")
+        if not self.accept("{"):
+            return self.returned(evaluate)
+        outer = self.values
+        self.values = outer.copy()
+        self.constants(evaluate)
         result = self.returned(evaluate)
-        if braced:
-            self.take("}")
+        self.take("}")
+        self.values = outer
         return result
 
     def body(self, evaluate):
@@ -249,12 +276,16 @@ class _Parser:
         selected = None
         guards = 0
         otherwise = False
-        while self.accept("if"):
+        while True:
+            active = evaluate and selected is None
+            if not otherwise:
+                self.constants(active)
+            if not self.accept("if"):
+                break
             guards += 1
             if guards > 32:
                 raise ValueError
             self.take("(")
-            active = evaluate and selected is None
             guard = self.expression(evaluate=active)
             self.take(")")
             if active and type(guard) is not bool:
@@ -295,8 +326,13 @@ class _Parser:
                 self.take("=>")
             self.values = dict.fromkeys(params)
             self.calls = []
+            self.bindings = []
             self.functions[name] = _Function(params, output, self.index, self.calls)
             self.body(False)
+            # A later local can shadow an earlier helper call throughout
+            # its block. Decline ambiguous bindings instead of calling it.
+            if any(target in self.bindings for target, _ in self.calls):
+                raise ValueError
             if not self.accept(";") and not named and self.peek() and not self.line_break():
                 raise ValueError
         self.calls = None

@@ -22,15 +22,26 @@ def _plain_call(node, name, count):
             and len(node.args) == count and not node.keywords)
 
 
+def _setup(stmt, params):
+    """Counters and empty output lists cannot establish a nonempty input."""
+    if not (isinstance(stmt, ast.Assign) and len(stmt.targets) == 1
+            and isinstance(stmt.targets[0], ast.Name) and stmt.targets[0].id not in params):
+        return False
+    value = stmt.value
+    return ((isinstance(value, ast.List) and not value.elts)
+            or (isinstance(value, ast.Constant) and type(value.value) is int))
+
+
 def _seed(body, params, allow_range):
     """A first element followed by a loop over the remaining elements."""
-    if (body and isinstance(body[0], ast.Assign) and len(body[0].targets) == 1
-            and isinstance(body[0].targets[0], ast.Name) and body[0].targets[0].id not in params
-            and _integer(body[0].value, 0)):
-        body = body[1:]  # An independent counter can precede the seed.
+    offset = 0
+    while offset < len(body) and _setup(body[offset], params):
+        offset += 1
+    body = body[offset:]
     if len(body) < 2 or not isinstance(body[0], (ast.Assign, ast.AnnAssign)):
         return
-    value, loop = body[0].value, body[1]
+    value = body[0].value
+    loop = next((stmt for stmt in body[1:] if not _setup(stmt, params)), None)
     if isinstance(value, ast.List) and len(value.elts) == 1:
         value = value.elts[0]
     if not (_first(value) and isinstance(value.value, ast.Name) and value.value.id in params):
@@ -112,39 +123,119 @@ def _positive(node):
     return isinstance(node, ast.Constant) and type(node.value) is int and node.value > 0
 
 
-def _derived(value, names, bindings, checked=False):
+def _known(value, names):
+    return isinstance(value, ast.Name) and value.id in names
+
+
+def _separated(value, names, methods):
+    """An explicit delimiter creates at least one piece, but each piece can be empty."""
+    return (isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute)
+            and value.func.attr in methods and _known(value.func.value, names)
+            and not value.keywords and len(value.args) == 1 and isinstance(value.args[0], ast.Constant)
+            and isinstance(value.args[0].value, (str, bytes)) and bool(value.args[0].value))
+
+
+def _imports(tree, bindings):
+    """Only trust unambiguous module-level standard library imports."""
+    names = {}
+    if bindings["*"]:
+        return names
+    for stmt in tree.body:
+        if isinstance(stmt, ast.Import):
+            for item in stmt.names:
+                name = item.asname or item.name
+                if bindings[name] == 1:
+                    names[name] = item.name
+        elif isinstance(stmt, ast.ImportFrom) and not stmt.level:
+            for item in stmt.names:
+                name = item.asname or item.name
+                if bindings[name] == 1:
+                    names[name] = f"{stmt.module}.{item.name}"
+    return names
+
+
+def _producer(func, imports):
+    if isinstance(func, ast.Name):
+        return imports.get(func.id)
+    if isinstance(func, ast.Attribute) and _known(func.value, imports):
+        return f"{imports[func.value.id]}.{func.attr}"
+
+
+def _parallel(arg, names, bindings, checked):
+    """zip and map stop with the shortest input, even if another input has a guard."""
+    if not (isinstance(arg, ast.Call) and isinstance(arg.func, ast.Name)
+            and arg.func.id in {"zip", "map"} and not bindings[arg.func.id] and not arg.keywords):
+        return False
+    inputs = arg.args[1:] if arg.func.id == "map" else arg.args
+    return (all(_known(seq, names) for seq in inputs)
+            and any(seq.id != checked for seq in inputs))
+
+
+def _selection(arg, names, bindings):
+    """Materializing these expressions can produce no rows even from a full input."""
+    if _plain_call(arg, "filter", 2) and not bindings["filter"]:
+        return _known(arg.args[1], names) and not isinstance(arg.args[0], ast.Starred)
+    if isinstance(arg, ast.BinOp) and isinstance(arg.op, (ast.Sub, ast.BitAnd)) and not bindings["set"]:
+        return all(_plain_call(side, "set", 1) and _known(side.args[0], names)
+                   for side in (arg.left, arg.right))
+    return False
+
+
+def _derived(value, names, bindings, imports, checked=None, iterators=()):
     """After an emptiness check, require an operation that can discard every item."""
-    if (isinstance(value, ast.Subscript) and isinstance(value.value, ast.Name)
-            and value.value.id in names and isinstance(value.slice, ast.Slice) and value.slice.step is None):
-        end = value.slice.upper
-        return _positive(value.slice.lower) or (
-            isinstance(end, ast.UnaryOp) and isinstance(end.op, ast.USub) and _positive(end.operand))
+    if _endpoint(value) and _separated(value.value, names, {"partition", "rpartition"}):
+        return True
+    if (isinstance(value, ast.Subscript) and isinstance(value.slice, ast.Slice) and value.slice.step is None
+            and (_known(value.value, names) or _separated(value.value, names, {"split", "rsplit"}))):
+        start, end = value.slice.lower, value.slice.upper
+        return (_positive(start) or (isinstance(start, ast.BinOp) and isinstance(start.op, ast.Add)
+                                     and _known(start.left, names) and _positive(start.right))
+                or (isinstance(end, ast.UnaryOp) and isinstance(end.op, ast.USub) and _positive(end.operand)))
     if isinstance(value, ast.ListComp):
         return _iterates(value, names) and (not checked or bool(value.generators[0].ifs))
     if not isinstance(value, ast.Call):
         return False
     func = value.func
-    if isinstance(func, ast.Name) and func.id in {"sorted", "list", "tuple"} and len(value.args) == 1:
-        if bindings["*"] or bindings[func.id] or (value.keywords and func.id != "sorted"):
+    producer = _producer(func, imports)
+    if producer == "re.findall":
+        return len(value.args) in {2, 3} and _known(value.args[1], names) and not value.keywords
+    if producer in {"heapq.nlargest", "heapq.nsmallest"}:
+        if len(value.args) != 2 or not _positive(value.args[0]) or any(kw.arg != "key" for kw in value.keywords):
+            return False
+        arg = value.args[1]
+    elif len(value.args) == 1 and (producer == "collections.deque" or
+                                  (isinstance(func, ast.Name) and func.id in {"sorted", "list", "tuple", "memoryview"}
+                                   and not bindings["*"] and not bindings[func.id])):
+        if value.keywords and not _known(func, {"sorted"}):
             return False
         arg = value.args[0]
+    else:
+        arg = None
+    if arg is not None:
         if _iterates(arg, names):
             return not checked or bool(arg.generators[0].ifs)
-        return not checked and isinstance(arg, ast.Name) and arg.id in names
-    if not isinstance(func, ast.Attribute) or value.keywords:
+        return (_selection(arg, names, bindings) or _parallel(arg, names, bindings, checked)
+                or (not checked and (_known(arg, names) or _known(arg, iterators))))
+    if not isinstance(func, ast.Attribute):
         return False
     source = func.value
     if (isinstance(source, ast.Call) and not source.args and not source.keywords
-            and isinstance(source.func, ast.Attribute) and source.func.attr == "strip"):
+            and isinstance(source.func, ast.Attribute) and source.func.attr in {"strip", "lstrip", "rstrip"}):
         source = source.func.value
+        checked = False  # Trimming can remove the last character.
     if not isinstance(source, ast.Name) or source.id not in names:
         return False
     if func.attr in {"split", "rsplit"}:
         # Splitting on an explicit delimiter always produces at least one piece.
-        return not value.args or (isinstance(value.args[0], ast.Constant) and value.args[0].value is None)
+        return (all(kw.arg == "maxsplit" for kw in value.keywords)
+                and (not value.args or (isinstance(value.args[0], ast.Constant) and value.args[0].value is None)))
+    if value.keywords:
+        return False
     if func.attr == "get" and len(value.args) == 2:
         default = value.args[1]
-        return ((isinstance(default, (ast.List, ast.Tuple)) and not default.elts)
+        # A list fallback tells us nothing about the length of an existing value.
+        return ((isinstance(default, ast.List) and _indexable_item(names.get(source.id), bindings))
+                or (isinstance(default, ast.Tuple) and not default.elts)
                 or (isinstance(default, ast.Constant) and default.value in ("", b"")))
     return not value.args and (func.attr in {"strip", "lstrip", "rstrip"} or
                                (func.attr == "splitlines" and not checked))
@@ -167,7 +258,8 @@ def _indexable_item(arg, bindings):
             item = item.elts[1]
         elif outer.id == "tuple":
             item = item.elts[0]
-    if isinstance(item, ast.Name) and item.id in {"int", "float", "bool", "complex", "dict", "set"}:
+    element = item.value if isinstance(item, ast.Subscript) else item
+    if _known(element, {"int", "float", "bool", "complex", "dict", "set", "Dict", "Mapping"}):
         return False
     return not _fixed_tuple(item, bindings)
 
@@ -177,6 +269,8 @@ def _unwrap(value):
     if isinstance(value, ast.UnaryOp) and isinstance(value.op, ast.Not):
         value = value.operand
     if isinstance(value, ast.Compare):
+        if len(value.ops) == 1 and _endpoint(value.left) and _endpoint(value.comparators[0]):
+            return value.left
         return _character(value)
     if (isinstance(value, ast.Call) and not value.args and not value.keywords
             and isinstance(value.func, ast.Attribute) and value.func.attr in _CLASSIFIERS | {
@@ -203,45 +297,156 @@ def _row_read(stmt, sources, bindings):
         if (isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute)
                 and value.func.attr == "append" and len(value.args) == 1 and not value.keywords):
             value = value.args[0]
-    elif isinstance(stmt, ast.Return) and _iterates(stmt.value, sources):
-        loop, value = stmt.value.generators[0], stmt.value.elt
+    elif isinstance(stmt, ast.Return):
+        expr = stmt.value
+        if (isinstance(expr, ast.Call) and isinstance(expr.func, ast.Attribute) and expr.func.attr == "join"
+                and isinstance(expr.func.value, ast.Constant) and isinstance(expr.func.value.value, (str, bytes))
+                and len(expr.args) == 1 and not expr.keywords):
+            expr = expr.args[0]
+        if not _iterates(expr, sources):
+            return
+        loop, value = expr.generators[0], expr.elt
         if loop.ifs:
             return
     else:
         return
     value = _unwrap(value)
     if (isinstance(loop.iter, ast.Name) and isinstance(loop.target, ast.Name) and _endpoint(value)
-            and isinstance(value.value, ast.Name) and value.value.id == loop.target.id):
-        arg = sources.get(loop.iter.id)
-        if not arg or not _sequence(arg, bindings):
-            return
-        if isinstance(arg.annotation, ast.Name) and arg.annotation.id in {"str", "bytes", "bytearray"}:
-            return
-        if not _indexable_item(arg, bindings):
-            return
+            and isinstance(value.value, ast.Name) and value.value.id == loop.target.id
+            and _rows(sources.get(loop.iter.id), bindings)):
         return value
 
 
-def _flow(body, arguments, fixed, bindings):
+def _rows(arg, bindings):
+    return (arg and _sequence(arg, bindings) and _indexable_item(arg, bindings)
+            and not _known(arg.annotation, {"str", "bytes", "bytearray"}))
+
+
+def _append_loop(stmt, sources, outputs):
+    """Read through a local filter loop with no fallback or secondary writes."""
+    if not (isinstance(stmt, ast.For) and not stmt.orelse and _known(stmt.iter, sources)
+            and len(stmt.body) == 1):
+        return
+    step = stmt.body[0]
+    if isinstance(step, ast.If) and len(step.body) == 1 and not step.orelse:
+        step = step.body[0]
+    if not (isinstance(step, ast.Expr) and isinstance(step.value, ast.Call)):
+        return
+    call = step.value
+    if not (isinstance(call.func, ast.Attribute) and call.func.attr in {"append", "extend"}
+            and _known(call.func.value, outputs) and len(call.args) == 1 and not call.keywords):
+        return
+    # The loop target may shadow either sequence. Reject nested writes and arbitrary calls.
+    for node in ast.walk(stmt):
+        if (isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store)
+                and (node.id in outputs or node.id in sources)):
+            return
+        if (isinstance(node, ast.Call) and node is not call
+                and not (isinstance(stmt.target, ast.Name) and isinstance(node.func, ast.Attribute)
+                         and node.func.attr == "get" and _known(node.func.value, {stmt.target.id}))):
+            return
+    return call.func.value.id
+
+
+def _mutates(stmt, sources, *, shrinking=False):
+    """Track reordering, deletion and simple loops that can consume every element."""
+    loop = isinstance(stmt, ast.While)
+    membership = isinstance(stmt, ast.If)
+    if loop or membership:
+        if len(stmt.body) != 1 or stmt.orelse:
+            return
+        test, stmt = stmt.test, stmt.body[0]
+    if not (isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call)
+            and isinstance(stmt.value.func, ast.Attribute) and _known(stmt.value.func.value, sources)):
+        return
+    call = stmt.value
+    name, method = call.func.value.id, call.func.attr
+    if membership:
+        if (isinstance(test, ast.Compare) and len(test.ops) == 1 and isinstance(test.ops[0], ast.In)
+                and _known(test.comparators[0], {name}) and method == "remove" and not call.keywords
+                and len(call.args) == 1 and isinstance(test.left, ast.Name) and _known(call.args[0], {test.left.id})):
+            return name
+        return
+    if (not loop and not shrinking and not call.args and method in {"sort", "reverse"}
+            and all(method == "sort" and kw.arg in {"key", "reverse"}
+                    and isinstance(kw.value, (ast.Name, ast.Lambda, ast.Constant)) for kw in call.keywords)):
+        return name
+    if not loop and method == "clear" and not call.args and not call.keywords:
+        return name
+    if call.keywords or method != "pop" or (call.args and not (len(call.args) == 1 and _integer(call.args[0], 0))):
+        return
+    if loop and isinstance(test, ast.BoolOp) and isinstance(test.op, ast.And) and len(test.values) == 2:
+        test, condition = test.values
+        item = condition.left if isinstance(condition, ast.Compare) else _unwrap(condition)
+        if not (_endpoint(item) and _known(item.value, {name})):
+            return
+    if not loop or _known(test, {name}):
+        return name
+
+
+def _position_guard(stmt, sources):
+    """Rejecting a negative offset says nothing about the remaining length."""
+    if not (isinstance(stmt, ast.If) and not stmt.orelse and isinstance(stmt.body[0], (ast.Return, ast.Raise))):
+        return False
+    test = stmt.test
+    return (isinstance(test, ast.Compare) and _known(test.left, sources) and len(test.ops) == 1
+            and isinstance(test.ops[0], ast.Lt) and _integer(test.comparators[0], 0))
+
+
+def _flow(body, arguments, fixed, bindings, imports):
     """Follow straight-line copies. A check on the input need not cover its filtered result."""
     # Preserve the input annotation through aliases. None marks a local producer.
     sources = {a.arg: a for a in arguments if a.arg not in fixed and a.arg not in {"self", "cls"}}
     guarded = None
-    if (len(body) > 1 and isinstance(body[0], ast.If) and not body[0].orelse
-            and isinstance(body[0].body[0], (ast.Return, ast.Raise))
+    if (len(body) > 1 and _position_guard(body[0], sources)
             and isinstance(body[1], (ast.Assign, ast.AnnAssign, ast.Return))):
+        candidate = body[1].value
+        if not (isinstance(candidate, ast.Subscript) and isinstance(candidate.slice, ast.Slice)
+                and isinstance(candidate.slice.lower, ast.BinOp)
+                and _known(candidate.slice.lower.left, {body[0].test.left.id})):
+            return
+        body = body[1:]
+    if (len(body) > 1 and isinstance(body[0], ast.If) and not body[0].orelse
+            and isinstance(body[0].body[0], (ast.Return, ast.Raise))):
         guarded = _empty(body[0].test, not bindings["len"] and not bindings["*"])
-        read = _unwrap(body[1].value)
-        candidate = read.value if _endpoint(read) else body[1].value
-        if not (isinstance(guarded, ast.Name) and guarded.id in sources
-                and _derived(candidate, {guarded.id}, bindings, checked=True)):
+        if not _known(guarded, sources):
+            return
+        if _mutates(body[1], {guarded.id}, shrinking=True):
+            guarded = None  # The check predates a potential deletion.
+        elif isinstance(body[1], (ast.Assign, ast.AnnAssign, ast.Return)):
+            read = _unwrap(body[1].value)
+            candidate = read.value if _endpoint(read) else body[1].value
+            if (_endpoint(read) and _known(read.value, {guarded.id}) and _rows(sources[guarded.id], bindings)
+                    and isinstance(body[1], ast.Assign) and len(body[1].targets) == 1
+                    and isinstance(body[1].targets[0], ast.Name) and read is body[1].value):
+                # Checking the table guarantees a row, not a cell in that row.
+                del sources[guarded.id]
+                sources[body[1].targets[0].id] = None
+                guarded = None
+                body = body[1:]
+            elif not _derived(candidate, sources, bindings, imports, checked=guarded.id):
+                return
+        else:
             return
         body = body[1:]
     position = None
+    outputs = set()
+    iterators = set()
     for i, stmt in enumerate(body):
         row = _row_read(stmt, sources, bindings)
         if row:
             return row
+        if changed := _mutates(stmt, sources):
+            if sources[changed] is not None and not _sequence(sources[changed], bindings):
+                return
+            sources[changed] = None
+            position = None
+            continue
+        if output := _append_loop(stmt, sources, outputs):
+            sources[output] = None
+            outputs.remove(output)
+            position = None
+            continue
         if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
             target = stmt.targets[0].id
         elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
@@ -264,9 +469,9 @@ def _flow(body, arguments, fixed, bindings):
         record = _key(access)
         if record:
             access = access.value
-        if _endpoint(access):
+        if _endpoint(access) and not _separated(access.value, sources, {"partition", "rpartition"}):
             base = access.value
-            if _derived(base, sources, bindings):
+            if _derived(base, sources, bindings, imports, iterators=iterators):
                 return access
             if (_key(base) and isinstance(base.value, ast.Name) and base.value.id in sources
                     and (record or (target is None and access is value))
@@ -276,27 +481,36 @@ def _flow(body, arguments, fixed, bindings):
                 arg = sources[base.id]
                 if arg is None:
                     return access
-                consumed = (i + 1 < len(body) and isinstance(body[i + 1], ast.Return)
-                            and _iterates(body[i + 1].value, {target}))
+                consumed = False
+                if i + 1 < len(body) and isinstance(body[i + 1], ast.Return):
+                    expr = body[i + 1].value
+                    consumed = (_iterates(expr, {target}) or
+                                (_iterates(expr, {base.id}) and not _known(expr.generators[0].target, {target})
+                                 and any(_known(n, {target}) for n in ast.walk(expr.elt))))
                 if ((access is value or isinstance(stmt, ast.While)) and _sequence(arg, bindings)
                         and (target is None or consumed)):
                     return access
             return
         if target is None:
             return
+        outputs.discard(target)
         if (root := _fraction(value, bindings)) and root in sources and target not in sources:
             position = (target, root)
         elif isinstance(value, ast.Name) and value.id in sources:
             sources[target] = sources[value.id]
-        elif _derived(value, sources, bindings):
+        elif isinstance(value, ast.GeneratorExp) and _iterates(value, sources) and target not in sources:
+            iterators.add(target)
+            continue
+        elif _derived(value, sources, bindings, imports, iterators=iterators):
             if guarded is not None:
                 del sources[guarded.id]
                 guarded = None
             sources[target] = None
         elif isinstance(value, ast.List) and not value.elts and target not in sources:
-            continue  # Output accumulator before a loop.
+            outputs.add(target)
         else:
             return
+        iterators.discard(target)
 
 
 def _character(expression):
@@ -391,6 +605,7 @@ def _characters(body, params, seen, guarded, allow_len, nested=False):
 def inspect_first_item(tree):
     """Yield the subscript, never the enclosing assignment or method call."""
     bindings = _bindings(tree)
+    imports = _imports(tree, bindings)
     allow_len = not (bindings["len"] or bindings["*"])
     for fn in _function_declarations(tree):
         args = fn.args
@@ -407,7 +622,7 @@ def inspect_first_item(tree):
             yield record
         else:
             yield from _seed(body, params - fixed, allow_len and not bindings["range"])
-            access = _flow(body, arguments, fixed, bindings)
+            access = _flow(body, arguments, fixed, bindings, imports)
             if access:
                 yield access
         # A nonempty tuple can still contain an empty string at index zero.

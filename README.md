@@ -58,7 +58,7 @@ Look for **Contract case 3**. It expects `shipsFree(5000, 5000)` to return `true
 
 For guides that use `slop-code generate-tests`, `slop-code graph` or other CLI commands, install the checkout with `python3 -m pip install .` in a virtual environment. You can also use `node bin/anti-slop.cjs code` in place of `slop-code`.
 
-**What the benchmark measures.** Across [20 historical Python fixes](evals/results/2026-12-13-review-trial/), Anti-Slop and Ruff F flagged the same four undefined names. That comparison only scores undefined names. On [36 new synthetic pairs](evals/results/2026-12-13-boundary-control/#compare-the-next-revision-on-new-inputs), the [Python checks](examples/pr-review/python-boundaries.md) suggested a test at the expected line on 10 originals. They missed 26. The three checks stayed quiet on all 36 fixes and 30 separate controls. [Check the latest replay](https://github.com/Davmunrey/anti-slop-index/actions/workflows/historical-review.yml) and run your own tests for behavior the examples leave out.
+**What the benchmark measures.** Across [20 historical Python fixes](evals/results/2026-12-13-review-trial/), Anti-Slop and Ruff F flagged the same four undefined names. That comparison only scores undefined names. On [45 new synthetic pairs](evals/results/2026-12-13-boundary-control/#two-more-rounds-with-frozen-inputs), three [Python checks](examples/pr-review/python-boundaries.md) suggested a test at the expected line on 19 originals and missed 26. They stayed quiet on all 45 fixes and 30 separate controls. [Compare six languages on HumanEvalPack](evals/results/2026-12-13-humanevalpack/). [Check the latest replay](https://github.com/Davmunrey/anti-slop-index/actions/workflows/historical-review.yml) and run your own tests for behavior the examples leave out.
 
 [Review a renewal reminder across nine languages](evals/results/2026-12-13-mixed-review/). Replay three implementations of a business rule, five integer guards and a SQL suggestion. See why a second Go function still drops the last day of the reminder window.
 
@@ -161,6 +161,8 @@ Translations: [Español](i18n/README.es.md) · [Português](i18n/README.pt-BR.md
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
   <img src="assets/banner-light.svg" alt="Anti-Slop with a red proofreader’s loop through Slop and a magnifying glass over a code diff" width="380">
 </picture>
+
+[Query the full source catalog in SQLite](examples/maintenance/source-catalog.md) to find projects with tests, review license labels and check gaps in the evidence. [Download the catalog and evaluation reports from a completed run](https://github.com/Davmunrey/anti-slop-index/actions/workflows/review-evidence.yml).
 
 [Choose a library by the problem you need to solve](index/LIBRARIES.md), from a broken quickstart to a menu that opens offscreen. In the [searchable directory](https://davmunrey.github.io/anti-slop-index/directory/#index?area=writing&tier=core), narrow the list by language, license or evidence. See [the December 12 additions](https://davmunrey.github.io/anti-slop-index/directory/#index?added=2026-12-12). Share the search link or save individual entries in your browser and export the shortlist as Markdown.
 

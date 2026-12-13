@@ -12,6 +12,10 @@ DIGESTS = {
     "independent-v3.json": "b97c5f941fa87901f3aac72e48fc16fd49b74d31e0823c30fdc63b988f4b55ca",
     "blind-v4.json": "e10b8f4026488cb1da0138f3c60c07057b7f54712af271514c94c6e13c328c76",
     "controls.json": "b2e21f503976fa51304c7b6d7feaa8721c2de984daa9d0c16bd8b1b61c6e22d0",
+    "blind-v5.json": "0e40b2f4951fc97375665cab61bc6115e8b1a82bd71ee1b777a09d0b9377ffdf",
+    "blind-v6.json": "b640316ced735d803962120f472fe56c72c2344b563a579989128e9d30751f9b",
+    "controls-v5.json": "ccdd916f17242e009a330e5155964ef9880ac0562f5f506ffee625736b8d872a",
+    "controls-v6.json": "bd3f2a4a1a8103800174dc1b1efb27d04606b04f80c09478876808070653c353",
 }
 base = runpy.run_path(str(HERE / "measure.py"))
 RULES = dict(base["RULES"])

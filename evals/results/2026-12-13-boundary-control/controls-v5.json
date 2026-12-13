@@ -1,0 +1,146 @@
+[
+  {
+    "id": "channel_number",
+    "cause": "precision",
+    "source": "def channel_number(code: int) -> int:\n    return int((code % 256) / 16)\n",
+    "rationale": "Only the last byte is used. Dividing it by sixteen yields an exact binary fraction."
+  },
+  {
+    "id": "quarter_hours",
+    "cause": "precision",
+    "source": "from math import ceil\n\ndef quarter_hours(minutes):\n    if not 0 <= minutes <= 1440:\n        raise ValueError(\"outside one day\")\n    return ceil(minutes / 15)\n",
+    "rationale": "The operands are bounded by the valid range of minutes in a day. Even the nearest noninteger quotient is at least one fifteenth from a boundary."
+  },
+  {
+    "id": "half_price",
+    "cause": "precision",
+    "source": "from fractions import Fraction\n\ndef half_price(cents: int) -> int:\n    return round(cents * Fraction(1, 2))\n",
+    "rationale": "Prices in whole cents are nonnegative integers. The ratio stays exact until the tie is rounded."
+  },
+  {
+    "id": "has_quorum",
+    "cause": "precision",
+    "source": "def has_quorum(votes, eligible):\n    return eligible > 0 and votes * 5 >= eligible * 3\n",
+    "rationale": "The comparison uses integer products. Both votes and the electorate can exceed the exact range of a float."
+  },
+  {
+    "id": "invoice_units",
+    "cause": "precision",
+    "source": "from decimal import Decimal\n\ndef invoice_units(milliunits: int) -> int:\n    if abs(milliunits) >= 10**9:\n        raise ValueError(\"out of range\")\n    return int(Decimal(milliunits) / 1000)\n",
+    "rationale": "The input has at most nine digits in whole thousandths. Decimal division by a power of ten preserves them all."
+  },
+  {
+    "id": "room_slots",
+    "cause": "precision",
+    "source": "def room_slots(minutes, slot):\n    if slot <= 0:\n        raise ValueError(\"invalid slot\")\n    count, extra = divmod(minutes, slot)\n    return count + bool(extra)\n",
+    "rationale": "The exact remainder determines whether a reservation needs another slot."
+  },
+  {
+    "id": "midpoint_level",
+    "cause": "precision",
+    "source": "def midpoint_level(sample: bytes) -> int:\n    if len(sample) != 1:\n        raise ValueError(\"expected one byte\")\n    return round(sample[0] / 2)\n",
+    "rationale": "The input comprises one byte. There are exactly 256 possible values and division by two preserves half units."
+  },
+  {
+    "id": "puzzle_size",
+    "cause": "precision",
+    "source": "import math\n\ndef puzzle_size(pieces):\n    return math.isqrt(pieces)\n",
+    "rationale": "The square root is explicitly computed in the integers, including for large nonsquares."
+  },
+  {
+    "id": "average_spacing",
+    "cause": "denominator",
+    "source": "def average_spacing(readings):\n    count = len(readings)\n    if count <= 1:\n        return None\n    return (max(readings) - min(readings)) / (count - 1)\n",
+    "rationale": "The lower bound excludes the single-reading case before the average gap is computed."
+  },
+  {
+    "id": "split_credit",
+    "cause": "denominator",
+    "source": "def split_credit(credit, names: list[str]):\n    return [(name, credit / len(names)) for name in names]\n",
+    "rationale": "An empty group contributes no rows. The comprehension evaluates its division only when the list is nonempty."
+  },
+  {
+    "id": "transfer_times",
+    "cause": "denominator",
+    "source": "def transfer_times(pairs):\n    return [size / rate if rate > 0 else None for size, rate in pairs]\n",
+    "rationale": "Nonpositive rates are handled at the point of use by the conditional expression."
+  },
+  {
+    "id": "prefix_means",
+    "cause": "denominator",
+    "source": "def prefix_means(values):\n    total = 0\n    means = []\n    for n, value in enumerate(values, 1):\n        total += value\n        means.append(total / n)\n    return means\n",
+    "rationale": "Starting the loop at one makes the running denominator positive on every iteration."
+  },
+  {
+    "id": "page_for",
+    "cause": "denominator",
+    "source": "def page_for(offset, page_size):\n    width = page_size or 50\n    return offset // width\n",
+    "rationale": "A zero input takes the documented default. The fallback is a fixed positive integer."
+  },
+  {
+    "id": "quote_per_unit",
+    "cause": "denominator",
+    "source": "def quote_per_unit(total, units):\n    try:\n        return total / units\n    except ZeroDivisionError:\n        return None\n",
+    "rationale": "The exception handler covers a zero divisor and returns the unavailable value."
+  },
+  {
+    "id": "cycle_position",
+    "cause": "denominator",
+    "source": "def cycle_position(sequence: int, low: int, high: int):\n    if high < low:\n        return None\n    return low + sequence % (high - low + 1)\n",
+    "rationale": "The divisor is the positive count of positions in an inclusive interval."
+  },
+  {
+    "id": "rows_per_cell",
+    "cause": "denominator",
+    "source": "def rows_per_cell(rows: int, sheets: int, columns: int):\n    if sheets <= 0 or columns <= 0:\n        return None\n    return rows // (sheets * columns)\n",
+    "rationale": "Both factors are tested before computing their product. Integer multiplication cannot underflow."
+  },
+  {
+    "id": "domain_part",
+    "cause": "index",
+    "source": "def domain_part(address):\n    return address.rsplit(\"@\", 1)[-1]\n",
+    "rationale": "The separator is explicit and nonempty. Even an empty address produces one piece."
+  },
+  {
+    "id": "add_revision",
+    "cause": "index",
+    "source": "def add_revision(revisions, changes):\n    revisions.append(dict(changes))\n    return revisions[-1]\n",
+    "rationale": "The new item is appended on every path before the last item is read."
+  },
+  {
+    "id": "is_blank_row",
+    "cause": "index",
+    "source": "def is_blank_row(row):\n    return not row or not row[0].strip()\n",
+    "rationale": "The first condition prevents evaluation of the indexed expression for an empty row."
+  },
+  {
+    "id": "leaders",
+    "cause": "index",
+    "source": "def leaders(teams):\n    return [team[0] for team in teams if team]\n",
+    "rationale": "Each inner list must be nonempty before its first member is read."
+  },
+  {
+    "id": "note_suffix",
+    "cause": "index",
+    "source": "def note_suffix(note):\n    fields = note.partition(\"#\")\n    return fields[2].strip()\n",
+    "rationale": "Partition always returns a three-element tuple, even if the delimiter is absent."
+  },
+  {
+    "id": "last_completion",
+    "cause": "index",
+    "source": "def last_completion(completed):\n    try:\n        return completed[-1]\n    except IndexError:\n        return \"pending\"\n",
+    "rationale": "The handler supplies a placeholder when no completion exists."
+  },
+  {
+    "id": "remove_gaps",
+    "cause": "index",
+    "source": "def remove_gaps(series):\n    while series and series[-1] is None:\n        series.pop()\n    return series\n",
+    "rationale": "The loop runs only when a final element exists and tests the condition after each removal."
+  },
+  {
+    "id": "selected_region",
+    "cause": "index",
+    "source": "def selected_region(regions):\n    candidates = [r for r in regions if r] or [\"global\"]\n    return candidates[0]\n",
+    "rationale": "The default literal contributes one member whenever the search yields no result."
+  }
+]

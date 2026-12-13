@@ -245,11 +245,20 @@ def run(get, read_many, sha, base, deadline, files, calls, *, on_snapshots=None)
     def read_neighbors(entries):
         # Completed call checks keep first claim on the budget. The import
         # scan can reuse their work but cannot claim another full allowance.
-        slots = MAX_NEIGHBORS - len(reserved)
+        slots = MAX_NEIGHBORS - len(fetched)
         budget = NEIGHBOR_BYTES - sum(size for _, size in reserved.values())
-        if slots > 0 and budget >= 0:
-            needed = (name for name in entries if name not in reserved)
-            read(_select(needed, entries, slots, budget), neighbors=True)
+        extra = {}
+        pending = set()
+        for name, pair in entries.items():
+            if name in reserved or pair[1] > budget:
+                continue
+            if pair not in fetched and pair not in pending:
+                if len(pending) >= slots:
+                    continue
+                pending.add(pair)
+            extra[name] = pair
+            budget -= pair[1]
+        read(extra, neighbors=True)
         return {name: fetched[pair] for name, pair in entries.items()
                 if name in reserved and fetched.get(pair) is not None}
 

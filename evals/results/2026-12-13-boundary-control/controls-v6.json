@@ -1,0 +1,182 @@
+[
+  {
+    "id": "tile_count",
+    "cause": "precision",
+    "source": "def count_tiles(length, unit):\n    if unit <= 0 or length < 0:\n        raise ValueError(\"invalid tile dimensions\")\n    return (length + unit - 1) // unit\n",
+    "rationale": "The ceiling uses integer arithmetic for all nonnegative lengths."
+  },
+  {
+    "id": "rational_cent",
+    "cause": "precision",
+    "source": "from fractions import Fraction\n\ndef split_fee(cents: int, participants: int) -> int:\n    if participants < 1:\n        raise ValueError(\"no participants\")\n    return round(Fraction(cents) / participants)\n",
+    "rationale": "The division returns an exact rational and round applies ties to even."
+  },
+  {
+    "id": "weekly_badge",
+    "cause": "precision",
+    "source": "def has_full_week(checkins):\n    weekly = set(checkins) & set(range(7))\n    return int(len(weekly) / 7)\n",
+    "rationale": "The quotient is one for seven distinct days and safely below one for zero through six days."
+  },
+  {
+    "id": "billing_text",
+    "cause": "precision",
+    "source": "def utilization(used, available):\n    if available < 1:\n        return \"n/a\"\n    return f\"{used / available:.1%}\"\n",
+    "rationale": "A one-decimal display accepts an approximate ratio and makes no integer decision."
+  },
+  {
+    "id": "rgb_average",
+    "cause": "precision",
+    "source": "def gray_level(red, green, blue):\n    if not all(type(c) is int and 0 <= c <= 255 for c in (red, green, blue)):\n        raise ValueError(\"bad channel\")\n    return int((red + green + blue) / 3)\n",
+    "rationale": "The sum is at most 765. Nonintegral results are at least one third from a truncation boundary."
+  },
+  {
+    "id": "uuid_bucket",
+    "cause": "precision",
+    "source": "def partition_group(key: int) -> int:\n    bucket, _ = divmod(key, 1_000_000)\n    return bucket % 12\n",
+    "rationale": "Integer divmod keeps the quotient exact even for large keys."
+  },
+  {
+    "id": "half_capacity",
+    "cause": "precision",
+    "source": "def accepts_jobs(busy, slots):\n    return slots > 0 and busy * 2 < slots\n",
+    "rationale": "The half-capacity comparison multiplies integers without producing a float."
+  },
+  {
+    "id": "sensor_preview",
+    "cause": "precision",
+    "source": "def display_speed(meters: float, seconds: float):\n    if seconds <= 0:\n        return None\n    return round(meters / seconds, 1)\n",
+    "rationale": "The measurements and displayed speed are approximate floats."
+  },
+  {
+    "id": "compact_page_count",
+    "cause": "precision",
+    "source": "from math import ceil\n\ndef pages_for_preview(rows: int):\n    displayed = max(0, min(rows, 256))\n    return ceil(displayed / 16)\n",
+    "rationale": "The bounded numerator and power-of-two divisor make every possible quotient exactly representable."
+  },
+  {
+    "id": "exchange_ticks",
+    "cause": "precision",
+    "source": "def final_tick(start, amount, step):\n    if min(amount, step) <= 0:\n        return None\n    return start + int(amount // step) * step\n",
+    "rationale": "Integer floor division precedes the redundant conversion to int."
+  },
+  {
+    "id": "trimmed_mean",
+    "cause": "denominator",
+    "source": "def trimmed_mean(data):\n    middle = sorted(data)[1:-1]\n    if len(middle) == 0:\n        return None\n    return sum(middle) / len(middle)\n",
+    "rationale": "The early return checks exactly the slice that supplies the denominator."
+  },
+  {
+    "id": "rolling_average",
+    "cause": "denominator",
+    "source": "def running_mean(samples):\n    total = 0\n    series = []\n    for n, value in enumerate(samples, start=1):\n        total += value\n        series.append(total / n)\n    return series\n",
+    "rationale": "The counter starts at one and an empty sequence never executes the division."
+  },
+  {
+    "id": "cart_discount",
+    "cause": "denominator",
+    "source": "def average_discount(items):\n    cost = sum(x[0] for x in items)\n    saving = sum(x[1] for x in items)\n    return saving / cost if cost > 0 else None\n",
+    "rationale": "The ternary only evaluates division for positive cost."
+  },
+  {
+    "id": "timestamp_bin",
+    "cause": "denominator",
+    "source": "def bin_index(seconds, step=60):\n    if step <= 0:\n        raise ValueError(\"nonpositive step\")\n    return seconds // step\n",
+    "rationale": "Validation rejects a zero or negative divisor before computing the bin."
+  },
+  {
+    "id": "partition_inputs",
+    "cause": "denominator",
+    "source": "def stripe(items):\n    return [(i + 1) % len(items) for i in range(len(items))]\n",
+    "rationale": "For a normal list, an empty range skips the expression and every iteration has a nonzero length."
+  },
+  {
+    "id": "score_prior",
+    "cause": "denominator",
+    "source": "def smoothed_rate(trials):\n    hits = sum(bool(t) for t in trials)\n    return (hits + 1) / (len(trials) + 2)\n",
+    "rationale": "Adding two to a length makes the denominator strictly positive."
+  },
+  {
+    "id": "guarded_scale",
+    "cause": "denominator",
+    "source": "def ratios(values):\n    total = sum(values)\n    if total:\n        return [x / total for x in values]\n    return []\n",
+    "rationale": "Division is confined to the branch where the sum is nonzero."
+  },
+  {
+    "id": "min_pool",
+    "cause": "denominator",
+    "source": "def chunks(work, requested):\n    workers = max(1, requested)\n    return divmod(work, workers)\n",
+    "rationale": "At least one worker is reserved for every request."
+  },
+  {
+    "id": "delta_or_missing",
+    "cause": "denominator",
+    "source": "def change_since(snapshot, now):\n    previous = snapshot.get(\"count\")\n    if previous in (None, 0):\n        return None\n    return (now - previous) / previous\n",
+    "rationale": "Both the missing value and a zero count are handled explicitly."
+  },
+  {
+    "id": "ratio_fallback",
+    "cause": "denominator",
+    "source": "def odds(wins, losses):\n    try:\n        return wins / losses\n    except ZeroDivisionError:\n        return None\n",
+    "rationale": "Zero losses lead to a missing result via the exception handler."
+  },
+  {
+    "id": "host_part",
+    "cause": "index",
+    "source": "def hostname(endpoint):\n    return endpoint.split(\":\", 1)[0].lower()\n",
+    "rationale": "With an explicit nonempty separator, str.split always returns at least one field."
+  },
+  {
+    "id": "safe_trailer",
+    "cause": "index",
+    "source": "def trailer(payload):\n    return payload[-1:]\n",
+    "rationale": "A slice of an empty bytes object is empty."
+  },
+  {
+    "id": "active_sites",
+    "cause": "index",
+    "source": "def main_sites(regions):\n    return [r[0] for r in regions if r]\n",
+    "rationale": "The comprehension drops empty region lists before taking their first site."
+  },
+  {
+    "id": "header_pair",
+    "cause": "index",
+    "source": "def field_name(line):\n    return line.partition(\"=\")[0].strip()\n",
+    "rationale": "str.partition always returns three fields."
+  },
+  {
+    "id": "initial_record",
+    "cause": "index",
+    "source": "def first_record(records):\n    if not records:\n        return None\n    return records[0]\n",
+    "rationale": "The early return excludes empty lists."
+  },
+  {
+    "id": "tail_or_default",
+    "cause": "index",
+    "source": "def last_path(paths):\n    return (paths or [\"home\"])[-1]\n",
+    "rationale": "The fallback list contains a single default path."
+  },
+  {
+    "id": "available_head",
+    "cause": "index",
+    "source": "def ready(queue):\n    return bool(queue and queue[0][\"ready\"])\n",
+    "rationale": "Short-circuit evaluation skips indexing for an empty queue."
+  },
+  {
+    "id": "pending_stack",
+    "cause": "index",
+    "source": "def drain(stack):\n    out = []\n    while stack:\n        out.append(stack.pop())\n    return out\n",
+    "rationale": "The loop condition checks the stack before each removal."
+  },
+  {
+    "id": "last_segment",
+    "cause": "index",
+    "source": "def extension(name):\n    fields = name.rsplit(\".\", 1)\n    if len(fields) == 2:\n        return fields[-1]\n    return None\n",
+    "rationale": "The selected branch has exactly two fields."
+  },
+  {
+    "id": "dataset_anchor",
+    "cause": "index",
+    "source": "def anchor(rows, fallback):\n    candidates = [fallback]\n    candidates.extend(rows)\n    return candidates[-1]\n",
+    "rationale": "A seed value remains even if rows contributes no entries."
+  }
+]
