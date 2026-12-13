@@ -51,7 +51,7 @@ Use `/anti-slop tests` for [links to assertions](assertion-evidence.md#find-the-
 | Files | Check | What to check yourself |
 | --- | --- | --- |
 | Python | Ruff, [resolved calls](#check-a-call-across-files), [selected assertions](assertion-evidence.md) and [boundary test suggestions](python-boundaries.md) | Other behavior, types and dynamic imports |
-| JavaScript, TypeScript | Oxlint and [explicit fee examples](conditional-pricing.md) for supported expressions | Other behavior, types and project conventions |
+| JavaScript, TypeScript | Oxlint, [local flow suggestions](javascript-flow.md) and [explicit fee examples](conditional-pricing.md) for supported expressions | Other behavior, types and project conventions |
 | Java, C#, Go, Rust, PHP | [Selected integer guards](integer-guards.md) with the optional parser | Other conditions, types and runtime behavior |
 | JSON, JSONL, TOML | Parsing, including duplicate JSON keys. TOML gets basic checks on Python 3.9 and 3.10 | Required fields and schema |
 | YAML and CFF | Basic layout | Parse with your application and validate the schema |

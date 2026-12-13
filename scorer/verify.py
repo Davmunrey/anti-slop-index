@@ -119,7 +119,10 @@ class ReviewInputs(PythonCalls):
             if self._clean[key]:
                 result["checks"] = list(self._clean[key])
             return result
-        result = review_bytes(filename, data)
+        if self.select_added and TOOLS[suffix] == "oxlint":
+            result = review_bytes(filename, data, select_added=self.select_added)
+        else:
+            result = review_bytes(filename, data)
         if (len(self._clean) < MAX_CLEAN_BLOBS and result["status"] == "passed"
                 and result["tool"] == TOOLS[suffix] and not result.get("advice")):
             self._clean[key] = tuple(result.get("checks", ()))
@@ -161,7 +164,7 @@ def check_input(filename, data, calls):
     return result
 
 
-def review_bytes(filename, data):
+def review_bytes(filename, data, *, select_added=None):
     """Treat the supplied path only as a label. Do not resolve it on the runner."""
     suffix = Path(filename).suffix.lower()
     tool = TOOLS.get(suffix)
@@ -201,6 +204,9 @@ def review_bytes(filename, data):
     parsed = (inspect_types(filename, source, suggestions=suggestions)
               if suffix != ".py" or "->" in source else None)
     if suggestions:
+        # Keep new code visible even when the file has many older suggestions.
+        added = select_added({item["line"] for item in suggestions}) if select_added else None
+        suggestions.sort(key=lambda i: (i["line"] not in (added or ()), i["line"], i["column"], i["rule"]))
         result.setdefault("advice", []).extend(suggestions[:10])
         if len(suggestions) > 10:
             result["calls_limited"] = True

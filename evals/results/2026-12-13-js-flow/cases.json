@@ -1,0 +1,581 @@
+[
+  {
+    "id": "js221-001",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type Done = (err: Error | null, text?: string) => void;\ntype Read = (key: string, receive: Done) => void;\n\nexport function loadTitle(read: Read, done: Done) {\n  read(\"title\", (err, raw) => {\n    if (err) done(err);\n    const title = (raw ?? \"\").trim();\n    done(null, title || \"Untitled\");\n  });\n}\n",
+    "fix": "type Done = (err: Error | null, text?: string) => void;\ntype Read = (key: string, receive: Done) => void;\n\nexport function loadTitle(read: Read, done: Done) {\n  read(\"title\", (err, raw) => {\n    if (err) return done(err);\n    const title = (raw ?? \"\").trim();\n    done(null, title || \"Untitled\");\n  });\n}\n",
+    "lines": [
+      6,
+      8
+    ]
+  },
+  {
+    "id": "js221-002",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "export function stripQuery(url: string): string {\n  const start = url.indexOf(\"?\");\n  return url.slice(0, start);\n}\n",
+    "fix": "export function stripQuery(url: string): string {\n  const start = url.indexOf(\"?\");\n  return start === -1 ? url : url.slice(0, start);\n}\n",
+    "lines": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "js221-003",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function replaceOrAdd(rules, next) {\n  const i = rules.findIndex(r => r.key === next.key);\n  if (i < 0) {\n    rules.push(next);\n  } else {\n    rules[i] = next;\n  }\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-004",
+    "group": "callback",
+    "ext": "ts",
+    "original": "interface Connection {\n  once(event: \"error\", handler: (error: Error) => void): void;\n  once(event: \"close\", handler: () => void): void;\n}\n\nexport function awaitClose(conn: Connection, callback: (err: Error | null) => void) {\n  conn.once(\"error\", err => callback(err));\n  conn.once(\"close\", () => callback(null));\n}\n",
+    "fix": "interface Connection {\n  once(event: \"error\", handler: (error: Error) => void): void;\n  once(event: \"close\", handler: () => void): void;\n}\n\nexport function awaitClose(conn: Connection, callback: (err: Error | null) => void) {\n  let complete = false;\n  const settle = (err: Error | null) => {\n    if (complete) return;\n    complete = true;\n    callback(err);\n  };\n  conn.once(\"error\", settle);\n  conn.once(\"close\", () => settle(null));\n}\n",
+    "lines": [
+      7,
+      8
+    ]
+  },
+  {
+    "id": "js221-005",
+    "group": "async",
+    "ext": "ts",
+    "original": "export async function cacheValues(names: string[], fetchValue: (key: string) => Promise<string>) {\n  const values = new Map<string, string>();\n  const resolved = await Promise.all(names.map(n => fetchValue(n)));\n  names.forEach((name, i) => values.set(name, resolved[i]));\n  return values;\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-006",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function readAlias(aliases, key, next) {\n  const name = aliases[key];\n  if (typeof name === \"string\") {\n    next(null, name.trim());\n  }\n  if (!name) next(new Error(\"Alias missing\"));\n  if (name && typeof name !== \"string\") next(new Error(\"Expected a string\"));\n}\n",
+    "fix": "export function readAlias(aliases, key, next) {\n  const name = aliases[key];\n  if (typeof name === \"string\") {\n    return next(null, name.trim());\n  }\n  if (!name) next(new Error(\"Alias missing\"));\n  if (name && typeof name !== \"string\") next(new Error(\"Expected a string\"));\n}\n",
+    "lines": [
+      4,
+      6
+    ]
+  },
+  {
+    "id": "js221-007",
+    "group": "async",
+    "ext": "ts",
+    "original": "type DocumentRow = { name: string; owner: string };\n\nexport async function visibleDocs(rows: DocumentRow[], allowed: (id: string) => Promise<boolean>) {\n  return rows.filter(async row => await allowed(row.owner));\n}\n",
+    "fix": "type DocumentRow = { name: string; owner: string };\n\nexport async function visibleDocs(rows: DocumentRow[], allowed: (id: string) => Promise<boolean>) {\n  const visible = await Promise.all(rows.map(row => allowed(row.owner)));\n  return rows.filter((_, i) => visible[i]);\n}\n",
+    "lines": [
+      4
+    ]
+  },
+  {
+    "id": "js221-008",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function getStatus(state, cb) {\n  switch (state) {\n    case \"ok\":\n      cb(null, 200);\n      break;\n    case \"missing\":\n      cb(null, 404);\n      break;\n    default:\n      cb(new Error(\"Unexpected state\"));\n  }\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-009",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function publishable(posts, policies) {\n  async function approved(post) {\n    if (post.draft) return false;\n    return policies.check(post.author);\n  }\n  return posts.filter(approved);\n}\n",
+    "fix": "export async function publishable(posts, policies) {\n  async function approved(post) {\n    if (post.draft) return false;\n    return policies.check(post.author);\n  }\n  const checks = await Promise.all(posts.map(approved));\n  return posts.filter((post, index) => checks[index]);\n}\n",
+    "lines": [
+      2,
+      6
+    ]
+  },
+  {
+    "id": "js221-010",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "export function stem(file: string) {\n  const dot = file.indexOf(\".\");\n  if (dot <= 0) return file;\n  return file.slice(0, dot);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-011",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function byPriority(jobs, priority) {\n  const snapshot = jobs.slice();\n  return snapshot.sort(async (a, b) => {\n    const [left, right] = await Promise.all([priority(a), priority(b)]);\n    return left - right;\n  });\n}\n",
+    "fix": "export async function byPriority(jobs, priority) {\n  const snapshot = jobs.slice();\n  const ranked = await Promise.all(snapshot.map(async job => ({ job, rank: await priority(job) })));\n  ranked.sort((a, b) => a.rank - b.rank);\n  return ranked.map(row => row.job);\n}\n",
+    "lines": [
+      3
+    ]
+  },
+  {
+    "id": "js221-012",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function observe(queue, done) {\n  let closed = false;\n  function end(err) {\n    if (closed) return;\n    closed = true;\n    done(err);\n  }\n  queue.once(\"failed\", end);\n  queue.once(\"drained\", () => end(null));\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-013",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type Done = (err: Error | null) => void;\n\nexport function waitForSync(start: (cb: Done) => void, done: Done) {\n  setTimeout(() => done(new Error(\"Sync timed out\")), 3000);\n  start(err => done(err));\n}\n",
+    "fix": "type Done = (err: Error | null) => void;\n\nexport function waitForSync(start: (cb: Done) => void, done: Done) {\n  let finished = false;\n  const finish = (err: Error | null) => {\n    if (finished) return;\n    finished = true;\n    clearTimeout(timer);\n    done(err);\n  };\n  const timer = setTimeout(() => finish(new Error(\"Sync timed out\")), 3000);\n  start(finish);\n}\n",
+    "lines": [
+      4,
+      5
+    ]
+  },
+  {
+    "id": "js221-014",
+    "group": "async",
+    "ext": "ts",
+    "original": "type EventRow = { id: string; time: number };\n\nexport async function newest(fetchRows: () => Promise<EventRow[]>) {\n  const rows = await fetchRows();\n  return rows.sort((a, b) => b.time - a.time)[0];\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-015",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type Receive = (err: Error | null, value?: string) => void;\n\nexport function readCached(cache: Map<string, string>, read: (key: string, cb: Receive) => void, key: string, cb: Receive) {\n  const value = cache.get(key);\n  if (value !== undefined) return cb(null, value);\n  read(key, (err, fresh) => {\n    if (err) return cb(err);\n    if (fresh !== undefined) cache.set(key, fresh);\n    cb(null, fresh);\n  });\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-016",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function hasConflicts(paths, store) {\n  const busy = paths.some(async path => {\n    const lock = await store.getLock(path);\n    return lock != null;\n  });\n  return busy;\n}\n",
+    "fix": "export async function hasConflicts(paths, store) {\n  for (const path of paths) {\n    const lock = await store.getLock(path);\n    if (lock != null) return true;\n  }\n  return false;\n}\n",
+    "lines": [
+      2
+    ]
+  },
+  {
+    "id": "js221-017",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "type Panel = { slug: string; hidden: boolean };\n\nexport function moveToFront(panels: Panel[], slug: string) {\n  const index = panels.findIndex(p => !p.hidden && p.slug === slug);\n  if (index === 0) return;\n  const [picked] = panels.splice(index, 1);\n  panels.unshift(picked);\n}\n",
+    "fix": "type Panel = { slug: string; hidden: boolean };\n\nexport function moveToFront(panels: Panel[], slug: string) {\n  const index = panels.findIndex(p => !p.hidden && p.slug === slug);\n  if (index <= 0) return;\n  const [picked] = panels.splice(index, 1);\n  panels.unshift(picked);\n}\n",
+    "lines": [
+      4,
+      6
+    ]
+  },
+  {
+    "id": "js221-018",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "type Session = { id: string; closed: boolean };\n\nexport function closeById(sessions: Session[], id: string) {\n  const session = sessions.find(row => row.id === id);\n  if (session === undefined) throw new Error(\"Session expired\");\n  session.closed = true;\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-019",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function unpin(pins, id) {\n  const target = pins.indexOf(id);\n  if (target !== -1) pins.splice(target, 1);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-020",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function notifyOwner(channels, alert) {\n  if (!channels.length) return;\n  const channel = channels.find(c => c.active && c.owner === alert.owner);\n  channel.send(alert.message);\n}\n",
+    "fix": "export function notifyOwner(channels, alert) {\n  if (!channels.length) return;\n  const channel = channels.find(c => c.active && c.owner === alert.owner);\n  if (channel) channel.send(alert.message);\n}\n",
+    "lines": [
+      3,
+      4
+    ]
+  },
+  {
+    "id": "js221-021",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function canEdit(roles, role) {\n  const position = roles.indexOf(role);\n  if (position) {\n    return true;\n  }\n  return false;\n}\n",
+    "fix": "export function canEdit(roles, role) {\n  const position = roles.indexOf(role);\n  if (position !== -1) {\n    return true;\n  }\n  return false;\n}\n",
+    "lines": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "js221-022",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function pendingLabels(items, lookup) {\n  const groups = await Promise.all(items.map(item => lookup(item.id)));\n  return groups.flatMap(group => group.pending);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-023",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function parseRow(source, cb) {\n  let row;\n  try {\n    row = JSON.parse(source);\n  } catch (error) {\n    cb(error);\n  }\n  cb(null, row);\n}\n",
+    "fix": "export function parseRow(source, cb) {\n  let row;\n  try {\n    row = JSON.parse(source);\n  } catch (error) {\n    return cb(error);\n  }\n  cb(null, row);\n}\n",
+    "lines": [
+      6,
+      8
+    ]
+  },
+  {
+    "id": "js221-024",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function readAmount(headings, cells) {\n  if (headings.length !== cells.length) throw new Error(\"Malformed row\");\n  const amount = headings.indexOf(\"amount\");\n  return Number(cells[amount].trim());\n}\n",
+    "fix": "export function readAmount(headings, cells) {\n  if (headings.length !== cells.length) throw new Error(\"Malformed row\");\n  const amount = headings.indexOf(\"amount\");\n  if (amount < 0) throw new Error(\"Missing amount column\");\n  return Number(cells[amount].trim());\n}\n",
+    "lines": [
+      3,
+      4
+    ]
+  },
+  {
+    "id": "js221-025",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type Done = (err: Error | null, result?: number) => void;\n\nexport function parseCount(text: string, done: Done) {\n  const value = Number(text);\n  if (!Number.isInteger(value)) {\n    done(new Error(\"Expected an integer\"));\n  } else {\n    done(null, value);\n  }\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-026",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function readThrough(cache, source, key, cb) {\n  if (cache.has(key)) {\n    cb(null, cache.get(key));\n  }\n  source.read(key, (err, data) => {\n    if (!err) cache.set(key, data);\n    cb(err, data);\n  });\n}\n",
+    "fix": "export function readThrough(cache, source, key, cb) {\n  if (cache.has(key)) {\n    return cb(null, cache.get(key));\n  }\n  source.read(key, (err, data) => {\n    if (!err) cache.set(key, data);\n    cb(err, data);\n  });\n}\n",
+    "lines": [
+      3,
+      7
+    ]
+  },
+  {
+    "id": "js221-027",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function loadPreferences(fetchPrefs, done) {\n  return fetchPrefs()\n    .catch(error => done(error))\n    .then(prefs => done(null, prefs));\n}\n",
+    "fix": "export function loadPreferences(fetchPrefs, done) {\n  return fetchPrefs()\n    .then(prefs => done(null, prefs), error => done(error));\n}\n",
+    "lines": [
+      3,
+      4
+    ]
+  },
+  {
+    "id": "js221-028",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type Callback = (err: Error | null, pages?: number) => void;\n\nexport function pageCount(total: number, limit: number, cb: Callback) {\n  if (total < 0) cb(new Error(\"Invalid total\"));\n  if (limit < 1) {\n    cb(new Error(\"Invalid limit\"));\n  } else {\n    cb(null, Math.ceil(total / limit));\n  }\n}\n",
+    "fix": "type Callback = (err: Error | null, pages?: number) => void;\n\nexport function pageCount(total: number, limit: number, cb: Callback) {\n  if (total < 0) return cb(new Error(\"Invalid total\"));\n  if (limit < 1) {\n    cb(new Error(\"Invalid limit\"));\n  } else {\n    cb(null, Math.ceil(total / limit));\n  }\n}\n",
+    "lines": [
+      4,
+      6,
+      8
+    ]
+  },
+  {
+    "id": "js221-029",
+    "group": "callback",
+    "ext": "ts",
+    "original": "export function loadJson(raw: string, complete: (err: Error | null, data?: unknown) => void) {\n  let parsed: unknown;\n  try {\n    parsed = JSON.parse(raw);\n  } catch {\n    return complete(new Error(\"Bad JSON\"));\n  }\n  complete(null, parsed);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-030",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "interface Asset { name: string; path: string }\n\nexport function iconPath(icons: Asset[], name: string) {\n  return icons.find(icon => icon.name === name)?.path ?? \"/unknown.svg\";\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-031",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "interface Entry { key: string; expires: number }\n\nexport function refreshEntry(entries: Entry[], next: Entry): boolean {\n  const index = entries.findIndex(({ key }) => key === next.key);\n  entries[index] = next;\n  return true;\n}\n",
+    "fix": "interface Entry { key: string; expires: number }\n\nexport function refreshEntry(entries: Entry[], next: Entry): boolean {\n  const index = entries.findIndex(({ key }) => key === next.key);\n  if (index === -1) return false;\n  entries[index] = next;\n  return true;\n}\n",
+    "lines": [
+      4,
+      5
+    ]
+  },
+  {
+    "id": "js221-032",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "type Job = { id: string; body: string };\n\nexport function pendingBody(queue: Job[], id: string): string | undefined {\n  const match = queue.findIndex(job => job.id === id);\n  return queue.at(match)?.body;\n}\n",
+    "fix": "type Job = { id: string; body: string };\n\nexport function pendingBody(queue: Job[], id: string): string | undefined {\n  const match = queue.findIndex(job => job.id === id);\n  return match < 0 ? undefined : queue.at(match)?.body;\n}\n",
+    "lines": [
+      4,
+      5
+    ]
+  },
+  {
+    "id": "js221-033",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function readKey(bindings, chord) {\n  const { action, repeat } = bindings.find(b => b.chord === chord);\n  return { action, repeat: Boolean(repeat) };\n}\n",
+    "fix": "export function readKey(bindings, chord) {\n  const match = bindings.find(b => b.chord === chord);\n  if (!match) return null;\n  const { action, repeat } = match;\n  return { action, repeat: Boolean(repeat) };\n}\n",
+    "lines": [
+      2
+    ]
+  },
+  {
+    "id": "js221-034",
+    "group": "async",
+    "ext": "ts",
+    "original": "export async function locateReplica(ids: number[], exists: (id: number) => Promise<boolean>) {\n  const index = ids.findIndex(async id => {\n    return await exists(id);\n  });\n  return index;\n}\n",
+    "fix": "export async function locateReplica(ids: number[], exists: (id: number) => Promise<boolean>) {\n  const flags = await Promise.all(ids.map(id => exists(id)));\n  return flags.findIndex(Boolean);\n}\n",
+    "lines": [
+      2
+    ]
+  },
+  {
+    "id": "js221-035",
+    "group": "async",
+    "ext": "js",
+    "original": "export function startRequests(keys, load) {\n  return keys.map(async key => ({ key, data: await load(key) }));\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-036",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function validateHeaders(headers, callback) {\n  headers.forEach(name => {\n    if (!name.trim()) return callback(new Error(\"Blank heading\"));\n  });\n  callback(null, headers);\n}\n",
+    "fix": "export function validateHeaders(headers, callback) {\n  for (const name of headers) {\n    if (!name.trim()) return callback(new Error(\"Blank heading\"));\n  }\n  callback(null, headers);\n}\n",
+    "lines": [
+      3,
+      5
+    ]
+  },
+  {
+    "id": "js221-037",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type Result = (error: Error | null, value?: number) => void;\n\nexport function checkedTotal(entries: number[], complete: Result) {\n  let total = 0;\n  for (const value of entries) {\n    if (!Number.isFinite(value)) {\n      complete(new Error(\"Expected finite values\"));\n      break;\n    }\n    total += value;\n  }\n  complete(null, total);\n}\n",
+    "fix": "type Result = (error: Error | null, value?: number) => void;\n\nexport function checkedTotal(entries: number[], complete: Result) {\n  let total = 0;\n  for (const value of entries) {\n    if (!Number.isFinite(value)) {\n      return complete(new Error(\"Expected finite values\"));\n    }\n    total += value;\n  }\n  complete(null, total);\n}\n",
+    "lines": [
+      7,
+      12
+    ]
+  },
+  {
+    "id": "js221-038",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function acceptSize(size, callback) {\n  if (!Number.isInteger(size) || size < 0) {\n    callback(new RangeError(\"Invalid size\"));\n  }\n  callback(null, size);\n}\n",
+    "fix": "export function acceptSize(size, callback) {\n  if (!Number.isInteger(size) || size < 0) {\n    return callback(new RangeError(\"Invalid size\"));\n  }\n  callback(null, size);\n}\n",
+    "lines": [
+      3,
+      5
+    ]
+  },
+  {
+    "id": "js221-039",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function insertBeforeFooter(rows, note) {\n  const footer = rows.findIndex(row => row.type === \"footer\");\n  const destination = footer === -1 ? rows.length : footer;\n  rows.splice(destination, 0, note);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-040",
+    "group": "async",
+    "ext": "ts",
+    "original": "interface Reader { valid: () => Promise<boolean> }\n\nexport async function ready(readers: Reader[]) {\n  if (readers.length === 0) return false;\n  return readers.every(async r => r.valid());\n}\n",
+    "fix": "interface Reader { valid: () => Promise<boolean> }\n\nexport async function ready(readers: Reader[]) {\n  if (readers.length === 0) return false;\n  const results = await Promise.all(readers.map(r => r.valid()));\n  return results.every(Boolean);\n}\n",
+    "lines": [
+      5
+    ]
+  },
+  {
+    "id": "js221-041",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function invoiceTotal(lines, getRate) {\n  return lines.reduce(async (sum, line) => {\n    const rate = await getRate(line.code);\n    return sum + rate * line.hours;\n  }, 0);\n}\n",
+    "fix": "export async function invoiceTotal(lines, getRate) {\n  return lines.reduce(async (sum, line) => {\n    const rate = await getRate(line.code);\n    return (await sum) + rate * line.hours;\n  }, 0);\n}\n",
+    "lines": [
+      2,
+      4
+    ]
+  },
+  {
+    "id": "js221-042",
+    "group": "async",
+    "ext": "ts",
+    "original": "type Cache = { drop(key: string): Promise<void> };\n\nexport async function clearCache(cache: Cache, keys: string[]) {\n  keys.map(async key => cache.drop(key));\n  return keys.length;\n}\n",
+    "fix": "type Cache = { drop(key: string): Promise<void> };\n\nexport async function clearCache(cache: Cache, keys: string[]) {\n  await Promise.all(keys.map(key => cache.drop(key)));\n  return keys.length;\n}\n",
+    "lines": [
+      4
+    ]
+  },
+  {
+    "id": "js221-043",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function available(books, check) {\n  const flags = await Promise.all(books.map(async book => check(book.id)));\n  return books.filter((_, i) => flags[i]);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-044",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "type Stock = { sku: string; reserved: number };\n\nexport function release(items: Stock[], sku: string, units: number): void {\n  if (units <= 0) return;\n  const i = items.findIndex(item => item.sku === sku);\n  const item = items[i];\n  item.reserved = Math.max(0, item.reserved - units);\n}\n",
+    "fix": "type Stock = { sku: string; reserved: number };\n\nexport function release(items: Stock[], sku: string, units: number): void {\n  if (units <= 0) return;\n  const i = items.findIndex(item => item.sku === sku);\n  if (i < 0) throw new Error(\"Unrecognized SKU\");\n  const item = items[i];\n  item.reserved = Math.max(0, item.reserved - units);\n}\n",
+    "lines": [
+      5,
+      6,
+      7
+    ]
+  },
+  {
+    "id": "js221-045",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function firstOnline(mirrors, ping) {\n  return mirrors.find(async url => (await ping(url)).ok);\n}\n",
+    "fix": "export async function firstOnline(mirrors, ping) {\n  for (const url of mirrors) {\n    if ((await ping(url)).ok) return url;\n  }\n  return undefined;\n}\n",
+    "lines": [
+      2
+    ]
+  },
+  {
+    "id": "js221-046",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function lastKnownOwner(log, item) {\n  const { user } = log.find(e => e.id === item) ?? { user: \"anonymous\" };\n  return user;\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-047",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function runTask(task, callback) {\n  return task.then(value => callback(null, value), err => callback(err));\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-048",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type RecordRow = { name: string; id: number };\n\nexport function findRecord(rows: RecordRow[], id: number, done: (err: Error | null, row?: RecordRow) => void) {\n  for (const row of rows) {\n    if (row.id === id) return done(null, row);\n  }\n  done(new Error(\"No matching record\"));\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-049",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function persistAll(records, db) {\n  records.forEach(async record => {\n    await db.put(record.id, record);\n  });\n  return db.flush();\n}\n",
+    "fix": "export async function persistAll(records, db) {\n  for (const record of records) {\n    await db.put(record.id, record);\n  }\n  return db.flush();\n}\n",
+    "lines": [
+      2
+    ]
+  },
+  {
+    "id": "js221-050",
+    "group": "async",
+    "ext": "ts",
+    "original": "export async function firstMissing(paths: string[], check: (path: string) => Promise<boolean>) {\n  for (const path of paths) {\n    if (!(await check(path))) return path;\n  }\n  return undefined;\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-051",
+    "group": "async",
+    "ext": "ts",
+    "original": "type Upload = (filename: string) => Promise<void>;\n\nexport async function importBatch(files: string[], upload: Upload, commit: () => Promise<void>) {\n  files.forEach(upload);\n  await commit();\n}\n",
+    "fix": "type Upload = (filename: string) => Promise<void>;\n\nexport async function importBatch(files: string[], upload: Upload, commit: () => Promise<void>) {\n  await Promise.all(files.map(name => upload(name)));\n  await commit();\n}\n",
+    "lines": [
+      4
+    ]
+  },
+  {
+    "id": "js221-052",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function badgeText(members, username) {\n  const key = username.trim().toLowerCase();\n  const member = members.find(m => m.handle.toLowerCase() === key);\n  return member.displayName.toUpperCase();\n}\n",
+    "fix": "export function badgeText(members, username) {\n  const key = username.trim().toLowerCase();\n  const member = members.find(m => m.handle.toLowerCase() === key);\n  if (!member) return \"GUEST\";\n  return member.displayName.toUpperCase();\n}\n",
+    "lines": [
+      3,
+      4
+    ]
+  },
+  {
+    "id": "js221-053",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "export function isTracked(labels: string[], label: string): boolean {\n  const index = labels.indexOf(label);\n  return index >= 0;\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-054",
+    "group": "async",
+    "ext": "ts",
+    "original": "export async function allSynced(ids: string[], status: (id: string) => Promise<string>) {\n  const states = await Promise.all(ids.map(id => status(id)));\n  return states.every(s => s === \"synced\");\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-055",
+    "group": "async",
+    "ext": "ts",
+    "original": "export async function allNames(groups: string[], load: (group: string) => Promise<string[]>) {\n  const names = groups.flatMap(async group => load(group));\n  return [...new Set(names)];\n}\n",
+    "fix": "export async function allNames(groups: string[], load: (group: string) => Promise<string[]>) {\n  const names = (await Promise.all(groups.map(group => load(group)))).flat();\n  return [...new Set(names)];\n}\n",
+    "lines": [
+      2
+    ]
+  },
+  {
+    "id": "js221-056",
+    "group": "lookup",
+    "ext": "ts",
+    "original": "type Seat = { row: number; number: number; locked: boolean };\n\nexport function lockSeat(seats: Seat[], row: number, number: number) {\n  const selected = seats.find(s => s.row === row && s.number === number);\n  selected.locked = true;\n}\n",
+    "fix": "type Seat = { row: number; number: number; locked: boolean };\n\nexport function lockSeat(seats: Seat[], row: number, number: number) {\n  const selected = seats.find(s => s.row === row && s.number === number);\n  if (selected === undefined) throw new RangeError(\"No such seat\");\n  selected.locked = true;\n}\n",
+    "lines": [
+      4,
+      5
+    ]
+  },
+  {
+    "id": "js221-057",
+    "group": "callback",
+    "ext": "ts",
+    "original": "type Finish = (error: Error | null, code?: number) => void;\n\nexport function decodeState(state: string, finish: Finish) {\n  switch (state) {\n    case \"ready\":\n      finish(null, 1);\n    case \"busy\":\n      return finish(null, 2);\n    default:\n      return finish(new Error(\"Unsupported state\"));\n  }\n}\n",
+    "fix": "type Finish = (error: Error | null, code?: number) => void;\n\nexport function decodeState(state: string, finish: Finish) {\n  switch (state) {\n    case \"ready\":\n      return finish(null, 1);\n    case \"busy\":\n      return finish(null, 2);\n    default:\n      return finish(new Error(\"Unsupported state\"));\n  }\n}\n",
+    "lines": [
+      6,
+      8
+    ]
+  },
+  {
+    "id": "js221-058",
+    "group": "callback",
+    "ext": "js",
+    "original": "export function checkName(input, cb) {\n  if (!input) {\n    cb(new Error(\"Name required\"));\n    return;\n  }\n  cb(null, input);\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-059",
+    "group": "async",
+    "ext": "js",
+    "original": "export async function sumCosts(ids, cost) {\n  return ids.reduce(async (pending, id) => {\n    const subtotal = await pending;\n    return subtotal + await cost(id);\n  }, Promise.resolve(0));\n}\n",
+    "fix": null,
+    "lines": []
+  },
+  {
+    "id": "js221-060",
+    "group": "lookup",
+    "ext": "js",
+    "original": "export function unfollow(following, accountId) {\n  const pos = following.indexOf(accountId);\n  following.splice(pos, 1);\n  return following;\n}\n",
+    "fix": "export function unfollow(following, accountId) {\n  const pos = following.indexOf(accountId);\n  if (pos === -1) return following;\n  following.splice(pos, 1);\n  return following;\n}\n",
+    "lines": [
+      2,
+      3
+    ]
+  }
+]

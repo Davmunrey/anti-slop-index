@@ -76,6 +76,31 @@ class Compare(unittest.TestCase):
         self.assertEqual((issue["rule"], issue["line"], issue["caller"]["file"]), ("LOGIC001", 2, "invoice.py"))
         self.assertNotIn("5000", json.dumps(report))
 
+    def test_history_for_single_and_paired_proposals(self):
+        old = self.put(BASE, "cart.py", b"quantity = 1")
+        new = self.put(HEAD, "cart.py", b"quantity = 0")
+        self.put(HEAD, "new.py", b"shipping = 0")
+        self.put(BASE, "gone.py", b"shipping = 0")
+        self.put(BASE, "link.py", b"cart.py", "120000")
+        self.put(HEAD, "link.py", b"cart.py")
+        match = {"file": "cart.py", "commit": "7" * 40, "test": "test_cart.py"}
+        record = {"examined": 4, "limited": True, "matches": [match]}
+        args = ["--base", BASE, "--head", HEAD, "--history"]
+        with patch.object(slop_score, "_git", side_effect=self.git), redirect_stdout(io.StringIO()) as output, \
+                patch.object(verify_compare.verify_history, "review", return_value=record) as history:
+            self.assertEqual(verify_compare.main(args), 0)
+            history.assert_called_once_with(BASE, {"cart.py": (old, new)}, verify_compare._git)
+            text = output.getvalue()
+            self.assertIn("test_cart.py", text)
+            self.assertIn("Partial history", text)
+            output.seek(0)
+            output.truncate()
+            self.assertEqual(verify_compare.main(args + ["--against", HEAD, "--json"]), 0)
+            result = json.loads(output.getvalue())
+            for key in ("left", "right"):
+                self.assertEqual(result[key]["history"], record)
+            self.assertEqual(history.call_count, 2)
+
     def test_ref_resolution_and_empty_comparison(self):
         report = self.cli(0, BASE, HEAD)
         self.assertEqual((report["base"], report["head"], report["status"]), (BASE, HEAD, "unchanged"))

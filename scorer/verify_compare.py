@@ -17,6 +17,7 @@ from . import (
     review_diff,
     slop_score,
     verify,
+    verify_history,
 )
 
 MAX_FILES = 512
@@ -195,7 +196,7 @@ def _display_page(info):
         print("Partial review. Keep the same commit IDs on every page. Check calls across pages manually.")
 
 
-def compare(base, head, *, selection=None, impact=False):
+def compare(base, head, *, selection=None, impact=False, history=False):
     if selection is None:
         same_ref = base == head
         base = _commit(base)
@@ -240,6 +241,11 @@ def compare(base, head, *, selection=None, impact=False):
     report = {"base": base, "head": head, "status": status, "limited": limited, "context": context,
               "files": files, "removed": removed, "unscanned": unscanned,
               "incomplete_count": missing, "finding_count": total}
+    if history:
+        changes = {name: (old[name]["sha"], new[name]["sha"]) for name in names
+                   if name in new and name in old and new[name]["mode"] in _REGULAR
+                   and old[name]["mode"] in _REGULAR and new[name]["sha"] != old[name]["sha"]}
+        report["history"] = verify_history.review(base, changes, _git)
     if impact:
         report["impact"] = import_graph.analyze(old, new, names, objects.read_many, unscanned)
     return report
@@ -281,6 +287,14 @@ def _display(report):
         print(f'{json.dumps(path)}  Python context could not be parsed for call checks.')
     if context.get("error"):
         print(context["error"])
+    if "history" in report:
+        history = report["history"]
+        print(f'History · {history["examined"]} single-parent changes checked')
+        for match in history["matches"]:
+            print(f'  {json.dumps(match["file"])} restores the version before {match["commit"][:12]}. '
+                  f'Inspect the test changed with it at {json.dumps(match["test"])}.')
+        if history["limited"]:
+            print("  Partial history. Only the available portion of the last 32 first-parent commits was checked.")
     if "impact" in report:
         import_graph.display(report["impact"])
     if report["limited"]:
@@ -297,6 +311,8 @@ def main(argv=None):
     parser.add_argument("--against", metavar="REV", help="Compare a second PR head against the same base.")
     parser.add_argument("--page", metavar="N", help="Review one numbered page, starting at 1. "
                         "Use full commit IDs. Both proposals share the same pages.")
+    parser.add_argument("--history", action="store_true",
+                        help="Find exact file reversals in recent local history and suggest tests changed with them.")
     parser.add_argument("--impact", action="store_true",
                         help="Trace unchanged Python and JS/TS files that import changed modules.")
     parser.add_argument("--json", action="store_true", help="Output one report without source excerpts.")
@@ -314,9 +330,9 @@ def main(argv=None):
     if args.against is not None:
         from . import compare_pair
         return compare_pair.main(args.base, args.head, args.against, args.json, selection=selection, info=info,
-                                 impact=args.impact)
+                                 impact=args.impact, history=args.history)
     try:
-        report = compare(args.base, args.head, selection=selection, impact=args.impact)
+        report = compare(args.base, args.head, selection=selection, impact=args.impact, history=args.history)
     except _ERRORS:
         error = ("Cannot resolve both local commits and trees. Check refs for ambiguity, missing objects, "
                  "the 100,000-path tree limit and Git support for --no-lazy-fetch.")
