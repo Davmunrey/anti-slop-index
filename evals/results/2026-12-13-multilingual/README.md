@@ -16,7 +16,7 @@ GCC and G++ 14.2 rejected the direct C and C++ originals with `-fsyntax-only` an
 
 ## Separate probes
 
-Three clean cases use a parameter or namespace to hide another function with the same name. An extra C++ example returns a lambda from a helper. Calling it produces text where a number is required. G++ 14.2 rejected the original with `-std=c++17 -fsyntax-only` and accepted both its correction and the namespace control. Both v0.11.0 and the current verifier missed the lambda mismatch. Neither flagged its correction or any of the three clean controls. The runner reports these probes separately to keep the original set comparable.
+Three clean cases use a parameter or namespace to hide another function with the same name. An extra C++ example returns a lambda from a helper. Calling it produces text where a number is required. G++ 14.2 rejected the original with `-std=c++17 -fsyntax-only` and accepted both its correction and the namespace control. Version 0.11.0 missed the lambda mismatch. The current verifier reports it on line 2 and links the helper on line 1. Both versions accepted the correction and all three clean controls. The runner reports these probes separately to keep the original set comparable.
 
 ## Run both versions
 

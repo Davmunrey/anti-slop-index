@@ -68,6 +68,18 @@ class Compare(unittest.TestCase):
             self.assertEqual(self.cli(2, ref)["status"], "incomplete")
         self.assertIn("Git", self.cli(2, "missing", plain=True))
 
+    def test_same_revision_uses_one_snapshot(self):
+        self.put(HEAD, "value.json", b"{}")
+        with patch.object(verify_compare, "_commit", wraps=verify_compare._commit) as resolve, \
+                patch.object(verify_compare, "_tree", wraps=verify_compare._tree) as tree:
+            self.assertEqual(self.cli(0, "HEAD", "HEAD")["status"], "unchanged")
+            resolve.assert_called_once_with("HEAD")
+            tree.assert_called_once_with(HEAD)
+            tree.reset_mock()
+            self.assertEqual(self.cli(0, HEAD, "HEAD")["status"], "unchanged")
+            tree.assert_called_once_with(HEAD)
+        self.assertEqual(self.read, [])
+
     def test_metadata_must_be_complete_and_consistent(self):
         original = self.put(HEAD, "price.py", b"private_name")
         row = self.trees[HEAD]
@@ -116,6 +128,61 @@ class Compare(unittest.TestCase):
         with patch.object(verify_compare, "MAX_BYTES", 2):
             self.assertEqual(self.cli(2)["incomplete_count"], 1)
         self.assertEqual(len(self.read), 2)
+
+    def test_live_paths_before_deletions_when_the_inventory_is_full(self):
+        self.put(BASE, "a.json", b"{}")
+        oid = self.put(HEAD, "z.json", b"{")
+        with patch.object(verify_compare, "MAX_FILES", 1):
+            report = self.cli(2)
+        self.assertEqual((report["status"], report["unscanned"]), ("incomplete", 1))
+        self.assertEqual(report["files"][0]["file"], "z.json")
+        self.assertEqual(report["finding_count"], 1)
+        self.assertEqual(self.read, [oid])
+
+    def test_renamed_target_keeps_the_base_example_visible(self):
+        case = {"file": "price.py", "function": "total", "args": [50], "expected": 50}
+        policy = json.dumps({"version": 1, "cases": [case]}).encode()
+        for commit, name in [(BASE, "price.py"), (HEAD, "total.py")]:
+            self.put(commit, business.MANIFEST, policy)
+            self.put(commit, name, b"def total(n): return n")
+        report = self.cli(2)
+        self.assertIn("renamed or deleted", report["context"]["error"])
+        self.assertEqual(report["removed"], 1)
+        self.assertEqual({item["file"]: item["status"] for item in report["files"]},
+                         {"price.py": "removed", "total.py": "passed"})
+
+    def test_context_reuses_verified_data_without_skipping_the_caller(self):
+        for commit in (BASE, HEAD):
+            self.put(commit, "charge.py", b"from price import total\namount = total(50, 2)")
+        self.put(BASE, "price.py", b"def total(n, d): return n - d")
+        self.put(HEAD, "price.py", b"def total(n, *, d): return n - d")
+        with patch.object(verify_compare, "MAX_BYTES", sum(map(len, self.blobs.values()))):
+            report = self.cli(1)
+        self.assertCountEqual(self.read, self.blobs.keys())
+        self.assertFalse(report["limited"])
+        self.assertEqual(report["files"][0]["findings"][0]["caller"]["file"], "charge.py")
+
+    def test_context_cache_does_not_expand_the_primary_scan_budget(self):
+        oid = self.put(HEAD, "left.json", b"{}")
+        self.put(HEAD, "right.json", b"{}")
+        with patch.object(verify_compare, "MAX_BYTES", 2):
+            self.assertEqual(self.cli(2)["incomplete_count"], 1)
+        self.assertEqual(self.read, [oid])
+
+    def test_report_lists_unparsed_neighbors_without_copying_source(self):
+        for commit in (BASE, HEAD):
+            self.put(commit, "archived.py", b"def private_name(")
+        self.put(HEAD, "cart.py", b"def cost(): return 42")
+        output = self.cli(0, plain=True)
+        self.assertIn('"archived.py"  Python context could not be parsed', output)
+
+    def test_only_context_sized_blobs_are_retained(self):
+        data = b" " * (verify_compare.pr_tree.MAX_BLOB_BYTES + 1)
+        oid = self.put(HEAD, "large.txt", data)
+        with patch.object(slop_score, "_git", side_effect=self.git):
+            objects = verify_compare._Objects({HEAD: verify_compare._tree(HEAD)})
+            self.assertEqual(objects.blob(oid), data)
+            self.assertNotIn(oid, objects.context)
 
     def test_unchanged_caller_reports_a_signature_regression(self):
         for commit in (BASE, HEAD):

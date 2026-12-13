@@ -3,13 +3,15 @@
 """Check examples and selected neighbors across two immutable PR snapshots."""
 import json
 import time
+from itertools import islice
 from pathlib import PurePosixPath
 
 from . import behavior_trace, business, pr_tree
 from .business import MANIFEST
 from .verify_calls import _module
 
-MAX_NEIGHBORS = 64
+MAX_NEIGHBORS = 512
+MAX_FALLBACKS = 64
 MAX_PRIOR = 32
 NEIGHBOR_BYTES = 3 * 1024 * 1024
 PRIOR_BYTES = 1536 * 1024
@@ -124,12 +126,32 @@ def _python(read, head, base, files, reports, calls, result):
     after = read({name: head[name] for name in before})
     budget = min(NEIGHBOR_BYTES, calls.remaining - sum(map(len, before.values())))
     ordered = _prioritize(calls, paths, active, candidates)
-    modules = read(_select(ordered, head, MAX_NEIGHBORS, budget))
+    modules = read(_select(ordered, head, MAX_NEIGHBORS, budget), neighbors=True)
     result["read"] = len(modules)
     result["limited"] = len(modules) < len(candidates) or len(after) < len(modified)
     _keep_collisions(paths, reports, modules)
     result["calls"] = calls.compare_context(files, modules, before)
+    if calls.context_unparsed:
+        result["unparsed"] = calls.context_unparsed
+        result["sampled"] = result["limited"]
+        result["limited"] = True
     result["assertions"] = behavior_trace.check_regressions(files, modules, before, after)
+
+
+def _ts_imports(active, paths):
+    """Prioritize actual import statements when the full inventory will not fit."""
+    from .verify_ts_calls import _resolve
+    from ast_grep_py import SgRoot
+
+    by_name = {path: path for path in paths}
+    for path, data in active.items():
+        # ReviewInputs keeps only files already accepted by this parser.
+        root = SgRoot(data.decode("utf-8-sig"), "typescript").root()
+        for statement in root.named_children():
+            if statement.kind() == "import_statement":
+                source = statement.field("source")
+                if source:
+                    yield _resolve(path, source.text()[1:-1], by_name)
 
 
 def _typescript(read, head, base, files, reports, active, result):
@@ -137,10 +159,13 @@ def _typescript(read, head, base, files, reports, active, result):
     paths = {name for name in head if name.endswith(".ts")}
     unchanged = {name for name in paths - reports.keys() if head[name] == base.get(name)}
     folders = {name.rpartition("/")[0] for name in active}
-    ordered = sorted(unchanged, key=lambda p: (p.rpartition("/")[0] not in folders, p))
+    imports = set()
+    if len(unchanged) > MAX_NEIGHBORS or sum(head[p][1] for p in unchanged) > NEIGHBOR_BYTES:
+        imports.update(_ts_imports(active, paths))
+    ordered = sorted(unchanged, key=lambda p: (p not in imports, p.rpartition("/")[0] not in folders, p))
     prior = {name for name in active if name in base and name in head and base[name] != head[name]}
     before = read(_select(sorted(prior), base, MAX_PRIOR, PRIOR_BYTES))
-    modules = read(_select(ordered, head, MAX_NEIGHBORS, NEIGHBOR_BYTES))
+    modules = read(_select(ordered, head, MAX_NEIGHBORS, NEIGHBOR_BYTES), neighbors=True)
     loaded = len(modules)
     # If an unresolved file could shadow an index module, preserve ambiguity.
     visible = modules.keys() | active.keys()
@@ -158,22 +183,45 @@ def run(get, read_many, sha, base, deadline, files, calls):
     result = {"read": 0, "eligible": 0, "calls": 0, "assertions": 0,
               "examples": 0, "removed_examples": 0, "limited": False}
     reports = {item["file"]: item for item in files}
-    if MANIFEST not in reports and not any(name.endswith(business.SUFFIXES) for name in reports):
-        return result
 
     def snapshot(commit):
         if deadline is not None and time.monotonic() >= deadline:
             raise TimeoutError
         return pr_tree.read_tree(get, commit)
 
-    def read(entries):
-        return pr_tree.read_blobs(get, read_many, entries, deadline)
+    def read(entries, *, neighbors=False):
+        if not neighbors:
+            return pr_tree.read_blobs(get, read_many, entries, deadline)
+        # Keep the original cap on individual requests if batch reads fail.
+        # Each batch still verifies the Git identity of every returned blob.
+        retries = MAX_FALLBACKS
 
-    try:
-        previous = snapshot(base)
-        head = snapshot(sha)
-    except pr_tree._READ_ERRORS:
-        result["error"] = "Could not read both repository trees. Retry or check the API and tree size limits."
+        def fallback(route):
+            nonlocal retries
+            if not retries:
+                raise OSError("Context retry budget exhausted.")
+            retries -= 1
+            return get(route)
+
+        found = {}
+        pending = iter(entries.items())
+        while group := dict(islice(pending, pr_tree.MAX_PATHS)):
+            found.update(pr_tree.read_blobs(fallback, read_many, group, deadline))
+        return found
+
+    previous = head = None
+    if MANIFEST in reports or any(name.endswith(business.SUFFIXES) for name in reports):
+        try:
+            previous = snapshot(base)
+            head = snapshot(sha)
+        except pr_tree._READ_ERRORS:
+            result["error"] = "Could not read both repository trees. Retry or check the API and tree size limits."
+
+    # A same-name module outside the diff can invalidate an apparent match.
+    # Retain ordinary per-file checks even if the snapshot read failed.
+    if calls is not None:
+        calls.finish(files, inventory=head or ())
+    if head is None:
         return result
     _examples(read, head, previous, reports, result)
     if any(name.endswith(".py") for name in reports):

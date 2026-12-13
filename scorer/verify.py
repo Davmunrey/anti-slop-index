@@ -113,8 +113,8 @@ class ReviewInputs(PythonCalls):
         self.typescript[filename] = data
         self.ts_remaining -= len(data)
 
-    def finish(self, reports):
-        super().finish(reports)
+    def finish(self, reports, *, inventory=()):
+        super().finish(reports, inventory=inventory)
         self.duplicates.finish(reports)
         if self.root is not None and self.typescript:
             from .verify_ts_calls import check
@@ -126,6 +126,8 @@ def check_input(filename, data, calls):
     result = review_bytes(filename, data)
     if calls is not None and result["tool"] == "ruff" and result["status"] != "incomplete":
         calls.add(str(filename), data)
+        if str(filename).endswith(".py") and str(filename) not in calls.files:
+            result["calls_limited"] = True
     if isinstance(calls, ReviewInputs) and len(data) <= LIMIT and b"\0" not in data:
         calls.add_typescript(result, data)
         try:

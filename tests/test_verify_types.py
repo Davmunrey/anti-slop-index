@@ -3,11 +3,11 @@
 """Exercise declaration matching separately from the optional compiled grammars."""
 import os
 import sys
-from types import SimpleNamespace
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
-from scorer.verify_types import inspect_types, MAX_MODULE
+from scorer.verify_types import MAX_MODULE, inspect_types
 
 
 class Node:
@@ -108,6 +108,16 @@ class ReturnChecks(unittest.TestCase):
         self.assertEqual(issues[0]["column"], text.splitlines()[3].index("private_helper") + 1)
         self.assertNotIn("private_", repr(issues))
         self.assertEqual(inspect_types("src/store.py", text.replace('"private_value"', "22"))[1], [])
+
+    def test_python_docstrings_preserve_helper_and_local_return_evidence(self):
+        source = ('def amount():\n    """Read the amount."""\n    return "private"\n'
+                  'def price() -> int:\n    """Read the price."""\n    return amount()\n'
+                  'def fee() -> int:\n    """Read the fee."""\n    value = "private"\n    return value\n')
+        _, issues = inspect_types("shop.py", source)
+        self.assertEqual([i["line"] for i in issues], [6, 10])
+        self.assertEqual(issues[0]["definition"], {"file": "shop.py", "line": 1})
+        self.assertNotIn("private", repr(issues))
+        self.assertEqual(inspect_types("shop.py", source.replace('"private"', "8"))[1], [])
 
     def test_python_ambiguous_helpers(self):
         helper = 'def f(): return "text"\n'
@@ -270,6 +280,49 @@ if os.environ.get("ANTI_SLOP_AST") == "1":
                 self.assertNotIn("private", repr(issues))
                 for clean in [source.replace('"private"', "8"), *negatives]:
                     self.assertEqual(inspect_types(filename, clean)[1], [], clean)
+
+        def test_more_than_one_plain_call_to_the_same_helper(self):
+            for ext, source, ambiguity in (
+                    ("ts", ('function fee() { /* tax */ return "99"; }\n'
+                            'function price(): number { return fee(); }\n'
+                            'function cost(): number { return fee(); }\n'
+                            'function label(): string { return fee(); }\n'),
+                     'function other() { fee = () => "8"; }'),
+                    ("cpp", ('auto fee() { return "99"; }\n'
+                             'int price() { return fee(); }\n'
+                             'double cost() { return fee(); }\n'),
+                     'int fee(int n) { return n; }')):
+                with self.subTest(ext=ext):
+                    filename = "shop." + ext
+                    _, issues = inspect_types(filename, source)
+                    self.assertEqual([issue["line"] for issue in issues], [2, 3])
+                    self.assertEqual([i["definition"] for i in issues], [{"file": filename, "line": 1}] * 2)
+                    self.assertEqual(inspect_types(filename, source + ambiguity)[1], [])
+
+        def test_cpp_calls_captureless_lambda_from_factory(self):
+            for params in ("", "()"):
+                source = ('auto fee() { return []' + params + ' { return "private"; }; }\n'
+                          'double price() { return fee()(); }')
+                _, issues = inspect_types("shop.cpp", source)
+                self.assertEqual([(i["rule"], i["line"], i["column"]) for i in issues],
+                                 [("TYPE001", 2, source.splitlines()[1].index("fee") + 1)])
+                self.assertEqual(issues[0]["definition"], {"file": "shop.cpp", "line": 1})
+                self.assertNotIn("private", repr(issues))
+                self.assertEqual(inspect_types("shop.cpp", source.replace('"private"', "3"))[1], [])
+
+        def test_cpp_lambda_does_not_infer_across_conversions_or_ambiguous_calls(self):
+            for expr, call in (('[]() -> bool { return "s"; }', "fee()()"),
+                               ('[] { return "s"; }', "fee()"),
+                               ('[] { return "s"; }', "fee(1)()"),
+                               ('[] { return "s"; }', "fee()(1)"),
+                               ('[&] { return "s"; }', "fee()()"),
+                               ('[](int n = 0) { return "s"; }', "fee()()"),
+                               ('[]<class T>() { return "s"; }', "fee()()"),
+                               ('[] { return other(); }', "fee()()"),
+                               ('[] { return "s"; }', "obj.fee()()"),
+                               ('"s"', "fee()()")):
+                source = "auto fee() { return " + expr + "; } double price() { return " + call + "; }"
+                self.assertEqual(inspect_types("shop.cpp", source)[1], [], source)
 
         def test_aliases_conversions_and_unrelated_returns(self):
             for suffix, source in (

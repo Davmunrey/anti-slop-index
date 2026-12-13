@@ -64,6 +64,7 @@ class _Objects:
         self.sizes = {item["sha"]: item["size"] for tree in trees.values() for item in tree.values()
                       if item["mode"] in _REGULAR}
         self.remaining = MAX_BYTES
+        self.context = {}
 
     def get(self, key):
         if key not in self.trees:
@@ -79,13 +80,17 @@ class _Objects:
         digest = hashlib.new("sha1", b"blob %d\0" % size + data, usedforsecurity=False)
         if len(data) != size or digest.hexdigest() != oid:
             raise ValueError
+        # A later example or caller check can request the same verified bytes.
+        # Keep the primary review budget per path, even for identical copies.
+        if size <= pr_tree.MAX_BLOB_BYTES:
+            self.context[oid] = data
         return data
 
     def read_many(self, ids):
         found = {}
         for oid in ids:
             try:
-                found[oid] = self.blob(oid)
+                found[oid] = self.context[oid] if oid in self.context else self.blob(oid)
             except _ERRORS:
                 continue  # The PR reader accounts for missing neighbors and policy targets.
         return found
@@ -105,13 +110,17 @@ def _review(name, entry, objects, calls):
 
 
 def compare(base, head):
-    base, head = _commit(base), _commit(head)
-    old, new = _tree(base), _tree(head)
+    same_ref = base == head
+    base = _commit(base)
+    head = base if same_ref else _commit(head)
+    old = _tree(base)
+    new = old if head == base else _tree(head)
     objects = _Objects({base: old, head: new})
-    changed = sorted(name for name in old.keys() | new.keys() if old.get(name) != new.get(name))
+    # A large deletion or directory move should not crowd live files out of the scan.
+    changed = sorted(name for name in new if old.get(name) != new[name])
+    changed.extend(sorted(old.keys() - new.keys()))
     calls = verify.ReviewInputs()
     files = [_review(name, new.get(name), objects, calls) for name in changed[:MAX_FILES]]
-    calls.finish(files)
     context = pr_context.run(objects.get, objects.read_many, head, base, None, files, calls)
     unscanned = len(changed) - len(files)
     removed = sum(item["status"] == "removed" for item in files)
@@ -146,6 +155,8 @@ def _display(report):
             print(f'{language} context · {counts["read"]}/{counts["eligible"]} files · {counts["calls"]} calls')
     print(f'{context["assertions"]} assertions compared · {context["examples"]} examples checked · '
           f'{context["removed_examples"]} examples removed')
+    for path in context.get("unparsed", []):
+        print(f'{json.dumps(path)}  Python context could not be parsed for call checks.')
     if context.get("error"):
         print(context["error"])
     if report["limited"]:

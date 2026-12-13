@@ -108,9 +108,9 @@ def main():
         if issues:
             shadowed += 1
             failures.append(f"{ext} shadowed helper flagged {issues}")
-    probe = inspect("cpp", FACTORY, args.baseline)
+    probe = inspect("cpp", FACTORY, args.baseline, helper=True)
     fixed = inspect("cpp", FACTORY.replace('"99"', '99'), args.baseline)
-    if fixed or (probe and (args.baseline or probe != [("TYPE001", 2)])):
+    if fixed or probe != ([] if args.baseline else [("TYPE001", 2)]):
         failures.append(f"Unexpected factory findings {probe} or correction findings {fixed}")
     print(f"Separate probes. Shadowed helpers flagged {shadowed}/{len(AMBIGUOUS)}, "
           f"factory {int(bool(probe))}/1, factory correction flagged {int(bool(fixed))}/1.")

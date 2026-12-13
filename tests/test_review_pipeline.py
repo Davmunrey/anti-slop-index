@@ -183,6 +183,18 @@ class ReviewPipeline(unittest.TestCase):
             self.assertIn("Call checks limited", output.getvalue())
             self.assertIn("call checks limited", pr_comment.render(review([item]), 2))
 
+    @patch.object(verify, "check_python", return_value=[])
+    def test_a_python_parse_limit_is_visible_even_if_lint_passes(self, lint):
+        calls = verify.ReviewInputs()
+        calls.remaining = 1
+        item = verify.check_input("cart.py", b"pass", calls)
+        self.assertTrue(item["calls_limited"])
+        body = pr_comment.render(review([item]), 3)
+        self.assertIn("Call checks limited", body)
+        self.assertIn("Manual review required", body)
+        self.assertNotIn("found no issues", body)
+        self.assertNotIn("Context was sampled", body)
+
 
 if os.environ.get("ANTI_SLOP_AST") == "1":
     class TypeScriptPipeline(unittest.TestCase):
@@ -232,3 +244,24 @@ if os.environ.get("ANTI_SLOP_AST") == "1":
                 price.write_bytes(self.old)
                 with redirect_stdout(io.StringIO()):
                     self.assertEqual(verify.main([str(price), str(order)]), 0)
+
+        @patch("scorer.pr_context.MAX_NEIGHBORS", 1)
+        @patch.object(verify, "check_js", return_value=[])
+        def test_direct_import_wins_over_alphabetically_earlier_sibling(self, lint):
+            caller = self.caller.replace(b"./price", b"../lib/price")
+            base = {"lib/price.ts": self.new, "cart/a.ts": self.old}
+            repo = Repository(base, {**base, "cart/order.ts": caller})
+            reader = Mock(side_effect=[event(), *changed("cart/order.ts", caller, status="added"),
+                                       *repo.trees.values(), event()])
+            report = pr_scan.scan(reader, 14, read_many=repo.many, with_context=True)
+            self.assertEqual(repo.read, [self.new])
+            self.assertEqual(report["context"]["typescript"], dict(read=1, eligible=2, calls=1, limited=True))
+            self.assertEqual(report["files"][0]["findings"][0]["definition"]["file"], "lib/price.ts")
+
+        def test_partial_typescript_context_never_gets_a_clean_summary(self):
+            item = dict(file="a.ts", status="passed", tool="oxlint", findings=[])
+            context = dict(typescript=dict(read=1, eligible=2, calls=0, limited=True))
+            body = pr_comment.render(dict(review([item]), context=context), 3)
+            self.assertIn("Context was sampled", body)
+            self.assertIn("Manual review required", body)
+            self.assertNotIn("found no issues", body)

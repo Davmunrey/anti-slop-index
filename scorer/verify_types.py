@@ -2,11 +2,11 @@
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Compare literal returns with explicit primitive declarations, without loading a project."""
 import ast
-from collections import Counter
 import os
-from pathlib import PurePath
 import re
 import warnings
+from collections import Counter
+from pathlib import PurePath
 
 from .verify_calls import MAX_MODULE, _bindings
 
@@ -15,16 +15,22 @@ _NUMBER, _TEXT, _BOOL, _BYTES = "a number", "a string", "a boolean", "bytes"
 
 
 def _issue(line, column, expected, actual, definition):
-    result = dict(rule="TYPE001", line=line, column=column, reference=None,
-                  problem=f"The function declares a return type of {expected} but returns {actual} here.",
-                  fix=f"Return a value of type {expected}. If the contract changed, update the declaration and callers.")
+    effect = f"this call produces {actual}" if definition else f"returns {actual} here"
+    result = {
+        "rule": "TYPE001", "line": line, "column": column, "reference": None,
+        "problem": f"The function declares a return type of {expected} but {effect}.",
+        "fix": f"Return a value of type {expected}. If the contract changed, update the declaration and callers.",
+    }
     if definition:
-        result["problem"] = f"The function declares a return type of {expected} but the called helper returns {actual}."
         result["definition"] = definition
     return result
 
 
 _PYTHON = {"int": _NUMBER, "float": _NUMBER, "complex": _NUMBER, "str": _TEXT, "bool": _BOOL, "bytes": _BYTES}
+
+
+def _python_body(fn):
+    return fn.body[1:] if ast.get_docstring(fn, clean=False) is not None else fn.body
 
 
 def _remember_return(body, inferred):
@@ -48,12 +54,13 @@ def _python_helpers(tree, bindings, filename):
             continue
         if not isinstance(fn, ast.FunctionDef):
             return {}  # Global state or a dynamic binding could alter the lookup.
+        body = _python_body(fn)
         if (fn.decorator_list or bindings[fn.name] != 1 or any(ast.iter_child_nodes(fn.args))
-                or getattr(fn, "type_params", ()) or len(fn.body) != 1 or not isinstance(fn.body[0], ast.Return)):
+                or getattr(fn, "type_params", ()) or len(body) != 1 or not isinstance(body[0], ast.Return)):
             continue
-        expr = fn.body[0].value
+        expr = body[0].value
         if isinstance(expr, ast.Constant) and fn.returns is None:
-            helpers[fn.name] = expr, dict(file=filename, line=fn.lineno)
+            helpers[fn.name] = expr, {"file": filename, "line": fn.lineno}
         elif isinstance(expr, ast.Call) and isinstance(expr.func, ast.Name) and not expr.args and not expr.keywords:
             calls[expr] = expr.func.id
     return {expr: helpers[name] for expr, name in calls.items() if name in helpers}
@@ -76,7 +83,7 @@ def _python(source, filename):
                     or getattr(node, "type_params", ())):
                 expected = None
             else:
-                _remember_return(node.body, inferred)
+                _remember_return(_python_body(node), inferred)
         if expected and isinstance(node, ast.Return):
             value = node.value
             literal, definition = inferred.get(value, (value, None))
@@ -196,6 +203,31 @@ def _simple_signature(fn, language):
         return name.text(), inferred
 
 
+def _single_return(fn):
+    body = fn.field("body")
+    statements = [c for c in body.named_children() if c.kind() != "comment"] if body else []
+    if len(statements) == 1 and statements[0].kind() == "return_statement":
+        return _unwrap(statements[0])
+
+
+def _lambda_result(node):
+    """Follow a lambda only for [] or []() with no declared return conversion."""
+    captures, decl = node.field("captures"), node.field("declarator")
+    if not captures or captures.named_children() or node.field("template_parameters"):
+        return None
+    if decl:
+        params = decl.field("parameters")
+        if not params or params.named_children() or len(decl.named_children()) != 1:
+            return None
+    return _single_return(node)
+
+
+def _nullary_target(call):
+    args = call.field("arguments")
+    if args and not args.named_children():
+        return call.field("function")
+
+
 def _parsed_helpers(root, language, filename):
     if language not in ("typescript", "tsx", "cpp"):
         return {}
@@ -209,22 +241,28 @@ def _parsed_helpers(root, language, filename):
         if not fn or fn.kind() != kind:
             return {}  # Avoid namespace lookups, imports and module-level side effects.
         signature = _simple_signature(fn, language)
-        body = fn.field("body")
-        statements = body.named_children() if body else []
-        if not signature or len(statements) != 1 or statements[0].kind() != "return_statement":
+        result = _single_return(fn)
+        if not signature or not result:
             continue
         name, inferred = signature
-        result = _unwrap(statements[0])
-        if result and inferred and result.kind() in _KIND:
-            helpers[name] = _KIND[result.kind()], dict(file=filename, line=fn.range().start.line + 1)
-        elif result and result.kind() == "call_expression":
-            target, args = result.field("function"), result.field("arguments")
-            if target and target.kind() == "identifier" and args and not args.named_children():
-                calls[fn] = target.text(), result
-    # A third identifier might be an overload, reassignment, shadow or alias.
+        if result.kind() == "call_expression":
+            target = _nullary_target(result)
+            factory = language == "cpp" and target and target.kind() == "call_expression"
+            if factory:
+                target = _nullary_target(target)
+            if target and target.kind() == "identifier":
+                calls[fn] = (target.text(), factory), result
+        elif inferred:
+            factory = language == "cpp" and result.kind() == "lambda_expression"
+            literal = _lambda_result(result) if factory else result
+            if literal and literal.kind() in _KIND:
+                definition = {"file": filename, "line": fn.range().start.line + 1}
+                helpers[name, factory] = _KIND[literal.kind()], definition
+    # Account for the definition and every direct call. Any other use could shadow or rebind it.
     counts = Counter(node.text() for node in root.find_all(any=[{"kind": "identifier"}]))
-    return {fn: (value, *helpers[name]) for fn, (name, value) in calls.items()
-            if name in helpers and counts[name] == 2}
+    counts.subtract(key[0] for key, _ in calls.values())
+    return {fn: (value, *helpers[key]) for fn, (key, value) in calls.items()
+            if key in helpers and counts[key[0]] == 1}
 
 
 def _parsed(root, language, filename):

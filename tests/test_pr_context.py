@@ -57,7 +57,6 @@ def run(base, head, *changed, repo=None):
         if name in head:
             calls.add(name, head[name])
             calls.changes[name] = calls.lines(name)
-    calls.finish(files)
     result = context.run(repository.get, repository.many, HEAD, BASE, None, files, calls)
     return result, files
 
@@ -197,3 +196,48 @@ class PullRequestContext(unittest.TestCase):
         result, _ = run(base, head, "a.js", repo=repo)
         self.assertEqual((repo.read, result["examples"]), ([POLICY], 0))
         self.assertNotIn("error", result)
+
+    def test_batch_reads_reach_a_caller_beyond_the_first_hundred_files(self):
+        filler = {f"src/store/a{i}.py": f"x = {i}".encode() for i in range(160)}
+        last = "src/store/z_checkout.py"
+        base = {PATH: OLD, last: CALLER, **filler}
+        head = {**base, PATH: OLD.replace(b", discount", b", *, discount")}
+        repo = Repository(base, head)
+        repo.many = Mock(wraps=repo.many)
+        result, (report,) = run(base, head, PATH, repo=repo)
+        self.assertEqual((result["read"], result["eligible"], result["limited"]), (161, 161, False))
+        self.assertEqual(report["findings"][0]["caller"]["file"], last)
+        self.assertEqual(report["findings"][0]["rule"], "PY-CALL001")
+        self.assertLessEqual(max(len(c.args[0]) for c in repo.many.call_args_list), 20)
+
+    def test_batch_failure_does_not_spend_the_whole_api_budget(self):
+        base = {f"a{i}.py": f"x = {i}".encode() for i in range(125)}
+        head = {**base, PATH: OLD}
+        repo = Repository(base, head)
+        repo.get = Mock(wraps=repo.get)
+        repo.many = Mock(side_effect=OSError)
+        result, _ = run(base, head, PATH, repo=repo)
+        self.assertEqual((result["read"], result["limited"]), (0, True))
+        self.assertEqual(repo.get.call_count, 2 + context.MAX_FALLBACKS)
+
+    def test_unchanged_module_can_make_two_changed_paths_ambiguous(self):
+        caller = b"from pricing import price\norder = price(9)"
+        target = b"def price(a, b): return a + b"
+        for rival in ("pricing.py", "src/pricing/__init__.py"):
+            base = {rival: b"def price(a): return a"}
+            head = {**base, "src/pricing.py": target, "order.py": caller}
+            _, (_, report) = run(base, head, "src/pricing.py", "order.py")
+            self.assertNotIn("calls_checked", report)
+            self.assertEqual(report["findings"], [])
+        _, (_, report) = run({}, {"src/pricing.py": target, "order.py": caller}, "src/pricing.py", "order.py")
+        self.assertEqual(report["calls_checked"], 1)
+        self.assertEqual(report["findings"][0]["rule"], "PY-CALL002")
+
+    def test_failed_parses_are_separate_from_successful_reads(self):
+        from scorer import pr_comment
+        base = {PATH: b"def invalid(", "client.py": b"def invalid("}
+        result, files = run(base, {**base, PATH: OLD}, PATH)
+        self.assertEqual((result["read"], result["eligible"], result["unparsed"]), (1, 1, [PATH, "client.py"]))
+        self.assertTrue(result["limited"])
+        text = list(pr_comment._context_rows({"context": result, "files": files}))
+        self.assertIn("could not parse 2 file versions", "\n".join(text))

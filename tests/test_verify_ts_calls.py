@@ -23,9 +23,13 @@ def run(after, modules=None, before=None, status="passed"):
 class Configuration(unittest.TestCase):
     def test_explicit_opt_in_and_optional_parser(self):
         with patch.dict(os.environ, ANTI_SLOP_AST=""):
-            self.assertEqual(run({APP: CALL, PRICE: NEW})[0], 0)
+            count, reports = run({APP: CALL, PRICE: NEW})
+            self.assertEqual(count, 0)
+            self.assertFalse(any("calls_limited" in report for report in reports))
         with patch.dict(os.environ, ANTI_SLOP_AST="1"), patch.dict(sys.modules, ast_grep_py=None):
-            self.assertEqual(run({APP: CALL, PRICE: NEW})[0], 0)
+            count, reports = run({APP: CALL, PRICE: NEW})
+            self.assertEqual(count, 0)
+            self.assertTrue(all(report["calls_limited"] for report in reports))
 
 
 if os.environ.get("ANTI_SLOP_AST") == "1":
@@ -69,6 +73,29 @@ if os.environ.get("ANTI_SLOP_AST") == "1":
             self.assertIn("1 argument.", arity["problem"])
             self.assertIn("Argument 2", kind["problem"])
             self.assertEqual([arity["line"], kind["line"]], [3, 4])
+
+        def test_partial_arguments_prove_arity_and_known_mismatches_only(self):
+            module = b"export function fee(n:number, active:boolean) {return active ? n : 0}"
+            app = (b"import {fee} from './cost'\n"
+                   b"fee(order.amount)\nfee(getPrice(), 'private')\nfee(amount, false)\n"
+                   b"fee(amount, ...options)\nfee(`total: ${amount}`, active)\nfee(42, true)")
+            count, (report,) = run({APP: app}, {PRICE: module})
+            self.assertEqual((count, report["calls_checked"]), (4, 4))
+            self.assertEqual([(i["rule"], i["line"]) for i in report["findings"]],
+                             [("TS-CALL001", 2), ("TS-CALL002", 3), ("TS-CALL002", 6)])
+            self.assertIn("Argument 2 has type string", report["findings"][1]["problem"])
+            self.assertNotIn("private", repr(report))
+            # Unknown previous argument types cannot prove a new regression.
+            self.assertEqual(run({PRICE: module}, {APP: CALL.replace(b"42", b"amount")}, {PRICE: OLD})[0], 0)
+
+        def test_directory_specifier_never_resolves_a_sibling_file(self):
+            index = "src/cost/index.ts"
+            for specifier in (b"./cost/", b"./cost/.", b"./cost/sub/.."):
+                app = CALL.replace(b"./cost", specifier)
+                self.assertEqual(run({APP: app}, {PRICE: NEW})[0], 0)
+                count, (report,) = run({APP: app}, {PRICE: OLD, index: NEW})
+                self.assertEqual(count, 1)
+                self.assertEqual(report["findings"][0]["definition"]["file"], index)
 
         def test_paths_stay_inside_the_supplied_inventory(self):
             for prefix in ("./", "/work/", "C:\\work\\"):
@@ -123,13 +150,32 @@ if os.environ.get("ANTI_SLOP_AST") == "1":
 
         def test_resource_limits_and_malformed_inputs(self):
             for data in (b"\xff", b"export function =", b" " * (ts.MAX_MODULE + 1)):
-                self.assertEqual(run({APP: CALL}, {PRICE: data})[0], 0)
+                count, (report,) = run({APP: CALL}, {PRICE: data})
+                self.assertEqual((count, report["calls_limited"]), (0, True))
             for key in ("MAX_REVIEW", "MAX_FILES"):
                 with patch.object(ts, key, 1):
-                    self.assertEqual(run({APP: CALL}, {PRICE: NEW})[0], 0)
+                    count, (report,) = run({APP: CALL}, {PRICE: NEW})
+                    self.assertEqual((count, report["calls_limited"]), (0, True))
             with patch.object(ts, "MAX_CALLS", 1):
                 count, (limited,) = run({APP: CALL + b"; charge(1)"}, {PRICE: NEW})
                 self.assertEqual((count, limited["calls_limited"]), (1, True))
             for path in ("src/cost.d.ts", "src/cost.js"):
                 self.assertEqual(run({APP: CALL}, {path: NEW})[0], 0)
             self.assertEqual(run({APP: CALL}, {PRICE: NEW}, {PRICE: OLD})[0], 0)
+
+        def test_escaped_shadow_is_not_the_imported_function(self):
+            app = (br"import {fee} from './cost'; "
+                   br"function cost(\u0066ee: (n:number)=>number){ return fee(42) }")
+            count, (report,) = run({APP: app}, {PRICE: NEW})
+            self.assertEqual((count, report["calls_limited"], report["findings"]), (0, True, []))
+
+        def test_limited_checks_keep_confirmed_results_and_skip_unrelated_languages(self):
+            app = CALL + b"; charge(1,2)"
+            module = NEW + b"\nexport function extra(x:number, y:number) {}"
+            with patch.object(ts, "MAX_PARAMETERS", 1):
+                count, (report, other) = run({APP: app, "a.py": b""}, {PRICE: module})
+                self.assertEqual((count, report["calls_limited"], len(report["findings"])), (1, True, 1))
+                self.assertNotIn("calls_limited", other)
+            with patch.object(ts, "MAX_CALLS", 1):
+                count, (report,) = run({APP: app.replace(b"42", b"amount")}, {PRICE: NEW})
+                self.assertEqual((count, report["calls_limited"]), (0, True))

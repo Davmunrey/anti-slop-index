@@ -83,16 +83,22 @@ def _context_rows(report):
     if context.get("error"):
         yield "**Repository checks incomplete.** " + _advice(context["error"])
     if context.get("eligible"):
-        yield (f'Checked {context["read"]} of {context["eligible"]} unchanged Python files for related code. '
+        yield (f'Read {context["read"]} of {context["eligible"]} unchanged Python files for related code. '
                f'{_count(context["calls"], "call")} checked across the change. '
                f'{_count(context["assertions"], "assertion")} compared before and after.')
+    unparsed = context.get("unparsed", [])
+    if unparsed:
+        names = ", ".join(f"`{_filename(path)}`" for path in unparsed[:5])
+        extra = f" and {len(unparsed) - 5} more" if len(unparsed) > 5 else ""
+        yield f'Python call analysis could not parse {_count(len(unparsed), "file version")} ({names}{extra}).'
     typescript = context.get("typescript")
     if typescript:
-        yield (f'Checked {typescript["read"]} of {typescript["eligible"]} unchanged TypeScript files. '
+        yield (f'Read {typescript["read"]} of {typescript["eligible"]} unchanged TypeScript files. '
                f'{_count(typescript["calls"], "call")} checked against signatures.')
-    if (context.get("limited") or context.get("typescript", {}).get("limited")
-            or any(f.get("calls_limited") for f in report["files"])):
+    if context.get("sampled", context.get("limited")) or context.get("typescript", {}).get("limited"):
         yield "Context was sampled. Check callers and tests outside this selection manually."
+    if any(f.get("calls_limited") for f in report["files"]):
+        yield "Call checks limited. See file coverage and run the project type checker."
     if context.get("examples"):
         yield f'Checked {_count(context["examples"], "business example")} from the repository.'
     if context.get("removed_examples"):
@@ -167,7 +173,10 @@ def render(report, number, repository="Davmunrey/anti-slop-index"):
     incomplete = [f for f in files if f["status"] == "incomplete"]
     checked = sum(f["status"] in ("passed", "findings") for f in files)
     levels = Counter(f.get("level") for f in files if f["status"] != "removed")
-    limited = any(levels[level] for level in LIMITS)
+    context = report.get("context", {})
+    limited = (any(levels[level] for level in LIMITS) or context.get("limited")
+               or context.get("typescript", {}).get("limited")
+               or any(f.get("calls_limited") or f.get("duplicates_limited") for f in files))
     total = sum(len(f["findings"]) for f in files)
     skipped, removed = report["unscanned"], report["removed"]
     if any(type(n) is not int or not 0 <= n < 10**12 for n in (skipped, removed)):
@@ -184,7 +193,7 @@ def render(report, number, repository="Davmunrey/anti-slop-index"):
         rows.append("**Review incomplete.** Some files still need checking.")
     elif not checked:
         rows.append("**No files checked.**")
-    elif not total and not limited and not removed and not report.get("context", {}).get("limited"):
+    elif not total and not limited and not removed:
         rows.append("The selected static checks found no issues in the files checked.")
     if checked:
         if limited:
