@@ -17,6 +17,8 @@ jobs:
     outputs:
       tag: ${{ steps.version.outputs.tag }}
       publish: ${{ steps.version.outputs.publish }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.package.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,12 +38,13 @@ jobs:
           added=$(git diff --name-only --diff-filter=A HEAD^ HEAD -- "releases/v$version.md")
           if [[ -n "$added" ]]; then echo "publish=yes" >> "$GITHUB_OUTPUT"; fi
       - name: Package the editor, skills and CLI and test the downloads
+        id: package
         env:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           set -euo pipefail
           version=${TAG#v}
-          mkdir -p bundle/assets
+          mkdir bundle bundle/assets
           cp "releases/$TAG.md" bundle/notes.md
           # A standalone download has no parent site. Keep the Editor link on this page.
           sed -e '1,/<\/header>/s|href="\.\./review/"|href="#content"|g' \
@@ -63,13 +66,17 @@ jobs:
           test -s "$tarball"
           (cd "$RUNNER_TEMP" && npx --yes --offline --ignore-scripts "file:$tarball" console --help | grep -q "start")
           cd bundle/assets
+          export LC_ALL=C
           sha256sum *.html *.zip *.whl *.tgz > SHA256SUMS
           sha256sum -c SHA256SUMS
+          digest=$(sha256sum SHA256SUMS ../notes.md | sha256sum | cut -d' ' -f1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - name: Save this run's downloads
+        id: upload
         if: github.event_name == 'push' && steps.version.outputs.publish == 'yes'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release-bundle
+          name: release-bundle-${{ github.run_attempt }}
           path: bundle/
           if-no-files-found: error
           retention-days: 2
@@ -108,11 +115,30 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: release-bundle
+          artifact-ids: ${{ needs.package.outputs.artifact }}
+          merge-multiple: true
           path: bundle
-      - name: Verify all downloads
+      - name: Verify the exact release files and notes against the packaging job
         working-directory: bundle/assets
-        run: sha256sum -c SHA256SUMS
+        env:
+          TAG: ${{ needs.package.outputs.tag }}
+          EXPECTED: ${{ needs.package.outputs.digest }}
+        run: |-
+          set -euo pipefail
+          export LC_ALL=C
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          version=${TAG#v}
+          files=("anti-slop-console-demo-$version.html" "anti-slop-editor-$version.html"
+                 "anti-slop-skills-$version.zip" "anti_slop_index-$version-py3-none-any.whl"
+                 "anti-slop-index-$version.tgz")
+          for file in "${files[@]}" SHA256SUMS ../notes.md; do
+            test -f "$file" && test ! -L "$file" || exit 1
+          done
+          test "$(find . -mindepth 1 -maxdepth 1 -printf x)" = xxxxxx
+          digest=$(sha256sum SHA256SUMS ../notes.md | sha256sum | cut -d' ' -f1)
+          test "$digest" = "$EXPECTED"
+          sha256sum "${files[@]}" | cmp - SHA256SUMS
       - name: Publish a new tag and release without replacing an existing tag
         env:
           GH_TOKEN: ${{ github.token }}

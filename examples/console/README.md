@@ -97,6 +97,8 @@ Owners can set a triage threshold from 1 to 100. A threshold of 3 flags reviews 
 
 ## Protect the data
 
+- Use a private directory. On Linux and macOS the database must belong to the service user, with mode `0600` and no links. Stop the service before restoring a backup. Restart it afterwards. The server refuses to switch to a replacement file while running.
+- The CLI checks a report and sends the fields the dashboard needs. Browser imports send the chosen JSON file to your server, which keeps only the summary. Use the CLI to strip extra fields before transfer.
 - Run `slop-console serve --host 127.0.0.1 --port 8787` for an existing database. For remote access, put an HTTPS reverse proxy in front of this listener. Restrict access and keep authorization headers and request bodies out of logs.
 - Set `ANTI_SLOP_DB` to the same file for all server commands. The default is `~/.anti-slop/console.sqlite3`. Teams share one SQLite database with logical separation. Anyone who controls that file can recover owner access. Restrict file access, stop the service before copying it and protect backups separately.
 - The server receives the comparison JSON and stores selected fields including paths, commit IDs, rule names and line numbers. Requests must fit in 2 MiB. Each team can store up to 500 reviews or 8 MiB of summaries, whichever comes first.

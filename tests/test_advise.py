@@ -86,6 +86,35 @@ class Advice(unittest.TestCase):
         self.assertIn("mismatch", self.cli(LOCAL + ["--send", before], 2)["error"])
         self.send.assert_not_called()
 
+    def test_bad_arguments_never_print_their_values(self):
+        for options in (["--api-key", VALUE], ["--provider", VALUE], ["--max-tokens", VALUE]):
+            self.assertIn("--help", self.cli(LOCAL + options, 2)["error"])
+            self.assertIn("--help", self.cli(LOCAL + options, 2, plain=True))
+        self.send.assert_not_called()
+
+    def test_console_key_is_private_in_previews_and_decoded_advice(self):
+        synthetic = "asi_" + "Z" * 41 + "-_"
+        self.path.write_text(f"data = '{synthetic}'")
+        self.assertIn("credential", self.cli(LOCAL + ["--show-request"], 2)["error"])
+        self.path.write_text("data = 1")
+        self.assertIn("credential", self.cli(LOCAL[:3] + [synthetic, "cost.py"], 2)["error"])
+        self.send.assert_not_called()
+        self.send.return_value = ANSWER.replace("Subtracts", synthetic)
+        digest = self.cli(LOCAL)["preview_id"]
+        result = self.cli(LOCAL + ["--send", digest], 2)
+        self.assertNotIn(synthetic, str(result))
+        self.assertIn("No automatic retry", result["error"])
+        self.send.assert_called_once()
+
+    def test_credential_in_log_name_stops_before_file_creation_or_request(self):
+        with patch.dict(os.environ, {"ANTI_SLOP_LOCAL_KEY": VALUE}):
+            digest = self.cli(LOCAL)["preview_id"]
+            for name in (VALUE + ".jsonl", "usage-asi_" + "Z" * 43 + ".jsonl"):
+                result = self.cli(LOCAL + ["--send", digest, "--trazum-usage", name], 2)
+                self.assertIn("credential", result["error"])
+                self.assertFalse(Path(name).exists())
+        self.send.assert_not_called()
+
     def test_confirm_exact_request_and_never_forward_a_cloud_key(self):
         plain = self.cli(LOCAL + ["--show-request"], plain=True)
         self.assertIn("due = cents - discount", plain)
@@ -203,6 +232,8 @@ class WireContracts(unittest.TestCase):
                 self.assertEqual(json.loads(out.getvalue())["reviews"], [{"file": "cost.py", **ROW}])
                 (https if local else http).assert_not_called()
                 conn.request.assert_called_once()
+                conn.set_debuglevel.assert_called_once_with(0)
+                self.assertEqual(conn.method_calls[0][0], "set_debuglevel")
                 method, path, body, headers = conn.request.call_args.args
                 self.assertEqual(method, "POST")
                 self.assertTrue(preview["endpoint"].endswith(path))

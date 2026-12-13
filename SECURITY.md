@@ -12,6 +12,19 @@ A skill is a set of instructions that an agent follows on someone's machine. A h
 - The Python tools have no third-party runtime dependencies. The release process and optional checks use external tools. Review the revision of each Action and skill before installing it.
 - The index links to other projects. A listing records what the reviewer read. It does not certify third-party code.
 
+## Console and model review, December 13, 2026
+
+We tested the CLI, an isolated SQLite file and a loopback server. We used invented credentials and replies. The checks cover local behavior. We did not test a cloud account or an external provider.
+
+| Boundary | Regression check | What the operator controls |
+| --- | --- | --- |
+| Team access | The server checks the key and its role before processing a report. A revoked key loses access on the next request. | Use a separate key per person or job. Teams share one database. Run separate instances for physical isolation. |
+| Local storage | Serving and recovery require an existing team. A running server refuses to switch database files. On POSIX it rejects shared permissions and links. | Keep the directory private. Protect backups. Restart after a restore. |
+| Upload | The CLI checks paths, counts and labels and removes extra fields before sending. The server checks again. | Browser imports send the selected file to your server. Limit access and use HTTPS for teams. File names and commit IDs remain visible. |
+| Model advice | Bad arguments stay out of diagnostics. Console keys in source or replies fail local checks. HTTP clients disable wire tracing for uploads and model calls. | Inspect the preview. Credential checks can miss values. A model or proxy may keep anything you send it. |
+
+See the [console setup](examples/console/) and [model guide](examples/pr-review/models.md) for the two data flows.
+
 ## Security review, December 12, 2026
 
 This was a source review and a set of offline regression checks. We inspected the generated pages, workflow permissions, metadata requests, skill validation and report formats in the repository. We did not test a live service, audit the hosting account, verify branch protection or run a penetration test. The scope excludes third-party repositories and browser extensions.

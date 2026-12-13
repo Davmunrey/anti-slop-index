@@ -61,6 +61,8 @@ class Push(unittest.TestCase):
     def test_https_upload_has_one_fixed_path_and_only_a_receipt_on_stdout(self):
         self.assertEqual(invoke(OPTIONS), (0, "Imported review 42.\n", ""))
         self.https.assert_called_once_with("private.example", 8443, timeout=30)
+        self.conn.set_debuglevel.assert_called_once_with(0)
+        self.assertEqual(self.conn.method_calls[0][0], "set_debuglevel")
         self.conn.request.assert_called_once()
         method, path, body, headers = self.conn.request.call_args.args
         self.assertEqual((method, path), ("POST", "/api/import"))
@@ -82,6 +84,39 @@ class Push(unittest.TestCase):
         self.https.assert_called_once_with("reviews.example", 443, timeout=30)
         self.assertEqual(json.loads(self.conn.request.call_args.args[2]),
                          {"repo": "project", "label": "Verificación", "report": pair})
+
+    def test_only_validated_fields_leave_the_cli(self):
+        finding = dict(rule="LOGIC001", line=3, message="private diagnostic", fix="private hint")
+        change = dict(status="modified", summary="private code", check="private text", line=3)
+        file = dict(file="price.py", status="findings", change=change, findings=[finding], examples_checked=1,
+                    source="private input", calls_limited=True)
+        context = dict(REPORT["context"], examples=1, error="private error", typescript={"limited": True})
+        report = dict(REPORT, files=[file], context=context, status="incomplete", limited=True, finding_count=1,
+                      extra="private metadata")
+        self.assertEqual(invoke(OPTIONS, json.dumps(report))[0], 0)
+        uploaded = self.conn.request.call_args.args[2]
+        self.assertNotIn(b"private", uploaded)
+        sent = json.loads(uploaded)["report"]
+        summarize = console_push.console_reports.summarize
+        self.assertEqual(summarize(sent), summarize(report))
+        self.assertEqual(sent["files"][0]["findings"], [{"rule": "LOGIC001", "line": 3}])
+
+    def test_reject_invalid_reports_and_untrusted_metadata_locally(self):
+        for label in (" spaced ", "<note>", "asi_" + "Z" * 43):
+            self.rejected(["--repo", "team/app", "--label", label])
+        for report in ({"files": []}, dict(REPORT, finding_count=1), dict(REPORT, limited=True)):
+            self.rejected(raw=json.dumps(report))
+        with patch.object(console_push, "MAX_BYTES", len(RAW)):
+            self.rejected()
+        with patch.object(console_push.console_reports, "for_upload", return_value={"key": KEY}):
+            self.rejected()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "report.json"
+            path.write_bytes(RAW)
+            alias = path.with_name("alias.json")
+            os.link(path, alias)
+            self.rejected([*OPTIONS, str(alias)])
+            self.rejected([*OPTIONS, folder])
 
     def test_loopback_and_ipv6_origins(self):
         for origin, host, port in (("http://[::1]:8080", "::1", 8080), ("http://127.0.0.1", "127.0.0.1", 80)):

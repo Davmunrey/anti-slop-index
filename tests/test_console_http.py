@@ -117,6 +117,29 @@ class ConsoleHTTP(unittest.TestCase):
                     self.request("/api/state", 500)
             self.assertEqual(logs.getvalue(), "")
 
+    def test_report_normalization_runs_only_after_membership_and_role_checks(self):
+        store = Store(self.database)
+        viewer = store.request(self.key, "key", {"label": "Read only", "role": "viewer"})["key"]
+        body = b'{"repo":"team/app","label":"Review","report":{}}'
+        with patch.object(httpd.console_reports, "summarize", side_effect=ValueError) as normalize:
+            for token in (viewer, "asi_" + "Z" * 43):
+                self.request("/api/import", 401, auth=False, body=body,
+                             headers=[("Authorization", "Bearer " + token)])
+            normalize.assert_not_called()
+            self.request("/api/import", 400, body=body)
+            normalize.assert_called_once_with({})
+        self.assertEqual(self.request("/api/state")["reviews"], [])
+
+    def test_server_reuses_the_initialized_store_and_respects_revocation(self):
+        store = Store(self.database)
+        viewer = store.request(self.key, "key", {"label": "Viewer", "role": "viewer"})["key"]
+        auth = [("Authorization", "Bearer " + viewer)]
+        with patch.object(Store, "__init__", side_effect=AssertionError):
+            self.assertEqual(self.request("/api/state", auth=False, headers=auth)["role"], "viewer")
+            key = next(row for row in self.request("/api/state")["keys"] if row["role"] == "viewer")
+            store.request(self.key, "revoke", {"id": key["id"]})
+            self.request("/api/state", 401, auth=False, headers=auth)
+
     def test_only_exact_validation_hints_are_public(self):
         quota = "Team review storage is full. Ask an owner to delete older reviews."
         with patch.object(Store, "request", side_effect=[ValueError(quota), ValueError(quota + " private")]):

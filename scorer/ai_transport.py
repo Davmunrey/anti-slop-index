@@ -135,6 +135,8 @@ def _post(url: str, body: bytes, key: str, protocol: str):
     connect = http.client.HTTPConnection if local_http else http.client.HTTPSConnection
     try:
         with closing(connect(host, port, timeout=TIMEOUT)) as conn:
+            # Embedding applications may enable wire traces globally, including headers and source.
+            conn.set_debuglevel(0)
             conn.request("POST", path, body, headers)
             reply = conn.getresponse()
             if reply.status == 200:

@@ -63,6 +63,30 @@ class ConsoleStore(unittest.TestCase):
         with self.assertRaises(ValueError):
             storage.Store(self.path.parent)
 
+    def test_connections_require_the_original_private_database(self):
+        if os.name == "posix":
+            self.path.chmod(0o644)
+            with self.assertRaisesRegex(ValueError, "0600"):
+                self.state()
+            self.path.chmod(0o600)
+            with patch.object(os, "geteuid", return_value=-1), self.assertRaises(ValueError):
+                storage.Store(self.path)
+        alias = self.path.with_name("copy.db")
+        os.link(self.path, alias)
+        with self.assertRaises(ValueError):
+            self.state()
+        alias.unlink()
+        self.assertEqual(self.state()["team"], "Québec")
+        self.path.rename(alias)
+        with self.assertRaises(FileNotFoundError):
+            self.state()
+        self.assertFalse(self.path.exists())
+        replacement = storage.Store(self.path)
+        fresh = replacement.create_team("Another")
+        with self.assertRaises(ValueError):
+            self.state(fresh)
+        self.assertEqual(replacement.request(fresh, "state", {})["team"], "Another")
+
     def test_roles_are_checked_before_read_or_write(self):
         viewer, reviewer, ingest = [self.issue(role) for role in ("viewer", "reviewer", "ingest")]
         for role, token in (("viewer", viewer), ("reviewer", reviewer)):
