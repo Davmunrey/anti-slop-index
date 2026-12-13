@@ -1,0 +1,58 @@
+name: Project wiki
+on:
+  push:
+    branches: [main]
+    paths: ['wiki/*.md', '.github/workflows/wiki.yml']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish-project-wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'Davmunrey/anti-slop-index' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: wiki
+      - name: Publish reviewed pages without replacing edits made on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          remote="https://github.com/Davmunrey/anti-slop-index.wiki.git"
+          target="$RUNNER_TEMP/handbook"
+          git -c credential.helper='!gh auth git-credential' clone --quiet --no-checkout --branch master "$remote" "$target"
+          git -C "$target" read-tree HEAD
+          pages=(Home Getting-started Pull-request-reviews Business-rules Visual-and-runtime-checks Team-console Testing-and-security Roadmap _Sidebar)
+          for page in "${pages[@]}"; do
+            file="$page.md"
+            test -s "wiki/$file" && test ! -L "wiki/$file" || exit 1
+            old=$(git -C "$target" ls-tree HEAD -- "$file" | awk '{print $3}')
+            new=$(git -C "$target" hash-object -w --stdin < "wiki/$file")
+            if [[ "$new" == "$old" ]]; then continue; fi
+            if [[ -n "$old" && "$file:$old" != "Home.md:e05bcf087044a896baf888b5b29eeccfac44bbe5" ]]; then
+              last=$(git -C "$target" log -1 --format=%s -- "$file")
+              [[ "$last" =~ ^Publish\ wiki\ ([a-f0-9]{40})$ ]] || { echo "Manual edit to $file. Reconcile first."; exit 1; }
+              base="${BASH_REMATCH[1]}"
+              git merge-base --is-ancestor "$base" "$GITHUB_SHA"
+              test "$(git rev-parse "$base:wiki/$file")" = "$old"
+            fi
+            git -C "$target" update-index --add --cacheinfo "100644,$new,$file"
+            echo "Updated $file"
+          done
+          if git -C "$target" diff --cached --quiet; then exit 0; fi
+          git -C "$target" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish wiki $GITHUB_SHA"
+          git -C "$target" -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/master
+          echo '[Open the wiki](https://github.com/Davmunrey/anti-slop-index/wiki)' >> "$GITHUB_STEP_SUMMARY"
