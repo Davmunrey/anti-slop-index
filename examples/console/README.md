@@ -19,11 +19,11 @@ The formula pins the reviewed source and installs Python, Ruff and Oxlint. It pr
 Run these commands from a trusted directory with Git, Node.js 18 or newer and Python 3.9 or newer. The first command starts the console. Stop it with Ctrl+C. The second shows comparison options.
 
 ```sh
-npx --yes github:Davmunrey/anti-slop-index#v0.13.0 start
-npx --yes github:Davmunrey/anti-slop-index#v0.13.0 code compare --help
+npx --yes github:Davmunrey/anti-slop-index#v0.13.1 start
+npx --yes github:Davmunrey/anti-slop-index#v0.13.1 code compare --help
 ```
 
-This fetches the GitHub project directly. Change `#v0.13.0` to `#COMMIT` to pin a full reviewed commit ID. Use `console`, `code`, `web` or `score` after the project name for the corresponding CLI. The example uses the default database and needs no provider key. For optional model reviews, [record token use with Trazum](trazum.md).
+This fetches the GitHub project directly. Change `#v0.13.1` to `#COMMIT` to pin a full reviewed commit ID. Use `console`, `code`, `web` or `score` after the project name for the corresponding CLI. The example uses the default database and needs no provider key. For optional model reviews, [record token use with Trazum](trazum.md).
 
 ## Start locally
 

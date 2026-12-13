@@ -22,6 +22,18 @@ Five paired runs on Linux with Python 3.12 used three teams. Each run sent 144 r
 
 More requests wait their turn. The median rises and the long waits shrink. All five updated runs recovered every acknowledged review after restart, with 105 distinct reviews each. The combined client and server process peaked at 31–32 MiB with these small reports. Measure your own storage and memory needs with representative report sizes. These results do not set a production capacity limit.
 
+## Local comparison
+
+On Linux with Git and Ruff on PATH, run the following command.
+
+```sh
+python3 -I tests/compare_stress.py
+```
+
+The test creates a temporary repository with many repeated files. A single paired run on Python 3.12.16 and Git 2.56.1 took 2.23 seconds before reuse and 0.88 seconds after reuse for 512 changed paths per side. The output retained 31 duplicate suggestions per side. Git and Ruff processes are excluded from the reported memory peak. Repositories with unique file contents get less benefit.
+
+At 4,096 changed paths per side the test expects an incomplete result. Each side lists 512 reviewed and 3,584 unscanned paths. It also checks the 2 MiB file and 32 MiB read limits, confirms that a known error survives and retries a clean comparison in a fresh process. The workload never reads a customer repository.
+
 ## Local viewer
 
 Use the [browser test prerequisites](README.md#website-coverage).

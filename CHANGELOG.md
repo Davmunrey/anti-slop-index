@@ -4,6 +4,13 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+## 0.13.1 (2026-12-13)
+
+- The team console waits briefly during bursts and reports busy requests. Docker Compose limits CPU, memory, tasks and logs.
+- The viewer displays 50 findings at a time per proposal. A rule search selects the first matching range.
+- Local comparison reuses verified Git objects within each revision. Every changed path still consumes its own read budget and gets its own checks.
+- Run the [local workloads](tests/performance.md) or review the optional [CloudFormation template](infra/amplify/) for hosting the static viewer.
+
 ## 0.13.0 (2026-12-13)
 
 - [Open local reports](examples/amplify/) side by side in a browser. Use the three-file ZIP offline or serve it from a static host.

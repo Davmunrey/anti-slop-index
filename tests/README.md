@@ -7,6 +7,10 @@ python3 scripts/validate.py
 python3 -m unittest discover -s tests
 ```
 
+## Local load tests
+
+[Exercise the console, Git comparator and report viewer](performance.md). CI runs the same bounded workloads with temporary data. Timings are observations. Correctness, explicit coverage gaps and recovery determine the result.
+
 ## Python coverage
 
 CI uses Python 3.12 and coverage.py 7.10.7 for measurement. Install the tool in a virtual environment. The scorer itself uses only the standard library.
