@@ -1,0 +1,75 @@
+name: Static screenshot comparison
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/**/*.html'
+      - 'tests/browser/**'
+      - '.github/workflows/visual.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**/*.html'
+      - 'tests/browser/**'
+      - '.github/workflows/visual.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Load only the base tools for a PR or the merged tools on main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - name: Check for the reviewed renderer
+        id: renderer
+        run: |
+          if test -f tests/browser/visual_pr.cjs; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif test "$GITHUB_EVENT_NAME" = pull_request; then
+            echo "The base has no visual runner yet. The first comparison will run on main." >> "$GITHUB_STEP_SUMMARY"
+          else
+            exit 2
+          fi
+      - name: Read the other revision as data and capture both viewports
+        if: steps.renderer.outputs.ready == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          if test "$GITHUB_EVENT_NAME" = pull_request; then
+            [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+            git fetch --no-tags --no-recurse-submodules --depth=1 origin "refs/pull/$PR_NUMBER/head"
+            test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
+          else
+            git fetch --no-tags --no-recurse-submodules --depth=1 origin "$BASE_SHA"
+          fi
+          npm install --prefix "$RUNNER_TEMP/visual-tools" --ignore-scripts --no-audit --no-fund playwright-core@1.62.1
+          export NODE_PATH="$RUNNER_TEMP/visual-tools/node_modules"
+          export CHROMIUM="$(command -v google-chrome)"
+          node tests/browser/visual_test.cjs
+          out="$RUNNER_TEMP/visual-result"
+          code=0
+          node tests/browser/visual_pr.cjs "$BASE_SHA" "$HEAD_SHA" "$out" || code=$?
+          if test "$code" -gt 1; then exit "$code"; fi
+          cat "$out/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          if test "$code" = 1; then
+            echo "::notice::Visible changes found. Inspect the visual artifact before merging."
+          fi
+      - name: Attach the PNGs and static reports
+        if: steps.renderer.outputs.ready == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/visual-result/
+          retention-days: 7
+          if-no-files-found: error
