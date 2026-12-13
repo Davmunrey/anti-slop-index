@@ -53,3 +53,33 @@ python3 -I evals/results/2026-12-13-boundary-control/followup.py
 ```
 
 All inputs are now visible. Keep the results separate and use fresh examples for future estimates. A sample this small cannot establish production accuracy.
+
+## Compare the next revision on new inputs
+
+At [3f2d9ed](https://github.com/Davmunrey/anti-slop-index/commit/3f2d9edaaea97832cdd9ed60e72c11d39c49446a), the checker matched 3 of 18 reserved originals. The developers then read the misses. The next revision matched 18 of 18 on that set. Across the three known sets it matched 50 of 51 originals. It still missed `z04`, where elapsed time is divided by the number of deliveries before any arrive.
+
+The next two groups show why the order of testing matters. Separate agents wrote synthetic pairs for the same three causes. Each group had fixed labels and a recorded digest before scoring. Some tasks recur across groups. For instance, both include finding a median in an empty batch.
+
+| Input | Matches at 3f2d9ed | First test on new examples | After using those examples in development |
+| --- | ---: | ---: | ---: |
+| [Original](pairs.json) | 13/18 | Already known | 17/18 |
+| [Follow-up](followup.json) | 11/15 | Already known | 15/15 |
+| [Reserved](reserved.json) | 3/18 | Already known | 18/18 |
+| [V3](independent-v3.json) | 0/24 | 5/24 | 24/24 |
+| [V4](blind-v4.json) | 1/36 | 10/36 | No further tuning in this comparison |
+
+An intermediate local revision matched three indexing cases, one precision case and one zero denominator in V3. Its 5/24 result is a record of the first run. The scripts use the checker in your checkout. They cannot reconstruct that intermediate revision.
+
+After the developers worked on V3, they froze the checker before inspecting V4. It matched 4/12 precision cases, 3/12 zero denominators and 3/12 empty sequences in V4. It missed 26 originals. For example, `current_tab` guards a loop that removes closed tabs. The loop can empty the stack before the final read. In `queue_eta`, a positive queue length still allows zero workers in the divisor.
+
+The frozen checker issued none of the three suggestions on the 111 corrected functions or the [30 valid controls](controls.json). It reported no unrelated locations or incomplete reviews. The controls include safe inputs that resemble the errors, such as a byte count bounded before division. Silence on these examples cannot establish a false positive rate in real projects.
+
+### Repeat the comparison
+
+Run the earlier commands for the three known groups. For V3, V4 and the controls, run this from the repository root.
+
+```sh
+python3 -I evals/results/2026-12-13-boundary-control/generalization.py
+```
+
+The [script](generalization.py) verifies the SHA-256 digests after normalizing line endings. It passes only source text to the checker. A hit requires the expected suggestion and a labeled line on the original. Each pair earns at most one hit. The output lists any suggestions on a fix under `after`. The `other` field includes unexpected locations on an original or any suggestion on a valid control. A changed input or incomplete review fails the command. The examples are now public. Use a fresh group to assess later revisions.

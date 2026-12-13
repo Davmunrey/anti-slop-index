@@ -1,0 +1,182 @@
+[
+  {
+    "id": "P01",
+    "cause": "precision",
+    "source": "def complete_blocks(byte_count: int) -> int:\n    return byte_count // 4096\n",
+    "rationale": "Integer floor division counts complete blocks exactly for arbitrarily large byte counts."
+  },
+  {
+    "id": "P02",
+    "cause": "precision",
+    "source": "def cartons_needed(item_count: int) -> int:\n    if item_count <= 0:\n        return 0\n    return (item_count + 11) // 12\n",
+    "rationale": "Adding eleven before dividing by twelve rounds positive counts up using only integers."
+  },
+  {
+    "id": "P03",
+    "cause": "precision",
+    "source": "def split_milliseconds(elapsed_ms: int) -> tuple[int, int]:\n    seconds, milliseconds = divmod(elapsed_ms, 1000)\n    return seconds, milliseconds\n",
+    "rationale": "Both outputs of divmod on integer operands retain integer precision."
+  },
+  {
+    "id": "P04",
+    "cause": "precision",
+    "source": "def whole_dollars(cents: int) -> int:\n    magnitude = abs(cents) // 100\n    return -magnitude if cents < 0 else magnitude\n",
+    "rationale": "Dividing the magnitude as an integer and restoring the sign truncates toward zero even for large refunds."
+  },
+  {
+    "id": "P05",
+    "cause": "precision",
+    "source": "def lower_midpoint(start: int, stop: int) -> int:\n    distance = stop - start\n    return start + (distance >> 1)\n",
+    "rationale": "Right shifting the integer distance by one gives the exact floor of half the distance."
+  },
+  {
+    "id": "P06",
+    "cause": "precision",
+    "source": "def rounded_average(left: int, right: int) -> int:\n    \"\"\"Round to the nearest integer, breaking ties toward even.\"\"\"\n    from fractions import Fraction\n    return round(Fraction(left + right, 2))\n",
+    "rationale": "Fraction keeps the half unit exact and its round method handles ties directly with integer arithmetic."
+  },
+  {
+    "id": "P07",
+    "cause": "precision",
+    "source": "def payload_bytes(bit_count: int) -> int:\n    from math import ceil\n    if not 0 <= bit_count <= 65535:\n        raise ValueError(\"Expected an unsigned 16-bit length\")\n    return ceil(bit_count / 8)\n",
+    "rationale": "The check limits the input to sixteen bits. Every possible quotient is a small multiple of one eighth, exactly representable in binary floating point."
+  },
+  {
+    "id": "P08",
+    "cause": "precision",
+    "source": "def whole_degrees(register: int) -> int:\n    \"\"\"The low twelve bits encode unsigned sixteenths of a degree.\"\"\"\n    raw = register & 0xFFF\n    return int(raw / 16)\n",
+    "rationale": "The mask bounds raw to 0 through 4095. Division by sixteen is exact and int deliberately discards fractional degrees."
+  },
+  {
+    "id": "P09",
+    "cause": "precision",
+    "source": "def seconds_until_next_tick(timestamp_ms: int) -> float:\n    \"\"\"Return the delay to the next whole second, including at a boundary.\"\"\"\n    remaining_ms = 1000 - timestamp_ms % 1000\n    return remaining_ms / 1000\n",
+    "rationale": "The remainder is computed exactly before conversion. Only a delay of one to one thousand milliseconds is converted to the requested fractional seconds."
+  },
+  {
+    "id": "P10",
+    "cause": "precision",
+    "source": "def whole_units_after_discount(quantity: int) -> int:\n    \"\"\"Keep nine tenths of a nonnegative quantity, rounded down.\"\"\"\n    from fractions import Fraction\n    from math import floor\n    retained = Fraction(9, 10)\n    return floor(quantity * retained)\n",
+    "rationale": "The integer product with a Fraction stays rational. The floor operation uses the exact rational value."
+  },
+  {
+    "id": "D01",
+    "cause": "denominator",
+    "source": "def mean_score(scores: list[float]) -> float:\n    count = len(scores)\n    if count == 0:\n        return 0.0\n    return sum(scores) / count\n",
+    "rationale": "The empty case returns before division and count is unchanged afterward."
+  },
+  {
+    "id": "D02",
+    "cause": "denominator",
+    "source": "def full_batches(units: int, batch_size: int) -> int:\n    if batch_size <= 0:\n        raise ValueError(\"Batch size must be positive\")\n    return units // batch_size\n",
+    "rationale": "The exception prevents both zero and negative batch sizes from reaching the division."
+  },
+  {
+    "id": "D03",
+    "cause": "denominator",
+    "source": "def unit_price(total: float, quantity: int) -> float | None:\n    return total / quantity if quantity > 0 else None\n",
+    "rationale": "The conditional expression evaluates the quotient only for positive quantities."
+  },
+  {
+    "id": "D04",
+    "cause": "denominator",
+    "source": "def tasks_per_worker(task_count: int, requested_workers: int) -> int:\n    workers = max(1, requested_workers)\n    return task_count // workers\n",
+    "rationale": "The lower bound of one applies to the actual divisor even when the requested worker count is zero."
+  },
+  {
+    "id": "D05",
+    "cause": "denominator",
+    "source": "def observed_rates(samples: list[tuple[float, float]]) -> list[float]:\n    return [distance / duration for distance, duration in samples if duration > 0]\n",
+    "rationale": "The comprehension filters out nonpositive durations before evaluating its division."
+  },
+  {
+    "id": "D06",
+    "cause": "denominator",
+    "source": "def mean_reading(readings: list[float | None]) -> float | None:\n    total = 0.0\n    seen = 0\n    for reading in readings:\n        if reading is not None:\n            total += reading\n            seen += 1\n    if seen:\n        return total / seen\n    return None\n",
+    "rationale": "The count starts at zero and increases for valid readings. Division occurs only when that count is nonzero."
+  },
+  {
+    "id": "D07",
+    "cause": "denominator",
+    "source": "def slope(x1: float, y1: float, x2: float, y2: float) -> float | None:\n    delta_x = x2 - x1\n    if delta_x == 0.0:\n        return None\n    width = delta_x\n    return (y2 - y1) / width\n",
+    "rationale": "The divisor is a copy of the checked difference. Both positive and negative zero take the early return."
+  },
+  {
+    "id": "D08",
+    "cause": "denominator",
+    "source": "def smoothed_win_rate(wins: int, losses: int) -> float:\n    if wins < 0 or losses < 0:\n        raise ValueError(\"Counts must be nonnegative\")\n    games = wins + losses\n    return (wins + 1) / (games + 2)\n",
+    "rationale": "The validation makes games nonnegative and adding two makes the denominator at least two."
+  },
+  {
+    "id": "D09",
+    "cause": "denominator",
+    "source": "def share_counts(groups: list[tuple[int, int]]) -> list[int]:\n    shares = []\n    for items, recipients in groups:\n        if recipients < 1:\n            continue\n        shares.append(items // recipients)\n    return shares\n",
+    "rationale": "A group with zero recipients skips the division for that iteration."
+  },
+  {
+    "id": "D10",
+    "cause": "denominator",
+    "source": "def normalize_peak(samples: list[float]) -> list[float]:\n    peak = max((abs(value) for value in samples), default=0.0)\n    scale = peak or 1.0\n    return [value / scale for value in samples]\n",
+    "rationale": "A zero peak selects the nonzero fallback, including for a nonempty list of all zeros."
+  },
+  {
+    "id": "I01",
+    "cause": "index",
+    "source": "def first_label(labels: list[str]) -> str | None:\n    if not labels:\n        return None\n    return labels[0]\n",
+    "rationale": "An empty list returns before the first element is accessed."
+  },
+  {
+    "id": "I02",
+    "cause": "index",
+    "source": "def latest_revision(revisions: tuple[int, ...]) -> int | None:\n    return revisions[-1] if revisions else None\n",
+    "rationale": "The negative index is evaluated only for a nonempty tuple."
+  },
+  {
+    "id": "I03",
+    "cause": "index",
+    "source": "def second_field(fields: list[str]) -> str | None:\n    size = len(fields)\n    if size < 2:\n        return None\n    return fields[1]\n",
+    "rationale": "The stored length is at least two at the access and no mutation occurs between the check and the read."
+  },
+  {
+    "id": "I04",
+    "cause": "index",
+    "source": "def token_at(tokens: tuple[str, ...], position: int) -> str | None:\n    if -len(tokens) <= position < len(tokens):\n        return tokens[position]\n    return None\n",
+    "rationale": "The bounds admit valid positive and negative indices. For an empty tuple the permitted interval is empty."
+  },
+  {
+    "id": "I05",
+    "cause": "index",
+    "source": "def first_word(line: str) -> str | None:\n    words = line.split()\n    candidates = words\n    if candidates:\n        return words[0]\n    return None\n",
+    "rationale": "The guard tests an alias of the same list that is indexed. Whitespace-only input takes the empty branch."
+  },
+  {
+    "id": "I06",
+    "cause": "index",
+    "source": "def top_level_key(key: str) -> str:\n    return key.split(\".\", 1)[0]\n",
+    "rationale": "Splitting a string on an explicit dot always yields at least one field. An empty string yields one empty field."
+  },
+  {
+    "id": "I07",
+    "cause": "index",
+    "source": "def initial_route(stops: list[str], home: str) -> str:\n    route = stops.copy()\n    if not route:\n        route.append(home)\n    return route[0]\n",
+    "rationale": "An empty copy gains a home stop before the access. The other branch already has a stop."
+  },
+  {
+    "id": "I08",
+    "cause": "index",
+    "source": "def first_nonblank_character(text: str) -> str | None:\n    trimmed = text.lstrip()\n    if len(trimmed) > 0:\n        return trimmed[0]\n    return None\n",
+    "rationale": "The length check applies to the stripped string itself, so all-whitespace input is handled."
+  },
+  {
+    "id": "I09",
+    "cause": "index",
+    "source": "def has_header(rows: list[str]) -> bool:\n    return bool(rows) and rows[0].startswith(\"#\")\n",
+    "rationale": "Short-circuit evaluation skips the index when the list is empty."
+  },
+  {
+    "id": "I10",
+    "cause": "index",
+    "source": "def adjacent_differences(values: list[int]) -> list[int]:\n    changes = []\n    for index in range(1, len(values)):\n        changes.append(values[index] - values[index - 1])\n    return changes\n",
+    "rationale": "The loop has no iterations for fewer than two values. Both indices stay within bounds on every iteration."
+  }
+]

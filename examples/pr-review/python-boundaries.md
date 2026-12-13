@@ -37,3 +37,11 @@ The checks recognize specific syntax. They cannot tell whether callers allow an 
 When reviewing a GitHub diff, the scanner gives added lines priority before applying the ten-suggestion limit. If a patch is missing or its counts disagree, it keeps source order and reports the scope as unknown. The comment previews four suggestions across the whole PR. Look in the Actions summary for the rest and check for a limit warning.
 
 For repeated code, the scope of `DUP001` refers to the first line of the second block. An edit farther down the block can still matter. Compare both linked locations.
+
+## What the checker follows
+
+The reviewer reads Python syntax without importing the project. It follows some local assignments through arithmetic, counts and filtering. For example, a guard on the original rows can still leave an empty list after filtering. A loop that repeatedly divides an integer can lose a factor after the first conversion to a float.
+
+The suggestions cover some first, last and calculated positions. They can also follow totals through a simple accumulator or a ratio, and a quotient through rounding. The checker can miss a change to an object inside a loop, calls to helpers, dynamic dispatch or a guard that covers only part of the input range. It cannot infer your policy for empty inputs, rounding ties or refunds.
+
+[Repeat the measurements](../../evals/results/2026-12-13-boundary-control/#compare-the-next-revision-on-new-inputs) on both sides of each change. Keep warnings on corrected code separate from matches on the original.
