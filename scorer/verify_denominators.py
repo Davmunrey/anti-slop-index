@@ -119,12 +119,24 @@ def _source_name(node, origins, include_checked=False):
 
 
 def _iteration(node, origins, reduction=False):
-    """A single pass over a known source. Don't infer through an arbitrary call."""
+    """Allow a single data source and literal field reads from each row."""
     if len(node.generators) != 1 or node.generators[0].is_async:
         return
-    if any(isinstance(n, (ast.Call, ast.NamedExpr, ast.Await)) for n in ast.walk(node)):
+    loop = node.generators[0]
+    owner = (_source_name(loop.iter, origins, include_checked=reduction or bool(loop.ifs))
+             or _mapping(loop.iter, "items", origins) or _mapping(loop.iter, "values", origins))
+    if not owner:
         return
-    return _source_name(node.generators[0].iter, origins, include_checked=reduction or bool(node.generators[0].ifs))
+    for part in ast.walk(node):
+        if isinstance(part, (ast.NamedExpr, ast.Await)):
+            return
+        if not isinstance(part, ast.Call) or part is loop.iter:
+            continue
+        if not (isinstance(loop.target, ast.Name) and _path(part.func) == (loop.target.id, "get")
+                and len(part.args) in (1, 2) and all(isinstance(a, ast.Constant) for a in part.args)
+                and not part.keywords):
+            return
+    return owner
 
 
 def _aggregate(node, origins, scope):
@@ -138,16 +150,20 @@ def _aggregate(node, origins, scope):
         owner = _source_name(node.func.value, origins, include_checked=True)
         if owner and (isinstance(arg, ast.Name) or isinstance(arg, ast.Constant) and arg.value not in ("", b"")):
             return "count", owner
+    if len(node.args) == 2 and scope()[("norm", _path(node.func))] and not scope()["*"]:
+        parts = tuple(origins.get(arg.id) for arg in node.args if isinstance(arg, ast.Name))
+        if len(parts) == 2 and all(p and p[0] in ("input", "span", "coordinate") for p in parts):
+            return "norm", *parts
     if not isinstance(node.func, ast.Name):
         return
     name = node.func.id
-    if len(node.args) == 2 and (name == "min" or scope()[("norm", name)]):
+    if len(node.args) == 2 and name == "min" and not scope()["*"] and not scope()[name]:
         pair = tuple(_source_name(arg, origins) for arg in node.args)
-        if all(pair) and not scope()["*"] and (name != "min" or not scope()[name]):
+        if all(pair):
             return "scale", *pair
-    if (name in ("max", "min", "set", "abs", "int", "len") and len(node.args) == 1
+    if (name in ("max", "min", "set", "abs", "int", "len", "sum") and len(node.args) == 1
             and not scope()["*"] and not scope()[name]):
-        source = _source_name(node.args[0], origins, include_checked=name in ("min", "max", "int", "len"))
+        source = _source_name(node.args[0], origins, include_checked=name in ("min", "max", "int", "len", "sum"))
         if source:
             return "scale" if name == "int" else name, source
 
@@ -157,6 +173,8 @@ def _combined(node, origins, scope):
     right = _aggregate(node.right, origins, scope)
     if not left:
         return
+    if isinstance(node.op, (ast.Div, ast.FloorDiv)) and left[0] == "sum" and right == ("len", left[1]):
+        return "scale", left[1]
     # Even a positive quantity can truncate to zero when rescaled.
     if (isinstance(node.op, ast.FloorDiv) and left[0] in ("input", "nonzero")
             and ((right and right[0] == "nonzero" and left[1] != right[1])
@@ -181,7 +199,9 @@ def _combined(node, origins, scope):
             return "parts", left[1], right[1]
         if isinstance(node.op, ast.Mult):
             return "product", left[1], right[1]
-    if left[0] == right[0] == "set" and isinstance(node.op, (ast.BitAnd, ast.BitOr)):
+    if left[0] == right[0] == "len" and isinstance(node.op, ast.Add):
+        return "pool", frozenset((left[1], right[1]))
+    if (left[0] == right[0] and left[0] in ("input", "set") and isinstance(node.op, (ast.BitAnd, ast.BitOr))):
         return "union" if isinstance(node.op, ast.BitOr) else "intersection", frozenset((left[1], right[1]))
 
 
@@ -217,6 +237,8 @@ def _origin(node, origins, inputs, scope):
             return "size", group
         if group and group[0] == "selection":
             return "filtered", group[1]
+        if group and group[0] == "set":
+            return "len", group[1]
     if name == "sum" and isinstance(arg, (ast.GeneratorExp, ast.ListComp)):
         source = _iteration(arg, origins, reduction=True)
     else:
@@ -240,6 +262,15 @@ def _mapping(node, method, origins):
         return _source_name(node.func.value, origins)
 
 
+def _factor(node):
+    """Strip a fixed nonzero multiplier without treating every unit as a percentage."""
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+        for factor, value in ((node.left, node.right), (node.right, node.left)):
+            if isinstance(factor, ast.Constant) and type(factor.value) in (int, float) and factor.value:
+                return value
+    return node
+
+
 def _mapping_share(value, origins):
     """Normalizing a nonempty mapping fails if the values sum to zero."""
     if len(value.generators) != 1:
@@ -250,7 +281,7 @@ def _mapping_share(value, origins):
             or not all(isinstance(n, ast.Name) for n in target.elts)
             or not isinstance(value.key, ast.Name) or value.key.id != target.elts[0].id
             or not isinstance(expr, ast.BinOp) or not isinstance(expr.op, (ast.Div, ast.FloorDiv))
-            or not isinstance(expr.left, ast.Name) or expr.left.id != target.elts[1].id
+            or _path(_factor(expr.left)) != (target.elts[1].id,)
             or not isinstance(expr.right, ast.Name) or expr.right.id in {n.id for n in target.elts}):
         return
     owner = _mapping(loop.iter, "items", origins)
@@ -281,6 +312,12 @@ def _partial_guard(stmt, origins, inputs):
     test = stmt.test
     if stmt.orelse or len(stmt.body) != 1 or not isinstance(stmt.body[0], (ast.Return, ast.Raise)):
         return False
+    # Each disjunct must be false on the continuing path.
+    parts = test.values if isinstance(test, ast.BoolOp) and isinstance(test.op, ast.Or) else (test,)
+    return all(_failed_test(part, origins, inputs) for part in parts)
+
+
+def _failed_test(test, origins, inputs):
     if (isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not)
             and isinstance(test.operand, ast.Name) and test.operand.id in inputs and len(origins) == len(inputs)):
         origins[test.operand.id] = ("nonzero", test.operand.id)
@@ -292,6 +329,10 @@ def _partial_guard(stmt, origins, inputs):
     if isinstance(bound, ast.Name):
         # A strict rejection leaves equality possible at both ends of a range.
         return isinstance(op, (ast.Lt, ast.Gt)) and name in inputs and bound.id in inputs
+    if (isinstance(bound, ast.UnaryOp) and isinstance(bound.op, ast.USub)
+            and isinstance(bound.operand, ast.Constant) and type(bound.operand.value) in (int, float)
+            and bound.operand.value > 0):
+        return isinstance(op, (ast.Lt, ast.LtE))
     if not isinstance(bound, ast.Constant):
         return False
     value = bound.value
@@ -435,7 +476,11 @@ def _derived_ratio(value, origins, inputs, scope):
     if not (isinstance(expr, ast.BinOp) and isinstance(expr.op, (ast.Div, ast.FloorDiv, ast.Mod))):
         return
     numerator = expr.left if scaled else _scaled(expr.left)
-    amount = _origin(numerator or expr.left, origins, inputs, scope)
+    top = _factor(expr.left)
+    if (isinstance(expr.op, ast.Mod) and isinstance(top, ast.BinOp) and isinstance(top.op, (ast.Add, ast.Sub))
+            and isinstance(top.right, ast.Constant) and type(top.right.value) is int):
+        top = top.left
+    amount = _origin(top, origins, inputs, scope)
     divisor = _origin(expr.right, origins, inputs, scope)
     if not divisor:
         return
@@ -443,12 +488,16 @@ def _derived_ratio(value, origins, inputs, scope):
         return expr
     if divisor[0] in ("input", "scale") and isinstance(expr.right, ast.Name) and _ceiling(expr, origins, expr.right.id):
         return expr
-    if divisor[0] in ("field", "scale") and isinstance(expr.left, ast.Constant) and expr.left.value == 1:
+    reciprocal = isinstance(expr.left, ast.Constant) and expr.left.value == 1
+    if divisor[0] == "gaps":
+        if (reciprocal or amount == ("spread", divisor[1])) and not _fixed_tuple(inputs.get(divisor[1]), scope()):
+            return expr
+        return
+    if divisor[0] in ("field", "scale", "norm") and reciprocal:
         return expr
     if not amount:
         return
-    if (divisor[0] == "gaps" and amount == ("spread", divisor[1])
-            and not _fixed_tuple(inputs.get(divisor[1]), scope())):
+    if divisor[0] == "norm" and amount in divisor[1:]:
         return expr
     if isinstance(expr.op, ast.Mod) and amount[0] == "input":
         if _path(inputs.get(amount[1])) in (("str",), ("bytes",)):
@@ -457,8 +506,11 @@ def _derived_ratio(value, origins, inputs, scope):
             return expr
     if divisor[0] == "field" and amount[:2] == divisor[:2] and amount != divisor:
         return expr
-    if divisor[0] == "size" and divisor[1][0] == "union" and amount == ("size", ("intersection", divisor[1][1])):
-        return expr
+    if amount[0] == "size" and amount[1][0] == "intersection":
+        members = amount[1][1]
+        if (divisor in (("size", ("union", members)), ("pool", members))
+                or divisor[0] == "len" and divisor[1] in members):
+            return expr
     if divisor[0] == "abs" and amount[0] in ("span", "change") and amount[2] == divisor[1]:
         return expr
     if amount[0] in ("input", "nonzero") and divisor[0] in ("filtered", "product", "scale") and amount[1] not in divisor[1:]:
@@ -488,6 +540,36 @@ def _derived_ratio(value, origins, inputs, scope):
         return expr
 
 
+def _assigned(name, value, origins, inputs, scope):
+    """Describe a fresh binding without writing into the current scope."""
+    if (isinstance(value, ast.BinOp) and isinstance(value.op, ast.Sub)
+            and isinstance(value.left, ast.Subscript) and isinstance(value.right, ast.Subscript)
+            and isinstance(value.left.slice, ast.Constant) and isinstance(value.right.slice, ast.Constant)
+            and value.left.slice.value == value.right.slice.value
+            and _source_name(value.left.value, origins) and _source_name(value.right.value, origins)):
+        return "coordinate", name
+    if isinstance(value, ast.Dict) and not value.keys:
+        return ("mapping",)
+    if (isinstance(value, ast.Subscript) and isinstance(value.slice, ast.Constant)
+            and isinstance(value.slice.value, str) and value.slice.value and _source_name(value.value, origins)):
+        return "field", _source_name(value.value, origins), value.slice.value
+    if (isinstance(value, ast.Call) and isinstance(value.func, ast.Name)
+            and value.func.id in ("sorted", "list", "tuple", "set") and not scope()[value.func.id]
+            and not scope()["*"] and not value.keywords and len(value.args) == 1
+            and isinstance(value.args[0], (ast.ListComp, ast.GeneratorExp, ast.SetComp))):
+        value = value.args[0]
+    elif isinstance(value, ast.GeneratorExp):
+        return
+    if isinstance(value, (ast.ListComp, ast.GeneratorExp, ast.SetComp)):
+        # A filter can drop all rows. A plain projection preserves the length.
+        source = _iteration(value, origins)
+        if not source or (not value.generators[0].ifs and _fixed_tuple(inputs.get(source), scope())):
+            return
+        kind = "selection" if value.generators[0].ifs else "input"
+        return "set" if isinstance(value, ast.SetComp) else kind, name
+    return _origin(value, origins, inputs, scope)
+
+
 def _remember(stmt, origins, inputs, scope):
     """Follow a prefix of fresh assignments only. Stop at guards, writes and escapes."""
     if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant):
@@ -510,28 +592,44 @@ def _remember(stmt, origins, inputs, scope):
         target = stmt.target
     else:
         return False
-    if not isinstance(target, ast.Name) or target.id in origins:
-        return False
-    value = stmt.value
-    if isinstance(value, ast.Dict) and not value.keys:
-        origins[target.id] = ("mapping",)
-        return True
-    if (isinstance(value, ast.Subscript) and isinstance(value.slice, ast.Constant)
-            and isinstance(value.slice.value, str) and value.slice.value and _source_name(value.value, origins)):
-        origins[target.id] = ("field", _source_name(value.value, origins), value.slice.value)
-        return True
-    if isinstance(value, ast.ListComp):
-        # A filter can drop all rows. A plain projection preserves the length.
-        source = _iteration(value, origins)
-        if not source or (not value.generators[0].ifs and _fixed_tuple(inputs.get(source), scope())):
+    # All right sides read the old bindings, never earlier targets in a tuple.
+    targets, values = (target,), (stmt.value,)
+    if isinstance(target, ast.Tuple) and isinstance(stmt.value, ast.Tuple):
+        targets, values = target.elts, stmt.value.elts
+        if len(targets) != len(values) or len(targets) > 16:
             return False
-        origins[target.id] = ("selection" if value.generators[0].ifs else "input", target.id)
-        return True
-    origin = _origin(value, origins, inputs, scope)
-    if not origin:
-        return False
-    origins[target.id] = origin
+    pending = {}
+    for position, dest in enumerate(targets):
+        value = values[position]
+        if not isinstance(dest, ast.Name) or dest.id in origins or dest.id in pending:
+            return False
+        origin = _assigned(dest.id, value, origins, inputs, scope)
+        if not origin:
+            return False
+        pending[dest.id] = origin
+    origins.update(pending)
     return True
+
+
+def _results(value, origins, inputs, scope):
+    """Inspect immediate result fields. Calls or assignments can invalidate a sibling."""
+    if isinstance(value, (ast.Tuple, ast.List, ast.Dict)):
+        if any(isinstance(n, (ast.Call, ast.NamedExpr, ast.Await)) for n in ast.walk(value)):
+            return
+        parts = value.values if isinstance(value, ast.Dict) else value.elts
+    else:
+        parts = (value,)
+    seen = set()
+    for part in parts:
+        expr = _derived_ratio(part, origins, inputs, scope)
+        if expr:
+            # One zero check protects every component divided by the same local.
+            if isinstance(expr.right, ast.Name):
+                key = expr.lineno, expr.right.id
+                if key in seen:
+                    continue
+                seen.add(key)
+            yield expr
 
 
 def _ratios(value, inputs, excluded, checked, counters, references):
@@ -575,7 +673,12 @@ def inspect_denominators(tree):
                     for alias in node.names:
                         name = alias.asname or alias.name
                         if alias.name == "hypot" and bindings[name] == 1:
-                            bindings[("norm", name)] = 1
+                            bindings[("norm", (name,))] = 1
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        name = alias.asname or alias.name
+                        if alias.name == "math" and bindings[name] == 1:
+                            bindings[("norm", (name, "hypot"))] = 1
         return bindings
 
     for fn in _function_declarations(tree):
@@ -610,17 +713,15 @@ def inspect_denominators(tree):
                 protected = checked
                 if alias and not any(isinstance(n, ast.Call) for n in ast.walk(_unrounded(stmt.value, module_bindings))):
                     protected = checked | {alias}
-                derived = _derived_ratio(stmt.value, origins, inputs, module_bindings) if origins else None
+                derived = dict.fromkeys(_results(stmt.value, origins, inputs, module_bindings)) if origins else {}
                 for expr in _ratios(stmt.value, inputs, excluded, protected, counters, references):
                     if isinstance(expr.right, ast.Call):
                         scope = module_bindings()
                         if scope["len"] or scope["*"] or _fixed_tuple(inputs[expr.right.args[0].id], scope):
                             continue
                     yield expr
-                    if expr is derived:
-                        derived = None
-                if derived:
-                    yield derived
+                    derived.pop(expr, None)
+                yield from derived
             if origins and not _remember(stmt, origins, inputs, module_bindings):
                 origins.clear()
             if isinstance(stmt, ast.Return):

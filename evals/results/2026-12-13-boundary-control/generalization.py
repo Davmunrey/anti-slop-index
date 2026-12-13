@@ -9,6 +9,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DIGESTS = {
+    "blind-v7.json": "1bfe15b179c10abffca0235449649f4060737e752848397fc7f6963a658a4745",
+    "controls-v7.json": "2e8dc0a80367868d008d0037a39b104fc11f2ea92d4b99b569181473291a77ac",
     "independent-v3.json": "b97c5f941fa87901f3aac72e48fc16fd49b74d31e0823c30fdc63b988f4b55ca",
     "blind-v4.json": "e10b8f4026488cb1da0138f3c60c07057b7f54712af271514c94c6e13c328c76",
     "controls.json": "b2e21f503976fa51304c7b6d7feaa8721c2de984daa9d0c16bd8b1b61c6e22d0",

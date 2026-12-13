@@ -4,6 +4,7 @@ on:
     paths:
       - .github/workflows/review-evidence.yml
       - evals/results/2026-12-13-humanevalpack/**
+      - evals/results/2026-12-13-quixbugs/**
       - evals/results/2026-12-13-boundary-control/**
       - scripts/source_catalog.py
       - scorer/verify*.py
@@ -15,6 +16,7 @@ on:
       - index/**/*.json
       - scorer/verify*.py
       - evals/results/2026-12-13-humanevalpack/**
+      - evals/results/2026-12-13-quixbugs/**
       - evals/results/2026-12-13-boundary-control/**
   workflow_dispatch:
 
@@ -53,20 +55,32 @@ jobs:
               "https://raw.githubusercontent.com/bigcode-project/octopack/$revision/$folder/humanevalpack.jsonl" \
               -o "$RUNNER_TEMP/pack/$folder/humanevalpack.jsonl"
           done
+          git init --bare --quiet "$RUNNER_TEMP/quix.git"
+          git -C "$RUNNER_TEMP/quix.git" fetch --no-tags --no-recurse-submodules --depth 1 \
+            https://github.com/jkoppel/QuixBugs.git 4257f44b0ff1181dedaedee6a447e133219fcebf
       - name: Compare both sides and report the scope of each check
         run: |
           export PATH="$RUNNER_TEMP/lint/node_modules/.bin:$PATH" ANTI_SLOP_AST=1
           python3 -I evals/results/2026-12-13-humanevalpack/check.py "$RUNNER_TEMP/pack" > "$RUNNER_TEMP/results/external.json"
+          python3 -I evals/results/2026-12-13-quixbugs/check.py "$RUNNER_TEMP/quix.git" > "$RUNNER_TEMP/results/quix.json"
           python3 -I - "$RUNNER_TEMP/results" >> "$GITHUB_STEP_SUMMARY" <<'PY'
           import json, sys
           from pathlib import Path
           root = Path(sys.argv[1])
-          print("## External tasks\n")
+          print("## HumanEvalPack\n")
           print("|Language|Pairs|Checked|Unsupported|Candidate findings|Advice alone|Reference edit flagged|")
           print("|---|---:|---:|---:|---:|---:|---:|")
           for language, data in json.loads((root / "external.json").read_text())["languages"].items():
               print("|", language, *(data[k] for k in ("total", "checked", "unsupported", "candidate_finding",
                                                         "candidate_advice_only", "reference_edit")), "", sep="|")
+          print("\n## QuixBugs\n")
+          print("|Language|Pairs|Checked|Candidate findings|Advice alone|Reference edit flagged|")
+          print("|---|---:|---:|---:|---:|---:|")
+          for language, data in json.loads((root / "quix.json").read_text())["languages"].items():
+              print("|", language, *(data[k] for k in ("total", "checked", "candidate_finding",
+                                                        "candidate_advice_only", "reference_edit")), "", sep="|")
+              if data["checked"] != data["total"]:
+                  raise SystemExit("Incomplete QuixBugs comparison")
           print("\nA candidate is a changed-line signal that disappears on the reference. Verify the cause manually.")
           print("\n## Python suggestions\n")
           print("|Set|Cause|Cases|Matches|Misses|Fixes flagged|Other signals or controls flagged|Incomplete|")

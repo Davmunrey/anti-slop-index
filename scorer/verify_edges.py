@@ -7,9 +7,14 @@ from itertools import islice
 from .verify_denominators import inspect_denominators
 from .verify_first_item import inspect_first_item
 from .verify_precision import inspect_precision
+from .verify_progress import inspect_progress
+from . import verify_recursion
 
 MAX_SUGGESTIONS = 10
 CHECKS = (
+    (inspect_progress, "PY-PROGRESS001", "loop-progress",
+     "A loop update can leave the exit condition unchanged.",
+     "Test small inputs and verify that each iteration makes progress toward the exit."),
     (inspect_precision, "PY-PRECISION001", "integer-division-precision",
      "Binary floating point can change an integer decision.",
      "Test a large integer and a rounding boundary. Compare with exact arithmetic."),
@@ -23,6 +28,9 @@ CHECKS = (
 
 
 def _locations(tree, preferred):
+    for node, values in verify_recursion.inspect_recursion(tree):
+        yield (node.lineno, node.col_offset, "RECURSE001", "recursive-fixed-point",
+               verify_recursion.PROBLEM, verify_recursion.suggestion(values))
     for inspect, rule, name, problem, fix in CHECKS:
         matches = inspect(tree)
         if not preferred:

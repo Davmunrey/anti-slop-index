@@ -197,7 +197,13 @@ def review_bytes(filename, data):
         result["findings"].extend(issues)
         if advice:
             result["advice"] = advice
-    parsed = inspect_types(filename, source) if suffix != ".py" or "->" in source else None
+    suggestions = []
+    parsed = (inspect_types(filename, source, suggestions=suggestions)
+              if suffix != ".py" or "->" in source else None)
+    if suggestions:
+        result.setdefault("advice", []).extend(suggestions[:10])
+        if len(suggestions) > 10:
+            result["calls_limited"] = True
     if parsed:
         label, issues = parsed
         result["checks"] = [label]

@@ -1,0 +1,812 @@
+[
+  {
+    "id": "archive-parts",
+    "cause": "precision",
+    "before": {
+      "source": "from math import ceil\n\ndef part_count(length: int, header: int = 32) -> int:\n    \"\"\"Include the header in the first 8 KiB part.\"\"\"\n    if length < 0 or header < 0:\n        raise ValueError(\"negative size\")\n    total = length + header\n    return ceil(total / 8192)\n",
+      "lines": [
+        8
+      ]
+    },
+    "after": {
+      "source": "def part_count(length: int, header: int = 32) -> int:\n    \"\"\"Include the header in the first 8 KiB part.\"\"\"\n    if length < 0 or header < 0:\n        raise ValueError(\"negative size\")\n    total = length + header\n    return (total + 8191) // 8192\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "part_count(18014398509481953) should return 2199023255553.",
+    "probe": "part_count(18014398509481953) should return 2199023255553."
+  },
+  {
+    "id": "release-quorum",
+    "cause": "precision",
+    "before": {
+      "source": "def may_release(verified: int, pending: int) -> bool:\n    \"\"\"At least nine of every ten items must be verified.\"\"\"\n    total = verified + pending\n    if total <= 0 or pending < 0:\n        return False\n    return verified / total >= 0.9\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def may_release(verified: int, pending: int) -> bool:\n    \"\"\"At least nine of every ten items must be verified.\"\"\"\n    total = verified + pending\n    if total <= 0 or pending < 0:\n        return False\n    return verified * 10 >= 9 * total\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "may_release(162129586585337855, 18014398509481985) should return False.",
+    "probe": "may_release(162129586585337855, 18014398509481985) should return False."
+  },
+  {
+    "id": "counter-window",
+    "cause": "precision",
+    "before": {
+      "source": "def completed_windows(now: int, start: int, width: int) -> int:\n    if width < 1:\n        raise ValueError(\"window width\")\n    elapsed = now - start\n    if elapsed <= 0:\n        return 0\n    count = int(elapsed / width)\n    return count\n",
+      "lines": [
+        7
+      ]
+    },
+    "after": {
+      "source": "def completed_windows(now: int, start: int, width: int) -> int:\n    if width < 1:\n        raise ValueError(\"window width\")\n    elapsed = now - start\n    if elapsed <= 0:\n        return 0\n    count = elapsed // width\n    return count\n",
+      "lines": [
+        7
+      ]
+    },
+    "witness": "completed_windows(18014398509482034, 51, 4) should return 4503599627370495.",
+    "probe": "completed_windows(18014398509482034, 51, 4) should return 4503599627370495."
+  },
+  {
+    "id": "sensor-rounding",
+    "cause": "precision",
+    "before": {
+      "source": "def mean_tick(first: int, last: int) -> int:\n    \"\"\"Round the midpoint to the nearest tick, with ties to even.\"\"\"\n    if last < first:\n        raise ValueError(\"reversed\")\n    return round((first + last) / 2)\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "from fractions import Fraction\n\ndef mean_tick(first: int, last: int) -> int:\n    \"\"\"Round the midpoint to the nearest tick, with ties to even.\"\"\"\n    if last < first:\n        raise ValueError(\"reversed\")\n    return round(Fraction(first + last, 2))\n",
+      "lines": [
+        7
+      ]
+    },
+    "witness": "mean_tick(18014398509481984, 18014398509481986) should return 18014398509481985.",
+    "probe": "mean_tick(18014398509481984, 18014398509481986) should return 18014398509481985."
+  },
+  {
+    "id": "tile-square",
+    "cause": "precision",
+    "before": {
+      "source": "import math\n\ndef side_length(batches: list[int]) -> int:\n    \"\"\"Largest solid square that can be assembled from usable tiles.\"\"\"\n    available = sum(n for n in batches if n > 0)\n    return int(math.sqrt(available))\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "import math\n\ndef side_length(batches: list[int]) -> int:\n    \"\"\"Largest solid square that can be assembled from usable tiles.\"\"\"\n    available = sum(n for n in batches if n > 0)\n    return math.isqrt(available)\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "side_length([18014398509481982, 1, -1]) should return 134217727.",
+    "probe": "side_length([18014398509481982, 1, -1]) should return 134217727."
+  },
+  {
+    "id": "account-match",
+    "cause": "precision",
+    "before": {
+      "source": "def matches_account(raw: str, account_id: int) -> bool:\n    \"\"\"Compare a decimal account number, ignoring leading zeros.\"\"\"\n    number = raw.strip()\n    if not number.isdecimal():\n        return False\n    return float(number) == account_id\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def matches_account(raw: str, account_id: int) -> bool:\n    \"\"\"Compare a decimal account number, ignoring leading zeros.\"\"\"\n    number = raw.strip()\n    if not number.isdecimal():\n        return False\n    return int(number) == account_id\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "matches_account('18014398509481985', 18014398509481984) should return False.",
+    "probe": "matches_account('18014398509481985', 18014398509481984) should return False."
+  },
+  {
+    "id": "ordered-center",
+    "cause": "precision",
+    "before": {
+      "source": "def lower_center(samples: list[int]) -> int:\n    \"\"\"Median rounded down, for nonnegative byte counts.\"\"\"\n    if not samples:\n        return 0\n    counts = sorted(samples)\n    mid = len(counts) // 2\n    if len(counts) % 2:\n        return counts[mid]\n    neighbors = counts[mid - 1] + counts[mid]\n    return int(neighbors / 2)\n",
+      "lines": [
+        10
+      ]
+    },
+    "after": {
+      "source": "def lower_center(samples: list[int]) -> int:\n    \"\"\"Median rounded down, for nonnegative byte counts.\"\"\"\n    if not samples:\n        return 0\n    counts = sorted(samples)\n    mid = len(counts) // 2\n    if len(counts) % 2:\n        return counts[mid]\n    neighbors = counts[mid - 1] + counts[mid]\n    return neighbors // 2\n",
+      "lines": [
+        10
+      ]
+    },
+    "witness": "lower_center([18014398509481986, 18014398509481984]) should return 18014398509481985.",
+    "probe": "lower_center([18014398509481986, 18014398509481984]) should return 18014398509481985."
+  },
+  {
+    "id": "royalty-share",
+    "cause": "precision",
+    "before": {
+      "source": "def author_units(sold: int, returned: int) -> int:\n    \"\"\"Credit seven percent of net units, discarding fractions.\"\"\"\n    net = max(0, sold - returned)\n    return int(net * 0.07)\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def author_units(sold: int, returned: int) -> int:\n    \"\"\"Credit seven percent of net units, discarding fractions.\"\"\"\n    net = max(0, sold - returned)\n    return net * 7 // 100\n",
+      "lines": [
+        4
+      ]
+    },
+    "witness": "author_units(1801439850948198404, 5) should return 126100789566373887.",
+    "probe": "author_units(1801439850948198404, 5) should return 126100789566373887."
+  },
+  {
+    "id": "code-width",
+    "cause": "precision",
+    "before": {
+      "source": "import math\n\ndef symbol_bits(labels: int, reserve_escape: bool) -> int:\n    \"\"\"Use a fixed width large enough for every possible symbol.\"\"\"\n    choices = labels + int(reserve_escape)\n    if choices < 2:\n        return 0\n    return math.ceil(math.log2(choices))\n",
+      "lines": [
+        8
+      ]
+    },
+    "after": {
+      "source": "def symbol_bits(labels: int, reserve_escape: bool) -> int:\n    \"\"\"Use a fixed width large enough for every possible symbol.\"\"\"\n    choices = labels + int(reserve_escape)\n    if choices < 2:\n        return 0\n    return (choices - 1).bit_length()\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "symbol_bits(18014398509481984, True) should return 55.",
+    "probe": "symbol_bits(18014398509481984, True) should return 55."
+  },
+  {
+    "id": "efficiency-rank",
+    "cause": "precision",
+    "before": {
+      "source": "def best_lane(lanes: list[tuple[int, int]]) -> int:\n    \"\"\"First lane with the greatest number of completions per second.\"\"\"\n    valid = [i for i, (_, seconds) in enumerate(lanes) if seconds > 0]\n    if not valid:\n        return -1\n    return max(valid, key=lambda i: lanes[i][0] / lanes[i][1])\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "from fractions import Fraction\n\ndef best_lane(lanes: list[tuple[int, int]]) -> int:\n    \"\"\"First lane with the greatest number of completions per second.\"\"\"\n    valid = [i for i, (_, seconds) in enumerate(lanes) if seconds > 0]\n    if not valid:\n        return -1\n    return max(valid, key=lambda i: Fraction(*lanes[i]))\n",
+      "lines": [
+        8
+      ]
+    },
+    "witness": "best_lane([(18014398509481984, 2), (18014398509481985, 2)]) should return 1.",
+    "probe": "best_lane([(18014398509481984, 2), (18014398509481985, 2)]) should return 1."
+  },
+  {
+    "id": "calendar-slot",
+    "cause": "precision",
+    "before": {
+      "source": "from math import floor\n\ndef bucket_offset(stamp: int, anchor: int) -> int:\n    \"\"\"Assign signed nanosecond times to half-open millisecond intervals.\"\"\"\n    delta = stamp - anchor\n    slot = floor(delta / 1_000_000)\n    return slot\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def bucket_offset(stamp: int, anchor: int) -> int:\n    \"\"\"Assign signed nanosecond times to half-open millisecond intervals.\"\"\"\n    delta = stamp - anchor\n    slot = delta // 1_000_000\n    return slot\n",
+      "lines": [
+        4
+      ]
+    },
+    "witness": "bucket_offset(0, 18014398509481984000001) should return -18014398509481985.",
+    "probe": "bucket_offset(0, 18014398509481984000001) should return -18014398509481985."
+  },
+  {
+    "id": "inventory-difference",
+    "cause": "precision",
+    "before": {
+      "source": "def stock_delta(opening: int, audits: list[int]) -> int:\n    \"\"\"Return the signed change since opening, using the latest audit.\"\"\"\n    if not audits:\n        return 0\n    latest = audits[-1]\n    return int(float(latest) - opening)\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def stock_delta(opening: int, audits: list[int]) -> int:\n    \"\"\"Return the signed change since opening, using the latest audit.\"\"\"\n    if not audits:\n        return 0\n    latest = audits[-1]\n    return latest - opening\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "stock_delta(18014398509481984, [15, 18014398509481985]) should return 1.",
+    "probe": "stock_delta(18014398509481984, [15, 18014398509481985]) should return 1."
+  },
+  {
+    "id": "rounding-basis",
+    "cause": "precision",
+    "before": {
+      "source": "def basis_points(done: int, total: int) -> int:\n    \"\"\"Nearest basis point, rounding ties to even.\"\"\"\n    if total <= 0 or not 0 <= done <= total:\n        return 0\n    scaled = done * 10_000\n    return round(scaled / total)\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "from fractions import Fraction\n\ndef basis_points(done: int, total: int) -> int:\n    \"\"\"Nearest basis point, rounding ties to even.\"\"\"\n    if total <= 0 or not 0 <= done <= total:\n        return 0\n    scaled = done * 10_000\n    return round(Fraction(scaled, total))\n",
+      "lines": [
+        8
+      ]
+    },
+    "witness": "basis_points(18014398509481985, 360287970189639680000) should return 1.",
+    "probe": "basis_points(18014398509481985, 360287970189639680000) should return 1."
+  },
+  {
+    "id": "partial-debits",
+    "cause": "precision",
+    "before": {
+      "source": "import math\n\ndef whole_credits(balance: int, cost: int) -> int:\n    \"\"\"Convert signed balances to credits, truncating toward zero.\"\"\"\n    if cost <= 0:\n        raise ValueError(\"cost\")\n    return math.trunc(balance / cost)\n",
+      "lines": [
+        7
+      ]
+    },
+    "after": {
+      "source": "def whole_credits(balance: int, cost: int) -> int:\n    \"\"\"Convert signed balances to credits, truncating toward zero.\"\"\"\n    if cost <= 0:\n        raise ValueError(\"cost\")\n    return (abs(balance) // cost) * (-1 if balance < 0 else 1)\n",
+      "lines": [
+        5
+      ]
+    },
+    "witness": "whole_credits(-18014398509481983, 8) should return -2251799813685247.",
+    "probe": "whole_credits(-18014398509481983, 8) should return -2251799813685247."
+  },
+  {
+    "id": "closest-reading",
+    "cause": "precision",
+    "before": {
+      "source": "def nearest_reading(readings: list[int], target: int) -> int:\n    \"\"\"Keep the first sample in case of equal distance.\"\"\"\n    if not readings:\n        raise ValueError(\"empty series\")\n    def distance(value: int) -> float:\n        return abs(float(value) - target)\n    return min(readings, key=distance)\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def nearest_reading(readings: list[int], target: int) -> int:\n    \"\"\"Keep the first sample in case of equal distance.\"\"\"\n    if not readings:\n        raise ValueError(\"empty series\")\n    def distance(value: int) -> int:\n        return abs(value - target)\n    return min(readings, key=distance)\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "nearest_reading([18014398509481985, 18014398509481984, 18014398509481991], 18014398509481984) should return 18014398509481984.",
+    "probe": "nearest_reading([18014398509481985, 18014398509481984, 18014398509481991], 18014398509481984) should return 18014398509481984."
+  },
+  {
+    "id": "passing-mean",
+    "cause": "denominator",
+    "before": {
+      "source": "def recent_mean(values: list[int], limit: int) -> float:\n    \"\"\"Mean of the readings below the cutoff, or zero when absent.\"\"\"\n    if not values:\n        return 0.0\n    kept = [v for v in values if v < limit]\n    return sum(kept) / len(kept)\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def recent_mean(values: list[int], limit: int) -> float:\n    \"\"\"Mean of the readings below the cutoff, or zero when absent.\"\"\"\n    if not values:\n        return 0.0\n    kept = [v for v in values if v < limit]\n    return sum(kept) / len(kept) if kept else 0.0\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "recent_mean([4, 8], 3) should return 0.0.",
+    "probe": "recent_mean([4, 8], 3) should return 0.0."
+  },
+  {
+    "id": "normalize-band",
+    "cause": "denominator",
+    "before": {
+      "source": "def scale_band(x: int, low: int, high: int) -> float:\n    \"\"\"Return relative position, or zero for an invalid or flat band.\"\"\"\n    if low > high:\n        return 0.0\n    span = high - low\n    return (x - low) / span\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def scale_band(x: int, low: int, high: int) -> float:\n    \"\"\"Return relative position, or zero for an invalid or flat band.\"\"\"\n    if low > high:\n        return 0.0\n    span = high - low\n    return (x - low) / span if span else 0.0\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "scale_band(8, 5, 5) should return 0.0.",
+    "probe": "scale_band(8, 5, 5) should return 0.0."
+  },
+  {
+    "id": "loop-track",
+    "cause": "denominator",
+    "before": {
+      "source": "def next_track(current: int, hidden: set[str], tracks: list[str]) -> int:\n    \"\"\"Position in the visible playlist, or -1 if none are visible.\"\"\"\n    size = len(tracks)\n    for name in tracks:\n        if name in hidden:\n            size -= 1\n    return (current + 1) % size\n",
+      "lines": [
+        7
+      ]
+    },
+    "after": {
+      "source": "def next_track(current: int, hidden: set[str], tracks: list[str]) -> int:\n    \"\"\"Position in the visible playlist, or -1 if none are visible.\"\"\"\n    size = len(tracks)\n    for name in tracks:\n        if name in hidden:\n            size -= 1\n    return (current + 1) % size if size else -1\n",
+      "lines": [
+        7
+      ]
+    },
+    "witness": "next_track(0, {'b'}, ['b']) should return -1.",
+    "probe": "next_track(0, {'b'}, ['b']) should return -1."
+  },
+  {
+    "id": "runtime-rate",
+    "cause": "denominator",
+    "before": {
+      "source": "def rows_per_second(count: int, elapsed_ms: int) -> int:\n    \"\"\"Count whole seconds only. Report zero until one has elapsed.\"\"\"\n    if elapsed_ms <= 0:\n        return 0\n    elapsed = elapsed_ms // 1000\n    return count // elapsed\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def rows_per_second(count: int, elapsed_ms: int) -> int:\n    \"\"\"Count whole seconds only. Report zero until one has elapsed.\"\"\"\n    if elapsed_ms <= 0:\n        return 0\n    elapsed = elapsed_ms // 1000\n    return count // elapsed if elapsed else 0\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "rows_per_second(400, 250) should return 0.",
+    "probe": "rows_per_second(400, 250) should return 0."
+  },
+  {
+    "id": "sample-weight",
+    "cause": "denominator",
+    "before": {
+      "source": "def weighted_score(points: list[tuple[int, int]]) -> float:\n    \"\"\"Ignore negative weights. Return zero without any positive mass.\"\"\"\n    total = weight = 0\n    for value, units in points:\n        if units < 0:\n            continue\n        total += value * units\n        weight += units\n    return total / weight\n",
+      "lines": [
+        9
+      ]
+    },
+    "after": {
+      "source": "def weighted_score(points: list[tuple[int, int]]) -> float:\n    \"\"\"Ignore negative weights. Return zero without any positive mass.\"\"\"\n    total = weight = 0\n    for value, units in points:\n        if units < 0:\n            continue\n        total += value * units\n        weight += units\n    return total / weight if weight else 0.0\n",
+      "lines": [
+        9
+      ]
+    },
+    "witness": "weighted_score([(6, 0), (7, -5)]) should return 0.0.",
+    "probe": "weighted_score([(6, 0), (7, -5)]) should return 0.0."
+  },
+  {
+    "id": "stock-movement",
+    "cause": "denominator",
+    "before": {
+      "source": "from typing import Optional\n\ndef change_ratio(old: int, new: int) -> Optional[float]:\n    \"\"\"Relative change is undefined when starting from zero.\"\"\"\n    baseline = abs(old)\n    return (new - old) / baseline\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "from typing import Optional\n\ndef change_ratio(old: int, new: int) -> Optional[float]:\n    \"\"\"Relative change is undefined when starting from zero.\"\"\"\n    baseline = abs(old)\n    return (new - old) / baseline if baseline else None\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "change_ratio(0, 4) should return None.",
+    "probe": "change_ratio(0, 4) should return None."
+  },
+  {
+    "id": "pack-units",
+    "cause": "denominator",
+    "before": {
+      "source": "def split_load(items: int, workers: int, on_leave: int) -> tuple[int, int]:\n    \"\"\"Return each worker's allocation and leftover items.\"\"\"\n    active = workers - on_leave\n    if active < 0:\n        return 0, items\n    return divmod(items, active)\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def split_load(items: int, workers: int, on_leave: int) -> tuple[int, int]:\n    \"\"\"Return each worker's allocation and leftover items.\"\"\"\n    active = workers - on_leave\n    if active < 0:\n        return 0, items\n    return divmod(items, active) if active else (0, items)\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "split_load(11, 3, 3) should return (0, 11).",
+    "probe": "split_load(11, 3, 3) should return (0, 11)."
+  },
+  {
+    "id": "downsample-signal",
+    "cause": "denominator",
+    "before": {
+      "source": "def keep_sample(seq: int, source_hz: int, target_hz: int) -> bool:\n    \"\"\"Keep all samples if the requested positive rate exceeds the input.\"\"\"\n    if source_hz <= 0 or target_hz <= 0:\n        return False\n    stride = source_hz // target_hz\n    return seq % stride == 0\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def keep_sample(seq: int, source_hz: int, target_hz: int) -> bool:\n    \"\"\"Keep all samples if the requested positive rate exceeds the input.\"\"\"\n    if source_hz <= 0 or target_hz <= 0:\n        return False\n    stride = source_hz // target_hz\n    return seq % max(1, stride) == 0\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "keep_sample(3, 24, 48) should return True.",
+    "probe": "keep_sample(3, 24, 48) should return True."
+  },
+  {
+    "id": "invoice-rate",
+    "cause": "denominator",
+    "before": {
+      "source": "def unit_price(lines: dict[str, int], invoice: int) -> float:\n    \"\"\"Use net units after refunds. Zero net units imply no price.\"\"\"\n    if not lines:\n        return 0.0\n    net_units = sum(lines.values())\n    price = invoice / net_units\n    return round(price, 2)\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def unit_price(lines: dict[str, int], invoice: int) -> float:\n    \"\"\"Use net units after refunds. Zero net units imply no price.\"\"\"\n    if not lines:\n        return 0.0\n    net_units = sum(lines.values())\n    price = invoice / net_units if net_units else 0.0\n    return round(price, 2)\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "unit_price({'paid': 2, 'returned': -2}, 5) should return 0.0.",
+    "probe": "unit_price({'paid': 2, 'returned': -2}, 5) should return 0.0."
+  },
+  {
+    "id": "token-overlap",
+    "cause": "denominator",
+    "before": {
+      "source": "def tag_similarity(left: str, right: str) -> float:\n    \"\"\"Two empty tag sets match perfectly.\"\"\"\n    a = set(left.casefold().split())\n    b = set(right.casefold().split())\n    common = len(a & b)\n    return common / len(a | b)\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def tag_similarity(left: str, right: str) -> float:\n    \"\"\"Two empty tag sets match perfectly.\"\"\"\n    a = set(left.casefold().split())\n    b = set(right.casefold().split())\n    common = len(a & b)\n    return common / len(a | b) if a or b else 1.0\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "tag_similarity(' ', '\\t') should return 1.0.",
+    "probe": "tag_similarity(' ', '\\t') should return 1.0."
+  },
+  {
+    "id": "line-projection",
+    "cause": "denominator",
+    "before": {
+      "source": "from typing import Optional\n\ndef interpolate(t: int, a: tuple[int, int], b: tuple[int, int]) -> Optional[float]:\n    \"\"\"Return no estimate for duplicate timestamps.\"\"\"\n    start, x = a\n    end, y = b\n    slope = (y - x) / (end - start)\n    return x + (t - start) * slope\n",
+      "lines": [
+        7
+      ]
+    },
+    "after": {
+      "source": "from typing import Optional\n\ndef interpolate(t: int, a: tuple[int, int], b: tuple[int, int]) -> Optional[float]:\n    \"\"\"Return no estimate for duplicate timestamps.\"\"\"\n    start, x = a\n    end, y = b\n    if start == end:\n        return None\n    slope = (y - x) / (end - start)\n    return x + (t - start) * slope\n",
+      "lines": [
+        9
+      ]
+    },
+    "witness": "interpolate(10, (8, 20), (8, 40)) should return None.",
+    "probe": "interpolate(10, (8, 20), (8, 40)) should return None."
+  },
+  {
+    "id": "wrap-hours",
+    "cause": "denominator",
+    "before": {
+      "source": "def shift_cycle(day: int, length: int) -> int:\n    \"\"\"Map days onto a repeating schedule. Zero disables cycling.\"\"\"\n    if length < 0:\n        raise ValueError(\"negative period\")\n    return day % length\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def shift_cycle(day: int, length: int) -> int:\n    \"\"\"Map days onto a repeating schedule. Zero disables cycling.\"\"\"\n    if length < 0:\n        raise ValueError(\"negative period\")\n    return day % length if length else day\n",
+      "lines": [
+        5
+      ]
+    },
+    "witness": "shift_cycle(8, 0) should return 8.",
+    "probe": "shift_cycle(8, 0) should return 8."
+  },
+  {
+    "id": "variance-sample",
+    "cause": "denominator",
+    "before": {
+      "source": "def sample_variance(values: list[int]) -> float:\n    \"\"\"Return zero when there is too little data to estimate variance.\"\"\"\n    n = len(values)\n    if not n:\n        return 0.0\n    mean = sum(values) / n\n    squares = sum((value - mean) ** 2 for value in values)\n    return squares / (n - 1)\n",
+      "lines": [
+        8
+      ]
+    },
+    "after": {
+      "source": "def sample_variance(values: list[int]) -> float:\n    \"\"\"Return zero when there is too little data to estimate variance.\"\"\"\n    n = len(values)\n    if not n:\n        return 0.0\n    mean = sum(values) / n\n    squares = sum((value - mean) ** 2 for value in values)\n    return squares / (n - 1) if n > 1 else 0.0\n",
+      "lines": [
+        8
+      ]
+    },
+    "witness": "sample_variance([7]) should return 0.0.",
+    "probe": "sample_variance([7]) should return 0.0."
+  },
+  {
+    "id": "class-balance",
+    "cause": "denominator",
+    "before": {
+      "source": "def fraction_known(labels: list[str]) -> float:\n    \"\"\"Proportion of yes votes among recognized votes, default zero.\"\"\"\n    yes = labels.count(\"yes\")\n    no = labels.count(\"no\")\n    return yes / (yes + no)\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def fraction_known(labels: list[str]) -> float:\n    \"\"\"Proportion of yes votes among recognized votes, default zero.\"\"\"\n    yes = labels.count(\"yes\")\n    no = labels.count(\"no\")\n    return yes / (yes + no) if yes or no else 0.0\n",
+      "lines": [
+        5
+      ]
+    },
+    "witness": "fraction_known(['skip', 'abstain']) should return 0.0.",
+    "probe": "fraction_known(['skip', 'abstain']) should return 0.0."
+  },
+  {
+    "id": "grid-columns",
+    "cause": "denominator",
+    "before": {
+      "source": "def rows_needed(items: int, width: int, cell: int, margin: int) -> int:\n    \"\"\"Return zero if rows cannot fit a single positive-width cell.\"\"\"\n    if cell <= 0 or width <= 0:\n        return 0\n    usable = width - 2 * margin\n    slots = usable // cell\n    if slots < 0:\n        return 0\n    return (items + slots - 1) // slots\n",
+      "lines": [
+        9
+      ]
+    },
+    "after": {
+      "source": "def rows_needed(items: int, width: int, cell: int, margin: int) -> int:\n    \"\"\"Return zero if rows cannot fit a single positive-width cell.\"\"\"\n    if cell <= 0 or width <= 0:\n        return 0\n    usable = width - 2 * margin\n    slots = usable // cell\n    if slots < 0:\n        return 0\n    return (items + slots - 1) // slots if slots else 0\n",
+      "lines": [
+        9
+      ]
+    },
+    "witness": "rows_needed(7, 15, 12, 2) should return 0.",
+    "probe": "rows_needed(7, 15, 12, 2) should return 0."
+  },
+  {
+    "id": "first-command",
+    "cause": "index",
+    "before": {
+      "source": "def command_name(text: str) -> str:\n    \"\"\"Return a lowercase verb, or an empty string on blank lines.\"\"\"\n    if not text:\n        return \"\"\n    words = text.split()\n    return words[0].lower()\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def command_name(text: str) -> str:\n    \"\"\"Return a lowercase verb, or an empty string on blank lines.\"\"\"\n    if not text:\n        return \"\"\n    words = text.split()\n    return words[0].lower() if words else \"\"\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "command_name(' \\t') should return ''.",
+    "probe": "command_name(' \\t') should return ''."
+  },
+  {
+    "id": "latest-offer",
+    "cause": "index",
+    "before": {
+      "source": "from typing import Optional\n\ndef latest_offer(values: list[int], limit: int) -> Optional[int]:\n    accepted = [x for x in values if 0 < x <= limit]\n    return accepted[-1]\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "from typing import Optional\n\ndef latest_offer(values: list[int], limit: int) -> Optional[int]:\n    accepted = [x for x in values if 0 < x <= limit]\n    return accepted[-1] if accepted else None\n",
+      "lines": [
+        5
+      ]
+    },
+    "witness": "latest_offer([7, -1], 4) should return None.",
+    "probe": "latest_offer([7, -1], 4) should return None."
+  },
+  {
+    "id": "file-ending",
+    "cause": "index",
+    "before": {
+      "source": "def needs_newline(body: str) -> bool:\n    \"\"\"A missing final newline matters only for nonempty content.\"\"\"\n    data = body.removeprefix(\"\\ufeff\")\n    return data[-1] != \"\\n\"\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def needs_newline(body: str) -> bool:\n    \"\"\"A missing final newline matters only for nonempty content.\"\"\"\n    data = body.removeprefix(\"\\ufeff\")\n    return bool(data) and data[-1] != \"\\n\"\n",
+      "lines": [
+        4
+      ]
+    },
+    "witness": "needs_newline('\\ufeff') should return False.",
+    "probe": "needs_newline('\\ufeff') should return False."
+  },
+  {
+    "id": "subdomain-head",
+    "cause": "index",
+    "before": {
+      "source": "def hostname_prefix(host: str) -> str:\n    \"\"\"Take the first nonempty label other than the www prefix.\"\"\"\n    labels = [part for part in host.split(\".\") if part]\n    if labels and labels[0].lower() == \"www\":\n        labels = labels[1:]\n    return labels[0]\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def hostname_prefix(host: str) -> str:\n    \"\"\"Take the first nonempty label other than the www prefix.\"\"\"\n    labels = [part for part in host.split(\".\") if part]\n    if labels and labels[0].lower() == \"www\":\n        labels = labels[1:]\n    return labels[0] if labels else \"\"\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "hostname_prefix('www.') should return ''.",
+    "probe": "hostname_prefix('www.') should return ''."
+  },
+  {
+    "id": "runner-up",
+    "cause": "index",
+    "before": {
+      "source": "from typing import Optional\n\ndef next_best(scores: list[int]) -> Optional[int]:\n    \"\"\"Second distinct score, or None without a runner-up.\"\"\"\n    if len(scores) < 2:\n        return None\n    ordered = sorted(set(scores), reverse=True)\n    return ordered[1]\n",
+      "lines": [
+        8
+      ]
+    },
+    "after": {
+      "source": "from typing import Optional\n\ndef next_best(scores: list[int]) -> Optional[int]:\n    \"\"\"Second distinct score, or None without a runner-up.\"\"\"\n    if len(scores) < 2:\n        return None\n    ordered = sorted(set(scores), reverse=True)\n    return ordered[1] if len(ordered) > 1 else None\n",
+      "lines": [
+        8
+      ]
+    },
+    "witness": "next_best([9, 9]) should return None.",
+    "probe": "next_best([9, 9]) should return None."
+  },
+  {
+    "id": "csv-key",
+    "cause": "index",
+    "before": {
+      "source": "import csv\n\ndef key_field(line: str) -> str:\n    rows = list(csv.reader([line]))\n    if not rows:\n        return \"\"\n    fields = rows[0]\n    return fields[0].strip()\n",
+      "lines": [
+        8
+      ]
+    },
+    "after": {
+      "source": "import csv\n\ndef key_field(line: str) -> str:\n    rows = list(csv.reader([line]))\n    if not rows:\n        return \"\"\n    fields = rows[0]\n    return fields[0].strip() if fields else \"\"\n",
+      "lines": [
+        8
+      ]
+    },
+    "witness": "key_field('') should return ''.",
+    "probe": "key_field('') should return ''."
+  },
+  {
+    "id": "initial-search",
+    "cause": "index",
+    "before": {
+      "source": "def first_letter(value: str) -> str:\n    \"\"\"The first alphabetic character, or a question mark.\"\"\"\n    i = 0\n    while i < len(value) and not value[i].isalpha():\n        i += 1\n    return value[i]\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def first_letter(value: str) -> str:\n    \"\"\"The first alphabetic character, or a question mark.\"\"\"\n    i = 0\n    while i < len(value) and not value[i].isalpha():\n        i += 1\n    return value[i] if i < len(value) else \"?\"\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "first_letter('1_-') should return '?'.",
+    "probe": "first_letter('1_-') should return '?'."
+  },
+  {
+    "id": "comment-tail",
+    "cause": "index",
+    "before": {
+      "source": "def continues(line: str) -> bool:\n    \"\"\"A comma before the optional comment continues the record.\"\"\"\n    code, _, _ = line.partition(\"#\")\n    code = code.rstrip()\n    return code[-1] == \",\"\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def continues(line: str) -> bool:\n    \"\"\"A comma before the optional comment continues the record.\"\"\"\n    code, _, _ = line.partition(\"#\")\n    code = code.rstrip()\n    return code.endswith(\",\")\n",
+      "lines": [
+        5
+      ]
+    },
+    "witness": "continues('  # note') should return False.",
+    "probe": "continues('  # note') should return False."
+  },
+  {
+    "id": "take-title",
+    "cause": "index",
+    "before": {
+      "source": "def title_or_default(lines: list[str], fallback: str) -> str:\n    candidates = lines[:]\n    while candidates and candidates[0].startswith(\"//\"):\n        candidates.pop(0)\n    return candidates[0].strip() or fallback\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def title_or_default(lines: list[str], fallback: str) -> str:\n    candidates = lines[:]\n    while candidates and candidates[0].startswith(\"//\"):\n        candidates.pop(0)\n    return (candidates[0].strip() or fallback) if candidates else fallback\n",
+      "lines": [
+        5
+      ]
+    },
+    "witness": "title_or_default(['// example'], 'Untitled') should return 'Untitled'.",
+    "probe": "title_or_default(['// example'], 'Untitled') should return 'Untitled'."
+  },
+  {
+    "id": "phone-suffix",
+    "cause": "index",
+    "before": {
+      "source": "import re\n\ndef last_group(phone: str) -> str:\n    \"\"\"Return the last run of ASCII digits, or an empty string.\"\"\"\n    groups = re.findall(r\"[0-9]+\", phone)\n    return groups[-1]\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "import re\n\ndef last_group(phone: str) -> str:\n    \"\"\"Return the last run of ASCII digits, or an empty string.\"\"\"\n    groups = re.findall(r\"[0-9]+\", phone)\n    return groups[-1] if groups else \"\"\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "last_group('hidden') should return ''.",
+    "probe": "last_group('hidden') should return ''."
+  },
+  {
+    "id": "active-thread",
+    "cause": "index",
+    "before": {
+      "source": "def first_pending(queues: list[list[str]]) -> str:\n    \"\"\"Choose the first queued job across all channels.\"\"\"\n    if not queues:\n        return \"\"\n    jobs = []\n    for batch in queues:\n        jobs.extend(batch)\n    return jobs[0]\n",
+      "lines": [
+        8
+      ]
+    },
+    "after": {
+      "source": "def first_pending(queues: list[list[str]]) -> str:\n    \"\"\"Choose the first queued job across all channels.\"\"\"\n    if not queues:\n        return \"\"\n    jobs = []\n    for batch in queues:\n        jobs.extend(batch)\n    return jobs[0] if jobs else \"\"\n",
+      "lines": [
+        8
+      ]
+    },
+    "witness": "first_pending([[], []]) should return ''.",
+    "probe": "first_pending([[], []]) should return ''."
+  },
+  {
+    "id": "route-section",
+    "cause": "index",
+    "before": {
+      "source": "def route_name(path: str) -> str:\n    \"\"\"The first segment of the path, with root as the fallback.\"\"\"\n    pieces = path.strip(\"/\").split(\"/\")\n    if pieces and pieces[0] == \"api\":\n        pieces.pop(0)\n    return pieces[0] or \"root\"\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def route_name(path: str) -> str:\n    \"\"\"The first segment of the path, with root as the fallback.\"\"\"\n    pieces = path.strip(\"/\").split(\"/\")\n    if pieces and pieces[0] == \"api\":\n        pieces.pop(0)\n    return (pieces[0] or \"root\") if pieces else \"root\"\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "route_name('/api/') should return 'root'.",
+    "probe": "route_name('/api/') should return 'root'."
+  },
+  {
+    "id": "unwrap-note",
+    "cause": "index",
+    "before": {
+      "source": "def urgent(note: str) -> bool:\n    text = note.strip()\n    if text.startswith(\"[\") and text.endswith(\"]\"):\n        text = text[1:-1].strip()\n    return text[0] == \"!\"\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def urgent(note: str) -> bool:\n    text = note.strip()\n    if text.startswith(\"[\") and text.endswith(\"]\"):\n        text = text[1:-1].strip()\n    return text.startswith(\"!\")\n",
+      "lines": [
+        5
+      ]
+    },
+    "witness": "urgent('[ ]') should return False.",
+    "probe": "urgent('[ ]') should return False."
+  },
+  {
+    "id": "pagination-end",
+    "cause": "index",
+    "before": {
+      "source": "from typing import Optional\n\ndef page_end(ids: list[int], offset: int, size: int) -> Optional[int]:\n    if offset < 0 or size <= 0 or not ids:\n        return None\n    page = ids[offset:offset + size]\n    return page[-1]\n",
+      "lines": [
+        7
+      ]
+    },
+    "after": {
+      "source": "from typing import Optional\n\ndef page_end(ids: list[int], offset: int, size: int) -> Optional[int]:\n    if offset < 0 or size <= 0 or not ids:\n        return None\n    page = ids[offset:offset + size]\n    return page[-1] if page else None\n",
+      "lines": [
+        7
+      ]
+    },
+    "witness": "page_end([1, 2], 2, 5) should return None.",
+    "probe": "page_end([1, 2], 2, 5) should return None."
+  },
+  {
+    "id": "public-address",
+    "cause": "index",
+    "before": {
+      "source": "def contact(addresses: list[str], blocked: set[str]) -> str:\n    \"\"\"Use the alphabetically first eligible address, else a sentinel.\"\"\"\n    if not addresses:\n        return \"unlisted\"\n    choices = sorted(set(addresses).difference(blocked))\n    return choices[0]\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def contact(addresses: list[str], blocked: set[str]) -> str:\n    \"\"\"Use the alphabetically first eligible address, else a sentinel.\"\"\"\n    if not addresses:\n        return \"unlisted\"\n    choices = sorted(set(addresses).difference(blocked))\n    return choices[0] if choices else \"unlisted\"\n",
+      "lines": [
+        6
+      ]
+    },
+    "witness": "contact(['x@org.test'], {'x@org.test'}) should return 'unlisted'.",
+    "probe": "contact(['x@org.test'], {'x@org.test'}) should return 'unlisted'."
+  }
+]

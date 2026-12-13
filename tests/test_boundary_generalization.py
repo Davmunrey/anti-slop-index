@@ -52,7 +52,8 @@ class GeneralizationTests(unittest.TestCase):
 
     def test_cli_fails_on_incomplete_reviews_and_keeps_each_control_separate(self):
         sizes = {"independent-v3.json": 8, "blind-v4.json": 12, "controls.json": 10,
-                 "blind-v5.json": 18, "controls-v5.json": 8, "blind-v6.json": 15, "controls-v6.json": 10}
+                 "blind-v5.json": 18, "controls-v5.json": 8, "blind-v6.json": 15, "controls-v6.json": 10,
+                 "blind-v7.json": 15, "controls-v7.json": 10}
         known = {"unix_microseconds", "archive_blocks", "sample_midpoint", "odd_component",
                  "fuel_consumption", "build_pass_rate", "weighted_grade",
                  "upper_median", "csv_fields", "path_is_absolute"}
@@ -75,7 +76,7 @@ class GeneralizationTests(unittest.TestCase):
                     self.assertEqual((row["after"], row["other"]), ({}, {}))
                     expected = 0 if status or name.startswith("controls") else row["cases"]
                     self.assertEqual(len(row["hits"]) + len(row["misses"]), expected)
-                    if name in ("independent-v3.json", "blind-v4.json"):
+                    if name in ("independent-v3.json", "blind-v4.json", "blind-v6.json"):
                         self.assertEqual(row["misses"], [])
 
     def test_preserve_each_match_and_keep_new_controls_quiet(self):

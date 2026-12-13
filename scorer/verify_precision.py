@@ -121,6 +121,19 @@ def _small(node, limit=_EXACT):
     return isinstance(node, ast.Constant) and type(node.value) is int and 0 <= node.value <= limit
 
 
+def _scale(value):
+    """Recognize positive integer scales with strictly bounded literal arithmetic."""
+    if _small(value):
+        return value.value > 1
+    if isinstance(value, ast.BinOp) and _small(value.left) and _small(value.right, 53) and value.right.value:
+        base, exponent = value.left.value, value.right.value
+        if isinstance(value.op, ast.LShift):
+            return 1 < base << exponent <= _EXACT
+        if isinstance(value.op, ast.Pow) and base > 1 and (base.bit_length() - 1) * exponent <= 53:
+            return base ** exponent <= _EXACT
+    return False
+
+
 def _upper_bound(value, minimum=0):
     """Recognize common bit-width limits without computing an input-sized integer."""
     if _small(value):
@@ -139,6 +152,27 @@ def _interval(test):
             and _small(test.left) and isinstance(test.comparators[0], ast.Name)
             and _upper_bound(test.comparators[1], test.left.value)):
         return test.comparators[0].id
+
+
+def _rejected_intervals(stmt):
+    if (isinstance(stmt, ast.If) and not stmt.orelse and len(stmt.body) == 1
+            and isinstance(stmt.body[0], (ast.Return, ast.Raise))
+            and isinstance(stmt.test, ast.UnaryOp) and isinstance(stmt.test.op, ast.Not)):
+        return _terms(stmt.test.operand)
+    return ()
+
+
+def _sum_limits(fn):
+    """Only a successful conjunction establishes every nonnegative interval."""
+    limits = {}
+    for stmt in fn.body:
+        for term in _rejected_intervals(stmt):
+            if name := _interval(term):
+                high = term.comparators[1]
+                # _interval accepts literals or powers of two up to 2**53.
+                upper = high.value if _small(high) else 1 << high.right.value
+                limits[name] = (stmt.end_lineno, upper - int(isinstance(term.ops[-1], ast.Lt)))
+    return limits
 
 
 def _bounded_after(stmt, bindings):
@@ -304,9 +338,19 @@ def _integer_value(value, rounding):
 
 
 def _returned_values(fn, rounding):
-    """Follow a returned integer through containers, arithmetic and two adjacent stores."""
+    """Follow a returned integer through containers, arithmetic and two local stores."""
     if not isinstance(fn.body[-1], ast.Return):
         return
+    # A pure range check can reject the result after the division already ran.
+    # Retain the assignment but check the order of the guards at the use site.
+    stores = []
+    for stmt in reversed(fn.body[:-1]):
+        intervals = _rejected_intervals(stmt)
+        if intervals and all(_interval(term) for term in intervals):
+            continue
+        stores.append(stmt)
+        if len(stores) == 2:
+            break
     pending = [(fn.body[-1].value, (), False, None)]
     seen = set()
     while pending:
@@ -315,8 +359,8 @@ def _returned_values(fn, rounding):
         if key in seen:
             continue
         seen.add(key)
-        if isinstance(value, ast.Name) and len(aliases) < min(2, len(fn.body) - 1):
-            prev = fn.body[-2 - len(aliases)]
+        if isinstance(value, ast.Name) and len(aliases) < len(stores):
+            prev = stores[len(aliases)]
             if (isinstance(prev, ast.Assign) and len(prev.targets) == 1
                     and isinstance(prev.targets[0], ast.Name) and prev.targets[0].id == value.id):
                 pending.append((prev.value, aliases + (value.id,), discrete, mode))
@@ -342,7 +386,15 @@ def _returned_values(fn, rounding):
                 parts = value.values
             elif isinstance(value, ast.Compare):
                 parts = (value.left, *value.comparators)
-            elif isinstance(value, ast.BinOp) and isinstance(value.op, (ast.Add, ast.Sub, ast.Mult)):
+            elif isinstance(value, ast.Subscript):
+                parts = (value.slice,)
+            elif isinstance(value, ast.Slice):
+                parts = (value.lower, value.upper, value.step)
+            elif isinstance(value, ast.JoinedStr):
+                parts = value.values
+            elif isinstance(value, ast.FormattedValue):
+                parts = (value.value,)
+            elif isinstance(value, ast.BinOp) and isinstance(value.op, (ast.Add, ast.Sub, ast.Mult, ast.Mod)):
                 parts = (value.left, value.right)
             elif isinstance(value, ast.Call):
                 parts = value.args
@@ -386,7 +438,7 @@ def _clamp(value, names, bindings):
 
 
 def _thresholds(fn, integers, writes):
-    """Compare a ratio of integers to a positive integral or rational threshold."""
+    """Check integer ratios against explicit thresholds or stable integer inputs."""
     for i, stmt in enumerate(fn.body):
         test = stmt.test if isinstance(stmt, ast.If) else stmt.value if isinstance(stmt, ast.Return) else None
         if not (isinstance(test, ast.Compare) and len(test.ops) == 1
@@ -395,6 +447,8 @@ def _thresholds(fn, integers, writes):
         left, right = test.left, test.comparators[0]
         for ratio, limit in ((left, right), (right, left)):
             if not ((_small(limit) and limit.value)
+                    or (isinstance(limit, ast.Constant) and type(limit.value) is float and 0 < limit.value < _EXACT)
+                    or (isinstance(limit, ast.Name) and limit.id in integers)
                     or (isinstance(limit, ast.BinOp) and isinstance(limit.op, ast.Div)
                         and _small(limit.left) and limit.left.value and _small(limit.right) and limit.right.value)):
                 continue
@@ -455,6 +509,7 @@ def _integer_return(fn, inputs, untyped, writes, bindings, values, roots, string
     if not values:
         return
     strings = {name for name in strings if writes[name] == 1}
+    limits = _sum_limits(fn)
     literals, clamps, batches, ratios = set(), {}, set(), set()
     for stmt in fn.body:
         if not (isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name)):
@@ -462,7 +517,7 @@ def _integer_return(fn, inputs, untyped, writes, bindings, values, roots, string
         name, value = stmt.targets[0].id, stmt.value
         if writes[name] != 1 or name in bounded:
             continue
-        if _small(value) and value.value > 1:
+        if _scale(value):
             literals.add(name)
         elif _integer_expr(value, integers):
             integers.add(name)
@@ -525,12 +580,62 @@ def _integer_return(fn, inputs, untyped, writes, bindings, values, roots, string
             if not (literal or factor.id in integers or factor.id in typed or predicate and factor.id in unknown):
                 continue
         else:
-            literal = length or _small(factor) and factor.value > 1
+            literal = length or _scale(factor)
             if not literal:
                 continue
-        if (_integer_expr(numerator, integers)
+        # A bound on one operand says nothing about the exactness of their sum.
+        pair = (isinstance(numerator, ast.BinOp) and isinstance(numerator.op, ast.Add)
+                and isinstance(numerator.left, ast.Name) and numerator.left.id in typed
+                and isinstance(numerator.right, ast.Name) and numerator.right.id in typed)
+        if (pair and _small(factor) and factor.value > 1 and factor.value & (factor.value - 1) == 0
+                and numerator.left.id in limits and numerator.right.id in limits
+                and max(limits[numerator.left.id][0], limits[numerator.right.id][0]) < expr.lineno
+                and limits[numerator.left.id][1] + limits[numerator.right.id][1] <= _EXACT):
+            continue
+        if (pair or _integer_expr(numerator, integers)
                 or isinstance(numerator, ast.Name) and numerator.id in unknown and (predicate or literal)):
             yield expr
+
+
+def _mapped_ratio(result, collections, integers, rounding, writes):
+    """Keep the loop variable local to a single typed comprehension."""
+    if not isinstance(result, (ast.ListComp, ast.SetComp, ast.GeneratorExp)) or len(result.generators) != 1:
+        return
+    gen = result.generators[0]
+    if (gen.ifs or gen.is_async or not isinstance(gen.target, ast.Name) or writes[gen.target.id] != 1
+            or not isinstance(gen.iter, ast.Name) or gen.iter.id not in collections or writes[gen.iter.id] != 1):
+        return
+    value = _integer_value(result.elt, rounding)
+    if (isinstance(value, ast.BinOp) and isinstance(value.op, ast.Div)
+            and _integer_expr(value.left, {gen.target.id})
+            and (_scale(value.right) or isinstance(value.right, ast.Name) and value.right.id in integers
+                 and writes[value.right.id] == 1)):
+        yield value
+
+
+def _ranking_ratio(result, rows, bindings, writes):
+    """Require a direct ratio of two distinct integer fields in a typed tuple."""
+    if isinstance(result, ast.Subscript):
+        result = result.value
+    if not (isinstance(result, ast.Call) and isinstance(result.func, ast.Name)
+            and result.func.id in ("min", "max", "sorted") and not bindings[result.func.id]
+            and len(result.args) == 1 and isinstance(result.args[0], ast.Name)
+            and writes[result.args[0].id] == 1 and result.args[0].id in rows
+            and len(result.keywords) == 1 and result.keywords[0].arg == "key"):
+        return
+    key = result.keywords[0].value
+    if not (isinstance(key, ast.Lambda) and len(key.args.args) == 1 and not key.args.posonlyargs
+            and not key.args.kwonlyargs and not key.args.vararg and not key.args.kwarg
+            and isinstance(key.body, ast.BinOp) and isinstance(key.body.op, ast.Div)):
+        return
+    fields = rows[result.args[0].id]
+    for part in (key.body.left, key.body.right):
+        if not (isinstance(part, ast.Subscript) and isinstance(part.value, ast.Name)
+                and part.value.id == key.args.args[0].arg and _small(part.slice, len(fields) - 1)
+                and isinstance(fields[part.slice.value], ast.Name) and fields[part.slice.value].id == "int"):
+            return
+    if key.body.left.slice.value != key.body.right.slice.value:
+        yield key.body
 
 
 def _accumulation(fn, name, collections, writes):
@@ -585,10 +690,9 @@ def inspect_precision(tree):
         inputs = {arg.arg for arg in args if isinstance(arg.annotation, ast.Name) and arg.annotation.id == "int"}
         untyped = _unannotated(fn)
         strings = {arg.arg for arg in args if isinstance(arg.annotation, ast.Name) and arg.annotation.id == "str"}
-        collections = {arg.arg for arg in args if isinstance(arg.annotation, ast.Subscript)
-                       and isinstance(arg.annotation.value, ast.Name) and arg.annotation.value.id == "list"
-                       and isinstance(arg.annotation.slice, ast.Name) and arg.annotation.slice.id == "int"}
-        if not (inputs or untyped or strings or collections or any(isinstance(stmt, ast.Assert) for stmt in fn.body)):
+        lists = {arg.arg: arg.annotation.slice for arg in args if isinstance(arg.annotation, ast.Subscript)
+                 and isinstance(arg.annotation.value, ast.Name) and arg.annotation.value.id == "list"}
+        if not (inputs or untyped or strings or lists or any(isinstance(stmt, ast.Assert) for stmt in fn.body)):
             continue
         if bindings is None:
             bindings = _bindings(tree)
@@ -598,19 +702,29 @@ def inspect_precision(tree):
             square_roots = _rounding_names(tree, bindings, ("sqrt",))
             if not bindings["round"]:
                 rounding.add(("round",))
-        imported = _rounding_names(fn, bindings)
-        values = list(_returned_values(fn, rounding | imported if imported else rounding))
+        imported = rounding | _rounding_names(fn, bindings)
+        values = list(_returned_values(fn, imported))
         has_loop = _has_loop(fn)
-        if not values and not has_loop and not inputs:
+        if not values and not has_loop and not inputs and not lists:
             continue
         writes = _bindings(fn)
+        if bindings["list"]:
+            lists.clear()
+        collections = {name for name, item in lists.items() if isinstance(item, ast.Name) and item.id == "int"}
+        if lists and isinstance(fn.body[-1], ast.Return):
+            result = fn.body[-1].value
+            yield from _mapped_ratio(result, collections, inputs, imported, writes)
+            if not bindings["tuple"]:
+                rows = {name: item.slice.elts for name, item in lists.items() if isinstance(item, ast.Subscript)
+                        and isinstance(item.value, ast.Name) and item.value.id == "tuple" and isinstance(item.slice, ast.Tuple)}
+                yield from _ranking_ratio(result, rows, bindings, writes)
         roots = square_roots | _rounding_names(fn, bindings, ("sqrt",))
         yield from _integer_return(fn, inputs, untyped, writes, bindings, values, roots,
-                                   set() if bindings["str"] else strings, set() if bindings["list"] else collections)
+                                   set() if bindings["str"] else strings, collections)
         if not has_loop:
             continue
-        if collections and not bindings["list"] and isinstance(fn.body[-1], ast.Return):
-            result = _integer_value(fn.body[-1].value, rounding | imported)
+        if collections and isinstance(fn.body[-1], ast.Return):
+            result = _integer_value(fn.body[-1].value, imported)
             if isinstance(result, ast.Name) and writes[result.id] == 2:
                 yield from _accumulation(fn, result.id, collections, writes)
         parameters = {arg.arg for arg in args}
