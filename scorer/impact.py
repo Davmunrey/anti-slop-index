@@ -136,12 +136,16 @@ def _python(path, source, paths, *, links=None):
                         yield node.lineno, bind(f"{module}.{alias.name}", child)
 
 
-def _relative(path, specifier, paths):
+def _relative(path, specifier, paths, *, json_data=False):
     if not specifier.startswith(("./", "../")):
         return ""
     stem = posixpath.normpath(posixpath.join(posixpath.dirname(path), specifier))
     if stem == ".." or stem.startswith("../") or any(c in specifier for c in "?#%"):
         return None
+    if specifier.endswith(".json"):
+        # The repository graph verifies exact JSON blobs separately. Never
+        # guess a code extension or a directory index for a data request.
+        return stem if json_data and posixpath.basename(stem) != ".json" and pr_tree._path(stem) else None
     if specifier.rsplit("/", 1)[-1] in ("", ".", ".."):
         stem = posixpath.join(stem, "index").removeprefix("./")
         return _one((stem + ext for ext in _JS), paths)
@@ -156,7 +160,7 @@ def _relative(path, specifier, paths):
     return _one((stem + part + ext for part in ("", "/index") for ext in _JS), paths)
 
 
-def _commonjs(path, source, paths, links, pos, line):
+def _commonjs(path, source, paths, links, pos, line, json_data):
     # A later declaration can shadow every earlier call. Allow the usual
     # require.main check, but keep other mentions and escaped names uncertain.
     pending = []
@@ -176,9 +180,9 @@ def _commonjs(path, source, paths, links, pos, line):
         if links and spec in links:
             yield start, links[spec]
         elif spec.startswith(("./", "../")):
-            target = _relative(path, spec, paths)
+            target = _relative(path, spec, paths, json_data=json_data)
             # Extensionless Node lookup does not append .cjs, .ts or .jsx.
-            if target and not spec.endswith(_JS) and not target.endswith(".js"):
+            if target and not spec.endswith(_JS) and not target.endswith((".js", ".json")):
                 target = None
             yield start, target
         elif re.fullmatch(r"(?:node:|@)?[\w-]+(?:[./][\w-]+)*", spec):
@@ -189,7 +193,7 @@ def _commonjs(path, source, paths, links, pos, line):
         yield line, None
 
 
-def _javascript(path, source, paths, *, links=None):
+def _javascript(path, source, paths, *, links=None, json_data=False):
     source = source.replace("\u2028", "\n").replace("\u2029", "\n")
     pos, line = 0, 1
     if source.startswith("#!"):
@@ -199,7 +203,7 @@ def _javascript(path, source, paths, *, links=None):
         line += source.count("\n", pos, match.end())
         pos = match.end()
     if path.endswith((".cjs", ".js", ".cts", ".ts")) and _REQUIRE.match(source, pos):
-        yield from _commonjs(path, source, paths, links, pos, line)
+        yield from _commonjs(path, source, paths, links, pos, line, json_data)
         return
     while match := _SKIP.match(source, pos) or _DECL.match(source, pos):
         if match.re is _DECL:
