@@ -64,7 +64,8 @@ def rows():
 
 
 def blob_id(data):
-    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+    # Git names a blob by SHA-1. This identifies content and does not protect a secret.
+    return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
 
 
 def local(folder, row):

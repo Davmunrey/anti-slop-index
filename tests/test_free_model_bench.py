@@ -4,11 +4,11 @@
 import io
 import json
 import runpy
-import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 RUN = runpy.run_path(str(ROOT / "evals/results/2026-12-13-free-model/run.py"))
@@ -36,12 +36,34 @@ class Inputs(unittest.TestCase):
         self.assertTrue(all(r["case"] == f'{r["repo"]}@{r["commit"][:12]}' for r in rows))
 
     def test_blob_id_matches_git(self):
-        with tempfile.NamedTemporaryFile() as handle:
-            handle.write(SOURCE)
-            handle.flush()
-            expected = subprocess.run(["git", "hash-object", handle.name], capture_output=True, text=True,
-                                      check=True).stdout.strip()
-        self.assertEqual(RUN["blob_id"](SOURCE), expected)
+        # Values from `git hash-object` for an empty file and for "hello" with a line feed.
+        self.assertEqual(RUN["blob_id"](b""), "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391")
+        self.assertEqual(RUN["blob_id"](b"hello\n"), "ce013625030ba8dba906f756967f9e9ca394464a")
+
+    def test_changed_or_invalid_manifests_are_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            study = Path(folder)
+            for name in RUN["MANIFESTS"]:
+                (study / name).write_bytes((RUN["STUDY"] / name).read_bytes())
+            module = RUN["rows"].__globals__
+            original = module["STUDY"], dict(module["MANIFESTS"])
+            self.addCleanup(module.__setitem__, "STUDY", original[0])
+            self.addCleanup(module["MANIFESTS"].update, original[1])
+            module["STUDY"] = study
+            self.assertEqual(len(RUN["rows"]()), 59)
+            (study / "dayjs.json").write_bytes((study / "dayjs.json").read_bytes() + b" ")
+            with self.assertRaisesRegex(ValueError, "changed"):
+                RUN["rows"]()
+            bad = [dict(json.loads((RUN["STUDY"] / "pairs.json").read_bytes())[0], path="../escape.js")]
+            raw = json.dumps(bad).encode()
+            (study / "dayjs.json").write_bytes((RUN["STUDY"] / "dayjs.json").read_bytes())
+            (study / "pairs.json").write_bytes(raw)
+            module["MANIFESTS"]["pairs.json"] = RUN["_digest"](raw)
+            with self.assertRaisesRegex(ValueError, "invalid row"):
+                RUN["rows"]()
+
+    def test_empty_text_has_no_chunks(self):
+        self.assertEqual(list(RUN["chunks"]("")), [])
 
     def test_chunks_cover_every_line_with_overlap(self):
         text = "".join(f"line_{n} = {n}\n" for n in range(1, 401))
@@ -147,6 +169,73 @@ class Files(unittest.TestCase):
         data = json.loads(out.read_text())
         self.assertEqual((data["tool"], data["stats"]["files"]), ("anti-slop scanner", 1))
         self.assertTrue(all(f["case"] == self.row["case"] and f["line"] > 0 for f in data["findings"]))
+
+    def test_overlapping_chunks_report_a_quote_once(self):
+        lines = [f"marker_{n} = {n}  # padding to make the file long enough" for n in range(1, 1001)]
+        data = ("\n".join(lines) + "\n").encode()
+        self.row = row(data, "src/long.js")
+        target = RUN["local"](self.folder, self.row)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        firsts = [first for first, _ in RUN["chunks"](data.decode())]
+        self.assertGreater(len(firsts), 1)
+        shared = firsts[1] + 2
+        answer = json.dumps({"findings": [{"id": 1, "line": shared, "severity": "risk", "claim": "Shared.",
+                                           "evidence": f"marker_{shared} = {shared}", "test": "None."}]})
+        bodies = []
+
+        def request(url, body, key, protocol, on_usage):
+            bodies.append(json.loads(body))
+            on_usage(None)
+            return answer
+
+        args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "m", "shard": "1/1",
+                                 "max_tokens": 1024, "json_mode": False, "no_think": False})
+        with redirect_stderr(io.StringIO()):
+            RUN["model"](self.folder, self.folder / "m.json", args, request=request)
+        data = json.loads((self.folder / "m.json").read_text())
+        self.assertEqual([f["line"] for f in data["findings"]], [shared])
+        self.assertEqual(data["stats"]["prompt_tokens"], 0)
+        self.assertNotIn("response_format", bodies[0])
+        self.assertNotIn("reasoning_effort", bodies[0])
+
+    def test_scanner_skips_incomplete_reports_and_keeps_line_findings(self):
+        reports = iter([{"status": "incomplete"},
+                        {"status": "findings", "findings": [{"line": 2, "rule": "R1"}, {"line": None}],
+                         "advice": [{"line": 1, "rule": "A1"}]}])
+        self.rows_two = [row(), row(SOURCE, "src/other.js")]
+        RUN["rows"].__globals__["rows"] = lambda: self.rows_two
+        for entry in self.rows_two:
+            target = RUN["local"](self.folder, entry)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(SOURCE)
+
+        class Inputs:
+            def finish(self, reports):
+                self.done = reports
+
+        with mock.patch("scorer.verify.ReviewInputs", Inputs), \
+                mock.patch("scorer.verify.check_input", lambda name, data, inputs: next(reports)):
+            RUN["scanner"](self.folder, self.folder / "s.json")
+        data = json.loads((self.folder / "s.json").read_text())
+        self.assertEqual(data["stats"], {"files": 2, "incomplete": 1})
+        self.assertEqual([(f["line"], f["kind"], f["message"]) for f in data["findings"]],
+                         [(2, "finding", "R1"), (1, "suggestion", "A1")])
+
+    def test_command_line_routes_each_step(self):
+        module = RUN["main"].__globals__
+        calls = []
+        for name in ("fetch", "scanner", "model", "merge"):
+            original = module[name]
+            self.addCleanup(module.__setitem__, name, original)
+            module[name] = lambda *args, name=name: calls.append(name)
+        RUN["main"](["fetch", "f"])
+        RUN["main"](["scanner", "f", "o"])
+        RUN["main"](["model", "f", "o", "--model", "m", "--shard", "2/8"])
+        RUN["main"](["merge", "o", "a", "b"])
+        self.assertEqual(calls, ["fetch", "scanner", "model", "merge"])
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            RUN["main"](["model", "f", "o", "--model", "m", "--shard", "0/8"])
 
     def test_merge_refuses_mixed_reviewers(self):
         first, second, other = (self.folder / name for name in ("a.json", "b.json", "c.json"))
