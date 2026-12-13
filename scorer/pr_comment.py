@@ -13,6 +13,8 @@ MARKER = "<!-- anti-slop-review:v1 -->"
 FINDING_LIMIT = 12
 SUGGESTION_LIMIT = 4
 CHANGE_LIMIT = 3
+# Keep likely credentials and explicit contradictions visible even after many lint rules.
+LEAD_RULES = {"SECRET001", "SECRET002", "SECRET003", "S105", "S106", "S107", "LOGIC001", "LOGIC002"}
 INCOMPLETE_LIMIT = 4
 PATH_LIMIT = 40
 COMMENT_BYTES = 55_000
@@ -184,17 +186,18 @@ def _hunk_rows(base, files):
             yield f'- Showing {len(sections)} of {change["hunks"]:d} hunks. Inspect the rest in the diff.'
 
 
-def _change_preview(base, files):
+def _change_priority(item):
     """Prefer a specific code edit over a path-only description."""
+    return (not is_code(item["file"]), "line" not in item["change"], "added" not in item["change"])
+
+
+def _change_preview(base, files):
     changes = [item for item in files if "change" in item]
     if not changes:
         return []
 
-    def priority(item):
-        return (not is_code(item["file"]), "line" not in item["change"], "added" not in item["change"])
-
     rows = ["", "#### What changed", ""]
-    for item in sorted(changes, key=priority)[:CHANGE_LIMIT]:
+    for item in sorted(changes, key=_change_priority)[:CHANGE_LIMIT]:
         rows.append(_change_row(base, item))
     if len(changes) > CHANGE_LIMIT:
         rows.extend(["", "See the Actions summary for the remaining changes and suggested checks."])
@@ -230,16 +233,57 @@ def _inventory(files, budget):
     return rows
 
 
+def _in_scope(files, key, scope):
+    for result in files:
+        for issue in result.get(key, ()):
+            location = issue.get("scope")
+            if location not in ("changed", "context"):
+                location = "unknown"
+            if location == scope:
+                yield result["file"], issue
+
+
 def _prioritized(files, key="findings"):
-    """Preserve file and diagnostic order within each section without sorting a large report."""
+    """Lead with distinct rules per scope. Retain every other location in scan order."""
+    limit = FINDING_LIMIT if key == "findings" else SUGGESTION_LIMIT
     for scope, heading in SECTIONS.items():
-        for result in files:
-            for issue in result.get(key, ()):
-                location = issue.get("scope")
-                if location not in ("changed", "context"):
-                    location = "unknown"
-                if location == scope:
-                    yield heading, result["file"], issue
+        # Keep at most one row per preview slot plus the fixed priority rules.
+        # Track positions, not dictionary equality, so identical records survive.
+        first = {}
+        for index, (name, issue) in enumerate(_in_scope(files, key, scope)):
+            rule = issue["rule"]
+            if len(first) < limit or rule in LEAD_RULES:
+                first.setdefault(rule, (index, name, issue))
+        leads = sorted(first, key=lambda rule: rule not in LEAD_RULES)[:limit]
+        shown = set()
+        for rule in leads:
+            index, name, issue = first[rule]
+            shown.add(index)
+            yield heading, name, issue
+        for index, (name, issue) in enumerate(_in_scope(files, key, scope)):
+            if index not in shown:
+                yield heading, name, issue
+
+
+def _test_plan(base, files):
+    """Use retained assertions before general checks. Never include a test body."""
+    seen = set()
+    for scope in SECTIONS:
+        for _, issue in _in_scope(files, "findings", scope):
+            test = issue.get("test")
+            if issue["rule"] != "LOGIC002" or not test:
+                continue
+            key = test["file"], test["line"]
+            if key in seen:
+                continue
+            seen.add(key)
+            location = _location(base, *key, test.get("column", 1))
+            yield f"- Run the test at {location} in a trusted checkout. Static analysis predicts a failing assertion."
+            if len(seen) == CHANGE_LIMIT:
+                return
+    changes = (item for item in files if "change" in item and item["status"] != "removed")
+    for item in sorted(changes, key=_change_priority)[:CHANGE_LIMIT - len(seen)]:
+        yield f"- `{_filename(item['file'])}` · {_advice(item['change']['check'])}"
 
 
 def _answer(report, question, base):
@@ -271,9 +315,7 @@ def _answer(report, question, base):
             yield "No base examples were evaluated. Add one failing input and a passing control for the changed behavior."
         if context.get("removed_examples"):
             yield "Replay the removed inputs from the base revision before accepting the changed expectations."
-        changes = (item for item in files if "change" in item and item["status"] != "removed")
-        for item in islice(changes, 3):
-            yield f"- `{_filename(item['file'])}` · {_advice(item['change']['check'])}"
+        yield from _test_plan(base, files)
     elif question == "coverage":
         yield "#### What still needs manual review?"
         gaps = [item for item in files if item["status"] in ("removed", "incomplete")

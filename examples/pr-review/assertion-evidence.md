@@ -19,6 +19,12 @@ slop-code compare --base main --head proposal-a --against proposal-b
 
 For the addition, look for `LOGIC002` on the changed return expression. Follow the test link to its line in the proposed revision. Check the assertion count for both proposals. A separate `S101` warning asks you to review the use of `assert` in the edited file.
 
+## Find the test in a large pull request
+
+Ask `/anti-slop tests` on a pull request. The answer links up to three distinct assertions that the checker predicts will fail. Each link points to the reviewed commit. Review the checkout before running any tests. If fewer than three assertions qualify, the remaining slots show checks for changed files.
+
+In the comment and Actions summary, findings on changed lines still come first. Within each group, the reviewer puts one example of each credential or business rule before other rules, then shows distinct rules before repeats in the preview. For instance, twenty unused imports cannot push a `LOGIC002` regression out of the twelve visible findings on changed lines. The four suggestion slots also favor different rules. Review the summary for the remaining locations and check for a truncation notice.
+
 ## Check a Boolean boundary
 
 Suppose shipping is free on orders of 5000 cents or more. The checker can use these assertions directly.
