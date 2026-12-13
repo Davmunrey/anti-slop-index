@@ -30,7 +30,21 @@
         "eligible": 1,
         "calls": 0,
         "limited": false
-      }
+      },
+      "base_examples": [
+        {
+          "case": 2,
+          "result": "match"
+        },
+        {
+          "case": 3,
+          "result": "mismatch"
+        },
+        {
+          "case": 4,
+          "result": "match"
+        }
+      ]
     },
     "files": [
       {
@@ -87,7 +101,21 @@
         "eligible": 1,
         "calls": 0,
         "limited": false
-      }
+      },
+      "base_examples": [
+        {
+          "case": 2,
+          "result": "match"
+        },
+        {
+          "case": 3,
+          "result": "match"
+        },
+        {
+          "case": 4,
+          "result": "match"
+        }
+      ]
     },
     "files": [
       {
