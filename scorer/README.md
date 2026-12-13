@@ -90,7 +90,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Davmunrey/anti-slop-index@v0.10.0
+      - uses: Davmunrey/anti-slop-index@v0.11.0
         with:
           paths: docs/ README.md
           max-score: "8"
@@ -102,7 +102,7 @@ Version 0.7.0 added JSON paths, rule exclusions and SARIF. To use these options 
 
 ```yaml
       - id: review
-        uses: Davmunrey/anti-slop-index@v0.10.0
+        uses: Davmunrey/anti-slop-index@v0.11.0
         with:
           paths: '["docs/Release notes.md", "src/"]'
           ignore-rules: "W001,W019"
@@ -116,7 +116,7 @@ As a [pre-commit](https://pre-commit.com) hook, in `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/Davmunrey/anti-slop-index
-    rev: v0.10.0
+    rev: v0.11.0
     hooks:
       - id: slop-score
         files: ^docs/
@@ -126,7 +126,7 @@ repos:
 As a command, installed with pip:
 
 ```bash
-pip install git+https://github.com/Davmunrey/anti-slop-index@v0.10.0
+pip install git+https://github.com/Davmunrey/anti-slop-index@v0.11.0
 slop-score draft.md
 ```
 
@@ -145,7 +145,7 @@ In the Action, pass the pull request's base. The scorer needs the history to fin
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: Davmunrey/anti-slop-index@v0.10.0
+      - uses: Davmunrey/anti-slop-index@v0.11.0
         with:
           paths: docs/ README.md
           changed-since: ${{ github.event.pull_request.base.sha }}

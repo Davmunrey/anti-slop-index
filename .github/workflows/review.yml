@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Davmunrey/anti-slop-index
-          ref: 6f9566b590f835c90610a280566dcdefc3804421
+          ref: 310be1811555d502bfd7c84a4c4f7936c9dc267e
           persist-credentials: false
           sparse-checkout: scorer
       - name: Install local linters
@@ -70,7 +70,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Davmunrey/anti-slop-index
-          ref: 6f9566b590f835c90610a280566dcdefc3804421
+          ref: 310be1811555d502bfd7c84a4c4f7936c9dc267e
           persist-credentials: false
           sparse-checkout: scorer
       - name: Create or update the review for the current commit

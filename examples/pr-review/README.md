@@ -1,6 +1,6 @@
 # Review a pull request on GitHub
 
-Copy [anti-slop.yml](anti-slop.yml) into `.github/workflows/anti-slop.yml` on your default branch. The file uses the public v0.10.0 workflow. For an immutable reference, replace the version tag with its full commit SHA after review. Your repository must allow GitHub Actions and grant the workflow the listed permissions.
+Copy [anti-slop.yml](anti-slop.yml) into `.github/workflows/anti-slop.yml` on your default branch. The file uses the public v0.11.0 workflow. For an immutable reference, replace the version tag with its full commit SHA after review. Your repository must allow GitHub Actions and grant the workflow the listed permissions.
 
 Open a PR or push a change. Drafts get a review too. On a branch in the same repository, the bot updates one comment. For a fork or a Dependabot push, the automatic check runs with read access and reports in the Actions summary. GitHub may ask a maintainer to approve the run. The PR author, a collaborator or a maintainer can ask for a fresh comment on either kind of PR by posting this line in the conversation.
 
@@ -18,13 +18,14 @@ Each finding links to its file and line at the reviewed commit. It includes a co
 
 Findings on changed lines appear first. The review groups findings elsewhere in the file separately. If the patch is missing or incomplete, affected findings stay visible in a separate group. A changed line can still contain an older problem.
 
-Expand **File coverage** to see the first 40 paths. The comment shows up to 12 findings and highlights up to four incomplete files. The Actions summary lists every returned path with a result and the check used. Use `slop-code verify -- PATH...` locally for the per-file reports.
+Expand **File coverage** to see the first 40 paths. The comment shows up to 12 findings and highlights up to four incomplete files. The Actions summary lists the returned paths, followed by linked locations, rules and fixes beyond the preview. It warns if details reach the summary size limit. Use `slop-code verify -- PATH...` locally for the per-file reports.
 
 ## What the bot checks
 
 | Files | Check | What to check yourself |
 | --- | --- | --- |
-| Python, JavaScript, TypeScript | Ruff or Oxlint on the entire source file | Behavior, types and project conventions |
+| Python | Ruff plus [resolved calls](#check-a-call-across-files) across the reviewed files | Behavior, types and dynamic imports |
+| JavaScript, TypeScript | Oxlint on the entire source file | Behavior, types and project conventions |
 | JSON, JSONL, TOML | Parsing, including duplicate JSON keys. TOML gets basic checks on Python 3.9 and 3.10 | Required fields and schema |
 | YAML and CFF | Basic layout | Parse with your application and validate the schema |
 | HTML, XML, SVG | Selected HTML checks, XML parsing, SVG root and script tags | Rendering and interactions |
@@ -36,6 +37,30 @@ Expand **File coverage** to see the first 40 paths. The comment shows up to 12 f
 The reader follows [GitHub's file pages](https://docs.github.com/en/rest/pulls/pulls#list-pull-requests-files) up to 3,000 paths. It can fetch text in batches of 20, verify each Git object ID and retry missing blobs separately. It requests smaller pages when a response is too large. A failed read can fall back to raw bytes. Reviews stop early when the time or API budget runs low.
 
 The full checks run on files up to 2 MiB. Larger files stream up to 100 MiB. A complete stream gets a digest and UTF-8 text gets a merge marker check. A stream, an unknown binary or a Git LFS pointer still needs a separate review. The bot never downloads an LFS target.
+
+## Check a call across files
+
+[The price function](checkout/pricing.py) requires a named discount. [Its caller](checkout/__main__.py) passes `discount=150`. Both files pass Ruff even if someone drops the keyword. Python then rejects the call before it can calculate the total.
+
+From the repository root, run the verifier with both paths. Install Ruff first.
+
+```sh
+slop-code verify examples/pr-review/checkout/__main__.py examples/pr-review/checkout/pricing.py
+```
+
+The report should show one checked call and zero findings. In a local copy of the caller, replace `total(1000, discount=150)` with `total(1000, 150)` and repeat the command. Expect `PY-CALL001` at the call and a second location at the definition. Restore the keyword to clear the finding. Run `python3 -m checkout` from `examples/pr-review` to check the expected total of 850 cents.
+
+| Rule | What to check |
+| --- | --- |
+| PY-CALL001 | Extra positional values, including values that require a keyword |
+| PY-CALL002 | Missing required arguments |
+| PY-CALL003 | A positional-only parameter passed by name |
+| PY-CALL004 | More than one value bound to the same parameter |
+| PY-CALL005 | A keyword the function does not accept |
+
+The extra check reads Python syntax without importing modules or evaluating defaults. It matches explicit calls to top-level functions in the same file or another supplied file. The PR bot sees only changed files. For an unchanged caller or definition, include both paths in the CLI. Absolute imports use the project root and its `src` directory. The CLI defaults to the working directory. Set `--python-root DIR` to change it.
+
+The analysis skips ambiguous names, decorated functions, argument unpacking, methods and syntax the running Python version cannot parse. It considers `.py` files up to 128 KiB each with an 8 MiB total budget. A call count tells you how many calls were matched. The JSON report uses `calls_checked` on those files and `definition` on mismatches. Keep behavior tests for the value returned.
 
 ## Before merging
 
