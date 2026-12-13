@@ -93,6 +93,10 @@ exit "$upload"
 
 New reviews start `open`. Accept a review, request changes or dismiss it locally. For two distinct proposals, record which one you prefer. Trends use UTC. Decision time runs from import to the latest decision. Reopening clears that time. Look at recurring findings to choose regression tests.
 
+In **Analytics**, **Chosen proposals** counts one selection per accepted revision or preferred side. In the shipping example, choosing B keeps A's finding in the report totals and leaves B's finding count at zero. A choice can have both findings and coverage gaps. Expand the list to inspect those choices. The counts use the current repository and import period, independent of the triage threshold.
+
+Reopening a review removes its choice from this breakdown. An accepted pair with identical commits counts once. When an API client accepts two distinct commits without choosing a side, the console lists the excluded count separately. A preference records a local decision. Check GitHub for the actual merge.
+
 Owners can set a triage threshold from 1 to 100. A threshold of 3 flags reviews with at least 3 findings. The console uses provider, model and language preferences to suggest [CLI preview commands](../pr-review/models.md). Keep model keys outside the console. Sending a confirmed request may incur provider charges.
 
 ## Busy periods and recovery

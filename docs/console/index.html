@@ -181,7 +181,8 @@ const clock = seconds => new Date(seconds*1000).toLocaleString(undefined,{dateSt
 const uniqueSides = report => report.sides.filter((side, i) => !i || side.head !== report.sides[0].head);
 const issues = side => side.files.flatMap(file => file.findings);
 const findings = row => uniqueSides(row.report).flatMap(issues);
-const partial = row => row.report.limited || row.report.status === 'incomplete';
+const hasGap = result => result.limited || result.status === 'incomplete';
+const partial = row => hasGap(row.report);
 const flagged = row => findings(row).length >= state.settings.threshold;
 const owner = () => state.role === 'owner';
 let token = '', busy = false, state, page = 'reviews', selected, days = 30, repo = '', mode = '', query = '';
@@ -508,13 +509,55 @@ function plot(rows,first) {
   });
   return block('sheet',el('h2',{},'Reports by import date'),
     note('Total imports per UTC day. Red marks reports with at least '+plural(state.settings.threshold,'finding')+'.'),
-    chart,block('line',iso(0),iso(days-1)),data);
+    chart,block('line',el('time',{},iso(0)),el('time',{},iso(days-1))),data);
 }
 function ranked(heading,counts,empty) {
   const items = Object.entries(counts).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0]));
   const box = block('section',el('h2',{},heading));
   if (!items.length) box.append(note(empty));
   for (const [k,v] of items.slice(0,10)) box.append(block('line',mono(k),strong(v)));
+  return box;
+}
+function selections(rows) {
+  const box = block('section',el('h2',{},'Chosen proposals'));
+  const followUp = [];
+  let total = 0, hits = 0, gaps = 0, ambiguous = 0;
+  for (const row of rows) {
+    const sides = uniqueSides(row.report);
+    let side;
+    if (row.decision === 'accepted') {
+      // An API client can accept a pair without naming a preferred side.
+      if (sides.length !== 1) { ambiguous++; continue; }
+      side = sides[0];
+    } else if (row.decision === 'prefer_a') side = sides[0];
+    else if (row.decision === 'prefer_b') side = sides[1];
+    else continue;
+    total++;
+    const count = issues(side).length;
+    const gap = hasGap(side);
+    if (count) hits++;
+    if (gap) gaps++;
+    if (count || gap) {
+      const open = button(row.repo+' · '+row.label+' · '+choices[row.decision]+' · '+short(side.head),()=>{
+        mode = query = '';
+        selected = row.id;
+        render('reviews');
+        const detail = content.querySelector('article');
+        detail.tabIndex = -1;
+        detail.focus();
+        detail.scrollIntoView();
+      });
+      followUp.push(block('line',open,el('span',{},plural(count,'finding')+(gap?' · Coverage gap':''))));
+    }
+  }
+  if (total) {
+    box.append(block('line','With findings',strong(hits+' of '+total)),
+      block('line','Limited or incomplete checks',strong(gaps+' of '+total)),
+      note('Each accepted revision or preferred side counts once. The two counts can overlap. '+
+        'These local choices do not confirm a merge.'));
+    if (followUp.length) box.append(el('details',{},el('summary',{},'Inspect '+plural(followUp.length,'choice')),followUp));
+  } else box.append(note('No accepted revision or preferred side in these reports.'));
+  if (ambiguous) box.append(note('Excluded accepted pairs without a preferred side · '+ambiguous));
   return box;
 }
 function analytics() {
@@ -556,9 +599,10 @@ function analytics() {
   const pending = rows.filter(r=>r.decision === 'open');
   content.append(block('stats',stat('Reports',rows.length),stat('Open',pending.length),
     stat('At threshold',rows.filter(flagged).length),stat('Median to decision',median(rows))),
-    plot(rows,first),block('twins',ranked('Current decisions',decisions),
-      ranked('Reports by rule',rules,'No findings in these reports.')),
-    ranked('Files with findings',files,'No files flagged.'),
+    plot(rows,first),block('twins',ranked('Current decisions',decisions),selections(rows)),
+    block('twins',
+      ranked('Reports by rule',rules,'No findings in these reports.'),
+      ranked('Files with findings',files,'No files flagged.')),
     block('section',el('h2',{},'What to review next'),
       text(pending.length ? 'Oldest open report · '+pending[pending.length-1].label+' · '+clock(pending[pending.length-1].created)
         : 'No decisions pending for this selection.'),

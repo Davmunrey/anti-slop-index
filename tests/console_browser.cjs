@@ -32,6 +32,12 @@ async function main() {
     const click = name=>p.getByRole('button',{name,exact:true}).click();
     const label = name=>p.getByLabel(name,{exact:true});
     const see = value=>p.getByText(value,{exact:true}).first().waitFor();
+    const checkChoices = async (hits,gaps,total) => {
+      await see('Chosen proposals');
+      const box = p.getByRole('heading',{name:'Chosen proposals'}).locator('..');
+      const counts = await box.locator(':scope > .line strong').allTextContents();
+      assert.deepEqual(counts, total ? [hits+' of '+total,gaps+' of '+total] : []);
+    };
     const mobile = async () => {
       await p.setViewportSize({width:350,height:775});
       assert(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
@@ -66,6 +72,9 @@ async function main() {
     await see('Opened the existing review. No duplicate saved.');
     await click('Prefer B');
     await see('Team decision · Preferred B');
+    await click('Analytics');
+    await checkChoices(0,0,1);
+    await click('Reviews');
     await click('Request changes');
     await see('Team decision · Changes requested');
     await click('Reopen');
@@ -95,6 +104,8 @@ async function main() {
     }
     await click('Analytics');
     await see('Median to decision');
+    await checkChoices(0,0,0);
+    await see('No accepted revision or preferred side in these reports.');
     await label('Period').selectOption('7');
     await p.waitForSelector('.bars svg:nth-child(7):last-child');
     const file = p.waitForEvent('download');
@@ -102,11 +113,46 @@ async function main() {
     const exported = JSON.parse(fs.readFileSync(await (await file).path(),'utf8'));
     assert.equal(exported.reviews.length,1);
     assert.equal(exported.threshold,2);
+    assert.deepEqual(await p.locator('.bars + .line time').allTextContents(),
+      [exported.firstDayUTC,exported.lastDayUTC].map(t=>new Date(t*1000).toISOString().slice(0,10)));
     assert(!JSON.stringify(exported).includes(viewer));
     await mobile();
     await clear();
     await login(keys[1]);
     await see('No reports yet');
+    const api = async (action,data)=>{
+      const result = await p.request.post(url+'api/'+action,{data,headers:{Authorization:'Bearer '+keys[1]}});
+      assert.equal(result.status(),200);
+      return result.json();
+    };
+    const decide = async (repo,report,decision)=>{
+      const {id} = await api('import',{repo,report,label:'Repeated label'});
+      await api('decision',{id,decision});
+    };
+    const pair = JSON.parse(fs.readFileSync(example,'utf8'));
+    const limited = structuredClone(pair);
+    limited.limited = limited.left.limited = limited.left.context.limited = true;
+    await decide('shop/orders',limited,'prefer_a');
+    await decide('shop/orders',pair,'accepted');
+    await decide('shop/other',limited,'prefer_b');
+    await decide('shop/other',{...pair.right,status:'incomplete',unscanned:1},'accepted');
+    await decide('shop/other',{...pair,right:pair.left,identical_heads:true,
+      paths:{...pair.paths,shared_same:pair.paths.shared_different,shared_different:[]}},'accepted');
+    await decide('shop/other',pair.left,'dismissed');
+    await click('Analytics');
+    await checkChoices(2,2,4);
+    await see('Excluded accepted pairs without a preferred side · 1');
+    await label('Repository').selectOption('shop/orders');
+    await checkChoices(1,1,1);
+    await p.getByText('Inspect 1 choice',{exact:true}).click();
+    await see('1 finding · Coverage gap');
+    await mobile();
+    await click('shop/orders · Repeated label · Preferred A · '+pair.left.head.slice(0,10));
+    await see('Team decision · Preferred A');
+    await click('Reopen');
+    await see('Team decision · Open');
+    await click('Analytics');
+    await checkChoices(0,0,0);
     await clear();
     await login(keys[0]);
     await click('Access');
@@ -127,6 +173,7 @@ async function main() {
     await see('Team decision · Changes requested');
     await click('Analytics');
     await see('26 min');
+    await checkChoices(0,0,1);
     await snapshot('analytics');
     await mobile();
     await click('Reviews');
