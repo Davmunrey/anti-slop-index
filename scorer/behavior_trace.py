@@ -77,7 +77,19 @@ def _claim(expr):
     raise ValueError
 
 
-def _examples(tree, definitions):
+def _binding(imports, target):
+    """Resolve one attribute only on an explicit, unshadowed module import."""
+    local, _, member = target.partition(".")
+    symbol = imports.get(local)
+    if symbol:
+        module, level, name = symbol
+        if member and name is None:
+            return _Import(module, level, member)
+        if not member and name:
+            return _Import(module, level, name)
+
+
+def _examples(tree, definitions, imports):
     for fn in tree.body:
         if not (isinstance(fn, ast.FunctionDef) and fn.name.startswith("test_") and fn.name in definitions):
             continue
@@ -91,8 +103,10 @@ def _examples(tree, definitions):
             expr = stmt.test
             try:
                 call, expected, comparison = _claim(expr)
-                if (not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name)
-                        or len(call.args) + len(call.keywords) > 32):
+                if not isinstance(call, ast.Call) or len(call.args) + len(call.keywords) > 32:
+                    continue
+                target = business_python._call_name(call.func)
+                if not target or ("." in target and not _binding(imports, target)):
                     continue
                 args = [_literal(a) for a in call.args]
                 kwargs = {k.arg: _literal(k.value) for k in call.keywords}
@@ -102,7 +116,7 @@ def _examples(tree, definitions):
                 # Ignore line shifts and comments. Keep test names and literal types
                 # distinct, including True vs 1 and False vs 0.
                 identity = fn.name, ast.dump(expr)
-                yield _Example(stmt.lineno, stmt.col_offset + 1, call.func.id, args, kwargs,
+                yield _Example(stmt.lineno, stmt.col_offset + 1, target, args, kwargs,
                                expected, comparison, identity)
 
 
@@ -135,7 +149,7 @@ class _Review:
                        for s in body):
                 raise ValueError
             definitions, imports = _symbols(tree)
-            examples = list(islice(_examples(tree, definitions), MAX_ASSERTIONS))
+            examples = list(islice(_examples(tree, definitions, imports), MAX_ASSERTIONS))
             self.cache[data] = source, definitions, imports, examples
         if self.cache[data] is None:
             raise ValueError
@@ -147,7 +161,9 @@ class _Review:
         def invoke(path, name, args, kwargs, active):
             _, definitions, imports, _ = self.read(files[path])
             if name not in definitions:
-                symbol = _Import(*imports[name])
+                symbol = _binding(imports, name)
+                if not symbol:
+                    raise ValueError
                 path, name = self.resolve(path, symbol), symbol.name
             if self.calls <= 0 or len(active) >= MAX_DEPTH or (path, name) in active:
                 raise ValueError
@@ -190,8 +206,8 @@ def _retained(review, before, after):
     _, _, new_imports, new = review.read(after)
     available = Counter(example.identity for example in old)
     for example in new:
-        symbol = old_imports.get(example.local)
-        if symbol and symbol[2] and symbol == new_imports.get(example.local) and available[example.identity]:
+        symbol = _binding(old_imports, example.local)
+        if symbol and symbol == _binding(new_imports, example.local) and available[example.identity]:
             available[example.identity] -= 1
             yield example
 
