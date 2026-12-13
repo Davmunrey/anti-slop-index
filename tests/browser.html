@@ -113,7 +113,16 @@ async function run(width) {
   const win = frame.contentWindow;
   const amount = home('.totals input:checked');
   check(amount.value === '5000', 'The shipping example should open at the threshold');
-  const bottom = home('.checkout').getBoundingClientRect().bottom;
+  // A label click can scroll an offscreen input into view. Measure the layout in
+  // document coordinates, then also check for viewport shifts during interaction.
+  const checkout = home('.checkout');
+  const editor = home('.editing');
+  const originalBottom = checkout.getBoundingClientRect().bottom + win.scrollY;
+  const originalEditorTop = editor.getBoundingClientRect().top + win.scrollY;
+  amount.scrollIntoView({block: 'center', behavior: 'instant'});
+  const bottom = checkout.getBoundingClientRect().bottom;
+  const scrollY = win.scrollY;
+  check(bottom + scrollY === originalBottom, 'Scrolling changed the checkout layout');
   for (const [id, current, proposed] of [
     ['below', 'Fee applies', 'Fee applies'], ['above', 'Free', 'Free'], ['at', 'Free', 'Fee applies']
   ]) {
@@ -125,8 +134,11 @@ async function run(width) {
     const values = shown[0].querySelectorAll('strong');
     check(values[0].textContent === current && values[1].textContent === proposed, 'Wrong shipping fee');
     check(shown[0].textContent.includes('LOGIC001') === (id === 'at'), 'Wrong shipping finding');
-    check(home('.checkout').getBoundingClientRect().bottom === bottom, 'Checkout shifted the editor');
+    check(win.scrollY === scrollY, 'Changing an order total scrolled the viewport');
+    check(checkout.getBoundingClientRect().bottom === bottom, 'Checkout shifted the editor');
+    check(editor.getBoundingClientRect().top + win.scrollY === originalEditorTop, 'Editor moved in the document');
   }
+  win.scrollTo({top: 0, behavior: 'instant'});
   const toggle = home('.advance');
   for (const id of ['writing', 'code', 'chat-style']) {
     home('[aria-controls="proof-' + id + '"]').click();
