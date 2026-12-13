@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anti-Slop Index · Cut the AI slop</title>
+<title>Anti-Slop Index · Review AI-generated code</title>
 <meta name="description" content="Compare pull requests and check AI-generated code on GitHub without an API key. Try 10 editing skills or check a draft in your browser.">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://davmunrey.github.io/anti-slop-index/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Anti-Slop Index · Cut the AI slop">
+<meta property="og:title" content="Anti-Slop Index · Review AI-generated code">
 <meta property="og:description" content="Compare pull requests and check AI-generated code on GitHub without an API key. Try 10 editing skills or check a draft in your browser.">
 <meta property="og:url" content="https://davmunrey.github.io/anti-slop-index/">
 <meta property="og:image" content="https://davmunrey.github.io/anti-slop-index/social-preview.png">
@@ -323,6 +323,150 @@ html:has(#preview[open]){overflow:hidden}
 }
 .keep>span,.result span>span,.result code>span{position:relative;white-space:pre-wrap}
 #proof-writing :is(.keep,.result span)>span{white-space:nowrap}
+/* SPDX-License-Identifier: Apache-2.0 */
+.home .wrap{max-width:79rem}
+.pitch,.lab-heading,.lab-bar,.lab-caption,.lab-tools,.cinema-title,.view-switch,.seat-key,.filename,#lab-form{
+display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.pitch{padding:1.75rem 0 2.15rem;gap:1.5rem;flex-wrap:wrap}
+.pitch h1{font-size:clamp(2.6rem,4.6vw,4.1rem);letter-spacing:-.063em;line-height:1.09}
+.pitch p{margin-top:1rem;font-size:clamp(1rem,1.3vw,1.14rem);letter-spacing:-.015em;color:var(--label-2);text-wrap:balance}
+.pitch .paths{margin:0;gap:1.15rem;align-items:center}
+.pitch .primary{min-height:3rem;padding:.7rem 1.3rem}
+#playground{scroll-margin:1rem}
+.lab-heading{margin-bottom:1rem;flex-wrap:wrap}
+.lab-heading h2{margin:0;font:600 clamp(1.05rem,1.5vw,1.32rem)/1.3 var(--text);letter-spacing:-.035em}
+.lab-heading a,.lab-caption a{font-size:.875rem;white-space:nowrap;font-weight:550;text-decoration:none}
+.lab-heading a:hover,.lab-caption a:hover{text-decoration:underline}
+.lab{display:grid;grid-template-columns:1fr 1fr;border-radius:1.3rem;overflow:hidden;
+box-shadow:0 12px 36px #17203a0d,0 0 0 1px var(--rule)}
+.lab .ide,.lab .cinema{min-width:0}
+.lab-bar{padding:0 1.5rem;min-height:3.75rem}
+.lab button:focus-visible,.lab select:focus-visible,.lab input:focus-visible{outline:2px solid #639dff;outline-offset:1px}
+.ide{color-scheme:dark;--muted:#aab4c6;--edge:#343641;--mint:#84e4b6;color:#edf0fb;
+background:#181b24;font:500 .92rem/1.6 var(--mono);letter-spacing:0}
+.ide .lab-bar{border-bottom:1px solid var(--edge);background:#20232d}
+.filename{font-weight:550}
+.filename svg{color:#8dbeff}
+#apply-rule,#run-check,.lab-tools button,.view-switch button{font:600 .86rem/1.2 var(--text);letter-spacing:-.01em;min-height:2.2rem}
+#apply-rule{color:#12241d;background:#94ecc5;border-radius:.5rem;padding:0 1.1rem}
+#apply-rule:hover{background:#c9ffe3}
+.lab-source{padding:1rem 0;font-size:clamp(.85rem,1.32vw,1.05rem);line-height:2.05}
+.lab-source>div{white-space:pre}
+.lab-source b{color:#c6a9ff;font-weight:550}
+.lab-source em{color:#8fbfff;font-style:normal}
+.lab-source strong{color:#ffcb90;font-weight:500}
+.lab-source i{display:inline-block;width:3.4rem;margin-right:.65rem;color:var(--muted);font:inherit;text-align:center}
+.removed{background:#3b242f;color:#ffc8cc}
+.added{background:#16372e;color:#b1f5d6}
+.removed i{color:#ff99a6}
+.added i{color:#80e1ae}
+.is-fixed .removed{display:none}
+.is-fixed .lab-source{padding-block:calc(1rem + 1.025em)}
+#condition{appearance:auto;max-width:54%;padding:0 .2rem;cursor:pointer;background:#0c2921;color:#b8ffdf;border:1px solid #65bf97;
+border-radius:.32rem;font:inherit;line-height:1.45}
+.lab-tools{padding:.35rem 1.5rem 0;border-block:1px solid var(--edge);justify-content:flex-start;gap:1.4rem}
+.lab-tools button{border-bottom:2px solid transparent;color:var(--muted);padding-bottom:.3rem;min-height:2.55rem}
+.lab-tools [aria-pressed=true]{color:white;border-color:#94ecc5}
+#run-check{color:var(--mint);margin-left:auto;display:inline-flex;align-items:center;gap:.42rem}
+.lab-tools button:hover,.view-switch button:hover{text-decoration:underline}
+.lab-result{min-height:10.2rem;padding:1rem 1.5rem;line-height:1.76;background:#13161e}
+.api-trace{color:var(--muted)}
+.fail,#lab-tests .fail td:last-child{color:#ff9da7}
+.pass,#lab-tests .pass td:last-child{color:var(--mint)}
+#lab-form{margin-top:.65rem;border-top:1px solid var(--edge);color:var(--mint);padding-top:.45rem}
+#lab-input{min-width:0;width:100%;font:inherit;background:none;border:0;color:white;padding:.1rem}
+#lab-input::placeholder{color:var(--muted);opacity:1}
+#lab-form button{font-size:1.2rem;line-height:1.2;min-height:2rem;width:2.5rem}
+#lab-tests{width:100%;text-align:left;border-spacing:0;font-size:.88rem}
+#lab-tests th{font-weight:500}
+#lab-tests th,#lab-tests td{color:#e2e8fc}
+#lab-tests thead th{color:var(--muted)}
+#lab-tests :is(th,td):last-child{text-align:right;font-weight:600}
+.cinema{background:var(--bg);display:flex;flex-direction:column;--conflict:#c4371c}
+.cinema .lab-bar{border-bottom:1px solid var(--rule)}
+.preview-title{font-size:.98rem;font-weight:620;letter-spacing:-.02em}
+.view-switch{background:var(--fill);padding:.18rem;border-radius:.55rem;gap:.08rem}
+.view-switch button{padding:.35rem .98rem;min-height:1.9rem;border-radius:.41rem;color:var(--label-2)}
+.view-switch button[aria-pressed=true]{background:var(--selected);color:var(--label);box-shadow:0 1px 5px #0001}
+.booking-body{flex:1;display:grid;grid-template-rows:auto auto 1fr auto;padding:1.3rem 1.65rem;align-items:center}
+.cinema-title{font:550 .86rem/1.2 var(--text);color:var(--label-2)}
+.cinema-title strong{color:var(--label);font-weight:650;font-variant-numeric:tabular-nums}
+.screen{color:var(--rule);width:74%;margin:.3rem auto .5rem}
+.screen svg{display:block;width:100%;height:1.65rem}
+#seats{display:grid;grid-template-columns:repeat(4,1fr) .44fr repeat(4,1fr);gap:clamp(.25rem,.65vw,.55rem);
+max-width:26rem;width:100%;margin:0 auto}
+#seats button:nth-child(8n+5){grid-column:6}
+#seats button,.seat-key span:before{background:#e8efff;color:#244887;border:1px solid #bfd0f6;
+border-bottom-width:3px;border-radius:.68rem .68rem .38rem .38rem}
+#seats button{height:clamp(2rem,3vw,2.52rem);font:600 .78rem var(--mono);letter-spacing:0}
+#seats button.blocked,.seat-key .blocked:before{background:#e9e9ee;color:#5e6069;border-color:#d0d0d8}
+#seats button.conflict,.seat-key .conflict:before{background:#ffe5de;color:#972807;border-color:#ff997e}
+#seats button[aria-pressed=true]{background:#244fc1;color:white;border-color:#14368b}
+#seats button.blocked[aria-pressed=true]{background:#454857;border-color:#292b36}
+#seats button.conflict[aria-pressed=true]{background:var(--conflict);border-color:#a12709}
+#seats button:hover{outline:2px solid var(--blue);outline-offset:1px}
+.seat-key{justify-content:center;flex-wrap:wrap;gap:.35rem 1.35rem;margin-top:1.2rem;font-size:.79rem;color:var(--label-2)}
+.seat-key span{display:flex;align-items:center;gap:.42rem}
+.seat-key span:before{content:"";width:.83rem;height:.85rem;border-radius:.25rem;border-bottom-width:2px}
+.seat-note{background:#e5f6ef;color:#13543f;margin:0 1.5rem 1.25rem;border-radius:.75rem;padding:.82rem 1.05rem}
+.seat-note.at-risk{color:#932f14;background:#fff0eb}
+.seat-note strong{font-size:1.03rem;font-weight:650;letter-spacing:-.02em}
+.seat-note p{font-size:.88rem;line-height:1.45;margin-top:.18rem}
+.lab-caption{align-items:baseline;color:var(--label-2);font-size:.84rem;margin:.9rem 0 0;flex-wrap:wrap}
+.home .opening{padding:2.25rem 0;gap:3rem;border-top:1px solid var(--rule);margin-top:2rem}
+.home .intro h2{font-size:2rem;letter-spacing:-.04em}
+.home .intro p{margin-top:1rem;max-width:31em;font-size:1rem}
+.home .intro .terms a{display:inline-flex;min-height:2.5rem;align-items:center;margin:0}
+.home .intro .terms{display:flex;flex-wrap:wrap;gap:0 1.35rem;font-size:.92rem}
+@media(max-width:61rem){
+.pitch{gap:.9rem;padding-block:1rem 1.5rem}
+.pitch p{margin-top:.75rem}
+.pitch .paths{margin:0}
+.lab-source{font-size:.875rem}
+.lab-source i{width:2rem}
+.lab-bar,.lab-result,.lab-tools,.booking-body{padding-inline:1rem}
+.seat-note{margin-inline:1rem}
+.home .intro .terms{justify-content:center}
+}
+@media(max-width:49rem){
+.lab{grid-template-columns:minmax(0,1fr)}
+.lab-heading{margin-bottom:.75rem}
+.pitch h1{font-size:clamp(2.12rem,8vw,3rem)}
+.pitch .paths{gap:.25rem .86rem}
+.pitch .paths a{font-size:.86rem}
+.pitch .paths .primary{padding:.48rem .91rem;min-height:2.7rem}
+.lab-source{padding:.55rem 0;font-size:clamp(.77rem,3.54vw,.98rem)}
+.is-fixed .lab-source{padding-block:calc(.55rem + 1.025em)}
+.lab-bar{min-height:3.1rem}
+.lab-tools{gap:.8rem}
+.lab-result{padding-block:.65rem;min-height:8.7rem}
+.ide,.lab-heading a,#lab-tests{font-size:clamp(.73rem,3.2vw,.91rem)}
+.lab-tools button,#run-check,#apply-rule{font-size:.8rem}
+#apply-rule{padding-inline:.88rem}
+#condition{min-height:1.72rem}
+.seat-key{gap:.24rem .85rem;font-size:.76rem}
+#seats{gap:.3rem}
+#seats button{font-size:.72rem}
+.booking-body{padding-block:.86rem}
+.seat-note{padding:.67rem .9rem;margin-bottom:1rem}
+.screen{margin-block:0 .32rem}
+.seat-note p{font-size:.81rem}
+.lab-caption{font-size:.81rem}
+}
+@media(max-width:23rem){
+.lab-bar,.lab-result,.lab-tools,.booking-body{padding-inline:.7rem}
+.lab-tools{gap:.53rem}
+#seats{gap:.17rem}
+#seats button{font-size:.67rem}
+.lab-source i{margin-right:.17rem;width:1.5rem}
+.seat-key{gap:.3rem .6rem;font-size:.72rem}
+.view-switch button{padding-inline:.57rem}
+}
+@media(forced-colors:active){
+#seats button[aria-pressed=true],.lab [aria-pressed=true]{outline:2px solid Highlight}
+#seats button.conflict{border-style:dashed}
+#seats button.blocked{text-decoration:line-through}
+}
 </style>
 </head>
 <body class="home">
@@ -331,31 +475,103 @@ html:has(#preview[open]){overflow:hidden}
 <header class="mast">
 <a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect class="mark-ink" x="3" y="36" width="38" height="18" rx="1.5"/><path class="mark-cut" d="M1 45H36C48 45 56 36 56 25C56 15 44 13 43 23C42 32 50 37 60 33"/></svg>Anti-Slop Index</a>
 <nav aria-label="Main">
-<a href="skills/">Skills</a><a href="directory/">Directory</a><a href="review/">Editor</a><a href="compare/">Compare</a>
+<a href="skills/">Skills</a><a href="directory/">Directory</a><a href="review/">Editor</a><a href="compare/">Compare replies</a>
 <a href="https://github.com/Davmunrey/anti-slop-index">GitHub <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
 <path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
 </nav>
 </header>
 <main id="content">
 
-<div class="opening">
-<section class="intro">
-<h1>Cut the AI <span class="inked">slop.<svg aria-hidden="true" viewBox="0 0 320 128" fill="none" preserveAspectRatio="none">
-<path pathLength="1" d="M5 84 Q102 74 223 73 C274 73 292 57 294 34 C295 1 257 1 259 32 C261 53 280 60 313 47"/>
+<div class="pitch">
+<div>
+<h1>See what a change <span class="inked">breaks.<svg aria-hidden="true" viewBox="0 0 230 46" fill="none" preserveAspectRatio="none">
+<path pathLength="1" d="M5 38 Q85 28 174 31 C204 32 218 22 215 10 C212 -1 197 1 199 13 C201 24 215 23 226 18"/>
 </svg></span></h1>
-<p>Review the code your agent changed. Compare two pull requests and check both against the same business rules.</p>
+<p>Review AI-generated code against your business rules before you merge.</p>
+</div>
 <div class="paths">
 <a class="primary action" href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review">Set up PR reviews <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></a>
 <a class="text-action" href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review/#compare-by-pr-number-in-github-actions">Compare two PRs</a>
 </div>
-<p class="terms">Free and open source. No key required. <a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/models.md">Use your own model</a></p>
-<p class="terms"><a href="reports/">Open a PR report</a> · <a href="console/">Try the team console</a> · <a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/console/">Self-host</a> · <a href="https://github.com/Davmunrey/anti-slop-index/archive/refs/heads/main.zip">Download ZIP</a> · <a href="trends/">Repo trends</a></p>
+</div>
+<section id="playground" aria-labelledby="lab-title" hidden>
+  <div class="lab-heading">
+    <h2 id="lab-title">Can two people book the same seat?</h2>
+    <a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/booking/">Run locally</a>
+  </div>
+  <div class="lab">
+    <div class="ide">
+      <div class="lab-bar">
+        <span class="filename"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 4 1 10l5 6m8-12 5 6-5 6M12 2 8 18"/></svg>booking.py</span>
+        <button id="apply-rule" type="button">Apply fix</button>
+      </div>
+      <div class="lab-source" role="group" aria-label="Python diff">
+        <div><i>1</i><b>def</b> <em>reserve</em>(sold, held):</div>
+        <div class="removed"><i>−</i>    <b>if</b> sold or held:</div>
+        <div class="added"><i>+</i>    <b>if</b> <select aria-label="Proposed Python condition" id="condition"></select>:</div>
+        <div><i>3</i>        <b>return</b> <strong>409</strong></div>
+        <div><i>4</i>    <b>return</b> <strong>201</strong></div>
+      </div>
+      <div class="lab-tools" role="group" aria-label="Review output">
+        <button type="button" id="show-terminal">Terminal</button>
+        <button type="button" id="show-cases">Tests <span id="case-count"></span></button>
+        <button type="button" id="run-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1v10l9-5z"/></svg> Run checks</button>
+      </div>
+      <div class="lab-result">
+        <div id="lab-terminal">
+          <div class="api-trace" id="request"></div>
+          <div id="response"></div>
+          <div id="diagnostic" role="status"></div>
+          <form id="lab-form">
+            <label for="lab-input">$</label>
+            <input id="lab-input" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"
+              aria-label="Demo command. Try seat A1, check, fix, reset or help" placeholder="seat A1, check, fix, help">
+            <button type="submit" aria-label="Run demo command">↵</button>
+          </form>
+        </div>
+        <table id="lab-tests" hidden>
+          <thead><tr><th>Seat state</th><th>Expected</th><th>Actual</th><th>Test</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="cinema">
+      <div class="lab-bar">
+        <span class="preview-title">Seat preview</span>
+        <div role="group" aria-label="Preview revision" class="view-switch">
+          <button type="button" id="base-view">Base</button>
+          <button type="button" id="change-view">Change</button>
+        </div>
+      </div>
+      <div class="booking-body">
+        <div class="cinema-title"><span>Screen 01</span><strong id="open-count"></strong></div>
+        <div class="screen" aria-hidden="true"><svg viewBox="0 0 360 28" fill="none" preserveAspectRatio="none"><path d="M2 22 Q180 -12 358 22" stroke="currentColor" stroke-width="3"/></svg></div>
+        <div id="seats" role="group" aria-label="Select a seat to inspect the reservation"></div>
+        <div class="seat-key"><span>Free</span><span class="blocked">Blocked</span><span class="conflict">Double booking risk</span></div>
+      </div>
+      <div class="seat-note" role="status" aria-atomic="true">
+        <strong id="seat-result"></strong><p id="seat-info"></p>
+      </div>
+    </div>
+  </div>
+  <div class="lab-caption">
+    <span>Pick a seat or edit the condition. This demo replays Anti-Slop checks computed at build time. No live bookings.</span>
+    <a id="download-booking" href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/booking/pair.json" download="pair.json">Download original case</a>
+  </div>
+</section>
+
+<div class="opening">
+<section class="intro">
+<h2>Review a real pull request</h2>
+<p>Compare two proposals against the same examples. Inspect the affected lines, rerun a case and record your decision. Free and open source. No API key required.</p>
+<p class="terms"><a href="reports/">Open a PR report</a><a href="reports/#screenshots">Compare screenshots</a><a href="console/">Team console</a><a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/maintenance/#replay-a-business-rule">Contribute a case</a></p>
+<p class="terms"><a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/console/">Self-host</a><a href="https://github.com/Davmunrey/anti-slop-index/archive/refs/heads/main.zip">Download ZIP</a><a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/models.md">Use your own model</a><a href="trends/">Repo trends</a></p>
 </section>
 
 <section class="checkout paper" aria-labelledby="shipping-title">
 <div class="example-source">Worked example <a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/checkout/shipping.ts#L5">shipping.ts:5</a></div>
 <h2 id="shipping-title">Free shipping from €50</h2>
-<p>A pull request removes the equals sign. Who pays for shipping now?</p>
+<p>This shop charges €3.99 below €50. Removing the equals sign also charges customers at exactly €50.</p>
 <fieldset>
 <legend>Choose an order total</legend>
 <div class="totals"><input type="radio" name="total" id="below" value="4999"><label for="below">€49.99</label><input type="radio" name="total" id="at" value="5000" checked><label for="at">€50.00</label><input type="radio" name="total" id="above" value="5001"><label for="above">€50.01</label>
@@ -377,7 +593,7 @@ html:has(#preview[open]){overflow:hidden}
 </div></div>
 </div>
 </fieldset>
-<a class="reproduce" href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review/#check-free-shipping">Reproduce this check</a>
+<a class="reproduce" href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review/#check-free-shipping">Run this check</a> · <a class="reproduce" href="console/#shipping">Review in the console</a>
 </section>
 </div>
 <section class="editing" aria-labelledby="edit-title">
@@ -484,7 +700,132 @@ html:has(#preview[open]){overflow:hidden}
 <a href="https://github.com/Davmunrey/anti-slop-index/tree/HEAD/i18n">Translations</a>
 <a href="https://github.com/Davmunrey/anti-slop-index/issues/new/choose">Feedback</a>
 </footer></div>
+<script type="application/json" id="booking-data">{"variants":[{"condition":"sold","source":"def reserve(sold, held):\n    if sold:\n        return 409\n    return 201\n","cases":[{"sold":false,"held":false,"expected":201,"actual":201,"line":4,"rule":null},{"sold":false,"held":true,"expected":409,"actual":201,"line":4,"rule":"LOGIC001"},{"sold":true,"held":false,"expected":409,"actual":409,"line":3,"rule":null},{"sold":true,"held":true,"expected":409,"actual":409,"line":3,"rule":null}]},{"condition":"held","source":"def reserve(sold, held):\n    if held:\n        return 409\n    return 201\n","cases":[{"sold":false,"held":false,"expected":201,"actual":201,"line":4,"rule":null},{"sold":false,"held":true,"expected":409,"actual":409,"line":3,"rule":null},{"sold":true,"held":false,"expected":409,"actual":201,"line":4,"rule":"LOGIC001"},{"sold":true,"held":true,"expected":409,"actual":409,"line":3,"rule":null}]},{"condition":"sold and held","source":"def reserve(sold, held):\n    if sold and held:\n        return 409\n    return 201\n","cases":[{"sold":false,"held":false,"expected":201,"actual":201,"line":4,"rule":null},{"sold":false,"held":true,"expected":409,"actual":201,"line":4,"rule":"LOGIC001"},{"sold":true,"held":false,"expected":409,"actual":201,"line":4,"rule":"LOGIC001"},{"sold":true,"held":true,"expected":409,"actual":409,"line":3,"rule":null}]},{"condition":"sold or held","source":"def reserve(sold, held):\n    if sold or held:\n        return 409\n    return 201\n","cases":[{"sold":false,"held":false,"expected":201,"actual":201,"line":4,"rule":null},{"sold":false,"held":true,"expected":409,"actual":409,"line":3,"rule":null},{"sold":true,"held":false,"expected":409,"actual":409,"line":3,"rule":null},{"sold":true,"held":true,"expected":409,"actual":409,"line":3,"rule":null}]}]}</script>
 <script>// SPDX-License-Identifier: Apache-2.0
+(() => {
+  const get = id => document.getElementById(id);
+  const {variants} = JSON.parse(get('booking-data').textContent);
+  const original = variants[0], base = variants[3];
+  const condition = get('condition'), seats = new Map();
+  const names = ['Free', 'Held', 'Sold', 'Sold + held'];
+  const status = code => code === 409 ? '409 Conflict' : '201 Created';
+  let selected = 'C4', compareBase = false;
+  const proposal = () => variants[condition.selectedIndex];
+  const review = () => proposal().cases.filter(row => row.rule);
+  function showTests(enabled) {
+    get('lab-terminal').hidden = enabled;
+    get('lab-tests').hidden = !enabled;
+    get('show-terminal').setAttribute('aria-pressed',String(!enabled));
+    get('show-cases').setAttribute('aria-pressed',String(enabled));
+  }
+  function drawTests() {
+    const body = get('lab-tests').tBodies[0];
+    body.replaceChildren();
+    for (const [index, result] of proposal().cases.entries()) {
+      const row = body.insertRow();
+      const label = document.createElement('th');
+      label.scope = 'row';
+      label.textContent = names[index];
+      row.append(label);
+      for (const value of [result.expected,result.actual,result.rule ? 'Fail' : 'Pass']) {
+        row.insertCell().textContent = value;
+      }
+      row.className = result.rule ? 'fail' : 'pass';
+    }
+    get('case-count').textContent = (4-review().length)+'/4';
+  }
+  function render() {
+    const active = compareBase ? base : proposal();
+    const fixed = proposal() === base;
+    get('base-view').setAttribute('aria-pressed',String(compareBase));
+    get('change-view').setAttribute('aria-pressed',String(!compareBase));
+    get('apply-rule').textContent = fixed ? 'Undo fix' : 'Apply fix';
+    get('playground').classList.toggle('is-fixed',fixed);
+    get('playground').querySelector('.added i').textContent = fixed ? '2' : '+';
+    const chosen = seats.get(selected).kind;
+    const result = active.cases[chosen];
+    let open = 0, risks = 0;
+    for (const [id, {button,kind}] of seats) {
+      const row = active.cases[kind];
+      button.className = row.rule ? 'conflict' : row.actual === 409 ? 'blocked' : '';
+      button.setAttribute('aria-pressed',String(id === selected));
+      button.setAttribute('aria-label',id+' · '+names[kind]+' · '+status(row.actual));
+      if (row.actual === 201) open++;
+      if (row.rule) risks++;
+    }
+    get('open-count').textContent = open+' available';
+    const note = get('seat-result');
+    note.parentElement.classList.toggle('at-risk',Boolean(result.rule));
+    note.textContent = selected+' · '+(result.rule ? 'Double booking risk' :
+      result.actual === 409 ? 'Booking blocked' : 'Available to book');
+    const why = ['The seat is free.', 'Another customer is holding it.', 'Someone already bought it.'][chosen];
+    get('seat-info').textContent = why+' '+(risks ? risks+' seats incorrectly available.' : 'No conflicting seats.');
+    get('request').textContent = 'POST /reservations/'+selected+'  ·  '+(compareBase ? 'base' : 'change');
+    const response = get('response');
+    response.textContent = status(result.actual)+'  ·  expected '+result.expected;
+    response.className = result.rule ? 'fail' : 'pass';
+    const issue = review()[0];
+    get('diagnostic').textContent = !compareBase && issue ? 'Checks · '+issue.rule+' · booking.py:'+issue.line :
+      'All four checks passed';
+    drawTests();
+  }
+  function change(index) {
+    condition.selectedIndex = index;
+    compareBase = false;
+    render();
+  }
+  for (const variant of variants) condition.add(new Option(variant.condition));
+  // 0 = free, 1 = held for checkout, 2 = sold. No seat has two owners.
+  const layout = ['00220020','20100102','02011000','20000220'];
+  for (const [r, row] of layout.entries()) {
+    for (const [c, kind] of [...row].entries()) {
+      const id = 'ABCD'[r]+(c+1);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = id;
+      button.onclick = () => {
+        selected = id;
+        showTests(false);
+        render();
+      };
+      seats.set(id,{button,kind:Number(kind)});
+      get('seats').append(button);
+    }
+  }
+  get('apply-rule').onclick = () => change(proposal() === base ? 0 : 3);
+  condition.onchange = () => change(condition.selectedIndex);
+  get('base-view').onclick = () => { compareBase = true; showTests(false); render(); };
+  get('change-view').onclick = () => { compareBase = false; render(); };
+  get('show-terminal').onclick = () => showTests(false);
+  get('show-cases').onclick = check;
+  function check() { compareBase = false; render(); showTests(true); }
+  get('run-check').onclick = check;
+  get('lab-form').onsubmit = event => {
+    event.preventDefault();
+    const input = get('lab-input');
+    const command = input.value.toLowerCase().trim();
+    input.value = '';
+    if (command === 'check') {
+      check();
+      get('show-cases').focus();
+    } else if (command === 'fix') change(3);
+    else if (command === 'reset') { selected = 'C4'; change(0); }
+    else if (/^seat [a-d][1-8]$/.test(command)) {
+      selected = command.slice(-2).toUpperCase();
+      render();
+    } else {
+      get('diagnostic').textContent = 'Try seat A1, check, fix or reset.';
+    }
+  };
+  const pair = {version:1,example:{file:'booking.py',function:'reserve',args:[false,true],expected:409},
+    original:original.source, corrected:base.source};
+  get('download-booking').href = URL.createObjectURL(new Blob([JSON.stringify(pair,null,2)+'\n'],{type:'application/json'}));
+  render();
+  showTests(false);
+  get('playground').hidden = false;
+})();
+
+// SPDX-License-Identifier: Apache-2.0
 (() => {
   // Preserve incoming links from the original one-page index.
   const hash = location.hash;

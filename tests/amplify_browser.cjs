@@ -24,6 +24,156 @@ function checkHeaders(headers) {
   assert.equal(headers['content-security-policy'],policy + "; frame-ancestors 'none'");
 }
 
+async function checkScreenshots(page,button,see,snapshot,fits) {
+  const panel = page.locator('#screenshots');
+  const before = panel.getByLabel('Before',{exact:true});
+  const after = panel.getByLabel('After',{exact:true});
+  const slider = panel.getByRole('slider');
+  const status = panel.getByRole('status');
+  const preview = panel.locator('canvas');
+  const png = buffer => ({name:'capture.png',mimeType:'image/png',buffer});
+  const samplePixel = x => preview.evaluate((canvas,x) =>
+    Array.from(canvas.getContext('2d').getImageData(x,0,1,1).data),x);
+  const empty = async () => {
+    assert(await preview.isHidden());
+    assert.equal(await before.inputValue(),'');
+    assert.equal(await after.inputValue(),'');
+    assert.equal(await status.textContent(),'');
+    assert(await preview.evaluate(canvas => !canvas.width && !canvas.height));
+  };
+
+  // Capture the real example cards before opening the panel. Keep network blocking active.
+  const cards = page.locator('#heads .head');
+  const first = {...png(await cards.first().screenshot()),name:'before.png'};
+  const second = {...png(await cards.last().screenshot()),name:'after.png'};
+  await page.evaluate(() => { location.hash = 'screenshots'; });
+  await before.waitFor();
+  assert(await panel.locator('summary').evaluate(node => node === document.activeElement));
+  await before.setInputFiles(first);
+  await see('Choose the After screenshot to compare.');
+  await after.setInputFiles(second);
+  await slider.waitFor();
+  assert.match(await status.textContent(),/^[1-9][\d,]* of [\d,]+ pixels changed/);
+  const rect = await preview.boundingBox();
+  await page.mouse.move(rect.x + rect.width / 2,rect.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + rect.width / 3,rect.y + 10);
+  await page.mouse.up();
+  assert.equal(await slider.inputValue(),'33');
+  await snapshot('screenshots');
+  await button('Highlight changes');
+  assert(await slider.isHidden());
+  await snapshot('diff');
+  await page.setViewportSize({width:320,height:740});
+  await fits();
+  await snapshot('diff-mobile');
+  await button('Highlight changes');
+  await fits();
+  await snapshot('screenshots-mobile');
+  await button('Clear images');
+  await empty();
+  await see('LOGIC001 · line 5');
+
+  const image = async (type,changed = false,width = 4) => {
+    const encoded = await page.evaluate(({type,changed,width}) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = 1;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0000ff';
+      ctx.fillRect(0,0,width,1);
+      if (changed) ctx.clearRect(0,0,1,1);
+      return canvas.toDataURL(type).split(',')[1];
+    },{type,changed,width});
+    return {name:'test.' + type.split('/')[1],mimeType:type,buffer:Buffer.from(encoded,'base64')};
+  };
+  const blue = await image('image/png');
+  const transparent = await image('image/png',true);
+  await page.evaluate(bytes => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([new Uint8Array(bytes)],'drop.png',{type:'image/png'}));
+    window.dispatchEvent(new DragEvent('drop',{dataTransfer:transfer}));
+  },Array.from(blue.buffer));
+  await see('Choose the After screenshot to compare.');
+  await see('LOGIC001 · line 5');
+  await after.setInputFiles(transparent);
+  await see('1 of 4 pixels changed · 25.00%');
+  await slider.press('Home');
+  assert.deepEqual(await samplePixel(0),[0,0,0,0]);
+  await slider.press('End');
+  assert.deepEqual(await samplePixel(0),[0,0,255,255]);
+  await button('Highlight changes');
+  assert.deepEqual(await samplePixel(0),[215,33,82,255]);
+  assert.deepEqual(await samplePixel(1),[191,191,191,255]);
+  await after.setInputFiles(await image('image/png',false,5));
+  await see('Sizes differ. Before is 4 × 1 and After is 5 × 1. Choose matching dimensions.');
+  assert(await preview.isHidden());
+
+  for (const type of ['image/jpeg','image/webp']) {
+    const still = await image(type);
+    await before.setInputFiles(still);
+    await after.setInputFiles(still);
+    await see('0 of 4 pixels changed · 0.00%');
+    await slider.waitFor();
+    await button('Clear images');
+  }
+  const rejected = async (file,message = 'Choose a valid PNG, JPEG or WebP screenshot.') => {
+    await before.setInputFiles(file);
+    await see(message);
+    assert.equal(await before.inputValue(),'');
+    assert(await preview.isHidden());
+  };
+  await rejected(png(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')));
+  await rejected({...blue,mimeType:'image/jpeg'});
+  await rejected(png(blue.buffer.subarray(0,24)));
+  await rejected(png(Buffer.alloc(8 * 1024 * 1024 + 1)),'Choose a screenshot up to 8 MiB.');
+  for (const [width,height] of [[4097,1],[2001,2000]]) {
+    const oversize = Buffer.from(blue.buffer);
+    oversize.writeUInt32BE(width,16);
+    oversize.writeUInt32BE(height,20);
+    await rejected(png(oversize),'Use at most 4 million pixels and 4,096 px per side.');
+  }
+
+  // Force a decode to finish after the user discards its input.
+  await before.setInputFiles(blue);
+  await see('Choose the After screenshot to compare.');
+  await page.evaluate(() => {
+    const decode = window.createImageBitmap.bind(window);
+    window.createImageBitmap = async file => {
+      window.createImageBitmap = decode;
+      const bitmap = await decode(file);
+      window.pendingImage = bitmap;
+      return new Promise(resolve => { window.finishDecode = () => resolve(bitmap); });
+    };
+  });
+  await after.setInputFiles(transparent);
+  await page.waitForFunction(() => window.finishDecode);
+  await panel.locator('summary').click();
+  await page.waitForFunction(() => !document.getElementById('before').value);
+  await page.evaluate(() => window.finishDecode());
+  await page.waitForFunction(() => window.pendingImage.width === 0);
+  await panel.locator('summary').click();
+  await empty();
+  await before.setInputFiles(blue);
+  await after.setInputFiles(blue);
+  await see('0 of 4 pixels changed · 0.00%');
+  await button('Clear');
+  await empty();
+  const webp = await image('image/webp',true);
+  await page.evaluate(bytes => {
+    const transfer = new DataTransfer();
+    for (const name of ['before.webp','after.webp']) {
+      transfer.items.add(new File([new Uint8Array(bytes)],name,{type:'image/webp'}));
+    }
+    window.dispatchEvent(new DragEvent('drop',{dataTransfer:transfer}));
+  },Array.from(webp.buffer));
+  await see('0 of 4 pixels changed · 0.00%');
+  await see('Open a comparison');
+  await panel.locator('summary').click();
+  await page.evaluate(() => { location.hash = ''; });
+  await button('Open example');
+}
+
 async function main() {
   const strict = process.env.AMPLIFY_HEADERS === '1';
   if (strict) {
@@ -81,6 +231,7 @@ async function main() {
     assert.deepEqual(await cells(),[['2','Match','Match'],['3','Mismatch','Match'],['4','Match','Match']]);
     await fits();
     await snapshot('review');
+    await checkScreenshots(page,button,see,snapshot,fits);
     await page.setViewportSize({width:350,height:775});
     await fits();
     await snapshot('mobile');

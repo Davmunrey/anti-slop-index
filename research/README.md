@@ -30,4 +30,4 @@ Claude research agents wrote these notes on 2026-12-07 and 2026-12-08, directed 
 - Counts such as "12 of 19" mean 12 of the 19 sources read for that area list the pattern.
 - Each file ends with what was not read or could not be verified. A claim marked as unverified there is unverified in the index too.
 - Stars and dates are as of the day of reading.
-- The notes can be wrong. If one misdescribes your project, [open a verdict correction](../../../issues/new?template=dispute-verdict.yml) and point to the file that shows it.
+- The notes can be wrong. If one misdescribes your project, [open a verdict correction](https://github.com/Davmunrey/anti-slop-index/issues/new?template=dispute-verdict.yml) and point to the file that shows it.

@@ -7,7 +7,7 @@ from common import REPO_URL, ROOT
 
 SITE_URL = "https://davmunrey.github.io/anti-slop-index/"
 NAVIGATION = (("skills", "Skills"), ("directory", "Directory"), ("review", "Editor"),
-              ("compare", "Compare"))
+              ("compare", "Compare replies"))
 
 MARK = ('<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">'
         '<rect class="mark-ink" x="3" y="36" width="38" height="18" rx="1.5"/>'

@@ -4,6 +4,11 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+- [Compare screenshots](examples/amplify/#compare-screenshots) at the same size, move the divider and highlight changed pixels locally.
+- [Try the booking review](examples/booking/) and see which seats a proposed change puts back on sale. The checker verifies all four combinations of sold and held.
+- [Replay a local case](examples/maintenance/#replay-a-business-rule), inspect each side of a comparison and record a decision in the [team console](examples/console/#review-a-reproduction). The console keeps replays separate from Git reports.
+- The console follows the shipping link in an open tab and restores keyboard focus after import and review.
+
 ## 0.13.1 (2026-12-13)
 
 - The team console waits briefly during bursts and reports busy requests. Docker Compose limits CPU, memory, tasks and logs.

@@ -32,6 +32,7 @@ import slop_score  # noqa: E402
 from verify_markup import parse_xml  # noqa: E402
 
 from site_frame import BASE_CSS, MARK, SITE_URL, asset, footer, intro, start  # noqa: E402
+import booking  # noqa: E402
 import compare_page  # noqa: E402
 import review_page  # noqa: E402
 import examples  # noqa: E402
@@ -506,22 +507,29 @@ def index_html() -> tuple[str, dict]:
 
 def build() -> str:
     count = len(list(SKILLS_DIR.glob("*/SKILL.md")))
-    page = start("Anti-Slop Index · Cut the AI slop",
+    page = start("Anti-Slop Index · Review AI-generated code",
                  "Compare pull requests and check AI-generated code on GitHub without an API key. "
-                 f"Try {count} editing skills or check a draft in your browser.", css=asset("landing.css"))
+                 f"Try {count} editing skills or check a draft in your browser.", css=asset("landing.css") + asset("playground.css"))
     return page + f"""
-<div class="opening">
-<section class="intro">
-<h1>Cut the AI <span class="inked">slop.<svg aria-hidden="true" viewBox="0 0 320 128" fill="none" preserveAspectRatio="none">
-<path pathLength="1" d="M5 84 Q102 74 223 73 C274 73 292 57 294 34 C295 1 257 1 259 32 C261 53 280 60 313 47"/>
+<div class="pitch">
+<div>
+<h1>See what a change <span class="inked">breaks.<svg aria-hidden="true" viewBox="0 0 230 46" fill="none" preserveAspectRatio="none">
+<path pathLength="1" d="M5 38 Q85 28 174 31 C204 32 218 22 215 10 C212 -1 197 1 199 13 C201 24 215 23 226 18"/>
 </svg></span></h1>
-<p>Review the code your agent changed. Compare two pull requests and check both against the same business rules.</p>
+<p>Review AI-generated code against your business rules before you merge.</p>
+</div>
 <div class="paths">
 <a class="primary action" href="{REPO_URL}/tree/main/examples/pr-review">Set up PR reviews <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></a>
 <a class="text-action" href="{REPO_URL}/tree/main/examples/pr-review/#compare-by-pr-number-in-github-actions">Compare two PRs</a>
 </div>
-<p class="terms">Free and open source. No key required. <a href="{REPO_URL}/blob/main/examples/pr-review/models.md">Use your own model</a></p>
-<p class="terms"><a href="reports/">Open a PR report</a> · <a href="console/">Try the team console</a> · <a href="{REPO_URL}/tree/main/examples/console/">Self-host</a> · <a href="{REPO_URL}/archive/refs/heads/main.zip">Download ZIP</a> · <a href="trends/">Repo trends</a></p>
+</div>
+{asset("playground.html")}
+<div class="opening">
+<section class="intro">
+<h2>Review a real pull request</h2>
+<p>Compare two proposals against the same examples. Inspect the affected lines, rerun a case and record your decision. Free and open source. No API key required.</p>
+<p class="terms"><a href="reports/">Open a PR report</a><a href="reports/#screenshots">Compare screenshots</a><a href="console/">Team console</a><a href="{REPO_URL}/tree/main/examples/maintenance/#replay-a-business-rule">Contribute a case</a></p>
+<p class="terms"><a href="{REPO_URL}/tree/main/examples/console/">Self-host</a><a href="{REPO_URL}/archive/refs/heads/main.zip">Download ZIP</a><a href="{REPO_URL}/blob/main/examples/pr-review/models.md">Use your own model</a><a href="trends/">Repo trends</a></p>
 </section>
 {examples.checkout()}
 </div>
@@ -544,7 +552,9 @@ def build() -> str:
 <iframe title="Check a draft" allow="clipboard-write"></iframe>
 </dialog>
 {footer()}
-<script>{asset("landing.js")}</script>
+<script type="application/json" id="booking-data">{json.dumps(booking.payload(), separators=(",", ":"))}</script>
+<script>{asset("playground.js")}
+{asset("landing.js")}</script>
 </body></html>
 """
 

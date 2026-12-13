@@ -57,14 +57,14 @@ def checkout():
 <section class="checkout paper" aria-labelledby="shipping-title">
 <div class="example-source">Worked example <a href="{REPO_URL}/blob/main/{SHIPPING}#L{issue["line"]}">shipping.ts:{issue["line"]}</a></div>
 <h2 id="shipping-title">Free shipping from €{threshold}</h2>
-<p>A pull request removes the equals sign. Who pays for shipping now?</p>
+<p>This shop charges €3.99 below €{threshold}. Removing the equals sign also charges customers at exactly €{threshold}.</p>
 <fieldset>
 <legend>Choose an order total</legend>
 <div class="totals">{"".join(controls)}
 <div role="status" aria-atomic="true">{"".join(results)}</div>
 </div>
 </fieldset>
-<a class="reproduce" href="{REPO_URL}/tree/main/examples/pr-review/#check-free-shipping">Reproduce this check</a>
+<a class="reproduce" href="{REPO_URL}/tree/main/examples/pr-review/#check-free-shipping">Run this check</a> · <a class="reproduce" href="console/#shipping">Review in the console</a>
 </section>"""
 
 

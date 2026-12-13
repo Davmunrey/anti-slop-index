@@ -13,6 +13,14 @@ Open the file even when the comparison exits with findings. Check the commit IDs
 
 For more than 50 findings on one file, use the range picker on either proposal. Searching by rule opens the first range containing that rule. The [browser workload](../../tests/performance.md) exercises the largest supported comparison on narrow and desktop screens.
 
+## Compare screenshots
+
+Open [Compare screenshots](https://davmunrey.github.io/anti-slop-index/reports/#screenshots) with or without a report. Capture the same page before and after the change. Keep the viewport, zoom, content and browser the same. Choose two local PNG, JPEG or WebP stills with identical dimensions or drop the pair on the viewer in that order. Each may use up to 8 MiB, 4 million pixels and 4,096 pixels per side. Prefer PNG to avoid compression artifacts.
+
+Drag across the picture or move the slider with the arrow keys. **Highlight changes** marks every changed pixel in red. The count compares decoded color and opacity at full size, even if the display shrinks the images. Font rendering, animation and compression can all affect it. Inspect the result and test the behavior separately. The viewer never opens the site or runs its code.
+
+**Clear images** or closing the panel discards both captures. **Clear** removes the report and the captures. The viewer keeps images in this tab and sends no pixels to the host. Use a reviewed offline copy for confidential captures.
+
 ## Data boundary
 
 The browser reads UTF-8 comparison JSON up to 2 MiB. Keep each side within 512 files and 4,096 findings. The app rejects malformed reports, unknown fields and some unusual paths or credential-like strings. Reports can include sensitive paths and untrusted advice. Open only reports you are allowed to view. Use a reviewed, offline copy for confidential work.

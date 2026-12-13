@@ -43,6 +43,36 @@
       <h1 id="title" aria-live="polite">Review changes</h1>
       <p id="subtitle"></p>
     </div>
+    <details id="screenshots">
+      <summary>Compare screenshots</summary>
+      <div class="visual">
+        <p id="shot-help">Choose two local captures at the same size and zoom. PNG, JPEG or WebP · up to 8 MiB each, 4 million pixels and 4,096 px per side.</p>
+        <div class="captures">
+          <label>Before<input id="before" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="shot-help"></label>
+          <label>After<input id="after" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="shot-help"></label>
+          <button type="button" id="remove-shots">Clear images</button>
+        </div>
+        <div class="row shot-tools">
+          <p role="status" id="shot-status"></p>
+          <button id="diff" type="button" aria-pressed="false" aria-controls="preview" hidden>Highlight changes</button>
+        </div>
+        <div id="preview" hidden>
+          <div class="split" id="split">
+            <span>Before</span>
+            <input id="divider" aria-label="Before and after divider" type="range" min="0" max="100" value="50">
+            <span>After</span>
+          </div>
+          <div class="stage">
+            <canvas id="pixels" width="0" height="0" role="img" aria-describedby="shot-status"></canvas>
+            <svg id="guide" aria-hidden="true" width="100%" height="100%">
+              <line stroke="#fff" stroke-width="5" y2="100%"/>
+              <line stroke="#16181d" stroke-width="2" y2="100%"/>
+            </svg>
+          </div>
+        </div>
+        <p class="muted">Images stay in this tab. Close this panel to discard them. Every pixel difference counts, including font rendering and compression. A change alone cannot establish a bug.</p>
+      </div>
+    </details>
     <p id="error" class="warning" role="alert" hidden></p>
     <div id="review" hidden>
       <section id="gaps" class="warning" aria-label="Coverage warnings" hidden></section>

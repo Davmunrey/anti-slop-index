@@ -11,25 +11,33 @@
 
 **Review the code your agent changed.** Compare two commits, check business rules against examples and trace a broken call back to its definition. Anti-Slop runs locally or on GitHub Actions. It is free and open source. No model key required.
 
+[**Try the interactive code review**](https://davmunrey.github.io/anti-slop-index/#playground) · [Run the same check locally](examples/booking/)
+
+A ticketing change makes four held seats look available. Select **C4** and compare **Base** with **Change**. The proposed code accepts a second booking (201) where it should return a conflict (409). Choose **Apply fix**, then **Run checks** to see all four seat states. The demo uses predictions from the checker. It sends no booking requests.
+
+[![Code review of a held seat. The terminal shows an unexpected 201 and the map highlights four seats at risk.](assets/booking-review.png)](https://davmunrey.github.io/anti-slop-index/#playground)
+
+[Compare your own screenshots](https://davmunrey.github.io/anti-slop-index/reports/#screenshots) · [View a PR report](https://davmunrey.github.io/anti-slop-index/reports/) · [Open the team console](https://davmunrey.github.io/anti-slop-index/console/)
+
 [Set up PR reviews](examples/pr-review/) · [Build a website](examples/project-guides/) · [Check a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Browse the index](https://davmunrey.github.io/anti-slop-index/directory/#index)
 
 [Compare two PRs](examples/pr-review/#compare-by-pr-number-in-github-actions) · [Use your own model or server](examples/pr-review/models.md) · [Review inside OpenCode](examples/opencode/)
 
-[Open a local PR report](https://davmunrey.github.io/anti-slop-index/reports/) · [Explore known misses](examples/maintenance/) · [Daily advisories and bugs](https://github.com/Davmunrey/anti-slop-index/actions/workflows/maintenance.yml) · [Load tests](tests/performance.md) · [First contribution](CONTRIBUTING.md#pick-a-first-contribution)
+[Explore known misses](examples/maintenance/) · [Daily advisories and bugs](https://github.com/Davmunrey/anti-slop-index/actions/workflows/maintenance.yml) · [Load tests](tests/performance.md) · [First contribution](CONTRIBUTING.md#pick-a-first-contribution)
 
 ## Review with your team
 
-[Review the €50 example in your browser](https://davmunrey.github.io/anti-slop-index/console/#shipping). One missing equals sign adds €3.99 to an order. Inspect the two calculations, record a decision and download the example. [Replay it locally or contribute your own case](examples/maintenance/#replay-a-business-rule).
+[Compare two proposals in the console](https://davmunrey.github.io/anti-slop-index/console/). Inspect the failed example and record a decision. [Replay it locally or contribute your own case](examples/maintenance/#replay-a-business-rule).
 
-[Try the console](https://davmunrey.github.io/anti-slop-index/console/) · [Homebrew](examples/console/#install-with-homebrew) · [Download ZIP](https://github.com/Davmunrey/anti-slop-index/archive/refs/heads/main.zip) · [Run with Python](examples/console/) · [Docker Compose](examples/console/container.md) · [Host the viewer with CloudFormation](infra/amplify/)
+[Homebrew](examples/console/#install-with-homebrew) · [Download ZIP](https://github.com/Davmunrey/anti-slop-index/archive/refs/heads/main.zip) · [Run with Python](examples/console/) · [Docker Compose](examples/console/container.md) · [Host the viewer with CloudFormation](infra/amplify/)
 
-With Node 18+, Git and Python 3.9+, run the console from GitHub in a trusted directory.
+**For the new case checks and replays**, download the ZIP above and run this from the extracted folder with Python 3.9+. The Homebrew formula and [npx release](examples/console/#start-with-npx) still use v0.13.1, which lacks `cases --check` and `cases --replay`.
 
 ```sh
-npx --yes github:Davmunrey/anti-slop-index#v0.13.1 start
+python3 -m scorer.console start
 ```
 
-Or run `python3 -m scorer.console start` from the extracted folder. Save the owner key and open [your local console](http://127.0.0.1:8787). Compare proposals, record decisions and track recurring findings. Give each team separate access keys and a retention period. The demo uses a sample history. Your server starts empty.
+Save the owner key and open [your local console](http://127.0.0.1:8787). Compare proposals, record decisions and track recurring findings. Give each team separate access keys and a retention period. The demo uses a sample history. Your server starts empty.
 
 [Measure model usage with Trazum](examples/console/trazum.md) · [Repository trends](https://davmunrey.github.io/anti-slop-index/trends/) · [Star history](research/star-history/)
 
@@ -43,7 +51,7 @@ node bin/anti-slop.cjs code cases --check --id discount-example
 
 Look for `LOGIC001` on the addition and no finding on the subtraction. [Try all 12 pairs](examples/maintenance/#check-a-discount-in-memory) or [see the joint plan for checks, teams and contributors](evals/results/2026-12-13-review-roadmap/).
 
-One deleted `=` makes customers pay for shipping on a €50 order. [Try the three totals](https://davmunrey.github.io/anti-slop-index/) or [run the check and compare two revisions](examples/pr-review/#check-free-shipping).
+A second example uses a shop with free shipping from €50. One deleted `=` adds €3.99 to an order of exactly €50. [Inspect the calculation](https://davmunrey.github.io/anti-slop-index/console/#shipping). [Try the three totals](https://davmunrey.github.io/anti-slop-index/#shipping-title) or [run the check and compare two revisions](examples/pr-review/#check-free-shipping).
 
 [Read the bot’s review](https://github.com/Davmunrey/anti-slop-index/pull/93#issuecomment-7662029122). The function accepts `discount_cents` but tries to subtract `discount`.
 

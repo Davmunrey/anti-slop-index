@@ -13,11 +13,11 @@ python3 -m unittest discover -s tests
 
 ## Python coverage
 
-CI uses Python 3.12 and coverage.py 7.10.7 for measurement. Install the tool in a virtual environment. The scorer itself uses only the standard library.
+Use Python 3.12 in a virtual environment to reproduce the CI run. The optional parser enables tests for TypeScript calls and return types. Without it, the remaining tests can pass while coverage falls below the required threshold.
 
 ```sh
-python3 -m pip install --only-binary=:all: coverage==7.10.7
-python3 -m coverage run --branch --source=scorer,scripts,evals -m unittest discover -s tests
+python3 -m pip install --only-binary=:all: coverage==7.10.7 ast-grep-py==0.51.4
+ANTI_SLOP_AST=1 python3 -m coverage run --branch --source=scorer,scripts,evals -m unittest discover -s tests
 python3 -m coverage report --show-missing --precision=2
 python3 -m coverage json -o - | python3 tests/check_coverage.py
 ```
@@ -26,7 +26,7 @@ Both executable lines and branches must exceed 90% in every module and overall. 
 
 ## Website coverage
 
-Use Node 22 or later with an installed Chrome or Chromium. Replace `google-chrome` with your browser executable as needed. The test serves the five generated pages from disk and intercepts requests. It exercises normal use and failures, including unavailable storage, rejected files and clipboard fallback.
+Use Node 22 or later with an installed Chrome or Chromium. Replace `google-chrome` with your browser executable as needed. The browser test serves six generated pages from disk and intercepts requests. It exercises normal use and failures, including unavailable storage, rejected files and clipboard fallback.
 
 ```sh
 node tests/worker_coverage.cjs
@@ -40,6 +40,15 @@ node tests/browser_coverage.cjs
 V8 records executed ranges. We count each UTF-8 byte in a range once across visits, including whitespace and comments. Each inline page script, the scoring engine and the worker wrapper must individually exceed 90%. The worker test runs the embedded source in a Node VM with a simulated message channel. The browser test uses the real worker. HTML, CSS and JSON data are outside this metric.
 
 Pass `--baseline` to the page runner to measure page loads alone, or set `GAPS=1` to see uncovered excerpts. CI runs the full journeys. The percentages describe which code ran. They cannot establish that an edit preserves meaning or every browser works.
+
+## Check the console and report viewer
+
+CI runs two more browser tests outside the coverage measurement. Keep the Node and browser settings above. The console test uses Python and Git to create temporary teams and revisions. Leave `AMPLIFY_URL` and `AMPLIFY_HEADERS` unset to test the viewer from local files.
+
+```sh
+node tests/console_browser.cjs
+node tests/amplify_browser.cjs
+```
 
 ## Check behavior across engines
 

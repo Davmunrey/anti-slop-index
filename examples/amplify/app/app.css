@@ -60,6 +60,30 @@ code {color:var(--soft)}
 #examples th:first-child {width:24%}
 #examples tbody th {font:13px var(--mono)}
 #examples tbody tr:last-child td:last-child {border-bottom-right-radius:11px}
+#screenshots {margin:0 0 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);scroll-margin-top:12px}
+#screenshots summary {padding:12px 16px;font-weight:630}
+#screenshots summary:focus-visible {outline-offset:-3px}
+.visual {padding:0 16px 14px;font-size:14px}
+.captures {margin:14px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:14px;align-items:end}
+.captures label {font-weight:620;min-width:0}
+.captures input {margin-top:5px;width:100%;display:block;padding:0 10px 0 0;color:var(--soft);font-size:13px;cursor:pointer}
+.captures input::file-selector-button {min-height:40px;margin-right:10px;padding:0 12px;color:var(--blue);font:inherit;font-weight:630;background:var(--tint);cursor:pointer;border:none}
+.shot-tools {justify-content:space-between;font-weight:630;font-variant-numeric:tabular-nums}
+.shot-tools {margin-bottom:10px}
+#diff[aria-pressed=true] {background:var(--ink);color:var(--paper)}
+#diff::before {content:"";height:10px;width:10px;background:#d72152;border:1px solid #fff;border-radius:3px}
+#shot-status {overflow-wrap:anywhere}
+.split {display:flex;align-items:center;gap:12px;font-size:13px;font-weight:620}
+#divider {padding:0;margin:0;accent-color:var(--blue);cursor:ew-resize;min-width:0;flex:1}
+.stage {position:relative;margin:4px auto 12px;width:fit-content;max-width:100%;outline:1px solid var(--line);background:#fff}
+#pixels {display:block;max-width:100%;height:auto}
+#split:not([hidden]) + .stage {cursor:ew-resize;touch-action:pan-y pinch-zoom}
+#guide {position:absolute;inset:0;pointer-events:none}
+@media(max-width:720px) {
+  .captures {grid-template-columns:minmax(0,1fr);gap:10px}
+  .captures input::file-selector-button {min-height:44px}
+  .shot-tools button {width:100%}
+}
 .tools {margin:30px 0 12px;flex-wrap:wrap}
 .tools h2 {margin-right:auto;font-size:22px}
 #count {font-size:14px;color:var(--soft);font-weight:500;letter-spacing:0}

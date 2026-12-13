@@ -2,6 +2,8 @@
 
 Import a comparison, check what changed and record the team's decision. The free console runs on your machine or a private server. It never syncs with GitHub, posts comments, approves or merges a PR.
 
+For **business replays** and **checks by example**, [start from the main branch](#start-locally). Homebrew and the npx commands below use v0.13.1. That version can compare revisions but cannot import a replay or run `cases --check` and `cases --replay`.
+
 ## Install with Homebrew
 
 This repository doubles as a tap. Review the [formula](../../Formula/anti-slop.rb), then install it with the fully qualified name.
