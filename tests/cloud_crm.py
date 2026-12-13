@@ -32,7 +32,7 @@ def compare(data):
         actual = func["answers"]
         if len(actual) != len(inputs) or any(type(answer) is not bool for answer in actual):
             raise ValueError("Missing or non-Boolean answer from Node.")
-        broken = func["name"] in ("offByOne", "brokenGuard")
+        broken = func["name"] in ("offByOne", "brokenGuard", "strictGuard")
         for language in ("js", "ts"):
             path = f'{func["name"]}.{language}'
             source = func[language]

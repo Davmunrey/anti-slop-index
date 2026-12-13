@@ -19,7 +19,7 @@ _RESERVED = {
 }
 _TOKEN = re.compile(
     r"[ \t\n]+|//[^\n]*|/\*.*?\*/|[A-Za-z_$][A-Za-z0-9_$]*|"
-    r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?|=>|===|!==|&&|\|\||<=|>=|\+\+|--|/(?![/*])|[,?:;(){}=*%<>+-]", re.DOTALL)
+    r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?|=>|===|!==|&&|\|\||<=|>=|\+\+|--|/(?![/*])|[,?:;(){}=!*%<>+-]", re.DOTALL)
 # Higher numbers bind more tightly. All binary operators associate to the left.
 _BINARY = {
     "||": (1, None), "&&": (2, None),
@@ -142,6 +142,10 @@ class _Parser:
         if lexeme == "(":
             left = self.expression(1, depth + 1, evaluate)
             self.take(")")
+        elif lexeme == "!":
+            # Only finite numbers and Booleans can reach this operator.
+            operand = self.expression(7, depth + 1, evaluate)
+            left = not operand if evaluate else None
         elif lexeme in ("+", "-"):
             left = self.expression(7, depth + 1, evaluate)
             if type(left) is bool:
@@ -210,22 +214,29 @@ class _Parser:
         if not self.accept("{"):
             offset = self.tokens[self.index][1]
             return self.expression(evaluate=evaluate), offset
-        if self.accept("if"):
+        # Parse every guard and the fallback. Only the first taken return
+        # supplies a value and a location, even when it returns false or 0.
+        selected = None
+        guards = 0
+        while self.accept("if"):
+            guards += 1
+            if guards > 32:
+                raise ValueError
             self.take("(")
-            guard = self.expression(evaluate=evaluate)
+            active = evaluate and selected is None
+            guard = self.expression(evaluate=active)
             self.take(")")
-            if evaluate and type(guard) is not bool:
+            if active and type(guard) is not bool:
                 raise ValueError
             braced = self.accept("{")
             early = self.returned(guard is True)
             if braced:
                 self.take("}")
-            fallback = self.returned(guard is False)
-            result = early if guard is True else fallback
-        else:
-            result = self.returned(evaluate)
+            if guard is True:
+                selected = early
+        fallback = self.returned(evaluate and selected is None)
         self.take("}")
-        return result
+        return selected if selected is not None else fallback
 
     def declarations(self):
         # Parse every body first, including unselected paths. Record token

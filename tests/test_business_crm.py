@@ -2,10 +2,11 @@
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Review a CRM export limit in two languages without loading the target module."""
 import json
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from scorer import business
+from scorer import business, case_replay
 from scorer.business_js import predict
 
 
@@ -23,6 +24,50 @@ def variants(typed):
 
 
 class ContactLimit(unittest.TestCase):
+    def test_suspension_overrides_plan_and_export_limit(self):
+        path = Path(__file__).resolve().parents[1] / "examples/pr-review/suspended-export.json"
+        pair, result = case_replay.replay(path)
+        self.assertEqual(result["status"], "matched")
+        self.assertEqual(result["original"]["findings"][0]["line"], 2)
+        for rows in (99, 100, 101):
+            for pro in (False, True):
+                for active in (False, True):
+                    args = [rows, pro, active]
+                    expected = active and (pro or rows <= 100)
+                    with self.subTest(args=args):
+                        before = predict(pair["original"], "canExport", args)
+                        after = predict(pair["corrected"], "canExport", args)
+                        self.assertIs(before[0], pro or expected)
+                        self.assertIs(after[0], expected)
+                        self.assertEqual(after[1], 2 if not active else 3 if pro else 4)
+
+    def test_negation_binds_before_binary_operators_and_preserves_strict_inequality(self):
+        for expression, expected in (
+            ("!0", True), ("!!-0", False), ("!(-0.5)", False), ("!!x", True),
+            ("!true && false", False), ("!false || false", True), ("!x !== true", True),
+            ("!(x !== 2)", True), ("!x ? 1 : 2", 2), ("true || !(1 / 0)", True),
+        ):
+            with self.subTest(expression=expression):
+                value = predict("const f = x => " + expression, "f", [2], typed=False)[0]
+                self.assertIs(type(value), type(expected))
+                self.assertEqual(value, expected)
+
+    def test_skipped_guards_parse_without_running_and_keep_the_first_return(self):
+        source = ("function f(x) {\n  if (!x) { return 0 }\n"
+                  "  if (1 / x > 0) return 7;\n  return -1;\n}")
+        self.assertEqual(predict(source, "f", [0]), (0, 2, 20))
+        self.assertEqual(predict(source, "f", [2]), (7, 3, 25))
+        self.assertEqual(predict(source, "f", [-1]), (-1, 4, 10))
+        for expr in ("x != 1", "x!", "!", "!privateFn(x)", "x = 0", "!" * 33 + "x"):
+            with self.subTest(expr=expr), self.assertRaises(ValueError) as error:
+                predict(source.replace("1 / x > 0", expr), "f", [0])
+            self.assertNotIn("privateFn", str(error.exception))
+        chain = "const f = x => { " + "if (!x) return true; " * 32
+        self.assertIs(predict(chain + "return false; }", "f", [1])[0], False)
+        for tail in ("if (x > 0) return true; return false; }", "}"):
+            with self.assertRaises(ValueError):
+                predict(chain + tail, "f", [0])
+
     def test_only_the_free_plan_at_exactly_100_fails(self):
         for path in ("contacts.js", "contacts.ts"):
             cases = [{"file": path, "function": "canExport", "args": [rows, pro], "expected": expected}

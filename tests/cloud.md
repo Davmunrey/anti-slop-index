@@ -14,7 +14,7 @@ node tests/cloud.cjs
 
 The CLI checks the discount example, the bundled pairs and a replay from a temporary directory with spaces in its name. Repeating the defect as the correction must fail. The GitHub App scans a signed local fixture without a GitHub installation or API call.
 
-The [CRM export rule](../examples/pr-review/conditional-pricing.md#check-a-crm-export-limit) allows free accounts to export up to their limit. Pro accounts can exceed it. The test varies the limit 64 ways and tries five row counts on both plans. Node calls six fixed JavaScript functions on those 640 inputs. The checker reads the functions as JavaScript and again with TypeScript annotations. Its 7,680 predictions must agree with the 3,840 Node results. A separate policy check expects 256 findings across both languages. Only two faulty functions should fail, only on the free plan at the exact limit.
+The [CRM export rule](../examples/pr-review/conditional-pricing.md#check-a-crm-export-limit) allows free accounts to export up to their limit. Pro accounts can exceed it. The test varies the limit 64 ways and tries five row counts on both plans. Node calls nine fixed JavaScript functions on those 640 inputs, including negated conditions and consecutive early returns. The checker reads the functions as JavaScript and again with TypeScript annotations. Its 11,520 predictions must agree with the 5,760 Node results. A separate policy check expects 384 findings across both languages. Only three faulty functions should fail, only on the free plan at the exact limit.
 
 ## Reproduce the Linux load test
 
