@@ -9,6 +9,8 @@ from collections import Counter
 from pathlib import PurePath
 
 from . import (
+    verify_dart,
+    verify_go_defer,
     verify_js_async,
     verify_js_callbacks,
     verify_js_date,
@@ -329,6 +331,8 @@ def inspect_types(filename, source, *, suggestions=None):
     language = _SUFFIX.get(suffix)
     if suggestions is not None and suffix in (".js", ".jsx", ".mjs", ".cjs"):
         language = "javascript"
+    if suggestions is not None and suffix == ".dart" and "??" in source and "!" in source:
+        language = "dart"
     if len(source.encode("utf-8")) > MAX_MODULE:
         return None
     source = source.replace("\r\n", "\n").replace("\r", "\n")
@@ -343,6 +347,9 @@ def inspect_types(filename, source, *, suggestions=None):
         root = SgRoot(source, language).root()
         if root.find(kind="ERROR"):
             return None
+        if language == "dart":
+            suggestions.extend(verify_dart.inspect(root))
+            return "Tree-sitter Dart null fallback", []
         # A wildcard may import a new meaning for a Rust primitive. Java
         # processes Unicode escapes even inside apparent comments.
         guards = (language in verify_ranges.PARAMETERS
@@ -350,6 +357,8 @@ def inspect_types(filename, source, *, suggestions=None):
                   and not (language == "java" and r"\u" in source))
         if suggestions is not None and (language != "java" or guards):
             suggestions.extend(verify_recursion.parsed(root, language))
+        if suggestions is not None and language == "go":
+            suggestions.extend(verify_go_defer.inspect(root))
         flow = suggestions is not None and language in ("javascript", "typescript", "tsx")
         if flow:
             for check in (verify_js_async, verify_js_callbacks, verify_js_date, verify_js_lookup,

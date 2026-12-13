@@ -124,6 +124,8 @@ class ReviewInputs(PythonCalls):
     def review_blob(self, filename, data):
         """Reuse only clean, path-independent checks within this review."""
         suffix = Path(filename).suffix.lower()
+        if self.select_added and suffix in (".dart", ".go"):
+            return review_bytes(filename, data, select_added=self.select_added)
         if suffix not in TOOLS or len(data) > LIMIT:
             return review_bytes(filename, data)
         # Both linters use an isolated input file with this suffix. Never keep
