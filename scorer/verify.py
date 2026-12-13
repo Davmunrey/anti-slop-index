@@ -11,6 +11,7 @@ import stat
 import subprocess
 
 from . import business, verify_sarif
+from .verify_assertions import explain_test_assertions
 from .verify_assets import inspect_asset
 from .verify_calls import PythonCalls
 from .verify_config import inspect_config
@@ -21,6 +22,7 @@ from .verify_types import inspect_types
 from .verify_sensitive import inspect_sensitive
 from .verify_js import check_js
 from .verify_js_constructor import explain_constructors
+from .verify_js_snapshot import explain_snapshot
 from .verify_markup import inspect_markup
 from .verify_stream import review_stream
 from .verify_text import inspect_text
@@ -164,7 +166,11 @@ def check_input(filename, data, calls):
     """Use exactly the bytes reviewed by the linter, even for recovered blobs."""
     result = calls.review_blob(filename, data) if isinstance(calls, ReviewInputs) else review_bytes(filename, data)
     if calls is not None and result["tool"] == "ruff" and result["status"] != "incomplete":
-        calls.add(str(filename), data, on_tree=lambda tree, lines: suggest(tree, lines, result, calls.select_added))
+        def on_tree(tree, lines):
+            explain_test_assertions(Path(filename).name, tree, lines, result["findings"])
+            suggest(tree, lines, result, calls.select_added)
+
+        calls.add(str(filename), data, on_tree=on_tree)
         if str(filename).endswith(".py") and str(filename) not in calls.files:
             result["calls_limited"] = True
             result["edge_checks_limited"] = True
@@ -264,6 +270,7 @@ def _review_text(filename, source, suffix, tool):
     findings = [explain(tool, i) for i in issues]
     if tool == "oxlint":
         explain_constructors(source, suffix, findings)
+        explain_snapshot(filename, source, findings)
     return dict(file=filename, tool=tool, status="findings" if issues else "passed", findings=findings)
 
 
