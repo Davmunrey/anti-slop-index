@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
-"""Check that the directory controls and bookmarks can reach every entry."""
+"""Check directory controls, bookmarks and the working examples on the homepage."""
+import json
 import sys
 import unittest
 from html.parser import HTMLParser
@@ -106,6 +107,49 @@ class DirectoryTests(unittest.TestCase):
 
 
 class ProofTests(unittest.TestCase):
+    def test_checkout_links_and_totals(self):
+        from examples import SHIPPING, checkout
+        markup = checkout()
+        home = Directory(build_site.build())
+        self.assertIn(f"{build_site.REPO_URL}/tree/main/examples/pr-review", home.anchors)
+        self.assertIn(f"{build_site.REPO_URL}/tree/main/examples/project-guides", home.anchors)
+        self.assertIn(f"{build_site.REPO_URL}/tree/main/examples/pr-review/#check-free-shipping", home.anchors)
+        line = next(i for i, text in enumerate((ROOT / SHIPPING).read_text().splitlines(), 1)
+                    if "totalCents >= thresholdCents" in text)
+        self.assertIn(f"{build_site.REPO_URL}/blob/main/{SHIPPING}#L{line}", home.anchors)
+        self.assertEqual(len(home.ids), len(set(home.ids)))
+        self.assertEqual(markup.count("LOGIC001"), 1)
+        self.assertEqual(markup.count('type="radio"'), 3)
+        self.assertIn('value="5000" checked', markup)
+        for price in ("€49.99", "€50.00", "€50.01"):
+            self.assertIn(price, markup)
+
+    def test_shipping_fixture_and_contract_must_verify_before_publication(self):
+        from examples import SHIPPING, _shipping_check
+        from scorer import business
+        source = (ROOT / SHIPPING).read_bytes()
+        manifest = json.loads((ROOT / business.MANIFEST).read_bytes())
+        cases = [item for item in manifest["cases"] if item["file"] == SHIPPING]
+        cases.sort(key=lambda c: c["args"], reverse=True)
+
+        def verify(data):
+            return _shipping_check(json.dumps({"version": 1, "cases": cases}).encode(), data)
+
+        ordered, finding = verify(b"// Moved\n" + source)
+        self.assertEqual([item["args"][0] for _, item in ordered], [4999, 5000, 5001])
+        self.assertEqual(finding["case"], 2)
+        self.assertIn(b"totalCents >=", source.splitlines()[finding["line"] - 2])
+        with self.assertRaises(ValueError):
+            verify(source.replace(b">=", b">"))
+        with self.assertRaises(ValueError):
+            verify(source + b"\nsideEffect()")
+        cases[1]["expected"] = False
+        with self.assertRaises(ValueError):
+            verify(source)
+        cases.pop(1)
+        with self.assertRaises(ValueError):
+            verify(source)
+
     def test_examples_link_to_the_rules_that_matched(self):
         from examples import EXAMPLES, build
         scorer = build_site.slop_score

@@ -9,11 +9,13 @@
 [![Latest release](https://img.shields.io/github/v/release/Davmunrey/anti-slop-index?style=flat-square&label=release&labelColor=6B7078&color=474C54)](https://github.com/Davmunrey/anti-slop-index/releases/latest)
 [![License: CC BY 4.0 for the content, Apache 2.0 for the code](https://img.shields.io/badge/license-CC%20BY%204.0%20%2B%20Apache%202.0-474C54?style=flat-square&labelColor=6B7078)](#license-and-credit)
 
-**Give your coding agent a brief. Review what it changed.** Anti-Slop reports which checks ran on each file and links findings to the exact line in a pull request. Run it locally or on GitHub Actions without a model key.
+**Review the code your agent changed.** Compare two commits, check business rules against examples and trace a broken call back to its definition. Anti-Slop runs locally or on GitHub Actions. It is free and open source. No model key required.
 
 [Set up PR reviews](examples/pr-review/) · [Build a website](examples/project-guides/) · [Check a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Browse the index](https://davmunrey.github.io/anti-slop-index/directory/#index)
 
 ## See a review
+
+One deleted `=` makes customers pay for shipping on a €50 order. [Try the three totals](https://davmunrey.github.io/anti-slop-index/) or [run the check and compare two revisions](examples/pr-review/#check-free-shipping).
 
 [Read the bot’s review](https://github.com/Davmunrey/anti-slop-index/pull/93#issuecomment-7662029122). The function accepts `discount_cents` but tries to subtract `discount`.
 

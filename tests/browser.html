@@ -111,6 +111,22 @@ async function checkDraftPrivacy(review) {
 async function run(width) {
   const home = await visit('', width);
   const win = frame.contentWindow;
+  const amount = home('.totals input:checked');
+  check(amount.value === '5000', 'The shipping example should open at the threshold');
+  const bottom = home('.checkout').getBoundingClientRect().bottom;
+  for (const [id, current, proposed] of [
+    ['below', 'Fee applies', 'Fee applies'], ['above', 'Free', 'Free'], ['at', 'Free', 'Fee applies']
+  ]) {
+    home('label[for="' + id + '"]').click();
+    check(home('#' + id).checked, 'Order total did not change');
+    const shown = [...win.document.querySelectorAll('.outcome')].filter(el =>
+      win.getComputedStyle(el).visibility === 'visible');
+    check(shown.length === 1 && shown[0].classList.contains(id), 'Wrong checkout result');
+    const values = shown[0].querySelectorAll('strong');
+    check(values[0].textContent === current && values[1].textContent === proposed, 'Wrong shipping fee');
+    check(shown[0].textContent.includes('LOGIC001') === (id === 'at'), 'Wrong shipping finding');
+    check(home('.checkout').getBoundingClientRect().bottom === bottom, 'Checkout shifted the editor');
+  }
   const toggle = home('.advance');
   for (const id of ['writing', 'code', 'chat-style']) {
     home('[aria-controls="proof-' + id + '"]').click();

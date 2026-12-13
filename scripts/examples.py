@@ -1,8 +1,72 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """The examples shared by the homepage and the offline editor."""
-from html import escape
 import re
+from html import escape
+
+from common import REPO_URL, ROOT
+
+SHIPPING = "examples/pr-review/checkout/shipping.ts"
+
+
+def _shipping_check(manifest, source):
+    """Prove the checkout example and its one-character regression without running project code."""
+    from scorer import business
+
+    rule = b"totalCents >= thresholdCents"
+    inputs = [[4999, 5000], [5000, 5000], [5001, 5000]]
+    cases = [(n, c) for n, c in business.parse(manifest).get(SHIPPING, [])
+             if c["function"] == "shipsFree" and c["args"] in inputs]
+    cases.sort(key=lambda pair: pair[1]["args"])
+    if len(cases) != len(inputs) or source.count(rule) != 1:
+        raise ValueError("Check the shipping threshold and its three examples.")
+    current = {"status": "passed", "findings": []}
+    proposed = {"status": "passed", "findings": []}
+    business.apply(current, source, cases)
+    business.apply(proposed, source.replace(rule, rule.replace(b">=", b">")), cases)
+    if (current["status"] != "passed" or proposed.get("examples_checked") != len(cases)
+            or [(item["case"], item["rule"]) for item in proposed["findings"]] != [(cases[1][0], "LOGIC001")]):
+        raise ValueError("The shipping example must fail only at the threshold after the edit.")
+    return cases, proposed["findings"][0]
+
+
+def checkout():
+    """Render a keyboard and touch comparison that also works with JavaScript off."""
+    from scorer import business
+
+    cases, issue = _shipping_check((ROOT / business.MANIFEST).read_bytes(), (ROOT / SHIPPING).read_bytes())
+    controls, results = [], []
+    threshold = cases[1][1]["args"][1] // 100
+    for index, (number, case) in enumerate(cases):
+        position = ("below", "at", "above")[index]
+        total = case["args"][0]
+        failed = number == issue["case"]
+        current = case["expected"]
+        proposed = not current if failed else current
+        note = (f'<code>{issue["rule"]}</code> Keep <code>&gt;=</code> so a €{threshold} order ships free.'
+                if failed else f'Both rules agree one cent {position} the threshold.')
+        controls.append(f'<input type="radio" name="total" id="{position}" value="{total}"'
+                        f'{" checked" if failed else ""}><label for="{position}">€{total / 100:.2f}</label>')
+        results.append(f"""
+<div class="outcome {position}">
+<div>Current <code>&gt;=</code><strong>{"Free" if current else "Fee applies"}</strong></div>
+<div>Proposed <code>&gt;</code><strong>{"Free" if proposed else "Fee applies"}</strong></div>
+<p>{note}</p>
+</div>""")
+    return f"""
+<section class="checkout paper" aria-labelledby="shipping-title">
+<div class="example-source">Worked example <a href="{REPO_URL}/blob/main/{SHIPPING}#L{issue["line"]}">shipping.ts:{issue["line"]}</a></div>
+<h2 id="shipping-title">Free shipping from €{threshold}</h2>
+<p>A pull request removes the equals sign. Who pays for shipping now?</p>
+<fieldset>
+<legend>Choose an order total</legend>
+<div class="totals">{"".join(controls)}
+<div role="status" aria-atomic="true">{"".join(results)}</div>
+</div>
+</fieldset>
+<a class="reproduce" href="{REPO_URL}/tree/main/examples/pr-review/#check-free-shipping">Reproduce this check</a>
+</section>"""
+
 
 # A rule finds a trigger, not a deletion range. Each demo explicitly marks the
 # whole sentence or comment an editor would remove, including its whitespace.
