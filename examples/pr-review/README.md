@@ -101,6 +101,21 @@ Check **Changed by both with different results** first. These paths differ in co
 
 Use `--json` for both full reports and the path groups. A partial inventory leaves uncertain paths in `unknown`. Findings on either side give exit 1. An incomplete comparison takes priority and gives exit 2. A smaller finding count cannot establish which proposal meets the requirements.
 
+### Compare the same business example
+
+For two revisions of the same PR, use the same base with the previous head as the left proposal and the current head as the right. Look for an example that changed from a mismatch to a match. Check the original requirement before accepting the change.
+
+The local comparison and the Actions summary align static predictions by the one-based case number in the base commit's `anti-slop.contracts.json`. The two sides can have different sets of checks.
+
+| Result | Meaning |
+| --- | --- |
+| match | The predicted value agrees with this base example. |
+| mismatch | The predicted value disagrees. Find the corresponding `LOGIC001` location. |
+| unknown | The checker could not read or evaluate this target. |
+| not checked | The report has no explicit result for that case, for example when its target was unchanged. |
+
+Each side's JSON stores these results in `context.base_examples` when present. New expectations from a proposed manifest stay out of this table. The report omits argument values, expected values and actual values. Check the original manifest locally and run the project's own tests.
+
 ### What changed and how to check it
 
 The local comparator explains each path. The current GitHub scanner previews up to three changes in the PR comment. Open the Actions summary for the remaining paths and individual blocks of edits. Each explanation suggests a check. Only the findings and recorded check counts tell you what the verifier actually found or checked.

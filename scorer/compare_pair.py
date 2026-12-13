@@ -3,7 +3,7 @@
 """Compare two local proposals against the same immutable base."""
 import json
 
-from . import verify_compare
+from . import business, verify_compare
 
 
 def _review(base, head):
@@ -66,6 +66,8 @@ def _display(report):
           f'Right only · {len(paths["right_only"])}')
     if report["status"] == "incomplete":
         print(f'Incomplete comparison. Counts cover reviewed paths only. Unknown · {len(paths["unknown"])}')
+    for number, left, right in business.paired_results(report["left"], report["right"]):
+        print(f"Base example {number} · Left {left} · Right {right} · static prediction")
     sides = ("left",) if report["identical_heads"] else ("left", "right")
     for side in sides:
         print("Identical heads · one review" if report["identical_heads"] else side.title())

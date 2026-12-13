@@ -115,7 +115,9 @@ def apply(report, data, cases, *, origin="Business", target=None):
         source = data.decode("utf-8-sig")
     except UnicodeDecodeError:
         source = None
+    outcomes = {}
     for number, case in cases:
+        outcomes[number] = "unknown"
         try:
             if case["file"].endswith(".py"):
                 value, line, column = business_python.predict(source, case["function"], case["args"],
@@ -130,6 +132,7 @@ def apply(report, data, cases, *, origin="Business", target=None):
             continue
         report["examples_checked"] = report.get("examples_checked", 0) + 1
         difference = _difference(value, case["expected"])
+        outcomes[number] = "mismatch" if difference else "match"
         if not difference:
             continue
         finding = {"rule": "LOGIC001", "name": "business-example", "line": line, "column": column,
@@ -143,3 +146,25 @@ def apply(report, data, cases, *, origin="Business", target=None):
         report["findings"].append(finding)
         if report["status"] == "passed":
             report["status"] = "findings"
+    return outcomes
+
+
+def base_results(context):
+    """Only explicit outcomes can populate a comparison. Counts never imply a match."""
+    rows = context.get("base_examples", [])
+    if not isinstance(rows, list) or len(rows) > 64:
+        raise ValueError
+    results = {}
+    for row in rows:
+        number, result = row["case"], row["result"]
+        if (type(number) is not int or not 1 <= number <= 64 or number in results
+                or result not in ("match", "mismatch", "unknown")):
+            raise ValueError
+        results[number] = result
+    return results
+
+
+def paired_results(left, right):
+    a, b = [base_results(side.get("context", {})) for side in (left, right)]
+    return [(number, a.get(number, "not checked"), b.get(number, "not checked"))
+            for number in sorted(a.keys() | b.keys())]

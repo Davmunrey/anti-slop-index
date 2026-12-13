@@ -140,3 +140,19 @@ class ComparePair(unittest.TestCase):
         self.assertIn("Cannot read", text)
         self.assertEqual(self.cli(2, against="bad")["status"], "incomplete")
         self.assertIn("Cannot resolve", self.cli(2, against="bad", plain=True))
+
+    def test_compare_explicit_base_predictions_across_proposals(self):
+        cases = [
+            {"file": "order.py", "function": "fee", "args": [n], "expected": n - 1}
+            for n in (17411, 27411)
+        ]
+        for oid in (BASE, LEFT, RIGHT):
+            self.put(oid, "anti-slop.contracts.json", json.dumps({"version": 1, "cases": cases}))
+        self.put(LEFT, "order.py", "def fee(n):\n    return n + 1\n")
+        self.put(RIGHT, "order.py", "def fee(n):\n    return n - 1\n")
+        text = self.cli(1, plain=True)
+        self.assertIn("Base example 2 · Left mismatch · Right match · static prediction", text)
+        self.assertNotIn("17411", text)
+        self.put(RIGHT, "order.py", "def fee(n):\n    return str(n)\n")
+        self.assertIn("Left mismatch · Right unknown", self.cli(2, plain=True))
+        self.assertIn("Left mismatch · Right not checked", self.cli(1, against="base", plain=True))

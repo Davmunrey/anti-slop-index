@@ -241,3 +241,20 @@ class PullRequestContext(unittest.TestCase):
         self.assertTrue(result["limited"])
         text = list(pr_comment._context_rows({"context": result, "files": files}))
         self.assertIn("could not parse 2 file versions", "\n".join(text))
+
+    def test_expose_only_explicit_base_outcomes(self):
+        from scorer import pr_comment
+        second = dict(CASE, args=[0, 0], expected=0)
+        third = dict(CASE, file="missing.py")
+        base = {MANIFEST: policy(CASE, third, second), PATH: OLD, "missing.py": OLD}
+        head = {MANIFEST: policy(second, dict(CASE, expected=1100)), PATH: BAD}
+        result, files = run(base, head, PATH, MANIFEST, "missing.py")
+        self.assertIn("error", result)
+        self.assertEqual(result["base_examples"], [
+            dict(case=1, result="mismatch"), dict(case=2, result="unknown"), dict(case=3, result="match")])
+        result["assertions"] = 1
+        text = " ".join(pr_comment._context_rows(dict(context=result, files=files)))
+        self.assertIn("mismatch 1 · unknown 2 · match 3", text)
+        self.assertIn("1 assertion compared before and after", text)
+        self.assertNotIn("1100", text)
+        self.assertNotIn("total", text)
