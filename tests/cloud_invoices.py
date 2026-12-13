@@ -58,23 +58,24 @@ def check():
         "clean": SOURCE,
         "equivalent": SOURCE.replace("net >= threshold", "not (net < threshold)"),
     }
-    cases, faults = zip(*orders())
+    samples = list(orders())
     counts = dict.fromkeys(variants, 0)
-    for start in range(0, len(cases), 64):
-        batch = cases[start:start + 64]
-        data = json.dumps(dict(version=1, cases=batch)).encode()
+    for start in range(0, len(samples), 64):
+        batch = samples[start:start + 64]
+        data = json.dumps(dict(version=1, cases=[case for case, _ in batch])).encode()
         contract = business.parse(data)["invoice.py"]
         for name, source in variants.items():
             report = dict(status="passed", findings=[])
             results = business.apply(report, source.encode(), contract)
-            expected = {i: "mismatch" if name in faults[start + i - 1] else "match" for i, _ in contract}
+            expected = {i: "mismatch" if name in faults else "match"
+                        for i, (_, faults) in enumerate(batch, 1)}
             hits = [(i, "LOGIC001") for i, outcome in expected.items() if outcome == "mismatch"]
             if (results != expected or report.get("examples_checked") != len(batch)
                     or report["status"] != ("findings" if hits else "passed")
                     or [(f["case"], f["rule"]) for f in report["findings"]] != hits):
                 raise ValueError(f"Unexpected invoice results for {name} in batch starting at {start}.")
             counts[name] += len(hits)
-    return dict(orders=len(cases), predictions=len(cases) * len(variants), findings=counts)
+    return dict(orders=len(samples), predictions=len(samples) * len(variants), findings=counts)
 
 
 if __name__ == "__main__":
