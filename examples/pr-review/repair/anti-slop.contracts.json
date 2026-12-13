@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "cases": [
+    {"file": "export.ts", "function": "canExport", "args": [99, false], "expected": true},
+    {"file": "export.ts", "function": "canExport", "args": [100, false], "expected": true},
+    {"file": "export.ts", "function": "canExport", "args": [101, false], "expected": false},
+    {"file": "export.ts", "function": "canExport", "args": [120, true], "expected": true}
+  ]
+}
