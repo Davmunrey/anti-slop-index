@@ -19,19 +19,23 @@ The browser reads UTF-8 comparison JSON up to 2 MiB. Keep each side within 512 f
 
 The host serves HTML, JavaScript and CSS. Opening a local report sends no report data to the host. There is no sign-in, storage, analytics script or API in this viewer. A host may log ordinary page requests. For saved history, roles and decisions, run the [team console](../console/) separately.
 
-## Preview with AWS Amplify
+## Host the viewer with AWS
 
 Download the review ZIP and SHA256SUMS from the same [release](https://github.com/Davmunrey/anti-slop-index/releases/latest). Verify the ZIP digest. Extract and open `index.html` to try it offline. The archive has exactly three files at its root. Keep customer reports, credentials and database files out of the archive.
 
-For [Amplify Hosting manual deployments](https://docs.aws.amazon.com/amplify/hosting/userguide/manual-deploys.html), choose the ZIP directly. For the [Amplify CLI](https://docs.aws.amazon.com/cli/latest/reference/amplifygen3/deploy.html), check the AWS account, region, permissions and pricing first. In a clean directory, use the reviewed ZIP with an approved app name. This command can create an app and IAM roles if the name is new.
+For [Amplify Hosting manual deployments](https://docs.aws.amazon.com/amplify/hosting/userguide/manual-deploys.html), choose the ZIP directly. To create a separate public host from code, review the [CloudFormation stack](../../infra/amplify/). Its [Amplify Hosting charges](https://aws.amazon.com/amplify/amplifyhosting/) depend on usage. It creates no team backend.
+
+### Separate option for Amplify Gen 3
+
+[Amplify plans](https://aws.amazon.com/amplify/pricing/) apply to this option. Use it only with an account and plan you intend to use for Gen 3. For the [Amplify CLI](https://docs.aws.amazon.com/cli/latest/reference/amplifygen3/deploy.html), check the AWS account, region, permissions and pricing first. In a clean directory, use the reviewed ZIP with an approved app name. This command can create an app and IAM roles if the name is new.
 
 ```sh
-aws amplifygen3 deploy --app anti-slop-review --env preview --prebuilt anti-slop-review-0.13.0.zip
+aws amplifygen3 deploy --app anti-slop-review --env preview --prebuilt anti-slop-review-0.13.1.zip
 ```
 
 ## Deploy from GitHub
 
-For a dedicated viewer, use a trusted branch with reviewed changes. Check the [hosting plan](https://aws.amazon.com/amplify/pricing/) and limit GitHub access to the repository you intend to deploy. Leave pull request previews and automatic branch creation off. Build jobs run code from the selected branch. Keep deployment credentials and team or model keys out of the build.
+For a dedicated viewer, use a trusted branch with reviewed changes. Check the [hosting charges](https://aws.amazon.com/amplify/amplifyhosting/) and limit GitHub access to the repository you intend to deploy. Leave pull request previews and automatic branch creation off. Build jobs run code from the selected branch. Keep deployment credentials and team or model keys out of the build.
 
 1. Connect the repository and branch in Amplify Hosting. Select the repository root and a build image with Python 3.9 or newer.
 2. Use [amplify.yml](amplify.yml) for the [build settings](https://docs.aws.amazon.com/amplify/hosting/userguide/build-settings.html). Paste the file in the console or copy it to the root of your deployment branch. Check for an existing configuration before replacing anything. Run `python3 -I -S scripts/build_amplify.py` in a clean checkout to try the build locally. It creates `review-public` and stops if that directory exists.

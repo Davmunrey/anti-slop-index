@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "anti-slop-index"
-version = "0.13.0"
+version = "0.13.1"
 description = "Install project instructions for web and code work, verify source files and review AI drafts."
 requires-python = ">=3.9"
 license = { text = "Apache-2.0" }

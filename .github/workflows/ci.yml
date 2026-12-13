@@ -108,6 +108,12 @@ jobs:
           node tests/browser_coverage.cjs
           node tests/console_browser.cjs
           node tests/amplify_browser.cjs
+      - name: Check the offline viewer under load
+        timeout-minutes: 3
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/ui/node_modules"
+          export CHROMIUM="$(command -v google-chrome)"
+          node tests/viewer_stress.cjs
 
   browser:
     name: Site in ${{ matrix.browser }}
@@ -290,6 +296,11 @@ jobs:
           assert "threshold" in change["check"]
           PY
           test -z "$(git diff --name-only HEAD)"
+      - name: Exercise local bursts, isolated teams and large comparisons
+        timeout-minutes: 4
+        run: |
+          python3 -I tests/console_stress.py
+          python3 -I tests/compare_stress.py
       - name: Pack and run the npx launcher offline
         run: node tests/test_npx.cjs
       - name: Smoke test the self-hosted console
@@ -302,6 +313,13 @@ jobs:
           key="$(docker compose run --rm -T console init 'Console smoke')"
           [[ "$key" =~ ^asi_[[:alnum:]_-]{43}$ ]]
           docker compose up -d --wait --wait-timeout 60
+          docker inspect --format '{{json .HostConfig}}' "$(docker compose ps -q console)" |
+            python3 -c 'import json, sys
+          config = json.load(sys.stdin)
+          assert config["NanoCpus"] == 10**9
+          assert config["Memory"] == 512 * 1024**2
+          assert config["PidsLimit"] == 64 and config["ReadonlyRootfs"]
+          assert config["LogConfig"]["Type"] == "local"'
           url=http://127.0.0.1:8787
           for path in /health / /console.css /console.js /mark.svg; do
             curl -fsS --noproxy '*' --max-time 5 "$url$path" -o /dev/null

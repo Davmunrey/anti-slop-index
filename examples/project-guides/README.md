@@ -5,7 +5,7 @@ Use the [website guide](../../scorer/website.md) for a build or redesign. Use th
 Install the commands with [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uv tool install git+https://github.com/Davmunrey/anti-slop-index@v0.13.0
+uv tool install git+https://github.com/Davmunrey/anti-slop-index@v0.13.1
 slop-web show
 slop-code show
 ```

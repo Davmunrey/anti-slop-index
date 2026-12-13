@@ -15,16 +15,16 @@
 
 [Compare two PRs](examples/pr-review/#compare-by-pr-number-in-github-actions) · [Use your own model or server](examples/pr-review/models.md) · [Review inside OpenCode](examples/opencode/)
 
-[Open a local PR report](https://davmunrey.github.io/anti-slop-index/reports/) · [Explore known misses](examples/maintenance/) · [Daily advisories and bugs](https://github.com/Davmunrey/anti-slop-index/actions/workflows/maintenance.yml) · [First contribution](CONTRIBUTING.md#pick-a-first-contribution)
+[Open a local PR report](https://davmunrey.github.io/anti-slop-index/reports/) · [Explore known misses](examples/maintenance/) · [Daily advisories and bugs](https://github.com/Davmunrey/anti-slop-index/actions/workflows/maintenance.yml) · [Load tests](tests/performance.md) · [First contribution](CONTRIBUTING.md#pick-a-first-contribution)
 
 ## Review with your team
 
-[Try the console](https://davmunrey.github.io/anti-slop-index/console/) · [Homebrew](examples/console/#install-with-homebrew) · [Download ZIP](https://github.com/Davmunrey/anti-slop-index/archive/refs/heads/main.zip) · [Run with Python](examples/console/) · [Docker Compose](examples/console/container.md)
+[Try the console](https://davmunrey.github.io/anti-slop-index/console/) · [Homebrew](examples/console/#install-with-homebrew) · [Download ZIP](https://github.com/Davmunrey/anti-slop-index/archive/refs/heads/main.zip) · [Run with Python](examples/console/) · [Docker Compose](examples/console/container.md) · [Host the viewer with CloudFormation](infra/amplify/)
 
 With Node 18+, Git and Python 3.9+, run the console from GitHub in a trusted directory.
 
 ```sh
-npx --yes github:Davmunrey/anti-slop-index#v0.13.0 start
+npx --yes github:Davmunrey/anti-slop-index#v0.13.1 start
 ```
 
 Or run `python3 -m scorer.console start` from the extracted folder. Save the owner key and open [your local console](http://127.0.0.1:8787). Compare proposals, record decisions and track recurring findings. Give each team separate access keys and a retention period. The demo uses a sample history. Your server starts empty.
@@ -56,8 +56,8 @@ The [GitHub workflow](examples/pr-review/) reviews each push, including drafts a
 Run one or both commands in your project with [uv](https://docs.astral.sh/uv/). Each adds a distinct section to `AGENTS.md`. Replace `init` with `show` to preview it first.
 
 ```sh
-uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.13.0 slop-web init
-uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.13.0 slop-code init
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.13.1 slop-web init
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.13.1 slop-code init
 ```
 
 [Claude Code, Copilot and local verification](examples/project-guides/) · [Read the website brief](scorer/website.md) · [Read the code brief](scorer/coding.md)
@@ -89,12 +89,12 @@ In [the archived runs](evals/results/2026-12-09-haiku-opus/), a dashboard scored
 Run the scorer locally or [try a draft in your browser](https://davmunrey.github.io/anti-slop-index/review/#demo-writing). The editor reviews writing in 33 languages and lets you share scores without sharing the draft.
 
 ```sh
-uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.13.0 slop-score README.md
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.13.1 slop-score README.md
 ```
 
 [Two READMEs score zero. Which one would you use?](examples/readme-review/) · [Check changed lines on pull requests](examples/readme-review/readme-review.yml)
 
-To work offline, download [the standalone HTML file](https://github.com/Davmunrey/anti-slop-index/releases/download/v0.13.0/anti-slop-editor-0.13.0.html) and open it in your browser. The editor runs without a server or API key.
+To work offline, download [the standalone HTML file](https://github.com/Davmunrey/anti-slop-index/releases/download/v0.13.1/anti-slop-editor-0.13.1.html) and open it in your browser. The editor runs without a server or API key.
 
 [The index](#the-index) · [Use the skills](#use-the-skills) · [Score your work](#score-your-work) · [Does it work](#does-it-work) · [Why an index](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
 
