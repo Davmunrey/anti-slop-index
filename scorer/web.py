@@ -97,7 +97,7 @@ def run(prog: str, topic: str, argv: list[str] | None) -> int:
     if prog == "slop-code":
         commands.add_parser("cases", help="Explore rule examples, missed bugs and controls offline.")
         commands.add_parser("advisories", help="Preview public tool versions or check published advisories.")
-        commands.add_parser("repair", help="Propose and recheck a boundary fix without changing files.")
+        commands.add_parser("repair", help="Preview a boundary fix or apply a reviewed edit by its hash.")
         commands.add_parser("verify", help="Check files with slop-code verify [--json] FILE ...")
         commands.add_parser("advise", help="Preview optional model advice with --list-providers or --provider.")
         commands.add_parser("compare", help="Review two local commits with --base REV --head REV.")
