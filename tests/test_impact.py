@@ -211,12 +211,50 @@ class Impact(unittest.TestCase):
         with patch.object(impact, "MAX_REFERENCES", 1):
             self.assertEqual(list(impact._javascript("a.cjs", "require('./x.js');" * 2, {"x.js"})), [(1, None)])
 
+    def test_literal_commonjs_member_reads_preserve_line_and_target(self):
+        source = "const fee = require('./rate').fee;\nconst quote = require('pricing').default;"
+        link = ("sdk", "cost.cjs")
+        self.assertEqual(list(impact._javascript("app.cjs", source, {"rate.js"}, links={"pricing": link})),
+                         [(1, "rate.js"), (2, link)])
+        self.put("rate.js", "exports.fee = 10;", (HEAD,))
+        self.put("cart.js", "const fee = require('./rate') . fee;")
+        graph = self.cli()["impact"]
+        self.assertEqual(graph["traces"], [[{"file": "rate.js"}, {"file": "cart.js", "line": 1}]])
+        self.assertFalse(graph["limited"])
+        for suffix in ("[key];", "?.fee;", ".fee();", ".fee.tax;", ".require;", r".f\u0065e;",
+                       ".createRequire;", ".fee; function require() {}", ".fee; require(other);"):
+            with self.subTest(suffix=suffix):
+                body = "const fee = require('./rate')" + suffix
+                self.assertEqual(list(impact._javascript("app.js", body, {"rate.js"})), [(1, None)])
+
+    def test_member_reads_must_end_before_another_expression(self):
+        body = "const fee = require('./rate').fee"
+        for suffix in ("", " \n", ";", "\n ;", ";\nrun();"):
+            with self.subTest(suffix=suffix):
+                refs = impact._javascript("app.cjs", body + suffix, {"rate.js"})
+                self.assertEqual(list(refs), [(1, "rate.js")])
+        for suffix in ("\n();", " /*a*/ ();", "\n.tax;", "\n[x];", " // note\n?.();", "\n`tag`;"):
+            with self.subTest(suffix=suffix):
+                self.assertEqual(list(impact._javascript("app.cjs", body + suffix, {"rate.js"})), [(1, None)])
+
+    def test_node_loader_factories_leave_a_gap(self):
+        for package in ("node:module", "module"):
+            with self.subTest(package=package):
+                member = f"const m = require('{package}').Module; m.createRequire(__filename)('./missed.js');"
+                self.assertEqual(list(impact._javascript("app.cjs", member, {})), [(1, None)])
+                nested = ("const fee = require('./rate');\nfunction run() { "
+                          f"const {{createRequire}} = require('{package}'); "
+                          "return createRequire(__filename)('./missed.js'); }")
+                self.assertEqual(list(impact._javascript("app.cjs", nested, {"rate.js"})), [(2, None)])
+
     def test_tail_checks_are_conservative_without_a_parser(self):
         body = "const label = 'Partial import graph';"
         with patch.dict(os.environ, ANTI_SLOP_AST=""):
             self.assertEqual(list(impact._javascript("a.js", body, {})), [(1, None)])
         with patch.dict(os.environ, ANTI_SLOP_AST="1"), patch.dict(sys.modules, ast_grep_py=None):
             self.assertEqual(list(impact._javascript("a.js", body, {})), [(1, None)])
+            lazy = "require('./rate.js'); function run() { return require('external'); }"
+            self.assertEqual(list(impact._javascript("a.cjs", lazy, {"rate.js"})), [(1, None)])
 
     def test_unresolved_loaders_remain_visible_after_the_prefix(self):
         for body in [
@@ -238,6 +276,30 @@ class Impact(unittest.TestCase):
 
 if os.environ.get("ANTI_SLOP_AST") == "1":
     class ParsedImportContext(unittest.TestCase):
+        def test_late_external_loads_do_not_hide_a_local_edge(self):
+            prefix = "const fee = require('./rate.js');\n"
+            paths = {"rate.js"}
+            body = prefix + "async function run() { const {chromium} = require('playwright-core'); }"
+            self.assertEqual(list(impact._javascript("app.cjs", body, paths)), [(1, "rate.js")])
+            for package in ("node:util", "playwright-core", "@shop/price", "external/subpath"):
+                with self.subTest(package=package):
+                    body = prefix + f"function run() {{ return require('{package}'); }}"
+                    self.assertEqual(list(impact._javascript("app.cjs", body, paths)), [(1, "rate.js")])
+                    links = {package: ("sdk", "cost.cjs")}
+                    self.assertEqual(list(impact._javascript("app.cjs", body, paths, links=links)), [(2, None)])
+            for code in ("require('./rate.js')", "require(name)", "require('ext' + suffix)",
+                         "require('ext', options)", r"require('e\u0078t')", "module.require('ext')",
+                         "function run(require) { return require('ext'); }", "require('ext'); const require = loader;",
+                         r"require('ext'); function requ\u0069re() {}", "require('ext'); require(name)",
+                         "with (scope) { require('ext'); }", "require('node:module').createRequire(file)('./rate')",
+                         "require('ext'); function ("):
+                with self.subTest(code=code):
+                    source = prefix + "run(); " + code
+                    self.assertEqual(list(impact._javascript("app.js", source, paths)), [(2, None)])
+            with patch.object(impact, "MAX_TAIL_MATCHES", 1):
+                body = prefix + "run(); require('a'); require('b');"
+                self.assertEqual(list(impact._javascript("app.js", body, paths)), [(2, None)])
+
         def test_ignore_only_confirmed_non_imports(self):
             for path, body in [
                 ("a.js", "const label = '🚲 Partial import graph'; // require(module)"),
@@ -264,3 +326,12 @@ if os.environ.get("ANTI_SLOP_AST") == "1":
             with patch.object(impact, "MAX_TAIL_MATCHES", 1):
                 source = "let labels = ['import', 'import'];"
                 self.assertEqual(list(impact._javascript("a.js", source, {})), [(1, None)])
+
+        def test_loader_budget_preserves_previous_string_checks(self):
+            count = impact.MAX_TAIL_MATCHES
+            prefix = "require('./rate.js');\n" * count
+            text = prefix + "const doc = 'require';\n"
+            refs = impact._javascript("app.cjs", text, {"rate.js"})
+            self.assertEqual(list(refs), [(line, "rate.js") for line in range(1, count + 1)])
+            unsafe = text + "require(other);"
+            self.assertEqual(list(impact._javascript("app.cjs", unsafe, {"rate.js"})), [(count + 1, None)])

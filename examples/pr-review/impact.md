@@ -40,7 +40,11 @@ Python supports static imports relative to the package, repository root or `src/
 
 In `.cjs`, `.js`, `.cts` and `.ts` files, the scan also reads an opening block of literal CommonJS calls such as `require('./setup.js')`, `const cart = require('./cart.cjs')` and `const {fee: price} = require('./price')`. Use explicit extensions. A later reference that might redefine `require` can leave the entire block unresolved. The reader accepts the usual `require.main` check.
 
+The opening block can read one property, as in `const fee = require('./price.js').fee`. End the read with a semicolon or the end of the file. A newline or comment can precede a method call. The scan records the module without checking whether the property exists.
+
 With the optional `ast-grep-py` parser installed and `ANTI_SLOP_AST=1`, the scan can distinguish a label like `'Partial import graph'` from a later import. It checks ordinary strings, comments, object keys and local exports. Without a usable syntax tree or with more than 256 candidate matches in a file, similar text can still leave a gap. Template literals, regular expressions and computed paths can also leave gaps. The parser never adds paths to the graph.
+
+After an opening CommonJS block the parser can also recognize a later direct call such as `require('node:fs')` inside a function. A literal external package without a repository link leaves the earlier imports intact. Later local imports, linked packages and unknown targets still need review. The scan leaves gaps for property reads and later calls on `module` or `node:module`, which can create new loaders.
 
 Aliases from build configuration, installed packages, computed imports and runtime conditions need manual checks. Even a graph without a limit warning can miss dependencies. The paths in the output may identify internal files. Inspect them before sharing.
 
