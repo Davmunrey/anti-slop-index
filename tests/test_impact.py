@@ -4,6 +4,8 @@
 import hashlib
 import io
 import json
+import os
+import sys
 import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
@@ -208,3 +210,57 @@ class Impact(unittest.TestCase):
         self.assertEqual(list(impact._javascript("a.cjs", late, {"x.js"})), [(1, "x.js"), (2, None)])
         with patch.object(impact, "MAX_REFERENCES", 1):
             self.assertEqual(list(impact._javascript("a.cjs", "require('./x.js');" * 2, {"x.js"})), [(1, None)])
+
+    def test_tail_checks_are_conservative_without_a_parser(self):
+        body = "const label = 'Partial import graph';"
+        with patch.dict(os.environ, ANTI_SLOP_AST=""):
+            self.assertEqual(list(impact._javascript("a.js", body, {})), [(1, None)])
+        with patch.dict(os.environ, ANTI_SLOP_AST="1"), patch.dict(sys.modules, ast_grep_py=None):
+            self.assertEqual(list(impact._javascript("a.js", body, {})), [(1, None)])
+
+    def test_unresolved_loaders_remain_visible_after_the_prefix(self):
+        for body in [
+            "import(name);", "import './x.js';", "export{fee} from './x.js';",
+            "export /* label */ {fee} from './x.js';", "require /* note */ (name);",
+            "module.require(name);", "module['require'](name);", "const load = require;",
+            "module[('require')](name);", "const obj = {['require']: load};",
+            r"requ\u0069re(name);", r"\u{72}equire('./x.js');",
+            "const s = `input ${import(name)}`;", "const s = `input ${require(name)}`;",
+            "const re = /'import'/;", "const text = 'import'; function (",
+        ]:
+            with self.subTest(body=body):
+                source = "const n = 1; // label\n" + body
+                self.assertEqual(list(impact._javascript("a.js", source, {"x.js"})), [(1, None)])
+        for space in ("", " /* comment */ "):
+            source = "let x = 1; export type" + space + "{T} from './x';"
+            self.assertEqual(list(impact._javascript("a.ts", source, {"x.ts"})), [(1, None)])
+
+
+if os.environ.get("ANTI_SLOP_AST") == "1":
+    class ParsedImportContext(unittest.TestCase):
+        def test_ignore_only_confirmed_non_imports(self):
+            for path, body in [
+                ("a.js", "const label = '🚲 Partial import graph'; // require(module)"),
+                ("a.ts", "const fee: number = 5; export {fee as price};"),
+                ("a.tsx", "const view = <span title='import' />; export {view};"),
+                ("a.cjs", "const labels = {import: 'Import', require: 'Read'};"),
+                ("a.js", "run(); /* import './x.js'; */"),
+            ]:
+                with self.subTest(path=path, body=body):
+                    self.assertEqual(list(impact._javascript(path, body, {"x.js"})), [])
+
+        def test_preserve_edges_before_text_and_ambiguity_after_it(self):
+            prefix = "/* 🚲 */\nconst {fee} = require('./x.js');\n"
+            data = r"const label = 'Cafe\u0301 import'; // require(name)" + "\n"
+            paths = {"x.js"}
+            self.assertEqual(list(impact._javascript("a.js", prefix + data, paths)), [(2, "x.js")])
+            late = prefix + data + "import(another);"
+            self.assertEqual(list(impact._javascript("a.js", late, paths)), [(2, "x.js"), (3, None)])
+            for code in ("require('./x.js');", "module['require'](name);", r"function requ\u0069re() {}"):
+                with self.subTest(code=code):
+                    self.assertEqual(list(impact._javascript("a.cjs", prefix + data + code, paths)), [(3, None)])
+
+        def test_many_candidate_tokens_keep_the_original_warning(self):
+            with patch.object(impact, "MAX_TAIL_MATCHES", 1):
+                source = "let labels = ['import', 'import'];"
+                self.assertEqual(list(impact._javascript("a.js", source, {})), [(1, None)])
