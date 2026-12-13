@@ -68,8 +68,9 @@ class ComparePair(unittest.TestCase):
             "right_only": ["b.json"], "unknown": []})
         self.assertEqual((result["status"], result["limited"], result["base"]), ("limited", True, BASE))
         self.assertEqual((result["left"]["base"], result["right"]["base"]), (BASE, BASE))
-        # All original bytes needed for the diff are already in the review cache.
-        self.assertEqual(len(self.reads), len(self.trees[LEFT]) + len(self.trees[RIGHT]))
+        # Each review owns its own verified bytes, shared only across paths on that side.
+        expected = [oid for side in (LEFT, RIGHT) for oid in {row["sha"] for row in self.trees[side].values()}]
+        self.assertCountEqual(self.reads, expected)
         text = self.cli(0, plain=True)
         self.assertNotIn("new\nfile", text)
         self.assertLess(text.index('"new\\nfile.json"'), text.index("Local comparison"))

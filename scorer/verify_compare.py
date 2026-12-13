@@ -75,13 +75,14 @@ class _Objects:
         size = self.sizes.get(oid)
         if size is None or size > min(self.remaining, verify.LIMIT):
             raise ValueError
+        # Charge each changed path, even when we can reuse its verified bytes.
         self.remaining -= size
+        if oid in self.context:
+            return self.context[oid]
         data = _git("cat-file", "blob", oid).encode("utf-8", "surrogateescape")
         digest = hashlib.new("sha1", b"blob %d\0" % size + data, usedforsecurity=False)
         if len(data) != size or digest.hexdigest() != oid:
             raise ValueError
-        # A later example or caller check can request the same verified bytes.
-        # Keep the primary review budget per path, even for identical copies.
         if size <= pr_tree.MAX_BLOB_BYTES:
             self.context[oid] = data
         return data
