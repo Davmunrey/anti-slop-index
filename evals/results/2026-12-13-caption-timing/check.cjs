@@ -6,13 +6,20 @@ const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const grades = require('./grades.json');
+const blind = require('./grades.json');
+const correction = require('./correction.json');
 const groups = require('./groups.json');
 const lengths = {'notes-teaser':15000, 'hash-explainer':20000, 'podcast-open':10000};
-const traces = process.argv[2];
+const inputs = process.argv.slice(2);
+const traces = inputs.find(arg=>arg !== '--blind');
+const grades = inputs.includes('--blind') ? blind : {...blind, ...correction};
 const names = Object.keys(lengths).flatMap(prompt =>
   Array.from({length:6}, (_, i) => prompt + '.0' + (i+1)));
-assert.deepEqual(Object.keys(grades).sort(), [...names].sort());
+assert.deepEqual(Object.keys(blind).sort(), [...names].sort());
+assert.deepEqual(Object.keys(correction), ['podcast-open.06']);
+for (const [name, grade] of Object.entries(correction)) {
+  assert.equal(grade.sha256, blind[name].sha256, name);
+}
 assert.deepEqual(Object.keys(groups).sort(), [...names].sort());
 
 for (const name of names) {
@@ -22,6 +29,7 @@ for (const name of names) {
   const duration = lengths[name.split('.')[0]];
   if (traces) {
     const trace = JSON.parse(fs.readFileSync(path.join(traces, name+'.json'), 'utf8'));
+    assert.equal(trace.sha256, film.sha256, name + ' render source');
     assert.deepEqual(trace.errors, [], name);
     assert.equal(trace.duration * 1000, duration, name);
     assert.equal(trace.rows.at(-1)[0], duration + 3000, name);

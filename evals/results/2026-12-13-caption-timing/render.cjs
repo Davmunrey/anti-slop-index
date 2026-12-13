@@ -3,6 +3,7 @@
 // Run only on reviewed films in a disposable environment. The recorder is a timing aid.
 'use strict';
 const fs = require('node:fs');
+const {createHash} = require('node:crypto');
 const path = require('node:path');
 const {chromium} = require('playwright-core');
 
@@ -102,6 +103,8 @@ async function render(browser, out, file) {
   const stem = path.basename(file).replace(/\.html(?:\.txt)?$/, '');
   const duration = lengths[stem.split('.')[0]];
   if (!duration) throw new Error('Unrecognized film name');
+  const html = fs.readFileSync(file);
+  const sha256 = createHash('sha256').update(html).digest('hex');
   const target = path.join(out, stem);
   fs.mkdirSync(target, {recursive:true});
   const context = await browser.newContext({offline:true, serviceWorkers:'block', viewport:{width:1280,height:720}});
@@ -120,7 +123,7 @@ async function render(browser, out, file) {
     const url = 'https://film.invalid/';
     await context.route('**/*', route => {
       if (route.request().url() !== url || !route.request().isNavigationRequest()) return route.abort();
-      return route.fulfill({contentType:'text/html; charset=utf-8', body:fs.readFileSync(file),
+      return route.fulfill({contentType:'text/html; charset=utf-8', body:html,
         headers:{'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; base-uri 'none'; form-action 'none'"}});
     });
     await film.goto(url);
@@ -133,7 +136,7 @@ async function render(browser, out, file) {
     }
     const image = await board.evaluate(()=>window.image());
     fs.writeFileSync(target+'.jpg',Buffer.from(image,'base64'));
-    fs.writeFileSync(target+'.json',JSON.stringify({duration,version:browser.version(),changes,errors,rows}));
+    fs.writeFileSync(target+'.json',JSON.stringify({sha256,duration,version:browser.version(),changes,errors,rows}));
     console.log(stem, 'last observed change (ms)', changes.at(-1), errors);
   } finally {
     await context.close();

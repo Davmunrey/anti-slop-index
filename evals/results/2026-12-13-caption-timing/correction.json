@@ -1,0 +1,26 @@
+{
+  "podcast-open.06": {
+    "sha256": "f63fa299011c5e01f3be579dc295c57cdfdf1a26a34151aa75aa8759073bc977",
+    "autoplay": true,
+    "loop": false,
+    "last_change_ms": 10000,
+    "essential": true,
+    "A": true,
+    "K": true,
+    "margin_ms": 1030,
+    "weakest": "A PODCAST ABOUT GROWING VEGETABLES ON CITY BALCONIES",
+    "note": "Correction after decoding. The archived film reveals the whole line by 5970 ms. No leaf or tower crosses it in the final render. The earlier capture predates the completed file.",
+    "cues_ms": [
+      [
+        5160,
+        10000,
+        "Window Box"
+      ],
+      [
+        5970,
+        10000,
+        "A PODCAST ABOUT GROWING VEGETABLES ON CITY BALCONIES"
+      ]
+    ]
+  }
+}
