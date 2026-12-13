@@ -1,0 +1,65 @@
+<section id="playground" aria-labelledby="lab-title" hidden>
+  <div class="lab-heading">
+    <h2 id="lab-title">Can two people book the same seat?</h2>
+    <a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/booking/">Run locally</a>
+  </div>
+  <div class="lab">
+    <div class="ide">
+      <div class="lab-bar">
+        <span class="filename"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 4 1 10l5 6m8-12 5 6-5 6M12 2 8 18"/></svg>booking.py</span>
+        <button id="apply-rule" type="button">Apply fix</button>
+      </div>
+      <div class="lab-source" role="group" aria-label="Python diff">
+        <div><i>1</i><b>def</b> <em>reserve</em>(sold, held):</div>
+        <div class="removed"><i>−</i>    <b>if</b> sold or held:</div>
+        <div class="added"><i>+</i>    <b>if</b> <select aria-label="Proposed Python condition" id="condition"></select>:</div>
+        <div><i>3</i>        <b>return</b> <strong>409</strong></div>
+        <div><i>4</i>    <b>return</b> <strong>201</strong></div>
+      </div>
+      <div class="lab-tools" role="group" aria-label="Review output">
+        <button type="button" id="show-terminal">Terminal</button>
+        <button type="button" id="show-cases">Tests <span id="case-count"></span></button>
+        <button type="button" id="run-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1v10l9-5z"/></svg> Run checks</button>
+      </div>
+      <div class="lab-result">
+        <div id="lab-terminal">
+          <div class="api-trace" id="request"></div>
+          <div id="response"></div>
+          <div id="diagnostic" role="status"></div>
+          <form id="lab-form">
+            <label for="lab-input">$</label>
+            <input id="lab-input" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"
+              aria-label="Demo command. Try seat A1, check, fix, reset or help" placeholder="seat A1, check, fix, help">
+            <button type="submit" aria-label="Run demo command">↵</button>
+          </form>
+        </div>
+        <table id="lab-tests" hidden>
+          <thead><tr><th>Seat state</th><th>Expected</th><th>Actual</th><th>Test</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="cinema">
+      <div class="lab-bar">
+        <span class="preview-title">Seat preview</span>
+        <div role="group" aria-label="Preview revision" class="view-switch">
+          <button type="button" id="base-view">Base</button>
+          <button type="button" id="change-view">Change</button>
+        </div>
+      </div>
+      <div class="booking-body">
+        <div class="cinema-title"><span>Screen 01</span><strong id="open-count"></strong></div>
+        <div class="screen" aria-hidden="true"><svg viewBox="0 0 360 28" fill="none" preserveAspectRatio="none"><path d="M2 22 Q180 -12 358 22" stroke="currentColor" stroke-width="3"/></svg></div>
+        <div id="seats" role="group" aria-label="Select a seat to inspect the reservation"></div>
+        <div class="seat-key"><span>Free</span><span class="blocked">Blocked</span><span class="conflict">Double booking risk</span></div>
+      </div>
+      <div class="seat-note" role="status" aria-atomic="true">
+        <strong id="seat-result"></strong><p id="seat-info"></p>
+      </div>
+    </div>
+  </div>
+  <div class="lab-caption">
+    <span>Pick a seat or edit the condition. This demo replays Anti-Slop checks computed at build time. No live bookings.</span>
+    <a id="download-booking" href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/booking/pair.json" download="pair.json">Download original case</a>
+  </div>
+</section>

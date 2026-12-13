@@ -582,11 +582,249 @@ $('paths').onchange = () => select($('paths').selectedIndex);
 $('prev').onclick = () => select(current - 1);
 $('next').onclick = () => select(current + 1);
 window.addEventListener('dragover',event => event.preventDefault());
-window.addEventListener('drop',event => {
-  event.preventDefault();
-  if (event.dataTransfer.files.length) openFiles(event.dataTransfer.files);
-});
 window.addEventListener('pagehide',clear);
+
+// Check the encoded dimensions before asking the browser to allocate a bitmap.
+function jpegSize(view) {
+  let pos = 2;
+  while (pos < view.byteLength) {
+    if (view.getUint8(pos++) !== 0xff) break;
+    while (view.getUint8(pos) === 0xff) pos++;
+    const marker = view.getUint8(pos++);
+    const size = view.getUint16(pos);
+    if (size < 2 || pos + size > view.byteLength || marker === 0xda || marker === 0xd9) break;
+    if ([0xc0,0xc1,0xc2].includes(marker) && size >= 8) {
+      return [view.getUint16(pos + 5),view.getUint16(pos + 3)];
+    }
+    pos += size;
+  }
+  throw new Error('Missing JPEG frame');
+}
+
+function imageSize(bytes,type) {
+  const view = new DataView(bytes);
+  const word = pos => view.getUint32(pos);
+  if (type === 'image/png' && word(0) === 0x89504e47 && word(4) === 0x0d0a1a0a &&
+      word(8) === 13 && word(12) === 0x49484452) {
+    return [word(16),word(20)];
+  }
+  if (type === 'image/jpeg' && view.getUint16(0) === 0xffd8) return jpegSize(view);
+  if (type === 'image/webp' && word(0) === 0x52494646 && word(8) === 0x57454250) {
+    const chunk = word(12);
+    if (chunk === 0x56503858 && !(view.getUint8(20) & 2)) { // VP8X, single frame
+      return [1 + (view.getUint32(23,true) >>> 8),1 + (view.getUint32(26,true) >>> 8)];
+    }
+    if (chunk === 0x5650384c && view.getUint8(20) === 0x2f) { // VP8L
+      const bits = view.getUint32(21,true);
+      return [1 + (bits & 0x3fff),1 + ((bits >>> 14) & 0x3fff)];
+    }
+    if (chunk === 0x56503820 && (word(22) & 0xffffff) === 0x9d012a) { // VP8
+      return [view.getUint16(26,true) & 0x3fff,view.getUint16(28,true) & 0x3fff];
+    }
+  }
+  throw new Error('Unsupported image');
+}
+
+function pixelDiff(before,after) {
+  const map = new ImageData(before.width,before.height);
+  const left = new Uint32Array(before.data.buffer);
+  const right = new Uint32Array(after.data.buffer);
+  let changed = 0;
+  for (let i = 0; i < left.length; i++) {
+    const offset = i * 4;
+    if (left[i] !== right[i]) {
+      changed++;
+      map.data[offset] = 215;
+      map.data[offset + 1] = 33;
+      map.data[offset + 2] = 82;
+    } else {
+      const pale = 255 - (255 - before.data[offset + 1]) * before.data[offset + 3] / 1020;
+      map.data[offset] = map.data[offset + 1] = map.data[offset + 2] = pale;
+    }
+    map.data[offset + 3] = 255;
+  }
+  const percent = changed * 100 / left.length;
+  const rate = percent > 0 && percent < 0.01 ? '<0.01' :
+    percent > 99.99 && percent < 100 ? '>99.99' : percent.toFixed(2);
+  return {map,summary:changed.toLocaleString('en-US') + ' of ' + left.length.toLocaleString('en-US') +
+    ' pixels changed · ' + rate + '%'};
+}
+
+function setupScreenshots() {
+  const panel = $('screenshots'), canvas = $('pixels'), guide = $('guide');
+  const before = $('before'), after = $('after'), slider = $('divider'), diff = $('diff');
+  const status = $('shot-status');
+  const slots = new Map();
+  let map;
+
+  function resetView() {
+    map = null;
+    canvas.width = canvas.height = 0;
+    canvas.removeAttribute('aria-label');
+    $('preview').hidden = diff.hidden = true;
+    diff.setAttribute('aria-pressed','false');
+    slider.value = '50';
+    status.textContent = '';
+    status.className = '';
+  }
+
+  function discard() {
+    slots.clear();
+    before.value = after.value = '';
+    resetView();
+  }
+
+  function draw() {
+    if (!map) return;
+    const highlights = diff.getAttribute('aria-pressed') === 'true';
+    const split = Math.round(canvas.width * slider.valueAsNumber / 100);
+    const context = canvas.getContext('2d');
+    $('split').hidden = highlights;
+    guide.setAttribute('visibility',highlights || !split || split === canvas.width ? 'hidden' : 'visible');
+    if (highlights) {
+      context.putImageData(map,0,0);
+      canvas.setAttribute('aria-label','Changed pixels in red over a faded screenshot');
+      return;
+    }
+    const position = slider.value + '%';
+    const label = position + ' before, ' + (100 - slider.valueAsNumber) + '% after';
+    slider.setAttribute('aria-valuetext',label);
+    canvas.setAttribute('aria-label','Screenshot split, ' + label);
+    for (const line of guide.children) {
+      line.setAttribute('x1',position);
+      line.setAttribute('x2',position);
+    }
+    if (split) context.putImageData(slots.get(before).pixels,0,0,0,0,split,canvas.height);
+    if (split < canvas.width) context.putImageData(slots.get(after).pixels,0,0,split,0,canvas.width - split,canvas.height);
+  }
+
+  function compare() {
+    const left = slots.get(before)?.pixels, right = slots.get(after)?.pixels;
+    if (!left || !right) {
+      status.textContent = 'Choose the ' + (left ? 'After' : 'Before') + ' screenshot to compare.';
+      return;
+    }
+    if (left.width !== right.width || left.height !== right.height) {
+      status.className = 'minus';
+      status.textContent = 'Sizes differ. Before is ' + left.width + ' × ' + left.height +
+        ' and After is ' + right.width + ' × ' + right.height + '. Choose matching dimensions.';
+      return;
+    }
+    const result = pixelDiff(left,right);
+    map = result.map;
+    canvas.width = left.width;
+    canvas.height = left.height;
+    status.textContent = result.summary;
+    diff.hidden = $('preview').hidden = false;
+    draw();
+  }
+
+  async function load(input) {
+    resetView();
+    const file = input.files[0];
+    const slot = {};
+    slots.set(input,slot);
+    if (!file) return;
+    status.textContent = 'Reading screenshot…';
+    let message = 'Choose a valid PNG, JPEG or WebP screenshot.';
+    try {
+      if (file.size > 8 * 1024 * 1024) {
+        message = 'Choose a screenshot up to 8 MiB.';
+        throw new Error();
+      }
+      const bytes = await file.arrayBuffer();
+      if (slots.get(input) !== slot) return;
+      const [width,height] = imageSize(bytes,file.type);
+      if (!width || !height || width > 4096 || height > 4096 || width * height > 4000000) {
+        message = 'Use at most 4 million pixels and 4,096 px per side.';
+        throw new Error();
+      }
+      const bitmap = await createImageBitmap(new Blob([bytes],{type:file.type}));
+      const surface = document.createElement('canvas');
+      try {
+        if (slots.get(input) !== slot) return;
+        if (!(bitmap.width === width && bitmap.height === height ||
+              bitmap.width === height && bitmap.height === width)) throw new Error();
+        surface.width = bitmap.width;
+        surface.height = bitmap.height;
+        const context = surface.getContext('2d');
+        context.drawImage(bitmap,0,0);
+        slot.pixels = context.getImageData(0,0,surface.width,surface.height);
+      } finally {
+        bitmap.close();
+        surface.width = surface.height = 0;
+      }
+      compare();
+    } catch {
+      if (slots.get(input) !== slot) return;
+      slots.delete(input);
+      input.value = '';
+      resetView();
+      status.className = 'minus';
+      status.textContent = message;
+    }
+  }
+
+  // A dropped screenshot should never replace the active JSON report.
+  window.addEventListener('drop',event => {
+    event.preventDefault();
+    const files = event.dataTransfer.files;
+    if (!files.length) return;
+    if (!files[0].type.startsWith('image/')) {
+      openFiles(files);
+      return;
+    }
+    panel.open = true;
+    const target = event.target.closest?.('label')?.control;
+    const input = target === before || target === after ? target : before.files.length ? after : before;
+    input.focus();
+    if (files.length > 2) {
+      discard();
+      status.textContent = 'Choose at most two screenshots.';
+      return;
+    }
+    const inputs = files.length === 2 ? [before,after] : [input];
+    inputs.forEach((field,index) => {
+      const transfer = new DataTransfer();
+      transfer.items.add(files[index]);
+      field.files = transfer.files;
+      load(field);
+    });
+  });
+  before.onchange = () => load(before);
+  after.onchange = () => load(after);
+  slider.oninput = draw;
+  canvas.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0 || $('split').hidden) return;
+    canvas.setPointerCapture(event.pointerId);
+    drag(event);
+  };
+  function drag(event) {
+    if (!canvas.hasPointerCapture(event.pointerId) || !map || $('split').hidden) return;
+    const rect = canvas.getBoundingClientRect();
+    slider.value = Math.round(100 * (event.clientX - rect.left) / rect.width);
+    draw();
+  }
+  canvas.onpointermove = drag;
+  diff.onclick = () => {
+    diff.setAttribute('aria-pressed',String(diff.getAttribute('aria-pressed') !== 'true'));
+    draw();
+  };
+  $('remove-shots').onclick = discard;
+  panel.ontoggle = () => { if (!panel.open) discard(); };
+  $('clear').addEventListener('click',discard);
+  window.addEventListener('pagehide',discard);
+  const reveal = () => {
+    if (location.hash === '#screenshots') {
+      panel.open = true;
+      panel.querySelector('summary').focus();
+    }
+  };
+  window.addEventListener('hashchange',reveal);
+  reveal();
+}
+
+setupScreenshots();
 
 // Bundled copy of examples/console/shipping.json for offline viewing.
 const example = {

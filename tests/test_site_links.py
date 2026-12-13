@@ -102,6 +102,10 @@ class SiteLinkTests(unittest.TestCase):
         fragment = url.fragment
         if not fragment:
             return
+        if target == "console/" and fragment == "shipping":
+            self.assertIn("#shipping", self.pages[target].scripts[""])
+            self.assertTrue(json.loads(self.pages[target].scripts["shipping-replay"])["report"])
+            return
         if target == "review/":
             if fragment == "blank":
                 self.assertIn("#blank", self.pages[target].scripts[""])
@@ -154,7 +158,7 @@ class SiteLinkTests(unittest.TestCase):
         for href in ("", "#", "#missing", "/skills/", "../review/", "//example.org/",
                      "javascript:void(0)", "https:skills/", "skills/%xx", "%2e%2e/skills/",
                      "review//", "https://example.org:bad/", "skills%2f",
-                     "review/#demo-unknown", "review/#Z999", "skills/#skill-unknown",
+                     "console/#unknown", "review/#demo-unknown", "review/#Z999", "skills/#skill-unknown",
                      "directory/#area-missing?q=code", "compare/#intro "):
             with self.subTest(href=href), self.assertRaises(AssertionError):
                 self.check_link("", href)

@@ -101,7 +101,7 @@ Entries are removed when the repository vanishes, turns into an advert, or is ar
 
 ### If you disagree with a verdict
 
-Open a [verdict correction](../../issues/new?template=dispute-verdict.yml) and point to what we can read. A verdict changes on evidence. [REVIEW.md](REVIEW.md) says how maintainers handle it.
+Open a [verdict correction](https://github.com/Davmunrey/anti-slop-index/issues/new?template=dispute-verdict.yml) and point to what we can read. A verdict changes on evidence. [REVIEW.md](REVIEW.md) says how maintainers handle it.
 
 ## Add or fix a scorer rule
 
@@ -133,7 +133,7 @@ Rules live in `scorer/rules/<area>.json`. A rule looks like this. The example on
 - The site shows the number of rules, so run `python3 scripts/build_site.py` before `validate.py`.
 - Before you send a rule, run it over text you know a person wrote, such as a manual or code from before 2022: `python3 scripts/false_positives.py FOLDER --domain writing`. Read the hits. A rule that fires on ordinary human text needs a narrower pattern or an allowance.
 
-If the scorer flags ordinary human work, open a [false positive](../../issues/new?template=false-positive.yml) issue, or send a pull request that adds the passage to `should_not_match` and narrows the pattern until it passes.
+If the scorer flags ordinary human work, open a [false positive](https://github.com/Davmunrey/anti-slop-index/issues/new?template=false-positive.yml) issue, or send a pull request that adds the passage to `should_not_match` and narrows the pattern until it passes.
 
 ## Change a skill
 

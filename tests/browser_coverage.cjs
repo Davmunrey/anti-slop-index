@@ -104,6 +104,52 @@ async function download(page, selector) {
 }
 
 async function home(p) {
+  // Change the booking rule, then compare the API prediction with the seats shown.
+  const text = id => p.innerText('#'+id);
+  const risks = () => p.locator('#seats .conflict').count();
+  const enter = async value => {
+    await p.fill('#lab-input', value);
+    await p.press('#lab-input', 'Enter');
+  };
+  assert.equal(await risks(), 4);
+  assert.match(await text('response'), /201 Created.*409/);
+  assert.equal(await p.isVisible('#request'), true);
+  assert.match(await text('diagnostic'), /LOGIC001.*booking.py:4/);
+  await p.click('#base-view');
+  assert.equal(await risks(), 0);
+  assert.match(await text('response'), /409 Conflict/);
+  await p.click('#change-view');
+  await p.click('#run-check');
+  assert.equal(await p.locator('#lab-tests .fail').count(), 1);
+  await p.click('#apply-rule');
+  assert.equal(await text('case-count'), '4/4');
+  assert.equal(await risks(), 0);
+  await p.click('#apply-rule');
+  await p.selectOption('#condition', 'held');
+  assert.equal(await risks(), 9);
+  await p.selectOption('#condition', 'sold and held');
+  assert.equal(await risks(), 13);
+  await p.click('#show-terminal');
+  await p.locator('#seats button').filter({hasText:'A3'}).click();
+  assert.match(await text('seat-info'), /already bought/);
+  await enter('fix');
+  assert.equal(await risks(), 0);
+  await enter('seat a1');
+  assert.match(await text('seat-info'), /seat is free/);
+  await enter('check');
+  assert.equal(await p.locator('#lab-tests .pass').count(), 4);
+  await p.click('#show-terminal');
+  await enter('reset');
+  await enter('help');
+  assert.match(await text('diagnostic'), /Try seat/);
+  await enter('seat Z9');
+  assert.match(await text('request'), /C4/);
+  assert.deepEqual(JSON.parse(await download(p, '#download-booking')),
+    JSON.parse(fs.readFileSync('examples/booking/pair.json','utf8')));
+  await p.setViewportSize({width:320,height:760});
+  await p.click('#show-cases');
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth), 320);
+  await p.setViewportSize({width:1280,height:800});
   await clipboard(p, true);
   await p.click('.command');
   assert.match(await p.evaluate(() => window.copied), /npx skills add/);

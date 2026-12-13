@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "example": {
+    "file": "booking.py",
+    "function": "reserve",
+    "args": [false, true],
+    "expected": 409
+  },
+  "original": "def reserve(sold, held):\n    if sold:\n        return 409\n    return 201\n",
+  "corrected": "def reserve(sold, held):\n    if sold or held:\n        return 409\n    return 201\n"
+}
