@@ -34,7 +34,18 @@ def _one(names, paths, *, local=True):
     return matches.pop() if len(matches) == 1 else None
 
 
-def _python(path, source, paths):
+def _python(path, source, paths, *, links=None):
+    def bind(module, resolved):
+        if not links or level or module not in links:
+            return resolved
+        # A local module conflicts with a link. A plain module also blocks subpackages.
+        prefix = module.split(".")[:-1]
+        while prefix:
+            if any(posixpath.join(root, "/".join(prefix) + ".py") in paths for root in roots):
+                return None
+            prefix.pop()
+        return links[module] if resolved == "" else None
+
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         tree = ast.parse(source)
@@ -61,7 +72,8 @@ def _python(path, source, paths):
             stems = [posixpath.join(root, module.replace(".", "/")) for root in roots]
             candidates = (stem + ext for stem in stems for ext in (".py", "/__init__.py"))
             resolved = _one(candidates, paths, local=bool(level))
-            yield node.lineno, resolved
+            parent = bind(module, resolved)
+            yield node.lineno, parent
             # A package import can also refer to a named submodule. Avoid
             # treating a same-named attribute of a plain module as a file.
             if (isinstance(node, ast.ImportFrom) and node.module and resolved is not None
@@ -69,7 +81,11 @@ def _python(path, source, paths):
                 for alias in node.names:
                     children = (stem + "/" + alias.name + ext for stem in stems
                                 for ext in (".py", "/__init__.py"))
-                    yield node.lineno, _one(children, paths, local=False)
+                    child = _one(children, paths, local=False)
+                    if isinstance(parent, tuple) and child:
+                        yield node.lineno, None
+                    else:
+                        yield node.lineno, bind(f"{module}.{alias.name}", child)
 
 
 def _relative(path, specifier, paths):
@@ -92,12 +108,15 @@ def _relative(path, specifier, paths):
     return _one((stem + part + ext for part in ("", "/index") for ext in _JS), paths)
 
 
-def _javascript(path, source, paths):
+def _javascript(path, source, paths, *, links=None):
     source = source.replace("\u2028", "\n").replace("\u2029", "\n")
     pos, line = 0, 1
     while match := _SKIP.match(source, pos) or _DECL.match(source, pos):
         if match.re is _DECL:
-            yield line, _relative(path, match[2], paths)
+            if links and match[2] in links:
+                yield line, links[match[2]]
+            else:
+                yield line, _relative(path, match[2], paths)
         line += source.count("\n", pos, match.end())
         pos = match.end()
     if _OTHER.search(source, pos):
