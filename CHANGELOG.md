@@ -2,6 +2,14 @@
 
 Changes a reader of the index or a user of the skills would notice. Dates are year, month, day.
 
+## 0.15.0 (2026-12-13)
+
+- [Try three Python boundary checks](examples/pr-review/python-boundaries.md) for a zero total, an empty sequence or an integer quotient that loses precision. The bot suggests tests and gives changed lines priority when a file reaches the suggestion limit.
+- [Repeat the measurements](evals/results/2026-12-13-boundary-control/) on 51 synthetic pairs. Three of the 18 held-out originals received the expected advice. None of the fixes did.
+- [Follow direct CommonJS property reads and JSON imports](examples/pr-review/impact.md). The graph preserves gaps for computed targets.
+- Reuse a clean linter result for identical files during a single review.
+- [Try the booking demo](https://davmunrey.github.io/anti-slop-index/#playground) with the arrow keys. The map shows how many seats each proposal would put back on sale.
+
 ## 0.14.1 (2026-12-13)
 
 - [Trace an invoice](examples/pr-review/python-invoices.md) through a call such as `shipping.free(total)`, including an alias for the imported module.

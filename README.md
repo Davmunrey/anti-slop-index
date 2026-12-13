@@ -16,7 +16,7 @@ Open the demo and select **Apply fix**, then **Run checks**. All four seat state
 
 ## Quick start
 
-Replay [the C4 case](examples/booking/) with Git, Node 18+ and Python 3.9+. No package installation is needed. The same replay works in [v0.14.1](https://github.com/Davmunrey/anti-slop-index/releases/tag/v0.14.1).
+Replay [the C4 case](examples/booking/) with Git, Node 18+ and Python 3.9+. No package installation is needed. The same replay works in [v0.15.0](https://github.com/Davmunrey/anti-slop-index/releases/tag/v0.15.0).
 
 ```sh
 git clone --depth 1 https://github.com/Davmunrey/anti-slop-index.git
@@ -108,8 +108,8 @@ Save the owner key and open [your local console](http://127.0.0.1:8787). Import 
 Run one or both commands in your project with [uv](https://docs.astral.sh/uv/). Each adds a distinct section to `AGENTS.md`. Replace `init` with `show` to preview it first.
 
 ```sh
-uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.14.1 slop-web init
-uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.14.1 slop-code init
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.15.0 slop-web init
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.15.0 slop-code init
 ```
 
 [Claude Code, Copilot and local verification](examples/project-guides/) · [Read the website brief](scorer/website.md) · [Read the code brief](scorer/coding.md)
@@ -140,12 +140,12 @@ In [the archived runs](evals/results/2026-12-09-haiku-opus/), a dashboard scored
 Run the scorer locally or [try a draft in your browser](https://davmunrey.github.io/anti-slop-index/review/#demo-writing). The editor reviews writing in 33 languages and lets you share scores without sharing the draft.
 
 ```sh
-uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.14.1 slop-score README.md
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.15.0 slop-score README.md
 ```
 
 [Two READMEs score zero. Which one would you use?](examples/readme-review/) · [Check changed lines on pull requests](examples/readme-review/readme-review.yml)
 
-To work offline, download [the standalone HTML file](https://github.com/Davmunrey/anti-slop-index/releases/download/v0.14.1/anti-slop-editor-0.14.1.html) and open it in your browser. The editor runs without a server or API key.
+To work offline, download [the standalone HTML file](https://github.com/Davmunrey/anti-slop-index/releases/download/v0.15.0/anti-slop-editor-0.15.0.html) and open it in your browser. The editor runs without a server or API key.
 
 [The index](#the-index) · [Use the skills](#use-the-skills) · [Score your work](#score-your-work) · [Does it work](#does-it-work) · [Why an index](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
 
