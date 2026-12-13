@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">Learning the next word</title>
+  <desc id="description">A gull has taken the last word of the sentence “A gull stole my chips.” The model branches toward hat, chips and lunch. An arrow from the missing scrap points to the correct choice, whose path grows wider.</desc>
+  <defs>
+    <path id="answer" d="M0 0L209 0L202 10L211 21L203 32L210 44L201 56L209 68L201 78L207 88L0 88L7 78L-1 67L6 55L0 45L8 33L1 22L8 12Z"/>
+    <path id="paper" d="M-50 355H496L505 365L497 378L504 390L496 404L505 416L498 430L504 443L497 457L505 470L498 482H-50Z"/>
+    <path id="eye" d="M0 0C0-16 21-16 23-3C25 13 1 17 0 0Z"/>
+    <style>
+      .type{font-family:Georgia,'Liberation Serif','Times New Roman',serif;font-weight:bold;fill:#102d4b}
+      .ink{fill:#102d4b}
+      .white{fill:#fffef5}
+      .blue{fill:#2863bf}
+      .sun{fill:#ffca45}
+      .mark{fill:#e7421b}
+      .thin{stroke:#102d4b;stroke-linecap:round;stroke-linejoin:round;fill:none}
+    </style>
+  </defs>
+  <rect width="1200" height="630" fill="#f3edda"/>
+  <!-- The air between the feathers forms the light edges of each primary. -->
+  <g>
+    <path fill="#b6cee0" d="M-10 192Q122 184 239 203Q119 192-10 201M96 167Q191 157 290 182Q155 166 96 167M-5 236Q46 226 152 233Q75 232-5 242"/>
+    <path class="ink" d="M373 217C384 155 434 95 501 67C545 48 617 33 681 40C693 41 692 45 683 48L593 72C608 71 665 64 666 69C667 74 622 85 585 98C614 92 643 89 643 94C644 98 612 110 578 121C609 117 623 119 619 123C617 126 582 139 566 147C587 148 597 151 594 154L489 233Z"/>
+    <path fill="#9bbbdc" d="M389 214C403 156 454 104 501 84C527 72 549 69 571 64Q554 79 535 88Q565 84 574 86L539 106Q557 105 570 111L540 127Q550 125 569 133L532 153L537 158L490 222Z"/>
+    <path class="blue" d="M389 215Q444 122 531 98Q457 128 437 194Q462 144 531 126Q485 154 477 202L446 220Z"/>
+    <path class="ink" d="M308 227L141 198Q118 193 129 205L177 239L116 250Q100 253 118 259L248 282L318 272Z"/>
+    <path class="white" d="M310 236L146 205L197 239L251 250L140 255L273 282L328 259Z"/>
+    <path class="ink" d="M278 248L188 219L231 238L195 242L254 246L179 255L264 257Z"/>
+    <path class="mark" d="M350 275L239 286L191 275Q177 272 182 280L201 290L173 294Q166 297 178 301L222 307L253 293L327 292ZM321 293L267 314L235 314Q221 314 226 321L243 326L279 322L345 301Z"/>
+    <path class="ink" d="M234 251C261 232 314 209 369 200C438 189 472 208 537 174C576 153 614 145 646 164C663 174 668 191 671 210C659 238 645 244 609 248C573 253 554 277 511 294C416 329 322 301 234 251Z"/>
+    <path class="white" d="M240 251C287 229 322 216 370 207C443 194 476 211 542 177C580 156 612 151 642 168C657 176 664 194 664 210C655 230 636 239 610 242C570 248 552 272 505 289C412 321 316 294 240 251Z"/>
+    <path fill="#b6cee0" d="M249 250Q334 259 411 278Q504 305 589 245Q568 262 547 271Q465 325 346 292Q305 280 249 250Z"/>
+    <path class="blue" d="M237 248C288 232 335 202 394 201Q483 201 524 187Q487 214 442 224L362 267Z"/>
+    <path class="ink" d="M443 254C404 268 340 248 286 230C206 204 130 153 69 72C61 62 68 61 78 66L163 109C136 83 105 47 110 42C114 37 165 82 206 103C169 66 153 33 159 32C164 31 208 69 254 98C215 63 205 39 210 38C215 36 265 83 302 97C273 68 266 50 271 50C276 49 311 79 340 91C319 69 318 64 323 63C330 63 397 96 434 132C475 173 479 232 443 254Z"/>
+    <path class="white" d="M80 76Q137 111 200 136L193 145Q146 124 80 76M125 58Q174 99 241 129L231 133Q162 101 125 58M172 48Q228 96 274 115L270 120Q218 100 172 48M225 55Q277 99 315 105L313 111Q281 105 225 55M284 64Q316 90 356 103L350 109Q326 100 284 64"/>
+    <path fill="#9bbbdc" d="M177 150Q208 168 260 176Q223 156 217 143L282 160Q244 135 248 129L309 145Q274 121 278 116L337 136Q311 112 312 108L362 127Q351 117 348 101Q441 128 463 200C471 233 454 255 425 254C352 252 244 209 177 150Z"/>
+    <path class="white" d="M220 159Q308 195 357 191Q275 160 273 151L359 173Q310 141 317 142L385 162Q339 123 348 124Q430 139 457 195Q472 230 450 246Q412 268 282 209Q349 226 370 222Q269 198 220 159Z"/>
+    <path class="blue" d="M177 152Q246 207 383 225Q312 224 227 189Q270 217 339 237Q415 263 460 244C435 279 330 253 257 220Q212 201 177 152ZM235 148Q273 165 330 181Q278 174 235 148M276 133L351 162Q299 150 276 133M312 115L366 145Q342 137 312 115"/>
+    <path class="ink" d="M353 243C391 251 441 259 469 234C454 266 393 257 353 243Z"/>
+    <path class="ink" d="M465 255Q505 247 535 223Q507 251 465 255M488 262Q516 253 529 242Q523 254 488 262"/>
+    <path class="ink" d="M598 187Q610 176 627 184Q610 182 598 187"/>
+    <use href="#eye" x="606" y="199" fill="#102d4b"/>
+    <circle cx="620" cy="194" r="3.3" fill="#fffef5"/>
+    <path class="ink" d="M657 207C670 213 713 211 732 207C723 228 695 234 640 230Z"/>
+    <path class="sun" d="M658 211L723 213Q700 231 648 226Z"/>
+  </g>
+  <!-- The paper the bird carries is the target from the training passage. -->
+  <g transform="translate(726 151) rotate(-8)">
+    <use href="#answer" x="4" y="6" class="ink"/>
+    <use href="#answer" class="sun"/>
+    <text class="type" x="105" y="63" text-anchor="middle" font-size="66" font-style="italic">chips</text>
+  </g>
+  <path class="ink" d="M658 191Q710 183 743 195Q762 201 754 218Q746 206 718 209L648 216Z"/>
+  <path class="sun" d="M662 194Q723 188 746 200Q750 202 750 206Q734 201 718 204L654 212Z"/>
+  <path class="mark" d="M720 190Q749 190 762 202L756 212Q743 200 725 201Z"/>
+  <path class="ink" d="M669 199Q677 194 692 197Q681 200 669 199Z"/>
+  <!-- The visible context unwinds from a roll of text. -->
+  <path class="ink" d="M0 397L375 436L329 554L0 508Z"/>
+  <path fill="#a2c2df" d="M0 411L366 450L326 548L0 501Z"/>
+  <path class="blue" d="M0 475L317 521L303 534L0 490ZM15 449L215 479L211 490L9 463Z"/>
+  <path class="ink" d="M330 548L361 459L397 476Z"/>
+  <use href="#paper" class="ink" x="4" y="7"/>
+  <use href="#paper" class="white" stroke="#102d4b" stroke-width="3"/>
+  <text class="type" font-size="64" x="48" y="440" textLength="414" lengthAdjust="spacingAndGlyphs">A gull stole my</text>
+  <!-- Possible continuations. The path to the observed word gains weight. -->
+  <g>
+    <path d="M528 418C607 417 599 317 708 317" fill="none" stroke="#285bb0" stroke-width="17"/>
+    <path class="blue" d="M699 294L741 317L699 340Z"/>
+    <path d="M528 419C608 419 600 526 708 526" fill="none" stroke="#285bb0" stroke-width="9"/>
+    <path class="blue" d="M702 509L737 526L702 543Z"/>
+    <path class="mark" d="M527 415Q636 412 686 397L686 381L749 419L686 457L686 440Q618 425 527 423Z"/>
+    <circle cx="530" cy="419" r="13" class="ink"/>
+    <text class="type" font-size="60" font-style="italic" x="780" y="334">hat</text>
+    <use href="#answer" x="757" y="375" class="sun"/>
+    <text class="type" x="862" y="438" text-anchor="middle" font-size="66" font-style="italic">chips</text>
+    <text class="type" font-size="60" font-style="italic" x="780" y="542">lunch</text>
+  </g>
+  <!-- The missing word supplies the correction. -->
+  <path class="mark" d="M952 161C1043 164 1126 208 1136 289C1145 361 1097 415 1033 425L1049 454L981 419L1040 376L1031 407C1095 398 1127 348 1122 290C1117 229 1056 176 952 161Z"/>
+  <path class="mark" d="M957 184Q1018 187 1050 220Q1011 194 957 184Z"/>
+</svg>

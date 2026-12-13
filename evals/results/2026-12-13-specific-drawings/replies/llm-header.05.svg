@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">Learning the next word</title>
+  <desc id="description">Four words on a punched paper strip feed three matrices. The held-out word “whistle” is compared with the model's predictions. A red path carries the correction back through the matrices, increasing the score for “whistle”.</desc>
+  <defs>
+    <pattern id="holes" x="0" y="0" width="36" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="18" cy="12" r="6.3" fill="#d0c8b2"/>
+      <path d="M12 14a6.3 6.3 0 0 1 12-4 6.4 6.4 0 0 0-12 4" fill="#18384a"/>
+    </pattern>
+    <pattern id="shadow" width="5.5" height="5.5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M1 0v5.5" stroke="#1b414b" stroke-width="1.7"/>
+    </pattern>
+    <pattern id="punch" width="20" height="24" patternUnits="userSpaceOnUse" x="9" y="18">
+      <rect x="3" y="4" width="14" height="16" rx="1.8" fill="#fbf4df"/>
+    </pattern>
+    <pattern id="loss" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <path d="M1 0v6" stroke="#d64c32" stroke-width="2.5"/>
+    </pattern>
+    <g id="matrix">
+      <path d="M0 5 5 0H98L118 20V215L113 220H5L0 215Z" transform="translate(9 9)" fill="#123548" stroke="#123548" stroke-width="3"/>
+      <path d="M0 5 5 0H98L118 20V215L113 220H5L0 215Z" stroke="#123548" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="9" y="18" width="100" height="192" fill="url(#punch)"/>
+      <path d="M13 11h29m4 0h8M13 212h93" fill="none" stroke="#123548" stroke-width="2"/>
+    </g>
+    <rect id="cell" width="14" height="16" rx="1.8"/>
+    <g id="update">
+      <rect x="-2.5" y="-2.5" width="19" height="21" rx="2.4" fill="#fff6dc"/>
+      <use href="#cell" fill="#e25135"/>
+    </g>
+    <g id="links" fill="none" stroke="#123548" stroke-linecap="round">
+      <path d="m0 0 73 107M0 56l73 50M0 112l73 50M0 168l73-62" stroke-width="2"/>
+      <path d="M0 0l73 50M0 56l73 106M0 112l73-6M0 168l73 50" stroke-width="5.5"/>
+      <path d="M0 56l73-6M0 112l73-62M0 168l73-118M0 0l73 162M0 56l73 162M0 112l73 106" stroke="#438d88" stroke-width="2.5"/>
+    </g>
+  </defs>
+  <path fill="#eee7d3" d="M0 0h1200v630H0z"/>
+  <g fill="none" stroke="#123548" stroke-width="5.5" stroke-linecap="round">
+    <path d="M138 170C138 237 74 223 74 303V440Q74 514 155 514H290"/>
+    <path d="M345 169C345 255 129 205 129 319V400Q129 458 188 458H289"/>
+    <path d="M590 163C590 266 184 184 184 339V356Q184 402 234 402H289"/>
+    <path d="M774 152C774 262 239 174 239 314Q239 346 277 346H290"/>
+  </g>
+  <g fill="#123548">
+    <path d="M148 502v24l21-12zM178 446v24l21-12zM221 390v24l21-12zM258 334v24l21-12z"/>
+  </g>
+  <g fill="none" stroke="#dc4f33" stroke-width="7">
+    <path d="M989 148v82"/>
+    <path d="M1092 321H1105Q1145 321 1145 360V533Q1145 584 1093 584H384Q342 584 342 545V534" stroke-linejoin="round"/>
+    <path d="M724 584Q724 584 724 532M533 584V533"/>
+  </g>
+  <g fill="#dc4f33">
+    <path d="M972 223h34l-17 28zM326 544h32l-16-29zM517 544h32l-16-29zM708 544h32l-16-29zM913 570v28l-26-14z"/>
+    <circle cx="533" cy="584" r="7.5"/>
+    <circle cx="724" cy="584" r="7.5"/>
+  </g>
+  <g transform="rotate(-2 600 110)">
+    <path fill="url(#shadow)" d="M-20 49h1240v140H-20z"/>
+    <path fill="#fffaf0" stroke="#123548" stroke-width="2.6" d="M-20 37H1220V177H-20Z"/>
+    <path fill="url(#holes)" d="M-20 48h1240v24H-20z" transform="translate(0 -7)"/>
+    <path fill="url(#holes)" d="M-20 144h1240v24H-20z" transform="translate(0 5)"/>
+    <path d="M-10 68H1210M-10 146H1210" stroke="#9eaa98" stroke-width="1.4"/>
+    <path d="M226 69v76M457 69v76M701 69v76M836 69v76" fill="none" stroke="#80968e" stroke-width="2.1" stroke-dasharray="4 5"/>
+    <path d="M846 72 1124 71 1126 141 847 143Z" fill="#f3b39a"/>
+    <g fill="#123548" font-family="Georgia,'Times New Roman',serif" font-size="75" font-weight="bold" text-anchor="middle">
+      <text x="136" y="131">The</text>
+      <text x="343" y="131">kettle</text>
+      <text x="588" y="131">began</text>
+      <text x="771" y="131">to</text>
+      <text x="985" y="131" font-style="italic" fill="#9e321f">whistle</text>
+      <text x="1140" y="131">.</text>
+    </g>
+  </g>
+  <g fill="none" stroke="#123548">
+    <path d="M773 303C818 303 814 321 863 321" stroke-width="6"/>
+    <path d="M777 356C827 356 805 413 863 413" stroke-width="5"/>
+    <path d="M777 431C823 431 815 503 863 503" stroke-width="3.5"/>
+  </g>
+  <use href="#links" x="400" y="296"/>
+  <use href="#links" x="591" y="296"/>
+  <g transform="translate(282 325) skewY(-23)">
+    <use href="#matrix" fill="#98d0bd"/>
+    <g fill="#216361">
+      <use href="#cell" x="12" y="22"/><use href="#cell" x="72" y="22"/>
+      <use href="#cell" x="32" y="46"/><use href="#cell" x="92" y="46"/>
+      <use href="#cell" x="12" y="70"/><use href="#cell" x="32" y="70"/><use href="#cell" x="72" y="70"/>
+      <use href="#cell" x="52" y="94"/><use href="#cell" x="92" y="94"/>
+      <use href="#cell" x="32" y="118"/><use href="#cell" x="72" y="118"/>
+      <use href="#cell" x="52" y="142"/>
+      <use href="#cell" x="12" y="166"/><use href="#cell" x="72" y="166"/><use href="#cell" x="92" y="166"/>
+      <use href="#cell" x="32" y="190"/><use href="#cell" x="52" y="190"/>
+    </g>
+    <use href="#update" x="52" y="46"/><use href="#update" x="12" y="118"/><use href="#update" x="72" y="142"/>
+  </g>
+  <g transform="translate(473 325) skewY(-23)">
+    <use href="#matrix" fill="#4a9e97"/>
+    <g fill="#123548">
+      <use href="#cell" x="32" y="22"/><use href="#cell" x="52" y="22"/>
+      <use href="#cell" x="12" y="46"/><use href="#cell" x="72" y="46"/>
+      <use href="#cell" x="32" y="70"/><use href="#cell" x="92" y="70"/>
+      <use href="#cell" x="12" y="94"/><use href="#cell" x="52" y="94"/><use href="#cell" x="72" y="94"/>
+      <use href="#cell" x="12" y="118"/><use href="#cell" x="92" y="118"/>
+      <use href="#cell" x="32" y="142"/><use href="#cell" x="52" y="142"/><use href="#cell" x="72" y="142"/>
+      <use href="#cell" x="32" y="166"/><use href="#cell" x="92" y="166"/>
+      <use href="#cell" x="12" y="190"/><use href="#cell" x="72" y="190"/>
+    </g>
+    <use href="#update" x="52" y="70"/><use href="#update" x="32" y="118"/><use href="#update" x="72" y="166"/>
+  </g>
+  <g transform="translate(664 325) skewY(-23)">
+    <use href="#matrix" fill="#1e5361"/>
+    <g fill="#63b5a4">
+      <use href="#cell" x="12" y="22"/><use href="#cell" x="32" y="22"/><use href="#cell" x="72" y="22"/>
+      <use href="#cell" x="52" y="46"/><use href="#cell" x="92" y="46"/>
+      <use href="#cell" x="12" y="70"/><use href="#cell" x="52" y="70"/><use href="#cell" x="72" y="70"/>
+      <use href="#cell" x="32" y="94"/><use href="#cell" x="92" y="94"/>
+      <use href="#cell" x="12" y="118"/><use href="#cell" x="72" y="118"/>
+      <use href="#cell" x="12" y="142"/><use href="#cell" x="52" y="142"/><use href="#cell" x="92" y="142"/>
+      <use href="#cell" x="32" y="166"/><use href="#cell" x="72" y="166"/>
+      <use href="#cell" x="52" y="190"/><use href="#cell" x="92" y="190"/>
+    </g>
+    <use href="#update" x="32" y="46"/><use href="#update" x="72" y="94"/><use href="#update" x="32" y="142"/>
+  </g>
+  <g font-family="Georgia,'Times New Roman',serif" font-size="46" font-weight="bold" font-style="italic" fill="#123548">
+    <text x="856" y="295" fill="#b63f27">whistle</text>
+    <text x="856" y="388">boil</text>
+    <text x="856" y="478">sing</text>
+  </g>
+  <g fill="#123548">
+    <path d="M858 310h91v22h-91zM858 402h142v22H858zM858 492h51v22h-51z"/>
+  </g>
+  <path d="M949 310h121v-8l29 19-29 19v-8H949z" fill="#dc4f33"/>
+  <path d="M1000 402h87v22h-87zM909 492h34v22h-34z" fill="url(#loss)"/>
+</svg>

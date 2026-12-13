@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">How large language models are trained</title>
+  <desc id="description">A typewriter has predicted the word “made” after “large language models are”. A red pencil strikes it out and writes “trained” on the page.</desc>
+  <defs>
+    <pattern id="ribs" width="6" height="9" patternUnits="userSpaceOnUse">
+      <path d="M1 0v9" stroke="#64736a" stroke-width="2"/>
+    </pattern>
+    <pattern id="cut" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M1 0v10" stroke="#102e33" stroke-width="3"/>
+    </pattern>
+    <pattern id="ruler" width="40" height="14" patternUnits="userSpaceOnUse">
+      <path d="M0 0v14M10 0v6M20 0v8M30 0v6M40 0v14" fill="none" stroke="#143337" stroke-width="2"/>
+    </pattern>
+    <g id="key">
+      <path fill="#061f25" d="M-23 0h46v10a23 13 0 0 1-46 0Z"/>
+      <ellipse rx="23" ry="15" fill="#78928b"/>
+      <ellipse cy="-3" rx="22.5" ry="14.5" fill="#f3ebd5"/>
+      <ellipse cy="-3" rx="18.5" ry="11.5" fill="#12363a"/>
+      <path d="M-16-5Q-11-15 5-12Q-10-12-16-5" fill="#f3ebd5"/>
+    </g>
+    <g id="bank">
+      <use href="#key"/><use href="#key" x="59"/><use href="#key" x="118"/><use href="#key" x="177"/>
+      <use href="#key" x="236"/><use href="#key" x="295"/><use href="#key" x="354"/><use href="#key" x="413"/>
+      <use href="#key" x="472"/><use href="#key" x="531"/><use href="#key" x="590"/>
+    </g>
+    <g id="bail">
+      <path d="M-18-14q18-7 36 0v28q-18 7-36 0Z" fill="#09272c"/>
+      <path d="M-12-15v29M12-15v29" stroke="#82968a" stroke-width="2"/>
+      <path d="M-9-9H8" stroke="#4b6863" stroke-width="5"/>
+    </g>
+    <g id="knob">
+      <rect x="-45" y="-13" width="75" height="26" fill="#0c3034"/>
+      <path d="M-42-9h72" stroke="#eadcba" stroke-width="4"/>
+      <rect x="-43" y="-35" width="44" height="70" rx="8" fill="#0a282d"/>
+      <rect x="-37" y="-31" width="33" height="60" rx="4" fill="url(#ribs)" transform="rotate(90 -20 -1) scale(.93 .72) translate(-2 -1)"/>
+      <path d="M-38-25h31m-32 6h33m-33 6h34m-34 7h34m-34 7h34m-34 7h34m-34 7h34" stroke="#49706b" stroke-width="2.5"/>
+      <path d="M-37-29h29" stroke="#ebe4c9" stroke-width="3"/>
+    </g>
+    <g id="guide">
+      <path d="M0 0v-52l7-9h24l10 11v50Z" fill="#0e3034"/>
+      <path d="M5-5v-44l6-7h14l7 10v41Z" fill="#93a49a"/>
+      <path d="M6-9v-40l6-6h10" stroke="#fff9e6" fill="none" stroke-width="4"/>
+      <circle cx="19" cy="-37" r="7" fill="#0b282f"/>
+      <path d="M15-34l8-6" stroke="#deceb1" stroke-width="2"/>
+    </g>
+  </defs>
+  <path fill="#efcf83" d="M0 0h1200v630H0z"/>
+  <g transform="rotate(-5 600 315)">
+    <!-- Cast silhouette behind the carriage -->
+    <path d="M269 418h726l152 301H194Z" fill="#ca934d"/>
+    <path d="M984 426l157 275h-137L897 426Z" fill="url(#cut)" opacity=".34"/>
+    <path d="M306 66l645 24-19 308-617 4Z" fill="#ad743f"/>
+    <path d="M303 61l639 19-16 308-615 14Z" fill="#cebb8f"/>
+    <path d="M183 332V195l-26-12-6-21 45 4 14 12-1 116 118 3v38Z" fill="#102d31"/>
+    <path d="M187 313V188l-26-12-3-8 32 4 11 10-1 119 100 2v10Z" fill="#93a89e"/>
+    <path d="M188 277v-89l-24-13" stroke="#fff8e4" stroke-width="5" fill="none"/>
+    <rect x="187" y="319" width="818" height="100" rx="24" fill="#0b282f"/>
+    <path d="M201 325h790v25H201Z" fill="#486863"/>
+    <path d="M206 326h781" stroke="#a1b7a3" stroke-width="4"/>
+    <use href="#knob" transform="translate(163 366)"/>
+    <use href="#knob" transform="translate(1028 366) scale(-1 1)"/>
+    <path d="M258 24Q586 15 920 27L911 340Q911 372 895 394H284Q271 373 270 341Z" fill="#fff9e9"/>
+    <path d="M270 326H911v19q-2 27-16 49H284q-11-19-14-48Z" fill="#eadfbd"/>
+    <path d="M274 363h630l-9 31H284Z" fill="#c6ba96"/>
+    <path d="M273 329h635" stroke="#f8efd4" stroke-width="3"/>
+    <!-- The first prediction -->
+    <g fill="#0c3034" font-family="DejaVu Serif,Georgia,serif" font-size="68" font-weight="bold" letter-spacing="-2.6">
+      <text x="322" y="116" textLength="533" lengthAdjust="spacingAndGlyphs">large language</text>
+      <text x="323" y="195" textLength="389" lengthAdjust="spacingAndGlyphs">models are</text>
+      <text x="324" y="273" textLength="198" lengthAdjust="spacingAndGlyphs">made</text>
+    </g>
+    <!-- Wax pencil corrections -->
+    <g fill="#d53e27">
+      <path d="M308 261Q386 242 528 231l11 3-3 5q-78 3-222 30l-11-2 21-7Z"/>
+      <path d="M316 238Q411 247 531 274l-13 1 4 3q-143-30-212-33l-4-7Z"/>
+      <path d="M315 268q88-16 170-22-117 14-174 25Z"/>
+    </g>
+    <g transform="translate(548 224) rotate(-4 140 32) skewX(-11)" stroke="#d53e27" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="7.5">
+      <path d="M24-1Q9 45 16 54q6 6 22-14M1 22Q18 19 39 19"/>
+      <path d="M45 20l-5 36Q48 20 68 19l3 5"/>
+      <path d="M104 27q-4-16-21-3C69 36 65 57 77 57q12 1 28-35-5 38 6 33l12-10"/>
+      <path d="M130 23q-9 32 0 33 4 1 16-11M135 1l-1 4"/>
+      <path d="M152 21l-4 35q17-40 29-36c8 2-7 33 3 35q6 1 17-11"/>
+      <path d="M198 42q25-7 22-18c-2-8-16-3-22 8-11 24 6 35 33 11"/>
+      <path d="M260 28c-7-17-33 0-30 22q3 19 28-16L273-7q-20 67-8 64 6-1 14-13"/>
+    </g>
+    <path fill="#d53e27" d="M547 296Q663 285 831 285l-19 5 8 1q-143 0-280 12l17-4-16 1Z"/>
+    <!-- Platen and guides -->
+    <rect x="220" y="341" width="745" height="17" rx="8" fill="#103339"/>
+    <path d="M224 345h734" stroke="#fff8dc" stroke-width="4"/>
+    <path d="M224 351h734" stroke="#83968d" stroke-width="5"/>
+    <use href="#bail" x="322" y="349"/><use href="#bail" x="858" y="349"/>
+    <use href="#guide" x="221" y="373"/><use href="#guide" transform="translate(963 373) scale(-1 1)"/>
+    <path d="M174 313l19-9 31 16v86h-55Z" fill="#0c3134"/>
+    <path d="M177 315l15-6 15 8v74h-34Z" fill="#22847a"/>
+    <path d="M177 318l14-6 8 4" stroke="#96c6aa" stroke-width="4" fill="none"/>
+    <path d="M1013 313l-19-9-31 16v86h55Z" fill="#0c3134"/>
+    <path d="M1010 315l-15-6-15 8v74h34Z" fill="#17665e"/>
+    <path d="M226 385h732v36H226Z" fill="#0b3035"/>
+    <path d="M235 385h715v21H235Z" fill="#d8d6b7"/>
+    <path d="M235 387h715v14H235Z" fill="url(#ruler)"/>
+    <path d="M233 383h720" stroke="#fff7df" stroke-width="4"/>
+    <!-- Hammer and ribbon -->
+    <path d="M532 415l11-56 49 17 51-17 10 55Z" fill="#0a292d"/>
+    <path d="M550 373l44 12 41-11 2 15-44 10-46-13Z" fill="#cc3c2a"/>
+    <path d="M573 399l-7-39 11-2 9 18h16l8-18 11 2-6 39Z" fill="#b9c3aa" stroke="#0c3034" stroke-width="4"/>
+    <path d="M578 398l-7-35m34 35 8-35" stroke="#fff5d5" stroke-width="4"/>
+    <path d="M593 364v24" stroke="#d73d24" stroke-width="4"/>
+    <!-- Enamel housing -->
+    <path d="M145 419q3-20 26-20h315q29 1 43 21l31 33h69l30-33q16-21 39-21h316q23 0 27 20l55 298H89Z" fill="#092a2d"/>
+    <path d="M151 423q2-17 22-17h313q21 0 37 19l30 35h81l31-35q16-19 34-19h312q19 0 23 19l47 282H102Z" fill="#16796e"/>
+    <path d="M153 424q2-17 19-17h314q19 0 32 15l34 42h82l33-40q15-17 33-17h312l9 5-317 3q-15 0-26 13l-39 48h-93l-38-48q-10-13-30-13H185q-19 0-25 16l-22 119Z" fill="#8bbba2"/>
+    <path d="M1034 428l47 279H951l-47-223 118-10Z" fill="#11584f"/>
+    <path d="M393 421h98l42 48h-98Z" fill="url(#cut)"/>
+    <path d="M796 421h-98l-41 48h97Z" fill="url(#cut)"/>
+    <path d="M209 488q4-12 21-12h719q19 0 26 15l49 220H154Z" fill="#0b2c31"/>
+    <path d="M181 596l25-99q5-22 26-22h716q23 0 28 20l21 89-29-83q-5-13-20-13H231q-11 0-18 12Z" fill="#0b4d48"/>
+    <path d="M203 496q7-24 29-24h713" stroke="#76a993" stroke-width="4" fill="none"/>
+    <path d="M260 510h665M247 555h693M234 604h725" fill="none" stroke="#516c60" stroke-width="9"/>
+    <g transform="translate(293 516)">
+      <use href="#bank"/><use href="#key" x="-59"/><use href="#key" x="649"/>
+    </g>
+    <g transform="translate(259 559) scale(1.02 1.05)">
+      <use href="#bank"/><use href="#key" x="649"/>
+    </g>
+    <g transform="translate(278 606) scale(1.065 1.1)">
+      <use href="#bank"/><use href="#key" x="-59"/><use href="#key" x="649"/>
+      <ellipse cx="-59" cy="-3" rx="18.5" ry="11.5" fill="#d53e27"/>
+    </g>
+    <g transform="translate(244 657) scale(1.08 1.15)">
+      <use href="#bank"/><use href="#key" x="649"/>
+    </g>
+    <!-- Pencil rests on the fresh underline -->
+    <path d="M821 294l96-61-8 44-81 19Z" fill="#cab88f"/>
+    <g transform="translate(819 288) rotate(-28)">
+      <path d="M0 0l100-34h500v68H100Z" fill="#841e1c"/>
+      <path d="M0 0l100-34h500V7H105Z" fill="#e34628"/>
+      <path d="M88-29l12-5h500v11H99Z" fill="#ff9562"/>
+      <path d="M99-21h501v3H99Z" fill="#b32a1e"/>
+      <path d="M101 8h499v5H101Z" fill="#5c2421"/>
+      <path d="M0 0l101-34q-5 6 0 13-16 15 1 31-9 14-1 24Z" fill="#f3c384"/>
+      <path d="M0 0l101-34q-5 6 0 13Z" fill="#ffe2a8"/>
+      <path d="M0 0l102 10q-9 14-1 24Z" fill="#b87346"/>
+      <path d="M-2 0l38-12q-5 6 1 14l-2 10Z" fill="#c32c20"/>
+      <path d="M-2 0l39 2-2 10Z" fill="#84241c"/>
+      <path d="M48-6l37-7-15 5Zm3 12 32 8-9-1Z" fill="#b57b4e"/>
+    </g>
+  </g>
+</svg>
