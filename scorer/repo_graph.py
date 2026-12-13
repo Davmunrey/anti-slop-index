@@ -157,7 +157,7 @@ def dependents(graph, node):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser = argparse.ArgumentParser(prog="slop-code graph", description=__doc__, allow_abbrev=False)
     parser.add_argument("--repo", required=True, action="append", metavar="NAME=DIR",
                         help="Label a local checkout. Repeat for each repository.")
     parser.add_argument("--link", action="append", default=[], metavar="NAME:PACKAGE=OTHER:FILE",

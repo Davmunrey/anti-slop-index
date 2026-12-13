@@ -21,7 +21,9 @@ jobs:
       github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
       github.event.issue.state == 'open' &&
-      (github.event.comment.body == '@anti-slop review' || github.event.comment.body == '/anti-slop review') &&
+      (github.event.comment.body == '@anti-slop review' || github.event.comment.body == '/anti-slop review' ||
+      github.event.comment.body == '/anti-slop explain' || github.event.comment.body == '/anti-slop tests' ||
+      github.event.comment.body == '/anti-slop coverage') &&
       (github.event.comment.user.login == github.event.issue.user.login ||
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
     runs-on: ubuntu-latest
@@ -36,7 +38,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Davmunrey/anti-slop-index
-          ref: 507563d10dafa11fbfd2aeabddd8b3937c03b632
+          ref: 5760c5881b7adc29e1f6d31ada5ab394503e331b
           persist-credentials: false
           sparse-checkout: scorer
       - name: Install local linters
@@ -47,6 +49,11 @@ jobs:
       - name: Read changed files as data
         id: inspect
         env:
+          REVIEW_QUESTION: >-
+            ${{ github.event_name == 'issue_comment' &&
+            (github.event.comment.body == '/anti-slop explain' && 'explain' ||
+            github.event.comment.body == '/anti-slop tests' && 'tests' ||
+            github.event.comment.body == '/anti-slop coverage' && 'coverage') || '' }}
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pull_number }}
         run: |
@@ -71,7 +78,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Davmunrey/anti-slop-index
-          ref: 507563d10dafa11fbfd2aeabddd8b3937c03b632
+          ref: 5760c5881b7adc29e1f6d31ada5ab394503e331b
           persist-credentials: false
           sparse-checkout: scorer
       - name: Create or update the review for the current commit

@@ -48,6 +48,21 @@ class Workflow(unittest.TestCase):
         self.assertIn("github.event.comment.body == '/anti-slop review'", FLOW)
         self.assertNotIn("contains(github.event.comment.body", FLOW)
 
+    def test_question_labels_are_fixed_and_never_come_from_free_text(self):
+        scan, publish = FLOW.split("\n  comment:\n")
+        gate, step = scan.split("        id: inspect\n")
+        env, commands = step.split("        run: |")
+        self.assertIn("REVIEW_QUESTION:", env)
+        self.assertIn("github.event_name == 'issue_comment' &&", env)
+        for label in ("explain", "tests", "coverage"):
+            match = f"github.event.comment.body == '/anti-slop {label}'"
+            self.assertIn(match, gate)
+            self.assertIn(f"{match} && '{label}'", env)
+        self.assertEqual(env.count("github.event.comment.body"), 3)
+        self.assertIn("|| '' }}", env)
+        self.assertNotIn("github.event.comment.body", commands + publish)
+        self.assertNotIn("REVIEW_QUESTION", publish)
+
     def test_auto_review_includes_drafts_and_forks_and_requires_a_result(self):
         scan, rest = FLOW.split("\n  comment:\n")
         publish, result = rest.split("\n  review-result:\n")

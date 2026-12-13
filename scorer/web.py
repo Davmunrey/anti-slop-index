@@ -97,6 +97,8 @@ def run(prog: str, topic: str, argv: list[str] | None) -> int:
     if prog == "slop-code":
         commands.add_parser("cases", help="Explore rule examples, missed bugs and controls offline.")
         commands.add_parser("advisories", help="Preview public tool versions or check published advisories.")
+        commands.add_parser("graph", help="Find static importers across named local Git checkouts.")
+        commands.add_parser("generate-tests", help="Print tests for a file from its business examples.")
         commands.add_parser("repair", help="Preview a boundary fix or apply a reviewed edit by its hash.")
         commands.add_parser("verify", help="Check files with slop-code verify [--json] FILE ...")
         commands.add_parser("advise", help="Preview optional model advice with --list-providers or --provider.")
@@ -127,6 +129,12 @@ def code_main(argv: list[str] | None = None) -> int:
     if argv and argv[0] == "advisories":
         from .advisories import main as advisories_main
         return advisories_main(argv[1:])
+    if argv and argv[0] == "graph":
+        from .repo_graph import main as graph_main
+        return graph_main(argv[1:])
+    if argv and argv[0] == "generate-tests":
+        from .generate_tests import main as generate_main
+        return generate_main(argv[1:])
     if argv and argv[0] == "repair":
         from .repair import main as repair_main
         return repair_main(argv[1:])
