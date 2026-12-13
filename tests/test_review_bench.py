@@ -142,6 +142,7 @@ class Inputs(unittest.TestCase):
     def test_reject_every_malformed_field(self):
         row = {"id": "a", "file": "x.py", "lines": [1]}
         for data in ({"defects": [dict(row, file=None)]}, {"defects": [dict(row, case=7)]},
+                     {"defects": [dict(row, case="")]}, {"defects": [dict(row, file="")]},
                      {"defects": [dict(row, id="")]}, {"defects": [dict(row, lines=[])]},
                      {"defects": [dict(row, language=3)]}, {"defects": ["x"]}, {"defects": None},
                      [{"repo": "o/n", "path": "x.py", "lines": [1]}], {"rows": [{"repo": 1, "commit": "c"}]},

@@ -124,6 +124,7 @@ class Findings(unittest.TestCase):
     def test_case_label_requires_findings_mode(self):
         self.assertIn("--case", self.cli([a for a in LOCAL if a != "--findings"] + ["--case", "x"], 2)["error"])
         self.assertIn("--case", self.cli(LOCAL + ["--case", "a\tb"], 2)["error"])
+        self.assertIn("--case", self.cli(LOCAL + ["--case", ""], 2)["error"])
         self.send.assert_not_called()
 
     def test_patch_lines_follow_the_new_version_and_mark_changes(self):
