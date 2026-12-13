@@ -86,3 +86,89 @@ PY
 ```
 
 If a rule starts firing, inspect each location against the linked test before counting a match.
+
+## What does an author see on a correction?
+
+We rendered one corrected file from each of the 48 pairs as a separate review. This simulation uses the real patch and a neutral PR number. It omits unchanged callers and other files. At [the earlier checkpoint](https://github.com/Davmunrey/anti-slop-index/commit/c36959bcdad154aafdd22f14a7614596e1b5e465) none had both explanation headings. [The later scanner](https://github.com/Davmunrey/anti-slop-index/commit/bbec5fda53397305e7967267c674af002d31be3b) showed both the reason for the result and the reason for the suggested check in all 48 comments and summaries.
+
+Specific descriptions rose from eight to 18. Fifteen point to an edited condition and three count declarations. The other 30 offer general source guidance. The same 24 whole files still required review in both runs. A warning elsewhere in a file can cause that outcome. These counts measure what the reader sees. They give no credit toward detecting defects.
+
+Use the six mirrors and tools from [the comparison](#repeat-the-comparison). Run from the repository root with the mirror folder in `work`.
+
+```sh
+ANTI_SLOP_AST=1 python3 -I - "$work" <<'PY'
+import os, runpy, sys
+from collections import Counter
+from pathlib import Path
+study = runpy.run_path("evals/results/2026-12-13-projects/check.py")
+from scorer import pr_bot, pr_comment, pr_scan, verify
+
+assert verify.inspect_types("sample.ts", "function sample() { return 1 }")
+folder = Path(sys.argv[1])
+counts = Counter()
+manifest = study["manifest"]
+for row in manifest():
+    project = row["repo"]
+    root = folder / ("large-" + study["REPOS"][project] + ".git")
+    _, source, added = study["inputs"](folder, row)
+    diff = study["git"](root, "diff", "--no-ext-diff", "--no-textconv", "--no-color",
+                        "--diff-algorithm=myers", "--indent-heuristic", "--inter-hunk-context=0",
+                        "-U0", row["before"], row["after"])
+    patch = diff[diff.index("@@ -"):]
+    lines = patch.splitlines()
+    entry = dict(filename=row["path"], status="modified", patch=patch,
+                 additions=sum(s.startswith("+") for s in lines),
+                 deletions=sum(s.startswith("-") for s in lines))
+    item = verify.review_bytes(row["path"], source.encode())
+    assert item["status"] in ("passed", "findings")
+    for issue in item["findings"] + item.get("advice", []):
+        issue["scope"] = "changed" if issue["line"] in added else "context"
+    change = item["change"] = pr_scan._describe(entry)
+    report = dict(files=[item], sha=row["commit"], removed=0, unscanned=0)
+    os.environ["GITHUB_REPOSITORY"] = project
+    comment = pr_comment.render(report, 7, project)
+    summary = "\n".join(pr_bot._summary_rows(report))
+    counts["checked"] += 1
+    counts["explained"] += all("**Why this result**" in text and "**Why it matters**" in text
+                              for text in (comment, summary))
+    counts["specific"] += change["summary"] != "Changed a source file."
+    counts["blocked"] += pr_comment.needs_review(report)
+    if "line" in change:
+        assert change["line"] in added
+        counts["linked"] += 1
+print(dict(counts))
+PY
+```
+
+## Day.js after tuning
+
+On the six Day.js changes, the later scanner gives [one suggestion](../../../examples/pr-review/javascript-flow.md#why-a-time-zone-test-can-fail-on-just-one-machine) at the reparse on line 99 in the first original. Five defects still have no matching signal. All six corrections are clean. The team had seen these cases before changing the scanner.
+
+## Five more Day.js changes
+
+After implementing the time zone suggestion, we froze [five different fixes](dayjs-followup.json) before scoring them. The file records the selection, expected results and test lines. It covers language rules, fractional seconds, instances from a second module and null inputs. It has no repeat of the offset calculation. Both [the earlier scanner](https://github.com/Davmunrey/anti-slop-index/commit/99ec60423306a39eb83c40a104a250c772fe280a) and [the new one](https://github.com/Davmunrey/anti-slop-index/commit/bbec5fda53397305e7967267c674af002d31be3b) checked all five pairs. Both missed all five defects and flagged none of the corrections. With no alerts, precision is undefined. This small sample comes from the same library. Keep it separate from the six development cases.
+
+Use the Day.js mirror above. Pass its parent directory as `work`.
+
+```sh
+ANTI_SLOP_AST=1 python3 -I - "$work" <<'PY'
+import hashlib, json, runpy, sys
+from pathlib import Path
+folder = Path(sys.argv[1])
+study = Path("evals/results/2026-12-13-projects")
+raw = (study / "dayjs-followup.json").read_bytes().replace(b"\r\n", b"\n")
+assert hashlib.sha256(raw).hexdigest() == "8a8c792c38d01e148a904553db4dc4c581e4d6dc48bdc2520595eae2bdc5f4e8"
+runner = runpy.run_path(str(study / "check.py"))
+runner["REPOS"]["iamkun/dayjs"] = "dayjs"
+assert runner["REVIEW"]["verify"].inspect_types("sample.ts", "function sample() { return 1 }")
+cases = []
+for row in json.loads(raw)["rows"]:
+    test = runner["source"](folder / "large-dayjs.git", row["test"], row["commit"], row["test_oid"])
+    assert all(1 <= n <= len(test.splitlines()) for n in row["test_lines"])
+    assert sorted(runner["inputs"](folder, row)[2]) == row["added"]
+    cases.append(runner["evaluate"](folder, row))
+totals = runner["summarize"](cases)
+print(totals)
+assert totals["checked"] == len(cases) == 5
+PY
+```

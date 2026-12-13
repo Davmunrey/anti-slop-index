@@ -18,3 +18,7 @@ ANTI_SLOP_AST=1 python3 -I evals/results/2026-12-13-js-flow/check.py
 ```
 
 [The evaluator](check.py) uses the file reviewer under a neutral filename. It never runs the examples. It lists each hit, miss, flagged fix, flagged control and unexpected suggestion on an original. A changed input, missing tool or incomplete run fails the command.
+
+## After reading the misses
+
+The team studied the six misses in the public second group. [The lookup change](https://github.com/Davmunrey/anti-slop-index/pull/231) brought the total to 33/36. [The callback change](https://github.com/Davmunrey/anti-slop-index/pull/236) brought it to 36/36. Both groups now match all 36 originals each. No JS suggestions appeared on the 72 corrections or the 48 valid controls. The original measurements above stand. These later results check known cases and cannot predict accuracy on a new PR.
