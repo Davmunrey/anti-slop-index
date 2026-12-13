@@ -16,7 +16,7 @@ _RESERVED = {
 }
 _TOKEN = re.compile(
     r"[ \t\n]+|//[^\n]*|/\*.*?\*/|[A-Za-z_$][A-Za-z0-9_$]*|"
-    r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?|=>|===|!==|<=|>=|\+\+|--|/(?![/*])|[,:;()=*%<>+-]", re.DOTALL)
+    r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?|=>|===|!==|<=|>=|\+\+|--|/(?![/*])|[,?:;()=*%<>+-]", re.DOTALL)
 # Higher numbers bind more tightly. All binary operators associate to the left.
 _BINARY = {
     "===": (1, operator.eq), "!==": (1, operator.ne),
@@ -101,15 +101,15 @@ class _Parser:
         self.take(")")
         return params, self.annotation()
 
-    def expression(self, minimum=1, depth=0):
+    def expression(self, minimum=1, depth=0, evaluate=True):
         if depth > 32:
             raise ValueError
         lexeme = self.take()
         if lexeme == "(":
-            left = self.expression(1, depth + 1)
+            left = self.expression(1, depth + 1, evaluate)
             self.take(")")
         elif lexeme in ("+", "-"):
-            left = self.expression(5, depth + 1)
+            left = self.expression(5, depth + 1, evaluate)
             if type(left) is bool:
                 raise ValueError
             if lexeme == "-" and left is not None:
@@ -123,12 +123,16 @@ class _Parser:
         else:
             raise ValueError
 
+        # A skipped arm still consumes the same grammar and depth budget.
+        # None keeps arithmetic dormant, including inside nested conditions.
+        if not evaluate:
+            left = None
         while self.peek() in _BINARY:
             strength, operation = _BINARY[self.peek()]
             if strength < minimum:
                 break
             self.take()
-            right = self.expression(strength + 1, depth + 1)
+            right = self.expression(strength + 1, depth + 1, evaluate)
             # Other declarations are syntax-checked without substituting fake inputs.
             if left is None or right is None:
                 left = None
@@ -137,6 +141,16 @@ class _Parser:
                     and (strength != 1 or type(left) is not type(right))):
                 raise ValueError
             left = _safe(operation(left, right))
+
+        # The conditional binds below every binary operator. Both arms can
+        # contain another conditional, with each ':' closing its nearest '?'.
+        if minimum == 1 and self.accept("?"):
+            if left is not None and type(left) is not bool:
+                raise ValueError
+            yes = self.expression(1, depth + 1, left is True)
+            self.take(":")
+            no = self.expression(1, depth + 1, left is False)
+            return yes if left is True else no
         return left
 
     def predict(self, function, args):

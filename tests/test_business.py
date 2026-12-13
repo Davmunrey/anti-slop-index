@@ -162,6 +162,25 @@ class ContractCLI(unittest.TestCase):
         Path("time.ts").write_bytes(b"export const seconds = (n: number) => n * 60;")
         self.assertEqual(self.cli(0, *paths).count("Business examples checked"), 3)
 
+    def test_shipping_fee_regression_at_exact_threshold(self):
+        for path, params in [("fee.js", "(total, threshold)"),
+                             ("fee.ts", "(total: number, threshold: number): number")]:
+            with self.subTest(path=path):
+                cases = [example(file=path, function="fee", args=[total, 5000], expected=fee)
+                         for total, fee in [(4999, 399), (5000, 0), (5001, 0)]]
+                self.path.write_bytes(manifest(*cases))
+                source = f"export const fee = {params} =>\n  total > threshold ? 0 : 399;"
+                Path(path).write_text(source, encoding="utf-8")
+                result, = json.loads(self.cli(1, "--json", path))["files"]
+                self.assertEqual(result["examples_checked"], 3)
+                finding, = result["findings"]
+                self.assertEqual((finding["rule"], finding["case"]), ("LOGIC001", 2))
+                self.assertEqual((finding["line"], finding["column"]), (2, 3))
+                self.assertIn("too much", finding["problem"])
+                Path(path).write_text(source.replace("> threshold", ">= threshold"), encoding="utf-8")
+                fixed, = json.loads(self.cli(0, "--json", path))["files"]
+                self.assertEqual((fixed["examples_checked"], fixed["findings"]), (3, []))
+
     def test_dynamic_expression_declines_without_importing_the_module(self):
         self.path.write_bytes(manifest(example(), example(function="known")))
         Path("price.py").write_bytes(b"def total(n): return private_name(n)\ndef known(n): return n\n")
