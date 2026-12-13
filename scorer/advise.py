@@ -92,9 +92,10 @@ def _run(args):
     data = ai_providers.payload(route, args.model, system, _json({"items": items}), args.max_tokens)
     body = _json(data).encode()
     key = os.environ.get(route.key_env, "")
-    if (ai_inputs.sensitive(route.url) or ai_inputs.sensitive(args.model)
-            or key and (key in route.url or key in body.decode())):
-        raise ValueError("Possible credential in the destination or content. Review locally.")
+    metadata = (route.url, args.model, args.trazum_usage or "")
+    if (any(ai_inputs.sensitive(value) or key and key in value for value in metadata)
+            or key and key in body.decode()):
+        raise ValueError("Possible credential in the destination, content or log path. Review locally.")
     binding = _json([args.provider, route.url, route.protocol]).encode() + b"\0" + body
     digest = hashlib.sha256(binding).hexdigest()[:20]
     report = {"provider": args.provider, "model": args.model, "endpoint": route.url,
@@ -138,8 +139,22 @@ def _display(report):
             print(f'    {field.title()} · {row[field]}')
 
 
+class _AdviceParser(argparse.ArgumentParser):
+    def error(self, message):
+        # argparse includes unrecognized arguments and invalid values in its diagnostics.
+        raise ValueError("Check slop-code advise --help. Pass API keys through the environment.") from None
+
+
+def _error(error, as_json):
+    if as_json:
+        print(json.dumps({"status": "error", "error": str(error)}))
+    else:
+        print(f"slop-code advise: {error}", file=sys.stderr)
+    return 2
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="slop-code advise", description=__doc__, allow_abbrev=False)
+    parser = _AdviceParser(prog="slop-code advise", description=__doc__, allow_abbrev=False)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--list-providers", action="store_true", help="List protocols, destinations and key names.")
     mode.add_argument("--show-request", action="store_true", help="Include the source-bearing request in the preview.")
@@ -156,7 +171,10 @@ def main(argv=None):
     parser.add_argument("--head", help="Local proposed commit. Send only selected patches.")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("files", nargs="*", help="Project-relative source paths. Required without a comparison.")
-    args = parser.parse_args(argv)
+    try:
+        args = parser.parse_args(argv)
+    except ValueError as error:
+        return _error(error, "--json" in (sys.argv[1:] if argv is None else argv))
     if args.list_providers and args.trazum_usage is None:
         entries = {name: {"url": route.url, "protocol": route.protocol, "key_env": route.key_env}
                    for name, route in ai_providers.PROVIDERS.items()}
@@ -169,11 +187,7 @@ def main(argv=None):
     try:
         report = _run(args)
     except ValueError as error:
-        if args.json:
-            print(json.dumps({"status": "error", "error": str(error)}))
-        else:
-            print(f"slop-code advise: {error}", file=sys.stderr)
-        return 2
+        return _error(error, args.json)
     if args.json:
         print(json.dumps(report))
     else:

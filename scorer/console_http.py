@@ -127,12 +127,7 @@ class _Handler(BaseHTTPRequestHandler):
                               parse_constant=_number, parse_int=_number, parse_float=_number)
             if not isinstance(data, dict):
                 return self._error(400, "Send a JSON object.")
-            action = route[1]
-            if action == "import":
-                if "report" not in data:
-                    raise ValueError
-                data["report"] = console_reports.summarize(data["report"])
-            result = console_store.Store(self.server.database).request(bearer[1], action, data)
+            result = self.server.store.request(bearer[1], route[1], data, normalize_report=console_reports.summarize)
             payload = json.dumps(result, allow_nan=False).encode()
         except PermissionError:
             return self._error(401, "A valid bearer token is required.")
@@ -156,7 +151,7 @@ def _stop_reading(connection):
 class _Server(ThreadingHTTPServer):
     def __init__(self, address, port, path):
         self.address_family = socket.AF_INET6 if address.version == 6 else socket.AF_INET
-        self.database = path
+        self.store = console_store.Store(path, create=False)
         self.slots = threading.BoundedSemaphore(MAX_ACTIVE)
         super().__init__((str(address), port), _Handler)
 
@@ -183,7 +178,16 @@ class _Server(ThreadingHTTPServer):
             self.slots.release()
 
 
+def listen_address(host):
+    """Keep invalid host arguments out of diagnostics and terminal output."""
+    try:
+        if host is not None and "%" in host:
+            raise ValueError
+        return ipaddress.ip_address("127.0.0.1" if host in (None, "localhost") else host)
+    except ValueError:
+        raise ValueError("Choose localhost or a literal IPv4 or IPv6 address.") from None
+
+
 def make_server(host, port, path):
     """Bind a literal address. Keep explicit non-loopback listeners behind a trusted TLS proxy."""
-    address = ipaddress.ip_address("127.0.0.1" if host in (None, "localhost") else host)
-    return _Server(address, port, path)
+    return _Server(listen_address(host), port, path)

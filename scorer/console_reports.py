@@ -208,3 +208,39 @@ def summarize(report: dict) -> dict:
         return dict(base=base, status=report["status"], limited=report["limited"], sides=sides, paths=paths)
     except (AttributeError, KeyError, TypeError, ValueError):
         raise ValueError("Invalid or inconsistent local comparison report.") from None
+
+
+def _upload_side(source, side):
+    """Keep enough evidence for the server to independently recheck counts and limits."""
+    data = dict(base=source["base"], head=side["head"], status=side["status"], limited=side["limited"], files=[])
+    if "error" in source:
+        return dict(data, error="Review unavailable.")
+    context = source["context"]
+    counts = dict(examples=side["examples"], removed_examples=context["removed_examples"],
+                  limited=context["limited"] or context.get("typescript", {}).get("limited", False))
+    if "error" in context:
+        counts["error"] = "Review incomplete."
+    for key in ("unscanned", "removed", "finding_count", "incomplete_count"):
+        data[key] = source[key]
+    for index, row in enumerate(side["files"]):
+        original = source["files"][index]
+        change = dict(status=original["change"]["status"], summary=row["summary"], check=row["check"])
+        if "line" in row:
+            change["line"] = row["line"]
+        item = dict(file=row["file"], status=row["status"], change=change, findings=row["findings"])
+        for key in ("examples_checked", "level", "calls_limited", "duplicates_limited"):
+            if key in original:
+                item[key] = original[key]
+        data["files"].append(item)
+    return dict(data, context=counts)
+
+
+def for_upload(report: dict) -> dict:
+    """Send only validated comparison fields, retaining the existing import format."""
+    safe = summarize(report)
+    if len(safe["sides"]) == 1:
+        return _upload_side(report, safe["sides"][0])
+    left, right = safe["sides"]
+    return dict(base=safe["base"], status=safe["status"], limited=safe["limited"], paths=safe["paths"],
+                identical_heads=left["head"] == right["head"],
+                left=_upload_side(report["left"], left), right=_upload_side(report["right"], right))

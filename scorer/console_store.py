@@ -95,11 +95,17 @@ def _state(db, member, settings):
     return dict(team=member["name"], role=member["role"], settings=settings, keys=keys, reviews=reviews)
 
 
-def _import(db, team, data, now):
-    repo = _text(data["repo"], 160)
-    label = _text(data["label"], 160)
+def import_labels(repo, label):
+    """Apply the same checks to uploaded metadata before sending and before storage."""
+    repo = _text(repo, 160)
+    label = _text(label, 160)
     if not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)?", repo) or {".", ".."}.intersection(repo.split("/")):
         raise ValueError("Use a repository name or owner/name.")
+    return repo, label
+
+
+def _import(db, team, data, now):
+    repo, label = import_labels(data["repo"], data["label"])
     # The API has already projected the report onto its allowlist of public fields.
     if not isinstance(data["report"], dict):
         raise ValueError("Expected a review object.")
@@ -158,23 +164,38 @@ def _mutate(db, member, action, data, now):
 
 
 class Store:
-    def __init__(self, path):
+    def __init__(self, path, *, create=True):
         self.path = Path(path).absolute()
-        try:
-            os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
-        except FileExistsError:
-            if not stat.S_ISREG(self.path.lstat().st_mode):
-                raise ValueError("Choose a regular database file.") from None
+        if create:
+            try:
+                os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+            except FileExistsError:
+                pass
+        self._identity = self.path.lstat()
         with self._transaction() as db:
-            for statement in _SCHEMA:
-                db.execute(statement)
+            if create:
+                for statement in _SCHEMA:
+                    db.execute(statement)
+            elif not db.execute("SELECT 1 FROM teams LIMIT 1").fetchone():
+                raise ValueError("Initialize a team before serving or recovering the console.")
+
+    def _check_path(self):
+        info = self.path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or not os.path.samestat(info, self._identity)
+                or os.name == "posix" and (info.st_uid != os.geteuid() or info.st_mode & 0o077)):
+            raise ValueError("Use a private database file you own with no links and mode 0600.")
 
     @contextmanager
     def _transaction(self):
         # Acquire the write lock before authorization. A revocation and any
         # outstanding request have one order, even across server processes.
-        with closing(sqlite3.connect(self.path, timeout=10)) as db, db:
+        self._check_path()
+        # Never restart an empty database when a running service loses its file.
+        with closing(sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True, timeout=10)) as db, db:
+            self._check_path()
             db.row_factory = sqlite3.Row
+            db.execute("PRAGMA trusted_schema=OFF")
             db.execute("PRAGMA foreign_keys=ON")
             db.execute("PRAGMA secure_delete=ON")
             db.execute("BEGIN IMMEDIATE")
@@ -198,7 +219,7 @@ class Store:
                 raise ValueError("Unknown team.")
             return _issue(db, row["id"], "Recovery owner", "owner")
 
-    def request(self, key, action, data):
+    def request(self, key, action, data, *, normalize_report=None):
         if not isinstance(key, str) or not _ACCESS.fullmatch(key):
             raise PermissionError("Invalid dashboard key.")
         with self._transaction() as db:
@@ -214,6 +235,9 @@ class Store:
                 raise PermissionError("This role cannot perform the requested action.")
             if not isinstance(data, dict) or set(data) != fields:
                 raise ValueError("Invalid fields for this action.")
+            if action == "import" and normalize_report is not None:
+                # Check membership and role in the same transaction before inspecting a report.
+                data = dict(data, report=normalize_report(data["report"]))
             now, team = int(time.time()), member["team"]
             settings = json.loads(member["settings"])
             days = settings["retention"]

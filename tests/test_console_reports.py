@@ -107,6 +107,9 @@ class ConsoleReports(unittest.TestCase):
         report = compare_pair.compare(BASE, LEFT, RIGHT)
         report["right"]["error"] = "private_detail"
         result = console_reports.summarize(report)
+        upload = console_reports.for_upload(report)
+        self.assertEqual(console_reports.summarize(upload), result)
+        self.assertNotIn("private_detail", str(upload))
         self.assertNotIn("private_detail", str(result))
         self.assertEqual([s["status"] for s in result["sides"]], ["findings", "incomplete"])
         self.assertEqual(result["status"], "incomplete")

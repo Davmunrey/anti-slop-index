@@ -23,6 +23,7 @@ _PRIVATE = re.compile(
     r"(?:^|[./_-])(?:env|credentials?|secrets?|tokens?|passwords?|passwd|api[_-]?keys?|"
     r"private[_-]?keys?|id_rsa|id_ed25519|service[_-]?account)(?:$|[./_-])", re.IGNORECASE)
 _MATERIAL = re.compile(
+    r"asi_[A-Za-z0-9_-]{43}|"
     r"(?<![A-Za-z0-9])(?:sk-|gsk_|hf_|AIza|xai-|nvapi-|pplx-|csk-)[A-Za-z0-9_-]{20,}|"
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----|\bbearer[ \t]+[A-Za-z0-9._~+/-]{12,}|"
     r"\b(?:api[_-]?key|password|token|secret)\b[\x22']?\s*[:=]\s*[\x22'`][^\x22'`\r\n]{4,}[\x22'`]", re.IGNORECASE)

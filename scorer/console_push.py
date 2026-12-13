@@ -6,15 +6,16 @@ import http.client
 import json
 import os
 import re
+import stat
 import sys
 from contextlib import closing
 from pathlib import Path
 
+from . import console_reports, console_store, web
 from .ai_transport import TIMEOUT, _read, _valid_host, invalid_number, unique_fields
 
 MAX_BYTES = 2 * 1024 * 1024
 _ORIGIN = re.compile(r"(?i:(https?))://([A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(?::([0-9]{1,5}))?")
-_REPO = re.compile(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)?")
 _ERRORS = (OSError, ValueError, OverflowError, RecursionError, http.client.HTTPException)
 
 
@@ -38,25 +39,24 @@ def _origin(url):
 
 
 def _body(args):
-    if (len(args.repo) > 160 or not _REPO.fullmatch(args.repo) or {".", ".."}.intersection(args.repo.split("/"))
-            or not args.label.strip() or len(args.label) > 160 or not args.label.isprintable()):
-        raise ValueError
+    repo, label = console_store.import_labels(args.repo, args.label)
     if args.file == "-":
         raw = getattr(sys.stdin, "buffer", sys.stdin).read(MAX_BYTES + 1)
         if isinstance(raw, str):
             raw = raw.encode()
     else:
-        with Path(args.file).open("rb") as stream:
+        path = Path(args.file)
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_BYTES:
+            raise ValueError
+        with web.existing_file(path, info, "rb") as stream:
             raw = stream.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:
         raise ValueError
     report = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields, parse_constant=invalid_number)
-    # Leave normalization to the server. Refuse to forward an unrelated JSON file.
-    if not isinstance(report, dict) or not (
-            isinstance(report.get("files"), list)
-            or all(isinstance(report.get(side), dict) for side in ("left", "right"))):
+    if console_store._ACCESS.search(json.dumps(report, allow_nan=False)):
         raise ValueError
-    data = {"repo": args.repo, "label": args.label, "report": report}
+    data = {"repo": repo, "label": label, "report": console_reports.for_upload(report)}
     body = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
     if len(body) > MAX_BYTES:
         raise ValueError
@@ -69,6 +69,7 @@ def _post(origin, key, body):
     headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json", "Accept": "application/json"}
     # A direct connection ignores proxy environment variables and never follows redirects.
     with closing(connect(host, port, timeout=TIMEOUT)) as conn:
+        conn.set_debuglevel(0)
         conn.request("POST", "/api/import", body, headers)
         reply = conn.getresponse()
         if reply.status != 200:

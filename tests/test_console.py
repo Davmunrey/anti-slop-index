@@ -43,6 +43,25 @@ class ConsoleCommands(unittest.TestCase):
         self.invoke("serve", "--port", "-1", status=2)
         self.assertIn("65535", self.last)
 
+    def test_bad_arguments_never_print_secrets_or_issue_owner_keys(self):
+        for args in (("start", "--host", "private"), ("start", "--host", "::1%private"),
+                     ("start", "--port", "private"), ("unknown-private",)):
+            self.assertEqual(self.invoke(*args, status=2), "")
+            self.assertNotIn("private", self.last)
+            self.assertFalse(self.path.exists())
+
+    @patch.object(console.console_http._Server, "serve_forever")
+    def test_existing_database_commands_never_create_files_or_directories(self, serve):
+        for args in (("serve", "--port", "0"), ("recover", "Payments")):
+            self.assertEqual(self.invoke(*args, status=2), "")
+            self.assertFalse(self.path.parent.exists())
+
+        self.path.parent.mkdir()
+        console_store.Store(self.path)
+        self.assertEqual(self.invoke("serve", "--port", "0", status=2), "")
+        self.assertIn("Initialize a team", self.last)
+        serve.assert_not_called()
+
     def test_start_creates_one_team_and_never_reissues_its_secret(self):
         with patch.object(console.console_http, "make_server") as make:
             server = make.return_value.__enter__.return_value

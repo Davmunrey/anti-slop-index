@@ -10,7 +10,13 @@ import sys
 from . import console_http, console_push, console_store
 
 
+class _Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise ValueError("Check the console arguments with slop-console --help.")
+
+
 def _serve(args, path):
+    console_http.listen_address(args.host)  # Validate before creating an owner key.
     first = args.command == "start" and not path.exists()
     if first:
         token = console_store.Store(path).create_team("Personal")
@@ -31,8 +37,8 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["push"]:
         return console_push.main(argv[1:])
-    parser = argparse.ArgumentParser(prog="slop-console", description=__doc__,
-                                     epilog="Set ANTI_SLOP_DB to override ~/.anti-slop/console.sqlite3.")
+    parser = _Parser(prog="slop-console", description=__doc__,
+                     epilog="Set ANTI_SLOP_DB to override ~/.anti-slop/console.sqlite3.")
     commands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (("init", "Create a team and print its first owner key."),
                             ("recover", "Print an additional owner key for an existing team.")):
@@ -43,12 +49,13 @@ def main(argv=None):
         command.add_argument("--host", default="127.0.0.1")
         command.add_argument("--port", type=int, default=8787)
     commands.add_parser("push", help="Send a comparison report to a console. See push --help.")
-    args = parser.parse_args(argv)
     try:
+        args = parser.parse_args(argv)
         path = Path(os.environ.get("ANTI_SLOP_DB", "~/.anti-slop/console.sqlite3")).expanduser()
-        path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+        if args.command in ("init", "start"):
+            path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
         if args.command in ("init", "recover"):
-            store = console_store.Store(path)
+            store = console_store.Store(path, create=args.command == "init")
             print(store.create_team(args.team) if args.command == "init" else store.recover(args.team))
         else:
             if not 0 <= args.port <= 65535:
