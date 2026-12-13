@@ -7,6 +7,8 @@ import math
 import re
 import sys
 
+from . import verify_kubernetes
+
 if sys.version_info >= (3, 11):
     import tomllib
 else:
@@ -146,5 +148,12 @@ def inspect_config(source: str, suffix: str):
     if suffix == ".toml":
         return ("tomllib", _toml(source)) if tomllib else ("toml-basic", _basic(source, False))
     if suffix in (".yaml", ".yml", ".cff"):
-        return "yaml-basic", _basic(source, True)
+        issues = _basic(source, True)
+        if not issues and suffix != ".cff" and (conflict := verify_kubernetes.conflict(source)):
+            line, column, problem = conflict
+            issues.append(_issue("kubernetes-selector-mismatch", line, column,
+                                 problem + " Kubernetes rejects a Deployment whose selector does not match its Pods.",
+                                 "Check the intended labels. Restore the selector or align the Pod template, "
+                                 "then validate the rendered manifest."))
+        return "yaml-basic", issues
     return None
