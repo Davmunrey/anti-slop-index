@@ -1,0 +1,6 @@
+[
+  {"method":"POST", "path":"/export", "body":{"rows":99,"pro":false}, "status":201, "json":{"allowed":true}},
+  {"method":"POST", "path":"/export", "body":{"rows":100,"pro":false}, "status":201, "json":{"allowed":true}},
+  {"method":"POST", "path":"/export", "body":{"rows":101,"pro":false}, "status":422, "json":{"allowed":false}},
+  {"method":"POST", "path":"/export", "body":{"rows":120,"pro":true}, "status":201, "json":{"allowed":true}}
+]

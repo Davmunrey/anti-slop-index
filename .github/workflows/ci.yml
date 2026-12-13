@@ -324,6 +324,7 @@ jobs:
           assert config["LogConfig"]["Type"] == "local"'
           # The test container has no network beyond loopback and no production data volume.
           image="$(docker inspect --format '{{.Image}}' "$(docker compose ps -q console)")"
+          node integrations/runtime/test.cjs "$image"
           docker run --rm --network none --read-only --no-healthcheck --cap-drop ALL \
             --security-opt=no-new-privileges --cpus=1 --memory=512m --memory-swap=512m --pids-limit=64 \
             --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777 \
