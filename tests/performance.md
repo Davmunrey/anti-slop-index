@@ -22,6 +22,16 @@ Five paired runs on Linux with Python 3.12 used three teams. Each run sent 144 r
 
 More requests wait their turn. The median rises and the long waits shrink. All five updated runs recovered every acknowledged review after restart, with 105 distinct reviews each. The combined client and server process peaked at 31–32 MiB with these small reports. Measure your own storage and memory needs with representative report sizes. These results do not set a production capacity limit.
 
+## Size a team history
+
+```sh
+python3 -IS tests/console_capacity.py
+```
+
+This separate test fills a disposable team with 512-file summaries until the next import exceeds the storage quota. Four simultaneous clients must receive the same complete snapshot as a single reader before and after a server restart. The script compares digests without printing the records. It also checks database integrity.
+
+CI uses the freshly built image in a separate container with one CPU, 512 MiB of memory, 64 tasks and a 64 MiB temporary filesystem. Only loopback is available. The process peak includes the clients and server. It excludes container overhead. Use the timings to compare runs on similar hardware. The test does not model many teams at full capacity or establish a service level.
+
 ## Local comparison
 
 On Linux with Git and Ruff on PATH, run the following command.

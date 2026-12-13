@@ -320,6 +320,13 @@ jobs:
           assert config["Memory"] == 512 * 1024**2
           assert config["PidsLimit"] == 64 and config["ReadonlyRootfs"]
           assert config["LogConfig"]["Type"] == "local"'
+          # The test container has no network beyond loopback and no production data volume.
+          image="$(docker inspect --format '{{.Image}}' "$(docker compose ps -q console)")"
+          docker run --rm --network none --read-only --no-healthcheck --cap-drop ALL \
+            --security-opt=no-new-privileges --cpus=1 --memory=512m --memory-swap=512m --pids-limit=64 \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777 \
+            --mount "type=bind,src=$PWD/tests/console_capacity.py,dst=/app/tests/console_capacity.py,readonly" \
+            --entrypoint python "$image" -IS /app/tests/console_capacity.py
           url=http://127.0.0.1:8787
           for path in /health / /console.css /console.js /mark.svg; do
             curl -fsS --noproxy '*' --max-time 5 "$url$path" -o /dev/null
