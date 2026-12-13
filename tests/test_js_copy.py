@@ -111,6 +111,7 @@ class RecursiveCopy(unittest.TestCase):
             ("privateRecord) {", "privateRecord, Object) {"),
             ("privateRecord) {", "privateRecord, {Object}) {"),
             ("privateRecord) {", "privateRecord, duplicate) {"),
+            ("privateRecord) {", "privateRecord, {duplicate}) {"),
             ("Object.entries(privateRecord)", "Object.entries(privateRecord.children)"),
             ("copy[field] = item;", "return item;"),
             ("continue;\n      }", "continue;\n      } return item;"),

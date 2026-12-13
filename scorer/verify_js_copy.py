@@ -104,7 +104,8 @@ def _site(loop):
     # Skip a shadowed function or an explicit array case, even if it is
     # handled in a different branch of this function.
     if (fn.find(kind="identifier", regex="^Array$") or fn.find(kind="array")
-            or any(ref.text() == name for ref in fn.field("parameters").find_all(kind="identifier"))):
+            or any(ref.text() == name for kind in ("identifier", "shorthand_property_identifier_pattern")
+                   for ref in fn.field("parameters").find_all(kind=kind))):
         return
     steps = _parts(loop.field("body"))
     if len(steps) != 2 or not _writes(steps[1], out, key, value):
