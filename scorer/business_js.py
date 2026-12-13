@@ -16,7 +16,7 @@ _RESERVED = {
 }
 _TOKEN = re.compile(
     r"[ \t\n]+|//[^\n]*|/\*.*?\*/|[A-Za-z_$][A-Za-z0-9_$]*|"
-    r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?|=>|===|!==|<=|>=|\+\+|--|/(?![/*])|[,?:;()=*%<>+-]", re.DOTALL)
+    r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?|=>|===|!==|<=|>=|\+\+|--|/(?![/*])|[,?:;(){}=*%<>+-]", re.DOTALL)
 # Higher numbers bind more tightly. All binary operators associate to the left.
 _BINARY = {
     "===": (1, operator.eq), "!==": (1, operator.ne),
@@ -72,6 +72,12 @@ class _Parser:
             return False
         self.index += 1
         return True
+
+    def require_same_line(self):
+        # Inspect the original gap. A multiline comment can hide a line break.
+        lexeme, start = self.tokens[self.index - 1]
+        if "\n" in self.source[start + len(lexeme):self.tokens[self.index][1]]:
+            raise ValueError
 
     def name(self):
         name = self.take()
@@ -153,6 +159,19 @@ class _Parser:
             return yes if left is True else no
         return left
 
+    def body(self):
+        block = self.accept("{")
+        if block:
+            self.take("return")
+            # A line break here ends the return before its expression.
+            self.require_same_line()
+        offset = self.tokens[self.index][1]
+        value = self.expression()
+        if block:
+            self.accept(";")
+            self.take("}")
+        return value, offset
+
     def predict(self, function, args):
         result = None
         names = set()
@@ -165,11 +184,8 @@ class _Parser:
             names.add(name)
             self.take("=")
             params, output = self.parameters()
-            lexeme, start = self.tokens[self.index - 1]
-            if "\n" in self.source[start + len(lexeme):self.tokens[self.index][1]]:
-                raise ValueError
+            self.require_same_line()
             self.take("=>")
-            offset = self.tokens[self.index][1]
             self.values = dict.fromkeys(params)
             if name == function:
                 if len(params) != len(args):
@@ -179,7 +195,7 @@ class _Parser:
                     if kind and (kind == "boolean") != (type(arg) is bool):
                         raise ValueError
                     self.values[param] = arg if type(arg) is bool else float(arg)
-            value = self.expression()
+            value, offset = self.body()
             if name == function:
                 if output and (output == "boolean") != (type(value) is bool):
                     raise ValueError
