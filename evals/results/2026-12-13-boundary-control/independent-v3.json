@@ -1,0 +1,419 @@
+[
+  {
+    "id": "v3-01",
+    "cause": "index",
+    "before": {
+      "source": "def upper_median(values: list[int]) -> int | None:\n    ordered = sorted(values)\n    middle = len(ordered) // 2\n    return ordered[middle]\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def upper_median(values: list[int]) -> int | None:\n    if not values:\n        return None\n    ordered = sorted(values)\n    middle = len(ordered) // 2\n    return ordered[middle]\n",
+      "lines": [
+        2,
+        6
+      ]
+    },
+    "probe": "With no observations, the calculated position is zero but there is no median. upper_median([]) raises IndexError before the fix and returns None after it."
+  },
+  {
+    "id": "v3-02",
+    "cause": "denominator",
+    "before": {
+      "source": "def f1_score(precision, recall):\n    \"\"\"Use zero for the score when both metrics are zero.\"\"\"\n    return 2 * precision * recall / (precision + recall)\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def f1_score(precision, recall):\n    \"\"\"Use zero for the score when both metrics are zero.\"\"\"\n    total = precision + recall\n    return 2 * precision * recall / total if total else 0.0\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "With no true positives, precision and recall can both be zero. f1_score(0.0, 0.0) raises ZeroDivisionError before the fix and returns 0.0 after it."
+  },
+  {
+    "id": "v3-03",
+    "cause": "index",
+    "before": {
+      "source": "def first_data_row(records):\n    \"\"\"Skip the header and return the first data record, if any.\"\"\"\n    if not records:\n        return None\n    body = records[1:]\n    return body[0]\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def first_data_row(records):\n    \"\"\"Skip the header and return the first data record, if any.\"\"\"\n    if len(records) < 2:\n        return None\n    return records[1]\n",
+      "lines": [
+        3,
+        5
+      ]
+    },
+    "probe": "Checking the original input misses a header-only file whose body is empty. first_data_row([['name', 'city']]) raises IndexError before the fix and returns None after it."
+  },
+  {
+    "id": "v3-04",
+    "cause": "index",
+    "before": {
+      "source": "def command_name(line):\n    \"\"\"Return the command in lowercase, or an empty string for blank input.\"\"\"\n    return line.split()[0].lower()\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def command_name(line):\n    \"\"\"Return the command in lowercase, or an empty string for blank input.\"\"\"\n    words = line.split()\n    return words[0].lower() if words else \"\"\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "Splitting whitespace alone yields no tokens. command_name('  \\t ') raises IndexError before the fix and returns '' after it."
+  },
+  {
+    "id": "v3-05",
+    "cause": "index",
+    "before": {
+      "source": "def row_labels(rows):\n    \"\"\"Read the first field of each CSV row, skipping empty rows.\"\"\"\n    return [row[0].strip() for row in rows]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def row_labels(rows):\n    \"\"\"Read the first field of each CSV row, skipping empty rows.\"\"\"\n    return [row[0].strip() for row in rows if row]\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "A blank CSV record between populated rows supplies an empty inner list. row_labels([[' A ', '1'], [], ['B', '2']]) raises IndexError before the fix and returns ['A', 'B'] after it."
+  },
+  {
+    "id": "v3-06",
+    "cause": "denominator",
+    "before": {
+      "source": "def relative_growth(current, previous):\n    \"\"\"Return None when the baseline is missing or zero.\"\"\"\n    if previous is None:\n        return None\n    change = current - previous\n    return change / previous\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def relative_growth(current, previous):\n    \"\"\"Return None when the baseline is missing or zero.\"\"\"\n    if previous is None or previous == 0:\n        return None\n    change = current - previous\n    return change / previous\n",
+      "lines": [
+        3,
+        6
+      ]
+    },
+    "probe": "A known baseline of zero passes the missing-value check. relative_growth(5, 0) raises ZeroDivisionError before the fix and returns None after it."
+  },
+  {
+    "id": "v3-07",
+    "cause": "precision",
+    "before": {
+      "source": "def whole_ticks(delta_ns):\n    \"\"\"Count 100 ns ticks in a signed duration, truncating toward zero.\"\"\"\n    ticks = delta_ns / 100\n    return int(ticks)\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def whole_ticks(delta_ns):\n    \"\"\"Count 100 ns ticks in a signed duration, truncating toward zero.\"\"\"\n    ticks = abs(delta_ns) // 100\n    return -ticks if delta_ns < 0 else ticks\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "The rounded negative quotient has a larger magnitude than the original value truncated toward zero. whole_ticks(-(2**63 - 1)) returns -92233720368547760 before the fix and returns -92233720368547758 after it."
+  },
+  {
+    "id": "v3-08",
+    "cause": "denominator",
+    "before": {
+      "source": "def completions_per_second(count: int, started: float, finished: float) -> float | None:\n    \"\"\"Report a rate only for a positive observation window.\"\"\"\n    duration = finished - started\n    if duration < 0:\n        return None\n    return count / duration\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def completions_per_second(count: int, started: float, finished: float) -> float | None:\n    \"\"\"Report a rate only for a positive observation window.\"\"\"\n    duration = finished - started\n    if duration <= 0:\n        return None\n    return count / duration\n",
+      "lines": [
+        4,
+        6
+      ]
+    },
+    "probe": "A coarse timer can record the same start and finish time. completions_per_second(12, 4.5, 4.5) raises ZeroDivisionError before the fix and returns None after it."
+  },
+  {
+    "id": "v3-09",
+    "cause": "denominator",
+    "before": {
+      "source": "def weighted_rating(reviews):\n    \"\"\"Return None if the reviews carry no weight.\"\"\"\n    points = weight = 0\n    for rating, votes in reviews:\n        points += rating * votes\n        weight += votes\n    return points / weight\n",
+      "lines": [
+        7
+      ]
+    },
+    "after": {
+      "source": "def weighted_rating(reviews):\n    \"\"\"Return None if the reviews carry no weight.\"\"\"\n    points = weight = 0\n    for rating, votes in reviews:\n        points += rating * votes\n        weight += votes\n    if weight == 0:\n        return None\n    return points / weight\n",
+      "lines": [
+        7,
+        9
+      ]
+    },
+    "probe": "Reviews can exist before any votes have been cast. weighted_rating([(5, 0), (3, 0)]) raises ZeroDivisionError before the fix and returns None after it."
+  },
+  {
+    "id": "v3-10",
+    "cause": "precision",
+    "before": {
+      "source": "def lower_midpoint(start: int, stop: int) -> int:\n    \"\"\"Choose the lower middle index of an inclusive, nonnegative range.\"\"\"\n    return int((start + stop) / 2)\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def lower_midpoint(start: int, stop: int) -> int:\n    \"\"\"Choose the lower middle index of an inclusive, nonnegative range.\"\"\"\n    return (start + stop) // 2\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "The exact midpoint falls halfway between the endpoints and rounds up in binary floating point. lower_midpoint(2**52 + 1, 2**52 + 2) returns 4503599627370498 before the fix and returns 4503599627370497 after it."
+  },
+  {
+    "id": "v3-11",
+    "cause": "precision",
+    "before": {
+      "source": "def elapsed_millis(micros: int) -> int:\n    \"\"\"Count whole milliseconds in a nonnegative duration.\"\"\"\n    return int(micros / 1000)\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def elapsed_millis(micros: int) -> int:\n    \"\"\"Count whole milliseconds in a nonnegative duration.\"\"\"\n    return micros // 1000\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "Rounding to a float adds the missing microsecond. elapsed_millis(10**18 - 1) returns 1000000000000000 before the fix and returns 999999999999999 after it."
+  },
+  {
+    "id": "v3-12",
+    "cause": "precision",
+    "before": {
+      "source": "def is_frame_aligned(offset, frame_size):\n    if frame_size < 1:\n        raise ValueError(\"invalid frame size\")\n    frames = offset / frame_size\n    return frames.is_integer()\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def is_frame_aligned(offset, frame_size):\n    if frame_size < 1:\n        raise ValueError(\"invalid frame size\")\n    return offset % frame_size == 0\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "The offset is one byte past a frame boundary, though the floating quotient looks integral. is_frame_aligned(10**18 + 1, 10) returns True before the fix and returns False after it."
+  },
+  {
+    "id": "v3-13",
+    "cause": "precision",
+    "before": {
+      "source": "def pages_required(size):\n    \"\"\"Return the number of 4 KiB pages needed for size bytes.\"\"\"\n    import math\n    return math.ceil(size / 4096)\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def pages_required(size):\n    \"\"\"Return the number of 4 KiB pages needed for size bytes.\"\"\"\n    return (size + 4095) // 4096\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "One byte spills into an additional page, but the floating quotient loses that fraction. pages_required(2**53 + 1) returns 2199023255552 before the fix and returns 2199023255553 after it."
+  },
+  {
+    "id": "v3-14",
+    "cause": "index",
+    "before": {
+      "source": "def strip_trailing_blanks(lines):\n    result = list(lines)\n    while not result[-1].strip():\n        result.pop()\n    return result\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def strip_trailing_blanks(lines):\n    result = list(lines)\n    while result and not result[-1].strip():\n        result.pop()\n    return result\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "Removing the last blank line leaves an empty list for the next loop test. strip_trailing_blanks([' ', '']) raises IndexError before the fix and returns [] after it."
+  },
+  {
+    "id": "v3-15",
+    "cause": "index",
+    "before": {
+      "source": "def latest_revision(revisions: list[int]) -> int | None:\n    \"\"\"Revision numbers arrive in ascending order.\"\"\"\n    return revisions[-1]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def latest_revision(revisions: list[int]) -> int | None:\n    \"\"\"Revision numbers arrive in ascending order.\"\"\"\n    return revisions[-1] if revisions else None\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "A new document has no revisions, so the latest revision should be absent. latest_revision([]) raises IndexError before the fix and returns None after it."
+  },
+  {
+    "id": "v3-16",
+    "cause": "denominator",
+    "before": {
+      "source": "def tasks_per_worker(backlog: int, workers: int) -> int:\n    \"\"\"Assign equal whole batches, leaving work queued if no workers are online.\"\"\"\n    if backlog == 0:\n        return 0\n    return backlog // workers\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def tasks_per_worker(backlog: int, workers: int) -> int:\n    \"\"\"Assign equal whole batches, leaving work queued if no workers are online.\"\"\"\n    if backlog == 0 or workers == 0:\n        return 0\n    return backlog // workers\n",
+      "lines": [
+        3,
+        5
+      ]
+    },
+    "probe": "The queue can hold unassigned tasks while all workers are offline. tasks_per_worker(15, 0) raises ZeroDivisionError before the fix and returns 0 after it."
+  },
+  {
+    "id": "v3-17",
+    "cause": "index",
+    "before": {
+      "source": "def is_comment(line: str) -> bool:\n    line = line.lstrip()\n    return line[0] == \"#\"\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def is_comment(line: str) -> bool:\n    line = line.lstrip()\n    return line.startswith(\"#\")\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "After indentation is removed, a blank line has no initial character and is not a comment. is_comment('   ') raises IndexError before the fix and returns False after it."
+  },
+  {
+    "id": "v3-18",
+    "cause": "denominator",
+    "before": {
+      "source": "def traffic_shares(counts: dict[str, int]) -> dict[str, float]:\n    \"\"\"Keep every channel with a zero share on days without traffic.\"\"\"\n    total = sum(counts.values())\n    return {key: value / total for key, value in counts.items()}\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def traffic_shares(counts: dict[str, int]) -> dict[str, float]:\n    \"\"\"Keep every channel with a zero share on days without traffic.\"\"\"\n    total = sum(counts.values())\n    if not total:\n        return dict.fromkeys(counts, 0.0)\n    return {key: value / total for key, value in counts.items()}\n",
+      "lines": [
+        4,
+        6
+      ]
+    },
+    "probe": "A nonempty channel map can have a total count of zero. traffic_shares({'web': 0, 'app': 0}) raises ZeroDivisionError before the fix and returns {'web': 0.0, 'app': 0.0} after it."
+  },
+  {
+    "id": "v3-19",
+    "cause": "denominator",
+    "before": {
+      "source": "def scale_reading(value, low, high):\n    \"\"\"Map readings to a unit interval, using its midpoint for a constant range.\"\"\"\n    return (value - low) / (high - low)\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def scale_reading(value, low, high):\n    \"\"\"Map readings to a unit interval, using its midpoint for a constant range.\"\"\"\n    if high == low:\n        return 0.5\n    return (value - low) / (high - low)\n",
+      "lines": [
+        3,
+        5
+      ]
+    },
+    "probe": "A sensor with constant output has identical calibration bounds. scale_reading(7, 7, 7) raises ZeroDivisionError before the fix and returns 0.5 after it."
+  },
+  {
+    "id": "v3-20",
+    "cause": "precision",
+    "before": {
+      "source": "def encode_id(number):\n    \"\"\"Convert a nonnegative record ID to lowercase base 36.\"\"\"\n    digits = \"0123456789abcdefghijklmnopqrstuvwxyz\"\n    result = \"\"\n    while number > 0:\n        result = digits[number % 36] + result\n        number = int(number / 36)\n    return result or \"0\"\n",
+      "lines": [
+        7
+      ]
+    },
+    "after": {
+      "source": "def encode_id(number):\n    \"\"\"Convert a nonnegative record ID to lowercase base 36.\"\"\"\n    digits = \"0123456789abcdefghijklmnopqrstuvwxyz\"\n    result = \"\"\n    while number > 0:\n        result = digits[number % 36] + result\n        number //= 36\n    return result or \"0\"\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "A rounded quotient propagates a spurious carry through the higher digits. encode_id(36**11 - 1) returns '10000000000z' before the fix and returns 'zzzzzzzzzzz' after it."
+  },
+  {
+    "id": "v3-21",
+    "cause": "denominator",
+    "before": {
+      "source": "def mean_latency(samples: list[float]) -> float | None:\n    \"\"\"Return mean latency, or None when no measurements are available.\"\"\"\n    return sum(samples) / len(samples)\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def mean_latency(samples: list[float]) -> float | None:\n    \"\"\"Return mean latency, or None when no measurements are available.\"\"\"\n    return sum(samples) / len(samples) if samples else None\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "An empty reporting interval has no samples. mean_latency([]) raises ZeroDivisionError before the fix and returns None after it."
+  },
+  {
+    "id": "v3-22",
+    "cause": "precision",
+    "before": {
+      "source": "def split_grant(budget: int, projects: int) -> tuple[int, int]:\n    \"\"\"Return whole cents per project and undistributed cents.\"\"\"\n    from math import floor\n    if projects <= 0:\n        raise ValueError(\"expected at least one project\")\n    share = budget / projects\n    award = floor(share)\n    return award, budget - award * projects\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def split_grant(budget: int, projects: int) -> tuple[int, int]:\n    \"\"\"Return whole cents per project and undistributed cents.\"\"\"\n    if projects <= 0:\n        raise ValueError(\"expected at least one project\")\n    return divmod(budget, projects)\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "A rounded share would allocate one cent more than the total budget. split_grant(2**55 - 1, 512) returns (70368744177664, -1) before the fix and returns (70368744177663, 511) after it."
+  },
+  {
+    "id": "v3-23",
+    "cause": "index",
+    "before": {
+      "source": "def first_available(slots: list[int], reserved: set[int]) -> int | None:\n    choices = [slot for slot in slots if slot not in reserved]\n    return choices[0]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def first_available(slots: list[int], reserved: set[int]) -> int | None:\n    choices = [slot for slot in slots if slot not in reserved]\n    if not choices:\n        return None\n    return choices[0]\n",
+      "lines": [
+        3,
+        5
+      ]
+    },
+    "probe": "The filter may remove every slot even when the schedule is populated. first_available([8, 9], {8, 9}) raises IndexError before the fix and returns None after it."
+  },
+  {
+    "id": "v3-24",
+    "cause": "precision",
+    "before": {
+      "source": "def nearest_dollar(cents: int) -> int:\n    \"\"\"Round to the nearest whole dollar, breaking ties toward even.\"\"\"\n    return round(cents / 100)\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def nearest_dollar(cents: int) -> int:\n    \"\"\"Round to the nearest whole dollar, breaking ties toward even.\"\"\"\n    dollars, remainder = divmod(cents, 100)\n    if remainder > 50 or (remainder == 50 and dollars % 2):\n        return dollars + 1\n    return dollars\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "The amount is 51 cents above a whole dollar, but float division loses the fractional part. nearest_dollar(10**18 + 51) returns 10000000000000000 before the fix and returns 10000000000000001 after it."
+  }
+]

@@ -1,0 +1,614 @@
+[
+  {
+    "id": "unix_microseconds",
+    "cause": "precision",
+    "before": {
+      "source": "def unix_microseconds(timestamp_ns: int) -> int:\n    if timestamp_ns < 0:\n        raise ValueError(\"expected a timestamp since the epoch\")\n    return int(timestamp_ns / 1000)\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def unix_microseconds(timestamp_ns: int) -> int:\n    if timestamp_ns < 0:\n        raise ValueError(\"expected a timestamp since the epoch\")\n    return timestamp_ns // 1000\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "The timestamp falls one nanosecond short of the next whole microsecond. For unix_microseconds(1700000000000000999), the original returns 1700000000000001 and the fix returns 1700000000000000."
+  },
+  {
+    "id": "guild_payout",
+    "cause": "precision",
+    "before": {
+      "source": "def guild_payout(treasury, members):\n    eligible = [name for name, active in members.items() if active]\n    if not eligible:\n        return {}\n    share = int(treasury / len(eligible))\n    return dict.fromkeys(eligible, share)\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def guild_payout(treasury, members):\n    eligible = [name for name, active in members.items() if active]\n    if not eligible:\n        return {}\n    share = treasury // len(eligible)\n    return dict.fromkeys(eligible, share)\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "Only active members share the nonnegative balance. Rounding both shares up overspends by one token. For guild_payout(9007199254740995, {'A': True, 'B': True, 'C': False}), the original returns {'A': 4503599627370498, 'B': 4503599627370498} and the fix returns {'A': 4503599627370497, 'B': 4503599627370497}."
+  },
+  {
+    "id": "archive_blocks",
+    "cause": "precision",
+    "before": {
+      "source": "from math import ceil\n\ndef archive_blocks(byte_count: int, block_bytes: int = 4096) -> int:\n    if block_bytes <= 0:\n        raise ValueError(\"invalid block size\")\n    return ceil(byte_count / block_bytes)\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "from math import ceil\n\ndef archive_blocks(byte_count: int, block_bytes: int = 4096) -> int:\n    if block_bytes <= 0:\n        raise ValueError(\"invalid block size\")\n    return (byte_count + block_bytes - 1) // block_bytes\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "One byte spills into a final partial block, which the rounded quotient hides. For archive_blocks(9007199254740993), the original returns 2199023255552 and the fix returns 2199023255553."
+  },
+  {
+    "id": "line_base",
+    "cause": "precision",
+    "before": {
+      "source": "def line_base(address):\n    if not 0 <= address < 2**64:\n        raise ValueError(\"address outside 64-bit range\")\n    line_bytes = 64\n    number = int(address / line_bytes)\n    return number * line_bytes\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def line_base(address):\n    if not 0 <= address < 2**64:\n        raise ValueError(\"address outside 64-bit range\")\n    line_bytes = 64\n    number = address // line_bytes\n    return number * line_bytes\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "The final byte in the address space belongs to the last 64-byte cache line. For line_base(18446744073709551615), the original returns 18446744073709551616 and the fix returns 18446744073709551552."
+  },
+  {
+    "id": "comparison_budget",
+    "cause": "precision",
+    "before": {
+      "source": "def comparison_budget(record_count: int) -> int:\n    if record_count < 2:\n        return 0\n    return int(record_count * (record_count - 1) / 2)\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def comparison_budget(record_count: int) -> int:\n    if record_count < 2:\n        return 0\n    return record_count * (record_count - 1) // 2\n",
+      "lines": [
+        4
+      ]
+    },
+    "probe": "An all-pairs pass needs exactly one comparison per unordered pair. The exact odd count is lost on conversion to float. For comparison_budget(200000003), the original returns 20000000500000004 and the fix returns 20000000500000003."
+  },
+  {
+    "id": "tracking_code",
+    "cause": "precision",
+    "before": {
+      "source": "def tracking_code(parcel_id):\n    alphabet = \"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n    if parcel_id < 0:\n        raise ValueError(\"negative parcel ID\")\n    code = \"\"\n    while parcel_id:\n        digit = parcel_id % 36\n        code = alphabet[digit] + code\n        parcel_id = int(parcel_id / 36)\n    return code or \"0\"\n",
+      "lines": [
+        9
+      ]
+    },
+    "after": {
+      "source": "def tracking_code(parcel_id):\n    alphabet = \"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n    if parcel_id < 0:\n        raise ValueError(\"negative parcel ID\")\n    code = \"\"\n    while parcel_id:\n        digit = parcel_id % 36\n        code = alphabet[digit] + code\n        parcel_id //= 36\n    return code or \"0\"\n",
+      "lines": [
+        9
+      ]
+    },
+    "probe": "The correct base-36 code must decode to the original unsigned 64-bit parcel ID. For tracking_code(18446744073709551615), the original returns '3W5E11264SG0F' and the fix returns '3W5E11264SGSF'."
+  },
+  {
+    "id": "sample_midpoint",
+    "cause": "precision",
+    "before": {
+      "source": "import math\n\ndef sample_midpoint(left_ns: int, right_ns: int) -> int:\n    if left_ns > right_ns:\n        raise ValueError(\"reversed sample window\")\n    return math.floor((left_ns + right_ns) / 2)\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "import math\n\ndef sample_midpoint(left_ns: int, right_ns: int) -> int:\n    if left_ns > right_ns:\n        raise ValueError(\"reversed sample window\")\n    return (left_ns + right_ns) // 2\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "The midpoint is four nanoseconds after the left endpoint. Rounding puts the old result outside the window. For sample_midpoint(1700000000000000001, 1700000000000000009), the original returns 1700000000000000000 and the fix returns 1700000000000000005."
+  },
+  {
+    "id": "transfer_fee",
+    "cause": "precision",
+    "before": {
+      "source": "def transfer_fee(amount_wei: int, basis_points: int) -> int:\n    if amount_wei < 0 or not 0 <= basis_points <= 10000:\n        raise ValueError(\"invalid fee calculation\")\n    scaled = amount_wei * basis_points\n    return int(scaled / 10000)\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def transfer_fee(amount_wei: int, basis_points: int) -> int:\n    if amount_wei < 0 or not 0 <= basis_points <= 10000:\n        raise ValueError(\"invalid fee calculation\")\n    scaled = amount_wei * basis_points\n    return scaled // 10000\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "The 25-basis-point fee is just below a whole unit boundary. Fees are rounded down. For transfer_fee(999999999999999999, 25), the original returns 2500000000000000 and the fix returns 2499999999999999."
+  },
+  {
+    "id": "worker_number",
+    "cause": "precision",
+    "before": {
+      "source": "def worker_number(event_id):\n    # The low 12 bits are a sequence number, followed by 10 worker bits.\n    prefix = int(event_id / 4096)\n    return prefix % 1024\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def worker_number(event_id):\n    # The low 12 bits are a sequence number, followed by 10 worker bits.\n    prefix = event_id // 4096\n    return prefix % 1024\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "All ten worker bits are set. Rounding the prefix upward clears them. For worker_number(9223372036854775807), the original returns 0 and the fix returns 1023."
+  },
+  {
+    "id": "odd_component",
+    "cause": "precision",
+    "before": {
+      "source": "def odd_component(value: int) -> int:\n    if value <= 0:\n        raise ValueError(\"positive input required\")\n    while value % 2 == 0:\n        value /= 2\n    return int(value)\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def odd_component(value: int) -> int:\n    if value <= 0:\n        raise ValueError(\"positive input required\")\n    while value % 2 == 0:\n        value //= 2\n    return int(value)\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "Removing a single factor of two should leave an odd integer. Rounding changes it to a power of two. For odd_component(18014398509481986), the original returns 1 and the fix returns 9007199254740993."
+  },
+  {
+    "id": "average_counter",
+    "cause": "precision",
+    "before": {
+      "source": "from math import floor\n\ndef average_counter(snapshots):\n    counts = [row['count'] for row in snapshots if 'count' in row]\n    if not counts:\n        return None\n    return floor(sum(counts) / len(counts))\n",
+      "lines": [
+        7
+      ]
+    },
+    "after": {
+      "source": "from math import floor\n\ndef average_counter(snapshots):\n    counts = [row['count'] for row in snapshots if 'count' in row]\n    if not counts:\n        return None\n    return sum(counts) // len(counts)\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "The two valid counter readings have an integral mean that falls between adjacent floats. For average_counter([{'count': 9007199254740992}, {}, {'count': 9007199254740994}]), the original returns 9007199254740992 and the fix returns 9007199254740993."
+  },
+  {
+    "id": "sync_percent",
+    "cause": "precision",
+    "before": {
+      "source": "def sync_percent(copied_bytes, total_bytes):\n    if total_bytes <= 0:\n        raise ValueError(\"missing sync size\")\n    complete = min(total_bytes, max(0, copied_bytes))\n    return int(100 * complete / total_bytes)\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def sync_percent(copied_bytes, total_bytes):\n    if total_bytes <= 0:\n        raise ValueError(\"missing sync size\")\n    complete = min(total_bytes, max(0, copied_bytes))\n    return 100 * complete // total_bytes\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "One byte is still missing, so the whole percentage must remain below 100. For sync_percent(999999999999999999, 1000000000000000000), the original returns 100 and the fix returns 99."
+  },
+  {
+    "id": "fuel_consumption",
+    "cause": "denominator",
+    "before": {
+      "source": "def litres_per_hundred_km(litres: float, start_km: float, end_km: float):\n    distance = end_km - start_km\n    return round(100 * litres / distance, 2)\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def litres_per_hundred_km(litres: float, start_km: float, end_km: float):\n    distance = end_km - start_km\n    if distance == 0:\n        return None\n    return round(100 * litres / distance, 2)\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "No distance was travelled, so consumption per distance is unavailable. For litres_per_hundred_km(2, 410, 410), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "build_pass_rate",
+    "cause": "denominator",
+    "before": {
+      "source": "def build_pass_rate(results):\n    completed = [s for s in results if s in (\"pass\", \"fail\")]\n    return completed.count(\"pass\") / len(completed)\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def build_pass_rate(results):\n    completed = [s for s in results if s in (\"pass\", \"fail\")]\n    if not completed:\n        return None\n    return completed.count(\"pass\") / len(completed)\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "Neither run reached a pass or fail result. There is no pass rate to report. For build_pass_rate([\"skip\", \"cancelled\"]), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "normalise_series",
+    "cause": "denominator",
+    "before": {
+      "source": "def normalise_series(values: list[float]) -> list[float]:\n    if not values:\n        return []\n    low = min(values)\n    span = max(values) - low\n    return [(v - low) / span for v in values]\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def normalise_series(values: list[float]) -> list[float]:\n    if not values:\n        return []\n    low = min(values)\n    span = max(values) - low\n    if span == 0:\n        return [0.0] * len(values)\n    return [(v - low) / span for v in values]\n",
+      "lines": [
+        8
+      ]
+    },
+    "probe": "A constant series has zero range. Map all entries to the lower bound of the unit interval. For normalise_series([4, 4, 4]), the original raises ZeroDivisionError and the fix returns [0.0, 0.0, 0.0]."
+  },
+  {
+    "id": "arena_ratio",
+    "cause": "denominator",
+    "before": {
+      "source": "def arena_ratio(player):\n    kills = player.get(\"kills\", 0)\n    deaths = player.get(\"deaths\", 0)\n    return round(kills / deaths, 2)\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def arena_ratio(player):\n    kills = player.get(\"kills\", 0)\n    deaths = player.get(\"deaths\", 0)\n    if deaths == 0:\n        return float(kills)\n    return round(kills / deaths, 2)\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "The scoreboard uses the kill count for a player with no recorded deaths. For arena_ratio({'kills': 7}), the original raises ZeroDivisionError and the fix returns 7.0."
+  },
+  {
+    "id": "carton_count",
+    "cause": "denominator",
+    "before": {
+      "source": "def carton_count(units: int, per_carton: int) -> int:\n    if units == 0:\n        return 0\n    return (units + per_carton - 1) // per_carton\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def carton_count(units: int, per_carton: int) -> int:\n    if units == 0:\n        return 0\n    if per_carton <= 0:\n        raise ValueError(\"carton capacity must be positive\")\n    return (units + per_carton - 1) // per_carton\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "A nonempty shipment requires a positive carton capacity. Reject the invalid configuration explicitly. For carton_count(12, 0), the original raises ZeroDivisionError and the fix raises ValueError."
+  },
+  {
+    "id": "queue_eta",
+    "cause": "denominator",
+    "before": {
+      "source": "def queue_eta(jobs, workers, jobs_per_hour):\n    if jobs <= 0:\n        return 0.0\n    return jobs / (workers * jobs_per_hour)\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def queue_eta(jobs, workers, jobs_per_hour):\n    if jobs <= 0:\n        return 0.0\n    throughput = workers * jobs_per_hour\n    if throughput == 0:\n        return None\n    return jobs / throughput\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "Pending jobs cannot be assigned a finite completion time when there are no workers. For queue_eta(30, 0, 6), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "event_progress",
+    "cause": "denominator",
+    "before": {
+      "source": "def event_progress(now: int, start: int, finish: int) -> float:\n    if now < start:\n        return 0.0\n    if now > finish:\n        return 1.0\n    return (now - start) / (finish - start)\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def event_progress(now: int, start: int, finish: int) -> float:\n    if now < start:\n        return 0.0\n    if now > finish:\n        return 1.0\n    if finish == start:\n        return 1.0\n    return (now - start) / (finish - start)\n",
+      "lines": [
+        8
+      ]
+    },
+    "probe": "A zero-duration event is complete at its scheduled instant. The strict boundary checks miss equality. For event_progress(60, 60, 60), the original raises ZeroDivisionError and the fix returns 1.0."
+  },
+  {
+    "id": "tag_similarity",
+    "cause": "denominator",
+    "before": {
+      "source": "def tag_similarity(left, right):\n    a = set(left)\n    b = set(right)\n    shared = len(a & b)\n    return shared / len(a | b)\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def tag_similarity(left, right):\n    a = set(left)\n    b = set(right)\n    shared = len(a & b)\n    union = a | b\n    if not union:\n        return 1.0\n    return shared / len(union)\n",
+      "lines": [
+        8
+      ]
+    },
+    "probe": "Two empty tag sets are identical. Use full similarity for this convention. For tag_similarity([], []), the original raises ZeroDivisionError and the fix returns 1.0."
+  },
+  {
+    "id": "weighted_grade",
+    "cause": "denominator",
+    "before": {
+      "source": "def weighted_grade(items):\n    points = 0.0\n    total_weight = 0\n    for score, weight in items:\n        points += score * weight\n        total_weight += weight\n    return points / total_weight\n",
+      "lines": [
+        7
+      ]
+    },
+    "after": {
+      "source": "def weighted_grade(items):\n    points = 0.0\n    total_weight = 0\n    for score, weight in items:\n        points += score * weight\n        total_weight += weight\n    if total_weight == 0:\n        return None\n    return points / total_weight\n",
+      "lines": [
+        9
+      ]
+    },
+    "probe": "All assignments carry zero weight, so there is no grade yet. For weighted_grade([(85, 0), (92, 0)]), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "tick_interval",
+    "cause": "denominator",
+    "before": {
+      "source": "def tick_interval(settings: dict) -> float:\n    rate = settings.get(\"ticks_per_second\", 60)\n    return 1.0 / rate\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def tick_interval(settings: dict) -> float:\n    rate = settings.get(\"ticks_per_second\", 60)\n    if rate <= 0:\n        raise ValueError(\"tick rate must be positive\")\n    return 1.0 / rate\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "The explicit zero overrides the default rate. Invalid scheduler settings require a validation error. For tick_interval({'ticks_per_second': 0}), the original raises ZeroDivisionError and the fix raises ValueError."
+  },
+  {
+    "id": "change_fraction",
+    "cause": "denominator",
+    "before": {
+      "source": "def change_fraction(current: float, previous: float):\n    delta = current - previous\n    if delta == 0:\n        return 0.0\n    return delta / abs(previous)\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def change_fraction(current: float, previous: float):\n    delta = current - previous\n    if delta == 0:\n        return 0.0\n    if previous == 0:\n        return None\n    return delta / abs(previous)\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "A nonzero increase from a zero baseline has no defined relative change. For change_fraction(15, 0), the original raises ZeroDivisionError and the fix returns None."
+  },
+  {
+    "id": "split_on_call",
+    "cause": "denominator",
+    "before": {
+      "source": "def split_on_call(minutes, roster):\n    available = [person for person in roster if not person[\"away\"]]\n    share = minutes // len(available)\n    return {person[\"name\"]: share for person in available}\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def split_on_call(minutes, roster):\n    available = [person for person in roster if not person[\"away\"]]\n    if not available:\n        return {}\n    share = minutes // len(available)\n    return {person[\"name\"]: share for person in available}\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "The only team member is away. There are no assignments to return. For split_on_call(60, [{'name': 'Ed', 'away': True}]), the original raises ZeroDivisionError and the fix returns {}."
+  },
+  {
+    "id": "dispatch_next",
+    "cause": "index",
+    "before": {
+      "source": "def dispatch_next(orders):\n    ready = [o for o in orders if o[\"packed\"]]\n    ready.sort(key=lambda o: o[\"deadline\"])\n    return ready[0][\"id\"]\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def dispatch_next(orders):\n    ready = [o for o in orders if o[\"packed\"]]\n    ready.sort(key=lambda o: o[\"deadline\"])\n    if not ready:\n        return None\n    return ready[0][\"id\"]\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "No order has been packed, so there is no dispatch candidate. For dispatch_next([{'id': 42, 'packed': False, 'deadline': 8}]), the original raises IndexError and the fix returns None."
+  },
+  {
+    "id": "tail_message",
+    "cause": "index",
+    "before": {
+      "source": "def tail_message(log_text: str) -> str:\n    lines = log_text.rstrip().splitlines()\n    return lines[-1]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def tail_message(log_text: str) -> str:\n    lines = log_text.rstrip().splitlines()\n    return lines[-1] if lines else \"\"\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "Trimming whitespace leaves no lines. An empty preview is expected. For tail_message('   \\n\\n'), the original raises IndexError and the fix returns ''."
+  },
+  {
+    "id": "command_name",
+    "cause": "index",
+    "before": {
+      "source": "def command_name(raw):\n    text = raw.partition(\"#\")[0]\n    command = text.split()[0]\n    return command.lower()\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def command_name(raw):\n    text = raw.partition(\"#\")[0]\n    tokens = text.split()\n    if not tokens:\n        return None\n    command = tokens[0]\n    return command.lower()\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "Removing the comment leaves no command token. For command_name('  # retry later'), the original raises IndexError and the fix returns None."
+  },
+  {
+    "id": "upper_median",
+    "cause": "index",
+    "before": {
+      "source": "def upper_median(samples: list[int]):\n    ordered = sorted(samples)\n    middle = len(ordered) // 2\n    return ordered[middle]\n",
+      "lines": [
+        4
+      ]
+    },
+    "after": {
+      "source": "def upper_median(samples: list[int]):\n    ordered = sorted(samples)\n    middle = len(ordered) // 2\n    if not ordered:\n        return None\n    return ordered[middle]\n",
+      "lines": [
+        6
+      ]
+    },
+    "probe": "A batch with no observations has no median. For upper_median([]), the original raises IndexError and the fix returns None."
+  },
+  {
+    "id": "file_extension",
+    "cause": "index",
+    "before": {
+      "source": "def file_extension(name: str) -> str:\n    suffixes = name.split(\".\")[1:]\n    return suffixes[-1].lower()\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def file_extension(name: str) -> str:\n    suffixes = name.split(\".\")[1:]\n    if not suffixes:\n        return \"\"\n    return suffixes[-1].lower()\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "A file name without a dot has no extension. For file_extension('README'), the original raises IndexError and the fix returns ''."
+  },
+  {
+    "id": "csv_fields",
+    "cause": "index",
+    "before": {
+      "source": "def csv_fields(rows):\n    data = list(rows)\n    heading = data[0]\n    return [cell.strip().casefold() for cell in heading]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def csv_fields(rows):\n    data = list(rows)\n    if not data:\n        return []\n    heading = data[0]\n    return [cell.strip().casefold() for cell in heading]\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "An empty input iterator supplies no header fields. For csv_fields(iter([])), the original raises IndexError and the fix returns []."
+  },
+  {
+    "id": "current_tab",
+    "cause": "index",
+    "before": {
+      "source": "def current_tab(history, closed):\n    stack = list(history)\n    while stack and stack[-1] in closed:\n        stack.pop()\n    return stack[-1]\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def current_tab(history, closed):\n    stack = list(history)\n    while stack and stack[-1] in closed:\n        stack.pop()\n    if not stack:\n        return None\n    return stack[-1]\n",
+      "lines": [
+        7
+      ]
+    },
+    "probe": "Discarding all closed tabs empties the history. No tab is active. For current_tab(['docs','log'], {'log','docs'}), the original raises IndexError and the fix returns None."
+  },
+  {
+    "id": "path_is_absolute",
+    "cause": "index",
+    "before": {
+      "source": "def path_is_absolute(path: str) -> bool:\n    cleaned = path.strip()\n    return cleaned[0] == \"/\"\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def path_is_absolute(path: str) -> bool:\n    cleaned = path.strip()\n    return bool(cleaned) and cleaned[0] == \"/\"\n",
+      "lines": [
+        3
+      ]
+    },
+    "probe": "Whitespace yields an empty path, which cannot begin with a slash. For path_is_absolute('  '), the original raises IndexError and the fix returns False."
+  },
+  {
+    "id": "compress_runs",
+    "cause": "index",
+    "before": {
+      "source": "def compress_runs(values):\n    result = []\n    current = values[0]\n    count = 1\n    for value in values[1:]:\n        if value == current:\n            count += 1\n        else:\n            result.append((current, count))\n            current, count = value, 1\n    result.append((current, count))\n    return result\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def compress_runs(values):\n    result = []\n    if not values:\n        return result\n    current = values[0]\n    count = 1\n    for value in values[1:]:\n        if value == current:\n            count += 1\n        else:\n            result.append((current, count))\n            current, count = value, 1\n    result.append((current, count))\n    return result\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "An empty stream encodes to zero runs. For compress_runs([]), the original raises IndexError and the fix returns []."
+  },
+  {
+    "id": "following_stop",
+    "cause": "index",
+    "before": {
+      "source": "def following_stop(stops: list[str], position: int):\n    if position < 0:\n        raise ValueError(\"invalid stop\")\n    upcoming = stops[position + 1:]\n    return upcoming[0]\n",
+      "lines": [
+        5
+      ]
+    },
+    "after": {
+      "source": "def following_stop(stops: list[str], position: int):\n    if position < 0:\n        raise ValueError(\"invalid stop\")\n    upcoming = stops[position + 1:]\n    return upcoming[0] if upcoming else None\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "The route ends at the current position. The slice of subsequent stops is empty. For following_stop(['Dock', 'Yard'], 1), the original raises IndexError and the fix returns None."
+  },
+  {
+    "id": "spawn_point",
+    "cause": "index",
+    "before": {
+      "source": "def spawn_point(markers):\n    points = []\n    for kind, x, y in markers:\n        if kind == \"spawn\":\n            points.append((x, y))\n    return points[0]\n",
+      "lines": [
+        6
+      ]
+    },
+    "after": {
+      "source": "def spawn_point(markers):\n    points = []\n    for kind, x, y in markers:\n        if kind == \"spawn\":\n            points.append((x, y))\n    if not points:\n        return (0, 0)\n    return points[0]\n",
+      "lines": [
+        8
+      ]
+    },
+    "probe": "The map has no spawn marker, so the game falls back to the origin. For spawn_point([('exit', 6, 8)]), the original raises IndexError and the fix returns (0, 0)."
+  },
+  {
+    "id": "oldest_pending",
+    "cause": "index",
+    "before": {
+      "source": "def oldest_pending(tickets, resolved):\n    pending = sorted(set(tickets) - set(resolved), reverse=True)\n    return pending[-1]\n",
+      "lines": [
+        3
+      ]
+    },
+    "after": {
+      "source": "def oldest_pending(tickets, resolved):\n    pending = sorted(set(tickets) - set(resolved), reverse=True)\n    if len(pending) == 0:\n        return None\n    return pending[-1]\n",
+      "lines": [
+        5
+      ]
+    },
+    "probe": "Every ticket is resolved. No pending ticket number exists. For oldest_pending([7, 9], [9, 7]), the original raises IndexError and the fix returns None."
+  }
+]

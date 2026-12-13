@@ -14,11 +14,11 @@ CHECKS = (
      "True division can round an integer quotient.",
      "Try a large exact multiple. Use // only if the quotient must stay integral."),
     (inspect_denominators, "PY-ZERO001", "zero-denominator",
-     "The progress calculation may divide by zero.",
-     "Test the initial state and an empty workload. Decide what to return before any work completes."),
+     "The divisor may be zero.",
+     "Test an empty batch or zero total. Decide what to return before dividing."),
     (inspect_first_item, "PY-INDEX001", "empty-sequence",
-     "The first item may be absent.",
-     "Test an empty input. Check the precondition before reading the first item."),
+     "The sequence may be empty.",
+     "Test an empty input. Check the sequence after filtering and before indexing it."),
 )
 
 
