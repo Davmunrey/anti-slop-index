@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "example": {
+    "file": "invoice.py",
+    "function": "invoice",
+    "args": [5000],
+    "expected": 5000
+  },
+  "original": "def free(total, *, threshold):\n    return total > threshold\n\ndef invoice(total):\n    return total if free(total, threshold=5000) else total + 399\n",
+  "corrected": "def free(total, *, threshold):\n    return total >= threshold\n\ndef invoice(total):\n    return total if free(total, threshold=5000) else total + 399\n"
+}

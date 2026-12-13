@@ -59,6 +59,20 @@ class Replay(unittest.TestCase):
             self.assertEqual(data["status"], "matched")
             self.assertEqual(data["original"]["findings"][0]["line"], case["line"])
 
+    def test_local_shipping_helper_replay_keeps_the_invoice_private(self):
+        fixture = Path(__file__).resolve().parents[1] / "examples/maintenance/invoice.json"
+        self.path.write_bytes(fixture.read_bytes())
+        with patch.object(web, "existing_file", wraps=web.existing_file) as opened, \
+                patch("subprocess.Popen", side_effect=AssertionError), patch("socket.socket", side_effect=AssertionError):
+            data = json.loads(self.cli(*self.args, "--json"))
+        opened.assert_called_once()
+        self.assertEqual(data["status"], "matched")
+        self.assertEqual(data["original"]["findings"], [{"rule": "LOGIC001", "case": 1, "line": 5}])
+        self.assertEqual(data["corrected"]["result"], "match")
+        data.pop("replay_id")
+        for private in ("invoice", "free", "threshold", "5000", "399"):
+            self.assertNotIn(private, json.dumps(data))
+
     def test_summary_is_an_allowlist_and_draft_is_local(self):
         self.write(pair())
         with patch("subprocess.Popen", side_effect=AssertionError), patch("socket.socket", side_effect=AssertionError):

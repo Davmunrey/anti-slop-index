@@ -10,7 +10,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from scorer import business, verify
+from scorer import business, repair, verify
 
 
 def example(**changes):
@@ -180,6 +180,27 @@ class ContractCLI(unittest.TestCase):
                 Path(path).write_text(source.replace("> threshold", ">= threshold"), encoding="utf-8")
                 fixed, = json.loads(self.cli(0, "--json", path))["files"]
                 self.assertEqual((fixed["examples_checked"], fixed["findings"]), (3, []))
+
+    def test_invoice_calls_a_shipping_helper_at_the_exact_threshold(self):
+        fixture = Path(__file__).resolve().parents[1] / "examples/maintenance/invoice.json"
+        pair = json.loads(fixture.read_text(encoding="utf-8"))
+        # The affected customer pays 399 extra. Both adjacent totals still agree.
+        self.path.write_bytes(manifest(*(dict(pair["example"], args=[total], expected=expected)
+                                         for total, expected in [(4999, 5398), (5000, 5000), (5001, 5001)])))
+        path = Path(pair["example"]["file"])
+        path.write_bytes(pair["original"].encode())
+        result, = json.loads(self.cli(1, "--json", path.name))["files"]
+        self.assertEqual(result["examples_checked"], 3)
+        finding, = result["findings"]
+        self.assertEqual((finding["rule"], finding["case"], finding["line"]), ("LOGIC001", 2, 5))
+        self.assertIn("too much", finding["problem"])
+        proposal, delta = repair.propose(path.name, self.path)
+        self.assertEqual((proposal["failed"], proposal["line"], proposal["rechecked"]), ([2], 2, 3))
+        self.assertIn("+    return total >= threshold", delta)
+        self.assertEqual(path.read_bytes(), pair["original"].encode())
+        path.write_bytes(pair["corrected"].encode())
+        fixed, = json.loads(self.cli(0, "--json", path.name))["files"]
+        self.assertEqual((fixed["examples_checked"], fixed["findings"]), (3, []))
 
     def test_dynamic_expression_declines_without_importing_the_module(self):
         self.path.write_bytes(manifest(example(), example(function="known")))

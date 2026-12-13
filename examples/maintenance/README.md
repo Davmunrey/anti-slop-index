@@ -15,6 +15,18 @@ node bin/anti-slop.cjs code cases --replay examples/maintenance/fee.json --json 
 
 In the demo, select **Try a local replay** and open `result.json`. It stays in the tab. To keep a team decision, use **Import report** in the [self-hosted console](../console/#review-a-reproduction).
 
+### Trace a shipping fee into a Python invoice
+
+The [invoice example](invoice.json) keeps the billing function unchanged. Its helper grants free shipping only above €50. A €50 order costs €53.99. Changing `>` to `>=` in the helper fixes the invoice.
+
+```sh
+node bin/anti-slop.cjs code cases --replay examples/maintenance/invoice.json
+```
+
+Expect `LOGIC001` on line 5, where the invoice returns the wrong total. The comparison is on line 2. Try the [patch preview](../pr-review/repair/) with three orders. In cents, 4,999 should cost 5,398, 5,000 should cost 5,000 and 5,001 should cost 5,001.
+
+Use direct calls to plain functions defined in the same file. Each helper must return a number or Boolean. The checker reads the syntax tree once per prediction. It allows up to eight nested calls and 32 calls in total. Imports never supply a helper. Ambiguous names, recursion and module setup that could replace a helper leave the example incomplete.
+
 ### Make your own example
 
 When a review shows a disagreement, open **Prepare a report** and select the base example. The local draft records which proposals matched, missed or lacked a result. Download the invented discount starter or create one from any of the twelve bundled business pairs.
