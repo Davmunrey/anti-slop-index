@@ -262,6 +262,9 @@ jobs:
           slop-code compare --json --base original --head broken > broken.json || result=$?
           test "$result" = 1
           slop-code compare --json --base original --head HEAD > fixed.json
+          result=0
+          slop-code compare --json --base original --head broken --against HEAD > pair.json || result=$?
+          test "$result" = 1
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -272,5 +275,12 @@ jobs:
               assert report["context"]["examples"] == 3
               assert report["context"]["typescript"]["read"] == 1
               assert report["status"] == ("findings" if rules else "passed")
+          pair = json.loads(Path("pair.json").read_text())
+          assert pair["paths"]["shared_different"] == ["examples/pr-review/checkout/shipping.ts"]
+          assert pair["left"] == json.loads(Path("broken.json").read_text())
+          assert pair["right"] == json.loads(Path("fixed.json").read_text())
+          change = pair["left"]["files"][0]["change"]
+          assert change["line"] == 5 and "excludes equality" in change["summary"]
+          assert "threshold" in change["check"]
           PY
           test -z "$(git diff --name-only HEAD)"

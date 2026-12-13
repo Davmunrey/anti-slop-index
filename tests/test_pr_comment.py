@@ -2,6 +2,7 @@
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Review mocked reports without opening a pull request or running a linter."""
 import unittest
+from unittest.mock import patch
 from urllib.parse import quote
 
 from scorer import pr_comment, verify
@@ -24,6 +25,46 @@ def report(*files, **counts):
 
 
 class ReviewComment(unittest.TestCase):
+    def test_change_preview_prefers_code_and_links_specific_edits(self):
+        lead = dict(summary="The comparison now includes equality.", check="Test the boundary.",
+                    line=13, added=1, removed=1)
+        changed = dict(summary="Changed a source file.", check="Test a normal input.")
+        files = [dict(checked("docs.md"), change={"summary": "Changed documentation.", "check": "Check links."}),
+                 dict(checked("file.ts"), change=changed), dict(checked("price.py"), change=lead),
+                 dict(checked("cart.py"), change=changed)]
+        body = pr_comment.render(report(*files), 41)
+        preview = body.split("#### What changed")[1].split("<details>")[0]
+        self.assertIn(f"/blob/{SHA}/price.py#L13", preview)
+        self.assertIn("(+1/-1)", preview)
+        self.assertIn(lead["summary"], preview)
+        self.assertIn(lead["check"], preview)
+        self.assertLess(preview.index("price.py"), preview.index("file.ts"))
+        self.assertEqual(preview.count("Suggested check"), 3)
+        self.assertNotIn("docs.md", preview)
+        self.assertIn("Actions summary", preview)
+        self.assertIn("docs.md", body)
+
+    def test_tight_comment_budget_preserves_findings_and_footer_before_preview(self):
+        lead = dict(summary="x" * 300, check="y" * 300)
+        item = dict(checked("file.py", RUFF), change=lead)
+        with patch.object(pr_comment, "COMMENT_BYTES", 1400):
+            body = pr_comment.render(report(item), 22)
+        self.assertLessEqual(len(body.encode("utf-8")), 1400)
+        self.assertNotIn("What changed", body)
+        self.assertIn("F821", body)
+        self.assertIn("File coverage", body)
+        self.assertIn("Automated check blocked", body)
+
+    def test_explanation_and_suggestion_do_not_turn_a_clean_review_into_a_finding(self):
+        item = dict(checked("app.js"), advice=[OX],
+                    change=dict(summary="Changed a source file.", check="Review the caller."))
+        data = report(item)
+        body = pr_comment.render(data, 4)
+        self.assertIn("Suggestions (non-blocking)", body)
+        self.assertIn("Review the caller.", body)
+        self.assertIn("0 findings", body)
+        self.assertFalse(pr_comment.needs_review(data))
+
     def test_summary_is_scoped_to_the_current_revision_and_selected_static_checks(self):
         body = pr_comment.render(report(checked("app.js")), 37)
         self.assertEqual(pr_comment.MARKER, "<!-- anti-slop-review:v1 -->")

@@ -182,6 +182,13 @@ def _summary_rows(report):
         yield "\n#### Suggestions (non-blocking)\n"
         yield from pr_comment._suggestions(base, files)
 
+    if any("change" in item for item in files):
+        yield "\n#### What changed\n"
+        for item in files:
+            if "change" in item:
+                yield pr_comment._change_row(base, item)
+        yield from pr_comment._hunk_rows(base, files)
+
 
 def write_summary(report):
     """Preserve whole rows below the 1 MiB Actions step limit, including prior output."""

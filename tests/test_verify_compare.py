@@ -8,7 +8,7 @@ import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
-from scorer import business, slop_score, verify, verify_compare
+from scorer import business, review_diff, slop_score, verify, verify_compare
 
 BASE, HEAD = "1" * 40, "2" * 40
 
@@ -108,8 +108,77 @@ class Compare(unittest.TestCase):
     def test_executable_bit_change_and_no_filters(self):
         self.put(BASE, "value.json", b"{}")
         oid = self.put(HEAD, "value.json", b"{}", "100755")
-        self.assertEqual(self.cli(0)["status"], "passed")
+        report = self.cli(0)
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual(report["files"][0]["change"]["status"], "mode")
+        self.assertIn("executable bit", report["files"][0]["change"]["summary"])
         self.assertEqual(self.read, [oid])
+
+    def test_change_explanations_have_line_numbers_but_no_source(self):
+        self.put(BASE, "shipping.py", b"def free(private_name):\n    return private_name >= 50\n")
+        self.put(HEAD, "shipping.py", b"def free(private_name):\n    return private_name > 50\n")
+        self.put(HEAD, "data.json", b"{}")
+        self.put(BASE, "obsolete.md", b"private_name")
+        report = self.cli(0)
+        changes = {item["file"]: item["change"] for item in report["files"]}
+        self.assertEqual(changes["data.json"]["status"], "added")
+        self.assertEqual(changes["obsolete.md"]["status"], "removed")
+        change = changes["shipping.py"]
+        self.assertEqual(change["status"], "modified")
+        self.assertEqual((change["line"], change["added"], change["removed"], change["hunks"]), (2, 1, 1, 1))
+        self.assertIn("excludes equality", change["summary"])
+        self.assertIn("threshold", change["check"])
+        text = self.cli(0, plain=True)
+        self.assertIn("What changed at line 2 (+1/-1)", text)
+        self.assertIn(change["summary"], text)
+        self.assertIn(change["check"], text)
+        self.assertEqual(text.count("Suggested check"), 3)
+
+    def test_optional_details_never_displace_primary_reads(self):
+        self.put(BASE, "a.json", b"[]")
+        first = self.put(HEAD, "a.json", b"{}")
+        second = self.put(HEAD, "b.json", b"42")
+        with patch.object(verify_compare, "MAX_BYTES", 4):
+            report = self.cli(0)
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual(self.read, [first, second])
+        self.assertNotIn("added", report["files"][0]["change"])
+        self.assertEqual(report["files"][1]["change"]["added"], 1)
+
+    def test_multi_hunk_text_and_json_show_the_limit_without_source(self):
+        for revision, op in ((BASE, "-"), (HEAD, "+")):
+            lines = [f"value{n} = {n} {op} 1\n" if n % 10 == 0 else f"# private_name {n}\n" for n in range(330)]
+            self.put(revision, "totals.py", "".join(lines).encode())
+        change = self.cli(0)["files"][0]["change"]
+        self.assertEqual((change["hunks"], len(change["sections"]), change["sections_omitted"]), (33, 32, 1))
+        self.assertEqual(change["sections"][1]["line"], 11)
+        text = self.cli(0, plain=True)
+        self.assertIn("Hunk 2", text)
+        self.assertIn("at line 11", text)
+        self.assertIn("Showing 32 of 33 hunks", text)
+        self.assertEqual(text.count("Suggested check"), 33)
+
+    def test_generic_hunks_share_one_suggested_check(self):
+        middle = b"\n".join(str(n).encode() for n in range(10))
+        for revision, label in ((BASE, b"before"), (HEAD, b"after")):
+            self.put(revision, "docs.md", b"\n".join((label, middle, label)))
+        text = self.cli(0, plain=True)
+        self.assertIn("Hunk 2", text)
+        self.assertEqual(text.count("Suggested check"), 1)
+
+    def test_unavailable_old_bytes_keep_a_path_description(self):
+        self.put(BASE, "one.json", b"x" * (verify_compare.review_diff.MAX_BLOB + 1))
+        self.put(BASE, "two.json", b"\xff")
+        self.put(BASE, "three.json", b"private_name", "120000")
+        for path in ("one.json", "two.json", "three.json"):
+            self.put(HEAD, path, b"{}")
+        report = self.cli(0)
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual(len(self.read), 4)
+        for item in report["files"]:
+            self.assertIn("configuration", item["change"]["summary"])
+            self.assertNotIn("line", item["change"])
+            self.assertNotIn("added", item["change"])
 
     def test_links_binary_data_and_unverified_blobs_never_pass(self):
         self.put(HEAD, "alias", b"private_name", "120000")
@@ -219,3 +288,20 @@ class Compare(unittest.TestCase):
             verify_compare._display(report)
         self.assertIn("TypeScript context", output.getvalue())
         self.assertIn("2/3", output.getvalue())
+
+
+class Patch(unittest.TestCase):
+    def test_context_and_line_endings(self):
+        prefix = "".join(str(i) + "\r\n" for i in range(9))
+        result = review_diff.unified_patch(prefix + "same", prefix + "same\n", "x.py")
+        self.assertIn("@@ -7,4 +7,4 @@\n 6\r\n 7\r\n 8\r\n-same\n\\ No newline at end of file\n+same\n", result)
+        self.assertNotIn("5\r\n", result)
+
+    def test_reject_unsafe_empty_or_unbounded_patches(self):
+        for line in ("\r", "\x00", "x", "a" * (review_diff.MAX_BLOB + 1),
+                     "ñ" * (review_diff.MAX_BLOB // 2 + 1), "x\n" * 1025, "x\n" * 1024 + "x",
+                     "x" * review_diff.MAX_PATCH):
+            with self.assertRaises(ValueError):
+                review_diff.unified_patch("x", line, "x.py")
+        with self.assertRaises(ValueError):
+            review_diff.unified_patch("a", "b", "a\n.py")

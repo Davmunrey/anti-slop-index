@@ -263,6 +263,43 @@ class Bot(unittest.TestCase):
         for raw in ("private snippet", "@team", "@user", "test|`", "Fix |", "Review @user\n<details>"):
             self.assertNotIn(raw, summary)
 
+    def test_summary_keeps_change_details_beyond_the_comment_preview(self):
+        files = [dict(file=f"source/{n}.py", tool="ruff", status="passed", findings=[],
+                      change=dict(summary="Changed a function.", check=f"Verify input {n}.", line=n))
+                 for n in range(1, 6)]
+        files.append(dict(file="old\n@team.py", tool="deletion", status="removed", findings=[],
+                          change=dict(summary="Removed.", check="Check remaining imports.\n@team <br>")))
+        files.append(dict(file="legacy.md", tool="text", status="passed", findings=[]))
+        report = dict(sha=SHA, removed=1, unscanned=0, files=files)
+        self.assertNotIn("Verify input 5.", bot.render(report, 42))
+        summary = "\n".join(bot._summary_rows(report))
+        changes = summary.split("#### What changed")[1]
+        self.assertEqual(changes.count("Suggested check"), 6)
+        self.assertIn(f"/blob/{SHA}/source/5.py#L5", changes)
+        self.assertIn("Verify input 5.", changes)
+        self.assertIn("Check remaining imports.", changes)
+        self.assertNotIn("@team", changes)
+        self.assertNotIn("<br>", changes)
+
+    def test_hunk_details_follow_all_file_summaries_and_show_the_limit(self):
+        section = dict(old_start=1, new_start=1, added=1, removed=1, summary="A comparison changed.",
+                       check="Test equality.")
+        docs = dict(section, summary="Changed documentation.", check="Verify the link.")
+        changes = [dict(summary="Changed code.", check="Review the edits.", hunks=3, sections_omitted=1,
+                        sections=[section, dict(section, old_start=8, new_start=8, line=10, check="Check the fee.")]),
+                   dict(docs, hunks=2, sections=[docs, dict(docs, old_start=10, new_start=10)])]
+        files = [dict(file=name, tool="text", status="passed", findings=[], change=changes[i])
+                 for i, name in enumerate(("tax.py", "docs.md"))]
+        report = dict(sha=SHA, removed=0, unscanned=0, files=files)
+        self.assertNotIn("Check the fee.", bot.render(report, 42))
+        summary = "\n".join(bot._summary_rows(report))
+        self.assertLess(summary.index("Verify the link."), summary.index("Hunk 1"))
+        self.assertEqual(summary.count("#### Diff hunks"), 1)
+        self.assertEqual(summary.count("Hunk 2"), 2)
+        self.assertEqual(summary.count("Verify the link."), 1)
+        for label in ("Hunk 2", "tax.py#L10", "Test equality.", "Check the fee.", "Showing 2 of 3 hunks"):
+            self.assertIn(label, summary)
+
     def test_oversized_summary_preserves_all_paths_and_marks_truncated_details(self):
         issue = dict(line=1, column=2, rule="F821", problem="Undefined name.", fix="Check the spelling.")
         files = [dict(file="é" * 100 + f"/{i}.py", tool="ruff", status="findings", findings=[issue] * 100)
