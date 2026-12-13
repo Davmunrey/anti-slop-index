@@ -75,7 +75,8 @@ class ContributionPlan(unittest.TestCase):
         self.assertIn("manual README edits", self.invoke("README.md"))
         self.assertIn(INDEX, self.invoke("evals/results/new/scores.json"))
         self.assertIn(SITE, self.invoke("research/star-history/bootstrap.json"))
-        for name in ("scripts/directory.css", "scripts/build_site.py", "evals/compare.json"):
+        for name in ("scripts/directory.css", "scripts/build_site.py", "evals/compare.json",
+                     "scorer/case_replay.py", "examples/maintenance/fee.json"):
             self.assertEqual(self.invoke(name, "--json")["rebuild"], [SITE])
         self.assertIn("generated pages", self.invoke("index/code.md"))
         self.assertEqual(self.invoke("scorer/rules/code.json", "--json")["rebuild"], [SITE])

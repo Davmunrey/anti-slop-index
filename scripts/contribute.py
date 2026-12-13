@@ -67,6 +67,7 @@ def plan(paths):
     site = touches("docs/", "scripts/build_site.py", "scripts/site_frame.py", "scripts/skill_picker.py",
                    "scripts/compare_page.py", "scripts/trends_page.py", "scripts/examples.py", "evals/compare.json")
     samples = touches("scorer/console/", "scorer/console_reports.py", "examples/console/shipping.json",
+                      "examples/maintenance/fee.json", "scorer/case_replay.py",
                       "anti-slop.contracts.json", "examples/pr-review/checkout/shipping.ts",
                       "research/star-history/bootstrap.json", "assets/favicon.svg", "assets/social-preview.png")
     if skills or touches("index/", "scripts/build_index.py", "scripts/common.py", "evals/results/"):

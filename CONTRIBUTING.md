@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 5 minutes | [Compare two answers](https://davmunrey.github.io/anti-slop-index/compare/) without knowing which one used a skill. | [Submit your choices](https://github.com/Davmunrey/anti-slop-index/issues/new?template=compare-answers.yml) and say why you chose one. |
 | 10 minutes | [Open the report viewer](https://davmunrey.github.io/anti-slop-index/reports/). Test keyboard access or a phone browser. | [Browser checks](https://github.com/Davmunrey/anti-slop-index/issues/14) need a device, browser version and steps. |
-| 15 minutes | [Choose a verifier case](examples/maintenance/) and write a smaller example that still fails or a clean case that should pass. | [Report the behavior](https://github.com/Davmunrey/anti-slop-index/issues/new?template=bug.yml) with invented code. Include the case ID. |
+| 15 minutes | [Replay a business rule](examples/maintenance/#replay-a-business-rule). Write a failing case and a correction for the same input. | [Report the behavior](https://github.com/Davmunrey/anti-slop-index/issues/new?template=bug.yml) with invented code and the observed results. |
 | Longer | [Check a rule in your language](https://github.com/Davmunrey/anti-slop-index/issues/52) or [repeat an evaluation](https://github.com/Davmunrey/anti-slop-index/issues/10). | Link the evidence and credit any collaborator who agrees to be named. |
 
 [Browse open tasks](https://github.com/Davmunrey/anti-slop-index/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22) or [report a security concern privately](SECURITY.md#report-a-problem).

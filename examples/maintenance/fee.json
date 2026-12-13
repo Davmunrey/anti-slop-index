@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "example": {
+    "file": "fee.ts",
+    "function": "fee",
+    "args": [5000],
+    "expected": 0
+  },
+  "original": "export const fee = (n: number): number => {\n  return n > 5000 ? 0 : 399;\n};",
+  "corrected": "export const fee = (n: number): number => {\n  return n >= 5000 ? 0 : 399;\n};"
+}

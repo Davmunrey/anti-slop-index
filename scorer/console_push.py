@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
-"""Upload one slop-code compare --json report or proposal pair to your console."""
+"""Upload a Git comparison or a source-free cases --replay JSON result to your console."""
 import argparse
 import http.client
 import json
@@ -116,7 +116,7 @@ def main(argv=None):
         if key.encode() in body:
             raise ValueError
     except _ERRORS:
-        print("Check the repository, label and UTF-8 comparison JSON. The upload limit is 2 MiB.", file=sys.stderr)
+        print("Check the repository, label and UTF-8 comparison or replay JSON. The upload limit is 2 MiB.", file=sys.stderr)
         return 2
     try:
         review = _post(origin, key, body)

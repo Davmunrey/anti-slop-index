@@ -115,10 +115,16 @@ def _import(db, team, data, now):
         raise ValueError("Invalid review JSON.") from None
     if len(raw) > MAX_REPORT or _ACCESS.search(raw):
         raise ValueError("Choose a report under 1 MiB without dashboard keys.")
-    digest = hashlib.sha256(raw.encode()).digest()
-    existing = db.execute("SELECT id FROM reviews WHERE team=? AND repo=? AND digest=?",
+    # A saved replay identifies one export. Retrying it can never replace a decision.
+    identity = raw
+    if data["report"].get("scope") == "business-replay":
+        identity = "replay/" + data["report"]["replay_id"]
+    digest = hashlib.sha256(identity.encode()).digest()
+    existing = db.execute("SELECT id,report FROM reviews WHERE team=? AND repo=? AND digest=?",
                           (team, repo, digest)).fetchone()
     if existing:
+        if existing["report"] != raw:
+            raise ValueError("This replay ID is already in use. Make a fresh export.")
         return {"id": existing["id"]}
     count, total = db.execute("SELECT count(*),coalesce(sum(length(report)),0) FROM reviews WHERE team=?",
                               (team,)).fetchone()
