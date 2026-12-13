@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Um parágrafo numa prova tipográfica com três expressões riscadas por um revisor" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > O Claude, um modelo de IA, traduziu esta página a partir do [README em inglês](../README.md), e a tradução ainda não foi revista por nenhum falante nativo. A versão em inglês é a referência. Se lê português, pode [corrigir a tradução](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Rever pull requests](../examples/pr-review/) · [Experimentar a demonstração interativa](https://davmunrey.github.io/anti-slop-index/#playground) · [Reproduzir o caso ou propor um exemplo](../examples/maintenance/#replay-a-business-rule)
 
 Um índice com curadoria dos repositórios que ajudam a evitar conteúdo genérico de IA, um conjunto de skills curtas destiladas a partir deles e uma ferramenta de pontuação que indica se alguma coisa disto funciona.
 
@@ -40,6 +42,7 @@ As skills estão escritas em inglês. Um agente pode segui-las seja qual for a l
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | a escrever ou a editar textos que vão ser lidos por pessoas |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | a escrever, editar ou rever código |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | a escrever ou rever documentação para programadores |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | a conceber ou construir uma página web, um ecrã de aplicação ou um componente |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | a construir uma aplicação que vai chegar a utilizadores reais, ou a decidir se está pronta |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | a fazer ou rever um gráfico ou diagrama |
@@ -66,7 +69,7 @@ Um agente vai obedecer ao texto de uma skill, por isso leia cada uma antes de a 
 python3 scorer/slop_score.py draft.md
 ```
 
-A ferramenta de pontuação precisa do Python 3.9 ou mais recente e de nada mais. Conta apenas padrões superficiais: uma pontuação baixa não significa que o trabalho seja bom, e nenhuma pontuação diz quem escreveu um texto. Tem regras de redação para inglês, espanhol e outras 30 línguas. Os textos em qualquer outra língua passam só pelas verificações que valem em todas as línguas, como emojis usados como títulos. As regras para uma língua nova precisam de duas fontes escritas nessa língua, e pode ajudar com elas [nesta issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
+A ferramenta de pontuação precisa do Python 3.9 ou mais recente e de nada mais. Conta apenas padrões superficiais: uma pontuação baixa não significa que o trabalho seja bom, e nenhuma pontuação diz quem escreveu um texto. Tem regras de redação para inglês, espanhol e outras 31 línguas. Os textos em qualquer outra língua passam só pelas verificações que valem em todas as línguas, como emojis usados como títulos. As regras para uma língua nova precisam de duas fontes escritas nessa língua, e pode ajudar com elas [nesta issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Funciona?
 

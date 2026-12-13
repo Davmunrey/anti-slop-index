@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Málsgrein á próförk þar sem prófarkalesari hefur strikað yfir þrjú orðasambönd" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Gervigreindarlíkan þýddi þessa síðu úr [ensku README-skránni](../README.md). Enginn með íslensku að móðurmáli hefur enn farið yfir þýðinguna. Enska útgáfan er til viðmiðunar. Ef þú lest íslensku geturðu [leiðrétt þýðinguna](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Yfirfara breytingabeiðnir](../examples/pr-review/) · [Prófaðu gagnvirka sýnidæmið](https://davmunrey.github.io/anti-slop-index/#playground) · [Endurtaktu dæmið eða bættu við þínu eigin](../examples/maintenance/#replay-a-business-rule)
 
 Hér er úrval af kóðasöfnum sem hjálpa þér að forðast að allt sem þú býrð til með gervigreind verði einsleitt. Við höfum tekið saman stuttar leiðbeiningar (e. skills) fyrir gervigreindarfulltrúa upp úr þessum söfnum. Hér er líka tól sem gefur verkinu þínu einkunn svo þú getir séð hvort leiðbeiningarnar skila árangri.
 
@@ -40,6 +42,7 @@ Leiðbeiningarnar eru á ensku. Gervigreindarfulltrúi getur fylgt þeim óháð
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | skrifar eða ritstýrir texta sem fólk á að lesa |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | skrifar kóða, breytir honum eða ferð yfir hann |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | skrifar eða ferð yfir leiðbeiningar fyrir forritara |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | hannar eða smíðar vefsíðu, skjámynd í forriti eða íhlut |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | þróar forrit sem fólk mun nota eða metur hvort það sé tilbúið til útgáfu |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | býrð til eða ferð yfir graf eða skýringarmynd |
@@ -66,7 +69,7 @@ Fulltrúinn fylgir fyrirmælunum í leiðbeiningunum. Lestu þær áður en þú
 python3 scorer/slop_score.py draft.md
 ```
 
-Þú þarft aðeins Python 3.9 eða nýrri útgáfu. Tólið telur bara mynstur á yfirborðinu. Lág einkunn segir ekkert um hvort verkið sé gott og engin einkunn segir hver skrifaði textann. Tólið hefur reglur um orðalag fyrir ensku, spænsku og 30 önnur tungumál. Á öðrum tungumálum athugar það aðeins atriði sem eiga við um öll mál, svo sem hvort tjákn séu notuð sem fyrirsagnir. Til að bæta við reglum fyrir nýtt tungumál þarf tvær heimildir sem skrifaðar eru á því máli. Þú getur lagt þitt af mörkum í [þessari umræðu](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Þú þarft aðeins Python 3.9 eða nýrri útgáfu. Tólið telur bara mynstur á yfirborðinu. Lág einkunn segir ekkert um hvort verkið sé gott og engin einkunn segir hver skrifaði textann. Tólið hefur reglur um orðalag fyrir ensku, spænsku og 31 annað tungumál. Á öðrum tungumálum athugar það aðeins atriði sem eiga við um öll mál, svo sem hvort tjákn séu notuð sem fyrirsagnir. Til að bæta við reglum fyrir nýtt tungumál þarf tvær heimildir sem skrifaðar eru á því máli. Þú getur lagt þitt af mörkum í [þessari umræðu](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Skila leiðbeiningarnar árangri?
 

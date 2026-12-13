@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Aya katika nakala ya kusahihishwa, yenye virai vitatu vilivyopigwa mstari na msahihishaji" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Claude, modeli ya akili bandia, ilitafsiri ukurasa huu kutoka kwenye [README ya Kiingereza](../README.md), na bado hakuna mzungumzaji wa Kiswahili kama lugha ya kwanza aliyeukagua. Toleo la Kiingereza ndilo rejea. Ukisoma Kiswahili, unaweza [kusahihisha tafsiri](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Kagua maombi ya kuunganisha msimbo](../examples/pr-review/) · [Jaribu onyesho shirikishi](https://davmunrey.github.io/anti-slop-index/#playground) · [Rudia mfano au ongeza wako](../examples/maintenance/#replay-a-business-rule)
 
 Faharasa teule ya hazina zinazokusaidia kuepuka matokeo ya kimazoea ya akili bandia, seti ya stadi fupi zilizotokana nazo, na zana ya kutoa alama inayokuonyesha kama chochote kati ya hivi kinafanya kazi.
 
@@ -40,6 +42,7 @@ Stadi zimeandikwa kwa Kiingereza. Wakala anaweza kuzifuata huku akiandika kwa lu
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | unaandika au unahariri maandishi yatakayosomwa na watu |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | unaandika, unahariri au unakagua msimbo |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | unaandika au kukagua nyaraka za wasanidi programu |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | unasanifu au unajenga ukurasa wa wavuti, skrini ya programu au kijenzi |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | unajenga programu ambayo watumiaji halisi wataifikia, au unaamua kama iko tayari |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | unatengeneza au unakagua chati au mchoro |
@@ -66,7 +69,7 @@ Stadi ni maandishi ambayo wakala atayatii, kwa hiyo soma stadi yoyote kabla ya k
 python3 scorer/slop_score.py draft.md
 ```
 
-Zana ya kutoa alama haihitaji kitu kingine isipokuwa Python 3.9 au toleo jipya zaidi. Inahesabu mitindo ya juu juu pekee: alama ya chini haimaanishi kwamba kazi ni nzuri, na hakuna alama inayoonyesha nani aliandika maandishi. Ina kanuni za uchaguzi na mpangilio wa maneno kwa Kiingereza, Kihispania na lugha nyingine 30. Maandishi ya lugha nyingine yoyote hupitia tu ukaguzi unaofaa katika kila lugha, kama vile emoji zinazotumika kama vichwa. Kanuni za lugha mpya zinahitaji vyanzo viwili vilivyoandikwa kwa lugha hiyo, na unaweza kusaidia kuziandaa katika [suala hili](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Zana ya kutoa alama haihitaji kitu kingine isipokuwa Python 3.9 au toleo jipya zaidi. Inahesabu mitindo ya juu juu pekee: alama ya chini haimaanishi kwamba kazi ni nzuri, na hakuna alama inayoonyesha nani aliandika maandishi. Ina kanuni za uchaguzi na mpangilio wa maneno kwa Kiingereza, Kihispania na lugha nyingine 31. Maandishi ya lugha nyingine yoyote hupitia tu ukaguzi unaofaa katika kila lugha, kama vile emoji zinazotumika kama vichwa. Kanuni za lugha mpya zinahitaji vyanzo viwili vilivyoandikwa kwa lugha hiyo, na unaweza kusaidia kuziandaa katika [suala hili](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Je, inafanya kazi
 

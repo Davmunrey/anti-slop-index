@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="교정자가 세 구절에 줄을 그어 지운 교정쇄의 한 단락" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > 이 페이지는 AI 모델인 Claude가 [영어 README](../README.md)를 번역한 것으로, 아직 원어민의 검토를 거치지 않았습니다. 영어판을 기준으로 합니다. 한국어를 읽을 수 있다면 [번역을 수정](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml)하실 수 있습니다.
+
+[풀 리퀘스트 검토](../examples/pr-review/) · [대화형 데모 체험하기](https://davmunrey.github.io/anti-slop-index/#playground) · [사례 재현 또는 새 사례 기여](../examples/maintenance/#replay-a-business-rule)
 
 AI가 내놓는 뻔한 결과물을 피하는 데 도움이 되는 저장소를 골라 모은 인덱스, 그 저장소들에서 추려 낸 짧은 스킬 모음, 그리고 이것들이 실제로 효과가 있는지 알려 주는 채점기입니다.
 
@@ -40,6 +42,7 @@ AI가 내놓는 뻔한 결과물을 피하는 데 도움이 되는 저장소를 
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | 사람이 읽을 글을 쓰거나 다듬을 때 |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | 코드를 작성하거나 수정하거나 검토할 때 |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | 개발자 문서를 작성하거나 검토할 때 |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | 웹 페이지, 앱 화면, 컴포넌트를 디자인하거나 만들 때 |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | 실제 사용자가 쓰게 될 앱을 만들 때, 또는 출시할 준비가 됐는지 판단할 때 |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | 차트나 다이어그램을 만들거나 검토할 때 |
@@ -66,7 +69,7 @@ Claude Code에서는 플러그인으로 모두 설치합니다.
 python3 scorer/slop_score.py draft.md
 ```
 
-채점기에는 Python 3.9 이상만 있으면 되고, 다른 것은 필요하지 않습니다. 채점기는 표면적인 패턴만 셉니다. 점수가 낮다고 결과물이 좋다는 뜻은 아니며, 어떤 점수도 누가 글을 썼는지 알려 주지 않습니다. 영어와 스페인어, 그리고 다른 30개 언어의 단어 선택과 표현 규칙이 있습니다. 그 밖의 언어로 쓴 글에는 제목 대신 쓴 이모지처럼 모든 언어에 통하는 검사만 적용됩니다. 새 언어의 규칙을 만들려면 그 언어로 쓰인 출처가 두 개 필요하며, [이 이슈](https://github.com/Davmunrey/anti-slop-index/issues/11)에서 도움을 주실 수 있습니다.
+채점기에는 Python 3.9 이상만 있으면 되고, 다른 것은 필요하지 않습니다. 채점기는 표면적인 패턴만 셉니다. 점수가 낮다고 결과물이 좋다는 뜻은 아니며, 어떤 점수도 누가 글을 썼는지 알려 주지 않습니다. 영어와 스페인어, 그리고 다른 31개 언어의 단어 선택과 표현 규칙이 있습니다. 그 밖의 언어로 쓴 글에는 제목 대신 쓴 이모지처럼 모든 언어에 통하는 검사만 적용됩니다. 새 언어의 규칙을 만들려면 그 언어로 쓰인 출처가 두 개 필요하며, [이 이슈](https://github.com/Davmunrey/anti-slop-index/issues/11)에서 도움을 주실 수 있습니다.
 
 ## 효과가 있을까
 

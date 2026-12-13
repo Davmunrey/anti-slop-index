@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Lõik korrektuuritõmmisel, kus korrektor on kolm fraasi maha tõmmanud" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Selle lehe tõlkis [ingliskeelsest README-st](../README.md) tehisintellekti mudel Claude ning ükski emakeelne kõneleja pole seda veel üle vaadanud. Aluseks on ingliskeelne versioon. Kui oskate eesti keelt, võite [tõlget parandada](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Muudatustaotluste ülevaatus](../examples/pr-review/) · [Proovige interaktiivset demo](https://davmunrey.github.io/anti-slop-index/#playground) · [Korrake näidet või lisage oma näide](../examples/maintenance/#replay-a-business-rule)
 
 Hoolikalt valitud register hoidlatest, mis aitavad vältida tehisintellekti šabloonset väljundit, neist koondatud lühikeste oskuste kogum ja hindamistööriist, mis näitab, kas see kõik ka toimib.
 
@@ -40,6 +42,7 @@ Oskused on kirjutatud inglise keeles. Agent saab neid järgida, kirjutades mis t
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | kirjutate või toimetate teksti, mida loevad inimesed |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | kirjutate, muudate või vaatate üle koodi |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | kirjutate või vaatate üle arendajatele mõeldud dokumentatsiooni |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | kujundate või ehitate veebilehte, rakenduse ekraanivaadet või komponenti |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | ehitate rakendust, mis jõuab päris kasutajateni, või otsustate, kas see on valmis |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | teete või vaatate üle graafikut või skeemi |
@@ -66,7 +69,7 @@ Oskus on tekst, mida agent täidab, seega lugege iga oskus enne paigaldamist lä
 python3 scorer/slop_score.py draft.md
 ```
 
-Hindamistööriist vajab ainult Python 3.9 või uuemat versiooni. See loendab ainult pinnamustreid: madal skoor ei tähenda, et töö on hea, ja ükski skoor ei ütle, kes teksti kirjutas. Tööriistal on sõnastusreeglid inglise, hispaania ja veel 30 keele jaoks. Mis tahes muus keeles tekstile rakenduvad ainult kontrollid, mis kehtivad kõigis keeltes, näiteks emoji kasutamine pealkirjadena. Uue keele reeglite jaoks on vaja kaht samas keeles kirjutatud allikat ning nendega saate aidata [selles teemas](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Hindamistööriist vajab ainult Python 3.9 või uuemat versiooni. See loendab ainult pinnamustreid: madal skoor ei tähenda, et töö on hea, ja ükski skoor ei ütle, kes teksti kirjutas. Tööriistal on sõnastusreeglid inglise, hispaania ja veel 31 keele jaoks. Mis tahes muus keeles tekstile rakenduvad ainult kontrollid, mis kehtivad kõigis keeltes, näiteks emoji kasutamine pealkirjadena. Uue keele reeglite jaoks on vaja kaht samas keeles kirjutatud allikat ning nendega saate aidata [selles teemas](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Kas see toimib
 

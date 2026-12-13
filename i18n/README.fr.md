@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Un paragraphe sur une épreuve d'imprimerie avec trois expressions barrées par un correcteur" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Claude, un modèle d'IA, a traduit cette page à partir du [README en anglais](../README.md) et aucun locuteur natif ne l'a encore relue. La version anglaise fait foi. Si vous lisez le français, vous pouvez [corriger la traduction](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Examiner les pull requests](../examples/pr-review/) · [Essayer la démo interactive](https://davmunrey.github.io/anti-slop-index/#playground) · [Reproduire le cas ou proposer un exemple](../examples/maintenance/#replay-a-business-rule)
 
 Un index sélectif des dépôts qui aident à éviter les contenus génériques produits par l'IA, un ensemble de compétences courtes qui en sont tirées et un outil de notation qui indique si tout cela sert à quelque chose.
 
@@ -40,6 +42,7 @@ Les compétences sont rédigées en anglais. Un agent peut les suivre quelle que
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | écrivez ou modifiez un texte que des personnes liront |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | écrivez, modifiez ou relisez du code |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | rédigez ou relisez de la documentation pour les développeurs |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | concevez ou réalisez une page web, un écran d'application ou un composant |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | développez une application destinée à de vrais utilisateurs, ou décidez si elle est prête |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | créez ou relisez un graphique ou un schéma |
@@ -66,7 +69,7 @@ Une compétence est un texte auquel un agent va obéir : lisez donc chacune ava
 python3 scorer/slop_score.py draft.md
 ```
 
-L'outil de notation requiert Python 3.9 ou une version plus récente, et rien d'autre. Il ne compte que des motifs de surface : une note basse ne veut pas dire que le travail soit bon, et aucune note ne dit qui a écrit un texte. Il comporte des règles de formulation pour l'anglais, l'espagnol et 30 autres langues. Un texte dans toute autre langue ne passe que les vérifications valables dans toutes les langues, comme les émojis utilisés en guise de titres. Les règles d'une nouvelle langue exigent deux sources écrites dans cette langue, et vous pouvez y contribuer dans [ce ticket](https://github.com/Davmunrey/anti-slop-index/issues/11).
+L'outil de notation requiert Python 3.9 ou une version plus récente, et rien d'autre. Il ne compte que des motifs de surface : une note basse ne veut pas dire que le travail soit bon, et aucune note ne dit qui a écrit un texte. Il comporte des règles de formulation pour l'anglais, l'espagnol et 31 autres langues. Un texte dans toute autre langue ne passe que les vérifications valables dans toutes les langues, comme les émojis utilisés en guise de titres. Les règles d'une nouvelle langue exigent deux sources écrites dans cette langue, et vous pouvez y contribuer dans [ce ticket](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Est-ce que cela fonctionne ?
 

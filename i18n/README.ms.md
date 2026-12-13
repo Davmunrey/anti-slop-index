@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Perenggan pada pruf galei dengan tiga frasa yang dipangkah oleh pembaca pruf" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Halaman ini diterjemahkan oleh Claude, sebuah model AI, daripada [README bahasa Inggeris](../README.md), dan belum disemak oleh penutur asli. Versi bahasa Inggeris ialah rujukannya. Jika anda memahami bahasa ini, anda boleh [membetulkan terjemahannya](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Semak permintaan tarik](../examples/pr-review/) · [Cuba demo interaktif](https://davmunrey.github.io/anti-slop-index/#playground) · [Ulang contoh atau tambah contoh anda sendiri](../examples/maintenance/#replay-a-business-rule)
 
 Indeks pilihan bagi repositori yang membantu anda mengelakkan hasil AI yang generik, satu set skill ringkas yang disaring daripadanya, dan alat pemarkah yang memberitahu anda sama ada mana-mana bahagiannya benar-benar berkesan.
 
@@ -40,6 +42,7 @@ Skill ini ditulis dalam bahasa Inggeris. Ejen boleh mengikutinya semasa menulis 
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | menulis atau menyunting prosa yang akan dibaca orang |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | menulis, menyunting atau menyemak kod |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | menulis atau menyemak dokumentasi untuk pembangun |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | mereka bentuk atau membina halaman web, skrin aplikasi atau komponen |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | membina aplikasi yang akan digunakan oleh pengguna sebenar, atau memutuskan sama ada aplikasi itu sudah sedia |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | menghasilkan atau menyemak carta atau rajah |
@@ -66,7 +69,7 @@ Skill ialah teks yang akan dipatuhi oleh ejen, jadi bacalah sesebuah skill sebel
 python3 scorer/slop_score.py draft.md
 ```
 
-Alat pemarkah hanya memerlukan Python 3.9 atau versi yang lebih baharu. Alat ini sekadar mengira corak di permukaan: markah yang rendah tidak bermakna hasil kerja itu bagus, dan tiada markah yang menunjukkan siapa yang menulis sesuatu teks. Alat ini mempunyai peraturan pemilihan kata dan ungkapan untuk bahasa Inggeris, bahasa Sepanyol dan 30 bahasa lain. Prosa dalam bahasa lain hanya melalui semakan yang terpakai bagi semua bahasa, seperti emoji yang digunakan sebagai tajuk. Peraturan untuk bahasa baharu memerlukan dua sumber yang ditulis dalam bahasa itu, dan anda boleh membantu dalam [isu ini](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Alat pemarkah hanya memerlukan Python 3.9 atau versi yang lebih baharu. Alat ini sekadar mengira corak di permukaan: markah yang rendah tidak bermakna hasil kerja itu bagus, dan tiada markah yang menunjukkan siapa yang menulis sesuatu teks. Alat ini mempunyai peraturan pemilihan kata dan ungkapan untuk bahasa Inggeris, bahasa Sepanyol dan 31 bahasa lain. Prosa dalam bahasa lain hanya melalui semakan yang terpakai bagi semua bahasa, seperti emoji yang digunakan sebagai tajuk. Peraturan untuk bahasa baharu memerlukan dua sumber yang ditulis dalam bahasa itu, dan anda boleh membantu dalam [isu ini](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Adakah ia berkesan
 

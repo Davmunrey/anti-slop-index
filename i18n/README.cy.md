@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Paragraff ar brawf argraffu gyda llinell drwy dri ymadrodd a farciwyd gan brawfddarllenydd" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Model deallusrwydd artiffisial a gyfieithodd y dudalen hon o’r [ffeil README Saesneg](../README.md). Nid oes siaradwr Cymraeg brodorol wedi ei gwirio eto. Y fersiwn Saesneg yw’r un i gyfeirio ati. Os ydych chi’n darllen Cymraeg, gallwch [gywiro’r cyfieithiad](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Adolygu ceisiadau tynnu](../examples/pr-review/) · [Rhowch gynnig ar y demo rhyngweithiol](https://davmunrey.github.io/anti-slop-index/#playground) · [Ailadroddwch yr enghraifft neu ychwanegwch un eich hun](../examples/maintenance/#replay-a-business-rule)
 
 Yma fe gewch ddetholiad o ystorfeydd sy’n eich helpu i osgoi cynnwys ystrydebol wrth ddefnyddio deallusrwydd artiffisial. Rydyn ni wedi llunio canllawiau byr i asiantau (skills) ar sail yr ystorfeydd hyn. Mae teclyn yma hefyd sy’n rhoi sgôr i’ch gwaith er mwyn i chi weld a yw’r canllawiau’n gwneud gwahaniaeth.
 
@@ -40,6 +42,7 @@ Mae’r canllawiau yn Saesneg. Gall asiant eu dilyn pa iaith bynnag y mae’n ys
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | ysgrifennu neu olygu testun y bydd pobl yn ei ddarllen |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | ysgrifennu, golygu neu adolygu cod |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | ysgrifennu neu adolygu dogfennaeth i ddatblygwyr |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | dylunio neu greu tudalen we, sgrin ap neu gydran |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | datblygu ap i ddefnyddwyr go iawn neu benderfynu a yw’n barod i’w gyhoeddi |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | creu neu adolygu siart neu ddiagram |
@@ -66,7 +69,7 @@ Bydd yr asiant yn dilyn cyfarwyddiadau’r canllaw. Darllenwch bob canllaw cyn e
 python3 scorer/slop_score.py draft.md
 ```
 
-Dim ond Python 3.9 neu fersiwn mwy diweddar sydd ei angen arnoch chi. Patrymau ar yr wyneb yn unig y mae’r teclyn yn eu cyfrif. Nid yw sgôr isel yn golygu bod y gwaith yn dda, ac ni all unrhyw sgôr ddweud pwy ysgrifennodd y testun. Mae rheolau geiriad ar gyfer Saesneg, Sbaeneg a 30 o ieithoedd eraill. Ar gyfer pob iaith arall, dim ond y profion sy’n berthnasol i bob iaith sy’n cael eu defnyddio, fel gwirio a oes emoji yn cael ei ddefnyddio fel pennawd. Mae angen dwy ffynhonnell wedi’u hysgrifennu yn yr iaith i ychwanegu rheolau ar gyfer iaith newydd. Gallwch helpu drwy [ddilyn y drafodaeth hon](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Dim ond Python 3.9 neu fersiwn mwy diweddar sydd ei angen arnoch chi. Patrymau ar yr wyneb yn unig y mae’r teclyn yn eu cyfrif. Nid yw sgôr isel yn golygu bod y gwaith yn dda, ac ni all unrhyw sgôr ddweud pwy ysgrifennodd y testun. Mae rheolau geiriad ar gyfer Saesneg, Sbaeneg a 31 o ieithoedd eraill. Ar gyfer pob iaith arall, dim ond y profion sy’n berthnasol i bob iaith sy’n cael eu defnyddio, fel gwirio a oes emoji yn cael ei ddefnyddio fel pennawd. Mae angen dwy ffynhonnell wedi’u hysgrifennu yn yr iaith i ychwanegu rheolau ar gyfer iaith newydd. Gallwch helpu drwy [ddilyn y drafodaeth hon](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Ydy’r canllawiau’n gweithio?
 

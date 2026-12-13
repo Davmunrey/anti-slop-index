@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Et avsnitt på et korrekturark der en korrekturleser har strøket over tre formuleringer" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Claude, en KI-modell, har oversatt denne siden fra [README-filen på engelsk](../README.md), og ingen med norsk som morsmål har gått gjennom den ennå. Den engelske versjonen er den som gjelder. Hvis du kan norsk, kan du [rette oversettelsen](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Gå gjennom pull requests](../examples/pr-review/) · [Prøv den interaktive demoen](https://davmunrey.github.io/anti-slop-index/#playground) · [Gjenta eksemplet eller legg til ditt eget](../examples/maintenance/#replay-a-business-rule)
 
 En kuratert indeks over repoer som hjelper deg å unngå generisk KI-innhold, et sett korte skills destillert fra dem og en poengteller som viser om noe av det virker.
 
@@ -40,6 +42,7 @@ Alle skills er skrevet på engelsk. En agent kan følge dem uansett hvilket spr�
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | skriver eller redigerer tekst som folk skal lese |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | skriver, redigerer eller går gjennom kode |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | skriver eller går gjennom dokumentasjon for utviklere |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | designer eller bygger en nettside, en appskjerm eller en komponent |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | bygger en app som skal ut til ekte brukere, eller vurderer om den er klar |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | lager eller vurderer et diagram eller en figur |
@@ -66,7 +69,7 @@ En skill er tekst som en agent kommer til å adlyde, så les hver skill før du 
 python3 scorer/slop_score.py draft.md
 ```
 
-Poengtelleren trenger Python 3.9 eller nyere og ingenting annet. Den teller bare mønstre på overflaten: en lav poengsum betyr ikke at arbeidet er godt, og ingen poengsum sier hvem som har skrevet en tekst. Den har regler for ordvalg og formuleringer på engelsk, spansk og 30 andre språk. Tekst på andre språk får bare de kontrollene som gjelder på alle språk, for eksempel emoji brukt som overskrifter. Regler for et nytt språk krever to kilder skrevet på det språket, og du kan hjelpe til med dem i [denne saken](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Poengtelleren trenger Python 3.9 eller nyere og ingenting annet. Den teller bare mønstre på overflaten: en lav poengsum betyr ikke at arbeidet er godt, og ingen poengsum sier hvem som har skrevet en tekst. Den har regler for ordvalg og formuleringer på engelsk, spansk og 31 andre språk. Tekst på andre språk får bare de kontrollene som gjelder på alle språk, for eksempel emoji brukt som overskrifter. Regler for et nytt språk krever to kilder skrevet på det språket, og du kan hjelpe til med dem i [denne saken](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Virker det?
 

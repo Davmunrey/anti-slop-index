@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Odstavek na krtačnem odtisu, v katerem je korektor prečrtal tri besedne zveze" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Claude, model umetne inteligence, je to stran prevedel iz [angleškega README-ja](../README.md), noben materni govorec pa je še ni pregledal. Merodajna je angleška različica. Če znate slovensko, lahko [popravite prevod](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Pregled zahtev za združitev](../examples/pr-review/) · [Preizkusite interaktivni prikaz](https://davmunrey.github.io/anti-slop-index/#playground) · [Ponovite primer ali dodajte svojega](../examples/maintenance/#replay-a-business-rule)
 
 Skrbno izbran indeks repozitorijev, ki vam pomagajo, da se izognete šablonski vsebini umetne inteligence, nabor kratkih veščin, izpeljanih iz njih, in ocenjevalnik, ki pokaže, ali sploh kaj od tega deluje.
 
@@ -40,6 +42,7 @@ Veščine so napisane v angleščini. Agent jim lahko sledi ne glede na to, v ka
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | pišete ali urejate besedilo, ki ga bodo brali ljudje |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | pišete, urejate ali pregledujete kodo |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | pišete ali pregledujete dokumentacijo za razvijalce |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | oblikujete ali gradite spletno stran, zaslon aplikacije ali komponento |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | gradite aplikacijo, do katere bodo prišli resnični uporabniki, ali se odločate, ali je pripravljena |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | izdelujete ali pregledujete grafikon ali diagram |
@@ -66,7 +69,7 @@ Veščina je besedilo, ki ga bo agent ubogal, zato jo pred namestitvijo preberit
 python3 scorer/slop_score.py draft.md
 ```
 
-Ocenjevalnik potrebuje samo Python 3.9 ali novejši, nič drugega. Šteje le površinske vzorce: nizka ocena ne pomeni, da je delo dobro, in nobena ocena ne pove, kdo je besedilo napisal. Ima pravila o izbiri besed in izrazov za angleščino, španščino in še 30 drugih jezikov. Za besedila v drugih jezikih veljajo le preverjanja, ki delujejo v vseh jezikih, na primer emodžiji, uporabljeni kot naslovi. Pravila za nov jezik potrebujejo dva vira, napisana v tem jeziku, pri njih pa lahko pomagate v [tem zahtevku](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Ocenjevalnik potrebuje samo Python 3.9 ali novejši, nič drugega. Šteje le površinske vzorce: nizka ocena ne pomeni, da je delo dobro, in nobena ocena ne pove, kdo je besedilo napisal. Ima pravila o izbiri besed in izrazov za angleščino, španščino in še 31 drug jezik. Za besedila v drugih jezikih veljajo le preverjanja, ki delujejo v vseh jezikih, na primer emodžiji, uporabljeni kot naslovi. Pravila za nov jezik potrebujejo dva vira, napisana v tem jeziku, pri njih pa lahko pomagate v [tem zahtevku](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Ali deluje?
 

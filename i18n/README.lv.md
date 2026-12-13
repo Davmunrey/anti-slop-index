@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Rindkopa korektūras novilkumā, kurā korektors svītrojis trīs frāzes" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Šo lapu no [README angļu valodā](../README.md) tulkoja mākslīgā intelekta modelis Claude, un neviens, kam latviešu valoda ir dzimtā, to vēl nav pārbaudījis. Noteicošā ir angļu valodas versija. Ja lasāt latviski, varat [izlabot tulkojumu](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Izmaiņu pieprasījumu pārskatīšana](../examples/pr-review/) · [Izmēģiniet interaktīvo demonstrāciju](https://davmunrey.github.io/anti-slop-index/#playground) · [Atkārtojiet piemēru vai pievienojiet savu](../examples/maintenance/#replay-a-business-rule)
 
 Rūpīgi atlasīts katalogs ar repozitorijiem, kas palīdz izvairīties no šabloniska MI satura, no tiem destilētu īsu prasmju kopums un vērtēšanas rīks, kas parāda, vai tas viss darbojas.
 
@@ -40,6 +42,7 @@ Prasmes ir uzrakstītas angļu valodā. Aģents var tās ievērot, rakstot jebku
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | rakstāt vai rediģējat tekstu, ko lasīs cilvēki |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | rakstāt, rediģējat vai pārskatāt kodu |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | rakstāt vai pārskatāt izstrādātājiem paredzētu dokumentāciju |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | projektējat vai veidojat tīmekļa lapu, lietotnes ekrānu vai komponentu |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | veidojat lietotni, kas sasniegs īstus lietotājus, vai lemjat, vai tā ir gatava |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | veidojat vai pārskatāt diagrammu vai shēmu |
@@ -66,7 +69,7 @@ Prasme ir teksts, kam aģents paklausīs, tāpēc pirms instalēšanas izlasiet 
 python3 scorer/slop_score.py draft.md
 ```
 
-Vērtēšanas rīkam vajag tikai Python 3.9 vai jaunāku versiju. Tas skaita tikai virspusējas pazīmes: zems punktu skaits nenozīmē, ka darbs ir labs, un neviens punktu skaits nepasaka, kas tekstu uzrakstījis. Tajā ir vārdu izvēles un formulējumu noteikumi angļu, spāņu un vēl 30 valodām. Tekstam jebkurā citā valodā piemēro tikai pārbaudes, kas der visām valodām, piemēram, emocijzīmes virsrakstu vietā. Jaunas valodas noteikumiem vajag divus avotus, kas rakstīti šajā valodā, un ar tiem varat palīdzēt [šajā pieteikumā](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Vērtēšanas rīkam vajag tikai Python 3.9 vai jaunāku versiju. Tas skaita tikai virspusējas pazīmes: zems punktu skaits nenozīmē, ka darbs ir labs, un neviens punktu skaits nepasaka, kas tekstu uzrakstījis. Tajā ir vārdu izvēles un formulējumu noteikumi angļu, spāņu un vēl 31 valodai. Tekstam jebkurā citā valodā piemēro tikai pārbaudes, kas der visām valodām, piemēram, emocijzīmes virsrakstu vietā. Jaunas valodas noteikumiem vajag divus avotus, kas rakstīti šajā valodā, un ar tiem varat palīdzēt [šajā pieteikumā](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Vai tas darbojas
 

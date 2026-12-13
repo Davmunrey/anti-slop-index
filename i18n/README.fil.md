@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Isang talata sa pruweba ng limbag na may tatlong pariralang ginuhitan ng tagawasto" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Isinalin ni Claude, isang modelong AI, ang pahinang ito mula sa [README sa Ingles](../README.md), at wala pang katutubong tagapagsalita ang sumuri rito. Ang bersiyong Ingles ang batayan. Kung nakababasa ka ng wikang ito, maaari mong [iwasto ang salin](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Suriin ang mga pull request](../examples/pr-review/) · [Subukan ang interactive na demo](https://davmunrey.github.io/anti-slop-index/#playground) · [Ulitin ang halimbawa o magdagdag ng sarili mo](../examples/maintenance/#replay-a-business-rule)
 
 Isang piling indeks ng mga repository na tumutulong sa iyong iwasan ang pare-parehong output ng AI, isang hanay ng maiikling skill na hinango mula sa mga ito, at isang panukat na nagsasabi kung may gumagana nga sa alinman dito.
 
@@ -40,6 +42,7 @@ Nakasulat sa Ingles ang mga skill. Masusunod ng isang agent ang mga ito habang s
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | nagsusulat o nag-e-edit ng prosang babasahin ng mga tao |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | nagsusulat, nag-e-edit o nagrerepaso ng code |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | nagsusulat o nagsusuri ng dokumentasyon para sa mga developer |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | nagdidisenyo o bumubuo ng web page, screen ng app o component |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | bumubuo ng app na gagamitin ng totoong mga user, o nagpapasya kung handa na ito |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | gumagawa o nagrerepaso ng chart o diagram |
@@ -66,7 +69,7 @@ Ang skill ay tekstong susundin ng isang agent, kaya basahin muna ito bago i-inst
 python3 scorer/slop_score.py draft.md
 ```
 
-Python 3.9 o mas bago lang ang kailangan ng panukat. Binibilang lamang nito ang mga pattern sa ibabaw: hindi ibig sabihin ng mababang iskor na mahusay ang gawa, at walang iskor na nagsasabi kung sino ang sumulat ng isang teksto. May mga patakaran ito sa pagpili ng salita at pagpapahayag para sa Ingles, Espanyol at 30 iba pang wika. Ang prosa sa ibang wika ay dumaraan lamang sa mga pagsusuring may bisa sa lahat ng wika, gaya ng emoji na ginagamit bilang heading. Ang mga patakaran para sa isang bagong wika ay nangangailangan ng dalawang pinagkunang nakasulat sa wikang iyon, at maaari kang tumulong sa mga ito sa [isyung ito](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Python 3.9 o mas bago lang ang kailangan ng panukat. Binibilang lamang nito ang mga pattern sa ibabaw: hindi ibig sabihin ng mababang iskor na mahusay ang gawa, at walang iskor na nagsasabi kung sino ang sumulat ng isang teksto. May mga patakaran ito sa pagpili ng salita at pagpapahayag para sa Ingles, Espanyol at 31 iba pang wika. Ang prosa sa ibang wika ay dumaraan lamang sa mga pagsusuring may bisa sa lahat ng wika, gaya ng emoji na ginagamit bilang heading. Ang mga patakaran para sa isang bagong wika ay nangangailangan ng dalawang pinagkunang nakasulat sa wikang iyon, at maaari kang tumulong sa mga ito sa [isyung ito](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Gumagana ba ito
 

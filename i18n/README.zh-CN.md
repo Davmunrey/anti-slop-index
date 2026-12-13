@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="校样上的一段文字，其中三处短语被校对员划掉" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > 本页由 AI 模型 Claude 根据[英文 README](../README.md) 翻译，尚未经过母语者审校。内容以英文版为准。如果你熟悉中文，可以[修正这份译文](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml)。
+
+[审查拉取请求](../examples/pr-review/) · [试用交互式演示](https://davmunrey.github.io/anti-slop-index/#playground) · [复现示例或提交新案例](../examples/maintenance/#replay-a-business-rule)
 
 这里有一份精选索引，收录能帮你避开千篇一律的 AI 输出的仓库；有一组从这些仓库中提炼出的简短技能；还有一个评分器，告诉你这些究竟有没有用。
 
@@ -40,6 +42,7 @@
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | 撰写或编辑给人阅读的文字 |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | 编写、修改或审查代码 |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | 编写或审阅开发者文档 |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | 设计或搭建网页、应用界面或组件 |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | 开发会有真实用户使用的应用，或判断它是否已经就绪 |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | 制作或审查图表、示意图 |
@@ -66,7 +69,7 @@
 python3 scorer/slop_score.py draft.md
 ```
 
-评分器只需要 Python 3.9 或更高版本，别无其他依赖。它只统计表层模式：分数低不代表作品好，任何分数也说明不了文本是谁写的。它有针对英文、西班牙语和另外 30 种语言的措辞规则。其他语言的文字只会接受在所有语言里都成立的检查，例如用表情符号当标题。为新语言制定规则需要两份用该语言写成的来源，你可以在[这个议题](https://github.com/Davmunrey/anti-slop-index/issues/11)里帮忙。
+评分器只需要 Python 3.9 或更高版本，别无其他依赖。它只统计表层模式：分数低不代表作品好，任何分数也说明不了文本是谁写的。它有针对英文、西班牙语和另外 31 种语言的措辞规则。其他语言的文字只会接受在所有语言里都成立的检查，例如用表情符号当标题。为新语言制定规则需要两份用该语言写成的来源，你可以在[这个议题](https://github.com/Davmunrey/anti-slop-index/issues/11)里帮忙。
 
 ## 是否有效
 

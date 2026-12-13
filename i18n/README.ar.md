@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="فقرة على بروفة طباعة شطب المدقق منها ثلاث عبارات" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 <div dir="rtl">
@@ -9,6 +9,8 @@
 
 > [!NOTE]
 > ترجم Claude، وهو نموذج ذكاء اصطناعي، هذه الصفحة من [ملف README الإنجليزي](../README.md)، ولم يراجعها بعدُ أحد من أهل اللغة. النسخة الإنجليزية هي المرجع. إن كنت تقرأ العربية، فبإمكانك [تصحيح الترجمة](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[مراجعة طلبات السحب](../examples/pr-review/) · [جرّب العرض التفاعلي](https://davmunrey.github.io/anti-slop-index/#playground) · [أعد التجربة أو أضف مثالًا](../examples/maintenance/#replay-a-business-rule)
 
 فهرس منتقى للمستودعات التي تساعدك على تجنّب مخرجات الذكاء الاصطناعي النمطية، ومجموعة من المهارات القصيرة المستخلصة منها، وأداة تقييم تخبرك هل يجدي أيٌّ من ذلك نفعًا.
 
@@ -42,6 +44,7 @@
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | تكتب نصًا سيقرؤه الناس أو تحرّره |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | تكتب شيفرة أو تعدّلها أو تراجعها |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | تكتب وثائق للمطوّرين أو تراجعها |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | تصمّم صفحة ويب أو شاشة تطبيق أو مكوّنًا أو تبنيها |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | تبني تطبيقًا سيصل إليه مستخدمون حقيقيون، أو تقرّر هل هو جاهز |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | تُعدّ رسمًا بيانيًا أو مخططًا أو تراجعه |
@@ -68,7 +71,7 @@
 python3 scorer/slop_score.py draft.md
 ```
 
-لا تحتاج أداة التقييم إلا إلى Python 3.9 أو إصدار أحدث. وهي تحصي الأنماط السطحية فقط: فالدرجة المنخفضة لا تعني أن العمل جيد، ولا تكشف أي درجة عن كاتب النص. ولها قواعد صياغة للإنجليزية والإسبانية و30 لغة أخرى. أما النصوص المكتوبة بأي لغة أخرى فلا تُطبَّق عليها إلا الفحوص التي تصحّ في كل اللغات، مثل الرموز التعبيرية المستعملة عناوينَ. وتحتاج قواعد أي لغة جديدة إلى مصدرين مكتوبين بتلك اللغة، ويمكنك المساعدة فيها عبر [هذه التذكرة](https://github.com/Davmunrey/anti-slop-index/issues/11).
+لا تحتاج أداة التقييم إلا إلى Python 3.9 أو إصدار أحدث. وهي تحصي الأنماط السطحية فقط: فالدرجة المنخفضة لا تعني أن العمل جيد، ولا تكشف أي درجة عن كاتب النص. ولها قواعد صياغة للإنجليزية والإسبانية و31 لغة أخرى. أما النصوص المكتوبة بأي لغة أخرى فلا تُطبَّق عليها إلا الفحوص التي تصحّ في كل اللغات، مثل الرموز التعبيرية المستعملة عناوينَ. وتحتاج قواعد أي لغة جديدة إلى مصدرين مكتوبين بتلك اللغة، ويمكنك المساعدة فيها عبر [هذه التذكرة](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## هل يجدي ذلك نفعًا
 

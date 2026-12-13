@@ -1,12 +1,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
-  <img src="../assets/banner-light.svg" alt="Odstavec na korekturním obtahu, v němž korektor škrtl tři obraty" width="100%">
+  <img src="../assets/banner-light.svg" alt="" width="100%">
 </picture>
 
 # Anti-Slop Index
 
 > [!NOTE]
 > Claude, model AI, přeložil tuto stránku z [anglického README](../README.md) a zatím ji nezkontroloval žádný rodilý mluvčí. Závazná je anglická verze. Pokud umíte česky, můžete [opravit překlad](https://github.com/Davmunrey/anti-slop-index/issues/new?template=translation.yml).
+
+[Kontrola pull requestů](../examples/pr-review/) · [Vyzkoušejte interaktivní ukázku](https://davmunrey.github.io/anti-slop-index/#playground) · [Zopakujte příklad nebo přidejte vlastní](../examples/maintenance/#replay-a-business-rule)
 
 Pečlivě sestavený index repozitářů, které vám pomohou vyhnout se šablonovitému výstupu AI, sada krátkých dovedností odvozených z nich a hodnoticí skript, který ukáže, jestli z toho něco funguje.
 
@@ -40,6 +42,7 @@ Dovednosti jsou napsané anglicky. Agent se jimi může řídit při psaní v li
 |---|---|
 | [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md) | píšete nebo upravujete text, který budou číst lidé |
 | [`anti-slop-code`](../skills/anti-slop-code/SKILL.md) | píšete, upravujete nebo revidujete kód |
+| [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md) | píšete nebo kontrolujete dokumentaci pro vývojáře |
 | [`anti-slop-design`](../skills/anti-slop-design/SKILL.md) | navrhujete nebo stavíte webovou stránku, obrazovku aplikace nebo komponentu |
 | [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md) | stavíte aplikaci, ke které se dostanou skuteční uživatelé, nebo rozhodujete, jestli je připravená |
 | [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md) | vytváříte nebo kontrolujete graf či diagram |
@@ -66,7 +69,7 @@ Dovednost je text, který bude agent poslouchat, takže si každou před instala
 python3 scorer/slop_score.py draft.md
 ```
 
-Hodnoticí skript potřebuje jen Python 3.9 nebo novější, nic dalšího. Počítá pouze povrchové vzorce: nízké skóre neznamená, že je práce dobrá, a žádné skóre neříká, kdo text napsal. Má pravidla pro formulace v angličtině, španělštině a 30 dalších jazycích. Texty v ostatních jazycích projdou jen kontrolami, které platí pro všechny jazyky, například emoji použité jako nadpisy. Pravidla pro nový jazyk vyžadují dva zdroje napsané v tomto jazyce a pomoci s nimi můžete v [tomto issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
+Hodnoticí skript potřebuje jen Python 3.9 nebo novější, nic dalšího. Počítá pouze povrchové vzorce: nízké skóre neznamená, že je práce dobrá, a žádné skóre neříká, kdo text napsal. Má pravidla pro formulace v angličtině, španělštině a 31 dalších jazycích. Texty v ostatních jazycích projdou jen kontrolami, které platí pro všechny jazyky, například emoji použité jako nadpisy. Pravidla pro nový jazyk vyžadují dva zdroje napsané v tomto jazyce a pomoci s nimi můžete v [tomto issue](https://github.com/Davmunrey/anti-slop-index/issues/11).
 
 ## Funguje to?
 
