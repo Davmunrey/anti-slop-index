@@ -91,7 +91,7 @@ def _added_lines(entry, candidates):
     if type(additions) is not int or type(deletions) is not int:
         return None
 
-    # A patch can add many lines. Retain only the line numbers with findings.
+    # A patch can add many lines. Retain only the candidate line numbers.
     added = set()
     inserted = deleted = 0
     old = new = old_end = new_end = 0
@@ -245,11 +245,12 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
                 remaining -= len(entry["patch"])
                 patches[filename] = {k: entry.get(k) for k in ("status", "patch", "additions", "deletions", "truncated")}
         candidates = calls.lines(filename)
-        if report["findings"] or candidates:
-            candidates.update(i["line"] for i in report["findings"])
+        diagnostics = report["findings"] + report.get("advice", [])
+        if diagnostics or candidates:
+            candidates.update(i["line"] for i in diagnostics)
             lines = candidates if entry["status"] == "added" else _added_lines(entry, candidates)
             calls.changes[filename] = lines
-            for issue in report["findings"]:
+            for issue in diagnostics:
                 issue["scope"] = "unknown" if lines is None else (
                     "changed" if issue["line"] in lines else "context")
 

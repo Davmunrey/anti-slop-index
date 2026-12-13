@@ -11,6 +11,7 @@ from .change_explain import hunk_label, is_code, repeats_overview
 
 MARKER = "<!-- anti-slop-review:v1 -->"
 FINDING_LIMIT = 12
+SUGGESTION_LIMIT = 4
 CHANGE_LIMIT = 3
 INCOMPLETE_LIMIT = 4
 PATH_LIMIT = 40
@@ -83,6 +84,8 @@ def _checks(result):
         parts.append("Python boundary checks limited")
     elif result.get("edge_checks"):
         parts.append("Python boundaries")
+    if result.get("advice"):
+        parts.append(_count(len(result["advice"]), "suggestion"))
     return " + ".join(_advice(part)[:96] for part in parts)
 
 
@@ -131,12 +134,20 @@ def _context_rows(report):
 
 
 def _suggestions(base, files):
-    for result in files:
-        for item in result.get("advice", []):
-            location = _location(base, result["file"], item["line"], item["column"])
-            related = definition_link(base, item)
-            yield (f'- {location} · `{_advice(item["rule"])}` · {_advice(item["problem"])}'
-                   f'{related} {_advice(item["fix"])}')
+    for heading, name, item in _prioritized(files, "advice"):
+        location = _location(base, name, item["line"], item["column"])
+        related = definition_link(base, item)
+        scope = f" · {heading}" if "scope" in item else ""
+        yield (f'- {location}{scope} · `{_advice(item["rule"])}` · {_advice(item["problem"])}'
+               f'{related} {_advice(item["fix"])}')
+
+
+def _suggestion_preview(base, files, count):
+    if count:
+        yield from ("", "#### Suggestions (non-blocking)", "")
+        yield from islice(_suggestions(base, files), SUGGESTION_LIMIT)
+        if count > SUGGESTION_LIMIT:
+            yield f"\nShowing {SUGGESTION_LIMIT} here. Unless truncated, the Actions summary lists all {count} suggestions."
 
 
 def _advice(value):
@@ -219,11 +230,11 @@ def _inventory(files, budget):
     return rows
 
 
-def _prioritized(files):
+def _prioritized(files, key="findings"):
     """Preserve file and diagnostic order within each section without sorting a large report."""
     for scope, heading in SECTIONS.items():
         for result in files:
-            for issue in result["findings"]:
+            for issue in result.get(key, ()):
                 location = issue.get("scope")
                 if location not in ("changed", "context"):
                     location = "unknown"
@@ -295,10 +306,13 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
                or any(f.get("calls_limited") or f.get("duplicates_limited") or f.get("edge_checks_limited")
                       for f in files))
     total = sum(len(f["findings"]) for f in files)
+    suggestions = sum(len(file.get("advice", ())) for file in files)
     skipped, removed = report["unscanned"], report["removed"]
     if any(type(n) is not int or not 0 <= n < 10**12 for n in (skipped, removed)):
         raise ValueError("Invalid file count.")
     counts = [f"{_count(checked, 'file')} checked", _count(total, "finding")]
+    if suggestions:
+        counts.append(_count(suggestions, "suggestion"))
     for n, label in ((len(incomplete), "incomplete"), (skipped, "skipped"), (removed, "removed")):
         if n:
             counts.append(f"{n} {label}")
@@ -308,13 +322,15 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
     base = f"https://github.com/{repository}/blob/{sha}"
     if question:
         rows.extend(_answer(report, question, base))
+        if question == "tests":
+            rows.extend(_suggestion_preview(base, files, suggestions))
         rows.append("")
     rows.extend(_context_rows(report))
     if incomplete or skipped or report.get("context", {}).get("error"):
         rows.append("**Review incomplete.** Some files still need checking.")
     elif not checked:
         rows.append("**No files checked.**")
-    elif not total and not limited and not removed:
+    elif not total and not suggestions and not limited and not removed:
         rows.append("The selected static checks found no issues in the files checked.")
     if checked:
         if limited:
@@ -356,12 +372,8 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
         if total > FINDING_LIMIT:
             rows.extend(["", f"{_count(total - FINDING_LIMIT, 'more finding')} omitted."])
 
-    suggestions = sum(len(file.get("advice", [])) for file in files)
-    if suggestions:
-        rows.extend(["", "#### Suggestions (non-blocking)", ""])
-        rows.extend(islice(_suggestions(base, files), 4))
-        if suggestions > 4:
-            rows.append(f"See the Actions summary for all {suggestions} suggestions.")
+    if question != "tests":
+        rows.extend(_suggestion_preview(base, files, suggestions))
 
     footer = []
     if incomplete or skipped or total > FINDING_LIMIT:
