@@ -64,6 +64,10 @@ class HistoricalReview(unittest.TestCase):
             self.assertEqual(json.loads(output.getvalue()), {token: None})
         (out / (token + ".txt")).write_bytes(b"changed")
         self.assertRaises(ValueError, BASELINE, out)
+        (out / (token + ".txt")).unlink()
+        (out / "large.txt").write_bytes(b"x" * (128 * 1024 + 1))
+        self.assertRaises(ValueError, BASELINE, out)
+        (out / "large.txt").unlink()
         (out / "link.txt").symlink_to(out)
         self.assertRaises(ValueError, BASELINE, out)
 
