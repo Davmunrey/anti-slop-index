@@ -3,6 +3,7 @@
 """Review verified in-memory Git snapshots without checking out the proposed branch."""
 import hashlib
 import json
+from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
 
@@ -150,6 +151,22 @@ class PullRequestContext(unittest.TestCase):
             self.assertIn("Proposed example 1", issue["problem"])
             for private in ("1000", "900", "1100", "total"):
                 self.assertNotIn(private, str(issue))
+
+    def test_review_checks_the_same_invoice_and_suspension_rules_as_local_replay(self):
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        for sample, line in (("maintenance/invoice.json", 5), ("pr-review/suspended-export.json", 2)):
+            pair = json.loads((examples / sample).read_text(encoding="utf-8"))
+            path = pair["example"]["file"]
+            original = {MANIFEST: policy(pair["example"]), path: pair["original"].encode()}
+            corrected = {**original, path: pair["corrected"].encode()}
+            with self.subTest(sample=sample):
+                result, (report,) = run(corrected, original, path)
+                self.assertEqual(result["base_examples"], [{"case": 1, "result": "mismatch"}])
+                finding, = report["findings"]
+                self.assertEqual((finding["rule"], finding["line"]), ("LOGIC001", line))
+                result, (report,) = run(original, corrected, path)
+                self.assertEqual(result["base_examples"], [{"case": 1, "result": "match"}])
+                self.assertEqual((report["status"], report["findings"]), ("passed", []))
 
     def test_changing_expectation_cannot_hide_a_base_failure(self):
         base = {MANIFEST: POLICY, PATH: OLD}

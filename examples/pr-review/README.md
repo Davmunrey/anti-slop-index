@@ -24,6 +24,8 @@ Findings on changed lines appear first. The review groups findings elsewhere in 
 
 Expand **File coverage** to see the first 40 paths. The comment shows up to 12 findings and highlights up to four incomplete files. The Actions summary lists the returned paths, followed by linked locations, rules and fixes beyond the preview. It warns if details reach the summary size limit. Use `slop-code verify -- PATH...` locally for the per-file reports.
 
+Some archived chart answers in this repository contain a single Python block inside Markdown fences. The comment counts these separately when it reads unchanged files. The checker parses the code inside each block and keeps it out of the project's call graph. Invalid blocks still appear in the list of files it could not parse.
+
 ## What the bot checks
 
 | Files | Check | What to check yourself |
@@ -51,7 +53,7 @@ Use the current review workflow above. Put your expected results in [anti-slop.c
 To try the same check locally, start at the root of this repository in a clean virtual environment with npm available.
 
 ```sh
-python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@861dab67f0454b734263ddc8fbf0d7a0fa0b7d7a ruff==0.17.7 ast-grep-py==0.51.4
+python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@507563d10dafa11fbfd2aeabddd8b3937c03b632 ruff==0.17.7 ast-grep-py==0.51.4
 npm install --prefix "$VIRTUAL_ENV" --ignore-scripts --no-save oxlint@1.97.0
 export PATH="$VIRTUAL_ENV/node_modules/.bin:$PATH"
 export ANTI_SLOP_AST=1
@@ -62,6 +64,8 @@ slop-code verify --contracts anti-slop.contracts.json \
 ```
 
 All four examples should pass, including the Python discount. In a disposable copy, remove the equals sign and repeat the last command. Expect `LOGIC001` at line 5 for the exact threshold. The checker evaluates a limited set of expressions without running the proposed code. Run your own tests for database, network and other runtime behavior. To include existing analyzer results, pass `--sarif report.sarif` to `verify`.
+
+Try two more business rules with the current workflow. [Trace an invoice through a Python helper](../maintenance/#trace-a-shipping-fee-into-a-python-invoice) or [check a suspended Pro account in TypeScript](conditional-pricing.md#what-happens-when-a-pro-account-is-suspended). Each example includes a failing version and a fix. To use one in your own pull request, put its `example` object in the `cases` array of the base manifest and use the matching file name.
 
 ## Compare two revisions
 
