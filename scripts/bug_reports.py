@@ -48,6 +48,31 @@ def _fetch(repo, since):
         return json.loads(raw.decode("utf-8"))
 
 
+def _scope(repo, title):
+    """Distinguish a feature we exercise from a report with a different setup."""
+    if repo == PROJECT:
+        return "Project", "Check the affected command first."
+    if repo == "astral-sh/ruff":
+        rules = re.findall(r"\b[a-z]{1,5}[0-9]{3,4}\b", title)
+        if any(re.fullmatch(r"(?:[fbs][0-9]{3}|e9[0-9]{2})", rule) for rule in rules):
+            return "Related", "The rule family runs in our Python checks."
+        if rules or re.search(r"\b(?:ruff format|formatter|formatting)\b", title):
+            return "Other setup", "Our Python check selects E9, F, B and S and skips formatting."
+    if repo == "microsoft/playwright":
+        if re.search(r"\b(?:firefox|webkit)\b", title) and "chromium" not in title:
+            return "Other setup", "Our Playwright tests launch Chromium. Firefox runs separately."
+        if re.search(r"\b(?:chromium|file ?chooser|coverage|setinputfiles)\b", title):
+            return "Related", "Compare the Chromium page or file selection test with the reported case."
+    if repo == "oxc-project/oxc":
+        if re.search(r"\b(?:explicit module boundary types|restriction rule)\b", title):
+            return "Other setup", "Our Oxlint command does not select this restriction rule."
+        if re.search(r"\b(?:oxlint|correctness|no eval|no new func|no script url|no danger|jsx no target blank)\b", title):
+            return "Related", "Compare the enabled Oxlint rules with the report."
+    if repo == "ast-grep/ast-grep" and re.search(r"\b(?:python|ast grep py)\b", title):
+        return "Related", "Check the optional Python bindings."
+    return "Unclear", "Check whether we use this feature."
+
+
 def _issue(repo, item, since, until):
     if not isinstance(item, dict) or item.get("private", False) is not False:
         raise ValueError
@@ -72,7 +97,7 @@ def _issue(repo, item, since, until):
     text = " | ".join([item["title"][:256], *labels]).lower().replace("-", " ").replace("_", " ")
     for rank, (_, pattern) in enumerate(SIGNALS):
         if re.search(pattern, text):
-            return rank, updated, number
+            return rank, updated, number, _scope(repo, text)
     return None
 
 
@@ -100,40 +125,45 @@ def collect(now):
     since = (now - timedelta(days=7)).strftime(STAMP)
     until = now.strftime(STAMP)
     sources, queue = [], []
+    priority = {"Project": 0, "Related": 1, "Unclear": 2, "Other setup": 3}
     for repo in CHECKS:
         try:
             summary, items = _source(repo, since, until)
         except (OSError, http.client.HTTPException, ValueError, TypeError, KeyError, RecursionError):
             summary, items = {"repo": repo, "status": "unavailable", "examined": 0, "matched": 0}, []
         sources.append(summary)
-        for rank, updated, number in items:
-            queue.append((repo != PROJECT, rank, updated, repo, number))
-    # Stable sorts put our reports first, then signal order, newest update and issue identity.
+        for rank, updated, number, (scope, hint) in items:
+            queue.append((priority[scope], rank, updated, repo, number, scope, hint))
+    # Stable sorts put our reports first, then feature overlap, signal order, newest update and issue identity.
     queue.sort(key=lambda row: row[3:])
     queue.sort(key=lambda row: row[2], reverse=True)
     queue.sort(key=lambda row: row[:2])
-    reports = []
+    reports, remaining = [], []
     kept = dict.fromkeys(CHECKS, 0)
-    for _, rank, _, repo, number in queue:
-        if kept[repo] < PER_SOURCE:
-            kept[repo] += 1
-            reports.append({"repo": repo, "number": number, "signal": SIGNALS[rank][0],
-                            "url": f"https://github.com/{repo}/issues/{number}", "check": CHECKS[repo]})
+    for _, rank, _, repo, number, scope, hint in queue:
+        bucket = reports if kept[repo] < PER_SOURCE else remaining
+        kept[repo] += 1
+        bucket.append({"repo": repo, "number": number, "signal": SIGNALS[rank][0],
+                       "url": f"https://github.com/{repo}/issues/{number}",
+                       "scope": scope, "hint": hint, "check": CHECKS[repo]})
     incomplete = any(row["status"] in ("incomplete", "unavailable") for row in sources)
-    return {"since": since, "until": until, "incomplete": incomplete, "sources": sources, "reports": reports}
+    return {"since": since, "until": until, "incomplete": incomplete, "sources": sources,
+            "reports": reports, "remaining": remaining}
 
 
 def markdown(data):
     rows = ["# Public bug reports", "", f'Open issues updated from {data["since"]} to {data["until"]}.',
             f"Review up to {PER_SOURCE} leads per project from its {PAGE} most recently updated issues.",
-            "Check each report against the version in use before changing code.", ""]
+            "Scope is an estimate from titles and labels. Confirm the affected version before changing code.", ""]
     if data["incomplete"]:
         rows.extend(["**Incomplete search.** See the source table and retry missing checks.", ""])
     if not data["reports"]:
         rows.append("No matching reports in the issues examined.")
     for rank, issue in enumerate(data["reports"], 1):
         rows.append(f'{rank}. [{issue["repo"]}#{issue["number"]}]({issue["url"]}) · '
-                    f'{issue["signal"]}. {issue["check"]}')
+                    f'{issue["signal"]} · **{issue["scope"]}**. {issue["hint"]} {issue["check"]}')
+    if data["remaining"]:
+        rows.extend(["", f'See bug-reports.json for {len(data["remaining"])} additional matches.'])
     rows.extend(["", "| Source | Search | Examined | Matched |", "| --- | --- | ---: | ---: |"])
     for source in data["sources"]:
         rows.append(f'| {source["repo"]} | {source["status"]} | {source["examined"]} | {source["matched"]} |')

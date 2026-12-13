@@ -30,6 +30,8 @@ python3 scripts/bug_reports.py /tmp/anti-slop-reports
 
 The summary checks recent open public GitHub issues in Anti-Slop, Ruff, Oxc, ast-grep and Playwright. It reads up to 50 issues per project updated in the last seven days. It selects up to five per project by words in English titles and labels, such as crash or false positive. The summary keeps links and categories. It omits free text, names and attachments. A report may describe a different tool version. Review the linked issue as untrusted text. Reproduce the behavior with a small example you write yourself.
 
+Anti-Slop reports come first. Next come reports that mention features we use, then unclear matches and reports about other setups. Each entry explains its priority. Check the linked report to confirm the affected version and configuration. The daily artifact keeps all matches from the sample in `bug-reports.json`. Read `reports` for the shortlist and `remaining` for the rest.
+
 ## Compare a missed bug with a detected one
 
 ```sh
