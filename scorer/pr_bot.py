@@ -148,6 +148,7 @@ def _summary_rows(report):
     yield "### Anti-Slop file coverage"
     unavailable = pr_comment._count(report["unscanned"], "path")
     yield f'\nCommit `{report["sha"]}` · {unavailable} unavailable.\n'
+    yield pr_comment._why_result(report)
     yield from pr_comment._context_rows(report)
     yield f"<details><summary>File coverage · {pr_comment._count(len(files), 'path')}</summary>\n"
     yield "| Path | Check | Result | Findings |\n| --- | --- | --- | --- |"

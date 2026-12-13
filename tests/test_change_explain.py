@@ -4,7 +4,7 @@
 from difflib import unified_diff
 import unittest
 
-from scorer.change_explain import MAX_LINES, MAX_PATCH, MAX_SECTIONS, explain, hunk_label, is_code, repeats_overview
+from scorer.change_explain import MAX_LINES, MAX_PATCH, MAX_SECTIONS, explain, hunk_label, is_code, repeats_overview, why
 
 
 def changed(before, after, path="src/price.py"):
@@ -13,6 +13,33 @@ def changed(before, after, path="src/price.py"):
 
 
 class Changes(unittest.TestCase):
+    def test_why_tracks_the_observed_change_without_guessing_intent(self):
+        examples = (
+            ("return total >= cutoff", "return total > cutoff", "exact threshold"),
+            ("return total >= cutoff", "return total <= cutoff", "opposite sides"),
+            ("return total > 10", "return total > 12", "between"),
+            ("return total - tax", "return total + tax", "same inputs"),
+            ("def price(a):", "def price(a, b):", "arguments"),
+            ("def price(a,b):", "def price(a,*,b):", "positional"),
+            ("def price(a,b):", "def price(b,a):", "argument"),
+        )
+        for before, after, reason in examples:
+            with self.subTest(after=after):
+                result = changed(before, after)
+                self.assertIn(reason, why(result))
+                self.assertNotIn("cutoff", why(result))
+                self.assertNotIn("price", why(result))
+        # A comment and two unrelated edits provide no evidence of a boundary change.
+        fallback = why(explain("file.ts", "modified", None))
+        for patch in ("-// a > b\n+// a >= b", "-a > b\n+other >= b"):
+            self.assertEqual(why(explain("file.ts", "modified", patch)), fallback)
+        self.assertNotIn("threshold", fallback)
+
+    def test_unknown_checks_never_become_advice(self):
+        for value in ("Review @team", "Test one value", None, ["private"]):
+            self.assertEqual(why({"check": value, "summary": "A comparison now includes equality."}), "")
+        self.assertEqual(why({}), "")
+
     def test_statement_evidence_takes_priority_over_new_function_counts(self):
         examples = (
             ("py", 'conn.request("POST", secret, data)', "HTTP request", "timeout"),
@@ -41,18 +68,24 @@ class Changes(unittest.TestCase):
                 result = explain("private." + suffix, "added", diff)
                 self.assertIn("Added 1 " + label, result["summary"])
                 self.assertIn(check, result["check"])
+                self.assertTrue(why(result))
+                self.assertNotEqual(why(result), why(explain("private." + suffix, "added", None)))
+                self.assertLessEqual(len(why(result)), 120)
                 self.assertEqual(result["line"], 2)
                 self.assertNotIn("secret", result["summary"])
                 self.assertNotIn("private", str(result))
         result = explain("file.py", "added", "+def first():\n+def second():")
         self.assertIn("2 function declarations", result["summary"])
+        self.assertIn("callers", why(result))
 
     def test_removed_edited_and_moved_calls(self):
         deleted = explain("file.py", "removed", "-subprocess.run(cmd)")
         self.assertIn("Removed 1 subprocess", deleted["summary"])
+        self.assertIn("process", why(deleted))
         self.assertNotIn("line", deleted)
         edited = changed("return fetch(a)", "return fetch(b)", "file.ts")
         self.assertIn("Edited", edited["summary"])
+        self.assertIn("request", why(edited))
         result = explain("file.ts", "modified", "-fetch(a)\n+fetch(a)\n+fetch(b)\n+fetch(c)")
         self.assertEqual(result["summary"], "Added 2 HTTP request calls.")
         self.assertNotIn("line", result)
@@ -83,6 +116,8 @@ class Changes(unittest.TestCase):
         self.assertIn("includes equality", second["summary"])
         self.assertIn("addition to subtraction", third["summary"])
         self.assertNotEqual(second["check"], third["check"])
+        self.assertEqual(why(result), why(second))
+        self.assertEqual(len({why(part) for part in result["sections"]}), 3)
         self.assertFalse(repeats_overview(second, result))
         self.assertFalse(repeats_overview(first, result))
         self.assertNotIn("sections", changed("x > y", "x >= y"))
@@ -94,6 +129,8 @@ class Changes(unittest.TestCase):
         removed, added = result["sections"]
         self.assertIn("fewer assertion", removed["summary"])
         self.assertIn("more assertion", added["summary"])
+        self.assertNotEqual(why(removed), why(added))
+        self.assertNotEqual(why(added), why(result))
         self.assertEqual(removed["new_start"], 0)
 
     def test_clips_sections_but_validates_and_counts_the_whole_diff(self):
@@ -168,6 +205,10 @@ class Changes(unittest.TestCase):
                 result = explain(path, status, None)
                 self.assertIn(summary, result["summary"])
                 self.assertIn(check, result["check"])
+                self.assertTrue(why(result))
+                self.assertNotIn(path, why(result))
+        self.assertIn("links", why(explain("src/order.ts", "removed", None)))
+        self.assertIn("regression", why(explain("test_order.py", "removed", None)))
         self.assertTrue(is_code("checkout.TSX"))
         self.assertFalse(is_code("statement.json"))
 
@@ -192,3 +233,4 @@ class Changes(unittest.TestCase):
             with self.subTest(length=len(str(diff))):
                 result = explain("file.ts", "modified", diff)
                 self.assertEqual(set(result), {"summary", "check"})
+                self.assertEqual(result, explain("file.ts", "modified", None))

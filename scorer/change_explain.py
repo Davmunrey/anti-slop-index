@@ -31,33 +31,104 @@ _VALUE = r"(?:(?:return|with)\s+|(?:(?:const|let|var)\s+)?[\w.$]+\s*=\s*)?(?:awa
 _SQL_CALL = _VALUE + r"(?:cursor|cur|db|conn|connection|pool|client)\.(?:execute(?:many)?|query|run)\(\s*['\x22\x60]\s*"
 _SCHEMA = r"(?i:(?:CREATE|ALTER|DROP)\s+(?:UNIQUE\s+)?(?:TABLE|INDEX|VIEW)\b)"
 _WRITE = r"(?i:(?:INSERT\s+INTO|DELETE\s+FROM|UPDATE)\s+\S)"
-_ROLLBACK = "Apply the migration to a populated copy and verify rollback."
-_ROWS = "Check affected rows with two accounts and verify rollback on failure."
-_SQL = ((re.compile(_SCHEMA), "schema statement", _ROLLBACK),
-        (re.compile(_WRITE), "SQL write statement", _ROWS))
+# Pair each suggested check with a reason. Keep the serialized change records
+# stable and never copy text from the patch into the explanation.
+_GUIDANCE = {
+    "access condition": ("Test allowed, denied and signed-out requests separately.",
+                         "The condition can change who gets access to the operation."),
+    "subprocess call": ("Check the argument list and simulate a nonzero exit and a timeout.",
+                        "A failed child process can leave its caller waiting or using incomplete output."),
+    "schema statement": ("Apply the migration to a populated copy and verify rollback.",
+                         "Existing rows can violate a new constraint even when an empty database works."),
+    "SQL write statement": ("Check affected rows with two accounts and verify rollback on failure.",
+                            "A write can affect another account or leave a partial update."),
+    "HTTP request call": ("Mock the destination, inspect the outgoing data and test a timeout.",
+                          "A request can send data to the wrong service or stall its caller."),
+    "file write call": ("Test an existing file and a read-only destination in a temporary directory.",
+                        "A write can overwrite existing data or fail under restricted permissions."),
+    "environment lookup": ("Test missing and empty values and check that logs omit secrets.",
+                           "A missing setting and an empty value can select different defaults."),
+    "authentication header field": ("Check which destinations receive credentials and inspect redacted logs.",
+                                    "A header can expose credentials to a recipient or a log reader."),
+    "file read call": ("Test missing and oversized files and confirm which paths are allowed.",
+                       "A missing or unusually large input can interrupt processing."),
+    "lookup table URL": ("Confirm each destination and which credentials it may receive.",
+                         "An unchanged lookup key can now direct requests to a different service."),
+    "arithmetic": ("Check a nonzero example against an independently calculated result.",
+                   "The same inputs can give a different result even when the code still runs."),
+    "assertions": ("Verify that the test fails on the regression and passes with the fix.",
+                   "An extra assertion can pass even when the original defect is present."),
+    "declarations": ("Verify affected callers and run the relevant tests.",
+                     "Existing callers may still depend on the previous implementation."),
+    "a GitHub Actions workflow": ("Check triggers, token permissions and which revision the jobs run.",
+                                  "A job can run on a different event or with different permissions."),
+    "a database script": ("Test on a copy with existing rows and verify rollback.",
+                          "A change that works on an empty database can fail on existing data."),
+    "a test file": ("Run the affected tests before and after the change.",
+                    "Changing a test can change which regressions it detects."),
+    "documentation": ("Follow the changed instructions and verify links.",
+                      "Readers can follow a broken link or run a command that no longer works."),
+    "configuration or data": ("Validate the schema and compare the effective settings.",
+                              "Valid syntax can still select unintended defaults."),
+    "a source file": ("Compare the affected behavior on a normal input and a failing one.",
+                      "Static checks can miss changes to results or error handling."),
+    "a file": ("Inspect both revisions with the native viewer or validator.",
+               "A file can pass basic checks and still fail to open in its intended application."),
+    "mode": ("Check how the file is invoked in a fresh checkout.",
+             "The executable bit controls whether a script can run directly."),
+    "removed test": ("Confirm the behavior is still tested elsewhere.",
+                     "A regression may go unnoticed if this was the only test for that behavior."),
+    "removed": ("Check remaining imports, links and references to the deleted path.",
+                "Imports and links that still use this path can break."),
+    "renamed": ("Check imports and links that still point to the former path.",
+                "Some callers may still look for the file under its old name."),
+}
+_CHECK = {key: pair[0] for key, pair in _GUIDANCE.items()}
+_REASON = dict(_GUIDANCE.values())
+
+
+def why(change: dict) -> str:
+    """Explain a known check using only fixed wording, even for an unfamiliar report."""
+    check = change.get("check")
+    summary = change.get("summary")
+    if check == _BOUNDARY:
+        if summary == "A comparison reverses direction.":
+            return "Values on opposite sides of the threshold can now swap outcomes."
+        if summary == "A comparison uses a different numeric threshold.":
+            return "Values between the old and new thresholds can change outcome."
+        if summary in ("A comparison now includes equality.", "A comparison now excludes equality."):
+            return "A value at the exact threshold can now take a different branch."
+    if check == _CALLERS:
+        if summary == "A function now requires keywords for some parameters.":
+            return "Existing positional calls can raise TypeError."
+        return "Existing callers can pass the wrong arguments or bind values to different parameters."
+    if check == _CHECK["assertions"] and summary == "The patch has fewer assertion lines.":
+        return "A regression may slip through if the remaining assertions omit that case."
+    return _REASON.get(check, "") if isinstance(check, str) else ""
+
+
+def _pattern(pattern, label):
+    return re.compile(pattern), label, _CHECK[label]
+
+
+_SQL = (_pattern(_SCHEMA, "schema statement"), _pattern(_WRITE, "SQL write statement"))
 
 
 def _operations(http, process, write, env, read):
     return (
-        (re.compile(r"if\s*\(?\s*(?:not\s+|!\s*)?(?:(?:req|request)\.)?user\."
-                    r"(?:is_admin|isAdmin|is_authenticated|isAuthenticated|has_perm|hasPermission)\b"),
-         "access condition", "Test allowed, denied and signed-out requests separately."),
-        (re.compile(_VALUE + process), "subprocess call",
-         "Check the argument list and simulate a nonzero exit and a timeout."),
-        (re.compile(_SQL_CALL + _SCHEMA), "schema statement", _ROLLBACK),
-        (re.compile(_SQL_CALL + _WRITE), "SQL write statement", _ROWS),
-        (re.compile(_VALUE + http), "HTTP request call",
-         "Mock the destination, inspect the outgoing data and test a timeout."),
-        (re.compile(_VALUE + write), "file write call",
-         "Test an existing file and a read-only destination in a temporary directory."),
-        (re.compile(_VALUE + env), "environment lookup",
-         "Test missing and empty values and check that logs omit secrets."),
-        (re.compile(r"(?:return\s+\{|\{)?\s*['\x22](?i:authorization|x-api-key|x-goog-api-key|api-key)['\x22]\s*:"),
-         "authentication header field", "Check which destinations receive credentials and inspect redacted logs."),
-        (re.compile(_VALUE + read), "file read call",
-         "Test missing and oversized files and confirm which paths are allowed."),
-        (re.compile(r"['\x22][\w.-]+['\x22]\s*:\s*[\w.]+\(\s*['\x22]https?://"),
-         "lookup table URL", "Confirm each destination and which credentials it may receive."),
+        _pattern(r"if\s*\(?\s*(?:not\s+|!\s*)?(?:(?:req|request)\.)?user\."
+                 r"(?:is_admin|isAdmin|is_authenticated|isAuthenticated|has_perm|hasPermission)\b",
+                 "access condition"),
+        _pattern(_VALUE + process, "subprocess call"),
+        _pattern(_SQL_CALL + _SCHEMA, "schema statement"),
+        _pattern(_SQL_CALL + _WRITE, "SQL write statement"),
+        _pattern(_VALUE + http, "HTTP request call"),
+        _pattern(_VALUE + write, "file write call"),
+        _pattern(_VALUE + env, "environment lookup"),
+        _pattern(r"(?:return\s+\{|\{)?\s*['\x22](?i:authorization|x-api-key|x-goog-api-key|api-key)['\x22]\s*:",
+                 "authentication header field"),
+        _pattern(_VALUE + read, "file read call"),
+        _pattern(r"['\x22][\w.-]+['\x22]\s*:\s*[\w.]+\(\s*['\x22]https?://", "lookup table URL"),
     )
 
 
@@ -144,7 +215,7 @@ def _expression(old, new):
         if a[4] == b[4] and left != right:
             if left in _MATH and right in _MATH:
                 return (f"An expression switches from {_MATH[left]} to {_MATH[right]}.",
-                        "Check a nonzero example against an independently calculated result.")
+                        _CHECK["arithmetic"])
             if left[0] == right[0]:
                 action = "includes" if right.endswith("=") else "excludes"
                 return f"A comparison now {action} equality.", _BOUNDARY
@@ -173,33 +244,33 @@ def _replacement(old, new):
 
 def _category(path):
     if path.startswith(".github/workflows/"):
-        return "a GitHub Actions workflow", "Check triggers, token permissions and which revision the jobs run."
+        return "a GitHub Actions workflow"
     name = PurePosixPath(path)
     if name.suffix == ".sql" or "migrations" in name.parts:
-        return "a database script", "Test on a copy with existing rows and verify rollback."
+        return "a database script"
     if _TEST.search(path):
-        return "a test file", "Run the affected tests before and after the change."
+        return "a test file"
     if name.suffix in (".md", ".mdx", ".rst", ".adoc"):
-        return "documentation", "Follow the changed instructions and verify links."
+        return "documentation"
     if name.suffix in (".toml", ".yml", ".yaml", ".json", ".ini", ".env"):
-        return "configuration or data", "Validate the schema and compare the effective settings."
+        return "configuration or data"
     if is_code(path):
-        return "a source file", "Compare the affected behavior on a normal input and a failing one."
-    return "a file", "Inspect both revisions with the native viewer or validator."
+        return "a source file"
+    return "a file"
 
 
 def explain(path: str, status: str, patch: Optional[str]) -> dict:
     """Return a review lead per path and per hunk for files with multiple hunks."""
     if status == "mode":
         return {"summary": "Only the executable bit changes.",
-                "check": "Check how the file is invoked in a fresh checkout."}
+                "check": _CHECK["mode"]}
     path = path.lower()
-    category, check = _category(path)
+    category = _category(path)
+    check = _CHECK[category]
     if status == "removed":
-        check = ("Confirm the behavior is still tested elsewhere." if category == "a test file" else
-                 "Check remaining imports, links and references to the deleted path.")
+        check = _CHECK["removed test" if category == "a test file" else "removed"]
     elif status == "renamed":
-        check = "Check imports and links that still point to the former path."
+        check = _CHECK["renamed"]
     fallback = {"summary": f"{_ACTION.get(status, 'Changed')} {category}.", "check": check}
     if not isinstance(patch, str) or not patch or len(patch) > MAX_PATCH or patch.count("\n") >= MAX_LINES:
         return fallback
@@ -266,7 +337,7 @@ def _describe(fallback, path, status, category, old, additions, pairs):
         if delta:
             direction = "more" if delta > 0 else "fewer"
             result.update(summary=f"The patch has {direction} assertion lines.",
-                          check="Verify that the test fails on the regression and passes with the fix.")
+                          check=_CHECK["assertions"])
         return result
     for before, after, line in pairs:
         evidence = _replacement(before, after)
@@ -286,5 +357,5 @@ def _describe(fallback, path, status, category, old, additions, pairs):
         if status == "added" and delta > 0:
             summary = f"Added {delta} function declaration{'s' if delta != 1 else ''}."
         result.update(summary=summary,
-                      check="Verify affected callers and run the relevant tests.")
+                      check=_CHECK["declarations"])
     return result

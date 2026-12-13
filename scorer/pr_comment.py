@@ -7,7 +7,7 @@ from itertools import islice
 from urllib.parse import quote
 
 from . import business
-from .change_explain import _TEST, hunk_label, is_code, repeats_overview
+from .change_explain import _TEST, hunk_label, is_code, repeats_overview, why
 
 MARKER = "<!-- anti-slop-review:v1 -->"
 FINDING_LIMIT = 12
@@ -90,6 +90,44 @@ def _checks(result):
     if result.get("advice"):
         parts.append(_count(len(result["advice"]), "suggestion"))
     return " + ".join(_advice(part)[:96] for part in parts)
+
+
+def _limited(report):
+    context = report.get("context", {})
+    return (context.get("limited") or context.get("sampled") or bool(context.get("unparsed"))
+            or context.get("typescript", {}).get("limited") or report.get("impact", {}).get("limited")
+            or any(f.get("level") in LIMITS or f.get("calls_limited") or f.get("duplicates_limited")
+                   or f.get("edge_checks_limited") for f in report["files"] if f["status"] != "removed"))
+
+
+def _why_result(report):
+    """Explain the existing gate using all results, including those outside the preview."""
+    files = report["files"]
+    reasons = []
+    scopes = Counter(_scope(issue) for item in files for issue in item["findings"])
+    if scopes:
+        counts = []
+        changed, other = scopes["changed"], scopes["context"]
+        unknown = scopes["unknown"]
+        if changed:
+            counts.append(f"{changed} on edited lines")
+        if other:
+            counts.append(f"{other} outside the edited lines")
+        if unknown:
+            counts.append(f"the diff could not place {unknown}")
+        reasons.append("Findings block this check (" + ", ".join(counts) + ").")
+    if needs_review(report) and (not scopes or report["unscanned"] or report.get("context", {}).get("error")
+                                 or any(item["status"] == "incomplete" for item in files)):
+        reasons.append("Required evidence is missing. Complete the scan before relying on it.")
+    if any(item.get("advice") for item in files):
+        reasons.append("Suggestions need confirmation and do not block this check.")
+    if report.get("removed") or any(item["status"] == "removed" for item in files):
+        reasons.append("Deleted paths need manual review for broken references.")
+    if _limited(report):
+        reasons.append("Limited checks leave part of the change for manual review.")
+    if not reasons:
+        reasons.append("The selected static checks found no issues. Run the project tests to verify behavior.")
+    return "**Why this result** " + " ".join(reasons)
 
 
 def _context_rows(report):
@@ -207,7 +245,9 @@ def _change_row(base, item, index=None):
     counts = f' (+{change["added"]:d}/-{change["removed"]:d})' if "added" in change else ""
     if index is not None and repeats_overview(change, item["change"]):
         return f'- {label}{counts}'
-    return f'- {label}{counts} · {_advice(change["summary"])} **Suggested check** {_advice(change["check"])}'
+    reason = why(change)
+    impact = f" **Why it matters** {reason}" if reason else ""
+    return f'- {label}{counts} · {_advice(change["summary"])}{impact} **Suggested check** {_advice(change["check"])}'
 
 
 def _hunk_rows(base, files):
@@ -274,13 +314,15 @@ def _inventory(files, budget):
     return rows
 
 
+def _scope(issue):
+    location = issue.get("scope")
+    return location if location in ("changed", "context") else "unknown"
+
+
 def _in_scope(files, key, scope):
     for result in files:
         for issue in result.get(key, ()):
-            location = issue.get("scope")
-            if location not in ("changed", "context"):
-                location = "unknown"
-            if location == scope:
+            if _scope(issue) == scope:
                 yield result["file"], issue
 
 
@@ -383,11 +425,7 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
     incomplete = [f for f in files if f["status"] == "incomplete"]
     checked = sum(f["status"] in ("passed", "findings") for f in files)
     levels = Counter(f.get("level") for f in files if f["status"] != "removed")
-    context = report.get("context", {})
-    limited = (any(levels[level] for level in LIMITS) or context.get("limited")
-               or context.get("typescript", {}).get("limited") or report.get("impact", {}).get("limited")
-               or any(f.get("calls_limited") or f.get("duplicates_limited") or f.get("edge_checks_limited")
-                      for f in files))
+    limited = _limited(report)
     total = sum(len(f["findings"]) for f in files)
     suggestions = sum(len(file.get("advice", ())) for file in files)
     skipped, removed = report["unscanned"], report["removed"]
@@ -408,13 +446,12 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
         if question == "tests":
             rows.extend(_suggestion_preview(base, files, suggestions))
         rows.append("")
+    rows.append(_why_result(report))
     rows.extend(_context_rows(report))
     if incomplete or skipped or report.get("context", {}).get("error"):
         rows.append("**Review incomplete.** Some files still need checking.")
     elif not checked:
         rows.append("**No files checked.**")
-    elif not total and not suggestions and not limited and not removed:
-        rows.append("The selected static checks found no issues in the files checked.")
     if checked:
         if limited:
             rows.append("Expand File coverage to see what ran on each path.")
