@@ -198,6 +198,17 @@ class RepositoryGraph(unittest.TestCase):
         self.assertEqual(data["data_edges"], [])
         self.assertEqual(data["gaps"], {"app:" + path: "unresolved import" for path in callers})
 
+    def test_member_reads_follow_verified_data_and_reject_missing_files(self):
+        self.checkout(self.app, {"src/cart.cjs": "const fee = require('../rates.json').fee;",
+                                 "main.js": "const cart = require('./src/cart.cjs').default;",
+                                 "rates.json": '{"fee":399}',
+                                 "missing.cjs": "const fee = require('./other.json').fee;"})
+        data = self.cli("--repo", f"app={self.app}", "--dependents", "app:rates.json", status=1)
+        self.assertEqual(data["gaps"], {"app:missing.cjs": "unresolved import"})
+        self.assertEqual(data["dependents"], [
+            {"node": "app:src/cart.cjs", "via": "app:rates.json", "distance": 1, "line": 1},
+            {"node": "app:main.js", "via": "app:src/cart.cjs", "distance": 2, "line": 1}])
+
     def test_read_json_only_after_budgeting_code_in_every_checkout(self):
         source = "require('./rate.json');"
         self.checkout(self.app, {"app.cjs": source, "rate.json": "0"})

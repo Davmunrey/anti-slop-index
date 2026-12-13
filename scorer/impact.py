@@ -31,16 +31,23 @@ _DECL = re.compile(
 _LOCAL = rf"(?!require\b){_ID}"
 _FIELD = rf"{_LOCAL}(?:\s*:\s*{_LOCAL})?"
 _BINDING = rf"(?:{_LOCAL}|\{{\s*{_FIELD}(?:\s*,\s*{_FIELD})*\s*(?:,\s*)?\}})"
+# A loader alias can introduce further imports that look like ordinary calls.
+_MEMBER = rf"(?!createRequire(?:FromPath)?\b|_load\b){_LOCAL}"
+_LOADER_MODULES = ("module", "node:module")
 _REQUIRE = re.compile(
     rf"""(?:const\s+{_BINDING}\s*=\s*)?require\s*\(\s*"""
-    r"""(["'])([^"'\\\n]+)\1\s*\)(?=[ \t]*(?:;|\n|//|/\*|$))""")
+    r"""(["'])([^"'\\\n]+)\1\s*\)"""
+    # A newline or a comment can precede a call on the property.
+    rf"""(?:[ \t]*\.[ \t]*({_MEMBER})(?=[ \t\n]*(?:;|\Z))|(?=[ \t]*(?:;|\n|//|/\*|$)))""")
+_EXTERNAL = re.compile(r"(?:node:|@)?[\w-]+(?:[./][\w-]+)*")
 _SHADOW = re.compile(r"\brequire\b(?!\s*\.main\b)|\\u")
 # ASCII identifier characters may also be written as Unicode escapes.
 _OTHER = re.compile(r"\b(?:import\b|require\b(?!\s*\.main\b)|export\s*(?:type\s*)?(?:[\{*]|/[/*]))|\\u(?:00[0-7]|\{)")
-_KEEP = ("subscript_expression", "computed_property_name", "template_string")
+_KEEP = ("subscript_expression", "computed_property_name", "template_string", "with_statement")
+_DIRECT = ("variable_declarator", "return_statement", "expression_statement")
 
 
-def _tail(path, source, pos):
+def _tail(path, source, pos, *, commonjs_links=None):
     """Only discount false signals. The parser never supplies an import path."""
     tail = source[pos:]
     if os.environ.get("ANTI_SLOP_AST") != "1" or not (_OTHER.search(tail) or _SHADOW.search(tail)):
@@ -56,14 +63,31 @@ def _tail(path, source, pos):
         nodes = root.find_all(any=[{"kind": kind} for kind in kinds], regex=r"import|require|export|\\u")
         if len(nodes) > MAX_TAIL_MATCHES:
             return tail
+        if commonjs_links is not None:
+            # A long prefix must not displace checks of ordinary text.
+            # Leave calls visible when there is no room to check them all.
+            loaders = root.find_all(kind="identifier", regex="^require$")
+            if len(nodes) + len(loaders) <= MAX_TAIL_MATCHES:
+                nodes.extend(loaders)
         masked = list(source)
         for node in nodes:
             span = node.range()
             start, end = span.start.index, span.end.index
-            # A computed lookup can hide a loader name inside parentheses.
+            # Computed lookups and dynamic scope can hide a loader name.
             if start < pos or any(parent.kind() in _KEEP for parent in node.ancestors()):
                 continue
-            if node.kind() == "export_statement":
+            if node.kind() == "identifier":
+                # Lazy loads of unlinked packages cannot shadow the prefix.
+                # Leave every binding, alias and uncertain target visible.
+                call = node.parent()
+                if (call.kind() != "call_expression" or call.field("function") != node
+                        or call.parent().kind() not in _DIRECT):
+                    continue
+                match = _REQUIRE.fullmatch(call.text())
+                if (not match or not _EXTERNAL.fullmatch(match[2])
+                        or match[2] in commonjs_links or match[2] in _LOADER_MODULES):
+                    continue
+            elif node.kind() == "export_statement":
                 if node.field("source") or not any(c.kind() == "export_clause" for c in node.children()):
                     continue
                 end = start + len("export")
@@ -166,13 +190,13 @@ def _commonjs(path, source, paths, links, pos, line, json_data):
     pending = []
     while match := _SKIP.match(source, pos) or _REQUIRE.match(source, pos):
         if match.re is _REQUIRE:
-            if len(pending) >= MAX_REFERENCES:
+            if len(pending) >= MAX_REFERENCES or (match[3] and match[2] in _LOADER_MODULES):
                 yield line, None
                 return
             pending.append((line, match[2]))
         line += source.count("\n", pos, match.end())
         pos = match.end()
-    tail = _tail(path, source, pos)
+    tail = _tail(path, source, pos, commonjs_links=links or {})
     if _SHADOW.search(tail):
         yield line, None
         return
@@ -185,7 +209,7 @@ def _commonjs(path, source, paths, links, pos, line, json_data):
             if target and not spec.endswith(_JS) and not target.endswith((".js", ".json")):
                 target = None
             yield start, target
-        elif re.fullmatch(r"(?:node:|@)?[\w-]+(?:[./][\w-]+)*", spec):
+        elif _EXTERNAL.fullmatch(spec):
             yield start, ""  # An unlinked external package or a Node built-in.
         else:
             yield start, None
