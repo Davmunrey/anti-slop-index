@@ -1,6 +1,29 @@
 # Contributing
 
-There are three things to contribute, and CI checks each one:
+## Pick a first contribution
+
+| Time | What to try | Share the result |
+| --- | --- | --- |
+| 5 minutes | [Compare two answers](https://davmunrey.github.io/anti-slop-index/compare/) without knowing which one used a skill. | [Submit your choices](https://github.com/Davmunrey/anti-slop-index/issues/new?template=compare-answers.yml) and say why you chose one. |
+| 10 minutes | [Open the report viewer](https://davmunrey.github.io/anti-slop-index/reports/). Test keyboard access or a phone browser. | [Browser checks](https://github.com/Davmunrey/anti-slop-index/issues/14) need a device, browser version and steps. |
+| 15 minutes | [Choose a verifier case](examples/maintenance/) and write a smaller example that still fails or a clean case that should pass. | [Report the behavior](https://github.com/Davmunrey/anti-slop-index/issues/new?template=bug.yml) with invented code. Include the case ID. |
+| Longer | [Check a rule in your language](https://github.com/Davmunrey/anti-slop-index/issues/52) or [repeat an evaluation](https://github.com/Davmunrey/anti-slop-index/issues/10). | Link the evidence and credit any collaborator who agrees to be named. |
+
+[Browse open tasks](https://github.com/Davmunrey/anti-slop-index/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22) or [report a security concern privately](SECURITY.md#report-a-problem).
+
+## Plan your pull request
+
+From the root of a trusted clone, get a checklist for your changes. The planner prints commands and never runs the suggested checks. By default it reads staged, unstaged and untracked paths. Use `--staged` for the next commit or `--base main` for a branch. Git discovery requires Git with `--no-lazy-fetch`. Pass file names directly without Git. JSON output includes paths, so review it before sharing.
+
+```sh
+python3 scripts/contribute.py
+python3 scripts/contribute.py --staged
+python3 scripts/contribute.py scorer/rules/writing-es.json
+```
+
+For changes to the verifier, add a failing example and a nearby example that must pass. Check both versions before changing the recorded outcome. For [the report viewer](examples/amplify/), check offline access and the network boundaries. See [tooling and docs](#tooling-and-docs) for other code changes.
+
+Choose the guide that fits your change.
 
 1. [An index entry](#add-a-repository-to-the-index): a repository worth listing, or a correction to one.
 2. [A scorer rule](#add-or-fix-a-scorer-rule): a pattern a script can detect, with examples that prove it.

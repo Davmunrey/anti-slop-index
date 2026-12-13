@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Anti-Slop · Review</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="app.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 32 32" width="36" height="36">
+          <rect fill="currentColor" x="1" y="17" width="19" height="11" rx="1"/>
+          <path stroke="#e5321b" d="M.5 22.5H16.5C23.5 22.5 28.5 17.5 28.5 11C28.5 3.5 20.5 3 20 9.5C19.6 15 24.5 17 31 14.5" fill="none" stroke-width="3.4" stroke-linecap="round"/>
+        </svg>
+        Anti-Slop <span>Review</span>
+      </div>
+      <span class="privacy">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+          <rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3M10 12v3"/>
+        </svg>
+        Local only
+      </span>
+      <div class="actions">
+        <button id="clear" type="button">Clear</button>
+        <button id="open" class="primary" type="button">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"><path d="M2 16V4h6l2 2h7v3M2 16l3-7h14l-3 7Z"/></svg>
+          Open report
+        </button>
+        <input hidden type="file" id="file" accept=".json,application/json" aria-label="Comparison JSON">
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div class="meta"><span id="source"></span><span id="revision"></span></div>
+      <h1 id="title" aria-live="polite">Review changes</h1>
+      <p id="subtitle"></p>
+    </div>
+    <p id="error" class="warning" role="alert" hidden></p>
+    <div id="review" hidden>
+      <section id="gaps" class="warning" aria-label="Coverage warnings" hidden></section>
+      <section id="heads" class="columns" aria-label="Review summary"></section>
+      <div class="tools">
+        <h2>Files <span id="count"></span></h2>
+        <input type="search" id="search" maxlength="160" placeholder="Search files or rules" aria-label="Search files or rules" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">
+        <select id="filter" aria-label="Filter files">
+          <option value="all">All files</option>
+          <option value="findings">With findings</option>
+          <option value="limited">Coverage gaps</option>
+          <option value="different">Different results</option>
+          <option value="only">One proposal only</option>
+        </select>
+      </div>
+      <div id="chooser">
+        <select id="paths" aria-label="Selected file"></select>
+        <button id="prev" aria-label="Previous file" type="button">←</button>
+        <button id="next" aria-label="Next file" type="button">→</button>
+      </div>
+      <article id="detail" aria-live="polite"></article>
+    </div>
+    <aside id="start">
+      <button id="demo" type="button">Open example</button>
+      <details>
+        <summary>Create a report</summary>
+        <p>Run this in your repository. Add <code>--against other-branch</code> before <code>--json</code> to compare two proposals.</p>
+        <pre>slop-code compare --base main --head HEAD --json &gt; review.json</pre>
+        <p>Open the resulting file here or drop it anywhere on this page. The limit is 2 MiB.</p>
+      </details>
+    </aside>
+    <footer>Files stay in this tab. Clear or reload to remove the report. Verify suggestions against trusted code before acting.</footer>
+  </main>
+</body>
+</html>

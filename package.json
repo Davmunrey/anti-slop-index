@@ -1,6 +1,6 @@
 {
   "name": "anti-slop-index",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Review code changes, launch the team console and score drafts. Requires local Python 3.9 or newer.",
   "license": "(Apache-2.0 AND CC-BY-4.0)",
   "repository": {

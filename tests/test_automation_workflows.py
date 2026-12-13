@@ -53,6 +53,19 @@ class AutomationBoundaries(unittest.TestCase):
                         publish.index("gh release create"))
         self.assertNotIn("continue-on-error", publish)
 
+    def test_static_review_zip_has_only_the_three_amplify_files_at_the_root(self):
+        source = workflow("release")
+        package, publish = job(source, "package"), job(source, "publish")
+        self.assertIn("'examples/amplify/app/**'", source.split("  push:", 1)[0])
+        self.assertIn('review="bundle/assets/anti-slop-review-$version.zip"', package)
+        self.assertIn('git archive --format=zip --output="$review" HEAD:examples/amplify/app index.html app.css app.js',
+                      package)
+        self.assertIn('unzip -tq "$review"', package)
+        self.assertIn('unzip -Z1 "$review" | LC_ALL=C sort | cmp', package)
+        self.assertIn('unzip -p "$review" "$file" | cmp - "examples/amplify/app/$file"', package)
+        self.assertIn('"anti-slop-review-$version.zip" "anti-slop-skills-$version.zip"', publish)
+        self.assertIn('${#files[@]} + 1', publish)
+
     def test_dependency_updates_are_weekly_and_labeler_skips_read_only_events(self):
         updates = (WORKFLOWS.parent / "dependabot.yml").read_text(encoding="utf-8")
         for ecosystem in ("github-actions", "docker"):

@@ -3,6 +3,10 @@
 <!-- Describe one change and its effect on a reader. Link the issue if there is one. -->
 <!-- Keep the relevant sections below. Leave checks you did not run unticked and explain why. -->
 
+<!-- python3 scripts/contribute.py --base main suggests checks for a committed branch. -->
+<!-- For a verifier change, give the case ID, previous result, expected result and a clean control. -->
+<!-- Never include private data. Use SECURITY.md for private disclosure. -->
+
 ## Checks
 
 - [ ] I removed private drafts, personal details and credentials from examples, logs and attachments.
