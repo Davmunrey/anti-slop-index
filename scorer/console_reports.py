@@ -257,9 +257,45 @@ def _page(report, sides):
     return dict(number=number, count=count, size=size, total=total)
 
 
+def _replay_side(side):
+    """A replay has one explicit case. Keep its prediction separate from Git evidence."""
+    _require(type(side) is dict and set(side) == {"status", "result", "examples_checked", "findings"})
+    result = side["result"]
+    status = {"match": "passed", "mismatch": "findings", "unknown": "incomplete"}[result]
+    checked = _count(side["examples_checked"], 1)
+    _require(side["status"] == status and checked == int(result != "unknown"))
+    items = side["findings"]
+    _require(type(items) is list and len(items) == int(result == "mismatch"))
+    findings = []
+    if items:
+        issue, = items
+        _require(type(issue) is dict and set(issue) == {"rule", "line", "case"})
+        _require(issue["rule"] == "LOGIC001")
+        findings.append(dict(rule="LOGIC001", case=_count(issue["case"], 1, 1),
+                             line=_count(issue["line"], business.LIMIT, 1)))
+    return dict(result=result, status=status, examples_checked=checked, findings=findings)
+
+
+def _replay(report):
+    _require(set(report) == {"version", "scope", "replay_id", "status", "original", "corrected"})
+    _require(report["scope"] == "business-replay")
+    _count(report["version"], 1, 1)
+    _require(re.fullmatch(r"[a-f0-9]{12}4[a-f0-9]{3}[89ab][a-f0-9]{15}", report["replay_id"]))
+    original, corrected = (_replay_side(report[name]) for name in ("original", "corrected"))
+    results = original["result"], corrected["result"]
+    expected = "matched" if results == ("mismatch", "match") else "mismatch"
+    if "unknown" in results:
+        expected = "incomplete"
+    _require(report["status"] == expected)
+    return dict(version=1, scope="business-replay", replay_id=report["replay_id"],
+                status=expected, original=original, corrected=corrected)
+
+
 def summarize(report: dict) -> dict:
     """Return one or two independently validated reviews without source, diagnostics or extra fields."""
     try:
+        if "scope" in report or "replay_id" in report:
+            return _replay(report)
         base = report["base"]
         _require(pr_tree._oid(base))
         if "head" in report:
@@ -314,6 +350,8 @@ def _upload_side(source, side):
 def for_upload(report: dict) -> dict:
     """Send only validated comparison fields, retaining the existing import format."""
     safe = summarize(report)
+    if "replay_id" in safe:
+        return safe
     if len(safe["sides"]) == 1:
         data = _upload_side(report, safe["sides"][0])
     else:

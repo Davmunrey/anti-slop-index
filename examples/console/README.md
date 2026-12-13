@@ -58,6 +58,19 @@ In the browser, enter the repository (`owner/name`) and label (`PR 123`), then i
 
 Exit 1 means findings. Exit 2 means an incomplete comparison or invalid arguments. You can import partial reports but not a bare error. Exit 0 can include limited checks.
 
+## Review a reproduction
+
+Use the console from the current main branch for this workflow. The table aligns the same base case on each side. **Unknown** means the checker could not predict the result. **Not checked** means that side supplied no result for the case. A new expectation in a proposal cannot replace the original rule.
+
+Open **Prepare a report** to draft a note and download an invented starter. Follow [the replay guide](../maintenance/#replay-a-business-rule) to create a result. Keep the two files separate.
+
+- `pair.json` is the input. It contains snippets and values. Keep it on your machine.
+- `result.json` is the output of `cases --replay pair.json --json`. It carries a random run ID, the two predictions and any finding numbers and lines.
+
+Choose **Import report** and select the result. You can also use `slop-console push --repo owner/name --label "Shipping example" result.json` with the [upload settings](#upload-from-a-trusted-job). Your repository and label are visible to the team. Retrying the same file in the same repository reopens the existing record. Running the CLI again creates a fresh ID.
+
+Select **Business replays** to see those runs. Accepting one records a decision about the example. Git analytics exclude replays, even when accepted. The JSON export places them in `replays`, separately from `reviews`. Run the project tests before merging.
+
 ## Manage access
 
 Run `slop-console init 'Team name'` on the server to create a team. It prints only the owner key to standard output. Issue a revocable key per person or job.

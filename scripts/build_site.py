@@ -648,11 +648,16 @@ title="Added {facts["latest"]}" aria-pressed="false">Latest ({facts["latest_coun
 
 def console_demo():
     """Package the console UI and a verified local pair as a standalone, offline demo."""
-    from scorer import console_reports
+    from scorer import case_replay, console_reports
 
     folder = CONSOLE_ROOT / "scorer" / "console"
     pair = json.loads((CONSOLE_ROOT / "examples/console/shipping.json").read_text(encoding="utf-8"))
     data = json.dumps(console_reports.summarize(pair)).replace("<", "\\u003c")
+    # Only this public fixture goes into the demo. Pin its ID for reproducible builds.
+    fee, check = case_replay.replay(CONSOLE_ROOT / "examples/maintenance/fee.json")
+    example = case_replay.public_summary(check)
+    example["replay_id"] = "51e2d9a516e74dfeac64b0cfb092eb01"
+    preview = json.dumps(dict(pair=fee, report=console_reports.summarize(example))).replace("<", "\\u003c")
     page = (folder / "index.html").read_text(encoding="utf-8")
     page = page.replace('<link rel="icon" href="mark.svg">', '<link rel="icon" href="data:,">')
     page = page.replace('<img src="mark.svg" alt="" width="34" height="34">', MARK)
@@ -666,6 +671,7 @@ def console_demo():
     page = before + banner + after.split("<!-- end login -->")[1]
     js = (folder / "console.js").read_text(encoding="utf-8")
     return page.replace('</body>', f'<script type="application/json" id="sample">{data}</script>\n'
+                        f'<script type="application/json" id="shipping-replay">{preview}</script>\n'
                         f'<script>{js}</script>\n</body>')
 
 

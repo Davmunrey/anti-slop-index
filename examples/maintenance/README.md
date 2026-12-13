@@ -2,6 +2,47 @@
 
 Start with the [daily run](https://github.com/Davmunrey/anti-slop-index/actions/workflows/maintenance.yml). Read the date and source table on the latest run. A failed or missing run leaves a gap. The schedule requests one run at 06:23 UTC each day. The workflow retains its reports for 30 days.
 
+## Replay a business rule
+
+Open the [shipping demo](https://davmunrey.github.io/anti-slop-index/console/#shipping). It shows a result computed when the site was built. Select **Download shipping pair.json** to get both versions and the expected fee. This public example uses cents. At 5,000 cents the original charges 399 and the correction charges zero.
+
+Run the same [example](fee.json) from a trusted checkout of the current main branch with Node 18+ and Python 3.9+. Choose unused file names for the outputs.
+
+```sh
+node bin/anti-slop.cjs code cases --replay examples/maintenance/fee.json
+node bin/anti-slop.cjs code cases --replay examples/maintenance/fee.json --json > result.json
+```
+
+In the demo, select **Try a local replay** and open `result.json`. It stays in the tab. To keep a team decision, use **Import report** in the [self-hosted console](../console/#review-a-reproduction).
+
+### Make your own example
+
+When a review shows a disagreement, open **Prepare a report** and select the base example. The local draft records which proposals matched, missed or lacked a result. Download the invented discount starter or create one from any of the twelve bundled business pairs.
+
+```sh
+node bin/anti-slop.cjs code cases --template --id discount-example > pair.json
+node bin/anti-slop.cjs code cases --replay pair.json --report
+```
+
+Edit `pair.json` before the second command. Invent a small input and write down the expected answer first. Give both versions the same function name. The checker reads the named JSON file. It treats the snippets as data and makes no network requests.
+
+| Field | What to provide |
+| --- | --- |
+| `version` | The integer 1 |
+| `example` | One [business example](../pr-review/#check-free-shipping) with a relative .py, .js or .ts file name, function, arguments and expected result |
+| `original` | Source text expected to fail that example |
+| `corrected` | Source text expected to satisfy it |
+
+Use one regular UTF-8 file up to 64 KiB. For JS and TS try a numeric arrow expression or a block with one return. A newline immediately after `return` ends the statement. A call to an unknown helper can leave a case incomplete.
+
+| Exit | Result | What to do |
+| --- | --- | --- |
+| 0 | `matched` | The original produced `LOGIC001` and the correction passed. Test nearby inputs too. |
+| 1 | `mismatch` | The observed pair differed from that expectation. Inspect both results and the rule. |
+| 2 | `incomplete` or invalid input | Check unknown predictions with a trusted test. Invalid input produces no summary. |
+
+The `--report` option prints a draft. It never submits an issue. Share only invented examples you have permission to publish. A maintainer can replay both versions, check a neighboring input and add a focused regression test. Keep [security reports private](../../SECURITY.md#report-a-problem).
+
 ## Check a tool version
 
 Run the first command offline. The second sends the listed public package names and exact versions to [OSV](https://google.github.io/osv.dev/post-v1-querybatch/) and the [GitHub Advisory Database](https://docs.github.com/en/rest/security-advisories/global-advisories). The CLI reads no repository files, local dependency list, API keys or customer code for this check.

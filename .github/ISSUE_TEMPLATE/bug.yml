@@ -9,6 +9,7 @@ body:
         This report will be public. Invent a small example and remove private content, keys, logs and paths.
         [Report security concerns privately](https://github.com/Davmunrey/anti-slop-index/security/advisories/new).
         For a verifier issue, try `slop-code cases --outcome missed` and include the closest case ID.
+        For a business rule, [replay an invented pair](https://github.com/Davmunrey/anti-slop-index/tree/main/examples/maintenance/#replay-a-business-rule) and check the local draft before sharing.
   - type: dropdown
     id: kind
     attributes:

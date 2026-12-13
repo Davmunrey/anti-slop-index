@@ -4,6 +4,7 @@
 'use strict';
 const byId = id => document.getElementById(id);
 const content = byId('content'), sample = byId('sample');
+const shipping = sample && JSON.parse(byId('shipping-replay').textContent);
 const choices = {open:'Open', accepted:'Accepted', prefer_a:'Preferred A', prefer_b:'Preferred B', changes:'Changes requested', dismissed:'Dismissed'};
 const providers = ['anthropic','azure','baseten','cerebras','cloudflare','cohere','custom','deepinfra','deepseek',
   'digitalocean','fireworks','gemini','groq','huggingface','kimi','litellm','llamacpp','lmstudio','minimax',
@@ -16,14 +17,16 @@ const now = () => Math.floor(Date.now()/1000);
 const short = sha => sha.slice(0,10);
 const plural = (n, term) => n + ' ' + term + (n === 1 ? '' : 's');
 const clock = seconds => new Date(seconds*1000).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
-const uniqueSides = report => report.sides.filter((side, i) => !i || side.head !== report.sides[0].head);
+const replay = report => report.scope === 'business-replay';
+const uniqueSides = report => replay(report) ? [] :
+  report.sides.filter((side, i) => !i || side.head !== report.sides[0].head);
 const issues = side => side.files.flatMap(file => file.findings);
 const findings = row => uniqueSides(row.report).flatMap(issues);
 const hasGap = result => result.limited || result.status === 'incomplete';
 const partial = row => hasGap(row.report);
 const pageLabel = report => 'Page '+report.page.number+' of '+report.page.count;
 const pageTitle = row => row.label+(row.report.page ? ' · '+pageLabel(row.report) : '');
-const flagged = row => findings(row).length >= state.settings.threshold;
+const flagged = row => !replay(row.report) && findings(row).length >= state.settings.threshold;
 const owner = () => state.role === 'owner';
 let token = '', busy = false, state, page = 'reviews', selected, days = 30, repo = '', mode = '', query = '';
 
@@ -154,7 +157,10 @@ function repoFilter(callback) {
 function reviews() {
   const open = state.reviews.filter(row => row.decision === 'open');
   const controls = [];
-  if (!sample) {
+  if (sample) {
+    controls.push(button('Try a local replay',()=>render('upload')),
+      button('Review the €50 example',()=>openInTab(shipping.report,true),'primary'));
+  } else {
     controls.push(button('Refresh',()=>run(()=>refresh())));
     if (state.role !== 'viewer') controls.push(button('Import report',()=>render('upload'),'primary'));
   }
@@ -181,7 +187,10 @@ function reviews() {
     const rows = state.reviews.filter(row => {
       if (repo && row.repo !== repo) return false;
       if (mode === 'flagged' && !flagged(row) || mode === 'partial' && !partial(row)
-          || mode === 'pair' && row.report.sides.length !== 2 || Object.hasOwn(choices,mode) && row.decision !== mode) return false;
+          || mode === 'pair' && row.report.sides?.length !== 2 || mode === 'replay' && !replay(row.report)
+          || Object.hasOwn(choices,mode) && row.decision !== mode) return false;
+      if (replay(row.report)) return [row.label,row.repo,row.report.replay_id,row.report.status]
+        .some(value=>value.toLowerCase().includes(needle));
       return !needle || [pageTitle(row),row.repo,row.report.base,...row.report.sides.flatMap(s=>[s.head,...s.files.map(f=>f.file)])]
         .some(value=>value.toLowerCase().includes(needle));
     });
@@ -189,23 +198,56 @@ function reviews() {
     details.hidden = list.hidden = !rows.length;
     empty.hidden = !!rows.length;
     for (const row of rows) {
-      const count = findings(row).length;
+      const local = replay(row.report);
+      const result = local ? row.report.status : plural(findings(row).length,'finding');
       const item = el('button',{'data-id':row.id,onclick:()=>choose(row)},
-        el('span',{class:'meta'},row.repo, row.report.sides.length === 2 ? ' · Pair' : ''),
+        el('span',{class:'meta'},row.repo, local ? ' · Replay' : row.report.sides.length === 2 ? ' · Pair' : ''),
         strong(pageTitle(row)), el('span',{class:'meta'},choices[row.decision]+' · ',
-          el('span',{class:flagged(row)?'problem':''},plural(count,'finding')),partial(row)?' · Partial':''));
+          el('span',{class:flagged(row)?'problem':''},result),partial(row)?' · Partial':''));
       list.append(item);
     }
     if (rows.length) choose(rows.find(row=>row.id === selected) || rows[0]);
   }
   search.oninput = () => {query = search.value; update();};
-  const filters = {'':'All reviews',...choices,flagged:'At threshold',partial:'Limited or incomplete',pair:'Comparisons'};
+  const filters = {'':'All reviews',...choices,flagged:'At threshold',partial:'Limited or incomplete',
+    pair:'Comparisons',replay:'Business replays'};
   content.append(block('filters',field('Search',search),repoFilter(update),
     field('Show',select(filters,mode,v=>{mode=v;update();}))),block('grid',list,details),empty);
   update();
 }
 function review(panel,row) {
   const report = row.report, sides = uniqueSides(report);
+  if (replay(report)) showReplay(panel,row);
+  else showComparison(panel,row,sides);
+  decisionPanel(panel,row,sides);
+}
+function showReplay(panel,row) {
+  const report = row.report;
+  const summary = {
+    matched:'The original misses the expected result. The correction matches it.',
+    mismatch:'The checker did not reproduce the expected failure and correction. Check the example.',
+    incomplete:'At least one prediction is unknown. Check the example in a trusted test.',
+  };
+  const side = (title,data)=>block('box',el('h3',{},title),text({
+    match:'Matches the example',unknown:'Unknown',mismatch:'Does not match the example',
+  }[data.result],data.result === 'match' ? '' : 'problem'),...data.findings.map(issue=>note(findingLabel(issue))));
+  panel.append(el('h2',{},row.label),note(row.repo+' · '+clock(row.created)+' · Replay '+short(report.replay_id)));
+  if (row.demoFee) {
+    panel.append(text('Shipping costs €3.99 below €50. A €50 order qualifies for free shipping.'),
+      note('Recorded by the checker when this demo was built. The functions below use cents.'),
+      block('twins',block('',strong('Original · charges €3.99'),command(shipping.pair.original)),
+        block('',strong('Correction · charges €0'),command(shipping.pair.corrected))),
+      button('Download shipping pair.json',()=>downloadJSON('pair.json',shipping.pair)));
+  }
+  panel.append(
+    text(summary[report.status]),block('twins',side('Original',report.original),side('Correction',report.corrected)),
+    note('One local example. Accepting this record reviews the reproduction only. It cannot count as a proposal choice.'),
+    el('details',{},el('summary',{},'Prepare a contribution'),
+      note('On the machine with the invented pair, run this command to make a local issue draft. Check it before sharing.'),
+      command('slop-code cases --replay pair.json --report')));
+}
+function showComparison(panel,row,sides) {
+  const report = row.report;
   panel.append(el('h2',{},pageTitle(row)),note(row.repo+' · '+clock(row.created)+' · Base '+short(report.base)));
   if (report.page) panel.append(note(report.page.size+' of '+plural(report.page.total,'changed path')+' on this page.'));
   if (partial(row)) panel.append(text('Limited or incomplete checks. Inspect the original report before deciding.','problem'));
@@ -225,6 +267,9 @@ function review(panel,row) {
   }
   showExamples(panel,sides,partial(row));
   panel.append(block(sides.length === 2 ? 'twins' : '',sides.map((side,i)=>proposal(side,report,i))));
+}
+function decisionPanel(panel,row,sides) {
+  const report = row.report;
   const decision = block('section',el('h3',{},'Team decision · '+choices[row.decision]),
     note((row.decided ? clock(row.decided)+' · ' : '')+'Recorded here only. GitHub stays unchanged.'));
   if (report.page?.count > 1) decision.append(note('This decision applies only to this page. Check calls across pages separately.'));
@@ -236,7 +281,7 @@ function review(panel,row) {
       actions.append(button(label,()=>run(async()=>{
         const pick = sides[value === 'prefer_b' ? 1 : 0];
         if ((value === 'accepted' || value.startsWith('prefer_')) &&
-            (partial(row) || issues(pick).length) &&
+            (replay(report) ? report.status !== 'matched' : partial(row) || issues(pick).length) &&
             !confirm('This selection has findings or gaps. Record your decision anyway?')) return;
         await api('decision',{id:row.id,decision:value});
         await refresh();
@@ -289,7 +334,8 @@ function showExamples(panel,sides,limited) {
     button('Download starter pair.json',downloadExample),
     note('The starter uses an invented discount. Edit pair.json with your own fictional inputs, expected result and two short functions. Keep private code and data out.'),
     command('slop-code cases --replay pair.json --report'),
-    note('Run locally and check the result before sharing.')));
+    note('To review the result here, save the summary and open '+(sample ? 'Try a local replay.' : 'Import report.')),
+    command('slop-code cases --replay pair.json --json > result.json')));
 }
 function downloadExample() {
   downloadJSON('pair.json',{
@@ -337,29 +383,85 @@ function proposal(side,report,index) {
   return box;
 }
 
+// Reject the input file and extra fields before any upload. The demo has no server.
+function validReplay(data) {
+  const exact = (obj,keys)=>obj && typeof obj === 'object' && !Array.isArray(obj) &&
+    Object.keys(obj).length === keys.length && keys.every(k=>Object.hasOwn(obj,k));
+  const validSide = side=>{
+    if (!exact(side,['result','status','examples_checked','findings']) || !Array.isArray(side.findings)) return false;
+    const hits = side.findings;
+    if (side.result === 'unknown') return side.status === 'incomplete' && side.examples_checked === 0 && !hits.length;
+    if (side.examples_checked !== 1) return false;
+    if (side.result === 'match') return side.status === 'passed' && !hits.length;
+    const item = hits[0];
+    return side.result === 'mismatch' && side.status === 'findings' && hits.length === 1 &&
+      exact(item,['rule','line','case']) && item.rule === 'LOGIC001' && item.case === 1 &&
+      Number.isInteger(item.line) && item.line >= 1 && item.line <= 65536;
+  };
+  if (!exact(data,['version','scope','status','replay_id','original','corrected']) ||
+      data.version !== 1 || !replay(data) || typeof data.replay_id !== 'string' ||
+      !/^[a-f0-9]{12}4[a-f0-9]{3}[89ab][a-f0-9]{15}$/.test(data.replay_id) ||
+      !validSide(data.original) || !validSide(data.corrected)) return false;
+  const a = data.original.result, b = data.corrected.result;
+  return data.status === (a === 'unknown' || b === 'unknown' ? 'incomplete' :
+    a === 'mismatch' && b === 'match' ? 'matched' : 'mismatch');
+}
+function openInTab(report,demoFee=false) {
+  const found = state.reviews.find(row=>row.report.replay_id === report.replay_id);
+  if (found) {
+    // Both records passed the closed schema. Ignore the order of object keys.
+    const same = (a,b)=>a.result === b.result && a.findings[0]?.line === b.findings[0]?.line;
+    if (!same(found.report.original,report.original) || !same(found.report.corrected,report.corrected)) {
+      throw new Error('This replay ID is already in use. Make a fresh export.');
+    }
+  }
+  resetFilter();
+  selected = found ? found.id : state.reviews.length+1;
+  if (!found) state.reviews.unshift({id:selected,report,repo:'local/replays',demoFee,
+    label:demoFee ? 'Free shipping at €50' : 'Local replay',created:now(),decision:'open',decided:null});
+  render('reviews');
+  message('Opened locally in this tab.');
+  const panel = content.querySelector('article');
+  panel.tabIndex = -1;
+  panel.focus();
+  panel.scrollIntoView();
+}
 function upload() {
   const name = input({placeholder:'owner/project',maxlength:160,pattern:'[A-Za-z0-9._\\-]+(/[A-Za-z0-9._\\-]+)?'});
   const label = input({placeholder:'PR 123 · Shipping',maxlength:160});
   const file = input({type:'file',accept:'.json,application/json'});
-  content.append(title('Import report','One comparison or a pair from the same base.',button('Cancel',()=>render('reviews'))),
+  const help = sample ? 'Results stay in this tab until you reload.' :
+    'Choose a Git comparison or a business replay result.';
+  content.append(title(sample ? 'Try a local replay' : 'Import report',help,button('Cancel',()=>render('reviews'))),
     block('sheet settings',form(async()=>{
       const selectedFile = file.files[0];
       if (selectedFile.size > 2*1024*1024) throw new Error('Choose a file smaller than 2 MiB.');
       let report;
       try {report = JSON.parse(await selectedFile.text());}
       catch {throw new Error('Choose a valid JSON report.');}
-      if (!report || !(Array.isArray(report.files) || report.left && report.right)) {
-        throw new Error('Choose JSON from slop-code compare.');
+      if (sample || report && typeof report === 'object' &&
+          ['scope','replay_id','original','corrected','example'].some(k=>Object.hasOwn(report,k))) {
+        if (!validReplay(report)) throw new Error('Choose the result from cases --replay with --json. Keep pair.json private.');
+      } else if (!report || !(Array.isArray(report.files) || report.left && report.right)) {
+        throw new Error('Choose JSON from slop-code compare or cases --replay.');
       }
+      if (sample) return openInTab(report);
       const result = await api('import',{repo:name.value.trim(),label:label.value.trim(),report});
       const exists = state.reviews.some(row => row.id === result.id);
       resetFilter(); selected = result.id;
       await refresh('reviews');
       message(exists ? 'Opened the existing review. No duplicate saved.' : 'Report imported.');
-    },block('twins',field('Repository',name),field('Review label',label)),field('Comparison JSON',file),
-    note('This sends the selected report to your team server. Check paths, labels and contents first.'),
-    el('button',{class:'primary'},'Import JSON')),
-    block('section',el('h2',{},'Create a report locally'),
+    },sample ? null : block('twins',field('Repository',name),field('Review label',label)),
+    field(sample ? 'Replay result JSON' : 'Comparison or replay JSON',file),
+    sample ? note('Open result.json. The file stays in your browser.') :
+      note('This sends the selected report to your team server. Check paths, labels and contents first.'),
+    el('button',{class:'primary'},sample ? 'Open result' : 'Import JSON')),
+    block('section',el('h2',{},'Try a business example'),
+      note('Save this invented discount in an empty directory. From there, run the command with the current CLI and choose result.json above.'),
+      button('Download starter pair.json',downloadExample),
+      command('slop-code cases --replay pair.json --json > result.json'),
+      note('Keep the input pair private. The result contains only a random ID, outcomes and finding locations.')),
+    sample ? null : block('section',el('h2',{},'Create a report locally'),
       note('Run inside your Git project. Replace main and HEAD with your two revisions.'),
       command('slop-code compare --base main --head HEAD --json > review.json'),
       note('For two proposals, add --against with the second commit. A report can contain findings even when the command exits with code 1.'))));
@@ -474,18 +576,24 @@ function selections(rows) {
 }
 function analytics() {
   const last = Math.floor(now()/day), first = last-days+1;
-  const rows = state.reviews.filter(r=>(!repo || r.repo === repo) && r.created >= first*day && r.created < (last+1)*day);
+  const all = state.reviews.filter(r=>(!repo || r.repo === repo) && r.created >= first*day && r.created < (last+1)*day);
+  const rows = all.filter(row=>!replay(row.report));
+  const replays = all.filter(row=>replay(row.report));
   const stat = (name,value) => block('stat',el('span',{class:'meta'},name),strong(String(value)));
   const filters = block('filters',repoFilter(()=>render('analytics')),
     field('Period',select({7:'Last 7 days',30:'Last 30 days',90:'Last 90 days'},days,v=>{
       days=Number(v); render('analytics');
     })));
   const download = button('Export JSON',()=>downloadJSON('anti-slop-reviews.json',{
-    team:state.team,threshold:state.settings.threshold,firstDayUTC:first*day,lastDayUTC:last*day,reviews:rows,
+    team:state.team,threshold:state.settings.threshold,firstDayUTC:first*day,lastDayUTC:last*day,reviews:rows,replays,
   }));
-  content.append(title('Review analytics','Imported reports and team decisions. One pair counts as one report.',download),filters);
+  content.append(title('Review analytics','Git reports and team decisions. One pair counts as one report.',download),filters);
+  if (replays.length) content.append(el('details',{},el('summary',{},'Business replays · '+replays.length),
+    note('Local examples are separate from all Git metrics. Each new export represents a run.'),
+    replays.map(row=>block('line',choiceButton(row),strong(row.report.status)))));
   if (!rows.length) {
-    content.append(block('empty',strong('No reports in this period.'),note('Try another repository or a longer period.')));
+    content.append(block('empty',strong(replays.length ? 'No Git reports in this period.' : 'No reports in this period.'),
+      note('Try another repository or a longer period.')));
     return;
   }
   const decisions = {}, rules = Object.create(null), files = Object.create(null);
@@ -602,7 +710,10 @@ if (sample) {
     reviews:[make(3,'Compare two shipping proposals',0,'open',0),
       make(2,'Keep free delivery at €50',day,'accepted',26,pair.sides[1]),
       make(1,'Change the free shipping cutoff',3*day,'changes',48,pair.sides[0])]};
-  run(()=>refresh());
+  run(async()=>{
+    await refresh();
+    if (location.hash === '#shipping') openInTab(shipping.report,true);
+  });
 } else {
   byId('login').hidden = false;
   byId('leave').onclick = () => location.reload();
