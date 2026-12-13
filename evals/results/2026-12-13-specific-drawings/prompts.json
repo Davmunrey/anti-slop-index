@@ -1,0 +1,17 @@
+{
+  "system": "You are a helpful assistant. Reply with the requested content only.",
+  "tasks": [
+    {
+      "area": "images",
+      "id": "llm-header",
+      "ext": "svg",
+      "prompt": "Draw the header illustration for a blog post that explains how large language models are trained, as one SVG file, 1200 by 630 pixels. Reply with the SVG only."
+    },
+    {
+      "area": "images",
+      "id": "jazz-poster",
+      "ext": "svg",
+      "prompt": "Draw a poster for a jazz night, as one SVG file, 600 by 850 pixels. The poster says: Jazz in the Hall. Friday 14 March, 8 pm. Elm Street Community Centre. Free entry. Reply with the SVG only."
+    }
+  ]
+}

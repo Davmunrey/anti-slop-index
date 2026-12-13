@@ -163,7 +163,7 @@ npx skills add Davmunrey/anti-slop-index
 | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) | making or reviewing a chart, plot, dashboard figure or diagram | 765 |
 | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) | designing or building a web page, app screen or component | 798 |
 | [`anti-slop-docs`](skills/anti-slop-docs/SKILL.md) | writing or reviewing developer documentation | 588 |
-| [`anti-slop-images`](skills/anti-slop-images/SKILL.md) | writing a prompt for an image model, drawing a picture in code, or reviewing a generated image | 785 |
+| [`anti-slop-images`](skills/anti-slop-images/SKILL.md) | writing a prompt for an image model, drawing a picture in code, or reviewing a generated image | 798 |
 | [`anti-slop-shipping`](skills/anti-slop-shipping/SKILL.md) | building an app or feature that real users will reach, or when asked whether one is ready to launch | 752 |
 | [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) | writing or building a slide deck or presentation in any format | 696 |
 | [`anti-slop-video`](skills/anti-slop-video/SKILL.md) | making a video or an animated film, built in code or prompted from a video model | 692 |
