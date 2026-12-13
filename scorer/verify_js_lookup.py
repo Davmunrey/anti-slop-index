@@ -19,6 +19,10 @@ _LAST = ("An absent match can select the last item because at(-1) counts from th
          "Test a missing match in a nonempty collection. Check the index before reading the item.")
 _PREFIX = ("A missing delimiter gives an end index of -1, which can truncate the prefix.",
            "Test input without the delimiter. Decide what to return before extracting a prefix.")
+_FOLLOWING = ("A failed lookup returns -1. Adding one can select the first item instead of a successor.",
+              "Test a missing key and the final position. Check the index before advancing it.")
+_INSERT = ("A failed search returns -1. Insertion can place the new item before the last element.",
+           "Test a missing anchor in a nonempty array. Choose an explicit fallback insertion point.")
 _SPLICE = ("A failed lookup returns -1. Splicing there can remove the last item.",
            "Test an absent match and a match at position zero. Remove only when the index is nonnegative.")
 
@@ -93,7 +97,11 @@ def _first_read(statement, aliases):
             parent = node.parent()
             if parent.kind() == "ternary_expression" and parent.field("condition") != node:
                 return
-            if parent.kind() in _FUNCTIONS | {"augmented_assignment_expression", "sequence_expression", "class"}:
+            if parent.kind() == "augmented_assignment_expression":
+                if (parent.field("left") != node or node.kind() != "subscript_expression"
+                        or node.field("index") != use or parent.field("operator").text() not in ("+=", "-=")):
+                    return
+            if parent.kind() in _FUNCTIONS | {"sequence_expression", "class"}:
                 return
             if parent.kind() == "binary_expression" and parent.field("operator").text() in ("&&", "||", "??"):
                 return
@@ -176,7 +184,47 @@ def _parallel(call, source, target):
     return False
 
 
-def _argument_use(arguments, source, value):
+def _mapped(call, source, target):
+    """Recognize a parallel array made just before the search or its enclosing loop."""
+    if source.kind() != "identifier" or target.kind() != "identifier":
+        return False
+    statement = call.parent().parent()
+    if statement.kind() not in _DECLARATIONS:
+        return False
+    previous = statement.prev()
+    if previous and previous.kind() == "{" and statement.parent().kind() == "statement_block":
+        loop = statement.parent().parent()
+        if (loop.kind() != "for_in_statement" or loop.field("operator").text() != "of"
+                or loop.field("left").kind() != "identifier" or not _small(loop.field("left"))
+                or loop.field("left").text() in (target.text(), source.text())):
+            return False
+        previous = loop.prev()
+    if (not previous or previous.kind() != "lexical_declaration" or not _small(previous)
+            or previous.field("kind").text() != "const" or len(_parts(previous)) != 1):
+        return False
+    binding, = _parts(previous)
+    init = binding.field("value")
+    return (binding.field("name").text() == target.text() and init and init.kind() == "call_expression"
+            and _method(init) == "map" and init.field("function").field("object").text() == source.text())
+
+
+def _following(expr, source, value):
+    """Adding one to a missing index can turn an absent result into the first item."""
+    if expr.field("operator").text() != "+" or not _small(expr):
+        return
+    other = expr.field("right") if expr.field("left") == value else expr.field("left")
+    if other.text() != "1":
+        return
+    index = expr
+    if index.parent().kind() == "parenthesized_expression":
+        index = index.parent()
+    read = index.parent()
+    if (read.kind() == "subscript_expression" and read.field("index") == index and _small(read)
+            and read.field("object").text() == source.text() and read.parent().kind() == "return_statement"):
+        return value, _FOLLOWING
+
+
+def _argument_use(arguments, source, value, call):
     target = arguments.parent()
     method = _method(target)
     if (method not in ("splice", "toSpliced", "slice", "substring", "at")
@@ -192,6 +240,9 @@ def _argument_use(arguments, source, value):
         count = args[1].text() if len(args) > 1 else "1"
         if count.isdecimal() and count.strip("0"):
             return target, _SPLICE
+        if (count == "0" and len(args) > 2 and args[2].kind() != "spread_element"
+                and _method(call) in ("findIndex", "findLastIndex")):
+            return target, _INSERT
 
 
 def _trace(call, index):
@@ -218,19 +269,25 @@ def _trace(call, index):
                 return
             if kind in ("if_statement", "ternary_expression") and parent.field("condition") == value:
                 return value, _TRUTH
-            if (kind == "subscript_expression" and parent.field("index") == value
-                    and _path(parent.field("object")) and (parent.field("object").text() == source.text()
-                    or _parallel(call, source, parent.field("object")))):
-                # An index from one list may be used in a parallel list. Only
-                # flag a cross-list read if it subsequently gets dereferenced.
+            if kind == "binary_expression":
+                return _following(parent, source, value)
+            if kind == "subscript_expression" and parent.field("index") == value and _path(parent.field("object")):
+                target = parent.field("object")
+                same = target.text() == source.text()
                 assignment = parent.parent()
-                if (assignment.kind() == "assignment_expression" and assignment.field("left") == parent
-                        and parent.field("object").text() == source.text()):
-                    return parent.field("index"), _WRITE
+                if (assignment.kind() == "update_expression"
+                        or assignment.kind() in ("assignment_expression", "augmented_assignment_expression")
+                        and assignment.field("left") == parent):
+                    if same or _mapped(call, source, target):
+                        return value, _WRITE
+                    return
+                # Require a length check before following a read from another list.
+                if not same and not _parallel(call, source, target):
+                    return
                 value, index = parent, False
                 aliases.clear()
             elif kind == "arguments" and _small(parent):
-                return _argument_use(parent, source, value)
+                return _argument_use(parent, source, value, call)
             else:
                 return
         elif kind in ("member_expression", "subscript_expression") and parent.field("object") == value:
