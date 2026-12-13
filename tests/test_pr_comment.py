@@ -25,6 +25,48 @@ def report(*files, **counts):
 
 
 class ReviewComment(unittest.TestCase):
+    def test_questions_preserve_the_scan_and_prioritize_findings_in_the_diff(self):
+        issues = report(checked("outside.py", RUFF),
+                        checked("app.js", dict(OX, scope="changed", message="private snippet")))
+        original = pr_comment.render(issues, 9)
+        answer = pr_comment.render(issues, 9, question="explain")
+        self.assertIn("What should I address first?", answer)
+        self.assertLess(answer.index("app.js:4:2"), answer.index("outside.py:19:7"))
+        self.assertIn("Automated check blocked", answer)
+        self.assertIn("File coverage", answer)
+        self.assertNotIn("private", answer)
+        self.assertEqual(original, pr_comment.render(issues, 9))
+        clean = report(checked("ok.js"))
+        self.assertIn("No blocking finding", pr_comment.render(clean, 9, question="explain"))
+        self.assertIn("lacks evidence", pr_comment.render(report(REFUSED), 9, question="explain"))
+        self.assertNotIn("@someone", pr_comment.render(issues, 9, question="explain @someone"))
+
+    def test_test_plan_uses_case_ids_and_keeps_raw_values_out(self):
+        changed = dict(checked("@private.py"), change=dict(summary="Changed", check="Test the boundary."))
+        outcomes = [dict(case=n, result=result) for n, result in enumerate(("match", "mismatch", "unknown"), 1)]
+        context = dict(base_examples=outcomes, removed_examples=1)
+        data = report(changed, context=context)
+        text = pr_comment.render(data, 4, question="tests")
+        self.assertIn("Reproduce base cases 2, 3", text)
+        self.assertIn("Replay the removed inputs", text)
+        self.assertIn("Test the boundary.", text.split("#### What changed")[0])
+        self.assertNotIn("@private", text)
+        context["base_examples"] = outcomes[:1]
+        self.assertIn("neighboring input", pr_comment.render(data, 4, question="tests"))
+        self.assertIn("No base examples", pr_comment.render(report(changed), 4, question="tests"))
+
+    def test_coverage_answer_is_bounded_and_distinguishes_unread_paths(self):
+        data = report(REMOVED, REFUSED, dict(checked("a.md"), level="text"),
+                      dict(checked("app.js"), calls_limited=True), dict(checked("last.js"), duplicates_limited=True),
+                      checked("ok.py"), removed=1, unscanned=2, context=dict(sampled=True))
+        text = pr_comment.render(data, 5, question="coverage")
+        self.assertIn("5 paths with limited checks", text)
+        self.assertIn("2 paths outside the scan", text)
+        self.assertIn("only partly checked", text)
+        self.assertNotIn("last.js", text.split("Context was sampled")[0])
+        self.assertIn("last.js", text)
+        self.assertIn("0 paths with limited checks", pr_comment.render(report(checked("a.py")), 5, question="coverage"))
+
     def test_change_preview_prefers_code_and_links_specific_edits(self):
         lead = dict(summary="The comparison now includes equality.", check="Test the boundary.",
                     line=13, added=1, removed=1)

@@ -77,6 +77,19 @@ class Bot(unittest.TestCase):
             self.assertEqual(len(args.args), 1)
 
     @patch("scorer.pr_bot.scan")
+    def test_only_a_comment_can_request_a_focused_answer(self, scan):
+        scan.return_value = dict(sha=SHA, files=[], removed=0, unscanned=1)
+        with tempfile.TemporaryDirectory() as folder:
+            for event in ("issue_comment", "workflow_dispatch"):
+                out = Path(folder) / event
+                with patch.dict(os.environ, GITHUB_OUTPUT=str(out), GITHUB_EVENT_NAME=event, REVIEW_QUESTION="coverage"):
+                    bot.main("scan")
+                result = json.loads(out.read_text().split("=", 1)[1])
+                self.assertEqual("What still needs manual review?" in result["body"], event == "issue_comment")
+                self.assertTrue(result["needs_review"])
+                self.assertEqual(result["sha"], SHA)
+
+    @patch("scorer.pr_bot.scan")
     @patch.dict(os.environ, GITHUB_EVENT_NAME="issue_comment")
     def test_scan_writes_one_json_line_and_cannot_publish(self, scan):
         scan.return_value = dict(sha=SHA, files=[], removed=0, unscanned=1)

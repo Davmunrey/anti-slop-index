@@ -225,7 +225,53 @@ def _prioritized(files):
                     yield heading, result["file"], issue
 
 
-def render(report, number, repository="Davmunrey/anti-slop-index"):
+def _answer(report, question, base):
+    """Answer only the three supported requests using the current scan."""
+    files = report["files"]
+    context = report.get("context", {})
+    if question == "explain":
+        yield "#### What should I address first?"
+        first = next(_prioritized(files), None)
+        if first:
+            scope, name, issue = first
+            location = _location(base, name, issue["line"], issue["column"])
+            yield f"{scope} · {location} · `{_advice(issue['rule'])}`"
+            yield _advice(issue["problem"]) + definition_link(base, issue)
+            yield "**Try next** " + _advice(issue["fix"])
+        elif needs_review(report):
+            yield "The scan lacks evidence. Resolve the incomplete checks or missing paths before relying on it."
+        else:
+            yield "No blocking finding in this scan. Check the manual review notes and run the project's own tests."
+    elif question == "tests":
+        yield "#### Which tests should I run?"
+        outcomes = business.base_results(context)
+        pending = [str(n) for n, result in sorted(outcomes.items()) if result != "match"]
+        if pending:
+            yield "Reproduce base cases " + ", ".join(pending) + " before and after the edit. Unknown cases need a runtime test."
+        elif outcomes:
+            yield "Checked base examples agree. Add a neighboring input to test where the answer should change."
+        else:
+            yield "No base examples were evaluated. Add one failing input and a passing control for the changed behavior."
+        if context.get("removed_examples"):
+            yield "Replay the removed inputs from the base revision before accepting the changed expectations."
+        changes = (item for item in files if "change" in item and item["status"] != "removed")
+        for item in islice(changes, 3):
+            yield f"- `{_filename(item['file'])}` · {_advice(item['change']['check'])}"
+    elif question == "coverage":
+        yield "#### What still needs manual review?"
+        gaps = [item for item in files if item["status"] in ("removed", "incomplete")
+                or item.get("level") in LIMITS or item.get("calls_limited") or item.get("duplicates_limited")]
+        yield (f"{_count(len(gaps), 'path')} with limited checks or deletions. "
+               f"{_count(report['unscanned'], 'path')} outside the scan.")
+        for item in gaps[:4]:
+            yield f"- `{_filename(item['file'])}` · {_checks(item)}"
+        if context.get("error") or context.get("limited") or context.get("sampled") or context.get("unparsed") \
+                or context.get("typescript", {}).get("limited"):
+            yield "Related code was only partly checked. Inspect callers and tests in the affected modules."
+        yield "These counts describe static review scope. Use your coverage report for executed lines and branches."
+
+
+def render(report, number, repository="Davmunrey/anti-slop-index", *, question=None):
     """Build Markdown for a PR head. File names must be relative to the repository."""
     sha = report["sha"]
     if (type(number) is not int or not 1 <= number < 10**12 or len(repository) > 160
@@ -251,6 +297,10 @@ def render(report, number, repository="Davmunrey/anti-slop-index"):
 
     rows = [MARKER, "### Anti-Slop review", "",
             f"PR #{number} · `{sha[:12]}` · " + " · ".join(counts), ""]
+    base = f"https://github.com/{repository}/blob/{sha}"
+    if question:
+        rows.extend(_answer(report, question, base))
+        rows.append("")
     rows.extend(_context_rows(report))
     if incomplete or skipped or report.get("context", {}).get("error"):
         rows.append("**Review incomplete.** Some files still need checking.")
@@ -281,7 +331,6 @@ def render(report, number, repository="Davmunrey/anti-slop-index"):
         if len(incomplete) > INCOMPLETE_LIMIT:
             rows.extend(["", f"{_count(len(incomplete) - INCOMPLETE_LIMIT, 'incomplete file')} omitted from this section."])
 
-    base = f"https://github.com/{repository}/blob/{sha}"
     if total:
         section = None
         for heading, name, issue in islice(_prioritized(files), FINDING_LIMIT):
