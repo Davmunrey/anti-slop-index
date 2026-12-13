@@ -16,6 +16,18 @@ You can also write `/anti-slop review`. The workflow matches standalone commands
 
 For a second opinion, [preview a patch and choose a model](models.md) or [compare commits inside OpenCode](../opencode/). Both options are separate from the GitHub workflow.
 
+## Ask about this revision
+
+Use one command per conversation comment on an open PR. The same author and collaborator checks apply. Each command scans the current commit again and updates the review comment. It works with the pinned workflow on this branch.
+
+| Command | What the response covers |
+| --- | --- |
+| `/anti-slop explain` | Where to start with the first finding or missing evidence |
+| `/anti-slop tests` | Business examples to replay and suggested checks for changed files |
+| `/anti-slop coverage` | Paths that still need manual inspection, including deletions |
+
+These are three fixed questions. They use the static report and never send your code to a model. The coverage answer describes what the reviewer could read. Use a test coverage report for executed lines.
+
 ## What appears in the comment
 
 Each finding links to its file and line at the reviewed commit. It includes a column, rule, explanation and suggested change. A missing tool or unreadable file gets a reason and a next step. A new review replaces the earlier comment. If the head commit changes before publication, the publisher discards the obsolete report.
@@ -32,6 +44,7 @@ Some archived chart answers in this repository contain a single Python block ins
 | --- | --- | --- |
 | Python | Ruff, [resolved calls](#check-a-call-across-files) and [selected assertions](assertion-evidence.md) | Other behavior, types and dynamic imports |
 | JavaScript, TypeScript | Oxlint and [explicit fee examples](conditional-pricing.md) for supported expressions | Other behavior, types and project conventions |
+| Java, C#, Go, Rust, PHP | [Selected integer guards](integer-guards.md) with the optional parser | Other conditions, types and runtime behavior |
 | JSON, JSONL, TOML | Parsing, including duplicate JSON keys. TOML gets basic checks on Python 3.9 and 3.10 | Required fields and schema |
 | YAML and CFF | Basic layout | Parse with your application and validate the schema |
 | HTML, XML, SVG | Selected HTML checks, XML parsing, SVG root and script tags | Rendering and interactions |
@@ -53,7 +66,7 @@ Use the current review workflow above. Put your expected results in [anti-slop.c
 To try the same check locally, start at the root of this repository in a clean virtual environment with npm available.
 
 ```sh
-python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@507563d10dafa11fbfd2aeabddd8b3937c03b632 ruff==0.17.7 ast-grep-py==0.51.4
+python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@5760c5881b7adc29e1f6d31ada5ab394503e331b ruff==0.17.7 ast-grep-py==0.51.4
 npm install --prefix "$VIRTUAL_ENV" --ignore-scripts --no-save oxlint@1.97.0
 export PATH="$VIRTUAL_ENV/node_modules/.bin:$PATH"
 export ANTI_SLOP_AST=1
@@ -66,6 +79,14 @@ slop-code verify --contracts anti-slop.contracts.json \
 All four examples should pass, including the Python discount. In a disposable copy, remove the equals sign and repeat the last command. Expect `LOGIC001` at line 5 for the exact threshold. The checker evaluates a limited set of expressions without running the proposed code. Run your own tests for database, network and other runtime behavior. To include existing analyzer results, pass `--sarif report.sarif` to `verify`.
 
 Try two more business rules with the current workflow. [Trace an invoice through a Python helper](../maintenance/#trace-a-shipping-fee-into-a-python-invoice) or [check a suspended Pro account in TypeScript](conditional-pricing.md#what-happens-when-a-pro-account-is-suspended). Each example includes a failing version and a fix. To use one in your own pull request, put its `example` object in the `cases` array of the base manifest and use the matching file name.
+
+## From a finding to a test
+
+- [Trace a Python invoice across files](python-invoices.md). Check how changing an imported helper affects the caller.
+- Use [`slop-code graph`](repository-graph.md) to find importers in local Python, JavaScript and TypeScript repositories. Name each checkout and link packages explicitly.
+- Run [`slop-code generate-tests`](generate-tests.md) with the file path in the manifest. Inspect the tests before running them on trusted code.
+- Preview a [boundary fix](repair/) with `slop-code repair`. Only `--apply HASH` writes an edit. Check the diff and run your tests.
+- [Query earlier team decisions](team-feedback.md) from a local console export. A past decision leaves today's checks in place.
 
 ## Compare two revisions
 
