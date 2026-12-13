@@ -1,0 +1,192 @@
+// SPDX-License-Identifier: Apache-2.0
+// Exercise both file:// and a supplied static site. Block unexpected requests.
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {chromium} = require('playwright-core');
+
+const root = path.resolve(__dirname,'..');
+const url = process.env.AMPLIFY_URL || pathToFileURL(path.join(root,'examples/amplify/app/index.html')).href;
+const fixture = fs.readFileSync(path.join(root,'examples/console/shipping.json'),'utf8');
+const sample = () => JSON.parse(fixture);
+
+async function main() {
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
+  try {
+    const page = await browser.newPage({viewport:{width:1280,height:840},serviceWorkers:'block'});
+    page.setDefaultTimeout(4000);
+    const errors = [];
+    const assets = [url,new URL('app.css',url).href,new URL('app.js',url).href];
+    const resources = new Set(assets);
+    await page.route('**/*',route => {
+      const request = route.request();
+      if (request.method() === 'GET' && resources.delete(request.url())) return route.continue();
+      errors.push('Unexpected request');
+      return route.abort();
+    });
+    page.on('pageerror',err => errors.push(err.message));
+    page.on('console',msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+    const button = name => page.getByRole('button',{name,exact:true}).click();
+    const see = text => page.getByText(text,{exact:true}).first().waitFor();
+    const upload = value => page.setInputFiles('#file',{
+      name:'private-file.json',mimeType:'application/json',
+      buffer:Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)),
+    });
+    const snapshot = async name => {
+      if (process.env.AMPLIFY_SCREENSHOTS) await page.screenshot({
+        path:path.join(process.env.AMPLIFY_SCREENSHOTS,name+'.png'),fullPage:true,
+      });
+    };
+    const fits = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(url);
+    await see('Free shipping at €50');
+    await see('LOGIC001 · line 5');
+    await fits();
+    await snapshot('review');
+    await page.setViewportSize({width:350,height:775});
+    await fits();
+    await snapshot('mobile');
+    await button('Clear');
+    await see('Open a comparison');
+    await button('Open example');
+    await see('Example report');
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'),button('Open report')]);
+    await chooser.setFiles(path.join(root,'examples/console/shipping.json'));
+    await see('Compare proposals');
+    await see('A comparison now excludes equality.');
+    await page.fill('#search','missing');
+    await see('No matches. Change the search or filter.');
+    await page.fill('#search','logic001');
+    await see('LOGIC001 · line 5');
+    await page.selectOption('#filter','limited');
+    await see('No matches. Change the search or filter.');
+    await page.selectOption('#filter','different');
+    await page.locator('article').getByText('Different results').waitFor();
+
+    const single = sample().left;
+    await page.evaluate(report => {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([JSON.stringify(report)],'review.json',{type:'application/json'}));
+      window.dispatchEvent(new DragEvent('drop',{dataTransfer:transfer}));
+    },single);
+    await see('Review changes');
+    assert.equal(await page.locator('.pane').count(),1);
+    assert.equal(await page.inputValue('#search'),'');
+    assert.equal(await page.inputValue('#file'),'');
+    const plus = sample().right.files[0];
+    plus.file = 'app/' + 'a'.repeat(480) + '.ts';
+    single.files.push(plus);
+    single.context.examples += plus.examples_checked;
+    await upload(single);
+    await see('2 of 2');
+    await button('Next file');
+    await see('No findings reported');
+    await fits();
+    await button('Previous file');
+    await see('LOGIC001 · line 5');
+    await page.selectOption('#filter','findings');
+    await see('1 of 2');
+    await button('Clear');
+    assert(!/shipping\.ts|LOGIC001|private-file/.test(await page.locator('body').textContent()));
+
+    const incomplete = sample();
+    incomplete.right = {base:incomplete.base,head:incomplete.right.head,limited:true,
+      status:'incomplete',files:[],error:'Revision unavailable.'};
+    incomplete.paths.unknown = incomplete.paths.shared_different.splice(0);
+    incomplete.status = 'incomplete';
+    incomplete.limited = true;
+    await upload(incomplete);
+    await see('Coverage gaps · Verify these changes manually');
+    await see('Only reviewed paths are shown. Some differences may be missing.');
+    await see('1 path with unknown overlap');
+    await see('No result available for this path.');
+    await see('LOGIC001 · line 5');
+    await fits();
+    await snapshot('incomplete');
+    const limited = sample().right;
+    limited.limited = limited.context.limited = true;
+    limited.status = 'limited';
+    limited.context.eligible = 1;
+    await upload(limited);
+    await see('limited caller context');
+    const sections = sample().left;
+    const item = sections.files[0];
+    const finding = item.findings[0];
+    finding.definition = {file:'shipping.ts',line:9,column:2};
+    finding.scope = 'changed';
+    item.change.hunks = 2;
+    item.change.added = 2;
+    item.change.removed = 2;
+    item.change.sections = [5,19].map(line => ({
+      old_start:line,new_start:line,added:1,removed:1,line,
+      summary:item.change.summary,check:item.change.check,
+    }));
+    sections.context.unparsed = ['test_delivery.py'];
+    sections.context.sampled = false;
+    sections.limited = sections.context.limited = item.calls_limited = true;
+    await upload(sections);
+    await see('definition · shipping.ts · line 9');
+    await see('Some calls or duplicates were outside the review.');
+    await page.getByText('2 diff sections',{exact:true}).click();
+    await see('−19 +19');
+    const binary = sample().right;
+    binary.context.examples = 0;
+    binary.status = 'incomplete';
+    binary.limited = true;
+    binary.incomplete_count = 1;
+    binary.unscanned = 4;
+    binary.files = [{
+      file:'logo.png',tool:'binary metadata',status:'incomplete',findings:[],
+      reason:'Only size and SHA-256 checked.',next_step:'Open this file with its native viewer.',
+      bytes_read:1024,level:'binary',read_complete:true,sha256:'a'.repeat(64),
+      change:{status:'added',summary:'Added a file.',check:'Inspect the new image.'},
+    }];
+    await upload(binary);
+    await see('Only binary metadata checked.');
+    await see('Open this file with its native viewer.');
+    assert.match(await page.locator('#gaps').innerText(),/4 files not scanned/);
+    const twins = sample();
+    twins.right = twins.left;
+    twins.paths.shared_same = twins.paths.shared_different.splice(0);
+    twins.identical_heads = true;
+    await upload(twins);
+    await see('Identical revisions. Showing the review once.');
+
+    const invalid = async value => {
+      await upload(value);
+      await page.waitForSelector('#error:visible');
+      assert.equal(await page.locator('.pane').count(),0);
+      assert(!/private-file|sensitive-content/.test(await page.locator('body').textContent()));
+    };
+    for (const change of [
+      r => { r.left.finding_count = 0; },
+      r => { r.status = 'passed'; },
+      r => { r.right.context.eligible = 15; },
+      r => { r.right.files[0].file = '../sensitive-content'; },
+      r => { r.left.files[0].change.check = 'x'.repeat(241); },
+      r => { r.left.files[0].findings[0].problem = '<img src="sensitive-content">'; },
+      r => { r.right.head = 'x'.repeat(4096); },
+      r => { r.paths.shared_same.push(r.paths.shared_different[0]); },
+      r => { r.extra = 'sensitive-content'; },
+      r => { r.left.files[0].tool = 'asi_' + 'a'.repeat(43); },
+    ]) {
+      const data = sample();
+      change(data);
+      await invalid(data);
+    }
+    await invalid('bad JSON');
+    await invalid(fixture.replace('{','{"base":"sensitive-content",'));
+    await invalid(fixture + ' '.repeat(2 * 1024 * 1024));
+    for (const resource of assets) resources.add(resource);
+    await page.reload();
+    await see('Free shipping at €50');
+    assert(await page.evaluate(() => !localStorage.length && !sessionStorage.length));
+    assert.deepEqual(errors,[]);
+    console.log('Static review browser checks passed.');
+  } finally {
+    await browser.close();
+  }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

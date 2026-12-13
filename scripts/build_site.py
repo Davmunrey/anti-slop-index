@@ -521,7 +521,7 @@ def build() -> str:
 <a class="text-action" href="{REPO_URL}/tree/main/examples/pr-review/#compare-by-pr-number-in-github-actions">Compare two PRs</a>
 </div>
 <p class="terms">Free and open source. No key required. <a href="{REPO_URL}/blob/main/examples/pr-review/models.md">Use your own model</a></p>
-<p class="terms"><a href="console/">Try the team console</a> · <a href="{REPO_URL}/tree/main/examples/console/">Self-host</a> · <a href="{REPO_URL}/archive/refs/heads/main.zip">Download ZIP</a> · <a href="trends/">Repo trends</a></p>
+<p class="terms"><a href="reports/">Open a PR report</a> · <a href="console/">Try the team console</a> · <a href="{REPO_URL}/tree/main/examples/console/">Self-host</a> · <a href="{REPO_URL}/archive/refs/heads/main.zip">Download ZIP</a> · <a href="trends/">Repo trends</a></p>
 </section>
 {examples.checkout()}
 </div>
@@ -679,6 +679,8 @@ def stale_files() -> dict:
               DOCS / "skills" / "index.html": skills().encode("utf-8"),
               DOCS / "review" / "index.html": review_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8"),
               DOCS / "compare" / "index.html": compare_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8")}
+    for name in ("index.html", "app.css", "app.js"):
+        wanted[DOCS / "reports" / name] = (CONSOLE_ROOT / "examples/amplify/app" / name).read_bytes()
     for name in COPIED:
         if (ASSETS / name).exists():
             wanted[DOCS / name] = (ASSETS / name).read_bytes()

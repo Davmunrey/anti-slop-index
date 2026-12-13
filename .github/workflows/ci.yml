@@ -107,6 +107,7 @@ jobs:
           export CHROMIUM="$(command -v google-chrome)"
           node tests/browser_coverage.cjs
           node tests/console_browser.cjs
+          node tests/amplify_browser.cjs
 
   browser:
     name: Site in ${{ matrix.browser }}

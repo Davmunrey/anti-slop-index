@@ -4,6 +4,13 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+## 0.13.0 (2026-12-13)
+
+- [Open local reports](examples/amplify/) side by side in a browser. Use the three-file ZIP offline or serve it from a static host.
+- [Explore verifier cases](examples/maintenance/), draft a report and check published advisories for the tool versions we test. A daily read-only job also collects recent bug reports.
+- The [team console](examples/console/) now checks access before processing reports and requires a private database. The CLI strips extra fields before upload. Invalid model arguments stay out of error messages.
+- [Plan a contribution](CONTRIBUTING.md#plan-your-pull-request) from the files you changed. The planner leaves your files alone.
+
 ## 0.12.0 (2026-12-13)
 
 - [Compare proposals](examples/pr-review/) against the same base and test examples. [Ask a model](examples/pr-review/models.md) for a second opinion and optionally [record token usage](examples/console/trazum.md).

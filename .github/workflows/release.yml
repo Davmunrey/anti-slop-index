@@ -2,7 +2,7 @@ name: Release
 
 on:
   pull_request:
-    paths: ['releases/v*.md', '.github/workflows/release.yml']
+    paths: ['releases/v*.md', '.github/workflows/release.yml', 'examples/amplify/app/**']
   push:
     branches: [main]
     paths: ['releases/v*.md']
@@ -52,12 +52,24 @@ jobs:
               docs/review/index.html > "bundle/assets/anti-slop-editor-$version.html"
           git archive --format=zip --output="bundle/assets/anti-slop-skills-$version.zip" HEAD skills LICENSE
           unzip -tq "bundle/assets/anti-slop-skills-$version.zip"
+          # Amplify expects index.html at the ZIP root. Include only static app files.
+          review="bundle/assets/anti-slop-review-$version.zip"
+          git archive --format=zip --output="$review" HEAD:examples/amplify/app index.html app.css app.js
+          unzip -tq "$review"
+          unzip -Z1 "$review" | LC_ALL=C sort | cmp - <(printf '%s\n' app.css app.js index.html)
+          for file in index.html app.css app.js; do
+            test -s "examples/amplify/app/$file"
+            test ! -L "examples/amplify/app/$file"
+            unzip -p "$review" "$file" | cmp - "examples/amplify/app/$file"
+          done
           python3 -m pip wheel --no-deps --wheel-dir bundle/assets .
           python3 -m venv "$RUNNER_TEMP/cli"
           "$RUNNER_TEMP/cli/bin/python" -m pip install --no-index --no-deps bundle/assets/*.whl
           "$RUNNER_TEMP/cli/bin/slop-score" --domain writing --max-score 6 README.md
           "$RUNNER_TEMP/cli/bin/slop-code" show | cmp - scorer/coding.md
           "$RUNNER_TEMP/cli/bin/slop-web" show | cmp - scorer/website.md
+          "$RUNNER_TEMP/cli/bin/slop-code" cases --id discount-example | grep -q "LOGIC001"
+          "$RUNNER_TEMP/cli/bin/slop-code" advisories --json | grep -q '"status": "preview"'
           "$RUNNER_TEMP/cli/bin/slop-console" --help | grep -q "start"
           cp docs/console/index.html "bundle/assets/anti-slop-console-demo-$version.html"
           test "$(node -p "require('./package.json').version")" = "$version"
@@ -130,12 +142,13 @@ jobs:
           [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
           version=${TAG#v}
           files=("anti-slop-console-demo-$version.html" "anti-slop-editor-$version.html"
-                 "anti-slop-skills-$version.zip" "anti_slop_index-$version-py3-none-any.whl"
+                 "anti-slop-review-$version.zip" "anti-slop-skills-$version.zip"
+                 "anti_slop_index-$version-py3-none-any.whl"
                  "anti-slop-index-$version.tgz")
           for file in "${files[@]}" SHA256SUMS ../notes.md; do
             test -f "$file" && test ! -L "$file" || exit 1
           done
-          test "$(find . -mindepth 1 -maxdepth 1 -printf x)" = xxxxxx
+          test "$(find . -mindepth 1 -maxdepth 1 -printf x | wc -c)" -eq "$((${#files[@]} + 1))"
           digest=$(sha256sum SHA256SUMS ../notes.md | sha256sum | cut -d' ' -f1)
           test "$digest" = "$EXPECTED"
           sha256sum "${files[@]}" | cmp - SHA256SUMS
