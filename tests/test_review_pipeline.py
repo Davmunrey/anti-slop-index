@@ -171,3 +171,64 @@ class ReviewPipeline(unittest.TestCase):
                 self.assertIn(rule, body)
                 self.assertIn(filename + "#L1", body)
                 self.assertNotIn(value, body)
+
+    def test_selected_calls_are_bounded_and_declared(self):
+        calls = verify.ReviewInputs(local_root=".")
+        calls.ts_remaining = 0
+        with patch.dict(os.environ, ANTI_SLOP_AST="1"), patch.object(verify, "check_js", return_value=[]):
+            item = verify.check_input("cart.ts", b"export const total = 90;", calls)
+            self.assertTrue(item["calls_limited"])
+            with redirect_stdout(io.StringIO()) as output:
+                verify.display(item)
+            self.assertIn("Call checks limited", output.getvalue())
+            self.assertIn("call checks limited", pr_comment.render(review([item]), 2))
+
+
+if os.environ.get("ANTI_SLOP_AST") == "1":
+    class TypeScriptPipeline(unittest.TestCase):
+        old = b"export const total = (price: number, amount: number): number => price - amount;"
+        new = b"export const total = (price: number): number => price;"
+        caller = b'import {total} from "./price";\nexport const order = total(500, 60);'
+
+        @patch.object(verify, "check_js", return_value=[])
+        def test_changed_signature_links_unchanged_caller_on_the_pr(self, lint):
+            repo = Repository({"price.ts": self.old, "order.ts": self.caller},
+                              {"price.ts": self.new, "order.ts": self.caller})
+            delta = "@@ -1 +1 @@\n-" + self.old.decode() + "\n+" + self.new.decode()
+            reader = Mock(side_effect=[event(), *changed("price.ts", self.new, patch=delta, additions=1, deletions=1),
+                                       *repo.trees.values(), event()])
+            report = pr_scan.scan(reader, 14, read_many=repo.many, with_context=True)
+            self.assertEqual(report["context"]["typescript"], dict(read=1, eligible=1, calls=1, limited=False))
+            self.assertEqual(report["files"][0]["findings"][0]["scope"], "changed")
+            self.assertTrue(pr_comment.needs_review(report))
+            for text in (pr_comment.render(report, 14), "\n".join(pr_bot._summary_rows(report))):
+                for piece in ("TS-CALL001", "price.ts#L1", "order.ts#L2", "1 of 1 unchanged TypeScript"):
+                    self.assertIn(piece, text)
+                self.assertNotIn("500", text)
+
+        @patch("scorer.pr_context.MAX_NEIGHBORS", 1)
+        @patch.object(verify, "check_js", return_value=[])
+        def test_omitted_ambiguous_path_cannot_enable_a_match(self, lint):
+            for target in ("price.ts", "price/index.ts"):
+                base = {"order.ts": self.caller, target: self.old}
+                rival = "price/index.ts" if target == "price.ts" else "price.ts"
+                base[rival] = b" " * (128 * 1024 + 1)
+                repo = Repository(base, {**base, target: self.new})
+                reader = Mock(side_effect=[event(), *changed(target, self.new), *repo.trees.values(), event()])
+                report = pr_scan.scan(reader, 12, read_many=repo.many, with_context=True)
+                self.assertEqual(report["context"]["typescript"]["calls"], 0)
+                self.assertIn("Context was sampled", pr_comment.render(report, 12))
+
+        @patch.object(verify, "check_js", return_value=[])
+        def test_local_check_shows_the_import_site_and_the_definition(self, lint):
+            with tempfile.TemporaryDirectory() as root:
+                price, order = Path(root) / "price.ts", Path(root) / "order.ts"
+                price.write_bytes(self.new)
+                order.write_bytes(self.caller)
+                with redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(verify.main([str(price), str(order)]), 1)
+                for text in ("TS-CALL001", "TypeScript calls checked", 'price.ts":1', 'order.ts":2'):
+                    self.assertIn(text, output.getvalue())
+                price.write_bytes(self.old)
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(verify.main([str(price), str(order)]), 0)

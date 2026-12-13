@@ -48,12 +48,22 @@ def _integer(raw):
     return int(raw)
 
 
-def _path(location):
+def _path(location, run):
     """Treat the URI as a lookup key only. Never fetch, resolve or open it."""
     raw = location["uri"]
-    if (location.get("uriBaseId", "%SRCROOT%") != "%SRCROOT%" or len(raw) > 4096
-            or re.search(r"%(?![0-9a-fA-F]{2})", raw)):
+    if len(raw) > 4096 or re.search(r"%(?![0-9a-fA-F]{2})", raw):
         raise ValueError
+    # GCC describes its working directory. Ruff emits absolute file URIs.
+    # Convert only the exact current root to a relative lookup key.
+    base = location.get("uriBaseId", "%SRCROOT%")
+    root = Path.cwd().as_uri().rstrip("/") + "/"
+    if base == "PWD":
+        if run["originalUriBaseIds"]["PWD"] != {"uri": root}:
+            raise ValueError
+    elif base != "%SRCROOT%":
+        raise ValueError
+    if raw.startswith(root) and "uriBaseId" not in location:
+        raw = raw[len(root):]
     name = unquote(raw, errors="strict").removeprefix("./")
     if (re.search(r"[\\:?#%\x00-\x1f\ud800-\udfff]", name)
             or any(part in ("", ".", "..") for part in name.split("/"))):
@@ -78,6 +88,8 @@ def _locations(run):
             or any(item["executionSuccessful"] is not True for item in run.get("invocations", []))):
         raise ValueError
     tool = _TOOLS.get(driver.lower(), "An external tool")
+    if re.fullmatch(r"GNU C(?:\+\+)?[0-9]{0,2}", driver):
+        tool = "GCC"
     artifacts = run.get("artifacts", [])
     if not isinstance(artifacts, list):
         raise ValueError
@@ -96,12 +108,12 @@ def _locations(run):
                 if type(index) is not int or not 0 <= index < len(artifacts):
                     raise ValueError
                 entry = artifacts[index]
-                path = _path(entry["location"])
-                if "uri" in artifact and _path(artifact) != path:
+                path = _path(entry["location"], run)
+                if "uri" in artifact and _path(artifact, run) != path:
                     raise ValueError
                 digest = entry.get("hashes", {}).get("sha-256")
             else:
-                path = _path(artifact)
+                path = _path(artifact, run)
             region = physical["region"]
             line, column = region["startLine"], region.get("startColumn", 1)
             if any(type(n) is not int or n < 1 for n in (line, column)):

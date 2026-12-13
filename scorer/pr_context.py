@@ -132,6 +132,27 @@ def _python(read, head, base, files, reports, calls, result):
     result["assertions"] = behavior_trace.check_regressions(files, modules, before, after)
 
 
+def _typescript(read, head, base, files, reports, active, result):
+    from .verify_ts_calls import check
+    paths = {name for name in head if name.endswith(".ts")}
+    unchanged = {name for name in paths - reports.keys() if head[name] == base.get(name)}
+    folders = {name.rpartition("/")[0] for name in active}
+    ordered = sorted(unchanged, key=lambda p: (p.rpartition("/")[0] not in folders, p))
+    prior = {name for name in active if name in base and name in head and base[name] != head[name]}
+    before = read(_select(sorted(prior), base, MAX_PRIOR, PRIOR_BYTES))
+    modules = read(_select(ordered, head, MAX_NEIGHBORS, NEIGHBOR_BYTES))
+    loaded = len(modules)
+    # If an unresolved file could shadow an index module, preserve ambiguity.
+    visible = modules.keys() | active.keys()
+    for path in visible:
+        rival = path[:-9] + ".ts" if path.endswith("/index.ts") else path[:-3] + "/index.ts"
+        if rival in paths and rival not in visible:
+            modules[rival] = b""
+    count = check(files, modules, before, active)
+    result["typescript"] = dict(read=loaded, eligible=len(unchanged), calls=count,
+                                limited=loaded < len(unchanged) or len(before) < len(prior))
+
+
 def run(get, read_many, sha, base, deadline, files, calls):
     """Run after changed-file checks. Inputs are Git data, never local paths."""
     result = {"read": 0, "eligible": 0, "calls": 0, "assertions": 0,
@@ -157,4 +178,7 @@ def run(get, read_many, sha, base, deadline, files, calls):
     _examples(read, head, previous, reports, result)
     if any(name.endswith(".py") for name in reports):
         _python(read, head, previous, files, reports, calls, result)
+    active = getattr(calls, "typescript", None)
+    if active:
+        _typescript(read, head, previous, files, reports, active, result)
     return result

@@ -163,6 +163,17 @@ class WebInstructions(unittest.TestCase):
             self.assertIn("slop-code show", error)
         self.assertEqual(path.read_bytes(), custom.encode())
 
+    def test_compare_command_is_specific_to_code(self):
+        compare = Mock()
+        compare.main.return_value = 1
+        args = ["--base", "main", "--head", "topic", "--json"]
+        with patch.dict(sys.modules, {"scorer.verify_compare": compare}):
+            self.cli("compare", *args, status=2)
+            compare.main.assert_not_called()
+            self.assertEqual(web.code_main(["compare", *args]), 1)
+            compare.main.assert_called_once_with(args)
+        self.assertIn("compare", self.cli("--help", command=web.code_main))
+
     def test_only_code_forwards_verify_options_and_exit_status(self):
         verify = Mock()
         verify.main.return_value = 7

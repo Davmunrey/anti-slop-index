@@ -7,9 +7,16 @@ The first eight pairs return a literal in Python, Go, C, C++, TypeScript, Java, 
 | Verifier | Direct matches | Local variable matches | Helper matches | Clean cases flagged |
 | --- | --- | --- | --- | --- |
 | v0.11.0 | 0/8 | 0/4 | 0/3 | 0/23 |
-| With literal return checks | 8/8 | 4/4 | 0/3 | 0/23 |
+| Literal and local checks | 8/8 | 4/4 | 0/3 | 0/23 |
+| With helper lookup | 8/8 | 4/4 | 3/3 | 0/23 |
 
-Only `TYPE001` on the expected line counts. The current verifier must find all direct and local variable mismatches. The helper probes measure a remaining blind spot. The parser sees a call, and our check cannot infer the type that the helper returns. Unexpected findings, flagged controls or missing checks fail the run. As a separate check, GCC and G++ 14.2 rejected the direct C and C++ originals with `-fsyntax-only` and accepted the corrections. We wrote these small examples to reproduce a known gap. They tell us little about performance on unfamiliar projects.
+The verifier found 15/15 original mismatches with helper lookup enabled. Only `TYPE001` on the expected line counts. Each helper call must link to its definition. We corrected the Python helper's expected line from 5 (function declaration) to 6 (return statement). The original samples and corrections are unchanged. Unexpected findings, flagged controls or missing checks fail the run.
+
+GCC and G++ 14.2 rejected the direct C and C++ originals with `-fsyntax-only` and accepted the corrections. We wrote these small examples to reproduce a known gap. They tell us little about performance on unfamiliar projects.
+
+## Separate probes
+
+Three clean cases use a parameter or namespace to hide another function with the same name. An extra C++ example returns a lambda from a helper. Calling it produces text where a number is required. G++ 14.2 rejected the original with `-std=c++17 -fsyntax-only` and accepted both its correction and the namespace control. Both v0.11.0 and the current verifier missed the lambda mismatch. Neither flagged its correction or any of the three clean controls. The runner reports these probes separately to keep the original set comparable.
 
 ## Run both versions
 

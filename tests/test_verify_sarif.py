@@ -85,6 +85,23 @@ class SarifTest(unittest.TestCase):
         self.assertEqual(sarif.apply([path], self.reports), 2)
         self.assertEqual([report["advice"][0]["line"] for report in self.reports], [2, 1])
 
+    def test_gcc_working_directory_and_ruff_absolute_uri_must_match_local_root(self):
+        item = result()
+        location = item["locations"][0]["physicalLocation"]["artifactLocation"]
+        location["uriBaseId"] = "PWD"
+        source = run("GNU C++17", results=[item], originalUriBaseIds={"PWD": {"uri": "file:///unrelated/"}})
+        self.reject([self.write(document(source))])
+        source["originalUriBaseIds"]["PWD"]["uri"] = Path.cwd().as_uri() + "/"
+        ruff = run("ruff", results=[result(self.path.absolute().as_uri())])
+        self.assertEqual(sarif.apply([self.write(document(source, ruff))], self.reports), 2)
+        self.assertEqual([a["problem"].split()[0] for a in self.report["advice"]], ["GCC", "Ruff"])
+        self.assertNotIn("PRIVATE", str(self.report))
+        del self.report["advice"]
+        location["uriBaseId"] = "unrecognized"
+        self.reject([self.write(document(source))])
+        for uri in ("file:///unrelated/main.py", Path.cwd().as_uri() + "/%2E%2E/outside.py"):
+            self.reject([self.write(document(run(results=[result(uri)])))])
+
     def test_indexed_artifacts_verify_digest_and_source_root(self):
         item = result()
         location = item["locations"][0]["physicalLocation"]

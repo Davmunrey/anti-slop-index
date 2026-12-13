@@ -71,6 +71,8 @@ def _checks(result):
                       ("assertions_checked", "assertion")):
         if result.get(key):
             parts.append(_count(result[key], noun))
+    if result.get("calls_limited"):
+        parts.append("call checks limited")
     if result.get("duplicates_limited"):
         parts.append("duplicate check limited")
     return " + ".join(_advice(part)[:96] for part in parts)
@@ -84,7 +86,12 @@ def _context_rows(report):
         yield (f'Checked {context["read"]} of {context["eligible"]} unchanged Python files for related code. '
                f'{_count(context["calls"], "call")} checked across the change. '
                f'{_count(context["assertions"], "assertion")} compared before and after.')
-    if context.get("limited"):
+    typescript = context.get("typescript")
+    if typescript:
+        yield (f'Checked {typescript["read"]} of {typescript["eligible"]} unchanged TypeScript files. '
+               f'{_count(typescript["calls"], "call")} checked against signatures.')
+    if (context.get("limited") or context.get("typescript", {}).get("limited")
+            or any(f.get("calls_limited") for f in report["files"])):
         yield "Context was sampled. Check callers and tests outside this selection manually."
     if context.get("examples"):
         yield f'Checked {_count(context["examples"], "business example")} from the repository.'
