@@ -40,6 +40,15 @@ def _function_declarations(tree):
                        if isinstance(child, (ast.stmt, ast.ExceptHandler)) or type(child).__name__ == "match_case")
 
 
+def _fixed_tuple(annotation, bindings):
+    """Recognize only fixed, nonempty tuple annotations with simple named types."""
+    if (bindings["tuple"] or bindings["*"] or not isinstance(annotation, ast.Subscript)
+            or not isinstance(annotation.value, ast.Name) or annotation.value.id != "tuple"):
+        return False
+    items = annotation.slice.elts if isinstance(annotation.slice, ast.Tuple) else [annotation.slice]
+    return bool(items) and all(isinstance(item, ast.Name) for item in items)
+
+
 def _bindings(tree):
     """Treat even a potential shadow in a nested scope as ambiguous."""
     counts = Counter()
