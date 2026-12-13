@@ -55,6 +55,13 @@ def _location(base, name, line, column):
     return f"[{label}]({base}/{path}#L{line})"
 
 
+def definition_link(base, issue):
+    definition = issue.get("definition")
+    if not definition:
+        return ""
+    return " See the definition at " + _location(base, definition["file"], definition["line"], 1) + "."
+
+
 def _advice(value):
     # Only the verifier's own short explanations belong here. Keep each on one line.
     return quote(value, safe=" .,'\"()/+-=", errors="replace")[:300]
@@ -68,6 +75,8 @@ def _inventory(files, budget):
     shown = 0
     for result in files[:PATH_LIMIT]:
         tool = _advice(result["tool"] or "unavailable")[:96]
+        if result.get("calls_checked"):
+            tool += " + " + _count(result["calls_checked"], "call")
         if result["status"] == "removed":
             outcome = "Removed"
         elif result["status"] == "incomplete":
@@ -166,7 +175,8 @@ def render(report, number, repository="Davmunrey/anti-slop-index"):
             if len(reference) <= 300 and REFERENCE.fullmatch(reference):
                 rule = f"[{rule}]({reference})"
             rows.append(f"1. {location} · {rule}  ")
-            rows.append(f"   {_advice(issue['problem'])} **Fix** {_advice(issue['fix'])}")
+            definition = definition_link(base, issue)
+            rows.append(f"   {_advice(issue['problem'])}{definition} **Fix** {_advice(issue['fix'])}")
         if total > FINDING_LIMIT:
             rows.extend(["", f"{_count(total - FINDING_LIMIT, 'more finding')} omitted."])
 

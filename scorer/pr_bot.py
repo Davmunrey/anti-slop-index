@@ -10,7 +10,7 @@ import sys
 import time
 from urllib.parse import quote
 
-from . import verify
+from . import pr_comment, verify
 from .verify_stream import CHUNK_SIZE, review_stream
 
 from .pr_batch import read_texts
@@ -31,7 +31,7 @@ class _PrefixedResponse:
         return self.prefix.read(size) or self.reply.read(size)
 
 
-def _review_raw(filename, reply):
+def _review_raw(filename, reply, calls=None):
     length = reply.getheader("Content-Length")
     if length is not None:
         if not re.fullmatch(r"[0-9]+", length):
@@ -42,14 +42,14 @@ def _review_raw(filename, reply):
         data = reply.read(size + 1)
         if len(data) != size:
             raise ValueError("Incomplete response.")
-        return verify.review_bytes(filename, data)
+        return verify.check_input(filename, data, calls)
 
     # A short read need not be EOF. Keep at most one byte beyond the full-check limit.
     prefix = bytearray()
     while len(prefix) <= verify.LIMIT:
         chunk = reply.read(min(CHUNK_SIZE, verify.LIMIT + 1 - len(prefix)))
         if not chunk:
-            return verify.review_bytes(filename, bytes(prefix))
+            return verify.check_input(filename, bytes(prefix), calls)
         prefix.extend(chunk)
     return review_stream(filename, _PrefixedResponse(prefix, reply))
 
@@ -59,6 +59,7 @@ class ReadBudget:
 
     def __init__(self):
         self.exhausted = False
+        self.calls = verify.PythonCalls()
 
     def get(self, path):
         return request(path, budget=self)
@@ -96,7 +97,7 @@ def _request(path, method, body, raw_file=None, budget=None):
         if method == "GET" and (reply.status != 200 or reply.getheader("Content-Range") is not None):
             raise ValueError("Expected a complete GitHub response.")
         if raw_file is not None:
-            return _review_raw(raw_file, reply)
+            return _review_raw(raw_file, reply, budget.calls if budget else None)
         data = reply.read(MAX_BYTES + 1)
         if len(data) > MAX_BYTES:
             raise OverflowError("GitHub API response exceeds 8 MiB.")
@@ -141,32 +142,61 @@ def event_head():
     return None
 
 
+def _summary_rows(report):
+    """Emit the inventory first, then remediation and diagnostics in comment order."""
+    files = report["files"]
+    yield "### Anti-Slop file coverage"
+    unavailable = pr_comment._count(report["unscanned"], "path")
+    yield f'\nCommit `{report["sha"]}` · {unavailable} unavailable.\n'
+    yield f"<details><summary>File coverage · {pr_comment._count(len(files), 'path')}</summary>\n"
+    yield "| Path | Check | Result | Findings |\n| --- | --- | --- | --- |"
+    guidance = {}
+    for item in files:
+        name = pr_comment._filename(item["file"])
+        tool = quote(item["tool"], safe=" -", errors="replace")[:48]
+        if item.get("calls_checked"):
+            tool += " + " + pr_comment._count(item["calls_checked"], "call")
+        status = item["status"]
+        if status == "incomplete":
+            key = guidance.setdefault((item["reason"], item["next_step"]), len(guidance) + 1)
+            status += f" ({key})"
+        yield f'| `{name}` | {tool} | {status} | {len(item["findings"])} |'
+    yield "\n</details>\n"
+    for (reason, action), key in guidance.items():
+        yield f"{key}. {pr_comment._advice(reason)} {pr_comment._advice(action)}"
+
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    base = f'https://github.com/{quote(repo)}/blob/{report["sha"]}'
+    section = None
+    for heading, name, issue in pr_comment._prioritized(files):
+        if heading != section:
+            yield f"\n#### {heading}\n"
+            section = heading
+        location = pr_comment._location(base, name, issue["line"], issue["column"])
+        rule = quote(issue["rule"], safe="()", errors="replace")[:150]
+        problem = pr_comment._advice(issue["problem"])
+        fix = pr_comment._advice(issue["fix"])
+        definition = pr_comment.definition_link(base, issue)
+        yield f"- {location} · `{rule}` · {problem}{definition} **Fix** {fix}"
+
+
 def write_summary(report):
-    """List each returned path and its actual check in the Actions step summary."""
+    """Preserve whole rows below the 1 MiB Actions step limit, including prior output."""
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
         return
-    with open(path, "a", encoding="utf-8") as stream:
-        print("### Anti-Slop file coverage", file=stream)
-        print(f'\nCommit `{report["sha"]}` · {report["unscanned"]} paths unavailable.\n', file=stream)
-        # Deduplicate remediation text so a large review fits in one Actions summary.
-        guidance = {}
-        for item in report["files"]:
-            if item["status"] == "incomplete":
-                guidance.setdefault((item["reason"], item["next_step"]), len(guidance) + 1)
-        for (reason, action), key in guidance.items():
-            print(f"{key}. {reason} {action}", file=stream)
-        print(file=stream)
-        print("| Path | Check | Result | Findings |\n| --- | --- | --- | --- |", file=stream)
-        for item in report["files"]:
-            name = quote(item["file"], safe="/ +", errors="replace")
-            if len(name) > 180:
-                name = name[:80] + "…" + name[-90:]
-            tool = quote(item["tool"], safe=" -")
-            status = item["status"]
-            if status == "incomplete":
-                status += f' ({guidance[item["reason"], item["next_step"]]})'
-            print(f'| `{name}` | {tool} | {status} | {len(item["findings"])} |', file=stream)
+    notice = (b"\n**Summary truncated.** Run `slop-code verify -- FILE ...` at this commit "
+              b"for the remaining details.\n")
+    with open(path, "ab") as stream:
+        remaining = 1024 * 1024 - 1 - stream.tell()
+        for row in _summary_rows(report):
+            data = (row + "\n").encode("utf-8")
+            if len(data) + len(notice) > remaining:
+                if len(notice) <= remaining:
+                    stream.write(notice)
+                break
+            stream.write(data)
+            remaining -= len(data)
 
 
 def publish(number, expected, body):
@@ -197,7 +227,7 @@ def main(mode):
         raise ValueError("Invalid pull request number.")
     if mode == "scan":
         budget = ReadBudget()
-        report = scan(budget.get, number, read_large=budget.raw, read_many=read_texts,
+        report = scan(budget.get, number, read_large=budget.raw, read_many=read_texts, calls=budget.calls,
                       expected=event_head(), deadline=time.monotonic() + 40 * 60)
         body = render(report, number, os.environ["GITHUB_REPOSITORY"])
         write_summary(report)
