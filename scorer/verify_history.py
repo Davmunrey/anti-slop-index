@@ -37,7 +37,8 @@ def _test_key(path):
     if name.endswith(("Test", "Tests", "Spec")):
         return re.sub(r"(Tests?|Spec)$", "", name).lower()
     if change_explain._TEST.search(path.lower()) or name.lower().startswith("test-"):
-        return re.sub(r"[._](test|spec)$", "", name.lower().removeprefix("test_"))
+        stem = re.sub(r"^test[-_]", "", name.lower())
+        return re.sub(r"[._](test|spec)$", "", stem)
 
 
 def _tokens(stem):
