@@ -24,6 +24,14 @@ _DECL = re.compile(
     rf"""(?:import\b\s*(?:(?:type\s+)?(?:{_ID}(?:\s*,\s*{_NAMED})?|{_NAMED})\s*\bfrom\s*)?"""
     rf"""|export\b\s*(?:type\s+)?(?:{_NAMED}|\*)\s*\bfrom\s*)"""
     r"""(["'])([^"'\\\n]+)\1(?=[ \t]*(?:;|\n|//|/\*|$))""")
+# Restrict bindings to simple names and flat object patterns. A binding
+# named require would hide the module loader, including in its initializer.
+_LOCAL = rf"(?!require\b){_ID}"
+_FIELD = rf"{_LOCAL}(?:\s*:\s*{_LOCAL})?"
+_BINDING = rf"(?:{_LOCAL}|\{{\s*{_FIELD}(?:\s*,\s*{_FIELD})*\s*(?:,\s*)?\}})"
+_REQUIRE = re.compile(
+    rf"""(?:const\s+{_BINDING}\s*=\s*)?require\s*\(\s*"""
+    r"""(["'])([^"'\\\n]+)\1\s*\)(?=[ \t]*(?:;|\n|//|/\*|$))""")
 _OTHER = re.compile(r"\b(?:import\b|require\s*\(|export\s+(?:type\s+)?[\{*])")
 
 
@@ -108,9 +116,50 @@ def _relative(path, specifier, paths):
     return _one((stem + part + ext for part in ("", "/index") for ext in _JS), paths)
 
 
+def _commonjs(path, source, paths, links, pos, line):
+    # A later declaration can shadow every earlier call. Allow the usual
+    # require.main check, but keep other mentions and escaped names uncertain.
+    pending = []
+    while match := _SKIP.match(source, pos) or _REQUIRE.match(source, pos):
+        if match.re is _REQUIRE:
+            if len(pending) >= MAX_REFERENCES:
+                yield line, None
+                return
+            pending.append((line, match[2]))
+        line += source.count("\n", pos, match.end())
+        pos = match.end()
+    if re.search(r"\brequire\b(?!\s*\.main\b)|\\u", source[pos:]):
+        yield line, None
+        return
+    for start, spec in pending:
+        if links and spec in links:
+            yield start, links[spec]
+        elif spec.startswith(("./", "../")):
+            target = _relative(path, spec, paths)
+            # Extensionless Node lookup does not append .cjs, .ts or .jsx.
+            if target and not spec.endswith(_JS) and not target.endswith(".js"):
+                target = None
+            yield start, target
+        elif re.fullmatch(r"(?:node:|@)?[\w-]+(?:[./][\w-]+)*", spec):
+            yield start, ""  # An unlinked external package or a Node built-in.
+        else:
+            yield start, None
+    if _OTHER.search(source, pos):
+        yield line, None
+
+
 def _javascript(path, source, paths, *, links=None):
     source = source.replace("\u2028", "\n").replace("\u2029", "\n")
     pos, line = 0, 1
+    if source.startswith("#!"):
+        pos = source.find("\n") + 1 or len(source)
+        line = 2
+    while match := _SKIP.match(source, pos):
+        line += source.count("\n", pos, match.end())
+        pos = match.end()
+    if path.endswith((".cjs", ".js", ".cts", ".ts")) and _REQUIRE.match(source, pos):
+        yield from _commonjs(path, source, paths, links, pos, line)
+        return
     while match := _SKIP.match(source, pos) or _DECL.match(source, pos):
         if match.re is _DECL:
             if links and match[2] in links:

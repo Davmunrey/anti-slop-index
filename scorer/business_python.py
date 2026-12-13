@@ -45,6 +45,15 @@ def _column(lines, node):
     return len(prefix.decode()) + 1
 
 
+def _call_name(target):
+    """Keep a module call distinct from a local function with the same name."""
+    if isinstance(target, ast.Name):
+        return target.id
+    if isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name):
+        return target.value.id + "." + target.attr
+    return None
+
+
 def _resolve(lines, resolver):
     budget = _ACTIVE.get() or _Budget()
 
@@ -55,7 +64,7 @@ def _resolve(lines, resolver):
         budget.remaining -= 1
         marker = _ACTIVE.set(budget)
         try:
-            return _number(resolver(target.id, args, kwargs, target.lineno, _column(lines, target)))
+            return _number(resolver(_call_name(target), args, kwargs, target.lineno, _column(lines, target)))
         finally:
             _ACTIVE.reset(marker)
             budget.depth -= 1
@@ -90,9 +99,8 @@ def _validate(body, bindings, targets):
         if isinstance(node, ast.Assign) and (len(node.targets) != 1 or not isinstance(node.targets[0], ast.Name)):
             raise ValueError
         if isinstance(node, ast.Call):
-            if not isinstance(node.func, ast.Name):
-                raise TypeError
-            if node.func.id in targets:
+            name = _call_name(node.func)
+            if name in targets:
                 keys = {k.arg for k in node.keywords}
                 if (None in keys or len(keys) != len(node.keywords) or len(keys) + len(node.args) > 32
                         or any(isinstance(arg, ast.Starred) for arg in node.args)):
@@ -102,7 +110,7 @@ def _validate(body, bindings, targets):
                 pending.extend((k.value, depth + 1) for k in node.keywords)
                 continue
             # The inner range never becomes a callable or an intermediate result.
-            if (bindings["list"] or bindings["range"] or node.func.id != "list"
+            if (bindings["list"] or bindings["range"] or name != "list"
                     or node.keywords or len(node.args) != 1):
                 raise ValueError
             inner = node.args[0]
@@ -120,7 +128,7 @@ def _value(node, env, resolve=None):
         return _number(node.value)
     if isinstance(node, ast.Name):
         return env[node.id]
-    if isinstance(node, ast.Call) and node.func.id != "list":
+    if isinstance(node, ast.Call) and _call_name(node.func) != "list":
         args = [_value(arg, env, resolve) for arg in node.args]
         kwargs = {k.arg: _value(k.value, env, resolve) for k in node.keywords}
         return resolve(node.func, args, kwargs)
@@ -158,7 +166,7 @@ def _block(body, env, resolve):
                 return result
         else:
             expr = stmt.value
-            if isinstance(expr, ast.Call) and expr.func.id == "list":
+            if isinstance(expr, ast.Call) and _call_name(expr.func) == "list":
                 args = [_value(arg, env, resolve) for arg in expr.args[0].args]
                 if not all(type(arg) is int for arg in args):
                     raise ValueError
@@ -234,7 +242,7 @@ def _local(tree, bindings, lines, root, args, kwargs, imports):
             raise ValueError
         checked[fn.name] = signature(fn.args)
         for call in _validate(_body(fn), bindings, targets):
-            name = call.func.id
+            name = _call_name(call.func)
             target = imports[name][0] if name in imports else prepare(functions[name], active + (fn.name,))
             if mismatch(target, len(call.args), tuple(k.arg for k in call.keywords)):
                 raise ValueError

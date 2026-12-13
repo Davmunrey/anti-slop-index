@@ -132,6 +132,32 @@ class RepositoryGraph(unittest.TestCase):
         self.assertEqual(len(data["gaps"]), 6)
         self.assertNotIn("dependents", data)
 
+    def test_archived_chart_is_checked_but_never_an_importable_module(self):
+        chart = "evals/results/run/model/dataviz/sales.baseline.3.py"
+        self.checkout(self.app, {"orders.py": "import chart"})
+        self.checkout(self.sdk, {"fees.py": "pass", chart: "```python\r\nimport fees\r\nraise Exception\r\n```"})
+        data = graph.build(self.repos)
+        self.assertEqual(data["status"], "complete")
+        self.assertEqual(data["fenced_examples"], ["sdk:" + chart])
+        self.assertEqual(data["nodes"], ["app:orders.py", "sdk:fees.py"])
+        self.assertEqual(data["edges"], [])
+        linked = graph.build(self.repos, ["app:chart=sdk:" + chart])
+        self.assertEqual(linked["status"], "limited")
+        self.assertEqual(linked["edges"], [])
+        self.assertEqual(linked["gaps"], {"app:orders.py": "unresolved import"})
+        with self.assertRaises(ValueError):
+            graph.dependents(linked, "sdk:" + chart)
+
+    def test_invalid_fences_and_project_code_remain_parse_errors(self):
+        path = "evals/results/run/dataviz/plot.skill."
+        block = "```python\npass\n```\n"
+        files = {"module.py": block, path + "1.py": block.replace("pass", "def bad("),
+                 path + "2.py": block + block, path + "3.py": block + "pass\n"}
+        self.checkout(self.app, files)
+        data = graph.build({"app": self.app})
+        self.assertEqual(data["fenced_examples"], [])
+        self.assertEqual(data["gaps"], {"app:" + name: "parse error" for name in files})
+
     def test_reference_byte_and_inventory_limits(self):
         self.checkout(self.app, {"a.py": "import b", "b.py": "import c", "c.py": "pass"})
         repos = {"app": self.app}
