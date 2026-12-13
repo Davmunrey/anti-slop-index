@@ -4,12 +4,14 @@
 from copy import deepcopy
 import hashlib
 import json
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
 from scorer import compare_pair, console_reports, verify, verify_compare
 
 BASE, LEFT, RIGHT = "1" * 40, "2" * 40, "3" * 40
+SHIPPING = Path(__file__).resolve().parents[1] / "examples/console/shipping.json"
 
 
 class ConsoleReports(unittest.TestCase):
@@ -54,6 +56,7 @@ class ConsoleReports(unittest.TestCase):
         self.assertEqual((result["status"], result["paths"]), ("findings", {}))
         side, = result["sides"]
         self.assertEqual((side["head"], side["examples"], side["unscanned"]), (LEFT, 1, 0))
+        self.assertEqual(side["base_examples"], [dict(case=1, result="mismatch")])
         file, = side["files"]
         self.assertEqual(file["findings"], [{"rule": "LOGIC001", "line": 2, "case": 1, "case_origin": "Base"}])
         self.assertEqual(file["line"], 2)
@@ -73,9 +76,69 @@ class ConsoleReports(unittest.TestCase):
         self.assertEqual(console_reports.summarize(console_reports.for_upload(report)), summary)
         side, = summary["sides"]
         self.assertEqual(side["examples"], 2)
+        self.assertEqual(side["base_examples"], [dict(case=1, result="mismatch")])
         self.assertEqual([issue for file in side["files"] for issue in file["findings"]],
                          [dict(rule="LOGIC001", line=1, case=1, case_origin=origin)
                           for origin in ("Base", "Proposed")])
+
+    def test_explicit_results_survive_upload_without_filling_gaps(self):
+        pair = json.loads(SHIPPING.read_text(encoding="utf-8"))
+        left, right = pair["left"], pair["right"]
+        left["context"]["base_examples"].reverse()
+        del right["context"]["base_examples"]
+        summary = console_reports.summarize(pair)
+        a, b = summary["sides"]
+        self.assertEqual(a["base_examples"], [dict(case=2, result="match"), dict(case=3, result="mismatch"),
+                                              dict(case=4, result="match")])
+        self.assertNotIn("base_examples", b)
+        upload = console_reports.for_upload(pair)
+        self.assertEqual(console_reports.summarize(upload), summary)
+        self.assertNotIn("base_examples", upload["right"]["context"])
+        left["context"]["base_examples"][0]["result"] = "private_detail"
+        self.assertNotIn("private_detail", str(summary) + str(upload))
+        right["context"]["base_examples"] = []
+        self.assertEqual(console_reports.summarize(right)["sides"][0]["base_examples"], [])
+        # A partial report can include an unknown case without spending an example check.
+        right.update(status="incomplete", unscanned=1)
+        right["context"]["base_examples"] = [dict(case=64, result="unknown")]
+        summary = console_reports.summarize(console_reports.for_upload(right))
+        self.assertEqual(summary["sides"][0]["base_examples"], [dict(case=64, result="unknown")])
+
+    def test_base_outcomes_reject_invalid_shapes_counts_and_unexplained_mismatches(self):
+        right = json.loads(SHIPPING.read_text(encoding="utf-8"))["right"]
+        row = dict(case=1, result="match")
+        for rows in (None, {}, [None], [row, row], [dict(row, case=True)], [dict(row, case=0)],
+                     [dict(row, case=65)], [dict(row, result="private_detail")], [dict(row, args=[1])],
+                     [dict(row, result="unknown")], [dict(row, result="mismatch")],
+                     [dict(row, case=i) for i in range(1, 5)]):
+            self.reject(dict(right, context=dict(right["context"], base_examples=rows)))
+        right["context"]["examples"] = right["files"][0]["examples_checked"] = 64
+        right["context"]["base_examples"] = [dict(row, case=i) for i in range(1, 65)]
+        self.assertEqual(len(console_reports.summarize(right)["sides"][0]["base_examples"]), 64)
+        right["context"]["base_examples"].append(row)
+        self.reject(right)
+
+    def test_only_a_base_finding_can_explain_a_base_mismatch(self):
+        left = json.loads(SHIPPING.read_text(encoding="utf-8"))["left"]
+        item = left["files"][0]
+        issue = item["findings"][0]
+        for problem in ("Proposed example 3 returns too little.", "Business example 3 returns too little.",
+                        "Base example 2 returns too little."):
+            issue["problem"] = problem
+            self.reject(left)
+        issue["problem"] = "Proposed example 3 returns too little."
+        left["context"]["base_examples"][1]["result"] = "match"
+        self.reject(left)  # The proposed example needs a fourth check.
+        item["examples_checked"] = left["context"]["examples"] = 4
+        upload = console_reports.for_upload(left)
+        self.assertEqual(console_reports.summarize(upload), console_reports.summarize(left))
+        self.assertEqual(upload["context"]["base_examples"][1], dict(case=3, result="match"))
+        issue["problem"] = "Base example 3 returns too little."
+        self.reject(left)
+        del issue["case"]
+        self.reject(left)
+        issue["rule"] = "F821"
+        self.assertEqual(console_reports.summarize(left)["sides"][0]["base_examples"][1]["result"], "match")
 
     def test_numbered_examples_check_bounds_without_guessing_the_manifest(self):
         self.put(LEFT, "bad.json", "{")
@@ -157,6 +220,7 @@ class ConsoleReports(unittest.TestCase):
         self.assertEqual(result["status"], "incomplete")
         self.assertEqual(result["paths"]["unknown"], ["z.json"])
         # A revision lost after planning the page can hide some of its scheduled paths.
+        self.reject(dict(report, right=dict(report["right"], context={"base_examples": []})))
         report["page"] = dict(number=1, count=1, size=2, total=2)
         upload = console_reports.for_upload(report)
         self.assertEqual(console_reports.summarize(upload), dict(result, page=report["page"]))

@@ -58,6 +58,12 @@ async function main() {
     const click = name=>p.getByRole('button',{name,exact:true}).click();
     const label = name=>p.getByLabel(name,{exact:true});
     const see = value=>p.getByText(value,{exact:true}).first().waitFor();
+    const table = p.getByRole('table',{name:'Static predictions against the base examples'});
+    const cells = ()=>table.locator('tbody tr').evaluateAll(rows=>
+      rows.map(row=>Array.from(row.cells,cell=>cell.textContent)));
+    const shippingRows = [['2','Match','Match'],['3','Mismatch','Match'],['4','Match','Match']];
+    const prepare = p.getByText('Prepare a report',{exact:true});
+    const draft = p.locator('.draft pre[aria-live]');
     const checkChoices = async (hits,gaps,total) => {
       await see('Chosen proposals');
       const box = p.getByRole('heading',{name:'Chosen proposals'}).locator('..');
@@ -94,6 +100,29 @@ async function main() {
     await upload(example);
     await see('Report imported.');
     await see(shippingFinding);
+    assert.deepEqual(await cells(),shippingRows);
+    assert.deepEqual(await table.getByRole('columnheader').allInnerTexts(),['Case','Proposal A','Proposal B']);
+    assert.deepEqual(await table.getByRole('rowheader').allInnerTexts(),['2','3','4']);
+    const requests = [];
+    const record = request=>requests.push(request.url());
+    p.on('request',record);
+    await prepare.focus();
+    await p.keyboard.press('Enter');
+    await see('slop-code cases --replay pair.json --report');
+    assert.equal(await draft.innerText(),'Base example 3\nProposal A · Mismatch (LOGIC001)\nProposal B · Match');
+    await label('Base example').selectOption('2');
+    assert.equal(await draft.innerText(),'Base example 2\nProposal A · Match\nProposal B · Match');
+    const starter = p.waitForEvent('download');
+    await click('Download starter pair.json');
+    const saved = await starter;
+    assert.equal(saved.suggestedFilename(),'pair.json');
+    assert.deepEqual(JSON.parse(fs.readFileSync(await saved.path(),'utf8')),{
+      version:1,example:{file:'sample.py',function:'subtotal',args:[1000,150],expected:850},
+      original:'def subtotal(price, discount):\n    return price + discount\n',
+      corrected:'def subtotal(price, discount):\n    return price - discount\n',
+    });
+    p.off('request',record);
+    assert.deepEqual(requests,[]);
     await upload(example);
     await see('Opened the existing review. No duplicate saved.');
     await click('Prefer B');
@@ -160,6 +189,7 @@ async function main() {
     const pair = JSON.parse(fs.readFileSync(example,'utf8'));
     const limited = structuredClone(pair);
     delete limited.left.files[0].findings[0].case; // Legacy summaries carry only the rule and line.
+    delete limited.left.context.base_examples;
     limited.limited = limited.left.limited = limited.left.context.limited = true;
     await decide('shop/orders',limited,'prefer_a');
     await decide('shop/orders',pair,'accepted');
@@ -188,6 +218,8 @@ async function main() {
     await click('shop/pages · Repeated label · Page 2 of 2 · Preferred B');
     await see('1 of 513 changed paths on this page.');
     await see('json-invalid-syntax · line 1');
+    assert.equal(await table.count(),0);
+    assert.equal(await prepare.count(),0);
     await see('Repeated label · Page 1 of 2');
     await mobile();
     await click('Reopen');
@@ -202,10 +234,40 @@ async function main() {
     await click('shop/orders · Repeated label · Preferred A · '+pair.left.head.slice(0,10));
     await see('Team decision · Preferred A');
     await see('LOGIC001 · line 5');
+    assert.deepEqual(await cells(),shippingRows.map(([id])=>[id,'Not checked','Match']));
+    await prepare.click();
+    assert.equal(await draft.innerText(),'Base example 2\nProposal A · Not checked\nProposal B · Match\nLimited or incomplete review.');
     await click('Reopen');
     await see('Team decision · Open');
     await click('Analytics');
     await checkChoices(0,0,0);
+    await click('Reviews');
+    const show = async report=>{
+      await upload({name:'input.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});
+      await see('Report imported.');
+    };
+    await show({...pair,right:pair.left,identical_heads:true,
+      paths:{...pair.paths,shared_same:pair.paths.shared_different,shared_different:[]}});
+    await see('Identical commits. Counted once.');
+    assert.deepEqual(await cells(),shippingRows.map(row=>row.slice(0,2)));
+    const single = structuredClone(pair.right);
+    single.files[0].examples_checked = single.context.examples = 2;
+    single.context.base_examples[1].result = 'unknown';
+    single.status = 'incomplete';
+    single.context.error = 'Could not read one target.';
+    await show(single);
+    assert.deepEqual(await cells(),[['2','Match'],['3','Unknown'],['4','Match']]);
+    await prepare.click();
+    assert.equal(await draft.innerText(),'Base example 3\nResult · Unknown\nLimited or incomplete review.');
+    await mobile();
+    const many = structuredClone(pair.right);
+    many.context.examples = many.files[0].examples_checked = 64;
+    many.context.base_examples = Array.from({length:64},(_,i)=>({case:64-i,result:'match'}));
+    await show(many);
+    assert.equal(await table.count(),0);
+    await p.getByText('Base examples · 64',{exact:true}).click();
+    assert.equal((await cells()).length,64);
+    assert.deepEqual((await cells()).at(-1),['64','Match']);
     await clear();
     await login(keys[0]);
     await click('Access');
@@ -220,6 +282,7 @@ async function main() {
     await p.setViewportSize({width:1280,height:840});
     await p.goto(pathToFileURL(path.resolve('docs/console/index.html')).href);
     await see(shippingFinding);
+    assert.deepEqual(await cells(),shippingRows);
     assert.equal(await p.locator('input[type=password]').count(),0);
     await snapshot('queue');
     await click('Request changes');
@@ -235,6 +298,10 @@ async function main() {
     await see(shippingFinding);
     await mobile();
     await snapshot('mobile');
+    await prepare.click();
+    await p.setViewportSize({width:320,height:700});
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    await snapshot('draft');
     await click('Settings');
     await label('Finding threshold').fill('3');
     await click('Save settings');
