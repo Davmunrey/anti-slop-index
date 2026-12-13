@@ -1,0 +1,150 @@
+{
+  "anti_slop": {
+    "counts": {
+      "detected": 2,
+      "missed": 8,
+      "false_alarms": 0,
+      "clear": 10,
+      "missing": 0,
+      "incomplete": 0,
+      "other_locations": 12,
+      "complete_pairs": 10
+    },
+    "outcomes": [
+      {
+        "before": "detected",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      },
+      {
+        "before": "detected",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      }
+    ]
+  },
+  "submitted": {
+    "counts": {
+      "detected": 2,
+      "missed": 8,
+      "false_alarms": 0,
+      "clear": 10,
+      "missing": 0,
+      "incomplete": 0,
+      "other_locations": 0,
+      "complete_pairs": 10
+    },
+    "outcomes": [
+      {
+        "before": "detected",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      },
+      {
+        "before": "detected",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      },
+      {
+        "before": "missed",
+        "after": "clear"
+      }
+    ]
+  },
+  "same_complete_pairs": {
+    "anti_slop": {
+      "detected": 2,
+      "missed": 8,
+      "false_alarms": 0,
+      "clear": 10,
+      "missing": 0,
+      "incomplete": 0,
+      "other_locations": 12,
+      "complete_pairs": 10
+    },
+    "submitted": {
+      "detected": 2,
+      "missed": 8,
+      "false_alarms": 0,
+      "clear": 10,
+      "missing": 0,
+      "incomplete": 0,
+      "other_locations": 0,
+      "complete_pairs": 10
+    },
+    "detections": {
+      "both": 2,
+      "anti_slop_only": 0,
+      "submitted_only": 0,
+      "neither": 8
+    },
+    "fixes": [
+      "a79fc2b92ad2c36e77d1c1696a2a0bc746ef9fea",
+      "140d410b3962360ad45d338d5fd48191147ceb86",
+      "4aca14b650a238e4906c3d753b075cc324774e67",
+      "efa6b4f4389d30aac7f1ce62dc08f3bbe5b331d6",
+      "07c909f23f0f83b5ca137c167b9a134d66201f67",
+      "e0033315510510acdba14e880a361ccca091fb4b",
+      "dce3b868b128618a8deff8470fe50eee438802c8",
+      "c24de8840a0a3c1fd9ecbe334b05d0d496b25014",
+      "84ae27e4710af45cc307f8c0c25259e917090219",
+      "adcdeb9236d40a0b3a7f25e03ae94e683501cf56"
+    ]
+  }
+}

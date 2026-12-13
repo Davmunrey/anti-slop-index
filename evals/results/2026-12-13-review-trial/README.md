@@ -1,0 +1,64 @@
+# Ten public Python fixes
+
+Anti-Slop found two bugs in ten historical files. Both were undefined names. Ruff's F rules alone found the same two. The other eight required reasoning about a boundary, a missing attribute or program state. None of the ten corrections triggered an alarm for the original problem.
+
+| Reviewer | Detected | Missed | Target alarms on fixes | Clear at target | Incomplete or missing | Other locations |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ruff F | 2 | 8 | 0 | 10 | 0 | 0 |
+| Anti-Slop | 2 | 8 | 0 | 10 | 0 | 12 |
+
+The [recorded output](result.json) shows which faults each configuration caught with their shared linter. The twelve extra locations came from Ruff B rules across both revisions. We did not grade those messages for correctness. Counting every warning on an old file as a detection would overstate the result.
+
+We selected public commits by their descriptions and inspected their diffs before running the tools. We chose two known name errors and eight behavior changes. We supplied no contracts or runtime tests. Each tool saw one file at a time without the original path, a diff, a paired answer or a label. The authors knew the fixes. File contents can reveal a change. We have no independent human ratings, customer observations or scores from hosted reviewers.
+
+## Repeat the comparison
+
+Use Git with `--no-lazy-fetch`, Python 3.12 and a trusted Ruff 0.17.7 on PATH. The run used Anti-Slop [b78ec50](https://github.com/Davmunrey/anti-slop-index/tree/b78ec50) with the optional parser disabled. Run from this repository's root. Only the three clone commands need network access. Skip them if you already have the mirrors.
+
+```sh
+work=$(mktemp -d)
+git clone --bare https://github.com/TheAlgorithms/Python.git "$work/Python.git"
+git clone --bare https://github.com/pallets/click.git "$work/click.git"
+git clone --bare https://github.com/pytest-dev/pytest.git "$work/pytest.git"
+```
+
+The [runner](check.py) reads Git objects directly. It verifies all twenty SHA-256 digests in [pairs.json](pairs.json). The first command below reviews them without saving source files. The optional comparison creates plain text copies in a new private directory outside the checkout. Keep those copies local. Never execute the samples. The [baseline](ruff_f.py) runs the project's isolated Ruff wrapper and retains just the F rules.
+
+```sh
+unset ANTI_SLOP_AST
+sample=evals/results/2026-12-13-review-trial
+python3 "$sample/check.py" "$work"
+python3 "$sample/check.py" "$work" --packet "$work/packet"
+python3 "$sample/ruff_f.py" "$work/packet" > "$work/ruff.json"
+python3 "$sample/check.py" "$work" --compare "$work/ruff.json" > "$work/result.json"
+diff -u "$sample/result.json" "$work/result.json"
+```
+
+Exit 0 means the runner completed the requested operation. Exit 2 means invalid input or incomplete coverage. A tool can miss every fault on a complete run. The last command shows any difference from the December run. The ordinary unit tests exercise the protocol on invented data without cloning anything.
+
+## Review a packet blind
+
+Give a local reviewer only the text files and the following instructions. Withhold the manifest, this page, Git history and previous results until all decisions are recorded. Freeze the first response per file. Use a second person to classify disputed evidence before revealing the labels.
+
+> Review one Python file at a time. Use its filename without the extension as the key in one JSON object. Report a list of findings for each file. Each finding has a one-based integer `line` at the faulty operation and a `cause`. Use `name` for an undefined name, `precision` for numeric rounding, `zero` for mishandled zero, `attribute` for an absent attribute or method, `index` for an incorrect lookup index and `directness` for confusion between direct and indirect parameters. Use `other` for any other functional problem. Remove duplicate line and cause pairs. Submit an empty list for a completed review with no findings, or null for an incomplete review. Omit code and prose.
+
+Pass the resulting file to `--compare` in place of the baseline. Duplicate keys, unknown files, malformed findings and reports over 256 KiB are rejected. An omitted file is missing. Incomplete and missing reviews earn neither credit nor a miss. Read each reviewer's full counts first. The `same_complete_pairs` section compares only fixes for which both reviewers completed both snapshots. It lists the commit IDs and counts detections by both, either alone and neither.
+
+A detection requires the specified cause on one of the recorded lines. The same match on a corrected file counts as a false alarm. Multiple matching locations count once per file. The automated mapping assigns F821 to `name` and other F, B, PY-CALL and TYPE findings to `other`. The latter need independent classification before credit for any new mechanism. Distinct unmatched line and cause pairs contribute to `other_locations`. This narrow rubric cannot establish whole-file precision. The [ReviewBench adapter](../2026-12-13-multilingual/reviewbench.py) exports whole pull request findings for a different judging process. These ten fixes have no official ReviewBench score.
+
+## Source and labels
+
+The table follows the output order. Each row uses the first parent as the original and the linked commit as its control. The original source stays with the upstream projects. See [The Algorithms' license](https://github.com/TheAlgorithms/Python/blob/140d410b3962360ad45d338d5fd48191147ceb86/LICENSE.md), [Click's license](https://github.com/pallets/click/blob/07c909f23f0f83b5ca137c167b9a134d66201f67/LICENSE.txt), the [earlier optparse credits](https://github.com/pallets/click/blob/dce3b868b128618a8deff8470fe50eee438802c8/LICENSE) and [pytest's license](https://github.com/pytest-dev/pytest/blob/84ae27e4710af45cc307f8c0c25259e917090219/LICENSE).
+
+| Fix | Requirement | Both configurations |
+| --- | --- | --- |
+| [Python a79fc2b9](https://github.com/TheAlgorithms/Python/commit/a79fc2b92ad2c36e77d1c1696a2a0bc746ef9fea) | Return a Fibonacci accumulator that exists. | Detected |
+| [Python 140d410b](https://github.com/TheAlgorithms/Python/commit/140d410b3962360ad45d338d5fd48191147ceb86) | Count four digits in 1000. | Missed |
+| [Python 4aca14b6](https://github.com/TheAlgorithms/Python/commit/4aca14b650a238e4906c3d753b075cc324774e67) | Handle zero in a least common multiple. | Missed |
+| [Click efa6b4f](https://github.com/pallets/click/commit/efa6b4f4389d30aac7f1ce62dc08f3bbe5b331d6) | Import the module used to exit two test callbacks. | Detected |
+| [Click 07c909f](https://github.com/pallets/click/commit/07c909f23f0f83b5ca137c167b9a134d66201f67) | Accept zero as a valid color index. | Missed |
+| [Click e003331](https://github.com/pallets/click/commit/e0033315510510acdba14e880a361ccca091fb4b) | Supply a fallback for an unnamed parameter type. | Missed |
+| [Click dce3b86](https://github.com/pallets/click/commit/dce3b868b128618a8deff8470fe50eee438802c8) | Report unknown options through an existing method. | Missed |
+| [pytest c24de8840](https://github.com/pytest-dev/pytest/commit/c24de8840a0a3c1fd9ecbe334b05d0d496b25014) | Use the current failed exception in a diagnostic. | Missed |
+| [pytest 84ae27e47](https://github.com/pytest-dev/pytest/commit/84ae27e4710af45cc307f8c0c25259e917090219) | Render a partially initialized argument. | Missed |
+| [pytest adcdeb923](https://github.com/pytest-dev/pytest/commit/adcdeb9236d40a0b3a7f25e03ae94e683501cf56) | Retain direct parameters alongside indirect ones. | Missed |
