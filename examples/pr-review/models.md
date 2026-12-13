@@ -64,6 +64,28 @@ Use `--json` for the structured report. A successful response is marked `unverif
 
 Exit 0 means the preview or request completed. Exit 2 means invalid input, a failed request or an unusable answer. The client rejects incomplete responses, missing items, unexpected fields and tool requests. It does not retry or fall back to another provider. A provider may still bill an unsuccessful attempt.
 
+## Ask for defects with quoted code
+
+Add `--findings` to ask for defects in place of explanations. The model must name a line, a severity, a claim, a test and the code that shows the defect. The client keeps a finding only when that quote occurs in the new version of the selected file or hunk. It moves the finding to the line where the quote occurs, which may differ from the line the model gave. A quote that is missing or shorter than four characters is dropped and counted under `rejected`. An empty list is a valid answer.
+
+```sh
+slop-code advise --provider ollama --model "$LOCAL_MODEL" --findings --case order-12 --json src/order.ts
+slop-code advise --provider ollama --model "$LOCAL_MODEL" --findings --case order-12 --json src/order.ts \
+  --send PREVIEW_ID > model.json
+```
+
+A quote proves that the code exists. It does not prove the defect. Reproduce each finding with its test before you act on it.
+
+## Score a reviewer on known defects
+
+`slop-code bench` compares any reviewer with a list of known defects under the same rules. It reads the JSON from `--findings`, a JSON list of findings from another tool, or SARIF 2.1.0. A finding counts when its file and case match a defect and its lines fall within three lines of a labelled line. Each finding can count once.
+
+```sh
+slop-code bench truth.json model.json other-tool.sarif --markdown
+```
+
+The truth file lists defects as `{"defects": [{"id": "order-12", "case": "order-12", "file": "src/order.ts", "lines": [41]}]}`. The manifests of historical fixes in [the evals](../../evals/results/2026-12-13-projects/) also work. The table reports recall and strict precision with 95% intervals. Strict precision counts every finding that matches no known defect as wrong. Give `--labels` a file of maintainer verdicts to report adjudicated precision too. Use defects nobody read while building the reviewer, or the score measures memory.
+
 ## Limits and privacy
 
 - The CLI accepts up to eight selected UTF-8 source files, 32 KiB of combined source or patch text and 16 diff hunks. Both sides of a patch must fit the local diff limits. Large changes need separate selections. The client rejects the entire selection if a path fails a check.

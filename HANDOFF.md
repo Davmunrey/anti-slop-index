@@ -2,6 +2,22 @@
 
 Read [AGENTS.md](AGENTS.md) first. Help the reviewer identify a regression, explain the evidence and choose a test. Separate findings, suggestions and gaps in coverage. Never infer the author's intent from the patch.
 
+## Direction from 13 December 2026
+
+The owner wants the best open-source code reviewer, judged against Greptile, CodeRabbit and similar products. Read the checkpoint below with that goal in mind. On 48 historical fixes the scanner matched 2. On 11 Day.js fixes it matched 1, and that suggestion was written after reading the case. Published benchmarks on real pull requests report recall from about 40% to 57% for commercial reviewers ([Augment](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results), [CR-Bench](https://www.nutanix.com/blog/the-state-of-ai-report)). Those sets differ from ours, so the numbers are not comparable, but the gap is large. Rules written one case at a time will not close it.
+
+Work in this order.
+
+1. Measure before tuning. Score every change to detection with `slop-code bench`. Report recall and strict precision with their intervals, by language, for the development pairs and for the holdout. On 13 December several pull requests changed detection with no frozen score to judge them.
+2. Freeze a holdout. Collect at least 50 fresh fixes with a regression test from projects not yet in `evals/results`. Prefer fixes committed after the training cutoff of the models you test. Commit the manifest and its SHA-256 digest before the first run. Never put a holdout case in a prompt, a rule or an example. Prepare the public sets from [Qodo](https://qodo.ai/ai-code-review-benchmark/) and [Augment](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results) as a second score. Read their licenses before copying any data.
+3. Put a model in the loop. `slop-code advise --findings` asks a model for defects with quoted code. It keeps a finding only when the quote occurs in the new version. Run it on the 59 development pairs, then once on the holdout. Next, add the context the deterministic layer already finds: callers, retained tests and test history. Use the traces to filter the model's findings, not as a separate list of warnings. Keep providers out of the GitHub workflow for forks, and never give the model tools or secrets.
+4. Stop growing the rule set. Add a heuristic rule only when it raises holdout recall without lowering strict precision.
+5. Merge with a second reader. Follow rules 4 and 5 in [the merging rules](AGENTS.md#before-merging-a-pull-request).
+
+Targets for the next 90 days: 50% holdout recall at 65% strict precision, with at most five comments on a pull request.
+
+The first task is to make [the offline runner](evals/results/2026-12-13-projects/check.py) write every scanner location as bench findings, with one case per row. Then score the scanner on the 59 pairs with `slop-code bench`. That gives the baseline that every later change must beat. The Day.js task further down remains, as development data.
+
 ## Check what changed
 
 Use a full trusted clone of [Davmunrey/anti-slop-index](https://github.com/Davmunrey/anti-slop-index). Check for local work, [open PRs](https://github.com/Davmunrey/anti-slop-index/pulls), [Actions](https://github.com/Davmunrey/anti-slop-index/actions) and the [latest release](https://github.com/Davmunrey/anti-slop-index/releases/latest). Resume related work in progress first.
@@ -38,7 +54,7 @@ Treat 95% as a target. Freeze fresh inputs and expected outcomes before tuning. 
 
 The history fix also retrieved the expected tests for [BlockList](https://github.com/nodejs/node/commit/bc6e1ad8f9aa620bc20b8771509d1fcb26d7ee23) and [SQLite](https://github.com/nodejs/node/commit/f2b698f1cf7e03581e9a4a36e66424cecb153520) after previously returning none. These examples were selected after the change. Keep them out of the frozen score.
 
-## First task to try
+## A development task
 
 Reproduce the lost sibling setting in the [second Day.js pair](evals/results/2026-12-13-projects/dayjs.json). Inspect the [old assignment](https://github.com/iamkun/dayjs/blob/9d2b6a1ec744ad5db13afd4d701f93349135dfec/src/plugin/updateLocale/index.js#L8) and the [regression and array control](https://github.com/iamkun/dayjs/blob/99691c5f3bd1371d3b763d5f9dfaed9a1945a477/test/plugin/updateLocale.test.js#L72-L99) as data. Start with this local example and the tools below.
 
