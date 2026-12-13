@@ -43,3 +43,7 @@ The external data stays in its own checkout. See the [OctoPack license notes](ht
 The expanded checks still yielded five candidate findings and no candidates from advice alone. Python reference edits with signals rose from three to four. The extra suggestion in Python task 21 concerns a range that can be zero if the input numbers are all equal. Check the task's input contract before interpreting it. The comparison counts it against the reference and gives it no detection credit. The other five languages kept the same counts.
 
 Open [Review evidence](https://github.com/Davmunrey/anti-slop-index/actions/workflows/review-evidence.yml) for the latest per-language table. Its artifact contains an external report, the separate Python boundary report and a [catalog of public sources](../../../examples/maintenance/source-catalog.md). The workflow publishes no task bodies.
+
+## Repeating calls
+
+The five candidate findings remained unchanged. In Go task 76 the original repeats the arguments (2, 2). The correction progresses for that input. For (0, 2) the corrected function still calls itself with the same arguments. The scanner therefore reports a suggestion on each side and awards no credit. Whether zero is a valid input depends on the caller's contract.

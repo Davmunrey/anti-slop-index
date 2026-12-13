@@ -168,7 +168,7 @@ def _parallel(arg, names, bindings, checked):
         return False
     inputs = arg.args[1:] if arg.func.id == "map" else arg.args
     return (all(_known(seq, names) for seq in inputs)
-            and any(seq.id != checked for seq in inputs))
+            and any(seq.id not in checked for seq in inputs))
 
 
 def _selection(arg, names, bindings):
@@ -181,18 +181,32 @@ def _selection(arg, names, bindings):
     return False
 
 
-def _derived(value, names, bindings, imports, checked=None, iterators=()):
+def _materialized(value, names, checked):
+    """A filtered comprehension may be empty even over a nonempty split."""
+    if not isinstance(value, (ast.ListComp, ast.GeneratorExp)) or len(value.generators) != 1:
+        return False
+    loop = value.generators[0]
+    if loop.ifs:
+        return (_known(loop.iter, names) or _separated(loop.iter, names, {"split", "rsplit"})
+                or (isinstance(loop.iter, ast.Call) and isinstance(loop.iter.func, ast.Attribute)
+                    and loop.iter.func.attr in {"split", "rsplit", "splitlines"}
+                    and _known(loop.iter.func.value, names) and not loop.iter.args and not loop.iter.keywords))
+    return _known(loop.iter, names) and loop.iter.id not in checked
+
+
+def _derived(value, names, bindings, imports, checked, iterators):
     """After an emptiness check, require an operation that can discard every item."""
     if _endpoint(value) and _separated(value.value, names, {"partition", "rpartition"}):
         return True
     if (isinstance(value, ast.Subscript) and isinstance(value.slice, ast.Slice) and value.slice.step is None
             and (_known(value.value, names) or _separated(value.value, names, {"split", "rsplit"}))):
         start, end = value.slice.lower, value.slice.upper
-        return (_positive(start) or (isinstance(start, ast.BinOp) and isinstance(start.op, ast.Add)
-                                     and _known(start.left, names) and _positive(start.right))
+        return (_positive(start) or _known(start, checked.offsets)
+                or (isinstance(start, ast.BinOp) and isinstance(start.op, ast.Add) and _positive(start.right)
+                    and _known(start.left, checked.offsets or names))
                 or (isinstance(end, ast.UnaryOp) and isinstance(end.op, ast.USub) and _positive(end.operand)))
     if isinstance(value, ast.ListComp):
-        return _iterates(value, names) and (not checked or bool(value.generators[0].ifs))
+        return _materialized(value, names, checked)
     if not isinstance(value, ast.Call):
         return False
     func = value.func
@@ -212,17 +226,16 @@ def _derived(value, names, bindings, imports, checked=None, iterators=()):
     else:
         arg = None
     if arg is not None:
-        if _iterates(arg, names):
-            return not checked or bool(arg.generators[0].ifs)
-        return (_selection(arg, names, bindings) or _parallel(arg, names, bindings, checked)
-                or (not checked and (_known(arg, names) or _known(arg, iterators))))
+        return (_materialized(arg, names, checked) or _selection(arg, names, bindings)
+                or _parallel(arg, names, bindings, checked) or _known(arg, iterators)
+                or (_known(arg, names) and arg.id not in checked))
     if not isinstance(func, ast.Attribute):
         return False
     source = func.value
     if (isinstance(source, ast.Call) and not source.args and not source.keywords
             and isinstance(source.func, ast.Attribute) and source.func.attr in {"strip", "lstrip", "rstrip"}):
         source = source.func.value
-        checked = False  # Trimming can remove the last character.
+        checked = ()  # Trimming can remove the last character.
     if not isinstance(source, ast.Name) or source.id not in names:
         return False
     if func.attr in {"split", "rsplit"}:
@@ -238,7 +251,7 @@ def _derived(value, names, bindings, imports, checked=None, iterators=()):
                 or (isinstance(default, ast.Tuple) and not default.elts)
                 or (isinstance(default, ast.Constant) and default.value in ("", b"")))
     return not value.args and (func.attr in {"strip", "lstrip", "rstrip"} or
-                               (func.attr == "splitlines" and not checked))
+                               (func.attr == "splitlines" and source.id not in checked))
 
 
 def _iterates(value, names):
@@ -311,6 +324,8 @@ def _row_read(stmt, sources, bindings):
     else:
         return
     value = _unwrap(value)
+    if _key(value):
+        value = value.value
     if (isinstance(loop.iter, ast.Name) and isinstance(loop.target, ast.Name) and _endpoint(value)
             and isinstance(value.value, ast.Name) and value.value.id == loop.target.id
             and _rows(sources.get(loop.iter.id), bindings)):
@@ -348,8 +363,8 @@ def _append_loop(stmt, sources, outputs):
     return call.func.value.id
 
 
-def _mutates(stmt, sources, *, shrinking=False):
-    """Track reordering, deletion and simple loops that can consume every element."""
+def _mutation(stmt, sources):
+    """Return the changed name and whether the operation can shrink its collection."""
     loop = isinstance(stmt, ast.While)
     membership = isinstance(stmt, ast.If)
     if loop or membership:
@@ -365,85 +380,143 @@ def _mutates(stmt, sources, *, shrinking=False):
         if (isinstance(test, ast.Compare) and len(test.ops) == 1 and isinstance(test.ops[0], ast.In)
                 and _known(test.comparators[0], {name}) and method == "remove" and not call.keywords
                 and len(call.args) == 1 and isinstance(test.left, ast.Name) and _known(call.args[0], {test.left.id})):
-            return name
+            return name, True
         return
-    if (not loop and not shrinking and not call.args and method in {"sort", "reverse"}
+    if (not loop and not call.args and method in {"sort", "reverse"}
             and all(method == "sort" and kw.arg in {"key", "reverse"}
                     and isinstance(kw.value, (ast.Name, ast.Lambda, ast.Constant)) for kw in call.keywords)):
-        return name
+        return name, False
     if not loop and method == "clear" and not call.args and not call.keywords:
-        return name
-    if call.keywords or method != "pop" or (call.args and not (len(call.args) == 1 and _integer(call.args[0], 0))):
+        return name, True
+    if not _removal(call):
         return
     if loop and isinstance(test, ast.BoolOp) and isinstance(test.op, ast.And) and len(test.values) == 2:
         test, condition = test.values
         item = condition.left if isinstance(condition, ast.Compare) else _unwrap(condition)
+        if (isinstance(item, ast.Call) and isinstance(item.func, ast.Attribute) and item.func.attr == "get"
+                and len(item.args) == 1 and isinstance(item.args[0], ast.Constant) and not item.keywords):
+            item = item.func.value
         if not (_endpoint(item) and _known(item.value, {name})):
             return
     if not loop or _known(test, {name}):
-        return name
+        return name, True
 
 
-def _position_guard(stmt, sources):
-    """Rejecting a negative offset says nothing about the remaining length."""
-    if not (isinstance(stmt, ast.If) and not stmt.orelse and isinstance(stmt.body[0], (ast.Return, ast.Raise))):
+def _offset(value, offsets):
+    """A positive scale and a constant shift leave an index unbounded above."""
+    while isinstance(value, ast.BinOp):
+        if not (isinstance(value.op, (ast.Add, ast.Sub, ast.Mult)) and _positive(value.right)):
+            return False
+        value = value.left
+    return _known(value, offsets)
+
+
+class _Protection:
+    """Aliases share an identity. A destructive operation invalidates all its earlier guards."""
+
+    def __init__(self, names):
+        self.identity = {name: object() for name in names}
+        self.nonempty = set()
+        self.offsets = set()
+
+    def __contains__(self, name):
+        return self.identity.get(name) in self.nonempty
+
+    def guard(self, test, allow_len):
+        # Exiting on any empty input checks them all. A lower bound on
+        # an offset says nothing about whether a slice starts past the end.
+        tests = test.values if isinstance(test, ast.BoolOp) and isinstance(test.op, ast.Or) else (test,)
+        for term in tests:
+            seq = _empty(term, allow_len)
+            if _known(seq, self.identity):
+                self.nonempty.add(self.identity[seq.id])
+            elif (isinstance(term, ast.Compare) and _known(term.left, self.identity) and len(term.ops) == 1
+                  and isinstance(term.ops[0], (ast.Lt, ast.LtE))
+                  and (_integer(term.comparators[0], 0) or _positive(term.comparators[0]))):
+                self.offsets.add(term.left.id)
+            else:
+                return False
+        return True
+
+    def shrink(self, name):
+        self.nonempty.discard(self.identity[name])
+
+
+def _removal(call):
+    if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) and not call.keywords):
         return False
-    test = stmt.test
-    return (isinstance(test, ast.Compare) and _known(test.left, sources) and len(test.ops) == 1
-            and isinstance(test.ops[0], ast.Lt) and _integer(test.comparators[0], 0))
+    return ((call.func.attr == "popleft" and not call.args) or
+            (call.func.attr == "pop" and (not call.args or (len(call.args) == 1 and _integer(call.args[0], 0)))))
+
+
+def _deque(arg, imports):
+    annotation = arg.annotation
+    outer = annotation.value if isinstance(annotation, ast.Subscript) else annotation
+    return _producer(outer, imports) in {"collections.deque", "typing.Deque"}
+
+
+def _mutable(arg, call, imports):
+    """Accept only known mutable annotations. A mapping pop has a different contract."""
+    if _deque(arg, imports):
+        return not call.args
+    outer = arg.annotation.value if isinstance(arg.annotation, ast.Subscript) else arg.annotation
+    return call.func.attr == "pop" and _known(outer, {"list", "List", "bytearray", "MutableSequence"})
+
+
+def _returns(body, index, target):
+    """Limit ambiguous untyped pops to values consumed immediately by the caller."""
+    if index + 1 >= len(body) or not isinstance(body[index + 1], ast.Return):
+        return False
+    value = body[index + 1].value
+    if isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute):
+        value = value.func.value
+    return _known(value, {target})
+
+
+def _eager(value, bindings):
+    """Return a required endpoint inside a size, truth, numeric or bitwise expression."""
+    if (isinstance(value, ast.Call) and _known(value.func, {"len", "bool"})
+            and not bindings[value.func.id] and not bindings["*"] and len(value.args) == 1 and not value.keywords):
+        value = value.args[0]
+    if isinstance(value, ast.BinOp):
+        if _endpoint(value.left) and (_endpoint(value.right) or _positive(value.right)):
+            return value.left
+        if _positive(value.left) and _endpoint(value.right):
+            return value.right
+    elif _endpoint(value):
+        return value
 
 
 def _flow(body, arguments, fixed, bindings, imports):
     """Follow straight-line copies. A check on the input need not cover its filtered result."""
     # Preserve the input annotation through aliases. None marks a local producer.
     sources = {a.arg: a for a in arguments if a.arg not in fixed and a.arg not in {"self", "cls"}}
-    guarded = None
-    if (len(body) > 1 and _position_guard(body[0], sources)
-            and isinstance(body[1], (ast.Assign, ast.AnnAssign, ast.Return))):
-        candidate = body[1].value
-        if not (isinstance(candidate, ast.Subscript) and isinstance(candidate.slice, ast.Slice)
-                and isinstance(candidate.slice.lower, ast.BinOp)
-                and _known(candidate.slice.lower.left, {body[0].test.left.id})):
-            return
-        body = body[1:]
-    if (len(body) > 1 and isinstance(body[0], ast.If) and not body[0].orelse
-            and isinstance(body[0].body[0], (ast.Return, ast.Raise))):
-        guarded = _empty(body[0].test, not bindings["len"] and not bindings["*"])
-        if not _known(guarded, sources):
-            return
-        if _mutates(body[1], {guarded.id}, shrinking=True):
-            guarded = None  # The check predates a potential deletion.
-        elif isinstance(body[1], (ast.Assign, ast.AnnAssign, ast.Return)):
-            read = _unwrap(body[1].value)
-            candidate = read.value if _endpoint(read) else body[1].value
-            if (_endpoint(read) and _known(read.value, {guarded.id}) and _rows(sources[guarded.id], bindings)
-                    and isinstance(body[1], ast.Assign) and len(body[1].targets) == 1
-                    and isinstance(body[1].targets[0], ast.Name) and read is body[1].value):
-                # Checking the table guarantees a row, not a cell in that row.
-                del sources[guarded.id]
-                sources[body[1].targets[0].id] = None
-                guarded = None
-                body = body[1:]
-            elif not _derived(candidate, sources, bindings, imports, checked=guarded.id):
-                return
-        else:
-            return
-        body = body[1:]
+    checked = _Protection(sources)
     position = None
     outputs = set()
     iterators = set()
     for i, stmt in enumerate(body):
+        if (isinstance(stmt, ast.If) and not stmt.orelse
+                and isinstance(stmt.body[0], (ast.Return, ast.Raise))):
+            if not checked.guard(stmt.test, not bindings["len"] and not bindings["*"]):
+                return
+            continue
         row = _row_read(stmt, sources, bindings)
         if row:
             return row
-        if changed := _mutates(stmt, sources):
-            if sources[changed] is not None and not _sequence(sources[changed], bindings):
+        if mutation := _mutation(stmt, sources):
+            changed, shrinking = mutation
+            arg = sources[changed]
+            if arg is not None and not (_sequence(arg, bindings) or _deque(arg, imports)):
                 return
+            if shrinking:
+                checked.shrink(changed)
             sources[changed] = None
             position = None
             continue
         if output := _append_loop(stmt, sources, outputs):
             sources[output] = None
+            checked.identity[output] = object()
             outputs.remove(output)
             position = None
             continue
@@ -456,11 +529,38 @@ def _flow(body, arguments, fixed, bindings, imports):
         else:
             return
         value = stmt.test if isinstance(stmt, ast.While) else stmt.value
-        access = _unwrap(value)
+        outputs.discard(target)
+        if _removal(value) and _known(value.func.value, sources):
+            root = value.func.value.id
+            arg = sources[root]
+            if arg and arg.annotation and not _mutable(arg, value, imports):
+                return
+            if root not in checked:
+                if arg and not arg.annotation and target is not None and not _returns(body, i, target):
+                    return
+                return value
+            if target is None or target in sources:
+                return
+            checked.shrink(root)
+            checked.offsets.discard(target)
+            iterators.discard(target)
+            position = None
+            continue
+        eager = _eager(value, bindings)
+        access = eager or _unwrap(value)
         if isinstance(access, ast.Subscript) and isinstance(access.value, ast.Name) and access.value.id in sources:
             root, index = access.value.id, access.slice
             calculated = (isinstance(index, ast.Name) and position == (index.id, root))
-            if ((calculated or _fraction(index, bindings) == root)
+            if root in checked and _endpoint(access):
+                if target is not None and access is value and _rows(sources[root], bindings):
+                    sources[target] = None
+                    checked.identity[target] = object()
+                    checked.offsets.discard(target)
+                    iterators.discard(target)
+                    position = None
+                    continue
+                return
+            if (root not in checked and (calculated or _fraction(index, bindings) == root)
                     and (sources[root] is None or _sequence(sources[root], bindings))):
                 return access
         position = None
@@ -471,7 +571,7 @@ def _flow(body, arguments, fixed, bindings, imports):
             access = access.value
         if _endpoint(access) and not _separated(access.value, sources, {"partition", "rpartition"}):
             base = access.value
-            if _derived(base, sources, bindings, imports, iterators=iterators):
+            if _derived(base, sources, bindings, imports, checked, iterators):
                 return access
             if (_key(base) and isinstance(base.value, ast.Name) and base.value.id in sources
                     and (record or (target is None and access is value))
@@ -479,7 +579,9 @@ def _flow(body, arguments, fixed, bindings, imports):
                 return access
             if isinstance(base, ast.Name) and base.id in sources:
                 arg = sources[base.id]
-                if arg is None:
+                if base.id in checked:
+                    return
+                if arg is None or (eager and eager is not value and _sequence(arg, bindings)):
                     return access
                 consumed = False
                 if i + 1 < len(body) and isinstance(body[i + 1], ast.Return):
@@ -493,18 +595,24 @@ def _flow(body, arguments, fixed, bindings, imports):
             return
         if target is None:
             return
-        outputs.discard(target)
+        if target not in sources and isinstance(value, ast.BinOp) and _offset(value, checked.offsets):
+            checked.offsets.add(target)
+            iterators.discard(target)
+            continue
+        checked.offsets.discard(target)
         if (root := _fraction(value, bindings)) and root in sources and target not in sources:
             position = (target, root)
+        elif (_plain_call(value, "len", 1) and not bindings["len"] and not bindings["*"]
+              and _known(value.args[0], sources) and target not in sources):
+            pass  # Measuring a sequence does not establish that it has an element.
         elif isinstance(value, ast.Name) and value.id in sources:
             sources[target] = sources[value.id]
-        elif isinstance(value, ast.GeneratorExp) and _iterates(value, sources) and target not in sources:
+            checked.identity[target] = checked.identity[value.id]
+        elif isinstance(value, ast.GeneratorExp) and _materialized(value, sources, checked) and target not in sources:
             iterators.add(target)
             continue
-        elif _derived(value, sources, bindings, imports, iterators=iterators):
-            if guarded is not None:
-                del sources[guarded.id]
-                guarded = None
+        elif _derived(value, sources, bindings, imports, checked, iterators):
+            checked.identity[target] = object()
             sources[target] = None
         elif isinstance(value, ast.List) and not value.elts and target not in sources:
             outputs.add(target)
@@ -603,7 +711,7 @@ def _characters(body, params, seen, guarded, allow_len, nested=False):
 
 
 def inspect_first_item(tree):
-    """Yield the subscript, never the enclosing assignment or method call."""
+    """Yield the subscript or removal call that requires a nonempty sequence."""
     bindings = _bindings(tree)
     imports = _imports(tree, bindings)
     allow_len = not (bindings["len"] or bindings["*"])

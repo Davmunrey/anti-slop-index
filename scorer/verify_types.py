@@ -8,7 +8,7 @@ import warnings
 from collections import Counter
 from pathlib import PurePath
 
-from . import verify_ranges
+from . import verify_ranges, verify_recursion
 from .verify_calls import MAX_MODULE, _bindings
 
 # A finding names only a known type and a category, never the literal or source.
@@ -314,10 +314,12 @@ def _parsed(root, language, filename, guards):
             yield _issue(start.line + 1, start.column + 1, expected, actual, definition)
 
 
-def inspect_types(filename, source):
+def inspect_types(filename, source, *, suggestions=None):
     """Return a label and findings when a parser ran. This is not a full type check."""
     suffix = PurePath(filename).suffix.lower()
     language = _SUFFIX.get(suffix)
+    if suggestions is not None and suffix in (".js", ".jsx", ".mjs", ".cjs") and "function" in source:
+        language = "javascript"
     if len(source.encode("utf-8")) > MAX_MODULE:
         return None
     source = source.replace("\r\n", "\n").replace("\r", "\n")
@@ -337,6 +339,10 @@ def inspect_types(filename, source):
         guards = (language in verify_ranges.PARAMETERS
                   and not (language == "rust" and root.find(kind="use_wildcard"))
                   and not (language == "java" and r"\u" in source))
+        if suggestions is not None and (language != "java" or guards):
+            suggestions.extend(verify_recursion.parsed(root, language))
+        if language == "javascript":
+            return None  # Oxlint remains the authority for JS coverage.
         label = "Tree-sitter literal returns"
         if language == "php":
             label = "Tree-sitter integer guards"

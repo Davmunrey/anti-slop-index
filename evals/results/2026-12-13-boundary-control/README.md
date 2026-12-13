@@ -96,3 +96,18 @@ The [starting point](https://github.com/Davmunrey/anti-slop-index/commit/7f41bfb
 V5's first run used an intermediate local scanner. The starting point and the final scanner can be compared on the same inputs by using their respective scorer packages with the current measurement script. For V6 the final scanner matched 8 of 15 precision cases, 3 of 15 zero denominators and 8 of 15 empty sequences. It missed 26 originals. None of the three suggestions appeared on the 99 V5 and V6 corrections or the 54 new controls ([V5](controls-v5.json), [V6](controls-v6.json)). All reviews completed. The separate sets use different examples and levels of difficulty.
 
 Use the same generalization command above. Each match is a suggestion at a labeled line, not a verified failure. These synthetic tests cover three kinds of Python defect. Keep [external tasks](../2026-12-13-humanevalpack/) and actual project histories separate. Avoid treating any public set here as a fresh test on the next revision.
+
+## A seventh group
+
+A separate author prepared [45 pairs](blind-v7.json) and [30 controls](controls-v7.json) without the scanner, earlier cases or scores. We recorded the hashes before comparing [the starting revision](https://github.com/Davmunrey/anti-slop-index/commit/6856bb11228c7a66424a9b5efb20ee0bac27326c) with the expanded checks on the same examples. Only source strings go to the checker. A hit requires the expected suggestion on a labeled line.
+
+| V7 cause | Starting matches | First run | Missed | Corrections flagged |
+| --- | ---: | ---: | ---: | ---: |
+| Precision | 7 | 7 | 8 | 0 |
+| Zero denominator | 7 | 8 | 7 | 0 |
+| Empty sequence | 3 | 5 | 10 | 0 |
+| Total | 17 | 20 | 25 | 0 |
+
+Both versions warned about one valid control, an average of two bytes. We then required both operands to have established bounds before suppressing the warning for an exact binary division. The 30 controls were quiet on replay and the 20 matches stayed the same. Treat that control as a regression test from now on.
+
+The expanded checker matched 45 of 45 V6 examples after the team studied the misses. The 20 of 45 on V7 is the fresh measurement. None of these synthetic sets estimates how often a reviewer will find a production defect.

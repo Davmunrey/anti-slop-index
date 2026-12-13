@@ -47,3 +47,18 @@ The suggestions cover some first, last and calculated positions. They can also f
 [Repeat the measurements](../../evals/results/2026-12-13-boundary-control/#compare-the-next-revision-on-new-inputs) on both sides of each change. Keep warnings on corrected code separate from matches on the original.
 
 The precision check also considers binary floating point in conversions, fractional scales and integer decisions. The divisor check covers selected modulo operations, in-place changes, reductions and counts that can become zero after a guard. The index check follows more slices, removals, nested rows and filtered iterables. Each check can miss indirect effects or warn about an input your application forbids. Review the [results on fresh examples](../../evals/results/2026-12-13-boundary-control/#two-more-rounds-with-frozen-inputs).
+
+## Does the next step make progress?
+
+For a function that halves a count, try an input of one. If the function rounds up and only stops at zero, it can call itself with one indefinitely.
+
+```python
+def drain(count: int):
+    if count == 0:
+        return 0
+    return drain((count + 1) // 2)
+```
+
+`RECURSE001` proposes a small argument list that reaches the same direct call without changing its inputs. Check that the input belongs to the domain. The model tries nonnegative integers from zero to two, at most four parameters, and a small set of comparisons and arithmetic operations. It also checks simple Java, C#, Go, JavaScript and TypeScript declarations with the optional parser enabled. Java supports a single-element integer array. An unknown operation on the modeled path stops the check.
+
+`PY-PROGRESS001` looks for repeated integer state in small Python loops. It can miss longer cycles, indirect recursion, and loops that call helpers. Both suggestions are non-blocking. They never run the submitted code. See the [paired comparison](../../evals/results/2026-12-13-quixbugs/) for examples and misses.

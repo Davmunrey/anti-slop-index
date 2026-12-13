@@ -151,3 +151,108 @@ class PrecisionFlowTests(unittest.TestCase):
         for signature in ("x, /, amount=6, *, other=1.5", "x, /, y=1.5, *, amount", "x, /, y=1.5, *, amount=6"):
             self.assertEqual(len(sites(f"def f({signature}): return int(amount / 6)")), 1)
         self.assertEqual(sites("def f(x, /, y=1, *, amount=1.5): return int(amount / 6)"), [])
+
+
+class IntegerDecisionTests(unittest.TestCase):
+    def test_decisions_at_named_or_decimal_thresholds(self):
+        # The exact ratio is smaller than one half. Binary64 rounds it up.
+        n = 1 << 54
+        self.assertLess(2 * n, 2 * n + 1)
+        self.assertEqual(n / (2 * n + 1), 0.5)
+        head = "def keep(a: int, b: int, quota: int):\n    "
+        for comparison in ("a / b >= 0.5", "quota == a / b", "a / b != quota"):
+            self.assertEqual(sites(head + "return " + comparison), [(2, "a / b")])
+        self.assertEqual(sites(head + "q = a / b\n    if q < quota: return True"), [(2, "a / b")])
+        for expr in ("a / b >= 0.0", "a / b == True", "a / b < 1e500", "a // b > 0.5",
+                     "a / b > limit", "a / a >= 0.5", "a / b > threshold()"):
+            self.assertEqual(sites(head + "return " + expr), [], expr)
+        for arg in ("a", "b", "quota"):
+            src = head.replace(f"{arg}: int", f"{arg}: float") + "return a / b == quota"
+            self.assertEqual(sites(src), [])
+            self.assertEqual(sites(head + f"{arg} = convert()\n    return a / b == quota"), [])
+
+    def test_magnitude_is_checked_before_computing_a_power_or_shift(self):
+        src = "def bins(n: int):\n    block = SCALE\n    return int(n / block)"
+        for scale in ("10**6", "5**3", "2**53", "3 << 8", "1 << 53"):
+            self.assertEqual(sites(src.replace("SCALE", scale)), [(3, "n / block")])
+            direct = "def f(n: int): return round(n / (" + scale + "))"
+            self.assertEqual(sites(direct), [(1, "n / (" + scale + ")")])
+        for scale in ("1**7", "4**0", "2**54", "3**34", "10**600000000", "10**k", "10.0**6",
+                      "0 << 6", "2 << 53", "False << 3", "2 << 600000000", "2.0 << 8"):
+            self.assertEqual(sites(src.replace("SCALE", scale)), [], scale)
+
+    def test_returned_slice_position_and_formatted_count(self):
+        src = "def route(seq: int, labels):\n    slot = int(seq / 48)\n    return "
+        for expr in ("labels[slot]", "labels[slot % len(labels)]", "labels[:slot]",
+                     "labels[slot:slot + 1]", "f'{slot:04d}'", "f'{max(0, slot)}%'"):
+            self.assertEqual(sites(src + expr), [(2, "seq / 48")])
+            self.assertEqual(sites((src + expr).replace(" / ", " // ")), [])
+        for expr in ("labels[other]", "labels[:other]", "f'{seq / 48:.2f}'", "f'{other}'"):
+            self.assertEqual(sites(src + expr), [])
+        self.assertEqual(sites(src.replace("seq: int", "seq: float") + "labels[slot]"), [])
+
+    def test_mapped_integer_requires_a_stable_unfiltered_source(self):
+        head = "def normalize(samples: list[int], factor: int):\n    "
+        for expr in ("[round(n / factor) for n in samples]", "(int(n / factor) for n in samples)",
+                     "{int(n / factor) for n in samples}"):
+            self.assertEqual(sites(head + "return " + expr), [(2, "n / factor")])
+        self.assertEqual(sites(head + "return [int((v + 1) / 8) for v in samples]"), [(2, "(v + 1) / 8")])
+        src = head + "return [int(n / factor) for n in samples]"
+        for old, new in (("factor: int", "factor: float"), ("int]", "float]"), ("n /", "v /"),
+                         ("n /", "n //"), ("in samples", "in samples if n < 128"),
+                         ("in samples", "in unknown"), ("in samples", "in samples for k in more"),
+                         ("return", "factor = normalize(); return"), ("return", "samples = data; return"),
+                         ("return", "n = 1; return")):
+            self.assertEqual(sites(src.replace(old, new)), [], new)
+        self.assertEqual(sites("list = proxy\n" + src), [])
+
+    def test_ordering_key_needs_two_distinct_integer_fields(self):
+        # A rounded key can turn a strict ordering into a tie.
+        n = 1 << 54
+        self.assertEqual((3 * n + 1) / 3, n)
+        head = "def choose(rows: list[tuple[str, int, int]]):\n    return "
+        for fn in ("min", "max", "sorted"):
+            src = head + fn + "(rows, key=lambda x: x[1] / x[2])"
+            self.assertEqual(sites(src), [(2, "x[1] / x[2]")])
+            self.assertEqual(sites(src + "[0]"), [(2, "x[1] / x[2]")])
+            self.assertEqual(sites(f"{fn} = pick\n" + src), [])
+        for old, new in (("list[tuple[str, int, int]]", "list"), ("str, int", "str, float"),
+                         ("x[1]", "x[0]"), ("x[1]", "x[3]"), ("x[1]", "x[2]"), ("x[2]", "y[2]"),
+                         ("x[2]", "x[idx]"), ("x[2]", "x[True]"), (" / ", " // "),
+                         ("lambda x:", "lambda x, y:"), ("key=", "other="),
+                         ("return ", "rows = data; return ")):
+            self.assertEqual(sites(src.replace(old, new)), [], new)
+        self.assertEqual(sites("tuple = proxy\n" + src), [])
+
+    def test_external_accumulator_and_nonadjacent_stores_remain_unknown(self):
+        src = ("def ratio(values: list[int], carried):\n"
+               "    for x in values: carried += x / 10\n"
+               "    return int(carried)")
+        self.assertEqual(sites(src), [])
+        src = ("def decision(x: int, y: int, limit: int):\n"
+               "    ratio = x / y\n    other = step()\n    return ratio >= limit")
+        self.assertEqual(sites(src), [])
+
+    def test_exact_sum_requires_two_proven_bounds_and_a_binary_divisor(self):
+        src = ("def midpoint(low: int, high: int):\n"
+               "    if not (0 <= low <= 400 and 0 <= high <= 800): raise ValueError\n"
+               "    return int((low + high) / 4)")
+        for guard in ("0 <= low <= 400 and 0 <= high <= 800",
+                      "0 <= high <= 2**52 and 0 <= low <= (1 << 52)",
+                      "0 <= low < 9007199254740992 and 0 <= high <= 1",
+                      "0 <= low <= 400): return 0\n    if not (0 <= high < 800"):
+            code = src.replace("0 <= low <= 400 and 0 <= high <= 800", guard)
+            self.assertEqual(sites(code), [], guard)
+        for old, new in ((" and ", " or "), (" and 0 <= high <= 800", ""), ("high <= 800", "other <= 800"),
+                         ("0 <= low <= 400", "low <= 400"), ("raise ValueError", "pass"),
+                         ("<= 400", "<= 2**53"), ("<= 800", "<= 9007199254740993"),
+                         ("/ 4", "/ 3"), ("low + high", "low * high")):
+            self.assertEqual(len(sites(src.replace(old, new))), 1, new)
+        self.assertEqual(len(sites(src.replace(" and ", "): return 0\n    if not (").replace("/ 4", "/ 5"))), 1)
+
+    def test_later_guards_do_not_retroactively_protect_an_assignment(self):
+        src = ("def blend(a: int, b: int):\n"
+               "    candidate = int((a + b) / 2)\n"
+               "    if not (0 <= a <= 100 and 0 <= b <= 100): raise ValueError\n"
+               "    return candidate")
+        self.assertEqual(sites(src), [(2, "(a + b) / 2")])
