@@ -1,0 +1,50 @@
+name: Share a first review
+description: Tell us which step worked or where you got stuck. Invented examples only.
+title: "First review — "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This voluntary report is public. Omit company names, source files, screenshots, logs and keys.
+        [Report security issues privately](https://github.com/Davmunrey/anti-slop-index/security/advisories/new).
+  - type: dropdown
+    id: route
+    attributes:
+      label: What did you try?
+      options:
+        - Booking demo
+        - Local case replay
+        - Review on a pull request
+        - Team comparison
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: How far did you get?
+      options:
+        - Reproduced the bug and verified the correction unaided in five minutes
+        - Reproduced both with more time or help
+        - Reproduced only the bug
+        - Stopped before the first result
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: Which step was hardest?
+      description: Describe the expected and actual behavior in your own words. Include your OS or browser if relevant.
+    validations:
+      required: true
+  - type: dropdown
+    id: discovery
+    attributes:
+      label: Where did you first hear about this tool?
+      options:
+        - GitHub
+        - Hacker News
+        - Product Hunt
+        - DEV Community
+        - LinkedIn
+        - A colleague
+        - Elsewhere

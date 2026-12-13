@@ -9,49 +9,62 @@
 [![Latest release](https://img.shields.io/github/v/release/Davmunrey/anti-slop-index?style=flat-square&label=release&labelColor=6B7078&color=474C54)](https://github.com/Davmunrey/anti-slop-index/releases/latest)
 [![License: CC BY 4.0 for the content, Apache 2.0 for the code](https://img.shields.io/badge/license-CC%20BY%204.0%20%2B%20Apache%202.0-474C54?style=flat-square&labelColor=6B7078)](#license-and-credit)
 
-**Review the code your agent changed.** Compare two commits, check business rules against examples and trace a broken call back to its definition. Anti-Slop runs locally or on GitHub Actions. It is free and open source. No model key required.
+**Catch a change that breaks a business rule.** Anti-Slop Index reviews pull requests locally or in GitHub Actions. Give it an example and it shows which line changes the result. Free and open source. No model key required.
 
-[**Try the interactive code review**](https://davmunrey.github.io/anti-slop-index/#playground) · [Run the same check locally](examples/booking/)
+[**Try the booking demo**](https://davmunrey.github.io/anti-slop-index/#playground) · [Install PR reviews](examples/pr-review/) · [Wiki](https://github.com/Davmunrey/anti-slop-index/wiki) · [Browse the index](https://davmunrey.github.io/anti-slop-index/directory/#index)
 
-A ticketing change makes four held seats look available. Select **C4** and compare **Base** with **Change**. The proposed code accepts a second booking (201) where it should return a conflict (409). Choose **Apply fix**, then **Run checks** to see all four seat states. The demo uses predictions from the checker. It sends no booking requests.
+Seat **C4** is on hold. A one-line edit lets a second customer book it. Switch from **Base** to **Change** to see a conflict (`409`) turn into a booking (`201`). Select **Apply fix** and **Run checks** to test all four seat states.
 
 [![Code review of a held seat. The terminal shows an unexpected 201 and the map highlights four seats at risk.](assets/booking-review.png)](https://davmunrey.github.io/anti-slop-index/#playground)
 
-[Compare your own screenshots](https://davmunrey.github.io/anti-slop-index/reports/#screenshots) · [View a PR report](https://davmunrey.github.io/anti-slop-index/reports/) · [Open the team console](https://davmunrey.github.io/anti-slop-index/console/)
+## Quick start
 
-[Set up PR reviews](examples/pr-review/) · [Build a website](examples/project-guides/) · [Check a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Browse the index](https://davmunrey.github.io/anti-slop-index/directory/#index)
+Replay the [same case](examples/booking/) with Git, Node 18+ and Python 3.9+. Use the source checkout for the latest commands. The v0.13.1 packages predate case replay.
 
-[Compare two PRs](examples/pr-review/#compare-by-pr-number-in-github-actions) · [Use your own model or server](examples/pr-review/models.md) · [Review inside OpenCode](examples/opencode/)
+```sh
+git clone --depth 1 https://github.com/Davmunrey/anti-slop-index.git
+cd anti-slop-index
+node bin/anti-slop.cjs code cases --replay examples/booking/pair.json
+```
 
-[Explore known misses](examples/maintenance/) · [Daily advisories and bugs](https://github.com/Davmunrey/anti-slop-index/actions/workflows/maintenance.yml) · [Load tests](tests/performance.md) · [First contribution](CONTRIBUTING.md#pick-a-first-contribution)
+```text
+Local pair  matched  Business contracts only. No linters or sample code ran.
+Original LOGIC001 on line 4
+Correction no findings
+```
+
+The checker reproduced the wrong response and verified the fix for one input. The demo shows precomputed results. To send actual HTTP requests, run the [isolated Docker example](integrations/runtime/).
+
+[Try all 12 cases](examples/maintenance/#check-a-discount-in-memory) · [Tell us where you got stuck](https://github.com/Davmunrey/anti-slop-index/issues/new?template=first-review.yml)
+
+## What can I check?
+
+| Task | Start here |
+| --- | --- |
+| Review each push | [GitHub Actions](examples/pr-review/) or a [private GitHub App](examples/pr-review/github-app.md) |
+| Catch an off-by-one error | [Test a CRM export limit](examples/pr-review/conditional-pricing.md#check-a-crm-export-limit) and [preview a patch](examples/pr-review/repair/) |
+| Trace an edit across files | [Follow imports](examples/pr-review/impact.md) or [check a Python call](examples/pr-review/#check-a-call-across-files) |
+| Inspect a page or a report | [Compare two screenshots](https://davmunrey.github.io/anti-slop-index/reports/#screenshots) or [open a PR report](https://davmunrey.github.io/anti-slop-index/reports/) |
+| Choose between two fixes | [Compare two PRs](examples/pr-review/#compare-by-pr-number-in-github-actions) or [try the team console](https://davmunrey.github.io/anti-slop-index/console/) |
+| Check writing or guide an agent | [Review a draft](https://davmunrey.github.io/anti-slop-index/review/#blank), [brief an agent](#give-your-agent-a-brief) or [choose a skill](#use-the-skills) |
+
+**Where it misses.** In [ten historical Python fixes](evals/results/2026-12-13-review-trial/), the checker flagged two target bugs. Both involved undefined names. It missed eight. Run your own tests for runtime behavior, concurrent requests and business rules you have yet to specify.
+
+[Cloud test results](https://github.com/Davmunrey/anti-slop-index/actions/workflows/cloud-tests.yml) · [Reproduce the load tests](tests/cloud.md) · [Daily advisories](https://github.com/Davmunrey/anti-slop-index/actions/workflows/maintenance.yml) · [First contribution](CONTRIBUTING.md#pick-a-first-contribution)
 
 ## Review with your team
 
-[Compare two proposals in the console](https://davmunrey.github.io/anti-slop-index/console/). Inspect the failed example and record a decision. [Replay it locally or contribute your own case](examples/maintenance/#replay-a-business-rule).
-
-[Homebrew](examples/console/#install-with-homebrew) · [Download ZIP](https://github.com/Davmunrey/anti-slop-index/archive/refs/heads/main.zip) · [Run with Python](examples/console/) · [Docker Compose](examples/console/container.md) · [Host the viewer with CloudFormation](infra/amplify/)
-
-**For the new case checks and replays**, download the ZIP above and run this from the extracted folder with Python 3.9+. The Homebrew formula and [npx release](examples/console/#start-with-npx) still use v0.13.1, which lacks `cases --check` and `cases --replay`.
+[Try the console](https://davmunrey.github.io/anti-slop-index/console/). Compare two proposals, inspect the failed example and record a decision. To work with your own reports, start a local server from the checkout above.
 
 ```sh
 python3 -m scorer.console start
 ```
 
-Save the owner key and open [your local console](http://127.0.0.1:8787). Compare proposals, record decisions and track recurring findings. Give each team separate access keys and a retention period. The demo uses a sample history. Your server starts empty.
+Save the owner key and open [your local console](http://127.0.0.1:8787). Your server starts empty. Give each team separate access keys and a retention period.
 
-[Measure model usage with Trazum](examples/console/trazum.md) · [Repository trends](https://davmunrey.github.io/anti-slop-index/trends/) · [Star history](research/star-history/)
+[Install options](examples/console/) · [Docker Compose](examples/console/container.md) · [Host the viewer](infra/amplify/) · [Reuse team decisions](examples/console/memory.md) · [Model usage](examples/console/trazum.md)
 
 ## See a review
-
-From a source checkout with Node 18+ and Python 3.9+, check a broken discount and its correction in memory. This example needs no linter or model key.
-
-```sh
-node bin/anti-slop.cjs code cases --check --id discount-example
-```
-
-Look for `LOGIC001` on the addition and no finding on the subtraction. [Try all 12 pairs](examples/maintenance/#check-a-discount-in-memory) or [see the joint plan for checks, teams and contributors](evals/results/2026-12-13-review-roadmap/).
-
-A second example uses a shop with free shipping from €50. One deleted `=` adds €3.99 to an order of exactly €50. [Inspect the calculation](https://davmunrey.github.io/anti-slop-index/console/#shipping). [Try the three totals](https://davmunrey.github.io/anti-slop-index/#shipping-title) or [run the check and compare two revisions](examples/pr-review/#check-free-shipping).
 
 [Read the bot’s review](https://github.com/Davmunrey/anti-slop-index/pull/93#issuecomment-7662029122). The function accepts `discount_cents` but tries to subtract `discount`.
 
@@ -67,7 +80,7 @@ What if the name exists but the function now requires a keyword? [Try a broken c
 
 The [GitHub workflow](examples/pr-review/) reviews each push, including drafts and forks. Expand **File coverage** to see how it checked the code, configuration, docs and assets. It updates one comment on same-repository PRs. For a fork, open the Actions summary or request a comment with `/anti-slop review`. Your tests still decide whether the discount calculation is right.
 
-[Check the coverage of changed Python lines](examples/project-guides/#which-changed-lines-did-the-tests-miss) · [See the four errors the verifier missed](evals/results/2026-12-13-code-review/)
+[Choose a model](examples/pr-review/models.md) · [Review inside OpenCode](examples/opencode/) · [Check the coverage of changed Python lines](examples/project-guides/#which-changed-lines-did-the-tests-miss) · [See the four errors the verifier missed](evals/results/2026-12-13-code-review/)
 
 ## Give your agent a brief
 
