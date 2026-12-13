@@ -1,0 +1,60 @@
+name: Tool advisories and bug reports
+
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/maintenance.yml'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/review.yml'
+      - '.github/workflows/compare-prs.yml'
+      - 'scorer/advisories.py'
+      - 'scripts/bug_reports.py'
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Review public tool versions on OSV and GitHub
+        id: versions
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/maintenance"
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, os
+          from pathlib import Path
+          from scorer import advisories
+          result = advisories.report(True)
+          output = Path(os.environ["RUNNER_TEMP"]) / "maintenance"
+          (output / "advisories.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+          print("## Published advisories\n")
+          advisories._show(result)
+          raise SystemExit({"no_matches": 0, "review": 1, "incomplete": 2}[result["status"]])
+          PY
+      - name: Check recent public issue reports independently
+        if: always() && steps.versions.outcome != 'skipped'
+        run: |
+          set -euo pipefail
+          python3 scripts/bug_reports.py "$RUNNER_TEMP/maintenance" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep dated reports even if a source failed or a version needs review
+        if: always() && steps.versions.outcome != 'skipped'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maintenance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/maintenance/advisories.json
+            ${{ runner.temp }}/maintenance/bug-reports.json
+            ${{ runner.temp }}/maintenance/bug-reports.md
+          retention-days: 30
+          if-no-files-found: error

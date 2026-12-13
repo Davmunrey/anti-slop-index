@@ -12,6 +12,10 @@ A skill is a set of instructions that an agent follows on someone's machine. A h
 - The Python tools have no third-party runtime dependencies. The release process and optional checks use external tools. Review the revision of each Action and skill before installing it.
 - The index links to other projects. A listing records what the reviewer read. It does not certify third-party code.
 
+## Daily checks
+
+The [maintenance job](https://github.com/Davmunrey/anti-slop-index/actions/workflows/maintenance.yml) checks published advisories for the public Python and npm tool versions we test. It also collects recent issue links. Read the run date and any gaps in coverage. See the [scope, exit codes and response steps](examples/maintenance/). Report concerns about this project privately.
+
 ## Console and model review, December 13, 2026
 
 We tested the CLI, an isolated SQLite file and a loopback server. We used invented credentials and replies. The checks cover local behavior. We did not test a cloud account or an external provider.
