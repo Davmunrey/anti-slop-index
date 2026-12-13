@@ -10,6 +10,7 @@ kept only when their Git blob ID matches the frozen manifest.
     python3 -I run.py scanner OUT OUT/scanner.json
     python3 -I run.py model OUT OUT/model-1.json --model qwen3:8b --shard 1/8
     python3 -I run.py merge OUT/model.json OUT/model-*.json
+    python3 -I run.py check OUT/model.json --shards 8
     slop-code bench OUT/truth.json OUT/scanner.json OUT/model.json --markdown
 
 Upstream code is data. Nothing here runs it.
@@ -111,7 +112,8 @@ def chunks(text, limit=CHUNK_BYTES, overlap=OVERLAP):
         yield start + 1, "\n".join(lines[start:end]) + "\n"
         if end >= len(lines):
             return
-        start = max(end - overlap, start + 1)
+        # Share lines only when the chunk is long enough, so very long lines cannot stall progress.
+        start = end - overlap if end - start > 2 * overlap else end
 
 
 def shard(selected, folder, index, count):
@@ -126,7 +128,12 @@ def shard(selected, folder, index, count):
 
 
 def scanner(folder, out):
+    import importlib.util
+    import os
+
     from scorer import verify
+    if os.environ.get("ANTI_SLOP_AST") == "1" and importlib.util.find_spec("ast_grep_py") is None:
+        raise ValueError("ANTI_SLOP_AST is set but ast-grep-py is missing. Install the pinned version.")
     findings, skipped = [], 0
     for row in rows():
         data = read(folder, row)
@@ -152,7 +159,8 @@ def model(folder, out, args, request=ai_transport.request):
     index, count = (int(n) for n in args.shard.split("/"))
     selected = shard(rows(), folder, index, count)
     findings, seen = [], set()
-    stats = {"files": len(selected), "chunks": 0, "errors": 0, "rejected": 0, "seconds": 0.0,
+    stats = {"files": len(selected), "chunks": 0, "request_errors": 0, "invalid_answers": 0, "rejected": 0,
+             "seconds": 0.0,
              "prompt_tokens": 0, "completion_tokens": 0}
     for row in selected:
         text = read(folder, row).decode("utf-8", errors="replace")
@@ -165,12 +173,17 @@ def model(folder, out, args, request=ai_transport.request):
                 data["reasoning_effort"] = "none"
             usage = []
             began = time.monotonic()
+            kept, rejected = [], []
             try:
                 answer = request(route.url, advise._json(data).encode(), "", route.protocol, on_usage=usage.append)
-                kept, rejected = advise._findings(answer, [item], "", row["case"])
             except ValueError:
-                stats["errors"] += 1
-                kept, rejected = [], []
+                # The server failed or the answer was cut off. The report treats the run as incomplete.
+                stats["request_errors"] += 1
+            else:
+                try:
+                    kept, rejected = advise._findings(answer, [item], "", row["case"])
+                except ValueError:
+                    stats["invalid_answers"] += 1  # A malformed answer finds nothing, like a silent reviewer.
             stats["seconds"] += time.monotonic() - began
             stats["chunks"] += 1
             stats["rejected"] += len(rejected)
@@ -179,6 +192,8 @@ def model(folder, out, args, request=ai_transport.request):
                     stats["prompt_tokens"] += entry.get("prompt_tokens") or 0
                     stats["completion_tokens"] += entry.get("completion_tokens") or 0
             for finding in kept:
+                # Score one line, like the scanner, so a longer quote earns no extra tolerance.
+                finding["end_line"] = finding["line"]
                 key = (finding["case"], finding["file"], finding["line"])
                 if key not in seen:  # Overlapping chunks can report the same quote twice.
                     seen.add(key)
@@ -188,6 +203,19 @@ def model(folder, out, args, request=ai_transport.request):
     stats["seconds"] = round(stats["seconds"], 1)
     Path(out).write_text(json.dumps({"tool": f"{args.model} via {args.provider}", "findings": findings,
                                      "stats": stats}, indent=1))
+
+
+def check(path, shards, files):
+    """Refuse to present a partial run as a score."""
+    stats = json.loads(Path(path).read_text())["stats"]
+    problems = []
+    if shards != 8:
+        problems.append(f"{shards} of 8 shards")
+    if stats.get("files") != files:
+        problems.append(f'{stats.get("files")} of {files} files')
+    if stats.get("request_errors"):
+        problems.append(f'{stats["request_errors"]:g} failed requests')
+    return problems
 
 
 def merge(out, paths):
@@ -220,6 +248,9 @@ def main(argv=None):
     command.add_argument("--max-tokens", type=int, default=2048)
     command.add_argument("--json-mode", action="store_true", help="Ask the server for a JSON object.")
     command.add_argument("--no-think", action="store_true", help="Ask a reasoning model to answer directly.")
+    command = commands.add_parser("check")
+    command.add_argument("path")
+    command.add_argument("--shards", type=int, required=True)
     command = commands.add_parser("merge")
     command.add_argument("out")
     command.add_argument("paths", nargs="+")
@@ -232,6 +263,10 @@ def main(argv=None):
         scanner(args.folder, args.out)
     elif args.command == "model":
         model(args.folder, args.out, args)
+    elif args.command == "check":
+        problems = check(args.path, args.shards, len(rows()))
+        print("INCOMPLETE: " + ", ".join(problems) if problems else "Complete run.")
+        return 1 if problems else 0
     else:
         merge(args.out, args.paths)
     return 0

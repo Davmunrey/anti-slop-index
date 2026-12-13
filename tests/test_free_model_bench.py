@@ -6,7 +6,7 @@ import json
 import runpy
 import tempfile
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -64,6 +64,12 @@ class Inputs(unittest.TestCase):
 
     def test_empty_text_has_no_chunks(self):
         self.assertEqual(list(RUN["chunks"]("")), [])
+
+    def test_long_lines_advance_without_tiny_steps(self):
+        text = "".join(f"v{n} = '{'x' * 200}'\n" for n in range(1, 31))
+        parts = list(RUN["chunks"](text, limit=1000, overlap=5))
+        self.assertLessEqual(len(parts), 8)
+        self.assertEqual(parts[-1][0] + len(parts[-1][1].splitlines()) - 1, 30)
 
     def test_chunks_cover_every_line_with_overlap(self):
         text = "".join(f"line_{n} = {n}\n" for n in range(1, 401))
@@ -150,14 +156,23 @@ class Files(unittest.TestCase):
         data = json.loads(out.read_text())
         self.assertEqual(data["tool"], "qwen3:8b via ollama")
         self.assertEqual([(f["line"], f["case"]) for f in data["findings"]], [(2, self.row["case"])])
-        self.assertEqual((data["stats"]["rejected"], data["stats"]["errors"], data["stats"]["prompt_tokens"]),
+        self.assertEqual((data["stats"]["rejected"], data["stats"]["request_errors"], data["stats"]["prompt_tokens"]),
                          (1, 0, 10))
+        self.assertEqual(data["findings"][0]["end_line"], data["findings"][0]["line"])
         self.assertEqual(bodies[0]["response_format"], {"type": "json_object"})
         self.assertEqual(bodies[0]["reasoning_effort"], "none")
         self.assertIn('"first_line":1', bodies[0]["messages"][1]["content"])
         with redirect_stderr(progress):
             RUN["model"](self.folder, out, args, request=request)
-        self.assertEqual(json.loads(out.read_text())["stats"]["errors"], 1)
+        stats = json.loads(out.read_text())["stats"]
+        self.assertEqual((stats["request_errors"], stats["invalid_answers"]), (1, 0))
+        answers.append("not json")
+        with redirect_stderr(progress):
+            RUN["model"](self.folder, out, args, request=request)
+        stats = json.loads(out.read_text())["stats"]
+        self.assertEqual((stats["request_errors"], stats["invalid_answers"]), (0, 1))
+        self.assertEqual(RUN["check"](out, 8, 1), [])
+        self.assertEqual(RUN["check"](out, 7, 2), ["7 of 8 shards", "1 of 2 files"])
 
     def test_scanner_reviews_whole_files_without_labels(self):
         self.row = row(b"def ratio(a, b):\n    return a / b\n", "src/ratio.py")
@@ -221,6 +236,27 @@ class Files(unittest.TestCase):
         self.assertEqual(data["stats"], {"files": 2, "incomplete": 1})
         self.assertEqual([(f["line"], f["kind"], f["message"]) for f in data["findings"]],
                          [(2, "finding", "R1"), (1, "suggestion", "A1")])
+
+    def test_scanner_refuses_to_run_without_its_parser(self):
+        with mock.patch.dict("os.environ", {"ANTI_SLOP_AST": "1"}), \
+                mock.patch("importlib.util.find_spec", return_value=None), \
+                self.assertRaisesRegex(ValueError, "ast-grep-py"):
+            RUN["scanner"](self.folder, self.folder / "s.json")
+
+    def test_check_reports_failed_requests(self):
+        out = self.folder / "m.json"
+        out.write_text(json.dumps({"tool": "m", "findings": [], "stats": {"files": 59, "request_errors": 2}}))
+        self.assertEqual(RUN["check"](out, 8, 59), ["2 failed requests"])
+        module = RUN["main"].__globals__
+        self.addCleanup(module.__setitem__, "rows", module["rows"])
+        module["rows"] = lambda: [None] * 59
+        with redirect_stdout(io.StringIO()) as printed:
+            self.assertEqual(RUN["main"](["check", str(out), "--shards", "8"]), 1)
+        self.assertIn("INCOMPLETE: 2 failed requests", printed.getvalue())
+        out.write_text(json.dumps({"tool": "m", "findings": [], "stats": {"files": 59, "request_errors": 0}}))
+        with redirect_stdout(io.StringIO()) as printed:
+            self.assertEqual(RUN["main"](["check", str(out), "--shards", "8"]), 0)
+        self.assertIn("Complete run.", printed.getvalue())
 
     def test_command_line_routes_each_step(self):
         module = RUN["main"].__globals__

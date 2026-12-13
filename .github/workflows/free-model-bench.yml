@@ -86,7 +86,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -I -c 'import os, re, sys; sys.exit(not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}(:[a-z0-9._-]{1,63})?", os.environ["MODEL"]))'
-          export OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH=12288 OLLAMA_MODELS="$RUNNER_TEMP/models"
+          export OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_MODELS="$RUNNER_TEMP/models"
           nohup "$RUNNER_TEMP/ollama/bin/ollama" serve > "$RUNNER_TEMP/serve.log" 2>&1 &
           for _ in $(seq 30); do curl --silent --fail http://127.0.0.1:11434/api/version && break; sleep 1; done
           "$RUNNER_TEMP/ollama/bin/ollama" pull "$MODEL"
@@ -108,7 +108,7 @@ jobs:
 
   report:
     needs: [prepare, model]
-    if: always() && needs.prepare.result == 'success'
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -122,14 +122,15 @@ jobs:
         with:
           path: ${{ runner.temp }}/results
       - name: Score both reviewers with the same rules
-        env:
-          MODEL: ${{ inputs.model }}
         run: |
           set -euo pipefail
           results="$RUNNER_TEMP/results"
           shards=$(find "$results" -name 'model-*.json' -type f | sort)
-          echo "Model shards found: $(echo "$shards" | grep -c . || true) of 8" | tee -a "$GITHUB_STEP_SUMMARY"
+          count=$(echo "$shards" | grep -c . || true)
           python3 -I evals/results/2026-12-13-free-model/run.py merge "$results/model.json" $shards
+          complete=0
+          python3 -I evals/results/2026-12-13-free-model/run.py check "$results/model.json" --shards "$count" \
+            | tee -a "$GITHUB_STEP_SUMMARY" || complete=$?
           for tolerance in 0 3; do
             {
               echo
@@ -141,7 +142,10 @@ jobs:
           done
           python3 -I -c 'import json, sys; print("\nModel run:", json.load(open(sys.argv[1]))["stats"])' \
             "$results/model.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Keep the tables for diagnosis, but never let a partial run look like a score.
+          exit "$complete"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
         with:
           name: free-model-results
           path: ${{ runner.temp }}/results

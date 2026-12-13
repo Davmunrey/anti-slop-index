@@ -19,6 +19,8 @@ Targets for the next 90 days, with a free open-weight model: 50% holdout recall 
 
 The first task is to start the [Free model benchmark](.github/workflows/free-model-bench.yml) from the Actions tab once it is on the default branch. It scores the scanner and `qwen3:8b` on the 59 development pairs at no cost and writes both tables to the job summary. Record the result in [the study](evals/results/2026-12-13-free-model/), with the model digest and both tolerances. That gives the baseline that every later change must beat. Read the matched claims as well: the benchmark checks locations, not explanations. The Day.js task further down remains, as development data.
 
+An independent local run of the scanner on the 59 whole files found 3 defects with 1.1% strict precision. Of its 262 findings, 199 were `react(no-this-in-sfc)` on files that are not React components. Confirm this in the workflow run. If it holds, scope that rule to React files with a regression test and a control, and report the change in precision with `slop-code bench`.
+
 ## Check what changed
 
 Use a full trusted clone of [Davmunrey/anti-slop-index](https://github.com/Davmunrey/anti-slop-index). Check for local work, [open PRs](https://github.com/Davmunrey/anti-slop-index/pulls), [Actions](https://github.com/Davmunrey/anti-slop-index/actions) and the [latest release](https://github.com/Davmunrey/anti-slop-index/releases/latest). Resume related work in progress first.
