@@ -65,6 +65,11 @@ class DigestTests(unittest.TestCase):
             data = bugs.collect(NOW)
         self.assertFalse(data["incomplete"])
         self.assertEqual(len(data["reports"]), 5 * bugs.PER_SOURCE)
+        self.assertEqual(len(data["remaining"]), 5 * (bugs.PAGE - bugs.PER_SOURCE))
+        all_ids = {(r["repo"], r["number"]) for r in data["reports"] + data["remaining"]}
+        self.assertEqual(len(all_ids), 5 * bugs.PAGE)
+        self.assertIn("225 additional matches", bugs.markdown(data))
+        self.assertNotIn("unexpected result", json.dumps(data))
         for source in data["sources"]:
             self.assertEqual(source["status"], "sampled")
             self.assertEqual(source["examined"], bugs.PAGE)
@@ -130,3 +135,24 @@ class DigestTests(unittest.TestCase):
             with redirect_stderr(io.StringIO()) as stderr:
                 self.assertEqual(bugs.main([str(output / "bug-reports.md")]), 2)
             self.assertIn("Cannot write", stderr.getvalue())
+
+    def test_feature_overlap_precedes_signal_and_preserves_counterexamples(self):
+        ruff = page(issue(1, "panic in an unrelated E211 rule", RUFF),
+                    issue(2, "bug with F821", RUFF), issue(3, "formatter crash", RUFF),
+                    issue(4, "regression", RUFF))
+        browser = "microsoft/playwright"
+        oxc = "oxc-project/oxc"
+        ast = "ast-grep/ast-grep"
+        replies = [page(issue(1)), ruff,
+                   page(issue(1, "False positive: explicit-module-boundary-types", oxc),
+                        issue(2, "Oxlint regression", oxc)),
+                   page(issue(1, "Python bindings bug", ast)),
+                   page(issue(1, "Filechooser bug @private", browser), issue(2, "WebKit crash", browser),
+                        issue(3, "Regression in Chromium and Firefox", browser))]
+        with patch.object(bugs, "_fetch", side_effect=replies):
+            data = bugs.collect(NOW)
+        rows = data["reports"]
+        self.assertEqual([r["scope"] for r in rows], ["Project"] + ["Related"] * 5 + ["Unclear"] + ["Other setup"] * 4)
+        self.assertEqual([r["number"] for r in rows if r["repo"] == RUFF], [2, 4, 1, 3])
+        self.assertIn("E9, F, B and S", bugs.markdown(data))
+        self.assertNotIn("@private", json.dumps(data))
