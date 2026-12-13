@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: Apache-2.0
+// Test packaged assets against the real HTTP service and a fresh database.
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {spawn,execFileSync} = require('node:child_process');
+const {once} = require('node:events');
+const {chromium} = require('playwright-core');
+const root = fs.mkdtempSync(path.join(os.tmpdir(),'review-console-'));
+const env = {...process.env, ANTI_SLOP_DB:path.join(root,'teams.sqlite3')};
+const args = ['-m','scorer.console'];
+const init = name => execFileSync('python3',[...args,'init',name],{env,encoding:'utf8'}).trim();
+const example = 'examples/console/shipping.json';
+
+async function main() {
+  const keys = [init('Shop'),init('Other team')];
+  const server = spawn('python3',[...args,'serve','--port','0'],{env});
+  let browser;
+  try {
+    const [chunk] = await once(server.stderr,'data');
+    const url = chunk.toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
+    browser = await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
+    const p = await browser.newPage({viewport:{width:1280,height:840}});
+    p.setDefaultTimeout(5000);
+    const errors = [];
+    p.on('pageerror',err=>errors.push(err.message));
+    p.on('console',msg=>{ if (msg.type()==='error' && !msg.text().includes('401')) errors.push(msg.text()); });
+    p.on('dialog',d=>d.accept());
+    const click = name=>p.getByRole('button',{name,exact:true}).click();
+    const label = name=>p.getByLabel(name,{exact:true});
+    const see = value=>p.getByText(value,{exact:true}).first().waitFor();
+    const mobile = async () => {
+      await p.setViewportSize({width:350,height:775});
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    };
+    const snapshot = async name=>{
+      if (process.env.CONSOLE_SCREENSHOTS) await p.screenshot({path:path.join(process.env.CONSOLE_SCREENSHOTS,name+'.png'),fullPage:true});
+    };
+    const login = async key=>{
+      await p.fill('#token',key);
+      await click('Open console');
+    };
+    const clear = async()=>{
+      await click('Switch team');
+      await p.waitForSelector('#token');
+    };
+    await p.goto(url);
+    await login('invalid');
+    await p.waitForSelector('#error:visible');
+    await login(keys[0]);
+    await see('No reports yet');
+    const upload = async file=>{
+      await click('Import report');
+      await label('Repository').fill('store/checkout');
+      await label('Review label').fill('Review €50');
+      await p.setInputFiles('input[type=file]',file);
+      await click('Import JSON');
+    };
+    await upload(example);
+    await see('Report imported.');
+    await see('LOGIC001 · line 5');
+    await upload(example);
+    await see('Opened the existing review. No duplicate saved.');
+    await click('Prefer B');
+    await see('Team decision · Preferred B');
+    await click('Request changes');
+    await see('Team decision · Changes requested');
+    await click('Reopen');
+    await see('Team decision · Open');
+    await click('Settings');
+    await label('Finding threshold').fill('2');
+    await label('Keep reports for (days)').fill('60');
+    await label('Provider').selectOption('litellm');
+    await label('Model ID').fill('team-review');
+    await label('Advice language').selectOption('es');
+    await click('Save settings');
+    await see('Team settings saved.');
+    await click('Reviews');
+    await p.locator('summary').filter({hasText:'Preview model review'}).first().click();
+    assert.match(await p.locator('article').innerText(),/--provider litellm --model team-review --language es/);
+    await click('Access');
+    await label('Key label').fill('Observer');
+    await click('Create key');
+    await see('Observer');
+    const viewer = await p.inputValue('#new-key');
+    await click('Hide key');
+    await clear();
+    await login(viewer);
+    await see('LOGIC001 · line 5');
+    for (const name of ['Access','Delete','Accept','Import report']) {
+      assert.equal(await p.getByRole('button',{name,exact:true}).count(),0);
+    }
+    await click('Analytics');
+    await see('Median to decision');
+    await label('Period').selectOption('7');
+    await p.waitForSelector('.bars svg:nth-child(7):last-child');
+    const file = p.waitForEvent('download');
+    await click('Export JSON');
+    const exported = JSON.parse(fs.readFileSync(await (await file).path(),'utf8'));
+    assert.equal(exported.reviews.length,1);
+    assert.equal(exported.threshold,2);
+    assert(!JSON.stringify(exported).includes(viewer));
+    await mobile();
+    await clear();
+    await login(keys[1]);
+    await see('No reports yet');
+    await clear();
+    await login(keys[0]);
+    await click('Access');
+    await click('Revoke');
+    await see('Access revoked.');
+    await click('Reviews');
+    await click('Delete');
+    await see('No reports yet');
+    await clear();
+    await login(viewer);
+    await p.waitForSelector('#error:visible');
+    await p.setViewportSize({width:1280,height:840});
+    await p.goto(pathToFileURL(path.resolve('docs/console/index.html')).href);
+    await see('LOGIC001 · line 5');
+    assert.equal(await p.locator('input[type=password]').count(),0);
+    await snapshot('queue');
+    await click('Request changes');
+    await see('Team decision · Changes requested');
+    await click('Analytics');
+    await see('26 min');
+    await snapshot('analytics');
+    await mobile();
+    await click('Reviews');
+    await label('Search').fill('missing');
+    await click('Clear filters');
+    await see('LOGIC001 · line 5');
+    await mobile();
+    await snapshot('mobile');
+    await click('Settings');
+    await label('Finding threshold').fill('3');
+    await click('Save settings');
+    await see('Demo settings updated for this tab.');
+    assert.deepEqual(errors,[]);
+    console.log('Console browser checks passed.');
+  } finally {
+    server.kill();
+    if (browser) await browser.close();
+    fs.rmSync(root,{recursive:true,force:true});
+  }
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

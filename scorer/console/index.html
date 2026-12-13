@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Review console · Anti-Slop</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="console.css">
+<script defer src="console.js"></script>
+</head>
+<body>
+<header>
+<div class="wrap bar">
+<div class="brand"><img src="mark.svg" alt="" width="34" height="34">Anti-Slop <span>Review console</span></div>
+<div class="row"><strong id="team"></strong><span id="role"></span><button id="leave" hidden>Switch team</button></div>
+</div>
+</header>
+<main class="wrap">
+<noscript>Enable JavaScript to view the review console.</noscript>
+<!-- private login -->
+<section id="login" hidden>
+<h1>Open your team’s reviews</h1>
+<p>Use a console access key from your team owner. Model keys belong in your local environment.</p>
+<form id="signin" autocomplete="off">
+<label>Team access key<input id="token" type="password" autocomplete="off" spellcheck="false" maxlength="64" required></label>
+<button class="primary">Open console</button>
+</form>
+<p class="note">The key stays in this tab’s memory. Reload to sign out.</p>
+<details><summary>Setting up a team?</summary>
+<p>Run <code>slop-console init "Engineering"</code> on this server with the same database. Save the owner key it prints.</p></details>
+</section>
+<!-- end login -->
+<div id="session" hidden>
+<nav aria-label="Workspace">
+<button data-page="reviews">Reviews</button>
+<button data-page="analytics">Analytics</button>
+<button data-page="settings">Settings</button>
+<button data-page="access">Access</button>
+</nav>
+</div>
+<p role="alert" id="error" hidden></p>
+<p role="status" id="notice"></p>
+<div id="content"></div>
+</main>
+<footer class="wrap"><span>Anti-Slop Index · Free and open source</span>
+<a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/console/">Setup guide</a>
+<a href="https://github.com/Davmunrey/anti-slop-index/archive/refs/heads/main.zip">Download source ZIP</a></footer>
+</body>
+</html>
