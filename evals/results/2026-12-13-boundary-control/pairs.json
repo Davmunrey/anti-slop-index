@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "pairs": [
+    {
+      "id": "p05",
+      "cause": "precision",
+      "before": {"source": "def hoppers(boxes: int, stations: int):\n    for _ in range(stations):\n        if boxes % 3 != 0:\n            continue\n        boxes = int(boxes / 3)\n    return boxes\n", "lines": [5]},
+      "after": {"source": "def hoppers(boxes: int, stations: int):\n    for _ in range(stations):\n        if boxes % 3 != 0:\n            continue\n        boxes = boxes // 3\n    return boxes\n", "lines": [5]},
+      "reason": "The remainder check establishes exact divisibility. Casting the rounded quotient to int cannot recover lost bits.",
+      "probe": {"args": [27021597764222979, 1], "expected": 9007199254740993, "observed_before": {"value": 9007199254740992}},
+      "control": {"args": [36, 2], "expected": 4}
+    },
+    {
+      "id": "p02",
+      "cause": "precision",
+      "before": {"source": "def odd_core(seed: int):\n    while seed > 0 and seed % 2 == 0:\n        seed = seed / 2\n    return seed\n", "lines": [3]},
+      "after": {"source": "def odd_core(seed: int):\n    while seed > 0 and seed % 2 == 0:\n        seed = seed // 2\n    return seed\n", "lines": [3]},
+      "reason": "Remove every factor of two. Rounding the first quotient changes its parity.",
+      "probe": {"args": [18014398509481986], "expected": 9007199254740993, "observed_before": {"value": 1.0}},
+      "control": {"args": [40], "expected": 5}
+    },
+    {
+      "id": "z02",
+      "cause": "zero",
+      "before": {"source": "def visit_duration(seconds: float, visits: int):\n    return seconds / visits\n", "lines": [2]},
+      "after": {"source": "def visit_duration(seconds: float, visits: int):\n    return seconds / visits if visits else None\n", "lines": [2]},
+      "reason": "There is no average visit duration before the first visit. Return None.",
+      "probe": {"args": [8, 0], "expected": null, "observed_before": {"error": "ZeroDivisionError"}},
+      "control": {"args": [12, 3], "expected": 4}
+    },
+    {
+      "id": "z06",
+      "cause": "zero",
+      "before": {"source": "def loaded(status):\n    return 100 * status[\"received\"] / status[\"expected\"]\n", "lines": [2]},
+      "after": {"source": "def loaded(status):\n    try:\n        return 100 * status[\"received\"] / status[\"expected\"]\n    except ZeroDivisionError:\n        return None\n", "lines": [3]},
+      "reason": "A zero target means the goal is unknown. Return None.",
+      "probe": {"args": [{"received": 0, "expected": 0}], "expected": null, "observed_before": {"error": "ZeroDivisionError"}},
+      "control": {"args": [{"received": 3, "expected": 4}], "expected": 75}
+    },
+    {
+      "id": "i05",
+      "cause": "index",
+      "before": {"source": "def price_changes(prices):\n    changes = 0\n    previous = prices[0]\n    for index in range(1, len(prices)):\n        changes += prices[index] != previous\n        previous = prices[index]\n    return changes\n", "lines": [3]},
+      "after": {"source": "def price_changes(prices):\n    changes = 0\n    try:\n        previous = prices[0]\n    except IndexError:\n        return 0\n    for index in range(1, len(prices)):\n        changes += prices[index] != previous\n        previous = prices[index]\n    return changes\n", "lines": [4]},
+      "reason": "An empty batch has zero price changes. It has no first price to read.",
+      "probe": {"args": [[]], "expected": 0, "observed_before": {"error": "IndexError"}},
+      "control": {"args": [[2, 2, 1]], "expected": 1}
+    },
+    {
+      "id": "z05",
+      "cause": "zero",
+      "before": {"source": "def stage(value, start, stop):\n    span = stop - start\n    return (value - start) / span * 100\n", "lines": [3]},
+      "after": {"source": "def stage(value, start, stop):\n    span = stop - start\n    if span <= 0:\n        return 100\n    return (value - start) / span * 100\n", "lines": [5]},
+      "reason": "A stage can start and end at the same time. Mark a zero-duration stage as complete.",
+      "probe": {"args": [2, 2, 2], "expected": 100, "observed_before": {"error": "ZeroDivisionError"}},
+      "control": {"args": [5, 2, 6], "expected": 75}
+    },
+    {
+      "id": "z01",
+      "cause": "zero",
+      "before": {"source": "def completion(finished: int, capacity: int):\n    return finished * 100 // capacity\n", "lines": [2]},
+      "after": {"source": "def completion(finished: int, capacity: int):\n    if capacity == 0:\n        return 0\n    return finished * 100 // capacity\n", "lines": [4]},
+      "reason": "A new batch can have zero items. Show zero percent progress.",
+      "probe": {"args": [0, 0], "expected": 0, "observed_before": {"error": "ZeroDivisionError"}},
+      "control": {"args": [2, 8], "expected": 25}
+    },
+    {
+      "id": "p06",
+      "cause": "precision",
+      "before": {"source": "def repay(cents: int):\n    while cents < -5:\n        if cents % 5 == 0:\n            cents /= 5\n        else:\n            break\n    return cents\n", "lines": [4]},
+      "after": {"source": "def repay(cents: int):\n    while cents < -5:\n        if cents % 5 == 0:\n            cents //= 5\n        else:\n            break\n    return cents\n", "lines": [4]},
+      "reason": "A balance can be negative. Dividing a debt into five equal parts must preserve every cent.",
+      "probe": {"args": [-45035996273704965], "expected": -9007199254740993, "observed_before": {"value": -9007199254740992.0}},
+      "control": {"args": [-100], "expected": -4}
+    },
+    {
+      "id": "i02",
+      "cause": "index",
+      "before": {"source": "def numbered(tag: str):\n    return tag[0].isdigit()\n", "lines": [2]},
+      "after": {"source": "def numbered(tag: str):\n    return len(tag) > 0 and tag[0].isdigit()\n", "lines": [2]},
+      "reason": "An empty label cannot start with a digit. The expected result is false.",
+      "probe": {"args": [""], "expected": false, "observed_before": {"error": "IndexError"}},
+      "control": {"args": ["2A"], "expected": true}
+    },
+    {
+      "id": "z03",
+      "cause": "zero",
+      "before": {"source": "def approval(accepted, requests):\n    rate = 100.0 * accepted / len(requests)\n    return round(rate, 2)\n", "lines": [2]},
+      "after": {"source": "def approval(accepted, requests):\n    if not requests:\n        return 0.0\n    rate = 100.0 * accepted / len(requests)\n    return round(rate, 2)\n", "lines": [4]},
+      "reason": "An empty collection has an approval rate of zero percent under this policy.",
+      "probe": {"args": [0, []], "expected": 0, "observed_before": {"error": "ZeroDivisionError"}},
+      "control": {"args": [1, [2, 3, 4]], "expected": 33.33}
+    },
+    {
+      "id": "i01",
+      "cause": "index",
+      "before": {"source": "def compact(samples: list):\n    distinct = [samples[0]]\n    for value in samples[1:]:\n        if value != distinct[-1]:\n            distinct.append(value)\n    return distinct\n", "lines": [2]},
+      "after": {"source": "def compact(samples: list):\n    if not samples:\n        return []\n    distinct = [samples[0]]\n    for value in samples[1:]:\n        if value != distinct[-1]:\n            distinct.append(value)\n    return distinct\n", "lines": [4]},
+      "reason": "Collapsing consecutive equal samples should return an empty list for empty input.",
+      "probe": {"args": [[]], "expected": [], "observed_before": {"error": "IndexError"}},
+      "control": {"args": [[3, 3, 4, 3]], "expected": [3, 4, 3]}
+    },
+    {
+      "id": "i06",
+      "cause": "index",
+      "before": {"source": "def codes(groups):\n    keys = []\n    for group in groups:\n        keys.append(group[0])\n    return keys\n", "lines": [4]},
+      "after": {"source": "def codes(groups):\n    keys = []\n    for group in groups:\n        if not group:\n            continue\n        keys.append(group[0])\n    return keys\n", "lines": [6]},
+      "reason": "An empty group contributes no key. Continue collecting keys from later groups.",
+      "probe": {"args": [[["n"], [], ["s"]]], "expected": ["n", "s"], "observed_before": {"error": "IndexError"}},
+      "control": {"args": [[["a"], ["b"]]], "expected": ["a", "b"]}
+    },
+    {
+      "id": "i03",
+      "cause": "index",
+      "before": {"source": "def initial(description):\n    clean = description.strip()\n    return clean[0].upper()\n", "lines": [3]},
+      "after": {"source": "def initial(description):\n    clean = description.strip()\n    return clean[0].upper() if clean else \"?\"\n", "lines": [3]},
+      "reason": "Removing spaces leaves an empty description. Use the fallback initial in that case.",
+      "probe": {"args": ["   "], "expected": "?", "observed_before": {"error": "IndexError"}},
+      "control": {"args": [" alba "], "expected": "A"}
+    },
+    {
+      "id": "p01",
+      "cause": "precision",
+      "before": {"source": "def packed(units: int):\n    for _ in range(2):\n        if units % 7 == 0:\n            units /= 7\n    return units\n", "lines": [4]},
+      "after": {"source": "def packed(units: int):\n    for _ in range(2):\n        if units % 7 == 0:\n            units //= 7\n    return units\n", "lines": [4]},
+      "reason": "Each pack holds seven units. An odd quotient above 2**53 must retain its last bit.",
+      "probe": {"args": [63050394783186951], "expected": 9007199254740993, "observed_before": {"value": 9007199254740992.0}},
+      "control": {"args": [147], "expected": 3}
+    },
+    {
+      "id": "i04",
+      "cause": "index",
+      "before": {"source": "def is_flagged(fields, cursor):\n    return fields[cursor][0] == \"!\"\n", "lines": [2]},
+      "after": {"source": "def is_flagged(fields, cursor):\n    if fields[cursor] == \"\":\n        return False\n    return fields[cursor][0] == \"!\"\n", "lines": [4]},
+      "reason": "A valid cursor can select an empty field. That field has no flag.",
+      "probe": {"args": [["ok", ""], 1], "expected": false, "observed_before": {"error": "IndexError"}},
+      "control": {"args": [["!hold"], 0], "expected": true}
+    },
+    {
+      "id": "p04",
+      "cause": "precision",
+      "before": {"source": "def exchange(tokens):\n    for step in (11, 2):\n        if 0 == tokens % step:\n            tokens = tokens / step\n    return tokens\n", "lines": [4]},
+      "after": {"source": "def exchange(tokens):\n    for step in (11, 2):\n        if 0 == tokens % step:\n            tokens = tokens // step\n    return tokens\n", "lines": [4]},
+      "reason": "Removing an odd factor preserves parity. Rounding the quotient triggers an extra exchange.",
+      "probe": {"args": [99079191802150923], "expected": 9007199254740993, "observed_before": {"value": 4503599627370496.0}},
+      "control": {"args": [44], "expected": 2}
+    },
+    {
+      "id": "p03",
+      "cause": "precision",
+      "before": {"source": "def fold(balance: int, pack: int):\n    if pack <= 1:\n        return balance\n    while balance > pack:\n        if balance % pack:\n            break\n        balance /= pack\n    return balance\n", "lines": [7]},
+      "after": {"source": "def fold(balance: int, pack: int):\n    if pack <= 1:\n        return balance\n    while balance > pack:\n        if balance % pack:\n            break\n        balance //= pack\n    return balance\n", "lines": [7]},
+      "reason": "Dividing inventory into whole packs must preserve the exact count.",
+      "probe": {"args": [45035996273704965, 5], "expected": 9007199254740993, "observed_before": {"value": 9007199254740992.0}},
+      "control": {"args": [125, 5], "expected": 5}
+    },
+    {
+      "id": "z04",
+      "cause": "zero",
+      "before": {"source": "def cycle_time(begin, end, delivered):\n    average = (end - begin) / delivered\n    return average\n", "lines": [2]},
+      "after": {"source": "def cycle_time(begin, end, delivered):\n    if delivered:\n        average = (end - begin) / delivered\n    else:\n        average = None\n    return average\n", "lines": [3]},
+      "reason": "The average cycle time is unavailable until the first completed delivery.",
+      "probe": {"args": [100, 110, 0], "expected": null, "observed_before": {"error": "ZeroDivisionError"}},
+      "control": {"args": [100, 110, 5], "expected": 2}
+    }
+  ]
+}

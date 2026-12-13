@@ -58,7 +58,7 @@ Look for **Contract case 3**. It expects `shipsFree(5000, 5000)` to return `true
 
 For guides that use `slop-code generate-tests`, `slop-code graph` or other CLI commands, install the checkout with `python3 -m pip install .` in a virtual environment. You can also use `node bin/anti-slop.cjs code` in place of `slop-code`.
 
-**What the benchmark measures.** Across [20 historical Python fixes](evals/results/2026-12-13-review-trial/), Anti-Slop and Ruff F flagged the same four undefined names. The scoring method only recognizes that cause. The other 16 defects still need separate checks. [Check the latest replay](https://github.com/Davmunrey/anti-slop-index/actions/workflows/historical-review.yml) and run your own tests for behavior the examples leave out.
+**What the benchmark measures.** Across [20 historical Python fixes](evals/results/2026-12-13-review-trial/), Anti-Slop and Ruff F flagged the same four undefined names. That comparison only scores undefined names. The new [Python suggestions](examples/pr-review/python-boundaries.md) flagged 5 of 18 originals in a [separate synthetic test](evals/results/2026-12-13-boundary-control/) and none of their fixes. [Check the latest replay](https://github.com/Davmunrey/anti-slop-index/actions/workflows/historical-review.yml) and run your own tests for behavior the examples leave out.
 
 [Replay 12 business cases](examples/maintenance/#check-a-discount-in-memory) · [Cloud test results](https://github.com/Davmunrey/anti-slop-index/actions/workflows/cloud-tests.yml) · [Load tests](tests/cloud.md) · [Daily advisories](https://github.com/Davmunrey/anti-slop-index/actions/workflows/maintenance.yml)
 
