@@ -73,6 +73,12 @@ async function main() {
     }
     await see('Free shipping at €50');
     await see('LOGIC001 · line 5');
+    await see('Predicted results for €49.99 (case 2), €50 (case 3) and €50.01 (case 4).');
+    assert.deepEqual(await page.evaluate(() => example),sample());
+    const table = page.getByRole('table',{name:/Predicted results/});
+    const cells = () => table.locator('tbody tr').evaluateAll(rows =>
+      rows.map(row => Array.from(row.cells,cell => cell.textContent)));
+    assert.deepEqual(await cells(),[['2','Match','Match'],['3','Mismatch','Match'],['4','Match','Match']]);
     await fits();
     await snapshot('review');
     await page.setViewportSize({width:350,height:775});
@@ -80,11 +86,13 @@ async function main() {
     await snapshot('mobile');
     await button('Clear');
     await see('Open a comparison');
+    assert.equal(await page.locator('#examples').textContent(),'');
     await button('Open example');
     await see('Example report');
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'),button('Open report')]);
     await chooser.setFiles(path.join(root,'examples/console/shipping.json'));
     await see('Compare proposals');
+    await see('Predicted results for cases in the base revision of anti-slop.contracts.json.');
     await see('A comparison now excludes equality.');
     await page.fill('#search','missing');
     await see('No matches. Change the search or filter.');
@@ -102,6 +110,7 @@ async function main() {
       window.dispatchEvent(new DragEvent('drop',{dataTransfer:transfer}));
     },single);
     await see('Review changes');
+    assert.deepEqual(await cells(),[['2','Match'],['3','Mismatch'],['4','Match']]);
     assert.equal(await page.locator('.pane').count(),1);
     assert.equal(await page.inputValue('#search'),'');
     assert.equal(await page.inputValue('#file'),'');
@@ -133,8 +142,45 @@ async function main() {
     await see('1 path with unknown overlap');
     await see('No result available for this path.');
     await see('LOGIC001 · line 5');
+    assert.deepEqual((await cells())[1],['3','Mismatch','Not checked']);
     await fits();
     await snapshot('incomplete');
+    const paged = sample();
+    paged.status = paged.left.status = 'incomplete';
+    paged.limited = true;
+    paged.page = {number:2,count:2,size:1,total:513};
+    paged.left.unscanned = 512;
+    paged.left.context.base_examples = [{case:64,result:'unknown'},{case:3,result:'mismatch'}];
+    paged.left.context.error = 'Could not read one target.';
+    await page.setViewportSize({width:320,height:700});
+    await upload(paged);
+    await see('Check calls across pages using the same commit IDs.');
+    assert.match(await page.locator('#revision').innerText(),/Page 2 of 2/);
+    assert.deepEqual(await cells(),[['2','Not checked','Match'],['3','Mismatch','Match'],
+      ['4','Not checked','Match'],['64','Unknown','Not checked']]);
+    await fits();
+    await snapshot('paginated');
+    const old = sample().left;
+    delete old.context.base_examples;
+    await upload(old);
+    await see('Review changes');
+    assert.equal(await page.locator('#examples').textContent(),'');
+    assert(!/Page/.test(await page.locator('#revision').innerText()));
+    const changed = sample().left;
+    changed.files[0].findings[0].problem = 'Proposed example 3 returns the opposite Boolean result.';
+    changed.files[0].examples_checked = changed.context.examples = 4;
+    changed.context.base_examples[1].result = 'match';
+    await upload(changed);
+    await see('Proposed example 3 returns the opposite Boolean result.');
+    assert.deepEqual((await cells())[1],['3','Match']);
+    const many = sample().right;
+    many.context.examples = many.files[0].examples_checked = 64;
+    many.context.base_examples = Array.from({length:64},(_,i) => ({case:i+1,result:'match'}));
+    many.page = {number:1,count:1,size:1,total:1};
+    await upload(many);
+    await page.getByText('Base examples · 64',{exact:true}).click();
+    assert.equal((await cells()).length,64);
+    await fits();
     const limited = sample().right;
     limited.limited = limited.context.limited = true;
     limited.status = 'limited';
@@ -180,6 +226,7 @@ async function main() {
     await fits();
     const binary = sample().right;
     binary.context.examples = 0;
+    delete binary.context.base_examples;
     binary.status = 'incomplete';
     binary.limited = true;
     binary.incomplete_count = 1;
@@ -205,9 +252,24 @@ async function main() {
       await upload(value);
       await page.waitForSelector('#error:visible');
       assert.equal(await page.locator('.pane').count(),0);
+      assert.equal(await page.locator('#examples').textContent(),'');
       assert(!/private-file|sensitive-content/.test(await page.locator('body').textContent()));
     };
     for (const change of [
+      r => { r.left.base = 'c'.repeat(40); },
+      r => { r.right.context.base_examples[1].case = 2; },
+      r => { r.right.context.base_examples[1].case = 65; },
+      r => { r.right.context.base_examples[1].case = 0; },
+      r => { r.right.context.base_examples[1].result = 'sensitive-content'; },
+      r => { r.right.context.base_examples[1].result = 'mismatch'; },
+      r => { r.left.context.base_examples[1].result = 'match'; },
+      r => { r.right.context.base_examples[1].result = 'unknown'; },
+      r => { r.right.context.base_examples.push({case:1,result:'match'}); },
+      r => { r.right.context.base_examples[1].args = [1]; },
+      r => { r.page = {number:1,count:2,size:1,total:513}; },
+      r => { r.page = {number:2,count:2,size:1,total:513}; },
+      r => { r.page = {number:1,count:1,size:2,total:2}; },
+      r => { r.left.page = {number:1,count:1,size:1,total:1}; },
       r => { r.left.finding_count = 0; },
       r => { r.status = 'passed'; },
       r => { r.right.context.eligible = 15; },

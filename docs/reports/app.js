@@ -128,7 +128,7 @@ function file(item) {
 
 function context(c) {
   const keys = 'read eligible calls limited';
-  shape(c,keys + ' assertions examples removed_examples','error typescript unparsed sampled');
+  shape(c,keys + ' assertions examples removed_examples','error typescript unparsed sampled base_examples');
   if ('typescript' in c) shape(c.typescript,keys);
   for (const group of c.typescript ? [c,c.typescript] : [c]) {
     count(group.eligible,100000);
@@ -148,13 +148,56 @@ function context(c) {
   }
 }
 
+function checkExamples(data) {
+  const rows = data.context.base_examples;
+  if (rows === undefined) return;
+  list(rows,64);
+  const outcomes = new Map();
+  let checked = 0;
+  for (const row of rows) {
+    shape(row,'case result');
+    count(row.case,64,1);
+    requireValid(!outcomes.has(row.case) && ['match','mismatch','unknown'].includes(row.result));
+    if (row.result === 'unknown') requireValid(data.status === 'incomplete');
+    else checked++;
+    outcomes.set(row.case,row.result);
+  }
+  // Proposed examples can reuse base case numbers. They describe a different policy.
+  const failures = new Set();
+  for (const item of data.files) {
+    for (const issue of item.findings) {
+      if (issue.rule === 'LOGIC001' && issue.problem.startsWith('Base example ')) {
+        requireValid(outcomes.get(issue.case) === 'mismatch');
+        failures.add(issue.case);
+      }
+    }
+  }
+  requireValid(checked <= data.context.examples &&
+    rows.every(row => row.result !== 'mismatch' || failures.has(row.case)));
+}
+
+function checkPage(data,sides,shown) {
+  const page = data.page;
+  shape(page,'number count size total');
+  count(page.total,sides.length === 2 ? 300000 : 200000);
+  requireValid(page.count === Math.max(1,Math.ceil(page.total / 512)));
+  count(page.number,page.count,1);
+  requireValid(page.size === Math.min(512,page.total - (page.number - 1) * 512));
+  const omitted = page.total - page.size;
+  requireValid(!omitted || data.status === 'incomplete');
+  const unavailable = sides.some(s => s.error);
+  requireValid(shown <= page.size && (unavailable || shown === page.size));
+  for (const s of sides) if (!s.error) requireValid(s.unscanned <= omitted);
+  requireValid(unavailable || sides.reduce((n,s) => n + s.unscanned,0) >= omitted);
+}
+
 function partial(item) {
   return item && Boolean(item.level || item.calls_limited || item.duplicates_limited ||
     item.status === 'removed' || item.status === 'incomplete' || item.change.sections_omitted);
 }
 
 // Reconcile the counters with the actual review. Never trust a top-level pass flag.
-function side(data,base) {
+function side(data,base,single) {
   const keys = 'base head status limited files';
   oid(data.head);
   requireValid(data.base === base);
@@ -165,7 +208,7 @@ function side(data,base) {
     requireValid(data.status === 'incomplete' && data.limited === true && !data.files.length);
     return new Map();
   }
-  shape(data,keys + ' context unscanned removed incomplete_count finding_count');
+  shape(data,keys + ' context unscanned removed incomplete_count finding_count',single ? 'page' : '');
   const c = data.context;
   context(c);
   count(data.unscanned,200000 - data.files.length);
@@ -189,6 +232,7 @@ function side(data,base) {
   const status = missing || data.unscanned || c.error ? 'incomplete' : findings ? 'findings' :
     !items.size ? 'unchanged' : limited ? 'limited' : 'passed';
   requireValid(data.status === status);
+  checkExamples(data);
   return items;
 }
 
@@ -196,11 +240,11 @@ function validate(data) {
   oid(data.base);
   const pair = !('head' in data);
   const sides = pair ? [data.left,data.right] : [data];
-  const maps = sides.map(s => side(s,data.base));
+  const maps = sides.map(s => side(s,data.base,!pair));
   const names = new Set(maps.flatMap(m => [...m.keys()]));
   const labels = new Map();
   if (pair) {
-    shape(data,'base status limited identical_heads left right paths');
+    shape(data,'base status limited identical_heads left right paths','page');
     shape(data.paths,Object.keys(groups).join(' '));
     const same = data.left.head === data.right.head;
     requireValid(data.identical_heads === same && (!same || JSON.stringify(data.left) === JSON.stringify(data.right)));
@@ -226,6 +270,7 @@ function validate(data) {
       data.limited === (status === 'incomplete' || sides.some(s => s.limited)));
     if (same) { sides.pop(); maps.pop(); }
   }
+  if ('page' in data) checkPage(data,sides,names.size);
   const rows = [...names].map(name => {
     const items = maps.map(m => m.get(name));
     const findings = items.some(item => item?.findings.length);
@@ -298,6 +343,7 @@ function head(data,index) {
 function warnings() {
   const gaps = $('gaps');
   const messages = [];
+  if (model.data.page?.count > 1) messages.push('Check calls across pages using the same commit IDs.');
   model.sides.forEach((side,i) => {
     const parts = [];
     if (side.error) parts.push('revision unavailable');
@@ -318,6 +364,36 @@ function warnings() {
   if (messages.length) {
     add(gaps,'strong','Coverage gaps · Verify these changes manually');
     for (const message of messages) add(gaps,'p',message);
+  }
+}
+
+function showExamples(demo) {
+  const panel = $('examples');
+  const sides = model.sides.map(s => new Map((s.context?.base_examples || []).map(row => [row.case,row.result])));
+  const ids = [...new Set(sides.flatMap(s => [...s.keys()]))].sort((a,b) => a - b);
+  if (!ids.length) return;
+  panel.hidden = false;
+  panel.open = ids.length <= 6;
+  const failures = ids.filter(id => sides.some(s => s.get(id) === 'mismatch')).length;
+  add(panel,'summary','Base examples · ' + ids.length + (failures ? ' · ' + failures + ' with a mismatch' : ''));
+  const table = add(panel,'table');
+  add(table,'caption',demo ? 'Predicted results for €49.99 (case 2), €50 (case 3) and €50.01 (case 4).' :
+    'Predicted results for cases in the base revision of anti-slop.contracts.json.');
+  const header = add(add(table,'thead'),'tr');
+  add(header,'th','Case').scope = 'col';
+  sides.forEach((s,i) => {
+    add(header,'th',sides.length > 1 ? 'Proposal ' + letter(i) : 'Result').scope = 'col';
+  });
+  const body = add(table,'tbody');
+  const labels = {match:'Match',mismatch:'Mismatch',unknown:'Unknown'};
+  const styles = {match:'good',mismatch:'bad',unknown:'partial'};
+  for (const id of ids) {
+    const row = add(body,'tr');
+    add(row,'th',String(id)).scope = 'row';
+    for (const side of sides) {
+      const result = side.get(id);
+      add(row,'td',labels[result] || 'Not checked',styles[result] || 'muted');
+    }
   }
 }
 
@@ -445,7 +521,8 @@ function filter() {
 function clear() {
   generation++;
   model = results = null;
-  for (const id of ['detail','paths','heads','gaps','revision','error','count']) $(id).replaceChildren();
+  for (const id of ['detail','paths','heads','gaps','examples','revision','error','count']) $(id).replaceChildren();
+  $('examples').hidden = true;
   $('file').value = $('search').value = '';
   $('filter').value = 'all';
   $('review').hidden = $('error').hidden = $('clear').hidden = true;
@@ -460,6 +537,8 @@ function render(report,demo = false) {
   const pair = model.sides.length === 2;
   $('source').textContent = demo ? 'Example report' : 'Local report';
   $('revision').textContent = 'Base ' + model.data.base.slice(0,8);
+  const page = model.data.page;
+  if (page) $('revision').append(' · Page ' + page.number + ' of ' + page.count);
   $('title').textContent = demo ? 'Free shipping at €50' : pair ? 'Compare proposals' : 'Review changes';
   $('subtitle').textContent = demo ? 'Both proposals edit the shipping rule. Only A fails the example at exactly €50.' :
     model.data.identical_heads ? 'Identical revisions. Showing the review once.' :
@@ -471,6 +550,7 @@ function render(report,demo = false) {
   for (const option of $('filter').options) option.disabled = !pair && ['different','only'].includes(option.value);
   warnings();
   model.sides.forEach(head);
+  showExamples(demo);
   filter();
 }
 
@@ -539,7 +619,21 @@ const example = {
         "eligible": 1,
         "calls": 0,
         "limited": false
-      }
+      },
+      "base_examples": [
+        {
+          "case": 2,
+          "result": "match"
+        },
+        {
+          "case": 3,
+          "result": "mismatch"
+        },
+        {
+          "case": 4,
+          "result": "match"
+        }
+      ]
     },
     "files": [
       {
@@ -596,7 +690,21 @@ const example = {
         "eligible": 1,
         "calls": 0,
         "limited": false
-      }
+      },
+      "base_examples": [
+        {
+          "case": 2,
+          "result": "match"
+        },
+        {
+          "case": 3,
+          "result": "match"
+        },
+        {
+          "case": 4,
+          "result": "match"
+        }
+      ]
     },
     "files": [
       {
