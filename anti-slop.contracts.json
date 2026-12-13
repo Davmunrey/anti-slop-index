@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "file": "examples/pr-review/checkout/pricing.py",
+      "function": "total",
+      "args": [1000],
+      "kwargs": {"discount": 150},
+      "expected": 850
+    },
+    {
+      "file": "examples/pr-review/checkout/shipping.ts",
+      "function": "shipsFree",
+      "args": [4999, 5000],
+      "expected": false
+    },
+    {
+      "file": "examples/pr-review/checkout/shipping.ts",
+      "function": "shipsFree",
+      "args": [5000, 5000],
+      "expected": true
+    }
+  ]
+}

@@ -122,6 +122,7 @@ class PythonCalls:
         self.remaining = MAX_REVIEW
         self.files = {}
         self.changes = {}
+        self.context_unparsed = []
 
     def _parse(self, filename, data):
         if not filename.endswith(".py") or len(data) > min(MAX_MODULE, self.remaining):
@@ -167,9 +168,11 @@ class PythonCalls:
 
         return resolve
 
-    def finish(self, reports):
-        """Resolve only unambiguous module paths. Preserve existing checker failures."""
-        self._forward(reports, self._resolver(self.files), self.files)
+    def finish(self, reports, *, inventory=()):
+        """Resolve changed pairs against every known module name, including unreadable rivals."""
+        names = {path for path in inventory if path.endswith(".py")}
+        names.update(r["file"] for r in reports if r["file"].endswith(".py") and r["status"] != "removed")
+        self._forward(reports, self._resolver(names | self.files.keys()), self.files)
 
     def _forward(self, reports, resolve, targets):
         checked = 0
@@ -207,6 +210,7 @@ class PythonCalls:
                 continue
             before = self._parse(path, data)
             if before is None:
+                self.context_unparsed.append(path)
                 continue
             for name, (sig, line) in self.files[path][0].items():
                 if name in before[0] and before[0][name][0] != sig:
@@ -221,6 +225,8 @@ class PythonCalls:
                 parsed = self._parse(path, data)
                 if parsed is not None:
                     neighbors[path] = parsed
+                else:
+                    self.context_unparsed.append(path)
         checked = self._forward(reports, resolve, neighbors)
         for caller, (_, calls) in neighbors.items():
             for call in calls:

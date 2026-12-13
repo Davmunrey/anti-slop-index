@@ -3,9 +3,10 @@
 """Compare literal returns with explicit primitive declarations, without loading a project."""
 import ast
 import os
-from pathlib import PurePath
 import re
 import warnings
+from collections import Counter
+from pathlib import PurePath
 
 from .verify_calls import MAX_MODULE, _bindings
 
@@ -13,13 +14,23 @@ from .verify_calls import MAX_MODULE, _bindings
 _NUMBER, _TEXT, _BOOL, _BYTES = "a number", "a string", "a boolean", "bytes"
 
 
-def _issue(line, column, expected, actual):
-    return dict(rule="TYPE001", line=line, column=column, reference=None,
-                problem=f"The function declares a return type of {expected} but returns {actual} here.",
-                fix=f"Return a value of type {expected}. If the contract changed, update the declaration and callers.")
+def _issue(line, column, expected, actual, definition):
+    effect = f"this call produces {actual}" if definition else f"returns {actual} here"
+    result = {
+        "rule": "TYPE001", "line": line, "column": column, "reference": None,
+        "problem": f"The function declares a return type of {expected} but {effect}.",
+        "fix": f"Return a value of type {expected}. If the contract changed, update the declaration and callers.",
+    }
+    if definition:
+        result["definition"] = definition
+    return result
 
 
 _PYTHON = {"int": _NUMBER, "float": _NUMBER, "complex": _NUMBER, "str": _TEXT, "bool": _BOOL, "bytes": _BYTES}
+
+
+def _python_body(fn):
+    return fn.body[1:] if ast.get_docstring(fn, clean=False) is not None else fn.body
 
 
 def _remember_return(body, inferred):
@@ -32,16 +43,36 @@ def _remember_return(body, inferred):
             and isinstance(result, ast.Return) and isinstance(result.value, ast.Name)
             and result.value.id == binding.targets[0].id):
         # Key on the exact expression. The same spelling in another scope cannot match.
-        inferred[result.value] = binding.value
+        inferred[result.value] = binding.value, None
 
 
-def _python(source):
+def _python_helpers(tree, bindings, filename):
+    """Match one call to a plain top-level helper whose entire body returns a literal."""
+    helpers, calls = {}, {}
+    for fn in tree.body:
+        if isinstance(fn, (ast.Import, ast.ImportFrom)) or isinstance(fn, ast.Expr) and isinstance(fn.value, ast.Constant):
+            continue
+        if not isinstance(fn, ast.FunctionDef):
+            return {}  # Global state or a dynamic binding could alter the lookup.
+        body = _python_body(fn)
+        if (fn.decorator_list or bindings[fn.name] != 1 or any(ast.iter_child_nodes(fn.args))
+                or getattr(fn, "type_params", ()) or len(body) != 1 or not isinstance(body[0], ast.Return)):
+            continue
+        expr = body[0].value
+        if isinstance(expr, ast.Constant) and fn.returns is None:
+            helpers[fn.name] = expr, {"file": filename, "line": fn.lineno}
+        elif isinstance(expr, ast.Call) and isinstance(expr.func, ast.Name) and not expr.args and not expr.keywords:
+            calls[expr] = expr.func.id
+    return {expr: helpers[name] for expr, name in calls.items() if name in helpers}
+
+
+def _python(source, filename):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         tree = ast.parse(source)
     bindings = _bindings(tree)
     lines = source.split("\n")
-    inferred = {}
+    inferred = _python_helpers(tree, bindings, filename)
     stack = [(tree, None)]
     while stack:
         node, expected = stack.pop()
@@ -52,17 +83,17 @@ def _python(source):
                     or getattr(node, "type_params", ())):
                 expected = None
             else:
-                _remember_return(node.body, inferred)
+                _remember_return(_python_body(node), inferred)
         if expected and isinstance(node, ast.Return):
             value = node.value
-            literal = inferred.get(value, value)
+            literal, definition = inferred.get(value, (value, None))
             if not isinstance(literal, ast.Constant):
                 continue
             actual = _PYTHON.get(type(literal.value).__name__)
             # bool is assignable to int and its wider numeric types in Python.
             if actual and actual != _PYTHON[expected] and not (actual == _BOOL and _PYTHON[expected] == _NUMBER):
                 prefix = lines[value.lineno - 1].encode("utf-8")[:value.col_offset]
-                yield _issue(value.lineno, len(prefix.decode("utf-8")) + 1, expected, actual)
+                yield _issue(value.lineno, len(prefix.decode("utf-8")) + 1, expected, actual, definition)
         stack.extend((child, expected) for child in reversed(list(ast.iter_child_nodes(node))))
 
 
@@ -155,7 +186,87 @@ def _values(body, language):
                 yield literal, _KIND[literal.kind()]
 
 
-def _parsed(root, language):
+def _simple_signature(fn, language):
+    """Accept bare declarations. Implicit conversions and async wrappers can alter the result."""
+    if language == "cpp":
+        decl = fn.field("declarator")
+        if not decl or decl.kind() != "function_declarator" or len(decl.named_children()) != 2:
+            return None
+        name, params = decl.field("declarator"), decl.field("parameters")
+        inferred = fn.field("type") and fn.field("type").text() == "auto"
+    else:
+        if fn.field("type_parameters") or any(c.kind() == "async" for c in fn.children()):
+            return None
+        name, params = fn.field("name"), fn.field("parameters")
+        inferred = not fn.field("return_type")
+    if name and name.kind() == "identifier" and params and not params.named_children():
+        return name.text(), inferred
+
+
+def _single_return(fn):
+    body = fn.field("body")
+    statements = [c for c in body.named_children() if c.kind() != "comment"] if body else []
+    if len(statements) == 1 and statements[0].kind() == "return_statement":
+        return _unwrap(statements[0])
+
+
+def _lambda_result(node):
+    """Follow a lambda only for [] or []() with no declared return conversion."""
+    captures, decl = node.field("captures"), node.field("declarator")
+    if not captures or captures.named_children() or node.field("template_parameters"):
+        return None
+    if decl:
+        params = decl.field("parameters")
+        if not params or params.named_children() or len(decl.named_children()) != 1:
+            return None
+    return _single_return(node)
+
+
+def _nullary_target(call):
+    args = call.field("arguments")
+    if args and not args.named_children():
+        return call.field("function")
+
+
+def _parsed_helpers(root, language, filename):
+    if language not in ("typescript", "tsx", "cpp"):
+        return {}
+    kind = "function_definition" if language == "cpp" else "function_declaration"
+    helpers, calls = {}, {}
+    for fn in root.named_children():
+        if fn.kind() == "comment":
+            continue
+        if fn.kind() == "export_statement":
+            fn = fn.field("declaration")
+        if not fn or fn.kind() != kind:
+            return {}  # Avoid namespace lookups, imports and module-level side effects.
+        signature = _simple_signature(fn, language)
+        result = _single_return(fn)
+        if not signature or not result:
+            continue
+        name, inferred = signature
+        if result.kind() == "call_expression":
+            target = _nullary_target(result)
+            factory = language == "cpp" and target and target.kind() == "call_expression"
+            if factory:
+                target = _nullary_target(target)
+            if target and target.kind() == "identifier":
+                calls[fn] = (target.text(), factory), result
+        elif inferred:
+            factory = language == "cpp" and result.kind() == "lambda_expression"
+            literal = _lambda_result(result) if factory else result
+            if literal and literal.kind() in _KIND:
+                definition = {"file": filename, "line": fn.range().start.line + 1}
+                helpers[name, factory] = _KIND[literal.kind()], definition
+    # Account for the definition and every direct call. Any other use could shadow or rebind it.
+    counts = Counter(node.text() for node in root.find_all(any=[{"kind": "identifier"}]))
+    counts.subtract(key[0] for key, _ in calls.values())
+    return {fn: (value, *helpers[key]) for fn, (key, value) in calls.items()
+            if key in helpers and counts[key[0]] == 1}
+
+
+def _parsed(root, language, filename):
+    helpers = _parsed_helpers(root, language, filename)
     functions, field, numbers, strings, booleans = _SIGNATURE[language]
     types = {name: _NUMBER for name in numbers.split()}
     if strings:
@@ -181,14 +292,20 @@ def _parsed(root, language):
         expected = annotation.text().removeprefix(":").strip()
         if expected not in types:
             continue
-        for value, actual in _values(body, language):
+        if function in helpers:
+            call, category, definition = helpers[function]
+            values = ((call, category),)
+        else:
+            definition = None
+            values = _values(body, language)
+        for value, actual in values:
             # C and C++ allow implicit scalar conversions. Go can shadow true and false.
             if actual == types[expected] or (language in ("c", "cpp") and actual != _TEXT):
                 continue
             if language == "go" and actual == _BOOL:
                 continue
             start = value.range().start
-            yield _issue(start.line + 1, start.column + 1, expected, actual)
+            yield _issue(start.line + 1, start.column + 1, expected, actual, definition)
 
 
 def inspect_types(filename, source):
@@ -200,7 +317,7 @@ def inspect_types(filename, source):
     source = source.replace("\r\n", "\n").replace("\r", "\n")
     try:
         if suffix == ".py":
-            return "Python literal returns", list(_python(source))
+            return "Python literal returns", list(_python(source, str(filename)))
         if not language or os.environ.get("ANTI_SLOP_AST") != "1":
             return None
         if language in ("c", "cpp", "csharp") and re.search(r"(?m)^[ \t]*#[ \t]*(?:if|define|undef)", source):
@@ -209,6 +326,6 @@ def inspect_types(filename, source):
         root = SgRoot(source, language).root()
         if root.find(kind="ERROR"):
             return None
-        return "Tree-sitter literal returns", list(_parsed(root, language))
+        return "Tree-sitter literal returns", list(_parsed(root, language, str(filename)))
     except (ImportError, OSError, SyntaxError, ValueError, RecursionError, OverflowError):
         return None

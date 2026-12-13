@@ -239,13 +239,14 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
                     "changed" if issue["line"] in lines else "context")
         files.append(report)
 
-    calls.finish(files)
     result = {"sha": sha, "files": files, "removed": removed, "unscanned": count - len(files)}
     if base:
         from .pr_context import run
         result["base"] = base
         result["context"] = run(get, read_many, sha, base, deadline, files, calls)
         _scope_context(files, patches)
+    else:
+        calls.finish(files)
     final = get(path)
     if _snapshot(final) != (sha, count) or (base and _base(final) != base):
         raise ValueError("Pull request changed during review. Retry on the current revision.")

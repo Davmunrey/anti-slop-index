@@ -28,9 +28,9 @@ INDIRECT = {
     "ts": (3, 'export function cost(): number {\n  const value = "99";\n  return value;\n}\n'),
 }
 
-# Explore a separate limit. The declared function calls a helper instead.
+# The helper returns one literal. Report the call site in the declared function.
 HELPER = {
-    "py": (5, 'def label():\n    return "99"\n\n\ndef cost() -> int:\n    return label()\n'),
+    "py": (6, 'def label():\n    return "99"\n\n\ndef cost() -> int:\n    return label()\n'),
     "cpp": (2, 'auto label() { return "99"; }\ndouble cost() { return label(); }\n'),
     "ts": (2, 'function label() { return "99"; }\nexport function cost(): number { return label(); }\n'),
 }
@@ -46,13 +46,31 @@ CLEAN = {
     "rs": 'pub fn cost() -> i32 { let label = || { return "99"; }; return label().len() as i32; }\n',
 }
 
+# Keep these new controls separate so the original denominators stay comparable.
+AMBIGUOUS = {
+    "py": ('from typing import Callable\n\ndef label():\n    return "99"\n\n'
+           'def cost(label: Callable[[], int]) -> int:\n    return label()\n'),
+    "ts": ('export function label() { return "99"; }\n'
+           'export function cost(label: () => number): number { return label(); }\n'),
+    "cpp": ('auto label() { return "99"; }\nnamespace offers {\n'
+            '  int label() { return 99; }\n  double cost() { return label(); }\n}\n'),
+}
 
-def inspect(ext, source, baseline):
+# An extra challenge outside the original set. The call returns another callable.
+FACTORY = 'auto selectLabel() { return [] { return "99"; }; }\ndouble cost() { return selectLabel()(); }\n'
+
+
+def inspect(ext, source, baseline, *, helper=False):
     report = review_bytes("checkout." + ext, source.encode())
     if report["status"] == "incomplete":
         raise SystemExit(f"{ext} incomplete. Check your linter installation.")
     if not baseline and not any("literal returns" in check for check in report.get("checks", [])):
         raise SystemExit(f"Missing literal return check for {ext}. Check the parser installation.")
+    if helper and not baseline:
+        for issue in report["findings"]:
+            location = issue.get("definition", {})
+            if location.get("file") != "checkout." + ext or location.get("line") != 1:
+                raise SystemExit(f"{ext} expected a link to the helper definition on line 1.")
     return [(issue["rule"], issue["line"]) for issue in report["findings"]]
 
 
@@ -65,7 +83,7 @@ def main():
     false_alarms = 0
     for group, pairs in (("direct", DIRECT), ("indirect", INDIRECT), ("helper", HELPER)):
         for ext, (line, source) in pairs.items():
-            issues = inspect(ext, source, args.baseline)
+            issues = inspect(ext, source, args.baseline, helper=group == "helper")
             fixed = inspect(ext, source.replace('"99"', '99'), args.baseline)
             hit = issues == [("TYPE001", line)]
             matches[group] += hit
@@ -73,7 +91,7 @@ def main():
             print(f"{group} {ext}  original {issues}  corrected {fixed}")
             if fixed or (issues and not hit) or (args.baseline and hit):
                 failures.append(f"{group} {ext} unexpected findings")
-            elif group != "helper" and not args.baseline and not hit:
+            elif not args.baseline and not hit:
                 failures.append(f"{ext} missed {group} mismatch")
     for ext, source in CLEAN.items():
         issues = inspect(ext, source, args.baseline)
@@ -81,8 +99,21 @@ def main():
         if issues:
             failures.append(f"{ext} clean control flagged {issues}")
     total = len(DIRECT) + len(INDIRECT) + len(HELPER) + len(CLEAN)
-    print(f"Direct {matches['direct']}/{len(DIRECT)}, indirect {matches['indirect']}/{len(INDIRECT)}, "
+    print(f"Original set {sum(matches.values())}/{len(DIRECT) + len(INDIRECT) + len(HELPER)}. "
+          f"Direct {matches['direct']}/{len(DIRECT)}, indirect {matches['indirect']}/{len(INDIRECT)}, "
           f"helper {matches['helper']}/{len(HELPER)}, clean cases flagged {false_alarms}/{total}.")
+    shadowed = 0
+    for ext, source in AMBIGUOUS.items():
+        issues = inspect(ext, source, args.baseline)
+        if issues:
+            shadowed += 1
+            failures.append(f"{ext} shadowed helper flagged {issues}")
+    probe = inspect("cpp", FACTORY, args.baseline, helper=True)
+    fixed = inspect("cpp", FACTORY.replace('"99"', '99'), args.baseline)
+    if fixed or probe != ([] if args.baseline else [("TYPE001", 2)]):
+        failures.append(f"Unexpected factory findings {probe} or correction findings {fixed}")
+    print(f"Separate probes. Shadowed helpers flagged {shadowed}/{len(AMBIGUOUS)}, "
+          f"factory {int(bool(probe))}/1, factory correction flagged {int(bool(fixed))}/1.")
     if failures:
         raise SystemExit("\n".join(failures))
 

@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import stat
 import subprocess
@@ -99,10 +100,25 @@ class ReviewInputs(PythonCalls):
     def __init__(self, local_root=None):
         super().__init__(local_root=local_root)
         self.duplicates = Duplicates()
+        self.typescript = {}
+        self.ts_remaining = 2 * 1024 * 1024
 
-    def finish(self, reports):
-        super().finish(reports)
+    def add_typescript(self, result, data):
+        filename = str(result["file"])
+        if not filename.endswith(".ts") or os.environ.get("ANTI_SLOP_AST") != "1":
+            return
+        if not result.get("checks") or len(data) > self.ts_remaining or len(self.typescript) >= 64:
+            result["calls_limited"] = True
+            return
+        self.typescript[filename] = data
+        self.ts_remaining -= len(data)
+
+    def finish(self, reports, *, inventory=()):
+        super().finish(reports, inventory=inventory)
         self.duplicates.finish(reports)
+        if self.root is not None and self.typescript:
+            from .verify_ts_calls import check
+            check(reports, {}, {}, self.typescript)
 
 
 def check_input(filename, data, calls):
@@ -110,7 +126,10 @@ def check_input(filename, data, calls):
     result = review_bytes(filename, data)
     if calls is not None and result["tool"] == "ruff" and result["status"] != "incomplete":
         calls.add(str(filename), data)
+        if str(filename).endswith(".py") and str(filename) not in calls.files:
+            result["calls_limited"] = True
     if isinstance(calls, ReviewInputs) and len(data) <= LIMIT and b"\0" not in data:
+        calls.add_typescript(result, data)
         try:
             calls.duplicates.add(str(filename), data.decode("utf-8-sig"))
         except UnicodeDecodeError:
@@ -225,8 +244,11 @@ def display(result):
             print("  " + item["reference"])
     if result.get("examples_checked"):
         print(f'  Business examples checked · {result["examples_checked"]}')
+    if result.get("calls_limited"):
+        print("  Call checks limited. Run the project type checker.")
     if result.get("calls_checked"):
-        print(f'  Python calls checked against definitions in this review · {result["calls_checked"]}')
+        language = "TypeScript" if str(result["file"]).endswith(".ts") else "Python"
+        print(f'  {language} calls checked against definitions in this review · {result["calls_checked"]}')
 
 
 def main(argv=None):

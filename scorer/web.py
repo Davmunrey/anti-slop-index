@@ -96,6 +96,7 @@ def run(prog: str, topic: str, argv: list[str] | None) -> int:
                              help="Choose AGENTS.md (default), CLAUDE.md or .github/copilot-instructions.md.")
     if prog == "slop-code":
         commands.add_parser("verify", help="Check files with slop-code verify [--json] FILE ...")
+        commands.add_parser("compare", help="Review two local commits with --base REV --head REV.")
         commands.add_parser("coverage", help="Review changed Python lines with --base REF coverage.json.")
     args = parser.parse_args(argv)
     try:
@@ -119,6 +120,9 @@ def code_main(argv: list[str] | None = None) -> int:
     if argv and argv[0] == "verify":
         from .verify import main as verify_main
         return verify_main(argv[1:])
+    if argv and argv[0] == "compare":
+        from .verify_compare import main as compare_main
+        return compare_main(argv[1:])
     if argv and argv[0] == "coverage":
         from .patch_coverage import main as coverage_main
         return coverage_main(argv[1:])
