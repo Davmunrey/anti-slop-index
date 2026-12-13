@@ -11,6 +11,7 @@ from typing import NamedTuple
 from . import (
     business,
     change_explain,
+    impact as import_graph,
     pr_context,
     pr_tree,
     review_diff,
@@ -191,7 +192,7 @@ def _display_page(info):
         print("Partial review. Keep the same commit IDs on every page. Check calls across pages manually.")
 
 
-def compare(base, head, *, selection=None):
+def compare(base, head, *, selection=None, impact=False):
     if selection is None:
         same_ref = base == head
         base = _commit(base)
@@ -232,9 +233,12 @@ def compare(base, head, *, selection=None):
         status = "unchanged"
     else:
         status = "limited" if limited else "passed"
-    return {"base": base, "head": head, "status": status, "limited": limited, "context": context,
-            "files": files, "removed": removed, "unscanned": unscanned,
-            "incomplete_count": missing, "finding_count": total}
+    report = {"base": base, "head": head, "status": status, "limited": limited, "context": context,
+              "files": files, "removed": removed, "unscanned": unscanned,
+              "incomplete_count": missing, "finding_count": total}
+    if impact:
+        report["impact"] = import_graph.analyze(old, new, names, objects.read_many, unscanned)
+    return report
 
 
 def _display_change(label, change, overview=None):
@@ -271,6 +275,8 @@ def _display(report):
         print(f'{json.dumps(path)}  Python context could not be parsed for call checks.')
     if context.get("error"):
         print(context["error"])
+    if "impact" in report:
+        import_graph.display(report["impact"])
     if report["limited"]:
         print("Limited checks. Review omitted context, basic checks and deletions manually.")
     print(f'{len(report["files"])} paths · {report["finding_count"]} findings · '
@@ -285,6 +291,8 @@ def main(argv=None):
     parser.add_argument("--against", metavar="REV", help="Compare a second PR head against the same base.")
     parser.add_argument("--page", metavar="N", help="Review one numbered page, starting at 1. "
                         "Use full commit IDs. Both proposals share the same pages.")
+    parser.add_argument("--impact", action="store_true",
+                        help="Trace unchanged Python and JS/TS files that import changed modules.")
     parser.add_argument("--json", action="store_true", help="Output one report without source excerpts.")
     args = parser.parse_args(argv)
     selection = info = None
@@ -299,9 +307,10 @@ def main(argv=None):
             return 2
     if args.against is not None:
         from . import compare_pair
-        return compare_pair.main(args.base, args.head, args.against, args.json, selection=selection, info=info)
+        return compare_pair.main(args.base, args.head, args.against, args.json, selection=selection, info=info,
+                                 impact=args.impact)
     try:
-        report = compare(args.base, args.head, selection=selection)
+        report = compare(args.base, args.head, selection=selection, impact=args.impact)
     except _ERRORS:
         error = ("Cannot resolve both local commits and trees. Check refs for ambiguity, missing objects, "
                  "the 100,000-path tree limit and Git support for --no-lazy-fetch.")

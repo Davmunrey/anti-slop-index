@@ -1,0 +1,184 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Trace potential dependents using static imports in unchanged Git blobs."""
+import ast
+from collections import defaultdict, deque
+import json
+import posixpath
+import re
+import warnings
+
+from . import pr_context, pr_tree
+
+MAX_REFERENCES = 4096
+MAX_TRACES = 40
+MAX_HOPS = 4
+_JS = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".mts", ".cjs", ".cts")
+_REGULAR = {"100644", "100755"}
+# Only consume a known prefix of the module. Never look for edges inside
+# arbitrary expressions, comments, regular expressions or template literals.
+_SKIP = re.compile(r"""[\s;]+|//[^\n]*|/\*.*?\*/|(["'])use (?:client|server|strict)\1(?=\s*(?:;|\n|$))""", re.S)
+_ID = r"[a-zA-Z_$][a-zA-Z0-9_$]*"
+_NAMED = rf"(?:\{{[\w,$\s]*\}}|\*\s+as\s+{_ID})"
+_DECL = re.compile(
+    rf"""(?:import\b\s*(?:(?:type\s+)?(?:{_ID}(?:\s*,\s*{_NAMED})?|{_NAMED})\s*\bfrom\s*)?"""
+    rf"""|export\b\s*(?:type\s+)?(?:{_NAMED}|\*)\s*\bfrom\s*)"""
+    r"""(["'])([^"'\\\n]+)\1(?=[ \t]*(?:;|\n|//|/\*|$))""")
+_OTHER = re.compile(r"\b(?:import\b|require\s*\(|export\s+(?:type\s+)?[\{*])")
+
+
+def _one(names, paths, *, local=True):
+    matches = {name for name in names if name in paths}
+    if not matches and not local:
+        return ""  # An absolute Python import can be an external package.
+    return matches.pop() if len(matches) == 1 else None
+
+
+def _python(path, source, paths):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules, level = [alias.name for alias in node.names], 0
+        elif isinstance(node, ast.ImportFrom):
+            modules = [node.module] if node.module else [alias.name for alias in node.names]
+            level = node.level
+        else:
+            if isinstance(node, ast.Call) and (
+                    isinstance(node.func, ast.Name) and node.func.id == "__import__"
+                    or isinstance(node.func, ast.Attribute) and node.func.attr == "import_module"):
+                yield node.lineno, None
+            continue
+        roots = ("", "src")
+        if level:
+            parts = path.split("/")
+            if level >= len(parts):
+                yield node.lineno, None
+                continue
+            roots = ("/".join(parts[:-level]),)
+        for module in modules:
+            stems = [posixpath.join(root, module.replace(".", "/")) for root in roots]
+            candidates = (stem + ext for stem in stems for ext in (".py", "/__init__.py"))
+            resolved = _one(candidates, paths, local=bool(level))
+            yield node.lineno, resolved
+            # A package import can also refer to a named submodule. Avoid
+            # treating a same-named attribute of a plain module as a file.
+            if (isinstance(node, ast.ImportFrom) and node.module and resolved is not None
+                    and (not resolved or resolved.endswith("/__init__.py"))):
+                for alias in node.names:
+                    children = (stem + "/" + alias.name + ext for stem in stems
+                                for ext in (".py", "/__init__.py"))
+                    yield node.lineno, _one(children, paths, local=False)
+
+
+def _relative(path, specifier, paths):
+    if not specifier.startswith(("./", "../")):
+        return ""
+    stem = posixpath.normpath(posixpath.join(posixpath.dirname(path), specifier))
+    if stem == ".." or stem.startswith("../") or any(c in specifier for c in "?#%"):
+        return None
+    if specifier.rsplit("/", 1)[-1] in ("", ".", ".."):
+        stem = posixpath.join(stem, "index").removeprefix("./")
+        return _one((stem + ext for ext in _JS), paths)
+    if stem.endswith(_JS):
+        choices = [stem]
+        # TypeScript can use the emitted extension in a relative import.
+        if path.endswith((".ts", ".tsx", ".mts", ".cts")):
+            base, ext = posixpath.splitext(stem)
+            aliases = {".js": (".ts", ".tsx"), ".jsx": (".tsx",), ".mjs": (".mts",), ".cjs": (".cts",)}
+            choices.extend(base + suffix for suffix in aliases.get(ext, ()))
+        return _one(choices, paths)
+    return _one((stem + part + ext for part in ("", "/index") for ext in _JS), paths)
+
+
+def _javascript(path, source, paths):
+    source = source.replace("\u2028", "\n").replace("\u2029", "\n")
+    pos, line = 0, 1
+    while match := _SKIP.match(source, pos) or _DECL.match(source, pos):
+        if match.re is _DECL:
+            yield line, _relative(path, match[2], paths)
+        line += source.count("\n", pos, match.end())
+        pos = match.end()
+    if _OTHER.search(source, pos):
+        yield line, None  # Possible further imports outside the supported prefix.
+
+
+def _trace(roots, edges):
+    """Breadth first across all changed roots. Report each dependent once."""
+    queue = deque((root, [{"file": root}]) for root in roots)
+    seen = set(roots)
+    traces = []
+    while queue:
+        path, chain = queue.popleft()
+        for dependent, line in sorted(edges[path]):
+            if dependent in seen:
+                continue
+            seen.add(dependent)
+            route = []
+            if chain and len(chain) <= MAX_HOPS and len(traces) < MAX_TRACES:
+                route = chain + [dict(file=dependent, line=line)]
+                traces.append(route)
+            # Continue counting reachable files even beyond the display limits.
+            queue.append((dependent, route))
+    return traces, len(seen) - len(roots) - len(traces)
+
+
+def analyze(old, new, names, read_many, unscanned):
+    """Use only the remaining comparison budget. Include removed import targets."""
+    roots = sorted(name for name in names if name.endswith((".py", *_JS))
+                   and (new.get(name) or old[name])["mode"] in _REGULAR)
+    suffixes = (".py",) if any(name.endswith(".py") for name in roots) else ()
+    if any(name.endswith(_JS) for name in roots):
+        suffixes += _JS
+    # Resolve against the complete inventories, including missing and
+    # unselected aliases. Never treat a partial read as a unique match.
+    paths = old.keys() | new.keys()
+    unchanged = {name: (entry["sha"], entry["size"]) for name, entry in new.items()
+                 if name.endswith(suffixes) and entry["mode"] in _REGULAR and old.get(name) == entry}
+    dirs = {posixpath.dirname(name) for name in roots}
+    ranked = sorted(unchanged, key=lambda p: (posixpath.dirname(p) not in dirs, p))
+    selected = pr_context._select(ranked, unchanged, pr_context.MAX_NEIGHBORS, pr_context.NEIGHBOR_BYTES)
+    edges = defaultdict(list)
+    scanned = unresolved = 0
+    remaining = MAX_REFERENCES
+    for name, (oid, size) in selected.items():
+        data = read_many([oid]).get(oid)
+        if not pr_tree._matches(data, oid, size):
+            continue
+        source = data.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+        imports = _python if name.endswith(".py") else _javascript
+        pending = []
+        try:
+            for line, target in imports(name, source, paths):
+                if not remaining:
+                    break
+                remaining -= 1
+                if target is None:
+                    unresolved += 1
+                elif target:
+                    pending.append((target, line))
+            else:
+                for target, line in pending:
+                    edges[target].append((name, line))
+                scanned += 1
+        except (ValueError, SyntaxError, RecursionError, OverflowError):
+            continue
+        if not remaining:
+            break
+    traces, omitted = _trace(roots, edges)
+    limited = bool(unscanned or omitted or unresolved or scanned < len(unchanged))
+    return dict(roots=roots, eligible=len(unchanged), scanned=scanned, unresolved=unresolved,
+                limited=limited, traces=traces, omitted=omitted)
+
+
+def display(result):
+    print(f'Import impact · {result["scanned"]}/{result["eligible"]} unchanged files · '
+          f'{len(result["roots"])} changed roots · {len(result["traces"])} potential dependents shown')
+    for trace in result["traces"]:
+        steps = [json.dumps(trace[0]["file"])]
+        steps.extend(f'{json.dumps(item["file"])}:{item["line"]}' for item in trace[1:])
+        print("  " + " ← ".join(steps))
+    if result["limited"]:
+        print(f'Partial import graph · {result["unresolved"]} unresolved · {result["omitted"]} traces omitted. '
+              'Inspect skipped paths and other pages manually.')
