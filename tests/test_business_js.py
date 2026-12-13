@@ -30,6 +30,54 @@ class BusinessJS(unittest.TestCase):
         self.assertEqual(predict(source, "fallback", []), (0, 5, 24))
         self.assertEqual(predict("const $f = _n =>\u2028\t_n + 1", "$f", [1]), (2, 2, 2))
 
+    def test_single_return_blocks_check_both_sides_of_the_threshold(self):
+        for typed, params in [(False, "(n)"), (True, "(n: number): number")]:
+            source = f"export const fee = {params} => {{\n  return n > 5000 ? 0 : 399;\n}};"
+            fixed = source.replace("> 5000", ">= 5000")
+            for total, before, after in [(4999, 399, 399), (5000, 399, 0), (5001, 0, 0)]:
+                with self.subTest(typed=typed, total=total):
+                    self.assertEqual(predict(source, "fee", [total], typed=typed), (before, 2, 10))
+                    self.assertEqual(predict(fixed, "fee", [total], typed=typed), (after, 2, 10))
+
+    def test_return_locations_and_optional_semicolon(self):
+        self.assertEqual(predict("const f = x => { return 1; }", "f", [1]), (1, 1, 25))
+        source = ("const plain = x => x * 2;\n"
+                  "export const free = (n: number): boolean => {\r\n"
+                  "  // Include orders at the threshold.\r"
+                  "  return /* € */ (\n    n >= 5000\n  )\n};\n"
+                  "const reciprocal = x => { return x === 0 ? 0 : 1 / x }")
+        self.assertEqual(predict(source, "plain", [4]), (8, 1, 20))
+        self.assertEqual(predict(source, "free", [5000]), (True, 4, 18))
+        self.assertEqual(predict(source, "reciprocal", [0])[0], 0)
+
+    def test_only_parameters_in_scope_supply_values(self):
+        for source in ("const f = f => { return f; }", "const f = g => { return g; }; const g = x => x;",
+                       "const g = x => x; const f = g => { return g; }"):
+            self.assertEqual(predict(source, "f", [42])[0], 42)
+        with self.assertRaises(ValueError):
+            predict("const g = x => x; const f = n => { return g; }", "f", [42])
+
+    def test_return_rejects_line_terminators_including_comments(self):
+        for newline in ("\n", "\r", "\r\n", "\u2028", "\u2029"):
+            for gap in (newline, " // ignored" + newline, " /*" + newline + "*/ "):
+                with self.subTest(gap=gap), self.assertRaises(ValueError):
+                    predict("const f = x => { return" + gap + "(x + 1); }", "f", [1])
+
+    def test_blocks_reject_other_statements_ambiguous_names_and_unbounded_expressions(self):
+        for body in ("", "return", "return;", "x;", "return x;;", "return x; return 0;",
+                     "return x\nprivate_name(x)", "const y = x; return y;", "let x = 0; return x;",
+                     "if (x) return 1;", "{return x;}", "return x = 2;", "return x > 0 ? 1 : private_name();",
+                     "return " + "(" * 33 + "x" + ")" * 33, "return " + "x+" * 1022 + "x"):
+            with self.subTest(body=body[:40]), self.assertRaises(ValueError) as error:
+                predict("const f = x => { " + body + " }", "f", [1])
+            self.assertNotIn("private_name", str(error.exception))
+        for source in ("const f = x => { return x;", "const f = x => { return x; }}",
+                       "const f = (x, x) => { return x; }", "const f = x => { return x; }; const f = x => x;",
+                       "const f = x => { return x; }; const g = x => { return\nx; }",
+                       "const f = (x): boolean => { return x; }"):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                predict(source, "f", [1])
+
     def test_operators_are_left_associative_with_js_precedence_and_remainder(self):
         samples = {
             "x * 3 + 6 / 2": 18,
@@ -106,7 +154,7 @@ class BusinessJS(unittest.TestCase):
                 "const f = x => x === true", "const f = x => x > 2 > 1", "const f = x => 01",
                 "const f = a => a * x", "const f = x => x(y)", "const f = x => 2 ** 3",
                 "const f = x => 'private_literal'", "const f = x => globalThis.sensitive",
-                "const f = x => privateFn(x)", "const f = x => { return 1; }",
+                "const f = x => privateFn(x)", "const f = x => { return\n1; }",
                 "const f = x => x; console.log(x)", "const f = x => x; const f = x => 2",
                 "const f = x => x /* unfinished", "const f = x /*\n*/ => 1", "const f = x\n=> 1",
                 "/* const f = x => x */", "const g = () => 1", "const f = () => 42"):
