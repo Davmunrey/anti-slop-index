@@ -271,6 +271,8 @@ def _display(report):
             print(f'{language} context · {counts["read"]}/{counts["eligible"]} files · {counts["calls"]} calls')
     print(f'{context["assertions"]} assertions compared · {context["examples"]} examples checked · '
           f'{context["removed_examples"]} examples removed')
+    for path in context.get("fenced_examples", []):
+        print(f'{json.dumps(path)}  Parsed a fenced Python example separately from project code.')
     for path in context.get("unparsed", []):
         print(f'{json.dumps(path)}  Python context could not be parsed for call checks.')
     if context.get("error"):

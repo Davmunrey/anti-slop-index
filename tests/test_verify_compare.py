@@ -114,6 +114,21 @@ class Compare(unittest.TestCase):
         self.assertIn("executable bit", report["files"][0]["change"]["summary"])
         self.assertEqual(self.read, [oid])
 
+    def test_fenced_samples_are_reported_but_changed_python_still_requires_parsing(self):
+        path = "evals/results/run/dataviz/plot.skill.2.py"
+        block = b"```python\r\nprivate_name = 1\r\n```"
+        for commit in (BASE, HEAD):
+            self.put(commit, path, block)
+        self.put(HEAD, "module.py", b"pass")
+        report = self.cli(0)
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual(report["context"]["fenced_examples"], [path])
+        self.assertIn(f'"{path}"  Parsed a fenced Python example', self.cli(0, plain=True))
+        self.put(HEAD, "evals/results/run/dataviz/new.skill.2.py", block)
+        report = self.cli(0)
+        self.assertEqual(report["status"], "limited")
+        self.assertTrue(report["files"][0]["calls_limited"])
+
     def test_change_explanations_have_line_numbers_but_no_source(self):
         self.put(BASE, "shipping.py", b"def free(private_name):\n    return private_name >= 50\n")
         self.put(HEAD, "shipping.py", b"def free(private_name):\n    return private_name > 50\n")

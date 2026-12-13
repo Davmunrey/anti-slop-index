@@ -5,6 +5,7 @@ import ast
 from collections import Counter
 import os
 from pathlib import PurePosixPath
+import re
 from typing import NamedTuple
 import warnings
 
@@ -110,6 +111,16 @@ def _module(path):
     return path.parent if path.name == "__init__.py" else path.with_suffix("")
 
 
+def _fenced_example(path, data):
+    """Recognize one complete Python block in an archived chart reply (evals/blind_sheet.py)."""
+    if not re.fullmatch(r"evals/results/(?:[^/]+/)+dataviz/[^/]+\.(?:baseline|skill)\.[1-9][0-9]*\.py", path):
+        return None
+    block = re.fullmatch(rb"```python\r?\n(.+?)\r?\n```(?:\r?\n)?", data, re.DOTALL)
+    if block and block[1].strip() and b"```" not in block[1]:
+        return b"\n" + block[1]
+    return None
+
+
 def _record(report, finding):
     report["findings"].append(finding)
     if report["status"] == "passed":
@@ -123,12 +134,18 @@ class PythonCalls:
         self.files = {}
         self.changes = {}
         self.context_unparsed = []
+        self.fenced_examples = []
 
-    def _parse(self, filename, data):
+    def _parse(self, filename, data, *, unchanged=False):
         if not filename.endswith(".py") or len(data) > min(MAX_MODULE, self.remaining):
             return
         self.remaining -= len(data)
         try:
+            if unchanged and (sample := _fenced_example(filename, data)) is not None:
+                # Check the snippet but never treat it as an importable module or a live caller.
+                _analyze(sample)
+                self.fenced_examples.append(filename)
+                return {}, []
             return _analyze(data)
         except (SyntaxError, ValueError, RecursionError, OverflowError):
             # Leave diagnostics for invalid or newer Python syntax to the linter.
@@ -222,7 +239,7 @@ class PythonCalls:
         neighbors = {}
         for path, data in modules.items():
             if path in names:
-                parsed = self._parse(path, data)
+                parsed = self._parse(path, data, unchanged=True)
                 if parsed is not None:
                     neighbors[path] = parsed
                 else:
