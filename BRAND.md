@@ -16,12 +16,19 @@ A proofreader's delete mark striking a bar of ink. The bar stands for a word. Th
 | `assets/mark-dark.svg` | Dark grounds, 24 px and up |
 | `assets/favicon.svg` | 16 to 32 px. Drawn heavier so the loop stays open, and it switches the bar with the reader's colour scheme |
 | `assets/banner-light.svg`, `assets/banner-dark.svg` | README header, 1280 x 320, transparent ground |
+| `assets/booking-review.png` | The working code example shown in the README and the link preview |
 | `assets/social-preview.png` | Link card, 1280 x 640, rendered from `assets/social-preview.html` |
 | `assets/icon.svg` | The mark on paper with its clear space, for square icons. `.claude-plugin/icon.png` is rendered from it at 1024 px |
 
 Clear space: the height of the ink bar on every side, which is 18 of the mark's 64 units. Minimum size: 16 px with the favicon drawing, 24 px with the full mark.
 
 Keep the two colours, the proportions and the direction of the loop. The mark sits on paper white or on the dark ground, and on nothing busier.
+
+## Refresh the review screenshot
+
+Build the site and open the homepage in Chromium at 1366 × 920 CSS pixels, in light mode at 1× scale. Use reduced motion, keep the pointer outside the example and capture the entire `#playground` element. Leave C4 selected on Change. Verify four seats at risk and 201 instead of 409. Save the capture as `assets/booking-review.png`.
+
+Render `assets/social-preview.html` at 1280 × 640 and 1× as described in its source. Check the image and run `python3 scripts/build_site.py` again so the published file matches.
 
 ## Palette
 
@@ -44,7 +51,7 @@ Proof red is one colour on both grounds so the mark never changes. Where the str
 
 ## Type
 
-- **Text** is the reader's system face: `system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif`. The homepage sets the proof and the word “slop” in the local serif face. The page requests no font, so it renders at once and matches the platform. The marks carry the identity, which lets the face stay quiet.
+- **Text** is the reader's system face: `system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif`. The homepage uses the local serif face for the marked word in the headline and for the editing example. The page requests no font, so it renders at once and matches the platform. The marks carry the identity, which lets the face stay quiet.
 - **Mono** is `ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace`, used for code and rule IDs because those are things a reader types or searches for.
 - **Figures** are tabular wherever numbers stack: star counts, word counts, entry counts.
 - **Italic** marks our verdict on an index entry, to separate our opinion from the description above it.
@@ -63,12 +70,12 @@ The README badges are flat-square, so their corners stay within 2 px. The label 
 
 ## What the identity leaves out
 
-- The developer-tool look: dark ground, neon accent, monospace body text.
+- Dark editor surfaces and syntax colours outside code examples.
 - The reaction to it: cream paper, a serif display face, a terracotta accent.
 - Gradients, glows, blur, shadows, large radii, pills, cards, hover lift and scroll reveals.
 - Tracked uppercase labels, numbered section markers, stat strips, emoji and fake window chrome.
 - Red or blue as decoration.
-- Lettering inside the images. The social preview and the downloadable score card are exceptions.
+- Lettering inside the images. The review screenshot, social preview and downloadable score card are exceptions.
 
 ## How it was checked
 
