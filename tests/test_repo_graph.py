@@ -158,6 +158,62 @@ class RepositoryGraph(unittest.TestCase):
         self.assertEqual(data["fenced_examples"], [])
         self.assertEqual(data["gaps"], {"app:" + name: "parse error" for name in files})
 
+    def test_json_is_a_data_leaf_with_direct_and_transitive_consumers(self):
+        body = "const options = require('../prices.json');\nrequire('../prices.json');"
+        self.checkout(self.app, {"src/cart.cjs": body, "app.js": "require('./src/cart.cjs');",
+                                 "prices.json": '{"value":"private","label":"require(unknown)"}',
+                                 "other.json": "invalid and unrelated"})
+        (self.app / "prices.json").write_text("uncommitted")
+        with patch.object(graph, "_git", wraps=graph._git) as git:
+            data = self.cli("--repo", f"app={self.app}", "--dependents", "app:prices.json")
+            self.assertEqual(sum(call.args[1] == "blob" for call in git.call_args_list), 3)
+        self.assertEqual(data["nodes"], ["app:app.js", "app:src/cart.cjs"])
+        self.assertEqual(data["edges"], [dict(source="app:app.js", target="app:src/cart.cjs", line=1)])
+        self.assertEqual(data["data_edges"], [dict(source="app:src/cart.cjs", target="app:prices.json", line=n)
+                                              for n in (1, 2)])
+        self.assertEqual(data["dependents"], [dict(node="app:src/cart.cjs", via="app:prices.json", distance=1, line=1),
+                                              dict(node="app:app.js", via="app:src/cart.cjs", distance=2, line=1)])
+        with self.assertRaises(ValueError):
+            graph.dependents(data, "app:other.json")
+        del data["data_edges"]
+        self.assertEqual(graph.dependents(data, "app:src/cart.cjs")[0]["node"], "app:app.js")
+
+    def test_json_must_be_an_exact_verified_relative_commonjs_target(self):
+        files = {".json": "{}", "bad.json": "{", "duplicate.json": '{"a":1,"a":2}', "nan.json": "NaN",
+                 "bad-utf8.json": b"\xff", "pointer.json": "version https://git-lfs.github.com/spec/v1\n",
+                 "too-big.json": " " * graph.pr_tree.MAX_BLOB_BYTES + "0", "valid.json": "{}",
+                 "missing.json.js": "", "directory.json/index.js": ""}
+        calls = [f"require('./{name}.json');" for name in
+                 ("bad", "duplicate", "nan", "bad-utf8", "pointer", "too-big", "missing", "directory", "link")]
+        calls.extend(["require('./.json');", "require('../valid.json');", "require('./valid');", "require('./valid.json?x');",
+                      "require('./' + name);", "require('./valid.json'); function require() {}",
+                      "run(); require('./valid.json');", "import './valid.json';"])
+        callers = {f"m{n}.js": call for n, call in enumerate(calls)}
+        self.checkout(self.app, {**files, **callers})
+        (self.app / "link.json").symlink_to("valid.json")
+        self.git(self.app, "add", "link.json")
+        self.git(self.app, "commit", "-qm", "link")
+        data = self.cli("--repo", f"app={self.app}", status=1)
+        self.assertEqual(data["edges"], [])
+        self.assertEqual(data["data_edges"], [])
+        self.assertEqual(data["gaps"], {"app:" + path: "unresolved import" for path in callers})
+
+    def test_read_json_only_after_budgeting_code_in_every_checkout(self):
+        source = "require('./rate.json');"
+        self.checkout(self.app, {"app.cjs": source, "rate.json": "0"})
+        self.checkout(self.sdk, {"fee.js": "run();", "rate.json": "1"})
+        with self.assertRaises(ValueError):
+            graph.build(self.repos, ["app:rate=sdk:rate.json"])
+        for key, limit in (("MAX_BYTES", len(source) + 6), ("MAX_NODES", 2), ("MAX_IMPORTS", 0)):
+            with self.subTest(key=key), patch.object(graph, key, limit):
+                data = graph.build(self.repos)
+                self.assertEqual(data["data_edges"], [])
+                self.assertEqual(list(data["gaps"]), ["app:app.cjs"])
+        with patch.object(graph, "MAX_BYTES", len(source) + 7):
+            data = graph.build(self.repos)
+            self.assertEqual(data["data_edges"], [dict(source="app:app.cjs", target="app:rate.json", line=1)])
+            self.assertEqual(data["gaps"], {})
+
     def test_reference_byte_and_inventory_limits(self):
         self.checkout(self.app, {"a.py": "import b", "b.py": "import c", "c.py": "pass"})
         repos = {"app": self.app}

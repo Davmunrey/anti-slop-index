@@ -40,6 +40,10 @@ for row in dependents(graph, "sdk:src/pricing.py"):
 
 The version 1 JSON records the commit for each checkout. Its `nodes` are regular Python, JavaScript and TypeScript files. Each edge runs from the importer (`source`) to the imported file (`target`) and gives a one-based `line`. Paths and commit IDs can identify private projects. Check them before sharing the file.
 
+For a leading CommonJS call such as `const rates = require('./rates.json')`, check `data_edges`. Each entry records the caller, the exact JSON path in the same checkout and the line. Use `--dependents app:rates.json` to find direct and indirect users. The graph keeps these data files outside the code nodes and never scans their values for imports.
+
+The reader checks referenced JSON files after reserving space for code across all checkouts. It shares the file, byte and reference limits below. A missing file, a link, invalid JSON or a budget limit leaves a gap for the caller. Use an explicit relative path ending in `.json`. If `rates.json` is absent, the graph leaves a gap even when Node could fall back to `rates.json.js` or `rates.json/index.js`. Computed paths, ES module imports of JSON and links to data in another repository fall outside this check.
+
 The `fenced_examples` list names archived chart replies under `evals/results/` that contain a single Python code block. The reader checks the syntax and keeps these samples outside the module graph. A link that tries to import one leaves a gap for its caller. An invalid sample or a fenced block in ordinary project code still produces a parse error.
 
 ## Check the limits

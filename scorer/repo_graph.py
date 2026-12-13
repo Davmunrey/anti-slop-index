@@ -4,13 +4,14 @@
 import argparse
 import ast
 from collections import defaultdict, deque
+from itertools import chain
 import json
 import os
 from pathlib import Path
 import re
 import sys
 
-from . import impact, pr_tree, slop_score, verify_calls, verify_compare
+from . import impact, pr_tree, slop_score, verify_calls, verify_compare, verify_config
 
 MAX_REPOS = 8
 MAX_NODES = 4096
@@ -85,6 +86,32 @@ def _maps(links, repositories, nodes):
     return tables
 
 
+def _data_edges(roots, commits, requests, remaining, slots, gaps):
+    """Spend only the unused module budget on explicitly required JSON files."""
+    edges = []
+    for repo, refs in requests.items():
+        # Reuse the pinned commit. Avoid retaining every data file in every
+        # checkout while waiting to learn which ones are referenced.
+        tree = verify_compare._decode_tree(_git(roots[repo], "tree", commits[repo]))
+        selected = {}
+        for path in sorted({target for _, target, _ in refs}):
+            item = tree.get(path)
+            if (slots and item and item["mode"] in impact._REGULAR
+                    and item["size"] <= min(remaining, pr_tree.MAX_BLOB_BYTES)):
+                selected[path] = item
+                remaining -= item["size"]
+                slots -= 1
+        del tree
+        valid = {path for path, source in _sources(roots[repo], selected)
+                 if source is not None and not verify_config.inspect_config(source, ".json")[1]}
+        for name, target, line in sorted(refs):
+            if target in valid:
+                edges.append(dict(source=name, target=f"{repo}:{target}", line=line))
+            else:
+                gaps.setdefault(name, "unresolved import")
+    return edges
+
+
 def build(repositories, links=()):
     """Build a JSON-compatible graph from a mapping of repository labels to checkout roots."""
     if not 1 <= len(repositories) <= MAX_REPOS:
@@ -103,6 +130,7 @@ def build(repositories, links=()):
     tables = _maps(links, roots, nodes)
     remaining, references = MAX_BYTES, MAX_IMPORTS
     edges, gaps, examples = set(), {}, set()
+    requests = defaultdict(set)
     for repo, root in roots.items():
         selected = {}
         for path, item in sorted(modules[repo].items()):
@@ -116,7 +144,6 @@ def build(repositories, links=()):
             if source is None:
                 gaps[name] = "unreadable blob"
                 continue
-            imports = impact._python if path.endswith(".py") else impact._javascript
             try:
                 # Check the archived sample without counting its imports as project dependencies.
                 if source.startswith("```") and (sample := verify_calls._fenced_example(path, source.encode())):
@@ -124,12 +151,17 @@ def build(repositories, links=()):
                     examples.add(name)
                     continue
                 source = source.replace("\r\n", "\n").replace("\r", "\n")
-                for line, target in imports(path, source, modules[repo], links=tables[repo]):
+                imports = (impact._python(path, source, modules[repo], links=tables[repo]) if path.endswith(".py")
+                           else impact._javascript(path, source, modules[repo], links=tables[repo], json_data=True))
+                for line, target in imports:
                     if references == 0:
                         gaps[name] = "reference limit"
                         break
                     references -= 1
                     if target == "":
+                        continue
+                    if isinstance(target, str) and target.endswith(".json"):
+                        requests[repo].add((name, target, line))
                         continue
                     dest = ":".join(target) if isinstance(target, tuple) else f"{repo}:{target}"
                     if dest not in nodes or path.endswith(".py") != dest.endswith(".py"):
@@ -144,17 +176,20 @@ def build(repositories, links=()):
             edges.remove(edge)
             gaps.setdefault(edge[0], "unresolved import")
     nodes.difference_update(examples)
+    slots = MAX_NODES - sum(map(len, modules.values()))
+    data_edges = _data_edges(roots, commits, requests, remaining, slots, gaps)
     return dict(version=1, status="limited" if gaps else "complete", commits=commits, nodes=sorted(nodes),
                 edges=[dict(source=a, target=b, line=n) for a, b, n in sorted(edges)], gaps=gaps,
-                fenced_examples=sorted(examples))
+                fenced_examples=sorted(examples), data_edges=data_edges)
 
 
 def dependents(graph, node):
     """Return one shortest route per importer. The via field points one step toward the root."""
-    if node not in graph["nodes"]:
+    data_edges = graph.get("data_edges", ())
+    if node not in graph["nodes"] and not any(edge["target"] == node for edge in data_edges):
         raise ValueError
     incoming = defaultdict(list)
-    for edge in graph["edges"]:
+    for edge in chain(graph["edges"], data_edges):
         incoming[edge["target"]].append((edge["source"], edge["line"]))
     queue = deque([(node, 0)])
     seen = {node}
