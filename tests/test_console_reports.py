@@ -41,6 +41,18 @@ class ConsoleReports(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "^Invalid or inconsistent local comparison report[.]$"):
             console_reports.summarize(report)
 
+    def test_truncated_boundary_advice_keeps_limited_status_without_source(self):
+        self.put(LEFT, "progress.py", "".join(
+            f"def rate{i}(done, quota): return done * 100 / quota\n" for i in range(11)))
+        report = verify_compare.compare(BASE, LEFT)
+        self.assertEqual(report["status"], "limited")
+        self.assertTrue(report["files"][0]["edge_checks_limited"])
+        upload = console_reports.for_upload(report)
+        self.assertNotIn("quota", str(upload))
+        self.assertTrue(console_reports.summarize(upload)["limited"])
+        report["files"][0]["edge_checks_limited"] = 1
+        self.reject(report)
+
     def test_examples_finding_and_change_line_but_no_source(self):
         self.put(BASE, "price.py", "def free(total):\n    return total >= 50\n")
         self.put(LEFT, "price.py", "def free(total):\n    return total > 50\n")

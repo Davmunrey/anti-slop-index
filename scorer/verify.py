@@ -15,6 +15,7 @@ from .verify_assets import inspect_asset
 from .verify_calls import PythonCalls
 from .verify_config import inspect_config
 from .verify_duplicates import Duplicates
+from .verify_edges import suggest
 from .verify_quality import inspect_quality
 from .verify_types import inspect_types
 from .verify_sensitive import inspect_sensitive
@@ -125,9 +126,10 @@ def check_input(filename, data, calls):
     """Use exactly the bytes reviewed by the linter, even for recovered blobs."""
     result = review_bytes(filename, data)
     if calls is not None and result["tool"] == "ruff" and result["status"] != "incomplete":
-        calls.add(str(filename), data)
+        calls.add(str(filename), data, on_tree=lambda tree, lines: suggest(tree, lines, result))
         if str(filename).endswith(".py") and str(filename) not in calls.files:
             result["calls_limited"] = True
+            result["edge_checks_limited"] = True
     if isinstance(calls, ReviewInputs) and len(data) <= LIMIT and b"\0" not in data:
         calls.add_typescript(result, data)
         try:
@@ -231,6 +233,8 @@ def display(result):
         print("  Also checked · " + ", ".join(result["checks"]))
     if result.get("duplicates_limited"):
         print("  Duplicate check limited. Review repeated blocks separately.")
+    if result.get("edge_checks_limited"):
+        print("  Python boundary checks limited. Review the input cases manually.")
     for index, item in enumerate(result["findings"] + result.get("advice", [])):
         if index >= len(result["findings"]):
             print("  Suggestion (non-blocking)")

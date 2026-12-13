@@ -68,7 +68,7 @@ def _symbols(tree):
     return definitions, imports
 
 
-def _analyze(data):
+def _analyze(data, on_tree=None):
     source = data.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -104,6 +104,8 @@ def _analyze(data):
             column = len(line.encode("utf-8")[:target.col_offset].decode("utf-8")) + 1
         calls.append(Call(module, level, name, target.lineno, column, len(node.args),
                           tuple(k.arg for k in node.keywords)))
+    if on_tree is not None:
+        on_tree(tree, lines)
     return definitions, calls
 
 
@@ -136,7 +138,7 @@ class PythonCalls:
         self.context_unparsed = []
         self.fenced_examples = []
 
-    def _parse(self, filename, data, *, unchanged=False):
+    def _parse(self, filename, data, *, unchanged=False, on_tree=None):
         if not filename.endswith(".py") or len(data) > min(MAX_MODULE, self.remaining):
             return
         self.remaining -= len(data)
@@ -146,13 +148,13 @@ class PythonCalls:
                 _analyze(sample)
                 self.fenced_examples.append(filename)
                 return {}, []
-            return _analyze(data)
+            return _analyze(data, on_tree)
         except (SyntaxError, ValueError, RecursionError, OverflowError):
             # Leave diagnostics for invalid or newer Python syntax to the linter.
             return
 
-    def add(self, filename, data):
-        parsed = self._parse(filename, data)
+    def add(self, filename, data, *, on_tree=None):
+        parsed = self._parse(filename, data, on_tree=on_tree)
         if parsed is not None:
             self.files[filename] = parsed
 
