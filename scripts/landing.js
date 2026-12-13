@@ -12,6 +12,16 @@
   }
   if (hash === '#scorer') return location.replace('review/');
 
+  // Use the same review controls for the short demo and for a manually edited condition.
+  const demo = document.getElementById('try-review');
+  const playground = document.getElementById('playground');
+  demo.hidden = playground.hidden;
+  demo.onclick = () => {
+    document.getElementById('run-check').click();
+    document.getElementById('apply-rule').focus({preventScroll:true});
+    playground.scrollIntoView({block:'start'});
+  };
+
   const proof = document.querySelector('.proof');
   const advance = proof.querySelector('.advance');
   const modes = proof.querySelector('.modes');
@@ -107,24 +117,28 @@
       update();
     };
   }
-  const install = document.querySelector('.command');
-  install.disabled = false;
-  install.onclick = async () => {
-    const status = document.getElementById('install-state');
-    const command = install.querySelector('code').textContent;
-    try {
-      await navigator.clipboard.writeText(command);
-      status.textContent = 'Copied. Run it in your project and choose the skills you want.';
-    } catch {
-      const field = document.createElement('input');
-      field.readOnly = true;
-      field.value = command;
-      field.setAttribute('aria-label','Copy the install command');
-      status.replaceChildren(field);
-      field.focus();
-      field.select();
-    }
-  };
+  function enableCopy(button, code, status, message) {
+    button.hidden = false;
+    button.disabled = false;
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        status.textContent = message;
+      } catch {
+        const field = document.createElement('input');
+        field.readOnly = true;
+        field.value = code.textContent;
+        field.setAttribute('aria-label', button.getAttribute('aria-label') || 'Copy the replay command');
+        status.replaceChildren(field);
+        field.focus();
+        field.select();
+      }
+    };
+  }
+  enableCopy(document.getElementById('copy-replay'), document.querySelector('.replay code'),
+    document.getElementById('replay-state'), 'Copied. Run it from the project root.');
+  enableCopy(document.querySelector('.command'), document.querySelector('.command code'),
+    document.getElementById('install-state'), 'Copied. Run it in your project and choose the skills you want.');
 
   const modal = document.getElementById('preview');
   const frame = modal.querySelector('iframe');

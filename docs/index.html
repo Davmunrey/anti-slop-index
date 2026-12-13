@@ -5,13 +5,13 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anti-Slop Index · Review AI-generated code</title>
-<meta name="description" content="Compare pull requests and check AI-generated code on GitHub without an API key. Try 10 editing skills or check a draft in your browser.">
+<meta name="description" content="Review pull requests with your own examples. Find a booking bug, trace imports across repositories and generate tests. Free and open source. No API key required.">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://davmunrey.github.io/anti-slop-index/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Anti-Slop Index · Review AI-generated code">
-<meta property="og:description" content="Compare pull requests and check AI-generated code on GitHub without an API key. Try 10 editing skills or check a draft in your browser.">
+<meta property="og:description" content="Review pull requests with your own examples. Find a booking bug, trace imports across repositories and generate tests. Free and open source. No API key required.">
 <meta property="og:url" content="https://davmunrey.github.io/anti-slop-index/">
 <meta property="og:image" content="https://davmunrey.github.io/anti-slop-index/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -142,187 +142,6 @@ color:var(--label-2);border-radius:3rem}
 .action,.secondary,.field{border:1px solid ButtonText}
 .segmented button[aria-pressed=true]{outline:2px solid ButtonText}
 }
-/* SPDX-License-Identifier: Apache-2.0 */
-.opening{display:grid;grid-template-columns:1fr 1.07fr;align-items:center;gap:clamp(2rem,5vw,5rem);
-padding:clamp(2.5rem,7svh,6rem) 0 clamp(3rem,8svh,6.5rem)}
-.intro h1{font-size:clamp(3.6rem,7.7vw,6.4rem);letter-spacing:-.06em;line-height:.96;word-spacing:.018em;font-weight:680}
-.intro .inked svg{width:120%;height:102%;top:-1%;bottom:auto}
-.intro .inked path{stroke-width:6}
-.intro p{max-width:24em;margin-top:1.65rem;color:var(--label-2);text-wrap:pretty;
-font-size:clamp(1.0625rem,1.55vw,1.3rem);line-height:1.45;letter-spacing:-.02em}
-.intro .terms{font-size:.9rem;letter-spacing:-.01em;margin-top:1rem;max-width:none}
-.intro .terms a{white-space:nowrap}
-.paths,.install{display:flex;align-items:stretch;gap:.65rem 1.35rem;flex-wrap:wrap;margin-top:1.65rem}
-.checkout{padding:.75rem clamp(1.4rem,2.7vw,2.5rem) .6rem}
-.example-source{display:flex;align-items:center;justify-content:space-between;font-size:.92rem;font-weight:600;
-padding-bottom:.65rem;border-bottom:1px solid var(--rule)}
-.example-source a,.reproduce{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
-.example-source a{font:.87rem var(--mono)}
-.example-source a:hover,.reproduce:hover{text-decoration:underline}
-.checkout h2,.editing h2{font:500 clamp(2rem,3.2vw,2.9rem)/1.12 var(--serif);letter-spacing:-.045em}
-.checkout h2{margin:1.4rem 0 .45rem}
-.checkout>p,.editing>p{color:var(--label-2);font-size:1.04rem;line-height:1.42;text-wrap:pretty}
-.checkout fieldset{border:0;min-width:0;margin:1.3rem 0 .25rem;padding:0}
-.checkout legend{font-weight:550;font-size:.92rem;padding:0;margin-bottom:.6rem}
-.totals{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-variant-numeric:tabular-nums}
-.totals input{position:absolute;height:1px;width:1px;opacity:0}
-.totals label{display:grid;place-items:center;min-height:46px;background:var(--fill);font-weight:550;cursor:pointer;
-border:3px solid var(--fill)}
-.totals label:first-of-type{border-radius:.7rem 0 0 .7rem}
-.totals label:last-of-type{border-radius:0 .7rem .7rem 0}
-.totals label:hover{text-decoration:underline;text-underline-offset:.2em}
-.totals input:checked+label{background:var(--selected);color:var(--blue);font-weight:700}
-.totals input:focus-visible+label{outline:2px solid var(--blue);outline-offset:1px;z-index:1}
-.totals [role=status]{grid-column:1/-1;display:grid}
-.outcome{visibility:hidden;grid-area:1/1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-top:1.35rem}
-#below:checked~div .below,#at:checked~div .at,#above:checked~div .above{visibility:visible}
-.outcome>div{color:var(--label-2);font-size:.93rem}
-.outcome>div+div{padding-left:12%;border-left:1px solid var(--rule)}
-.outcome code{font:600 .93rem var(--mono);color:var(--ink)}
-.outcome>div code{margin-left:.22rem}
-.outcome strong{display:block;color:var(--ink);font-size:clamp(1.4rem,2.1vw,1.8rem);letter-spacing:-.035em;font-weight:620}
-.outcome p{grid-column:1/-1;margin-top:1.1rem;font-size:.94rem;line-height:1.4;padding-bottom:1.1rem;
-border-bottom:1px solid var(--rule)}
-.outcome.at p code:first-child,.outcome.at>div+div strong{color:var(--red-text)}
-.outcome.at p code:first-child{margin-right:.45rem}
-.reproduce{font-size:.93rem;font-weight:550}
-.editing{text-align:center;border-top:1px solid var(--rule);padding-top:clamp(1.85rem,5svh,4rem)}
-.editing h2{margin-bottom:.55rem}
-.install{justify-content:center;gap:.85rem;margin-top:1.3rem}
-.primary,.command,.advance{display:inline-flex;align-items:center;justify-content:center;gap:.8rem;min-height:3.3rem;
-padding:.7rem 1.3rem;border-radius:4rem;font-weight:600;letter-spacing:-.012em}
-.primary{font-size:1rem;padding-inline:1.55rem}
-.command{background:var(--bg);color:var(--label);border:1px solid var(--rule);overflow-wrap:anywhere;letter-spacing:0}
-.command code{font-size:.9rem;line-height:1.4;font-weight:450}
-.command svg{width:1.12rem;height:1.12rem;flex:none;margin-left:.45rem}
-.command:hover{border-color:var(--label-2)}
-#install-state{display:block;font-size:.9rem;line-height:1.4;min-height:2.4rem;padding-top:.7rem;color:var(--label-2)}
-#install-state input{width:min(30rem,96%);min-height:44px;font:1rem var(--mono)}
-
-/* The sample always occupies the same space, including during a revision. */
-.story{padding:clamp(1.25rem,3svh,3rem) 0 clamp(1.25rem,5svh,4rem);max-width:64rem;margin:auto}
-.proof{padding:0 clamp(1.5rem,4vw,4rem)}
-.toolbar,.tools-row,.rules,.links{display:flex;align-items:center;flex-wrap:wrap}
-.toolbar,.tools-row{justify-content:space-between;gap:.25rem 1rem;padding:1.1rem 0}
-.toolbar{border-bottom:1px solid var(--rule)}
-.modes button{min-width:5.7rem}
-.links a:hover,.rules a:hover,.advance:hover{text-decoration:underline;text-underline-offset:.2em}
-.advance{color:var(--label);font-size:.95rem;min-height:44px;padding:.5rem 0;gap:.65rem}
-.advance svg{overflow:visible}
-.advance[aria-pressed=true] path{transform:rotate(180deg);transform-origin:center}
-.trace{stroke-dasharray:1;stroke-dashoffset:var(--remaining,1)}
-@media(prefers-reduced-motion:reduce){.trace{display:none}}
-.pages{padding:clamp(1.4rem,4.2svh,3.8rem) 0}
-.version{display:flex;flex-direction:column;justify-content:center;gap:1.1rem;min-width:0}
-.version h2{display:flex;flex-wrap:wrap;gap:.7rem;align-items:baseline;font-size:.95rem;font-weight:650;margin:0}
-.version h2 span{color:var(--label-2);font-weight:450;font-size:.9em;font-variant-numeric:tabular-nums}
-.version+.version{margin-top:1.5rem}
-.active .pages{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;min-height:clamp(17rem,34svh,26rem)}
-.active .version{grid-area:1/1;margin:0}
-.active .version[aria-hidden=true]{visibility:hidden}
-.sample-text,.result{font:400 clamp(1.75rem,2.85vw,2.68rem)/1.32 ui-serif,Georgia,"Times New Roman",serif;
-margin:0;letter-spacing:-.031em;overflow-wrap:anywhere;white-space:pre-wrap}
-.sample-text{color:var(--label-2)}
-.keep{color:var(--label)}
-.result{font-size:clamp(2.15rem,3.7vw,3.5rem);line-height:1.16;letter-spacing:-.04em;text-wrap:balance}
-.sample-text code,.result code{font-size:.8em;letter-spacing:-.035em}
-.why{max-width:40em;color:var(--label-2);font-size:1.0625rem;margin:0}
-.cut{text-decoration:none;color:inherit}
-.stroke{background:var(--strike) no-repeat 0 58%/100% .075em;
--webkit-box-decoration-break:clone;box-decoration-break:clone}
-.cut-end{white-space:nowrap}
-.dele{display:inline-block;width:.65em;height:.91em;vertical-align:.1em;margin:0 -.12em 0 -.04em;overflow:visible}
-.dele path{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
-stroke-dasharray:1}
-.active .cut:not(.marked) .stroke{background-size:0 .075em}
-.active .cut:not(.marked) .dele path{stroke-dashoffset:1}
-@media(prefers-reduced-motion:no-preference){
-.cut.marked .stroke{transition:background-size .12s ease-out}
-.cut.marked .dele path{transition:stroke-dashoffset .07s linear .1s}
-}
-.tools-row{border-top:1px solid var(--rule);font-size:.92rem;padding:.85rem 0}
-.rules{flex-wrap:wrap;font:.83rem var(--mono);letter-spacing:0}
-.rules span{font:.9rem var(--text);color:var(--label-2);margin-right:.5rem}
-.tools-row a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;
-color:var(--blue);text-decoration:none;font-weight:550}
-.rules a{color:var(--label-2);margin-right:.3rem}
-.links{gap:0 1.5rem}
-#preview{width:min(95vw,86rem);height:min(92dvh,60rem);border:1px solid var(--rule);border-radius:1.5rem;
-background:var(--paper);color:var(--ink);padding:0;max-width:none;max-height:none}
-#preview::backdrop{background:rgb(17 19 23 / .5)}
-#preview iframe{display:block;width:100%;height:calc(100% - 3.5rem);border:0}
-#preview .closebar{display:flex;height:3.5rem;padding:0 1.2rem;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule)}
-#preview button{padding:.5rem;min-height:44px;font-weight:600}
-html:has(#preview[open]){overflow:hidden}
-@media(prefers-reduced-motion:no-preference){
-.install a,.command{transition:background .2s,border-color .2s}
-#preview[open]{animation:sheet .33s var(--curve)}
-}
-@keyframes sheet{from{opacity:0;transform:translateY(1.2rem)}}
-@media(prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference){
-#preview::backdrop{backdrop-filter:blur(8px)}
-}
-@media(max-width:61rem){
-.opening{grid-template-columns:minmax(0,1fr);max-width:36rem;margin:auto;gap:2rem;padding:2.5rem 0}
-.intro{text-align:center}
-.intro h1{font-size:4.85rem}
-.intro p{margin-inline:auto;text-wrap:balance;max-width:29em}
-.paths{justify-content:center}
-.checkout{padding-inline:1.8rem}
-}
-@media(max-width:46rem){
-.opening{padding:clamp(1.5rem,4svh,2.5rem) 0 2rem;gap:1.5rem}
-.intro h1{font-size:clamp(2.25rem,11.5vw,4.8rem)}
-.intro p{margin:1rem auto 0;max-width:23em}
-.intro .terms{font-size:.83rem;margin-top:.55rem}
-.intro .terms a{display:block;width:fit-content;margin:.15rem auto 0}
-.paths{margin-top:1.1rem;gap:0 .9rem}
-.paths a{font-size:.9rem;gap:.35rem;padding-inline:.1rem}
-.paths .action{padding-inline:1rem;min-height:46px}
-.checkout{padding:.35rem min(1.2rem,5vw) .3rem}
-.example-source{padding-bottom:.25rem;font-size:.85rem}
-.example-source a{font-size:.8rem}
-.checkout h2{font-size:clamp(1.7rem,7.5vw,2.1rem);margin-top:1.05rem}
-.checkout>p,.editing>p{font-size:1rem}
-.checkout fieldset{margin-top:1rem}
-.totals label{font-size:.95rem}
-.outcome{padding-top:1rem}
-.outcome>div{font-size:.86rem}
-.outcome>div+div{padding-left:8%}
-.outcome strong{font-size:clamp(1.1rem,5.6vw,1.4rem)}
-.outcome p{font-size:.9rem;padding-bottom:.85rem;margin-top:.8rem}
-.install{margin:1.45rem auto 0;max-width:26rem;gap:.65rem}
-.install>*{width:100%;min-height:3.05rem}
-.command{padding:.6rem;gap:.5rem}
-.command svg{margin:0}
-.command code{font-size:clamp(.75rem,3.05vw,.88rem)}
-#install-state{min-height:1.7rem;padding-top:.4rem}
-.story{padding:0}
-.proof{padding-inline:min(1.2rem,5vw);border-radius:1.25rem}
-.toolbar{padding:.7rem 0;gap:.3rem .6rem}
-.modes button{min-width:44px;min-height:44px;font-size:.82rem;padding:.25rem .52rem}
-.advance{font-size:.85rem;gap:.22rem}
-.advance svg{width:1.45rem;height:1.45rem}
-.version{gap:.9rem}
-.pages{padding:1.35rem 0}
-.sample-text{font-size:clamp(1.42rem,6.35vw,2rem);line-height:1.38}
-.result{font-size:clamp(1.75rem,7.65vw,2.5rem)}
-.active .pages{min-height:17rem}
-.tools-row{padding:.45rem 0;gap:0}
-.links{gap:.4rem 1rem;justify-content:space-between;width:100%}
-#preview{width:100%;height:100dvh;border:0;border-radius:0;padding-top:env(safe-area-inset-top)}
-}
-@media(max-width:22rem){
-.modes{width:100%;flex-wrap:wrap;justify-content:space-evenly}
-.toolbar{justify-content:center}
-}
-@media(forced-colors:active){
-.cut.marked,.proof:not(.active) .cut{text-decoration:line-through}
-.modes button[aria-pressed=true],.primary,.command{outline:2px solid ButtonText}
-.totals input:checked+label{border-color:Highlight;text-decoration:underline}
-}
-.keep>span,.result span>span,.result code>span{position:relative;white-space:pre-wrap}
-#proof-writing :is(.keep,.result span)>span{white-space:nowrap}
 /* SPDX-License-Identifier: Apache-2.0 */
 .home .wrap{max-width:79rem}
 .pitch,.lab-heading,.lab-bar,.lab-caption,.lab-tools,.cinema-title,.view-switch,.seat-key,.filename,#lab-form{
@@ -467,6 +286,253 @@ border-bottom-width:3px;border-radius:.68rem .68rem .38rem .38rem}
 #seats button.conflict{border-style:dashed}
 #seats button.blocked{text-decoration:line-through}
 }
+/* SPDX-License-Identifier: Apache-2.0 */
+.paths,.install{display:flex;align-items:stretch;gap:.65rem 1.35rem;flex-wrap:wrap;margin-top:1.65rem}
+.checkout{padding:.75rem clamp(1.4rem,2.7vw,2.5rem) .6rem}
+.example-source{display:flex;align-items:center;justify-content:space-between;font-size:.92rem;font-weight:600;
+padding-bottom:.65rem;border-bottom:1px solid var(--rule)}
+.example-source a,.reproduce{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.example-source a{font:.87rem var(--mono)}
+.example-source a:hover,.reproduce:hover{text-decoration:underline}
+.checkout h2{font:500 clamp(2rem,3.2vw,2.9rem)/1.12 var(--serif);letter-spacing:-.045em}
+.checkout h2{margin:1.4rem 0 .45rem}
+.checkout>p,.editing>p{color:var(--label-2);font-size:1.04rem;line-height:1.42;text-wrap:pretty}
+.checkout fieldset{border:0;min-width:0;margin:1.3rem 0 .25rem;padding:0}
+.checkout legend{font-weight:550;font-size:.92rem;padding:0;margin-bottom:.6rem}
+.totals{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-variant-numeric:tabular-nums}
+.totals input{position:absolute;height:1px;width:1px;opacity:0}
+.totals label{display:grid;place-items:center;min-height:46px;background:var(--fill);font-weight:550;cursor:pointer;
+border:3px solid var(--fill)}
+.totals label:first-of-type{border-radius:.7rem 0 0 .7rem}
+.totals label:last-of-type{border-radius:0 .7rem .7rem 0}
+.totals label:hover{text-decoration:underline;text-underline-offset:.2em}
+.totals input:checked+label{background:var(--selected);color:var(--blue);font-weight:700}
+.totals input:focus-visible+label{outline:2px solid var(--blue);outline-offset:1px;z-index:1}
+.totals [role=status]{grid-column:1/-1;display:grid}
+.outcome{visibility:hidden;grid-area:1/1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-top:1.35rem}
+#below:checked~div .below,#at:checked~div .at,#above:checked~div .above{visibility:visible}
+.outcome>div{color:var(--label-2);font-size:.93rem}
+.outcome>div+div{padding-left:12%;border-left:1px solid var(--rule)}
+.outcome code{font:600 .93rem var(--mono);color:var(--ink)}
+.outcome>div code{margin-left:.22rem}
+.outcome strong{display:block;color:var(--ink);font-size:clamp(1.4rem,2.1vw,1.8rem);letter-spacing:-.035em;font-weight:620}
+.outcome p{grid-column:1/-1;margin-top:1.1rem;font-size:.94rem;line-height:1.4;padding-bottom:1.1rem;
+border-bottom:1px solid var(--rule)}
+.outcome.at p code:first-child,.outcome.at>div+div strong{color:var(--red-text)}
+.outcome.at p code:first-child{margin-right:.45rem}
+.reproduce{font-size:.93rem;font-weight:550}
+.editing{text-align:center;border-top:1px solid var(--rule);padding-top:clamp(1.85rem,5svh,4rem)}
+.editing h2{margin-bottom:.55rem}
+.install{justify-content:center;gap:.85rem;margin-top:1.3rem}
+.primary,.command,.advance{display:inline-flex;align-items:center;justify-content:center;gap:.8rem;min-height:3.3rem;
+padding:.7rem 1.3rem;border-radius:4rem;font-weight:600;letter-spacing:-.012em}
+.primary{font-size:1rem;padding-inline:1.55rem}
+.command{background:var(--bg);color:var(--label);border:1px solid var(--rule);overflow-wrap:anywhere;letter-spacing:0}
+.command code{font-size:.9rem;line-height:1.4;font-weight:450}
+.command svg{width:1.12rem;height:1.12rem;flex:none;margin-left:.45rem}
+.command:hover{border-color:var(--label-2)}
+#install-state{display:block;font-size:.9rem;line-height:1.4;min-height:2.4rem;padding-top:.7rem;color:var(--label-2)}
+#install-state input{width:min(30rem,96%);min-height:44px;font:1rem var(--mono)}
+
+/* The sample always occupies the same space, including during a revision. */
+.story{padding:clamp(1.25rem,3svh,3rem) 0 clamp(1.25rem,5svh,4rem);max-width:64rem;margin:auto}
+.proof{padding:0 clamp(1.5rem,4vw,4rem)}
+.toolbar,.tools-row,.rules,.links{display:flex;align-items:center;flex-wrap:wrap}
+.toolbar,.tools-row{justify-content:space-between;gap:.25rem 1rem;padding:1.1rem 0}
+.toolbar{border-bottom:1px solid var(--rule)}
+.modes button{min-width:5.7rem}
+.links a:hover,.rules a:hover,.advance:hover{text-decoration:underline;text-underline-offset:.2em}
+.advance{color:var(--label);font-size:.95rem;min-height:44px;padding:.5rem 0;gap:.65rem}
+.advance svg{overflow:visible}
+.advance[aria-pressed=true] path{transform:rotate(180deg);transform-origin:center}
+.trace{stroke-dasharray:1;stroke-dashoffset:var(--remaining,1)}
+@media(prefers-reduced-motion:reduce){.trace{display:none}}
+.pages{padding:clamp(1.4rem,4.2svh,3.8rem) 0}
+.version{display:flex;flex-direction:column;justify-content:center;gap:1.1rem;min-width:0}
+.version h2{display:flex;flex-wrap:wrap;gap:.7rem;align-items:baseline;font-size:.95rem;font-weight:650;margin:0}
+.version h2 span{color:var(--label-2);font-weight:450;font-size:.9em;font-variant-numeric:tabular-nums}
+.version+.version{margin-top:1.5rem}
+.active .pages{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;min-height:clamp(17rem,34svh,26rem)}
+.active .version{grid-area:1/1;margin:0}
+.active .version[aria-hidden=true]{visibility:hidden}
+.sample-text,.result{font:400 clamp(1.75rem,2.85vw,2.68rem)/1.32 ui-serif,Georgia,"Times New Roman",serif;
+margin:0;letter-spacing:-.031em;overflow-wrap:anywhere;white-space:pre-wrap}
+.sample-text{color:var(--label-2)}
+.keep{color:var(--label)}
+.result{font-size:clamp(2.15rem,3.7vw,3.5rem);line-height:1.16;letter-spacing:-.04em;text-wrap:balance}
+.sample-text code,.result code{font-size:.8em;letter-spacing:-.035em}
+.why{max-width:40em;color:var(--label-2);font-size:1.0625rem;margin:0}
+.cut{text-decoration:none;color:inherit}
+.stroke{background:var(--strike) no-repeat 0 58%/100% .075em;
+-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.cut-end{white-space:nowrap}
+.dele{display:inline-block;width:.65em;height:.91em;vertical-align:.1em;margin:0 -.12em 0 -.04em;overflow:visible}
+.dele path{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
+stroke-dasharray:1}
+.active .cut:not(.marked) .stroke{background-size:0 .075em}
+.active .cut:not(.marked) .dele path{stroke-dashoffset:1}
+@media(prefers-reduced-motion:no-preference){
+.cut.marked .stroke{transition:background-size .12s ease-out}
+.cut.marked .dele path{transition:stroke-dashoffset .07s linear .1s}
+}
+.tools-row{border-top:1px solid var(--rule);font-size:.92rem;padding:.85rem 0}
+.rules{flex-wrap:wrap;font:.83rem var(--mono);letter-spacing:0}
+.rules span{font:.9rem var(--text);color:var(--label-2);margin-right:.5rem}
+.tools-row a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;
+color:var(--blue);text-decoration:none;font-weight:550}
+.rules a{color:var(--label-2);margin-right:.3rem}
+.links{gap:0 1.5rem}
+#preview{width:min(95vw,86rem);height:min(92dvh,60rem);border:1px solid var(--rule);border-radius:1.5rem;
+background:var(--paper);color:var(--ink);padding:0;max-width:none;max-height:none}
+#preview::backdrop{background:rgb(17 19 23 / .5)}
+#preview iframe{display:block;width:100%;height:calc(100% - 3.5rem);border:0}
+#preview .closebar{display:flex;height:3.5rem;padding:0 1.2rem;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule)}
+#preview button{padding:.5rem;min-height:44px;font-weight:600}
+html:has(#preview[open]){overflow:hidden}
+@media(prefers-reduced-motion:no-preference){
+.install a,.command{transition:background .2s,border-color .2s}
+#preview[open]{animation:sheet .33s var(--curve)}
+}
+@keyframes sheet{from{opacity:0;transform:translateY(1.2rem)}}
+@media(prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference){
+#preview::backdrop{backdrop-filter:blur(8px)}
+}
+/* The first review and the guide index share the alignment of the printed proof. */
+.home{background:var(--paper)}
+.home .mast{border-bottom:1px solid var(--rule)}
+.home .pitch{padding:clamp(1.7rem,4.2vh,3.2rem) 0;gap:1.35rem}
+.home .pitch h1{font-size:clamp(2.85rem,4.85vw,4.25rem);line-height:1.06;font-weight:680;letter-spacing:-.064em}
+.pitch .inked svg{bottom:-.17em;height:.45em;width:116%}
+.pitch .inked path{stroke-width:5.8}
+.home .pitch p{margin-top:1.25rem;font-size:clamp(1rem,1.31vw,1.13rem);line-height:1.48}
+.pitch .paths{align-items:center;margin:0;gap:1.05rem}
+.home :is(.action,.secondary,.command){border-radius:.5rem;min-height:3rem;padding:.68rem 1.15rem;font-size:.95rem;gap:.55rem}
+.home .lab,.home .paper{border-radius:1rem}
+.home .lab{box-shadow:0 0 0 1px var(--rule),var(--soft-shadow)}
+.home .lab-heading h2{font-size:clamp(1.05rem,1.6vw,1.28rem)}
+.home .lab-caption{margin-top:.7rem}
+.home .lab-heading a,.home .lab-caption a{display:inline-flex;align-items:center;min-height:1.6rem}
+.home .lab-bar :is(button,#apply-rule),.home #run-check{min-height:2.45rem}
+.home #seats button{font-size:.77rem}
+.save{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.45rem 0 1.6rem}
+.save h2{font-size:1.27rem;letter-spacing:-.034em;margin:0 0 .25rem}
+.save p{color:var(--label-2);font-size:.97rem}
+.save strong{font-weight:600;color:var(--ink)}
+.after-fix,#playground.is-fixed+.save .before-fix{display:none}
+#playground.is-fixed+.save .after-fix{display:inline}
+#playground[hidden]+.save>div{display:none}
+.home .star{flex:none;padding-inline:1.4rem}
+.home .opening,.guides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(2rem,6.6vw,6.5rem);border-top:1px solid var(--rule);
+margin:0;padding:clamp(2.5rem,5vw,4.7rem) 0}
+.home .intro h2,.guides h2,.editing h2{font:650 clamp(2rem,3.2vw,2.85rem)/1.1 var(--text);letter-spacing:-.055em;text-wrap:balance}
+.home .intro>p:not(.terms),.guides>div>p{color:var(--label-2);font-size:1.1rem;line-height:1.55;max-width:28em;margin-top:1.2rem;text-wrap:pretty}
+.home .opening{align-items:center}
+.home .intro .terms{font-size:.95rem}
+.home .intro .paths{align-items:center;gap:.5rem 1.3rem}
+.local-tools{display:flex;flex-wrap:wrap;gap:0 1.15rem;margin-top:.85rem}
+.local-tools .text-action{padding-inline:0}
+#replay-state{display:block;color:var(--label-2);font-size:.92rem}
+#replay-state input{width:100%;min-height:44px;font:1rem var(--mono)}
+.guides h3{margin:0 0 1.15rem;font-size:1.28rem;letter-spacing:-.03em}
+.guides .replay{margin:.5rem 0;padding:1.1rem;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font-size:.92rem}
+.replay code{user-select:all;letter-spacing:0}
+.replay span{white-space:nowrap}
+.guides>div>.expected{font-size:.96rem;margin-top:.85rem}
+.expected code{color:var(--red-text);font-weight:600}
+.guides ul{list-style:none;padding:0;margin:0}
+.guides li{position:relative;padding:.92rem 2rem 1.08rem 0}
+.guides li:first-child{padding-top:0}
+.guides li:last-child{padding-bottom:0}
+.guides li+li{border-top:1px solid var(--rule)}
+.guides li a{font-size:1.12rem;font-weight:610;letter-spacing:-.025em;text-decoration:none}
+.guides li a::after{content:"";position:absolute;inset:0}
+.guides li a svg{position:absolute;right:0;top:1.22rem}
+.guides li:first-child a svg{top:.3rem}
+.guides li a:hover,.guides li a:focus-visible{text-decoration:underline}
+.guides li p{color:var(--label-2);font-size:.98rem;margin-top:.12rem;text-wrap:pretty}
+.more{display:flex;gap:.3rem 2rem;border-top:1px solid var(--rule);padding:.8rem 0;flex-wrap:wrap;justify-content:center}
+.more a{display:inline-flex;align-items:center;min-height:44px;font-size:.95rem}
+
+@media(max-width:69rem){
+.home .pitch{display:block}
+.home .pitch .paths{margin-top:1.2rem}
+.home .pitch h1{font-size:clamp(2.85rem,6.3vw,4.25rem)}
+}
+@media(max-width:61rem){
+.home .opening,.guides{grid-template-columns:minmax(0,1fr);max-width:38rem;margin:auto;gap:2rem;padding:2.5rem 0}
+.home .intro .terms{justify-content:flex-start}
+.checkout{padding-inline:1.8rem}
+}
+@media(max-width:46rem){
+.home .pitch{padding:1.5rem 0 1.75rem}
+.home .pitch h1{font-size:clamp(1.55rem,8.4vw,3.5rem);letter-spacing:-.061em}
+.home .pitch p{margin-top:.87rem;font-size:1rem;text-wrap:pretty}
+.home .pitch .paths,.home .intro .paths{gap:.35rem .8rem;margin-top:1rem}
+.home .pitch .paths :is(a,button),.home .intro .paths a{font-size:.87rem}
+.home .pitch .paths .primary,.home .intro .paths .action{padding-inline:.8rem;min-height:44px}
+.home .lab-heading{margin-bottom:.55rem;gap:.12rem .5rem}
+.home .lab-heading a{font-size:.8rem}
+.home .lab-caption{gap:.25rem}
+.home .ide,.home #lab-tests{font-size:clamp(.75rem,3.2vw,.91rem)}
+.home .seat-key{font-size:.76rem}
+.home .save{align-items:flex-start;flex-direction:column;padding:1rem 0 1.5rem}
+.home .opening,.guides{gap:1.5rem;padding:2rem 0}
+.home .intro>p:not(.terms),.guides>div>p{font-size:1rem;margin-top:.7rem}
+.home .intro .terms,.more{gap:0 1rem}
+.home .intro .terms a{font-size:.88rem}
+.guides li p{font-size:.93rem}
+.guides li a{font-size:1.04rem}
+.more a{font-size:.88rem}
+.checkout{padding:.35rem min(1.2rem,5vw) .3rem}
+.example-source{padding-bottom:.25rem;font-size:.85rem}
+.example-source a{font-size:.8rem}
+.checkout h2{font-size:clamp(1.7rem,7.5vw,2.1rem);margin-top:1.05rem}
+.checkout>p,.editing>p{font-size:1rem}
+.checkout fieldset{margin-top:1rem}
+.totals label{font-size:.95rem}
+.outcome{padding-top:1rem}
+.outcome>div{font-size:.86rem}
+.outcome>div+div{padding-left:8%}
+.outcome strong{font-size:clamp(1.1rem,5.6vw,1.4rem)}
+.outcome p{font-size:.9rem;padding-bottom:.85rem;margin-top:.8rem}
+.install{margin:1.45rem auto 0;max-width:26rem;gap:.65rem}
+.install>*{width:100%;min-height:3.05rem}
+.command{padding:.6rem;gap:.5rem}
+.command svg{margin:0}
+.command code{font-size:clamp(.75rem,3.05vw,.88rem)}
+#install-state{min-height:1.7rem;padding-top:.4rem}
+.story{padding:0}
+.proof{padding-inline:min(1.2rem,5vw);border-radius:1.25rem}
+.toolbar{padding:.7rem 0;gap:.3rem .6rem}
+.modes button{min-width:44px;min-height:44px;font-size:.82rem;padding:.25rem .52rem}
+.advance{font-size:.85rem;gap:.22rem}
+.advance svg{width:1.45rem;height:1.45rem}
+.version{gap:.9rem}
+.pages{padding:1.35rem 0}
+.sample-text{font-size:clamp(1.42rem,6.35vw,2rem);line-height:1.38}
+.result{font-size:clamp(1.75rem,7.65vw,2.5rem)}
+.active .pages{min-height:17rem}
+.tools-row{padding:.45rem 0;gap:0}
+.links{gap:.4rem 1rem;justify-content:space-between;width:100%}
+#preview{width:100%;height:100dvh;border:0;border-radius:0;padding-top:env(safe-area-inset-top)}
+}
+@media(max-width:22rem){
+.home .pitch .paths{gap:.15rem .4rem}
+.home .pitch .paths :is(a,button){font-size:.8rem;gap:.3rem}
+.home .pitch .paths .primary{padding-inline:.56rem}
+.home .pitch .paths .text-action{padding-inline:0}
+.home .lab-tools button,.home #run-check{font-size:.76rem}
+
+.modes{width:100%;flex-wrap:wrap;justify-content:space-evenly}
+.toolbar{justify-content:center}
+}
+@media(forced-colors:active){
+.cut.marked,.proof:not(.active) .cut{text-decoration:line-through}
+.modes button[aria-pressed=true],.primary,.command{outline:2px solid ButtonText}
+.totals input:checked+label{border-color:Highlight;text-decoration:underline}
+}
+.keep>span,.result span>span,.result code>span{position:relative;white-space:pre-wrap}
+#proof-writing :is(.keep,.result span)>span{white-space:nowrap}
 </style>
 </head>
 <body class="home">
@@ -482,18 +548,21 @@ border-bottom-width:3px;border-radius:.68rem .68rem .38rem .38rem}
 </header>
 <main id="content">
 
-<div class="pitch">
+<header class="pitch">
 <div>
-<h1>See what a change <span class="inked">breaks.<svg aria-hidden="true" viewBox="0 0 230 46" fill="none" preserveAspectRatio="none">
+<h1>Would you merge <span class="inked">this?<svg aria-hidden="true" viewBox="0 0 230 46" fill="none" preserveAspectRatio="none">
 <path pathLength="1" d="M5 38 Q85 28 174 31 C204 32 218 22 215 10 C212 -1 197 1 199 13 C201 24 215 23 226 18"/>
 </svg></span></h1>
-<p>Review AI-generated code against your business rules before you merge.</p>
+<p>Review AI-generated code against your own examples. No API key required.</p>
 </div>
 <div class="paths">
-<a class="primary action" href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review">Set up PR reviews <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></a>
-<a class="text-action" href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review/#compare-by-pr-number-in-github-actions">Compare two PRs</a>
+<button id="try-review" type="button" class="primary action" hidden>
+<svg aria-hidden="true" width="15" height="16" viewBox="0 0 15 16" fill="currentColor"><path d="M2 1v14l12-7Z"/></svg>
+30-second demo</button>
+<a class="text-action" href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review">Set up PR reviews <svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
 </div>
-</div>
+</header>
+<noscript><p>JavaScript powers the booking demo. Try <a href="#shipping-title">the shipping example</a> or <a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/booking/">run the booking check locally</a>.</p></noscript>
 <section id="playground" aria-labelledby="lab-title" hidden>
   <div class="lab-heading">
     <h2 id="lab-title">Can two people book the same seat?</h2>
@@ -560,12 +629,24 @@ border-bottom-width:3px;border-radius:.68rem .68rem .38rem .38rem}
   </div>
 </section>
 
+<section class="save" aria-labelledby="save-title">
+<div aria-live="polite" aria-atomic="true">
+<h2 id="save-title"><span class="before-fix">What should happen to C4?</span><span class="after-fix">All four checks pass.</span></h2>
+<p><span class="before-fix">Another customer is holding it. Choose <strong>Apply fix</strong> to block a second booking.</span><span class="after-fix">The fix protects held seats. Star the repo to keep the example handy.</span></p>
+</div>
+<a class="action star" href="https://github.com/Davmunrey/anti-slop-index">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 3.1 6.6 7.1.9-5.2 5.1 1.3 7.1-6.3-3.4-6.3 3.4L7 14.6 1.8 9.5l7.1-.9Z"/></svg>
+Star on GitHub</a>
+</section>
 <div class="opening">
-<section class="intro">
-<h2>Review a real pull request</h2>
-<p>Compare two proposals against the same examples. Inspect the affected lines, rerun a case and record your decision. Free and open source. No API key required.</p>
-<p class="terms"><a href="reports/">Open a PR report</a><a href="reports/#screenshots">Compare screenshots</a><a href="console/">Team console</a><a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/maintenance/#replay-a-business-rule">Contribute a case</a></p>
-<p class="terms"><a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/console/">Self-host</a><a href="https://github.com/Davmunrey/anti-slop-index/archive/refs/heads/main.zip">Download ZIP</a><a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/models.md">Use your own model</a><a href="trends/">Repo trends</a></p>
+<section class="intro" aria-labelledby="review-title">
+<h2 id="review-title">Review a real pull request</h2>
+<p>Give Anti-Slop an input and the result you expect. Compare two proposals against the same examples and inspect the line that changed the answer.</p>
+<div class="paths">
+<a class="action" href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review/#compare-by-pr-number-in-github-actions">Compare two PRs <svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
+<a class="text-action" href="reports/">Open a PR report</a>
+</div>
+<p class="terms"><a href="reports/#screenshots">Compare screenshots</a><a href="console/">Team console</a><a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/console/">Self-host</a></p>
 </section>
 
 <section class="checkout paper" aria-labelledby="shipping-title">
@@ -596,6 +677,28 @@ border-bottom-width:3px;border-radius:.68rem .68rem .38rem .38rem}
 <a class="reproduce" href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review/#check-free-shipping">Run this check</a> · <a class="reproduce" href="console/#shipping">Review in the console</a>
 </section>
 </div>
+<section class="guides" aria-labelledby="guides-title">
+<div>
+<h2 id="guides-title">Run the check locally</h2>
+<p>Download the open-source project and unpack it. From the project root, replay the booking case with Node 18+ and Python 3.9+.</p>
+<div class="local-tools">
+<a class="text-action" href="https://github.com/Davmunrey/anti-slop-index/archive/refs/heads/main.zip">Download ZIP <span aria-hidden="true">↓</span></a>
+<button class="text-action" id="copy-replay" type="button" hidden>Copy command
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5V3H3V15H5"/></svg></button>
+</div>
+<pre class="replay"><code>node bin/anti-slop.cjs code cases <span>--replay</span> examples/booking/pair.json</code></pre>
+<output id="replay-state" aria-live="polite"></output>
+<p class="expected">Look for <code>LOGIC001</code> on line 4 of the original. The corrected example passes.</p>
+</div>
+<div>
+<h3>More worked examples</h3>
+<ul><li><a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/python-invoices.md">Follow a shipping change<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a><p>Find the €3.99 overcharge in a Python invoice that nobody edited.</p></li><li><a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/repository-graph.md">Map dependencies across repositories<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a><p>Link two local checkouts and trace imports back to a tax rule.</p></li><li><a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/generate-tests.md">Generate unit tests<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a><p>Turn your examples into Python or Node tests for the actual function.</p></li><li><a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review/repair/">Review a suggested fix<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a><p>Preview a patch that lets a free account export its 100th contact.</p></li><li><a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/integer-guards.md">Check integer ranges<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a><p>Find a condition that accepts every row count, even zero.</p></li></ul>
+</div>
+</section>
+<nav class="more" aria-label="Project resources">
+<a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/models.md">Use your own model</a><a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/maintenance/#replay-a-business-rule">Contribute a case</a><a href="trends/">Repo trends</a>
+</nav>
 <section class="editing" aria-labelledby="edit-title">
 <h2 id="edit-title">Try an edit</h2>
 <p>Check a draft or give your agent a <a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/project-guides">website brief</a> and <a href="skills/">10 editing skills</a>.</p>
@@ -839,6 +942,16 @@ border-bottom-width:3px;border-radius:.68rem .68rem .38rem .38rem}
   }
   if (hash === '#scorer') return location.replace('review/');
 
+  // Use the same review controls for the short demo and for a manually edited condition.
+  const demo = document.getElementById('try-review');
+  const playground = document.getElementById('playground');
+  demo.hidden = playground.hidden;
+  demo.onclick = () => {
+    document.getElementById('run-check').click();
+    document.getElementById('apply-rule').focus({preventScroll:true});
+    playground.scrollIntoView({block:'start'});
+  };
+
   const proof = document.querySelector('.proof');
   const advance = proof.querySelector('.advance');
   const modes = proof.querySelector('.modes');
@@ -934,24 +1047,28 @@ border-bottom-width:3px;border-radius:.68rem .68rem .38rem .38rem}
       update();
     };
   }
-  const install = document.querySelector('.command');
-  install.disabled = false;
-  install.onclick = async () => {
-    const status = document.getElementById('install-state');
-    const command = install.querySelector('code').textContent;
-    try {
-      await navigator.clipboard.writeText(command);
-      status.textContent = 'Copied. Run it in your project and choose the skills you want.';
-    } catch {
-      const field = document.createElement('input');
-      field.readOnly = true;
-      field.value = command;
-      field.setAttribute('aria-label','Copy the install command');
-      status.replaceChildren(field);
-      field.focus();
-      field.select();
-    }
-  };
+  function enableCopy(button, code, status, message) {
+    button.hidden = false;
+    button.disabled = false;
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        status.textContent = message;
+      } catch {
+        const field = document.createElement('input');
+        field.readOnly = true;
+        field.value = code.textContent;
+        field.setAttribute('aria-label', button.getAttribute('aria-label') || 'Copy the replay command');
+        status.replaceChildren(field);
+        field.focus();
+        field.select();
+      }
+    };
+  }
+  enableCopy(document.getElementById('copy-replay'), document.querySelector('.replay code'),
+    document.getElementById('replay-state'), 'Copied. Run it from the project root.');
+  enableCopy(document.querySelector('.command'), document.querySelector('.command code'),
+    document.getElementById('install-state'), 'Copied. Run it in your project and choose the skills you want.');
 
   const modal = document.getElementById('preview');
   const frame = modal.querySelector('iframe');

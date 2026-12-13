@@ -515,31 +515,86 @@ def index_html() -> tuple[str, dict]:
 def build() -> str:
     count = len(list(SKILLS_DIR.glob("*/SKILL.md")))
     page = start("Anti-Slop Index · Review AI-generated code",
-                 "Compare pull requests and check AI-generated code on GitHub without an API key. "
-                 f"Try {count} editing skills or check a draft in your browser.", css=asset("landing.css") + asset("playground.css"))
+                 "Review pull requests with your own examples. Find a booking bug, trace imports across repositories "
+                 "and generate tests. Free and open source. No API key required.",
+                 css=asset("playground.css") + asset("landing.css"))
+    review = f"{REPO_URL}/tree/main/examples/pr-review"
+    guide = f"{REPO_URL}/blob/main/examples/pr-review"
+    arrow = ('<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" '
+             'stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg>')
+    guides = (
+        (f"{guide}/python-invoices.md", "Follow a shipping change",
+         "Find the €3.99 overcharge in a Python invoice that nobody edited."),
+        (f"{guide}/repository-graph.md", "Map dependencies across repositories",
+         "Link two local checkouts and trace imports back to a tax rule."),
+        (f"{guide}/generate-tests.md", "Generate unit tests",
+         "Turn your examples into Python or Node tests for the actual function."),
+        (f"{review}/repair/", "Review a suggested fix",
+         "Preview a patch that lets a free account export its 100th contact."),
+        (f"{guide}/integer-guards.md", "Check integer ranges",
+         "Find a condition that accepts every row count, even zero."),
+    )
+    links = "".join(f'<li><a href="{url}">{label}{arrow}</a><p>{note}</p></li>' for url, label, note in guides)
     return page + f"""
-<div class="pitch">
+<header class="pitch">
 <div>
-<h1>See what a change <span class="inked">breaks.<svg aria-hidden="true" viewBox="0 0 230 46" fill="none" preserveAspectRatio="none">
+<h1>Would you merge <span class="inked">this?<svg aria-hidden="true" viewBox="0 0 230 46" fill="none" preserveAspectRatio="none">
 <path pathLength="1" d="M5 38 Q85 28 174 31 C204 32 218 22 215 10 C212 -1 197 1 199 13 C201 24 215 23 226 18"/>
 </svg></span></h1>
-<p>Review AI-generated code against your business rules before you merge.</p>
+<p>Review AI-generated code against your own examples. No API key required.</p>
 </div>
 <div class="paths">
-<a class="primary action" href="{REPO_URL}/tree/main/examples/pr-review">Set up PR reviews <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 10h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"/></svg></a>
-<a class="text-action" href="{REPO_URL}/tree/main/examples/pr-review/#compare-by-pr-number-in-github-actions">Compare two PRs</a>
+<button id="try-review" type="button" class="primary action" hidden>
+<svg aria-hidden="true" width="15" height="16" viewBox="0 0 15 16" fill="currentColor"><path d="M2 1v14l12-7Z"/></svg>
+30-second demo</button>
+<a class="text-action" href="{review}">Set up PR reviews {arrow}</a>
 </div>
-</div>
+</header>
+<noscript><p>JavaScript powers the booking demo. Try <a href="#shipping-title">the shipping example</a> or <a href="{REPO_URL}/tree/main/examples/booking/">run the booking check locally</a>.</p></noscript>
 {asset("playground.html")}
+<section class="save" aria-labelledby="save-title">
+<div aria-live="polite" aria-atomic="true">
+<h2 id="save-title"><span class="before-fix">What should happen to C4?</span><span class="after-fix">All four checks pass.</span></h2>
+<p><span class="before-fix">Another customer is holding it. Choose <strong>Apply fix</strong> to block a second booking.</span><span class="after-fix">The fix protects held seats. Star the repo to keep the example handy.</span></p>
+</div>
+<a class="action star" href="{REPO_URL}">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 3.1 6.6 7.1.9-5.2 5.1 1.3 7.1-6.3-3.4-6.3 3.4L7 14.6 1.8 9.5l7.1-.9Z"/></svg>
+Star on GitHub</a>
+</section>
 <div class="opening">
-<section class="intro">
-<h2>Review a real pull request</h2>
-<p>Compare two proposals against the same examples. Inspect the affected lines, rerun a case and record your decision. Free and open source. No API key required.</p>
-<p class="terms"><a href="reports/">Open a PR report</a><a href="reports/#screenshots">Compare screenshots</a><a href="console/">Team console</a><a href="{REPO_URL}/tree/main/examples/maintenance/#replay-a-business-rule">Contribute a case</a></p>
-<p class="terms"><a href="{REPO_URL}/tree/main/examples/console/">Self-host</a><a href="{REPO_URL}/archive/refs/heads/main.zip">Download ZIP</a><a href="{REPO_URL}/blob/main/examples/pr-review/models.md">Use your own model</a><a href="trends/">Repo trends</a></p>
+<section class="intro" aria-labelledby="review-title">
+<h2 id="review-title">Review a real pull request</h2>
+<p>Give Anti-Slop an input and the result you expect. Compare two proposals against the same examples and inspect the line that changed the answer.</p>
+<div class="paths">
+<a class="action" href="{review}/#compare-by-pr-number-in-github-actions">Compare two PRs {arrow}</a>
+<a class="text-action" href="reports/">Open a PR report</a>
+</div>
+<p class="terms"><a href="reports/#screenshots">Compare screenshots</a><a href="console/">Team console</a><a href="{REPO_URL}/tree/main/examples/console/">Self-host</a></p>
 </section>
 {examples.checkout()}
 </div>
+<section class="guides" aria-labelledby="guides-title">
+<div>
+<h2 id="guides-title">Run the check locally</h2>
+<p>Download the open-source project and unpack it. From the project root, replay the booking case with Node 18+ and Python 3.9+.</p>
+<div class="local-tools">
+<a class="text-action" href="{REPO_URL}/archive/refs/heads/main.zip">Download ZIP <span aria-hidden="true">↓</span></a>
+<button class="text-action" id="copy-replay" type="button" hidden>Copy command
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5V3H3V15H5"/></svg></button>
+</div>
+<pre class="replay"><code>node bin/anti-slop.cjs code cases <span>--replay</span> examples/booking/pair.json</code></pre>
+<output id="replay-state" aria-live="polite"></output>
+<p class="expected">Look for <code>LOGIC001</code> on line 4 of the original. The corrected example passes.</p>
+</div>
+<div>
+<h3>More worked examples</h3>
+<ul>{links}</ul>
+</div>
+</section>
+<nav class="more" aria-label="Project resources">
+<a href="{guide}/models.md">Use your own model</a><a href="{REPO_URL}/tree/main/examples/maintenance/#replay-a-business-rule">Contribute a case</a><a href="trends/">Repo trends</a>
+</nav>
 <section class="editing" aria-labelledby="edit-title">
 <h2 id="edit-title">Try an edit</h2>
 <p>Check a draft or give your agent a <a href="{REPO_URL}/tree/main/examples/project-guides">website brief</a> and <a href="skills/">{count} editing skills</a>.</p>
