@@ -1,14 +1,20 @@
-# Which review problem should we solve first?
+# One review workflow for maintainers, teams and contributors
 
 Decision on 13 December 2026 for the code review work in [the project roadmap](https://github.com/Davmunrey/anti-slop-index/issues/31).
 
-**Start with business rules that a maintainer can verify locally.** A reviewer should be able to point to the existing test or numbered example that a proposal would break. Prioritize Python, JavaScript and TypeScript teams that maintain checkout, subscription or quota calculations. They can state a correct answer in cents, seats or a Boolean before reading a proposed fix.
+**Run the three tracks together.** A maintainer writes an expected price or eligibility rule. Two proposed fixes face the same example. A reviewer can identify the exact disagreement, turn it into a small invented pair and check both versions locally. A contributor can send that pair back for a regression test after removing private details.
 
-Give those teams a short way to try the check. Carry the example number through the comparison, viewer and team console. Defer hosted team features and cost rankings until repeated use justifies them.
+## The next 90 days
 
-## Three roadmaps for the next 90 days
+| Period | Work across all three tracks | Evidence for the next decision |
+| --- | --- | --- |
+| Days 1–30 | Check the boundary, compare A and B in the [team console](../../../examples/console/) and [replay a small pair](../../../examples/maintenance/). | Keep a failing original, a clean correction and the numbered example. |
+| Days 31–60 | Recruit three projects and three teams with permission. Observe ten newcomers separately. | Label changes in advance. Record all decisions, unsuccessful attempts and coverage gaps. |
+| Days 61–90 | Repeat on new revisions, verify the cited examples and turn independent reports into tests. | Publish aggregate results with consent. Use the separate targets below to decide what to improve. |
 
-Each row describes a different use of the same team's time. The milestones after the first experiment are proposals.
+Use the [offline scorecard](scorecard.md) to record the three trials in one local file. A demo, a page decision or a CLI retry cannot count as a new participant. A failed trial changes the work for that track. A successful trial on another track cannot cancel it out.
+
+## What each track measures
 
 ### A. Verify business rules
 
@@ -71,10 +77,10 @@ The [2026 Stack Overflow survey](https://survey.stackoverflow.co/2026/ai/data) r
 
 This comparison uses public documentation and list prices. We did not run competing products on the sample.
 
-## Why A comes first
+## How the tracks depend on each other
 
 B makes the strongest case when a team routinely has two proposals. Its biggest risk is that comparing incomplete reviews rewards a proposal that was checked less. The [viewer](../../../examples/amplify/) can show missing evidence. The [console](../../../examples/pr-review/pages.md) still treats distinct page summaries as separate records. Keep page-level decisions out of any claim about win rates.
 
 C is the fastest route to a first result. A successful demo can still leave a user with no usable check in their own code. The [root Action](../../../action.yml) scores text. Use the [review workflow](../../../examples/pr-review/) to check a pull request. Consider a separate [Marketplace listing](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace) after observing the first installations.
 
-A works on a single change and gives B a reason to show a preference. Its risk is narrow syntax support. An unrecognized expression can leave a claim unchecked. Show the count and keep runtime tests. If the external trial finds too few usable examples, move the next month to C and help maintainers express the first requirement before adding more syntax.
+A works on a single change and gives B a reason to show a preference. Its risk is narrow syntax support. An unrecognized expression can leave a claim unchecked. Keep runtime tests and show the gaps. Use reports from C to prioritize new expressions, then replay each regression and its correction through A and B.
