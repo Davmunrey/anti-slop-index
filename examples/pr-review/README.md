@@ -74,7 +74,7 @@ Use the current review workflow above. Put your expected results in [anti-slop.c
 To try the same check locally, start at the root of this repository in a clean virtual environment with npm available.
 
 ```sh
-python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@ebb6ca23f3f6ce829aeccd53aa2d8b959b8bb562 ruff==0.17.7 ast-grep-py==0.51.4
+python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@9371e8d8ad5b628464a9369415353c53d8ae0e5d ruff==0.17.7 ast-grep-py==0.51.4
 npm install --prefix "$VIRTUAL_ENV" --ignore-scripts --no-save oxlint@1.97.0
 export PATH="$VIRTUAL_ENV/node_modules/.bin:$PATH"
 export ANTI_SLOP_AST=1
