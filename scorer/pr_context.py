@@ -1,0 +1,160 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Check examples and selected neighbors across two immutable PR snapshots."""
+import json
+import time
+from pathlib import PurePosixPath
+
+from . import behavior_trace, business, pr_tree
+from .business import MANIFEST
+from .verify_calls import _module
+
+MAX_NEIGHBORS = 64
+MAX_PRIOR = 32
+NEIGHBOR_BYTES = 3 * 1024 * 1024
+PRIOR_BYTES = 1536 * 1024
+
+
+def _manifest(read, tree, result, label):
+    if MANIFEST not in tree:
+        return {}
+    data = read({MANIFEST: tree[MANIFEST]}).get(MANIFEST)
+    if data is not None:
+        try:
+            return business.parse(data)
+        except ValueError:
+            pass
+    result.setdefault("error", f"Cannot read valid {label} examples. Check anti-slop.contracts.json.")
+    return {}
+
+
+def _inputs(groups):
+    return {business.input_key(case) for items in groups.values() for _, case in items}
+
+
+def _examples(read, head, base, reports, result):
+    original = _manifest(read, base, result, "base")
+    reviewed = set()
+    for label in ("Base", "Proposed"):
+        if label == "Base":
+            groups = {name: items for name, items in original.items() if name in reports}
+            if any(name in base and name not in head for name in original):
+                result.setdefault("error", "A target of a base example is missing. Check renamed or deleted files.")
+        else:
+            if MANIFEST not in reports:
+                break
+            if MANIFEST not in head:
+                result.setdefault("error", "Missing anti-slop.contracts.json. Check the deleted or renamed policy.")
+                break
+            groups = _manifest(read, head, result, "proposed")
+            if groups:
+                result["removed_examples"] = len(_inputs(original) - _inputs(groups))
+
+        # Each manifest names at most 64 files. Check the original expectations
+        # first, even if this PR replaces them or its proposed manifest is invalid.
+        data = read({name: head[name] for name in groups if name in head})
+        for name, items in groups.items():
+            report = reports.get(name) or reports[MANIFEST]
+            if name not in data:
+                result.setdefault("error", f"Cannot read the target of {label.lower()} example {items[0][0]}. "
+                                           "Check the path, encoding and 128 KiB limit.")
+                continue
+            fresh = []
+            for number, case in items:
+                key = business.input_key(case), json.dumps(case["expected"])
+                if key not in reviewed:
+                    reviewed.add(key)
+                    fresh.append((number, case))
+            business.apply(report, data[name], fresh, origin=label, target=name if name not in reports else None)
+    result["examples"] = sum(r.get("examples_checked", 0) for r in reports.values())
+
+
+def _prioritize(calls, paths, active, candidates):
+    resolve = calls._resolver(paths)
+    imports = {resolve(name, call) for name in active for call in calls.files[name][1]}
+    parents = {name.rpartition("/")[0] for name in active}
+    stems = {PurePosixPath(name).stem for name in active}
+    tests = {pattern.format(stem) for stem in stems for pattern in ("test_{}.py", "{}_test.py")}
+
+    def rank(path):
+        parent, _, name = path.rpartition("/")
+        return (path not in imports, name not in tests, parent not in parents,
+                not (name.startswith("test_") or name.endswith("_test.py")), path)
+
+    return sorted(candidates, key=rank)
+
+
+def _select(names, tree, count, budget, other=None):
+    selected = {}
+    for name in names:
+        size = tree[name][1]
+        if other is not None:
+            size = max(size, other[name][1])
+        if size <= min(pr_tree.MAX_BLOB_BYTES, budget):
+            selected[name] = tree[name]
+            budget -= size
+            if len(selected) == count:
+                break
+    return selected
+
+
+def _keep_collisions(paths, reports, modules):
+    # A missing read must not turn an ambiguous import into a unique match.
+    # Preserve names of omitted aliases, without attributing any symbols to them.
+    roots = {_module(PurePosixPath(name)) for name in modules.keys() | reports.keys() if name.endswith(".py")}
+    keys = roots | {PurePosixPath("src") / path for path in roots}
+    keys.update(path.relative_to("src") for path in roots if path.parts and path.parts[0] == "src")
+    for path in paths - reports.keys() - modules.keys():
+        if _module(PurePosixPath(path)) in keys:
+            modules[path] = b""
+
+
+def _python(read, head, base, files, reports, calls, result):
+    paths = {name for name in head if name.endswith(".py")}
+    active = paths.intersection(calls.files, reports)
+    if not active:
+        return
+    candidates = {name for name in paths - reports.keys() if head[name] == base.get(name)}
+    result["eligible"] = len(candidates)
+    if not candidates:
+        return
+    modified = {name for name in active if name in base and base[name] != head[name]}
+    prior = _select(sorted(modified), base, MAX_PRIOR, min(PRIOR_BYTES, calls.remaining), head)
+    before = read(prior)
+    after = read({name: head[name] for name in before})
+    budget = min(NEIGHBOR_BYTES, calls.remaining - sum(map(len, before.values())))
+    ordered = _prioritize(calls, paths, active, candidates)
+    modules = read(_select(ordered, head, MAX_NEIGHBORS, budget))
+    result["read"] = len(modules)
+    result["limited"] = len(modules) < len(candidates) or len(after) < len(modified)
+    _keep_collisions(paths, reports, modules)
+    result["calls"] = calls.compare_context(files, modules, before)
+    result["assertions"] = behavior_trace.check_regressions(files, modules, before, after)
+
+
+def run(get, read_many, sha, base, deadline, files, calls):
+    """Run after changed-file checks. Inputs are Git data, never local paths."""
+    result = {"read": 0, "eligible": 0, "calls": 0, "assertions": 0,
+              "examples": 0, "removed_examples": 0, "limited": False}
+    reports = {item["file"]: item for item in files}
+    if MANIFEST not in reports and not any(name.endswith(business.SUFFIXES) for name in reports):
+        return result
+
+    def snapshot(commit):
+        if deadline is not None and time.monotonic() >= deadline:
+            raise TimeoutError
+        return pr_tree.read_tree(get, commit)
+
+    def read(entries):
+        return pr_tree.read_blobs(get, read_many, entries, deadline)
+
+    try:
+        previous = snapshot(base)
+        head = snapshot(sha)
+    except pr_tree._READ_ERRORS:
+        result["error"] = "Could not read both repository trees. Retry or check the API and tree size limits."
+        return result
+    _examples(read, head, previous, reports, result)
+    if any(name.endswith(".py") for name in reports):
+        _python(read, head, previous, files, reports, calls, result)
+    return result

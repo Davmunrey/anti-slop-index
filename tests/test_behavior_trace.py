@@ -1,0 +1,136 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Use unchanged test examples to locate regressions without running project code."""
+import unittest
+from unittest.mock import patch
+
+from scorer import behavior_trace as trace
+
+PRICE = b"""def discounted(price, coupon):
+    if price >= 1000:
+        return price - coupon
+    return price
+"""
+CHECKOUT = b"""from .pricing import discounted as adjust
+
+def shipping(net):
+    return 0 if net >= 950 else 50
+
+def total(price, *, coupon):
+    net = adjust(price, coupon)
+    return net + shipping(net)
+"""
+TEST = b"""from store.checkout import total as pay
+
+def test_promotion():
+    'Discounts start at 1000 cents. Shipping uses the reduced total.'
+    assert pay(1000, coupon=100) == 950
+    assert pay(999, coupon=100) == 999
+    assert pay(1050, coupon=100) == 950
+"""
+PATH = "src/store/pricing.py"
+FILES = {"tests/test_checkout.py": TEST, "src/store/checkout.py": CHECKOUT}
+
+
+def check(modules, before, after):
+    reports = [dict(file=path, status="passed", findings=[]) for path in after]
+    return trace.check_regressions(reports, modules, before, after), reports
+
+
+def direct(example, old=b"def f(x): return x", new=b"def f(x): return x + 1"):
+    test = b"from tools import f as work\ndef test_case():\n    assert " + example
+    return check({"math_test.py": test}, {"tools.py": old}, {"tools.py": new})
+
+
+class BehaviorTrace(unittest.TestCase):
+    def test_promotion_boundary_includes_shipping_and_links_both_ends(self):
+        changed = PRICE.replace(b">=", b">")
+        count, (report,) = check(FILES, {PATH: PRICE}, {PATH: changed})
+        self.assertEqual((count, report["assertions_checked"], report["status"]), (3, 3, "findings"))
+        issue, = report["findings"]
+        self.assertEqual((issue["rule"], issue["line"], issue["column"]), ("LOGIC002", 4, 12))
+        self.assertEqual(issue["test"], dict(file="tests/test_checkout.py", line=5, column=5))
+        self.assertEqual(issue["scope"], "unknown")
+        self.assertIsNone(issue["reference"])
+        for secret in ("1000", "950", "discounted", "coupon", "pay("):
+            self.assertNotIn(secret, issue["problem"] + issue["fix"])
+        count, (report,) = check(FILES, {PATH: PRICE}, {PATH: PRICE.replace(b">= 1000", b"> 999")})
+        self.assertEqual((count, report["findings"], report["status"]), (3, [], "passed"))
+
+    def test_first_divergent_return_is_precise_even_with_other_local_calls(self):
+        before = b"""def fee(x): return x + 1
+def adjust(x): return x * 2
+def f(x):
+    return fee(x) + adjust(x)
+"""
+        count, (report,) = direct(b"work(+3) == 10", before, before.replace(b"* 2", b"* 4"))
+        self.assertEqual(count, 1)
+        self.assertEqual(report["findings"][0]["line"], 2)
+
+    def test_negative_literals_boolean_keywords_and_pytest_suffix(self):
+        old = b"def f(x, flag=False): return x < 0 and flag"
+        count, (report,) = direct(b"work(-1, flag=True) == True", old, old.replace(b"<", b">"))
+        self.assertEqual(count, 1)
+        self.assertEqual(report["findings"][0]["test"]["file"], "math_test.py")
+
+    def test_unrelated_assertions_and_old_failures_never_blame_a_change(self):
+        self.assertEqual(direct(b"work(1) == 3")[0], 0)
+        self.assertEqual(direct(b"work(1) == 1", new=b"def f(x): return list(range(x))")[0], 0)
+        self.assertEqual(direct(b"work(1) == 1", new=b"def renamed(x): return x + 1")[0], 0)
+        self.assertEqual(direct(b"work(1) == 1", new=b"prepare()\ndef f(x): return x + 1")[0], 0)
+        self.assertEqual(check(FILES, {}, {PATH: PRICE})[0], 0)
+        self.assertEqual(check(FILES, {PATH: PRICE}, {})[0], 0)
+        modules = dict(FILES, **{PATH: PRICE})
+        self.assertEqual(check(modules, {"x.py": b"pass"}, {"x.py": PRICE})[0], 0)
+        self.assertEqual(check({"test_prices.py": b"bad("}, {PATH: PRICE}, {PATH: PRICE})[0], 0)
+        self.assertEqual(check({"test_a.py": b"bad(", "test_b.py": b"bad("},
+                               {PATH: PRICE}, {PATH: PRICE})[0], 0)
+
+    def test_ambiguous_names_and_two_changed_modules_have_no_single_location(self):
+        for collision in ("store/checkout.py", "src/store/pricing/__init__.py"):
+            modules = {**FILES, collision: b"pass"}
+            self.assertEqual(check(modules, {PATH: PRICE}, {PATH: PRICE.replace(b">=", b">")})[0], 0)
+        before = {PATH: PRICE, "src/store/checkout.py": CHECKOUT}
+        after = {PATH: PRICE.replace(b">=", b">"), "src/store/checkout.py": CHECKOUT.replace(b"50", b"60")}
+        self.assertEqual(check(FILES, before, after)[0], 0)
+
+    def test_nonliteral_cases_and_unpacked_calls_are_skipped(self):
+        for example in (b"work(2)", b"work(1) == 1 == 1", b"work(2) != 0", b"work.x(1) == 1",
+                        b"work(-True) == -1", b"work(1) == value", b"work(x=1, x=1) == 1",
+                        b"work(**1) == 1", b"work(*values) == 1", b"work(2.0) == 2",
+                        b"work(1000000001) == 1000000001", b"work(" + b"1," * 33 + b") == 1"):
+            with self.subTest(example=example):
+                self.assertEqual(direct(example)[0], 0)
+
+    def test_only_unchanged_unambiguous_plain_test_functions_contribute(self):
+        for test in (TEST.replace(b"test_promotion", b"helper"), TEST.replace(b"def ", b"async def "),
+                     TEST.replace(b"def ", b"@mark\ndef "), TEST.replace(b"():", b"(fixture):"),
+                     TEST.replace(b"assert ", b"if enabled: assert "), TEST + b"pay = replacement\n",
+                     TEST + b"from external import *\n", TEST + b"    side_effect()\n",
+                     TEST + b"configure_mocks()\n", TEST + b"__test__ = False\n",
+                     TEST.replace(b"from store.checkout import total as pay", b"import store as pay")):
+            with self.subTest(test=test):
+                modules = {**FILES, "tests/test_checkout.py": test}
+                self.assertEqual(check(modules, {PATH: PRICE}, {PATH: PRICE.replace(b"-", b"+")})[0], 0)
+        self.assertEqual(check({"example.py": TEST, "test_case.txt": TEST},
+                               {PATH: PRICE}, {PATH: PRICE})[0], 0)
+        before = {PATH: PRICE, "tests/test_checkout.py": TEST}
+        self.assertEqual(check(FILES, before, {**before, PATH: PRICE.replace(b"-", b"+")})[0], 0)
+
+    def test_cycles_and_per_module_limits_are_bounded(self):
+        cyclic = b"def f(x): return g(x)\ndef g(x): return f(x)"
+        with patch.object(trace.business_python, "predict", wraps=trace.business_python.predict) as predict:
+            self.assertEqual(direct(b"work(1) == 1", old=cyclic)[0], 0)
+            self.assertEqual(predict.call_count, 2)
+        self.assertEqual(direct(b"work(1) == 1", old=b" " * (trace.MAX_MODULE + 1))[0], 0)
+        for key in ("MAX_BYTES", "MAX_DEPTH", "MAX_CALLS"):
+            with self.subTest(limit=key), patch.object(trace, key, 1):
+                self.assertEqual(check(FILES, {PATH: PRICE}, {PATH: PRICE})[0], 0)
+
+    def test_global_assertion_cap_and_existing_diagnostics(self):
+        report = dict(file=PATH, status="incomplete", findings=[{"rule": "old"}], assertions_checked=2)
+        with patch.object(trace, "MAX_ASSERTIONS", 1):
+            modules = {**FILES, "test_second.py": TEST}
+            count = trace.check_regressions([report], modules, {PATH: PRICE}, {PATH: PRICE.replace(b">=", b">")})
+        self.assertEqual((count, report["assertions_checked"], report["status"]), (1, 3, "incomplete"))
+        self.assertEqual([i["rule"] for i in report["findings"]], ["old", "LOGIC002"])

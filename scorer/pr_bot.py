@@ -59,7 +59,7 @@ class ReadBudget:
 
     def __init__(self):
         self.exhausted = False
-        self.calls = verify.PythonCalls()
+        self.calls = verify.ReviewInputs()
 
     def get(self, path):
         return request(path, budget=self)
@@ -148,14 +148,13 @@ def _summary_rows(report):
     yield "### Anti-Slop file coverage"
     unavailable = pr_comment._count(report["unscanned"], "path")
     yield f'\nCommit `{report["sha"]}` · {unavailable} unavailable.\n'
+    yield from pr_comment._context_rows(report)
     yield f"<details><summary>File coverage · {pr_comment._count(len(files), 'path')}</summary>\n"
     yield "| Path | Check | Result | Findings |\n| --- | --- | --- | --- |"
     guidance = {}
     for item in files:
         name = pr_comment._filename(item["file"])
-        tool = quote(item["tool"], safe=" -", errors="replace")[:48]
-        if item.get("calls_checked"):
-            tool += " + " + pr_comment._count(item["calls_checked"], "call")
+        tool = pr_comment._checks(item)
         status = item["status"]
         if status == "incomplete":
             key = guidance.setdefault((item["reason"], item["next_step"]), len(guidance) + 1)
@@ -179,6 +178,10 @@ def _summary_rows(report):
         definition = pr_comment.definition_link(base, issue)
         yield f"- {location} · `{rule}` · {problem}{definition} **Fix** {fix}"
 
+    if any(f.get("advice") for f in files):
+        yield "\n#### Suggestions (non-blocking)\n"
+        yield from pr_comment._suggestions(base, files)
+
 
 def write_summary(report):
     """Preserve whole rows below the 1 MiB Actions step limit, including prior output."""
@@ -199,7 +202,7 @@ def write_summary(report):
             remaining -= len(data)
 
 
-def publish(number, expected, body):
+def publish(number, expected, body, base=None):
     if not re.fullmatch("[0-9a-f]{40}", expected) or not body.startswith(MARKER):
         raise ValueError("Missing or invalid review output.")
     path = f"issues/{number}/comments"
@@ -213,7 +216,8 @@ def publish(number, expected, body):
     else:
         raise ValueError("Too many comments to rule out a duplicate.")
     pr = request(f"pulls/{number}")
-    if pr["state"] != "open" or pr["head"]["sha"] != expected:
+    if (pr["state"] != "open" or pr["head"]["sha"] != expected
+            or (base is not None and pr.get("base", {}).get("sha") != base)):
         raise ValueError("The pull request changed. Skipping the stale review.")
     if existing:
         request(f'issues/comments/{int(existing["id"])}', "PATCH", body)
@@ -228,16 +232,19 @@ def main(mode):
     if mode == "scan":
         budget = ReadBudget()
         report = scan(budget.get, number, read_large=budget.raw, read_many=read_texts, calls=budget.calls,
-                      expected=event_head(), deadline=time.monotonic() + 40 * 60)
+                      with_context=True, expected=event_head(), deadline=time.monotonic() + 40 * 60)
         body = render(report, number, os.environ["GITHUB_REPOSITORY"])
         write_summary(report)
         # JSON keeps even unusual filenames on one line in the runner output file.
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
             output = {"sha": report["sha"], "body": body, "needs_review": needs_review(report)}
+            if "base" in report:
+                output["base"] = report["base"]
             print("review=" + json.dumps(output), file=stream)
     elif mode == "publish":
         data = json.loads(os.environ["REVIEW"])
-        publish(number, data["sha"], data["body"])
+        options = {"base": data["base"]} if "base" in data else {}
+        publish(number, data["sha"], data["body"], **options)
         # The comment must survive a failed check so authors can see what to fix.
         if data.get("needs_review") is not False:
             raise SystemExit("Review required. Inspect the PR comment, fix the findings and rerun.")

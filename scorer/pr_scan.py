@@ -26,6 +26,14 @@ def _snapshot(data):
     return sha, count
 
 
+def _base(data):
+    base = data.get("base")
+    sha = base.get("sha") if isinstance(base, dict) else None
+    if not isinstance(sha, str) or not _SHA.fullmatch(sha):
+        raise ValueError("Invalid pull request base.")
+    return sha
+
+
 def _decode_blob(blob, sha):
     """Distinguish a missing API response from an inconsistent one."""
     if not isinstance(blob, dict) or blob.get("sha", sha) != sha:
@@ -179,17 +187,34 @@ def _changes(get, path, count, read_many=None, deadline=None):
             return
 
 
-def scan(get, number, read_large=None, read_many=None, deadline=None, expected=None, calls=None):
+def _scope_context(files, patches):
+    """Classify late diagnostics using only validated patches from this scan."""
+    for report in files:
+        extra = [i for i in report["findings"] if i.get("scope", "unknown") == "unknown"]
+        if extra and report["file"] in patches:
+            patch = patches[report["file"]]
+            candidates = {i["line"] for i in extra}
+            lines = candidates if patch["status"] == "added" else _added_lines(patch, candidates)
+            if lines is not None:
+                for issue in extra:
+                    issue["scope"] = "changed" if issue["line"] in lines else "context"
+
+
+def scan(get, number, read_large=None, read_many=None, deadline=None, expected=None, calls=None, with_context=False):
     """Use a repository-relative REST reader. Discard results if the PR changes during review."""
     if type(number) is not int or number < 1:
         raise ValueError("Expected a positive pull request number.")
     path = f"pulls/{number}"
-    sha, count = _snapshot(get(path))
+    initial = get(path)
+    sha, count = _snapshot(initial)
+    base = _base(initial) if with_context else None
     if expected is not None and sha != expected:
         raise ValueError("This event refers to a different pull request revision.")
-    calls = calls or verify.PythonCalls()
+    calls = calls or verify.ReviewInputs()
     files = []
     removed = 0
+    patches = {}
+    remaining = 2 * 1024 * 1024
     for entry, data in _changes(get, path, count, read_many, deadline):
         filename = entry["filename"]
         if entry.get("status") == "removed":
@@ -198,6 +223,12 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
             continue
         report = (verify.check_input(filename, data, calls) if data is not None else
                   _review_blob(get, filename, entry.get("sha"), read_large, calls))
+        if base and (filename.endswith(verify.business.SUFFIXES) or filename == verify.business.MANIFEST):
+            if entry["status"] == "added":
+                patches[filename] = {"status": "added"}
+            elif isinstance(entry.get("patch"), str) and len(entry["patch"]) <= remaining:
+                remaining -= len(entry["patch"])
+                patches[filename] = {k: entry.get(k) for k in ("status", "patch", "additions", "deletions", "truncated")}
         candidates = calls.lines(filename)
         if report["findings"] or candidates:
             candidates.update(i["line"] for i in report["findings"])
@@ -209,6 +240,13 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
         files.append(report)
 
     calls.finish(files)
-    if _snapshot(get(path)) != (sha, count):
+    result = {"sha": sha, "files": files, "removed": removed, "unscanned": count - len(files)}
+    if base:
+        from .pr_context import run
+        result["base"] = base
+        result["context"] = run(get, read_many, sha, base, deadline, files, calls)
+        _scope_context(files, patches)
+    final = get(path)
+    if _snapshot(final) != (sha, count) or (base and _base(final) != base):
         raise ValueError("Pull request changed during review. Retry on the current revision.")
-    return {"sha": sha, "files": files, "removed": removed, "unscanned": count - len(files)}
+    return result

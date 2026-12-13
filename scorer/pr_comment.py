@@ -29,7 +29,7 @@ REFERENCE = re.compile(
 
 def needs_review(report):
     """Block the automated check on findings, missing results or incomplete checks."""
-    return bool(report["unscanned"] or not report["files"] or any(
+    return bool(report.get("context", {}).get("error") or report["unscanned"] or not report["files"] or any(
         item["status"] not in ("passed", "removed") or item["findings"] for item in report["files"]
     ))
 
@@ -56,10 +56,51 @@ def _location(base, name, line, column):
 
 
 def definition_link(base, issue):
-    definition = issue.get("definition")
-    if not definition:
-        return ""
-    return " See the definition at " + _location(base, definition["file"], definition["line"], 1) + "."
+    for key, label in (("definition", "definition"), ("caller", "caller"),
+                       ("original", "other block"), ("test", "test")):
+        other = issue.get(key)
+        if other:
+            location = _location(base, other["file"], other["line"], other.get("column", 1))
+            return f" See the {label} at {location}."
+    return ""
+
+
+def _checks(result):
+    parts = [result["tool"] or "unavailable", *result.get("checks", [])]
+    for key, noun in (("calls_checked", "call"), ("examples_checked", "example"),
+                      ("assertions_checked", "assertion")):
+        if result.get(key):
+            parts.append(_count(result[key], noun))
+    if result.get("duplicates_limited"):
+        parts.append("duplicate check limited")
+    return " + ".join(_advice(part)[:96] for part in parts)
+
+
+def _context_rows(report):
+    context = report.get("context", {})
+    if context.get("error"):
+        yield "**Repository checks incomplete.** " + _advice(context["error"])
+    if context.get("eligible"):
+        yield (f'Checked {context["read"]} of {context["eligible"]} unchanged Python files for related code. '
+               f'{_count(context["calls"], "call")} checked across the change. '
+               f'{_count(context["assertions"], "assertion")} compared before and after.')
+    if context.get("limited"):
+        yield "Context was sampled. Check callers and tests outside this selection manually."
+    if context.get("examples"):
+        yield f'Checked {_count(context["examples"], "business example")} from the repository.'
+    if context.get("removed_examples"):
+        yield f'**Check removed cases.** The proposed policy drops {_count(context["removed_examples"], "input")}.'
+    if any(f.get("duplicates_limited") for f in report["files"]):
+        yield "Duplicate detection reached a limit. See file coverage for affected paths."
+
+
+def _suggestions(base, files):
+    for result in files:
+        for item in result.get("advice", []):
+            location = _location(base, result["file"], item["line"], item["column"])
+            related = definition_link(base, item)
+            yield (f'- {location} · `{_advice(item["rule"])}` · {_advice(item["problem"])}'
+                   f'{related} {_advice(item["fix"])}')
 
 
 def _advice(value):
@@ -74,9 +115,7 @@ def _inventory(files, budget):
     budget -= 512  # Disclosure, table header, optional overflow note and closing tag.
     shown = 0
     for result in files[:PATH_LIMIT]:
-        tool = _advice(result["tool"] or "unavailable")[:96]
-        if result.get("calls_checked"):
-            tool += " + " + _count(result["calls_checked"], "call")
+        tool = _checks(result)
         if result["status"] == "removed":
             outcome = "Removed"
         elif result["status"] == "incomplete":
@@ -133,11 +172,12 @@ def render(report, number, repository="Davmunrey/anti-slop-index"):
 
     rows = [MARKER, "### Anti-Slop review", "",
             f"PR #{number} · `{sha[:12]}` · " + " · ".join(counts), ""]
-    if incomplete or skipped:
+    rows.extend(_context_rows(report))
+    if incomplete or skipped or report.get("context", {}).get("error"):
         rows.append("**Review incomplete.** Some files still need checking.")
     elif not checked:
         rows.append("**No files checked.**")
-    elif not total and not limited and not removed:
+    elif not total and not limited and not removed and not report.get("context", {}).get("limited"):
         rows.append("The selected static checks found no issues in the files checked.")
     if checked:
         if limited:
@@ -162,8 +202,8 @@ def render(report, number, repository="Davmunrey/anti-slop-index"):
         if len(incomplete) > INCOMPLETE_LIMIT:
             rows.extend(["", f"{_count(len(incomplete) - INCOMPLETE_LIMIT, 'incomplete file')} omitted from this section."])
 
+    base = f"https://github.com/{repository}/blob/{sha}"
     if total:
-        base = f"https://github.com/{repository}/blob/{sha}"
         section = None
         for heading, name, issue in islice(_prioritized(files), FINDING_LIMIT):
             if heading != section:
@@ -179,6 +219,13 @@ def render(report, number, repository="Davmunrey/anti-slop-index"):
             rows.append(f"   {_advice(issue['problem'])}{definition} **Fix** {_advice(issue['fix'])}")
         if total > FINDING_LIMIT:
             rows.extend(["", f"{_count(total - FINDING_LIMIT, 'more finding')} omitted."])
+
+    suggestions = sum(len(file.get("advice", [])) for file in files)
+    if suggestions:
+        rows.extend(["", "#### Suggestions (non-blocking)", ""])
+        rows.extend(islice(_suggestions(base, files), 4))
+        if suggestions > 4:
+            rows.append(f"See the Actions summary for all {suggestions} suggestions.")
 
     footer = []
     if incomplete or skipped or total > FINDING_LIMIT:
