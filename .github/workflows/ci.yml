@@ -7,11 +7,16 @@ on:
   # The weekly refresh starts this on its own branch: see refresh.yml.
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
 jobs:
   validate:
+    timeout-minutes: 10
     name: validate (Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
     outputs:
@@ -47,6 +52,7 @@ jobs:
   # Manually dispatched runs need commit statuses to satisfy branch checks.
   # Only this job can write statuses. It never checks out or runs repo code.
   report:
+    timeout-minutes: 3
     needs: validate
     if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/bot/refresh-stats'
     runs-on: ubuntu-latest
@@ -131,6 +137,7 @@ jobs:
         run: python3 scripts/check_site_browser.py ${{ matrix.browser }}
 
   tools:
+    timeout-minutes: 15
     name: action, hook and package
     runs-on: ubuntu-latest
     steps:
@@ -140,6 +147,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.x"
+      - name: Test owner decisions offline
+        run: node tests/owner.cjs
       - name: Replay subscription boundaries, console references and the offline catalog
         run: python3 evals/results/2026-12-13-review-roadmap/check.py
       - name: Compare browser and Python scores on labeled examples and archived outputs
@@ -339,3 +348,18 @@ jobs:
             python3 -c 'import json, sys
           data = json.load(sys.stdin)
           assert (data["team"], data["role"]) == ("Console smoke", "owner")'
+
+  required:
+    name: CI required
+    if: always()
+    needs: [validate, coverage, browser, tools]
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every test group to pass
+        env:
+          GROUPS_JSON: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "- " + .key + " → " + .value.result' <<< "$GROUPS_JSON" >> "$GITHUB_STEP_SUMMARY"
+          jq -e 'length == 4 and all(.[]; .result == "success")' <<< "$GROUPS_JSON"

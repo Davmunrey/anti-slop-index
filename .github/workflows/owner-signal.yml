@@ -1,0 +1,19 @@
+name: Owner review signal
+run-name: Review request ${{ github.event.pull_request.number }}
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review, edited, converted_to_draft]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: github.repository == 'Davmunrey/anti-slop-index'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Wake the trusted workflow without checking out the change
+        run: echo "Review state changed"
