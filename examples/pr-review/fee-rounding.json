@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "example": {
+    "file": "fees.ts",
+    "function": "fee",
+    "args": [1050, false],
+    "expected": 11
+  },
+  "original": "export function fee(cents: number, waived: boolean): number {\n  if (waived) return 0;\n  else if (cents <= 0) return 0;\n  else { return Math.min(300, Math.floor(cents / 100)); }\n}",
+  "corrected": "export function fee(cents: number, waived: boolean): number {\n  if (waived) return 0;\n  else if (cents <= 0) return 0;\n  else { return Math.min(300, Math.round(cents / 100)); }\n}"
+}

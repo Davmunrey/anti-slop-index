@@ -26,6 +26,18 @@ Run `slop-code verify --contracts anti-slop.contracts.json fee.ts`. Expect one `
 
 The checker reads both arms of the conditional and evaluates only the selected arm for each order. Use Boolean conditions in JavaScript and TypeScript. Numeric conditions and property access can leave the review incomplete. Run your checkout tests to check the final bill.
 
+## Check a half-cent charge
+
+A service charges 1% on positive orders, capped at €3. It waives the fee for some customers. At €10.50 the fee is 10.5 cents. The seller expects 11 cents, but `Math.floor` gives 10. Replay [the example and its correction](fee-rounding.json) from the checkout.
+
+```sh
+node bin/anti-slop.cjs code cases --replay examples/pr-review/fee-rounding.json
+```
+
+Expect one `LOGIC001` finding on line 4 and none after switching to `Math.round`. Check the policy for refunds too. JavaScript rounds ties toward positive infinity, so `Math.round(-1.5)` gives `-1`.
+
+The checker recognizes numeric calls to `Math.round`, `Math.floor`, `Math.ceil`, `Math.trunc`, `Math.abs`, `Math.min` and `Math.max`. It assumes the standard built-ins. An explicit local binding for `Math` can prevent a prediction. Custom rounding rules and changes to globals need runtime tests.
+
 ## Check a CRM export limit
 
 Free accounts can export up to 100 contacts per batch. Pro accounts can export 101 too. This version refuses exactly 100 for free accounts. Save it as `contacts.ts`.
@@ -59,7 +71,7 @@ Run `slop-code verify --contracts contacts.json contacts.ts`. Example 2 produces
 
 Two equivalent return expressions are `pro || withinLimit(rows)` and `pro ? true : withinLimit(rows)`. The checker also accepts `&&`. Logical operators only evaluate the right operand when needed.
 
-Use top-level named functions or `const` arrows. Keep both functions in the same file. The checker allows up to 32 direct calls per function. A helper must make no calls of its own. Unknown names, ambiguous bindings and unsupported statements leave the example incomplete, even on paths the input skips.
+Use top-level named functions or `const` arrows. Keep both functions in the same file. The checker allows up to 32 direct calls per function, including supported `Math` calls. A helper can use these built-ins but cannot call another helper. Unknown names, ambiguous bindings and unsupported statements leave the example incomplete, even on paths the input skips.
 
 ## What happens when a Pro account is suspended?
 
@@ -69,4 +81,4 @@ A suspended account must lose export access on every plan. In [this TypeScript e
 node bin/anti-slop.cjs code cases --replay examples/pr-review/suspended-export.json
 ```
 
-For 101 rows on a suspended Pro account, the original returns `true` on line 2. Expect `LOGIC001` there. Moving `if (!active) return false;` above the plan check fixes this case. The checker follows the first matching return and reads the remaining branches for syntax. A block can start with up to 32 consecutive Boolean `if` statements that each return a value. End the block with a fallback return.
+For 101 rows on a suspended Pro account, the original returns `true` on line 2. Expect `LOGIC001` there. Moving `if (!active) return false;` above the plan check fixes this case. The checker follows the first matching return and reads the remaining branches for syntax. A block can start with up to 32 Boolean `if` or `else if` guards that each return a value. End the block with a fallback return, optionally inside an `else` branch.

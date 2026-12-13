@@ -19,7 +19,7 @@ _RESERVED = {
 }
 _TOKEN = re.compile(
     r"[ \t\n]+|//[^\n]*|/\*.*?\*/|[A-Za-z_$][A-Za-z0-9_$]*|"
-    r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?|=>|===|!==|&&|\|\||<=|>=|\+\+|--|/(?![/*])|[,?:;(){}=!*%<>+-]", re.DOTALL)
+    r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?|=>|===|!==|&&|\|\||<=|>=|\+\+|--|/(?![/*])|[.,?:;(){}=!*%<>+-]", re.DOTALL)
 # Higher numbers bind more tightly. All binary operators associate to the left.
 _BINARY = {
     "||": (1, None), "&&": (2, None),
@@ -51,6 +51,18 @@ def _safe(value):
     if not math.isfinite(value) or abs(value) > _MAX_INTEGER:
         raise ValueError
     return value
+
+
+def _round(value):
+    # JS breaks ties toward positive infinity. Adding 0.5 before flooring
+    # would round the representable value just below 0.5 up to one.
+    whole = math.floor(value)
+    return whole + (value - whole >= 0.5)
+
+
+_UNARY_MATH = {"Math.round": _round, "Math.floor": math.floor, "Math.ceil": math.ceil,
+               "Math.trunc": math.trunc, "Math.abs": abs}
+_EXTREMA = {"Math.min": min, "Math.max": max}
 
 
 class _Function(NamedTuple):
@@ -131,6 +143,15 @@ class _Parser:
         self.take(")")
         if self.calls is not None:
             self.calls.append((name, len(args)))
+        if name.startswith("Math."):
+            if not args or (name not in _EXTREMA and (name not in _UNARY_MATH or len(args) != 1)):
+                raise ValueError
+            if not evaluate:
+                return None
+            if any(type(arg) is bool for arg in args):
+                raise ValueError
+            # Keep JS number arithmetic after a rounding operation.
+            return float(_EXTREMA[name](args) if name in _EXTREMA else _UNARY_MATH[name](args[0]))
         if evaluate:
             return self.invoke(name, args)[0]
         return None
@@ -159,6 +180,8 @@ class _Parser:
         elif lexeme in self.values:
             # A parameter shadows any same-named function. Its value is never callable.
             left = self.values[lexeme]
+        elif lexeme == "Math" and self.accept("."):
+            left = self.call("Math." + self.name(), depth, evaluate)
         elif self.peek() == "(" and _IDENTIFIER.fullmatch(lexeme) and lexeme not in _RESERVED:
             left = self.call(lexeme, depth, evaluate)
         else:
@@ -210,6 +233,13 @@ class _Parser:
             raise ValueError
         return value, offset
 
+    def branch(self, evaluate):
+        braced = self.accept("{")
+        result = self.returned(evaluate)
+        if braced:
+            self.take("}")
+        return result
+
     def body(self, evaluate):
         if not self.accept("{"):
             offset = self.tokens[self.index][1]
@@ -218,6 +248,7 @@ class _Parser:
         # supplies a value and a location, even when it returns false or 0.
         selected = None
         guards = 0
+        otherwise = False
         while self.accept("if"):
             guards += 1
             if guards > 32:
@@ -228,13 +259,13 @@ class _Parser:
             self.take(")")
             if active and type(guard) is not bool:
                 raise ValueError
-            braced = self.accept("{")
-            early = self.returned(guard is True)
-            if braced:
-                self.take("}")
+            early = self.branch(guard is True)
             if guard is True:
                 selected = early
-        fallback = self.returned(evaluate and selected is None)
+            # An else-if is another guard. Only the final else can wrap
+            # the fallback in braces.
+            otherwise = self.accept("else")
+        fallback = (self.branch if otherwise else self.returned)(evaluate and selected is None)
         self.take("}")
         return selected if selected is not None else fallback
 
@@ -275,8 +306,14 @@ class _Parser:
             if len(fn.calls) > 32:
                 raise ValueError
             for name, arity in fn.calls:
+                if name.startswith("Math."):
+                    # Check after reading the entire module, including later declarations.
+                    if "Math" in self.functions:
+                        raise ValueError
+                    continue
                 helper = self.functions.get(name)
-                if helper is None or helper.calls or len(helper.params) != arity:
+                if (helper is None or len(helper.params) != arity
+                        or any(not callee.startswith("Math.") for callee, _ in helper.calls)):
                     raise ValueError
 
     def invoke(self, name, args):
