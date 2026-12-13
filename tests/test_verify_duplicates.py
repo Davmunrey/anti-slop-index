@@ -71,6 +71,27 @@ class DuplicatesTest(unittest.TestCase):
         modified = block().replace("records[3]", "records[99]")
         self.assertNotIn("advice", review(("a.py", block()), ("b.py", modified))[1])
 
+    def test_prefix_decrements_count_as_code_and_can_break_a_match(self):
+        source = "".join(f"--orders[{i}].warehouse.available_stock;\n" for i in range(10))
+        item, = review(("a.ts", source), ("b.ts", source))[1]["advice"]
+        self.assertEqual((item["rule"], item["line"]), ("DUP001", 1))
+        changed = block().replace("private_result_5", "--warehouse.reserved;\nprivate_result_5")
+        for ext in ("js", "ts", "java", "cpp"):
+            with self.subTest(ext=ext):
+                self.assertNotIn("advice", review((f"a.{ext}", block()), (f"b.{ext}", changed))[1])
+
+    def test_lua_comments_do_not_count_as_code(self):
+        comments = "".join("--" + line for line in block().splitlines(keepends=True))
+        for source in (comments, "--[[\n" + block() + "]]\n", "--[=[\n]]\n" + block() + "]=]\n"):
+            with self.subTest(header=source[:15]):
+                self.assertNotIn("advice", review(("a.lua", source), ("b.lua", source))[1])
+        prefix = "--[[note]]\n--[==[\n]=]\n]==]\n"
+        commented = block().replace("private_result_5", "-- note\n--[[explain]]\nprivate_result_5")
+        item, = review(("a.lua", block()), ("b.LUA", prefix + commented))[1]["advice"]
+        self.assertEqual(item["line"], 5)
+        changed = commented.replace("--[[explain]]", "--[[explain]] budget = 0")
+        self.assertNotIn("advice", review(("a.lua", block()), ("b.lua", changed))[1])
+
     def test_limits_keep_suggestions_advisory_and_record_partial_coverage(self):
         with patch.object(duplicates, "MAX_REVIEW", len(block())):
             first, second = review(("a.py", block()), ("b.py", block()))
