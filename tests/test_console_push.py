@@ -126,6 +126,21 @@ class Push(unittest.TestCase):
             self.rejected([*OPTIONS, str(alias)])
             self.rejected([*OPTIONS, folder])
 
+    def test_shipping_pair_carries_only_the_explicit_case_results(self):
+        path = Path(__file__).resolve().parents[1] / "examples/console/shipping.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        rows = data["left"]["context"]["base_examples"]
+        rows[1]["result"] = "match"
+        self.rejected(raw=json.dumps(data))
+        rows[1]["result"] = "mismatch"
+        self.assertEqual(invoke(OPTIONS, json.dumps(data))[0], 0)
+        uploaded = json.loads(self.conn.request.call_args.args[2])["report"]
+        for key in ("left", "right"):
+            self.assertEqual(uploaded[key]["context"]["base_examples"], data[key]["context"]["base_examples"])
+        self.assertNotIn("problem", str(uploaded))
+        summarize = console_push.console_reports.summarize
+        self.assertEqual(summarize(uploaded), summarize(data))
+
     def test_loopback_and_ipv6_origins(self):
         for origin, host, port in (("http://[::1]:8080", "::1", 8080), ("http://127.0.0.1", "127.0.0.1", 80)):
             self.assertEqual(invoke([*OPTIONS, "--url", origin, "-"], RAW.decode())[0], 0)

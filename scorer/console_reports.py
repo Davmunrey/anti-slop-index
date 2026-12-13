@@ -3,7 +3,7 @@
 """Validate a local comparison and retain only bounded dashboard fields."""
 import re
 
-from . import ai_inputs, change_explain, pr_tree, verify_compare
+from . import ai_inputs, business, change_explain, pr_tree, verify_compare
 
 _MAX_FINDINGS = 4096
 _GROUPS = ("shared_same", "shared_different", "left_only", "right_only", "unknown")
@@ -131,6 +131,29 @@ def _context(context):
     return limited or bool(removed)
 
 
+def _base_examples(context, side):
+    """Keep only explicit base outcomes. Proposed cases have independent numbering."""
+    outcomes = business.base_results(context)
+    _require(all(set(row) == {"case", "result"} for row in context["base_examples"]))
+    known = sum(result != "unknown" for result in outcomes.values())
+    _require(known == len(outcomes) or side["status"] == "incomplete")
+    missing = {number for number, result in outcomes.items() if result == "mismatch"}
+    proposed = set()
+    for item in side["files"]:
+        for issue in item["findings"]:
+            if issue["rule"] != "LOGIC001":
+                continue
+            number = issue["case"]
+            if issue["case_origin"] == "Proposed":
+                _require(number not in proposed)
+                proposed.add(number)
+            else:
+                _require(number in missing)
+                missing.remove(number)
+    _require(not missing and known + len(proposed) <= side["examples"])
+    return [dict(case=number, result=outcomes[number]) for number in sorted(outcomes)]
+
+
 def _side(report, base):
     head = report["head"]
     items = report["files"]
@@ -140,6 +163,7 @@ def _side(report, base):
         # A pair can retain a valid review when the other revision is unavailable.
         _require(report["status"] == "incomplete" and report["limited"] is True and not items
                  and type(report["error"]) is str and bool(report["error"]))
+        _require("base_examples" not in report.get("context", {}))
         for key in ("finding_count", "incomplete_count", "removed", "unscanned"):
             _count(report.get(key, 0), 0)
         return dict(head=head, status="incomplete", limited=True, examples=0, unscanned=0, files=[])
@@ -177,7 +201,10 @@ def _side(report, base):
     else:
         status = "limited" if limited else "passed"
     _require(status == report["status"])
-    return dict(head=head, status=status, limited=limited, examples=examples, unscanned=unscanned, files=files)
+    side = dict(head=head, status=status, limited=limited, examples=examples, unscanned=unscanned, files=files)
+    if "base_examples" in context:
+        side["base_examples"] = _base_examples(context, side)
+    return side
 
 
 def _paths(report, left, right):
@@ -265,6 +292,8 @@ def _upload_side(source, side):
     context = source["context"]
     counts = dict(examples=side["examples"], removed_examples=context["removed_examples"],
                   limited=context["limited"] or context.get("typescript", {}).get("limited", False))
+    if "base_examples" in side:
+        counts["base_examples"] = side["base_examples"]
     if "error" in context:
         counts["error"] = "Review incomplete."
     for key in ("unscanned", "removed", "finding_count", "incomplete_count"):

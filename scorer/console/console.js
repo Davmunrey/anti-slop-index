@@ -64,6 +64,12 @@ function form(fn,...parts) {
 function command(value) {
   return el('pre',{},mono(value));
 }
+function downloadJSON(name,data) {
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  el('a',{href:url,download:name}).click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
 function message(value='') {
   byId('notice').textContent = value;
   byId('error').hidden = true;
@@ -217,6 +223,7 @@ function review(panel,row) {
       }
     }
   }
+  showExamples(panel,sides,partial(row));
   panel.append(block(sides.length === 2 ? 'twins' : '',sides.map((side,i)=>proposal(side,report,i))));
   const decision = block('section',el('h3',{},'Team decision · '+choices[row.decision]),
     note((row.decided ? clock(row.decided)+' · ' : '')+'Recorded here only. GitHub stays unchanged.'));
@@ -243,6 +250,54 @@ function review(panel,row) {
     decision.append(actions);
   }
   panel.append(decision);
+}
+function showExamples(panel,sides,limited) {
+  const results = sides.map(side=>new Map((side.base_examples || []).map(row=>[row.case,row.result])));
+  const ids = [...new Set(results.flatMap(side=>[...side.keys()]))].sort((a,b)=>a-b);
+  if (!ids.length) return;
+  const headings = sides.length === 2 ? ['Proposal A','Proposal B'] : ['Result'];
+  const labels = {match:'Match',mismatch:'Mismatch',unknown:'Unknown'};
+  const status = (side,id) => labels[side.get(id)] || 'Not checked';
+  const failed = ids.filter(id=>results.some(side=>side.get(id) === 'mismatch'));
+  const gaps = ids.filter(id=>results.some(side=>!side.has(id) || side.get(id) === 'unknown'));
+  const summary = ['Base examples',ids.length];
+  if (failed.length) summary.push(failed.length+' with a mismatch');
+  if (gaps.length) summary.push(gaps.length+' with a gap');
+  const table = el('table',{},el('caption',{},'Static predictions against the base examples'),
+    el('thead',{},el('tr',{},['Case',...headings].map(name=>el('th',{scope:'col'},name)))),
+    el('tbody',{},ids.map(id=>el('tr',{},el('th',{scope:'row'},String(id)),results.map(side=>
+      el('td',{class:side.get(id) === 'mismatch' ? 'problem' : side.get(id) === 'match' ? '' : 'note'},
+        status(side,id)))))));
+  const box = el('details',{class:'examples'},el('summary',{},summary.join(' · ')),table);
+  box.open = ids.length <= 6;
+  if (gaps.length) box.append(note('Unknown means the checker could not predict a result. Not checked means the report has no result for that case.'));
+
+  // Only case numbers and fixed labels belong in a draft. Keep report metadata out.
+  const draft = el('pre',{'aria-live':'polite','aria-atomic':'true',class:'mono'});
+  function prepare(id) {
+    const lines = results.map((side,i)=>headings[i]+' · '+status(side,id)+
+      (side.get(id) === 'mismatch' ? ' (LOGIC001)' : ''));
+    if (limited) lines.push('Limited or incomplete review.');
+    draft.textContent = ['Base example '+id,...lines].join('\n');
+  }
+  const chosen = failed[0] || gaps[0] || ids[0];
+  const picker = select(Object.fromEntries(ids.map(id=>[id,'Case '+id])),chosen,id=>prepare(Number(id)));
+  prepare(chosen);
+  panel.append(box,el('details',{class:'draft'},el('summary',{},'Prepare a report'),
+    note('This local draft cannot prove a bug. Nothing is sent or posted.'),
+    field('Base example',picker),draft,
+    button('Download starter pair.json',downloadExample),
+    note('The starter uses an invented discount. Edit pair.json with your own fictional inputs, expected result and two short functions. Keep private code and data out.'),
+    command('slop-code cases --replay pair.json --report'),
+    note('Run locally and check the result before sharing.')));
+}
+function downloadExample() {
+  downloadJSON('pair.json',{
+    version:1,
+    example:{file:'sample.py',function:'subtotal',args:[1000,150],expected:850},
+    original:'def subtotal(price, discount):\n    return price + discount\n',
+    corrected:'def subtotal(price, discount):\n    return price - discount\n',
+  });
 }
 function findingLabel(issue) {
   const label = issue.rule+' · line '+issue.line;
@@ -425,14 +480,9 @@ function analytics() {
     field('Period',select({7:'Last 7 days',30:'Last 30 days',90:'Last 90 days'},days,v=>{
       days=Number(v); render('analytics');
     })));
-  const download = button('Export JSON',()=>{
-    const blob = new Blob([JSON.stringify({team:state.team,threshold:state.settings.threshold,
-      firstDayUTC:first*day,lastDayUTC:last*day,reviews:rows},null,2)],{type:'application/json'});
-    const url = URL.createObjectURL(blob);
-    const link = el('a',{href:url,download:'anti-slop-reviews.json'});
-    link.click();
-    setTimeout(()=>URL.revokeObjectURL(url),30000);
-  });
+  const download = button('Export JSON',()=>downloadJSON('anti-slop-reviews.json',{
+    team:state.team,threshold:state.settings.threshold,firstDayUTC:first*day,lastDayUTC:last*day,reviews:rows,
+  }));
   content.append(title('Review analytics','Imported reports and team decisions. One pair counts as one report.',download),filters);
   if (!rows.length) {
     content.append(block('empty',strong('No reports in this period.'),note('Try another repository or a longer period.')));
