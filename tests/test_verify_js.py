@@ -111,3 +111,57 @@ class VerifyJS(unittest.TestCase):
             with self.assertRaises(type(error)):
                 verify_js.check_js("", ".ts")
             self.assertFalse(Path(self.run.call_args.kwargs["cwd"]).exists())
+
+
+@unittest.skipUnless(os.environ.get("ANTI_SLOP_AST") == "1", "Optional grammars")
+class ConstructorEvidence(unittest.TestCase):
+    guard = "if (!(this instanceof Cache)) return new Cache(v);"
+    source = "export function Cache(v) {\n  " + guard + "\n  this.value = v;\n}"
+    rule = "react(no-this-in-sfc)"
+
+    def review(self, source, *sites):
+        from scorer import verify
+        findings = [dict(rule=self.rule, name="no-this-in-sfc", line=n, column=col) for n, col in sites]
+        with patch.object(verify, "check_js", return_value=findings):
+            report = verify.review_bytes("shop.jsx", source.encode())
+        self.assertEqual(report["status"], "findings")
+        self.assertEqual([(i["rule"], i["line"], i["column"]) for i in report["findings"]],
+                         [(self.rule, n, col) for n, col in sites])
+        self.assertNotIn("Cache", str(report))
+        return report["findings"]
+
+    def test_only_the_guarded_constructor_gets_context_in_a_mixed_file(self):
+        src = (self.source + "\nexport function Badge() { return <i>{this.props.label}</i>; }\n"
+               'export function Card() { return React.createElement("i", null, this.props.label); }')
+        sites = [(line, s.index("this.") + 1) for line, s in enumerate(src.splitlines(), 1) if "this." in s]
+        first, badge, card = self.review(src, *sites)
+        self.assertIn("instanceof", first["problem"])
+        self.assertIn("constructor", first["fix"])
+        self.assertEqual(first["reference"], badge["reference"])
+        for component in (badge, card):
+            self.assertIn("function component", component["problem"])
+            self.assertNotIn("instanceof", component["problem"])
+
+    def test_uncertain_bindings_and_other_locations_keep_the_react_guidance(self):
+        for source in (self.source.replace("new Cache", "new Other"),
+                       self.source.replace("Cache(v)", "Cache(Cache)"),
+                       self.source.replace("function", "async function"),
+                       self.source.replace("this.value", "return this.value"),
+                       self.source.replace(self.guard, "// " + self.guard),
+                       self.source.replace("this.value = v;", "function Badge() { return this.value; }"),
+                       self.source.replace("this.value = v;", "const nested = () => this.value;"),
+                       self.source + "\nCache = Other;", self.source + "\nfunction Cache() {}",
+                       self.source + "\nconst = ;", self.source + "\neval(name);",
+                       self.source + "\r// mixed", self.source + " " * (128 * 1024)):
+            with self.subTest(source=source[:120]):
+                col = source.splitlines()[2].index("this.value") + 1
+                issue, = self.review(source, (3, col))
+                self.assertNotIn("instanceof", issue["problem"])
+        other, = self.review(self.source, (3, 4))
+        self.assertNotIn("instanceof", other["problem"])
+        with patch("scorer.verify_js_constructor._constructor_sites", side_effect=ValueError):
+            failed, = self.review(self.source, (3, 3))
+            self.assertEqual(failed["problem"], other["problem"])
+        with patch.dict(os.environ, ANTI_SLOP_AST="0"):
+            ordinary, = self.review(self.source, (3, 3))
+            self.assertEqual(ordinary["problem"], other["problem"])

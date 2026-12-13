@@ -20,6 +20,7 @@ from .verify_quality import inspect_quality
 from .verify_types import inspect_types
 from .verify_sensitive import inspect_sensitive
 from .verify_js import check_js
+from .verify_js_constructor import explain_constructors
 from .verify_markup import inspect_markup
 from .verify_stream import review_stream
 from .verify_text import inspect_text
@@ -260,7 +261,10 @@ def _review_text(filename, source, suffix, tool):
     except ValueError:
         return incomplete(f"{tool} did not return a valid report.",
                           "Check the installed version and rerun the native checker locally.")
-    return dict(file=filename, tool=tool, status="findings" if issues else "passed", findings=[explain(tool, i) for i in issues])
+    findings = [explain(tool, i) for i in issues]
+    if tool == "oxlint":
+        explain_constructors(source, suffix, findings)
+    return dict(file=filename, tool=tool, status="findings" if issues else "passed", findings=findings)
 
 
 def display(result):
