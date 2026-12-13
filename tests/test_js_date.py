@@ -9,7 +9,6 @@ from unittest.mock import patch
 
 from scorer import pr_comment, pr_scan, verify
 
-
 # At 04:30 UTC on March 29, 30 and 31 of 2025 the island stays at -240.
 # With Node 24 and a Europe/Berlin host the middle result is -180.
 ISLAND = """export function atIsland(ms) {
