@@ -13,6 +13,7 @@ from contextlib import closing, redirect_stderr
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+from console_stress import busy_counts
 from scorer import console_http as httpd
 from scorer.console_store import Store
 
@@ -224,6 +225,24 @@ class ConsoleHTTP(unittest.TestCase):
         with patch.object(Store, "request", side_effect=sqlite3.OperationalError("private")):
             self.request("/api/state", 500)
         self.assertEqual(len(self.request("/api/state")["keys"]), 1)
+
+    def test_load_test_distinguishes_busy_replies_and_resets_each_phase(self):
+        original = httpd._Handler._error
+        with busy_counts() as counts:
+            with patch.object(self.server.slots, "acquire", return_value=False):
+                self.request("/health", 503, method="GET")
+            self.assertEqual(counts, {"admission": 1})
+            with self.server.store_slot, patch.object(httpd, "STORE_WAIT", 0):
+                self.request("/api/state", 503)
+            self.assertEqual(counts, {"admission": 1, "store_slot": 1})
+            with patch.object(Store, "request", side_effect=sqlite3.OperationalError("database is locked")):
+                self.request("/api/state", 503)
+            self.request("/api/state", 401, auth=False)
+            self.request("/health", method="GET")
+            self.assertEqual(counts, {"admission": 1, "store_slot": 1, "sqlite": 1})
+        self.assertIs(httpd._Handler._error, original)
+        with busy_counts() as next_phase:
+            self.assertEqual(next_phase, {})
 
     def test_capacity_limits_and_failure_to_start_a_worker(self):
         with httpd.make_server(None, 0, self.database) as server:
