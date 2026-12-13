@@ -50,7 +50,7 @@
       <div class="booking-body">
         <div class="cinema-title"><span>Screen 01</span><strong id="open-count"></strong></div>
         <div class="screen" aria-hidden="true"><svg viewBox="0 0 360 28" fill="none" preserveAspectRatio="none"><path d="M2 22 Q180 -12 358 22" stroke="currentColor" stroke-width="3"/></svg></div>
-        <div id="seats" role="group" aria-label="Select a seat to inspect the reservation"></div>
+        <div id="seats" role="group" aria-label="Seat map" aria-describedby="seat-help"></div>
         <div class="seat-key"><span>Free</span><span class="blocked">Blocked</span><span class="conflict">Double booking risk</span></div>
       </div>
       <div class="seat-note" role="status" aria-atomic="true">
@@ -59,7 +59,7 @@
     </div>
   </div>
   <div class="lab-caption">
-    <span>Pick a seat or edit the condition. This demo replays Anti-Slop checks computed at build time. No live bookings.</span>
+    <span><span id="seat-help">Pick a seat with a click or the arrow keys.</span> This demo replays checks computed at build time. No live bookings.</span>
     <a id="download-booking" href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/booking/pair.json" download="pair.json">Download original case</a>
   </div>
 </section>

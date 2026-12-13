@@ -418,6 +418,7 @@ html:has(#preview[open]){overflow:hidden}
 .save h2{font-size:1.27rem;letter-spacing:-.034em;margin:0 0 .25rem}
 .save p{color:var(--label-2);font-size:.97rem}
 .save strong{font-weight:600;color:var(--ink)}
+.save .after-fix a{display:inline-flex;align-items:center;gap:.2rem;min-height:2rem;font-weight:600}
 .after-fix,#playground.is-fixed+.save .before-fix{display:none}
 #playground.is-fixed+.save .after-fix{display:inline}
 #playground[hidden]+.save>div{display:none}
@@ -615,7 +616,7 @@ margin:0;padding:clamp(2.5rem,5vw,4.7rem) 0}
       <div class="booking-body">
         <div class="cinema-title"><span>Screen 01</span><strong id="open-count"></strong></div>
         <div class="screen" aria-hidden="true"><svg viewBox="0 0 360 28" fill="none" preserveAspectRatio="none"><path d="M2 22 Q180 -12 358 22" stroke="currentColor" stroke-width="3"/></svg></div>
-        <div id="seats" role="group" aria-label="Select a seat to inspect the reservation"></div>
+        <div id="seats" role="group" aria-label="Seat map" aria-describedby="seat-help"></div>
         <div class="seat-key"><span>Free</span><span class="blocked">Blocked</span><span class="conflict">Double booking risk</span></div>
       </div>
       <div class="seat-note" role="status" aria-atomic="true">
@@ -624,15 +625,15 @@ margin:0;padding:clamp(2.5rem,5vw,4.7rem) 0}
     </div>
   </div>
   <div class="lab-caption">
-    <span>Pick a seat or edit the condition. This demo replays Anti-Slop checks computed at build time. No live bookings.</span>
+    <span><span id="seat-help">Pick a seat with a click or the arrow keys.</span> This demo replays checks computed at build time. No live bookings.</span>
     <a id="download-booking" href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/booking/pair.json" download="pair.json">Download original case</a>
   </div>
 </section>
 
 <section class="save" aria-labelledby="save-title">
 <div aria-live="polite" aria-atomic="true">
-<h2 id="save-title"><span class="before-fix">What should happen to C4?</span><span class="after-fix">All four checks pass.</span></h2>
-<p><span class="before-fix">Another customer is holding it. Choose <strong>Apply fix</strong> to block a second booking.</span><span class="after-fix">The fix protects held seats. Star the repo to keep the example handy.</span></p>
+<h2 id="save-title"><span class="before-fix" id="proposal-risk"></span><span class="after-fix">All four checks pass.</span></h2>
+<p><span class="before-fix">Choose <strong>Apply fix</strong> to block reservations for both sold and held seats.</span><span class="after-fix">Only free seats can be booked. <a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review">Set up PR reviews <svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a></span></p>
 </div>
 <a class="action star" href="https://github.com/Davmunrey/anti-slop-index">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 3.1 6.6 7.1.9-5.2 5.1 1.3 7.1-6.3-3.4-6.3 3.4L7 14.6 1.8 9.5l7.1-.9Z"/></svg>
@@ -847,15 +848,21 @@ Star on GitHub</a>
     get('playground').querySelector('.added i').textContent = fixed ? '2' : '+';
     const chosen = seats.get(selected).kind;
     const result = active.cases[chosen];
-    let open = 0, risks = 0;
+    let open = 0, risks = 0, proposedRisks = 0;
     for (const [id, {button,kind}] of seats) {
       const row = active.cases[kind];
+      button.tabIndex = id === selected ? 0 : -1;
       button.className = row.rule ? 'conflict' : row.actual === 409 ? 'blocked' : '';
       button.setAttribute('aria-pressed',String(id === selected));
       button.setAttribute('aria-label',id+' · '+names[kind]+' · '+status(row.actual));
       if (row.actual === 201) open++;
       if (row.rule) risks++;
+      if (proposal().cases[kind].rule) proposedRisks++;
     }
+    // Keep the summary about the proposal even when previewing the base.
+    const risk = get('proposal-risk');
+    const summary = fixed ? '' : 'The change puts '+proposedRisks+' seats at risk.';
+    if (risk.textContent !== summary) risk.textContent = summary;
     get('open-count').textContent = open+' available';
     const note = get('seat-result');
     note.parentElement.classList.toggle('at-risk',Boolean(result.rule));
@@ -880,6 +887,7 @@ Star on GitHub</a>
   for (const variant of variants) condition.add(new Option(variant.condition));
   // 0 = free, 1 = held for checkout, 2 = sold. No seat has two owners.
   const layout = ['00220020','20100102','02011000','20000220'];
+  const moves = new Map([['ArrowLeft',[0,-1]], ['ArrowRight',[0,1]], ['ArrowUp',[-1,0]], ['ArrowDown',[1,0]]]);
   for (const [r, row] of layout.entries()) {
     for (const [c, kind] of [...row].entries()) {
       const id = 'ABCD'[r]+(c+1);
@@ -890,6 +898,16 @@ Star on GitHub</a>
         selected = id;
         showTests(false);
         render();
+      };
+      button.onkeydown = event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !moves.has(event.key)) return;
+        event.preventDefault();
+        const [dy,dx] = moves.get(event.key);
+        const next = seats.get('ABCD'[r+dy]+(c+dx+1));
+        if (next) {
+          next.button.click();
+          next.button.focus();
+        }
       };
       seats.set(id,{button,kind:Number(kind)});
       get('seats').append(button);

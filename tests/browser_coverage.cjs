@@ -112,6 +112,9 @@ async function home(p) {
     await p.press('#lab-input', 'Enter');
   };
   assert.equal(await risks(), 4);
+  assert.match(await text('save-title'), /4 seats at risk/);
+  const setup = '.save .after-fix a';
+  assert.equal(await p.isVisible(setup), false);
   assert.match(await text('response'), /201 Created.*409/);
   assert.equal(await p.isVisible('#request'), true);
   assert.match(await text('diagnostic'), /LOGIC001.*booking.py:4/);
@@ -121,11 +124,15 @@ async function home(p) {
   await p.keyboard.press('Enter');
   assert.equal(await risks(), 0);
   assert.equal(await text('save-title'), 'All four checks pass.');
+  assert.equal(await p.isVisible(setup), true);
+  assert.equal(await p.getAttribute(setup, 'href'), 'https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review');
   assert.equal(await p.getAttribute('.star', 'href'), 'https://github.com/Davmunrey/anti-slop-index');
   await p.click('#apply-rule');
   assert.equal(await p.isVisible('.save h2 .before-fix'), true);
   await p.click('#base-view');
   assert.equal(await risks(), 0);
+  assert.match(await text('save-title'), /4 seats at risk/);
+  assert.equal(await p.isVisible(setup), false);
   assert.match(await text('response'), /409 Conflict/);
   await p.click('#change-view');
   await p.click('#run-check');
@@ -136,8 +143,10 @@ async function home(p) {
   await p.click('#apply-rule');
   await p.selectOption('#condition', 'held');
   assert.equal(await risks(), 9);
+  assert.match(await text('save-title'), /9 seats at risk/);
   await p.selectOption('#condition', 'sold and held');
   assert.equal(await risks(), 13);
+  assert.match(await text('save-title'), /13 seats at risk/);
   await p.click('#show-terminal');
   await p.locator('#seats button').filter({hasText:'A3'}).click();
   assert.match(await text('seat-info'), /already bought/);
@@ -156,7 +165,21 @@ async function home(p) {
   assert.deepEqual(JSON.parse(await download(p, '#download-booking')),
     JSON.parse(fs.readFileSync('examples/booking/pair.json','utf8')));
   await p.setViewportSize({width:320,height:760});
+  // One stop on the map, including after a terminal command. Do not wrap at the edges.
+  await enter('seat a1');
+  await p.press('#change-view', 'Tab');
+  for (const [key,expected] of [['ArrowLeft','A1'],['ArrowUp','A1'],['ArrowRight','A2'],['ArrowDown','B2'],
+                                 ['ArrowUp','A2'],['ArrowLeft','A1'],['Shift+ArrowDown','A1']]) {
+    await p.keyboard.press(key);
+    assert.equal(await p.innerText('#seats button:focus[aria-pressed=true]'), expected);
+    assert.match(await text('request'), new RegExp('/'+expected));
+  }
+  assert.equal(await p.locator('#seats button[tabindex="0"]').count(), 1);
+  await p.keyboard.press('Tab');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'download-booking');
   await p.click('#show-cases');
+  await p.click('#apply-rule');
+  assert.equal(await p.isVisible(setup), true);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth), 320);
   await p.setViewportSize({width:1280,height:800});
   await clipboard(p, true);
