@@ -35,6 +35,55 @@ class Changes(unittest.TestCase):
             self.assertEqual(why(explain("file.ts", "modified", patch)), fallback)
         self.assertNotIn("threshold", fallback)
 
+    def test_branch_edits_explain_the_input_that_can_change_the_result(self):
+        for suffix, code, label, check, effect in (
+                ("js", "if (secret.offset !== undefined) {", "missing-value check", "zero", "default"),
+                ("ts", "if (secret === null) return false;", "missing-value check", "missing", "default"),
+                ("py", "if secret is not None:", "missing-value check", "zero", "default"),
+                ("tsx", "if (secret.index > -1) {", "numeric guard", "below", "boundary"),
+                ("js", "if (secret.length === 0) {", "numeric guard", "above", "boundary"),
+                ("py", "if secret.count <= 10:", "numeric guard", "below", "boundary"),
+                ("ts", "if (!secret.loaded) {", "truth test", "false", "branch"),
+                ("js", "if (secret.finished)", "truth test", "true", "branch"),
+                ("py", "if not secret.empty:", "truth test", "false", "branch")):
+            with self.subTest(code=code):
+                result = explain("file." + suffix, "modified", "@@ -8,0 +9 @@\n+" + code)
+                self.assertEqual(result["summary"], "Added 1 " + label + ".")
+                self.assertEqual(result["line"], 9)
+                self.assertIn(check, result["check"])
+                self.assertIn(effect, why(result))
+                self.assertNotIn("secret", str(result) + why(result))
+        result = changed("if (!secret) {", "if (secret) {", "x.js")
+        self.assertIn("Edited lines with truth test", result["summary"])
+        self.assertEqual(result["line"], 1)
+
+    def test_branch_evidence_excludes_cosmetic_edits_moves_and_ambiguous_syntax(self):
+        for before, after in (("if (ready)", "if ( ready ) {"),
+                              ("if (n > -1) {", "if(n>-1){"),
+                              ("// if (old)", "// if (new)"),
+                              ("", 'const s = "if (hidden) {"'),
+                              ("", "if (hidden || other) {"),
+                              ("if (ready) {", "if (ready && visible) {"),
+                              ("", "if (false) {"),
+                              ("", "if (undefined) {"),
+                              ("", "if (hidden === undefinedAlias) {"),
+                              ("", "if (hidden > -1 && active) {"),
+                              ("", "if (hidden()) {"),
+                              ("", "if (hidden) return foo()"),
+                              ("", "if (hidden) { // expect true")):
+            with self.subTest(after=after):
+                self.assertEqual(changed(before, after, "x.js")["summary"], "Changed a source file.")
+        moved = "@@ -1,2 +1,2 @@\n-if (ready) {\n-old\n+new\n+if(ready){"
+        self.assertEqual(explain("file.ts", "modified", moved)["summary"], "Changed a source file.")
+        mixed = "@@ -1 +1,2 @@\n-if (x > 0) {\n+if(x>0){\n+if (y > -1) {"
+        result = explain("x.ts", "modified", mixed)
+        self.assertEqual((result["line"], result["summary"]), (2, "Added 1 numeric guard."))
+        self.assertIn("truth test", changed("if not x:", "if notx:")["summary"])
+        for path in ("x.py", "x.cpp", "config.json", "x.test.js"):
+            self.assertNotIn("numeric guard", explain(path, "modified", "@@ -0,0 +1 @@\n+if (index > -1) {")["summary"])
+        self.assertIn("access condition", explain("file.ts", "modified", "+if (user.isAdmin) {")["summary"])
+        self.assertIn("excludes equality", changed("if (x >= 0) {", "if (x > 0) {", "file.ts")["summary"])
+
     def test_unknown_checks_never_become_advice(self):
         for value in ("Review @team", "Test one value", None, ["private"]):
             self.assertEqual(why({"check": value, "summary": "A comparison now includes equality."}), "")
