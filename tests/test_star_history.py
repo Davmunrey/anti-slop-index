@@ -69,7 +69,7 @@ class StarHistory(unittest.TestCase):
     def test_private_redirected_and_unavailable_repositories_stay_absent(self):
         responses = [None, dict(public(B, 2), private=True), dict(public(B, 2), visibility="internal"),
                      public("Else/New", 5), public(B, False), public(B, -1), {"full_name": B},
-                     HTTPError("private", 502, "private", {}, None), TimeoutError("private")]
+                     HTTPError("private", 502, "private", {}, io.BytesIO()), TimeoutError("private")]
         for error in responses:
             with self.subTest(error=error):
                 self.get.side_effect = [public(A, 0), error]
@@ -86,7 +86,7 @@ class StarHistory(unittest.TestCase):
             stars.update(old, [A])
         self.get.assert_not_called()
         for code in (401, 403, 429):
-            error = HTTPError("private", code, "private", {}, None)
+            error = HTTPError("private", code, "private", {}, io.BytesIO())
             self.get.side_effect = [public(A, 11), error]
             with self.assertRaisesRegex(ValueError, "denied"):
                 stars.update(old, [A, B])

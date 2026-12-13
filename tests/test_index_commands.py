@@ -53,13 +53,13 @@ class RepositoryMetadata(unittest.TestCase):
         with patch.object(common, "_token", return_value="fixture"), \
                 patch.object(common.urllib.request, "build_opener") as build:
             fetch = build.return_value.open
-            fetch.side_effect = urllib.error.HTTPError(url, 404, "Missing", {}, None)
+            fetch.side_effect = urllib.error.HTTPError(url, 404, "Missing", {}, io.BytesIO())
             self.assertIsNone(common.repo_stats("example/lib"))
             self.assertTrue(fetch.side_effect.closed)
             request = fetch.call_args.args[0]
             self.assertEqual(request.full_url, url)
             self.assertEqual(request.get_header("Authorization"), "Bearer fixture")
-            fetch.side_effect = urllib.error.HTTPError(url, 503, "Unavailable", {}, None)
+            fetch.side_effect = urllib.error.HTTPError(url, 503, "Unavailable", {}, io.BytesIO())
             with self.assertRaises(urllib.error.HTTPError) as error:
                 common.repo_stats("example/lib")
             self.assertEqual(error.exception.code, 503)
