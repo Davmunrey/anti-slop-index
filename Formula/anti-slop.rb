@@ -4,8 +4,8 @@ class AntiSlop < Formula
   desc "Review code changes, score drafts and run a team console"
   homepage "https://github.com/Davmunrey/anti-slop-index"
   url "https://github.com/Davmunrey/anti-slop-index.git",
-      revision: "3cf5c6c93fd446e40baf940e2e56858593ae103a"
-  version "0.14.1"
+      revision: "bfe4e723b64befc7bfc77e5977738e766148bd22"
+  version "0.15.0"
   license all_of: ["Apache-2.0", "CC-BY-4.0"]
   head "https://github.com/Davmunrey/anti-slop-index.git", branch: "main"
 
