@@ -33,6 +33,14 @@ Or run `python3 -m scorer.console start` from the extracted folder. Save the own
 
 ## See a review
 
+From a source checkout with Node 18+ and Python 3.9+, check a broken discount and its correction in memory. This example needs no linter or model key.
+
+```sh
+node bin/anti-slop.cjs code cases --check --id discount-example
+```
+
+Look for `LOGIC001` on the addition and no finding on the subtraction. [Try all 12 pairs](examples/maintenance/#check-a-discount-in-memory) or [see how we chose the next review checks](evals/results/2026-12-13-review-roadmap/).
+
 One deleted `=` makes customers pay for shipping on a €50 order. [Try the three totals](https://davmunrey.github.io/anti-slop-index/) or [run the check and compare two revisions](examples/pr-review/#check-free-shipping).
 
 [Read the bot’s review](https://github.com/Davmunrey/anti-slop-index/pull/93#issuecomment-7662029122). The function accepts `discount_cents` but tries to subtract `discount`.

@@ -140,6 +140,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.x"
+      - name: Replay subscription boundaries, console references and the offline catalog
+        run: python3 evals/results/2026-12-13-review-roadmap/check.py
       - name: Compare browser and Python scores on labeled examples and archived outputs
         run: python3 scripts/check_web_rules.py --evals
       - name: The action passes on our own documents
