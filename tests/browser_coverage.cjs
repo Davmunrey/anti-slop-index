@@ -201,6 +201,7 @@ async function directory(p) {
   await clipboard(p, true);
   const visible = p.locator('.entry:visible');
   const total = await visible.count();
+  assert(await visible.evaluateAll(items => items.every(item => Number(item.dataset.stars) >= 500)));
   await p.click('#saved');
   assert.match(await p.innerText('#empty-title'), /No bookmarks/);
   await p.click('#recover');
@@ -236,7 +237,7 @@ async function directory(p) {
   await p.click('#reset');
   await p.click('#more summary');
   await p.selectOption('#language', 'es');
-  await p.selectOption('#kind', 'skill');
+  await p.selectOption('#kind', 'field-guide');
   assert(await visible.count());
   await p.fill('#q', 'unknownword123456');
   assert.equal(await p.innerText('#recover'), 'Clear search');
@@ -406,10 +407,21 @@ async function review(p) {
   assert.match(await p.innerText('#alert'), /100,000/);
 }
 
+// Eligibility can change at the next catalog refresh, even for this fixed historical fixture.
+function expectedCounts(){
+  const {history} = JSON.parse(pages.get('trends').html.match(/<script type="application\/json" id="data">([^<]+)<\/script>/)[1]);
+  const counts=[0,0,0,0];
+  for(const [repo,stars] of Object.entries(history['2026-12-08'])){
+    if(stars<500) continue;
+    const before=history['2026-12-07'][repo];
+    counts[before===undefined?3:stars>before?0:stars<before?1:2]++;
+  }
+  return counts[0]+' rising · '+counts[1]+' falling · '+counts[2]+' unchanged · '+counts[3]+' missing a comparison';
+}
 async function trends(p) {
   await p.getByText(/Live data unavailable/).waitFor();
   assert.equal(await p.inputValue('#date'),'2026-12-08');
-  assert.match(await p.innerText('#count'),/82 rising/);
+  assert.equal(await p.innerText('#count'),expectedCounts());
   await p.click('#more');
   await p.fill('#search','tt-a1i/archify');
   assert.match(await p.innerText('#results'),/\+469/);
@@ -432,9 +444,10 @@ async function trends(p) {
 async function historyScenarios(browser) {
   const snapshot = JSON.parse(pages.get('trends').html.match(/<script type="application\/json" id="data">([^<]+)<\/script>/)[1]);
   const remote='https://raw.githubusercontent.com/Davmunrey/anti-slop-index/star-history/history.json';
-  const [a,b,c] = Object.keys(snapshot.catalog);
-  const history={'2026-12-13':{[a]:50,[b]:140,[c]:10},'2026-12-12':{[a]:80,[b]:115,[c]:10},
-    '2026-12-06':{[a]:100,[b]:120,[c]:0},'2026-11-13':{[b]:130}};
+  const [a,b,c,d] = Object.keys(snapshot.catalog);
+  const history={'2026-12-13':{[a]:500,[b]:700,[c]:650,[d]:499,'Other/Unknown':1000},
+    '2026-12-12':{[a]:530,[b]:499,[c]:650,[d]:900},
+    '2026-12-06':{[a]:550,[b]:600,[c]:0},'2026-11-13':{[b]:690},'2026-11-12':{'Other/Unknown':1000}};
   const reply=json=>p=>p.route(remote,route=>route.fulfill({json,headers:{'Access-Control-Allow-Origin':'*'}}));
   const options={viewport:{width:350,height:790}};
   await visit(browser,'trends',async p=>{
@@ -446,19 +459,28 @@ async function historyScenarios(browser) {
     await p.selectOption('#order','rate');
     assert.match(await p.locator('summary').first().innerText(),/16.67% growth/);
     const data=JSON.parse(await download(p,'#export'));
+    assert.deepEqual(data.repos.map(row=>row.repo).sort(),[a,b,c].sort());
+    assert.equal(data.repos.find(row=>row.repo===a).stars,500);
+    assert.equal(data.repos.find(row=>row.repo===b).d1,201);
     assert.equal(data.repos.find(row=>row.repo===a).d30,null);
     assert.equal(data.repos.find(row=>row.repo===c).rate,null);
     assert.equal(data.repos.find(row=>row.repo===b).d30,10);
     await p.selectOption('#order','stars');
+    await p.selectOption('#date','2026-12-12');
+    assert.deepEqual(await p.locator('details b').allTextContents(),[d,c,a]);
     await p.selectOption('#date','2026-12-06');
     assert.equal(await p.locator('details b').first().innerText(),b);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    await p.selectOption('#date','2026-11-12');
+    assert.equal(await p.locator('details').count(),0);
+    assert(await p.isHidden('#export'));
     assert(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
   },'',options,reply(history));
   for (const invalid of [{'2026-12-13':{[a]:'wrong'}}, [], {'2035-13-31':{}}, {'2026-12-13':{}}]) {
     await visit(browser,'trends',async p=>{
       await p.waitForLoadState('networkidle');
       assert.match(await p.innerText('#source'),/Built-in history/);
-      assert.match(await p.innerText('#count'),/82 rising/);
+      assert.equal(await p.innerText('#count'),expectedCounts());
     },'',options,reply(invalid));
   }
 }

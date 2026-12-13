@@ -6,7 +6,7 @@ The component libraries, CSS frameworks, design systems, icon sets and typefaces
 
 [All areas](README.md)
 
-64 entries, star counts from 2026-12-12. Each has a summary of what it does and our verdict on it.
+63 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-12.
 
 ## Read first
 
@@ -511,16 +511,6 @@ Framework-agnostic web components built with Lit by the Font Awesome team; the s
 Our verdict: Good accessibility (3px focus ring) and a scale-based theme. Defaults are safe: system sans, blue #0071ec, gray neutrals, 12px card radius with a small shadow. Change the brand colour and heading font.
 
 To make it yours: Put a different .wa-brand-* class on the root (or set the --wa-color-brand-* scale) and give --wa-font-family-heading its own face. Adjust --wa-border-radius-scale to move all radii at once.
-
-### [phosphor-icons/core](https://github.com/phosphor-icons/core)
-
-icon-set · license: MIT · 420 stars
-
-Source SVGs and catalogue data for Phosphor Icons: 1,512 icons in six weights (thin, light, regular, bold, fill, duotone) on a 256-unit grid.
-
-Our verdict: The easiest way off the Lucide look: the same icons in six weights, so thin (0.75px at 24px) or duotone reads distinct. This repo holds assets and metadata; the React and web packages live elsewhere.
-
-To make it yours: Pick one non-default weight for the whole product (light or thin for an editorial feel, bold or fill for a dense app) and keep duotone for a few illustrative spots.
 
 ## For a narrow case
 

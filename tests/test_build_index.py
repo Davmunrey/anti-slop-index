@@ -11,10 +11,10 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_index  # noqa: E402
-from common import load_config, load_entries  # noqa: E402
+from common import entry_url, load_config, load_entries  # noqa: E402
 
 
-def entry(repo, domain, tier="notable", stars=10, languages=("en",)):
+def entry(repo, domain, tier="notable", stars=500, languages=("en",)):
     return {"repo": repo, "domain": domain, "tier": tier, "kind": "skill", "evidence": "none",
             "license": "MIT", "summary": f"Summary of {repo}.", "verdict": f"Verdict on {repo}.",
             "languages": list(languages), "stats": {"stars": stars, "checked": "2026-12-08"}}
@@ -42,14 +42,14 @@ class AreaPages(unittest.TestCase):
         self.assertFalse(any(line.startswith("To make it yours") for line in build_index.block(entry("b/plain", "code"))))
 
     def test_best_known_leaves_out_the_kits(self):
-        entries = [entry("big/kit", "ui-kits", stars=9000), entry("a/tool", "code", stars=5)]
+        entries = [entry("big/kit", "ui-kits", stars=9000), entry("a/tool", "code", stars=500)]
         table = "\n".join(build_index.best_known(entries, load_config()))
         self.assertIn("a/tool", table)
         self.assertNotIn("big/kit", table)
 
     def test_best_known_leaves_out_project_policies(self):
         policy = dict(entry("big/project", "defences", stars=90000), kind="policy", path="docs/ai.md")
-        table = "\n".join(build_index.best_known([policy, entry("a/tool", "code", stars=5)], load_config()))
+        table = "\n".join(build_index.best_known([policy, entry("a/tool", "code", stars=500)], load_config()))
         self.assertIn("a/tool", table)
         self.assertNotIn("big/project", table)
 
@@ -67,8 +67,10 @@ class AreaPages(unittest.TestCase):
             page = (build_index.INDEX_DIR / f"{domain['id']}.md").read_text(encoding="utf-8")
             self.assertIn(f"(index/{domain['id']}.md)", readme)
             for e in entries:
-                if e["domain"] == domain["id"] and e.get("repo"):
-                    self.assertIn(e["repo"], page)
+                if e["domain"] == domain["id"]:
+                    include = not e.get("repo") or (e.get("stats") or {}).get("stars", 0) >= 500
+                    with self.subTest(entry=entry_url(e)):
+                        self.assertEqual(f"]({entry_url(e)})" in page, include)
 
     def test_a_generated_page_for_an_area_with_no_entries_is_deleted(self):
         with tempfile.TemporaryDirectory() as folder:

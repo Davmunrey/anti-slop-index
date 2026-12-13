@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const byId=id=>document.getElementById(id);
-const {catalog,history:seed}=JSON.parse(byId('data').textContent);
+const {catalog,history:seed,minimum}=JSON.parse(byId('data').textContent);
 const names=Object.keys(catalog);
 const date=byId('date'),period=byId('period'),area=byId('area'),order=byId('order');
 const evidence=byId('evidence'),search=byId('search'),results=byId('results');
@@ -21,11 +21,10 @@ function node(tag,value,cls){
   if(cls) n.className=cls;
   return n;
 }
-function compare(repo){
-  const stars=history[date.value][repo] ?? null;
+function compare(repo,stars){
   const changes=[1,7,30].map(days=>{
     const previous=history[prior(date.value,days)]?.[repo];
-    return stars===null || previous===undefined ? null : stars-previous;
+    return previous===undefined ? null : stars-previous;
   });
   const delta=changes[[1,7,30].indexOf(Number(period.value))];
   const rate=delta===null || stars===delta ? null : delta/(stars-delta);
@@ -54,7 +53,7 @@ function item({repo,stars,changes,rate,entries}){
   const label=entries.map(e=>e.area+' · '+e.evidence+(e.archived?' · archived':'')).join(' / ');
   name.append(node('b',repo),node('small',label));
   if(order.value==='rate') name.append(node('small',rate===null?'No growth rate':(rate*100).toFixed(2)+'% growth'));
-  summary.append(name,node('span',stars===null?'—':format.format(stars)),...changes.map(change));
+  summary.append(name,node('span',format.format(stars)),...changes.map(change));
   const body=node('div',undefined,'details');
   for(const entry of entries) body.append(node('p',entry.summary));
   const list=node('ul');
@@ -73,21 +72,22 @@ function draw(){
   const term=search.value.trim().toLowerCase();
   const rows=[];
   for(const repo of names){
+    const stars=history[date.value][repo];
+    if(stars===undefined || stars<minimum) continue;
     const entries=catalog[repo].filter(entry=>match(entry,repo,term));
-    if(entries.length) rows.push({...compare(repo),entries});
+    if(entries.length) rows.push({...compare(repo,stars),entries});
   }
   const up=rows.filter(r=>r.delta>0).length,down=rows.filter(r=>r.delta<0).length;
   const flat=rows.filter(r=>r.delta===0).length;
-  const measured=rows.filter(r=>r.stars!==null).length;
   byId('count').textContent=up+' rising · '+down+' falling · '+flat+' unchanged · '+
     (rows.length-up-down-flat)+' missing a comparison';
-  byId('source').textContent=(history===seed?'Built-in history':'GitHub history')+' · '+measured+'/'+rows.length+
-    ' measured on '+date.value+' · Compared with '+prior(date.value,Number(period.value))+'.';
+  byId('source').textContent=(history===seed?'Built-in history':'GitHub history')+' · '+rows.length+
+    ' matching repositories on '+date.value+' · Compared with '+prior(date.value,Number(period.value))+'.';
   shown=sorted(rows);
   const headings=node('div',undefined,'headings');
   headings.append(...['Repository','Stars','1 day','7 days','30 days'].map(text=>node('span',text)));
   results.replaceChildren(headings);
-  if(!shown.length) results.append(node('p','No matches. Try a different area or search.'));
+  if(!shown.length) results.append(node('p','No matches. Try a different date, area or search.'));
   else if(!up && !down && !flat){
     results.append(node('p','No matching pair of dates. Choose a different snapshot or period.'));
   }
@@ -103,7 +103,7 @@ function show(data){
   if(keep && days.includes(keep)) date.value=keep;
   else if(history===seed){
     // Start the offline archive on its most recent comparable day, with the date visible.
-    date.value=days.find(stamp=>names.some(repo=>history[stamp][repo]!==undefined &&
+    date.value=days.find(stamp=>names.some(repo=>history[stamp][repo]>=minimum &&
       history[prior(stamp,1)]?.[repo]!==undefined)) || days[0];
   }
   draw();
@@ -126,21 +126,23 @@ function validated(data){
   const days=dates(data);
   if(!days.length || days.length>60 || days[0]<dates(seed)[0] || days[0]>iso(Date.now()+86400000)) return null;
   const cleaned={};
+  let matched=false;
   for(const stamp of days){
     if(!/^\d{4}-\d\d-\d\d$/.test(stamp) || iso(Date.parse(stamp))!==stamp) return null;
     const values=data[stamp];
-    if(!values || typeof values!=='object' || Array.isArray(values)) return null;
+    if(!values || typeof values!=='object' || Array.isArray(values) || !Object.keys(values).length) return null;
     const set={};
     for(const repo of names){
       if(!Object.hasOwn(values,repo)) continue;
       const n=values[repo];
       if(!Number.isInteger(n) || n<0 || n>2147483647) return null;
       set[repo]=n;
+      matched=true;
     }
-    if(!Object.keys(set).length) return null;
     cleaned[stamp]=set;
   }
-  return cleaned;
+  // A sparse day can contain only repositories outside the current directory.
+  return matched ? cleaned : null;
 }
 async function load(){
   const abort=new AbortController();

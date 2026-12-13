@@ -120,27 +120,27 @@ Translations: [Español](i18n/README.es.md) · [Português](i18n/README.pt-BR.md
 
 ## The index
 
-[Choose a library by the problem you need to solve](index/LIBRARIES.md), from a broken quickstart to a menu that opens offscreen. In the [searchable directory](https://davmunrey.github.io/anti-slop-index/directory/#index?area=writing&tier=core), narrow the list by language, license or evidence. See [the 58 projects added on December 12](https://davmunrey.github.io/anti-slop-index/directory/#index?added=2026-12-12). Share the search link or save individual entries in your browser and export the shortlist as Markdown.
+[Choose a library by the problem you need to solve](index/LIBRARIES.md), from a broken quickstart to a menu that opens offscreen. In the [searchable directory](https://davmunrey.github.io/anti-slop-index/directory/#index?area=writing&tier=core), narrow the list by language, license or evidence. See [the December 12 additions](https://davmunrey.github.io/anti-slop-index/directory/#index?added=2026-12-12). Share the search link or save individual entries in your browser and export the shortlist as Markdown.
 
 <!-- index:start -->
 
 | Area | Entries | Read first | Skill and scorer rules |
 |---|---|---|---|
-| [Writing](index/writing.md) | 42 | [blader/humanizer](https://github.com/blader/humanizer) | [`anti-slop-writing`](skills/anti-slop-writing/SKILL.md) · [`writing.json`](scorer/rules/writing.json) |
-| [Documentation](index/docs.md) | 17 | [evildmp/diataxis-documentation-framework](https://github.com/evildmp/diataxis-documentation-framework) | [`anti-slop-docs`](skills/anti-slop-docs/SKILL.md) |
-| [Code](index/code.md) | 23 | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | [`anti-slop-code`](skills/anti-slop-code/SKILL.md) · [`code.json`](scorer/rules/code.json) |
-| [Interface design](index/design.md) | 39 | [anthropics/skills: frontend-design](https://github.com/anthropics/skills/tree/HEAD/skills/frontend-design) | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) · [`design.json`](scorer/rules/design.json) |
-| [UI kits and design systems](index/ui-kits.md) | 64 | [twbs/bootstrap](https://github.com/twbs/bootstrap) | none yet |
-| [Shipping and launch](index/shipping.md) | 34 | [prodlint/prodlint](https://github.com/prodlint/prodlint) | [`anti-slop-shipping`](skills/anti-slop-shipping/SKILL.md) · [`shipping.json`](scorer/rules/shipping.json) |
-| [Charts and diagrams](index/dataviz.md) | 27 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) · [`dataviz.json`](scorer/rules/dataviz.json) |
-| [Slides](index/slides.md) | 17 | [anthropics/skills: pptx](https://github.com/anthropics/skills/tree/HEAD/skills/pptx) | [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) · [`slides.json`](scorer/rules/slides.json) |
-| [Images](index/images.md) | 11 | [yanliudesign/mono-color-skill](https://github.com/yanliudesign/mono-color-skill) | [`anti-slop-images`](skills/anti-slop-images/SKILL.md) · [`images.json`](scorer/rules/images.json) |
-| [Video and motion](index/video.md) | 16 | [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) | [`anti-slop-video`](skills/anti-slop-video/SKILL.md) · [`video.json`](scorer/rules/video.json) |
-| [Agent reply style](index/chat-style.md) | 18 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | [`anti-slop-chat-style`](skills/anti-slop-chat-style/SKILL.md) · [`chat-style.json`](scorer/rules/chat-style.json) |
-| [Measurement](index/measurement.md) | 23 | [sam-paech/slop-forensics](https://github.com/sam-paech/slop-forensics) | none yet |
-| [Defences](index/defences.md) | 21 | [llvm/llvm-project: AIToolPolicy.md](https://github.com/llvm/llvm-project/tree/HEAD/llvm/docs/AIToolPolicy.md) | none yet |
+| [Writing](index/writing.md) | 21 | [blader/humanizer](https://github.com/blader/humanizer) | [`anti-slop-writing`](skills/anti-slop-writing/SKILL.md) · [`writing.json`](scorer/rules/writing.json) |
+| [Documentation](index/docs.md) | 10 | [evildmp/diataxis-documentation-framework](https://github.com/evildmp/diataxis-documentation-framework) | [`anti-slop-docs`](skills/anti-slop-docs/SKILL.md) |
+| [Code](index/code.md) | 13 | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | [`anti-slop-code`](skills/anti-slop-code/SKILL.md) · [`code.json`](scorer/rules/code.json) |
+| [Interface design](index/design.md) | 29 | [anthropics/skills: frontend-design](https://github.com/anthropics/skills/tree/HEAD/skills/frontend-design) | [`anti-slop-design`](skills/anti-slop-design/SKILL.md) · [`design.json`](scorer/rules/design.json) |
+| [UI kits and design systems](index/ui-kits.md) | 63 | [twbs/bootstrap](https://github.com/twbs/bootstrap) | none yet |
+| [Shipping and launch](index/shipping.md) | 18 | [addyosmani/agent-skills: shipping-and-launch](https://github.com/addyosmani/agent-skills/tree/HEAD/skills/shipping-and-launch) | [`anti-slop-shipping`](skills/anti-slop-shipping/SKILL.md) · [`shipping.json`](scorer/rules/shipping.json) |
+| [Charts and diagrams](index/dataviz.md) | 12 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | [`anti-slop-dataviz`](skills/anti-slop-dataviz/SKILL.md) · [`dataviz.json`](scorer/rules/dataviz.json) |
+| [Slides](index/slides.md) | 7 | [anthropics/skills: pptx](https://github.com/anthropics/skills/tree/HEAD/skills/pptx) | [`anti-slop-slides`](skills/anti-slop-slides/SKILL.md) · [`slides.json`](scorer/rules/slides.json) |
+| [Images](index/images.md) | 3 | [yanliudesign/mono-color-skill](https://github.com/yanliudesign/mono-color-skill) | [`anti-slop-images`](skills/anti-slop-images/SKILL.md) · [`images.json`](scorer/rules/images.json) |
+| [Video and motion](index/video.md) | 9 | [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) | [`anti-slop-video`](skills/anti-slop-video/SKILL.md) · [`video.json`](scorer/rules/video.json) |
+| [Agent reply style](index/chat-style.md) | 8 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | [`anti-slop-chat-style`](skills/anti-slop-chat-style/SKILL.md) · [`chat-style.json`](scorer/rules/chat-style.json) |
+| [Measurement](index/measurement.md) | 5 | [NVIDIA/SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) | none yet |
+| [Defences](index/defences.md) | 13 | [llvm/llvm-project: AIToolPolicy.md](https://github.com/llvm/llvm-project/tree/HEAD/llvm/docs/AIToolPolicy.md) | none yet |
 
-352 entries in 13 areas, star counts from 2026-12-13. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
+211 entries in 13 areas. Each repository had at least 500 GitHub stars at its last check. Latest check on 2026-12-13. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
 
 <!-- index:end -->
 

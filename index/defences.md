@@ -6,7 +6,7 @@ For people on the receiving end: triage for low-effort pull requests, blocklists
 
 [All areas](README.md)
 
-21 entries, star counts from 2026-12-08. Each has a summary of what it does and our verdict on it.
+13 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-08.
 
 ## Read first
 
@@ -92,38 +92,6 @@ Snyk's CLI that finds installed agents, MCP servers and skills on a machine and 
 
 Our verdict: Broad discovery across Claude Code, Codex, Cursor and others. It needs a Snyk token with a free-tier daily limit, starts MCP servers to read them, and calls its output experimental.
 
-### [Override92/AiSList](https://github.com/Override92/AiSList)
-
-blocklist · license: CC-BY-NC-4.0 · 491 stars
-
-Community-maintained lists of YouTube channels that mainly publish AI-generated video, voice or music, used by the AiBlock extension. About 73,000 channels blocked.
-
-Our verdict: Large and active, with a review step and a separate warnlist for doubtful cases. A volume leaderboard rewards mass submissions, and removals are not prioritised. Non-commercial licence.
-
-### [liamdugan/raid](https://github.com/liamdugan/raid)
-
-benchmark · evidence: benchmark · license: MIT · 229 stars
-
-Benchmark for AI-text detectors: over 10 million documents from 11 models, 11 domains, 4 decoding settings and adversarial attacks, with a public leaderboard.
-
-Our verdict: The standard check before trusting a detector. Its generators stop at GPT-4 and Llama 2, and the listed sloptotal reports RAID-topping classifiers falling to AUC 0.75 on current models.
-
-### [pablocaeg/sloptotal](https://github.com/pablocaeg/sloptotal)
-
-detector · evidence: benchmark · license: MIT · 202 stars
-
-Self-hosted ensemble of 23 text detectors with its own benchmark of 1,626 human and 1,626 machine texts.
-
-Our verdict: The most honest detector we found: it reports false positives by population, among them 15% of English-learner essays, and says where it fails.
-
-### [43081j/ai-policy](https://github.com/43081j/ai-policy)
-
-policy · license: MIT · 73 stars
-
-Four versioned AI contribution policies that a project can copy, with a site that helps pick one.
-
-Our verdict: The clean reference for maintainers who want a written policy and no bot. Each policy runs between 128 and 402 words.
-
 ## For a narrow case
 
 ### [torvalds/linux: generated-content.rst](https://github.com/torvalds/linux/tree/HEAD/Documentation/process/generated-content.rst)
@@ -149,38 +117,6 @@ detector · evidence: benchmark · license: Apache-2.0 · 507 stars
 Research code that turns a detector's decision into a sum of named, validated features with positions in the text.
 
 Our verdict: No ready product, but the best answer we found to the question of why a text was flagged.
-
-### [protectskills/MaliciousAgentSkillsBench](https://github.com/protectskills/MaliciousAgentSkillsBench)
-
-benchmark · evidence: benchmark · license: MIT · 82 stars
-
-USENIX Security 2026 artifact: 157 labelled malicious agent skills from public registries, an ecosystem snapshot, and the crawler, static scanner and sandbox used to find them.
-
-Our verdict: A real-world test set for any skill scanner, built with static rules, sandbox runs and manual labels. It covers security only, not low-quality skills, and centres on Claude Code.
-
-### [Phineas1500/sieve-ai-image-detector](https://github.com/Phineas1500/sieve-ai-image-detector)
-
-extension · evidence: benchmark · license: MIT · 50 stars
-
-Chrome extension that runs a local model and labels images with a probability, benchmarked on 36,384 held-out images.
-
-Our verdict: The best-evidenced image detector for browsing, and it documents a regression its own benchmark missed. Treat the label as one piece of evidence.
-
-### [Abdalkaderdev/effortgate](https://github.com/Abdalkaderdev/effortgate)
-
-github-action · evidence: tests · license: MIT · 0 stars
-
-GitHub Action for pull requests and issues that checks evidence of effort and ignores writing style.
-
-Our verdict: The clearest statement of the evidence-over-style approach, with dry-run as the default. No adoption yet.
-
-### [fairpr/fairpr](https://github.com/fairpr/fairpr)
-
-github-action · evidence: benchmark · license: MIT · 0 stars
-
-GitHub Action and local command that put a doubtful pull request on hold with one comment. Contributors can run the same check first.
-
-Our verdict: The best design on paper: it never closes, has a dry-run mode and publishes a benchmark on 972 real pull requests. No adoption yet, and we did not read the report.
 
 ---
 

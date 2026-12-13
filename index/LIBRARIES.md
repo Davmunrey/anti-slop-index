@@ -6,7 +6,7 @@ Start with a failure you can reproduce. Pick one tool that checks it and keep th
 
 | What broke | First choice | Check the result |
 | --- | --- | --- |
-| The command finishes without producing the promised output | [Doc Detective](https://github.com/doc-detective/doc-detective) | Include the expected output in the test. Try a command that exits successfully and prints nothing. Run only trusted examples in an isolated environment. |
+| The command finishes without producing the promised output | An output assertion in your existing test suite | Include the expected output in the test. Try a command that exits successfully and prints nothing. Run only trusted examples in an isolated environment. |
 | A link opens the right page at the wrong section | [Lychee](https://github.com/lycheeverse/lychee) | Enable fragment checks. Rename a heading in a disposable copy and confirm that the old link fails. |
 | A product name changes across pages | [Vale](https://github.com/vale-cli/vale) | Write a terminology rule. Include one correct spelling and a deliberate error. Review quoted output separately. |
 
@@ -37,5 +37,4 @@ We use Playwright Core in our [browser tests](../tests/browser_coverage.cjs). Fo
 | New review | Source inspected | Test inspected |
 | --- | --- | --- |
 | Playwright | [Visibility](https://github.com/microsoft/playwright/blob/26a9e470a7b3c7822084b09fb7f13902c5f37b51/packages/injected/src/domUtils.ts) | [Offscreen element](https://github.com/microsoft/playwright/blob/26a9e470a7b3c7822084b09fb7f13902c5f37b51/tests/page/locator-is-visible.spec.ts) |
-| Doc Detective | [Shell step](https://github.com/doc-detective/doc-detective/blob/0a78513f291e549a7979d0ed53823b85dec18bae/src/core/tests/runShell.ts) | [Output checks](https://github.com/doc-detective/doc-detective/blob/0a78513f291e549a7979d0ed53823b85dec18bae/test/runShell.test.js) |
 | SkillEvaluator | [Paired cases](https://github.com/NVIDIA/SkillEvaluator/blob/e4738f5b1bfdf109198dd8fa6889116fb192cafe/src/skillevaluator/tier3/harbor/lift_basis.py) | [Baseline fairness](https://github.com/NVIDIA/SkillEvaluator/blob/e4738f5b1bfdf109198dd8fa6889116fb192cafe/tests/tier3/test_dataset_baseline_fairness.py) |

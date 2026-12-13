@@ -14,15 +14,17 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build_site  # noqa: E402
 from common import entry_name, entry_url, load_entries  # noqa: E402
 
-SAMPLE = dict(repo="example/tools", added="2026-12-12", domain="code", summary="A guide to code review.")
+SAMPLE = dict(repo="example/tools", added="2026-12-12", domain="code", summary="A guide to code review.",
+              stats={"stars": 500})
 
 
 class FeedTests(unittest.TestCase):
     def test_published_channel_matches_the_catalog(self):
-        entries = [e for _, e in load_entries()]
+        sources = [e for _, e in load_entries()]
+        entries = [e for e in sources if e.get("repo") and (e.get("stats") or {}).get("stars", 0) >= 500]
         published = (build_site.DOCS / "feed.xml").read_bytes()
-        self.assertEqual(published, build_site.feed(reversed(entries)))
-        root = ET.fromstring(published)
+        self.assertEqual(published, build_site.feed(reversed(sources)))
+        root = build_site.parse_xml(published.decode("utf-8"))
         self.assertEqual((root.tag, root.get("version")), ("rss", "2.0"))
         channel = root.find("channel")
         self.assertEqual(channel.findtext("link"), build_site.SITE_URL + "directory/")
@@ -48,7 +50,7 @@ class FeedTests(unittest.TestCase):
 
     def test_same_day_order_and_identity_survive_edits_and_rebuilds(self):
         def items(*entries):
-            return ET.fromstring(build_site.feed(entries)).findall("channel/item")
+            return build_site.parse_xml(build_site.feed(entries).decode("utf-8")).findall("channel/item")
 
         a = dict(SAMPLE, path="skills/a")
         b = dict(SAMPLE, path="skills/b")
@@ -60,9 +62,9 @@ class FeedTests(unittest.TestCase):
         self.assertEqual(first.findtext("guid"), items(revised)[0].findtext("guid"))
 
     def test_untrusted_text_stays_text_in_xml_and_rendered_descriptions(self):
-        sample = dict(url="https://example.org/?a=1&b=2", domain="docs", added="2026-12-12",
+        sample = dict(SAMPLE, url="https://example.org/?a=1&b=2", domain="docs", added="2026-12-12",
                       title='Notes <&> "café"', summary='Review </item><img src="x"> & 日本語')
-        item = ET.fromstring(build_site.feed([sample])).find("channel/item")
+        item = build_site.parse_xml(build_site.feed([sample]).decode("utf-8")).find("channel/item")
         self.assertEqual(item.findtext("link"), sample["url"])
         self.assertEqual(item.findtext("title"), sample["title"])
         self.assertNotIn("<", item.findtext("description"))
