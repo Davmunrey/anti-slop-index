@@ -2,6 +2,8 @@
 
 This file is for an AI agent working in this repository. People should read [CONTRIBUTING.md](CONTRIBUTING.md).
 
+When resuming work, read [HANDOFF.md](HANDOFF.md) after these instructions. Check the latest commits and open pull requests before picking up a task.
+
 ## What the project is
 
 A curated index of anti-slop repositories (`index/`), short skills distilled from them (`skills/`), a scorer that counts detectable tells (`scorer/`), and an eval runner that compares output with and without a skill (`evals/`). The README tables, the area pages `index/<area>.md` and the site in `docs/` are generated.
