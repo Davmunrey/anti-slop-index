@@ -66,6 +66,44 @@ class App(unittest.TestCase):
         with self.assertRaises(app.StaleReview):
             app.inspect(self.job, {"pulls/7": dict(PR, head={"sha": "c" * 40})})
 
+    def test_preview_notices_point_to_local_checks_only_when_the_app_omits_rows(self):
+        from scorer import change_explain, pr_bot
+        path = "fees.py"
+        change = change_explain.explain(path, "modified", "@@ -1 +1 @@\n-return n > 10\n+return n >= 10")
+        for extra in (0, 1):
+            with self.subTest(extra=extra):
+                advice = [dict(line=n + 1, column=1, rule="QUALITY002", problem="Repeated logic.",
+                               fix="Check the other branch.") for n in range(4 + extra)]
+                files = [dict(file=path, status="passed", tool="ruff", findings=[], advice=advice, change=change)]
+                files.extend(dict(file=f"fee{i}.py", status="passed", tool="ruff", findings=[], change=change)
+                             for i in range(40 if extra else 2))
+                traces = [[dict(file=path), dict(file=f"cart{i}.py", line=1)] for i in range(3 + extra)]
+                graph = dict(roots=[path], scanned=len(traces), eligible=len(traces),
+                             traces=traces, omitted=0, limited=False)
+                report = dict(sha=self.job["head"], base=self.job["base"], files=files,
+                              removed=0, unscanned=0, impact=graph)
+                actions = pr_bot.render(report, 7, REPO)
+                with patch.object(pr_bot, "scan", return_value=report):
+                    body = app.inspect(self.job, {})["body"]
+                self.assertEqual(actions.count("Actions summary"), 4 if extra else 0)
+                self.assertNotIn("Actions summary", body)
+                self.assertNotIn("Review required", body)
+                self.assertEqual(body.count("**Why it matters**"), 3)
+                self.assertEqual(body.count("QUALITY002"), 4)
+                self.assertEqual(body.count("→"), 3)
+                for text in ("Showing 4 of 5 suggestions", "Showing 3 of 4 import paths",
+                             "Showing 40 of 41 paths", "remaining changes in the PR diff",
+                             "slop-code compare", "--impact", "slop-code verify"):
+                    self.assertEqual(text in body, bool(extra), text)
+
+    def test_notice_like_filename_preserves_its_inventory_label(self):
+        from scorer import pr_bot
+        name = "See the Actions summary for the full list.py"
+        file = dict(file=name, status="passed", tool="ruff", findings=[])
+        report = dict(sha=self.job["head"], base=self.job["base"], files=[file], removed=0, unscanned=0)
+        with patch.object(pr_bot, "scan", return_value=report):
+            self.assertIn(f"`{name}`", app.inspect(self.job, {})["body"])
+
     def loopback(self, handler):
         server = app.HTTPServer(("127.0.0.1", 0), handler)
         self.addCleanup(server.server_close)

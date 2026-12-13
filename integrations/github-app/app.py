@@ -151,8 +151,15 @@ def inspect(job, fixture=None):
     # The pinned renderer also serves Actions. The App has no check run, summary or slash command.
     body = body.split("\nRequest another review with ", 1)[0].rstrip()
     body = body.replace(pr_bot.MARKER, MARKER, 1).replace("**Automated check blocked.**", "**Review required.**")
-    body = re.sub(r"^See the Actions summary .*?$", "Run the local verifier for more detail.", body, flags=re.M)
-    body = body.replace("See the Actions summary for the full list.", "Inspect the remaining paths locally.")
+    # Match whole notices only. A path can contain the same words.
+    body = re.sub(r"^See the Actions summary for the remaining changes and suggested checks\.$",
+                  "Inspect the remaining changes in the PR diff.", body, flags=re.M)
+    body = re.sub(r"^(Showing \d+ of \d+ paths\.) See the Actions summary for the full list\.$",
+                  r"\1 Inspect the remaining paths locally.", body, flags=re.M)
+    body = re.sub(r"^(Showing \d+ of \d+ import paths\.) See the Actions summary for details\.$",
+                  r"\1 Check importers locally with the `--impact` option of `slop-code compare`.", body, flags=re.M)
+    body = re.sub(r"^Showing (\d+) here\. Unless truncated, the Actions summary lists all (\d+) suggestions\.$",
+                  r"Showing \1 of \2 suggestions. Run `slop-code verify` on the changed files locally.", body, flags=re.M)
     return {"head": report["sha"], "base": report["base"], "body": body}
 
 
