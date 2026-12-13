@@ -17,7 +17,8 @@ from .ai_transport import unique_fields
 
 MAX_BODY = 2 * 1024 * 1024
 MAX_ACTIVE = 8
-ADMISSION_WAIT = 0.1
+ADMISSION_WAIT = 0.25
+BUSY_WAIT = 0.1
 STORE_WAIT = 2
 _BUSY = "Console busy. Wait a moment and check the current state before retrying."
 READ_DEADLINE = 30
@@ -188,16 +189,21 @@ class _Server(ThreadingHTTPServer):
         self.store = console_store.Store(path, create=False)
         self.store_slot = threading.Lock()
         self.slots = threading.BoundedSemaphore(MAX_ACTIVE)
+        self._admission_wait = ADMISSION_WAIT
         super().__init__((str(address), port), _Handler)
 
     def handle_error(self, request, client_address):
         pass  # Tracebacks can include request data. Also covers disconnected clients.
 
     def process_request(self, request, client_address):
-        if not self.slots.acquire(timeout=ADMISSION_WAIT):
+        # Only the listener changes this timeout. Allow a short pause, then
+        # limit how long each queued connection delays the next during overload.
+        if not self.slots.acquire(timeout=self._admission_wait):
+            self._admission_wait = BUSY_WAIT
             with suppress(OSError):
                 _BusyHandler(request, client_address, self)
             return self.shutdown_request(request)
+        self._admission_wait = ADMISSION_WAIT
         try:
             super().process_request(request, client_address)
         except Exception:

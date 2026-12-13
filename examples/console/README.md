@@ -122,7 +122,9 @@ Owners can set a triage threshold from 1 to 100. A threshold of 3 flags reviews 
 
 ## Busy periods and recovery
 
-The server runs up to eight handlers. New connections wait briefly for room. If the console cannot accept more work, it tries to return HTTP 503 with a one-second retry hint. Database requests wait up to two seconds for their turn in this process. SQLite still coordinates access across processes. Health checks verify the HTTP listener only.
+The server runs up to eight handlers. After accepting a connection, the listener waits up to 250 ms for a free handler. If none becomes available, it tries to return HTTP 503 with a one-second retry hint. It then waits at most 100 ms per connection until it assigns a handler again. Connections still in the socket queue can wait longer.
+
+Database requests wait up to two seconds for their turn in this process. SQLite still coordinates access across processes. Health checks verify the HTTP listener only.
 
 After a timeout or busy response, check the team history before repeating a change. The uploader never replays a write automatically. Importing the same summary for the same repository and team returns the existing review. Use the [local workload](../../tests/performance.md) to measure a machine before increasing traffic.
 

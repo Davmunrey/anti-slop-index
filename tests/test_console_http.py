@@ -179,6 +179,28 @@ class ConsoleHTTP(unittest.TestCase):
             store.assert_not_called()
         self.request("/api/state")
 
+    def test_admission_waits_out_a_short_pause_but_limits_repeated_waits(self):
+        # Simulate the time until a free worker. No scheduler timing in this test.
+        delays = iter((.15, .30, .15, .05, .15))
+
+        def available(*, timeout):
+            return next(delays) <= timeout
+
+        requests = [Mock() for _ in range(5)]
+        with patch.object(self.server.slots, "acquire", side_effect=available) as waits, \
+                patch.object(httpd.ThreadingHTTPServer, "process_request") as start, \
+                patch.object(httpd, "_BusyHandler") as busy:
+            for request in requests:
+                self.server.process_request(request, ())
+
+        # Wait through the first pause, shed excess work after a timeout,
+        # then restore the normal wait as soon as one request gets a worker.
+        self.assertEqual([c.args[0] for c in start.call_args_list], [requests[i] for i in (0, 3, 4)])
+        self.assertEqual([c.args[0] for c in busy.call_args_list], requests[1:3])
+        self.assertEqual([c.kwargs["timeout"] for c in waits.call_args_list], [.25, .25, .10, .10, .25])
+        for i, request in enumerate(requests):
+            self.assertEqual(request.close.call_count, int(i in (1, 2)))
+
     def test_saturated_console_replies_and_recovers_without_processing_the_request(self):
         for _ in range(httpd.MAX_ACTIVE):
             self.assertTrue(self.server.slots.acquire(False))
