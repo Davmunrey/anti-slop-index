@@ -1,12 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Check the console image inputs without requiring Docker on developer machines."""
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import json
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -16,6 +19,54 @@ COMPOSE = (ROOT / "compose.yaml").read_text(encoding="utf-8")
 
 
 class ConsoleContainer(unittest.TestCase):
+    def test_compose_limits_for_small_hosts(self):
+        self.assertIn('    cpus: "${ANTI_SLOP_CPUS:-1.0}"', COMPOSE)
+        self.assertIn('    mem_limit: "${ANTI_SLOP_MEMORY:-512m}"', COMPOSE)
+        self.assertIn('    pids_limit: 64', COMPOSE)
+        self.assertIn('      driver: local', COMPOSE)
+        self.assertIn('        max-size: "5m"', COMPOSE)
+        self.assertIn('        max-file: "3"', COMPOSE)
+
+    def test_image_probe_requires_the_exact_local_health_response(self):
+        class Health(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                self.send_response(self.server.code)
+                self.send_header("Location", "/health")
+                self.end_headers()
+                self.wfile.write(self.server.body if self.path == "/health" else b"")
+
+        self.assertIn("HEALTHCHECK --interval=30s", IMAGE)
+        self.assertIn("--start-interval=2s", IMAGE)
+        command = json.loads(re.search(r"^    CMD (.+)$", IMAGE, re.MULTILINE)[1])
+        # Only run this reviewed program, never arbitrary instructions from a build file.
+        probe = ("from http.client import HTTPConnection; from urllib.parse import urlsplit; "
+                 "u=urlsplit('http://127.0.0.1:8787/health'); c=HTTPConnection(u.netloc,timeout=2); "
+                 "c.request('GET',u.path); r=c.getresponse(); "
+                 """raise SystemExit(0 if r.status==200 and r.read(12)==b'{"ok":true}' else 1)""")
+        self.assertEqual(command, ["python", "-IS", "-c", probe])
+        # Exercise the image command on an ephemeral port with a nonworking proxy.
+        env = dict(os.environ, http_proxy="http://127.0.0.1:1", no_proxy="", NO_PROXY="")
+        with HTTPServer(("127.0.0.1", 0), Health) as server:
+            worker = threading.Thread(target=server.serve_forever, args=(.02,), daemon=True)
+            script = probe.replace(":8787/", f":{server.server_port}/").encode()
+            worker.start()
+            try:
+                ok = b'{"ok":true}'
+                for code, body, expected in ((200, ok, 0), (200, ok + b"x", 1), (200, b"{}", 1),
+                                             (302, ok, 1), (503, ok, 1)):
+                    with self.subTest(code=code, body=body):
+                        server.code, server.body = code, body
+                        run = subprocess.run([sys.executable, "-IS", "-"], input=script,
+                                             env=env, capture_output=True, timeout=10)
+                        self.assertEqual(run.returncode, expected, run.stderr)
+                        self.assertEqual(run.stderr, b"")
+            finally:
+                server.shutdown()
+                worker.join(2)
+
     def test_only_publish_on_loopback_and_keep_data_outside_the_image(self):
         ports = re.findall(r"^    ports:\n((?:      - .+\n)+)", COMPOSE, re.MULTILINE)
         self.assertEqual(ports, ['      - "127.0.0.1:8787:8787"\n'])
