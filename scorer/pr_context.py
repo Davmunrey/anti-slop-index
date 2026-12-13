@@ -6,7 +6,7 @@ import time
 from itertools import islice
 from pathlib import PurePosixPath
 
-from . import behavior_trace, business, pr_tree
+from . import behavior_trace, business, business_imports, pr_tree
 from .business import MANIFEST
 from .verify_calls import _module
 
@@ -36,12 +36,15 @@ def _inputs(groups):
 
 def _examples(read, head, base, reports, result):
     original = _manifest(read, base, result, "base")
+    imports = business_imports.Imports(read, head, base, reports)
+    python_changes = any(name.endswith(".py") for name in reports)
     reviewed = set()
     outcomes = {}
     for label in ("Base", "Proposed"):
         if label == "Base":
-            groups = {name: items for name, items in original.items() if name in reports}
-            outcomes = {number: "unknown" for items in groups.values() for number, _ in items}
+            groups = {name: items for name, items in original.items()
+                      if name in reports or (python_changes and name.endswith(".py"))}
+            outcomes = {number: "unknown" for name, items in groups.items() if name in reports for number, _ in items}
             if any(name in base and name not in head for name in original):
                 result.setdefault("error", "A target of a base example is missing. Check renamed or deleted files.")
         else:
@@ -58,21 +61,34 @@ def _examples(read, head, base, reports, result):
         # first, even if this PR replaces them or its proposed manifest is invalid.
         data = read({name: head[name] for name in groups if name in head})
         for name, items in groups.items():
-            report = reports.get(name) or reports[MANIFEST]
+            direct = name if name in reports else MANIFEST if label == "Proposed" else None
             if name not in data:
                 result.setdefault("error", f"Cannot read the target of {label.lower()} example {items[0][0]}. "
                                            "Check the path, encoding and 128 KiB limit.")
                 continue
-            fresh = []
+            selectors = {}
             for number, case in items:
                 key = business.input_key(case), json.dumps(case["expected"])
-                if key not in reviewed:
-                    reviewed.add(key)
-                    fresh.append((number, case))
-            checked = business.apply(report, data[name], fresh, origin=label,
-                                     target=name if name not in reports else None)
-            if label == "Base":
-                outcomes.update(checked)
+                if key in reviewed:
+                    continue
+                linked = None
+                if name.endswith(".py") and b"import" in data[name]:
+                    function = case["function"]
+                    if function not in selectors:
+                        selectors[function] = imports.select(name, data[name], function, direct)
+                    linked = selectors[function]
+                if not direct and not linked:
+                    continue
+                owner, predict = linked or (direct, None)
+                reviewed.add(key)
+                if owner not in head:
+                    result.setdefault("error", "A business example depends on a removed file. Check its imports.")
+                    outcomes[number] = "unknown"
+                    continue
+                checked = business.apply(reports[owner], data[name], [(number, case)], origin=label,
+                                         target=name if owner == MANIFEST else None, predictor=predict)
+                if label == "Base":
+                    outcomes.update(checked)
     if outcomes:
         result["base_examples"] = [dict(case=n, result=outcomes[n]) for n in sorted(outcomes)]
     result["examples"] = sum(r.get("examples_checked", 0) for r in reports.values())

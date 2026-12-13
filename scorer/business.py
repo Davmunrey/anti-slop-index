@@ -109,7 +109,7 @@ def _difference(value, expected):
     return "returns the wrong result type"
 
 
-def apply(report, data, cases, *, origin="Business", target=None):
+def apply(report, data, cases, *, origin="Business", target=None, predictor=None):
     """Never include the function, arguments, or return values in shared output."""
     try:
         source = data.decode("utf-8-sig")
@@ -119,7 +119,10 @@ def apply(report, data, cases, *, origin="Business", target=None):
     for number, case in cases:
         outcomes[number] = "unknown"
         try:
-            if case["file"].endswith(".py"):
+            related = {}
+            if predictor is not None:
+                value, line, column, related = predictor(case)
+            elif case["file"].endswith(".py"):
                 value, line, column = business_python.predict(source, case["function"], case["args"],
                                                               case.get("kwargs", {}))
             else:
@@ -138,7 +141,7 @@ def apply(report, data, cases, *, origin="Business", target=None):
         finding = {"rule": "LOGIC001", "name": "business-example", "line": line, "column": column,
                    "problem": f"{origin} example {number} {difference}.",
                    "fix": "Compare the expression with the expected result and test both sides of the boundary.",
-                   "reference": None, "case": number}
+                   "reference": None, "case": number, **related}
         if target:
             # When only the manifest changed, keep the finding on that path and
             # link the expression in the unchanged file at the reviewed revision.
