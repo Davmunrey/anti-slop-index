@@ -59,4 +59,14 @@ Run `slop-code verify --contracts contacts.json contacts.ts`. Example 2 produces
 
 Two equivalent return expressions are `pro || withinLimit(rows)` and `pro ? true : withinLimit(rows)`. The checker also accepts `&&`. Logical operators only evaluate the right operand when needed.
 
-Use top-level named functions or `const` arrows. A block can start with one Boolean `if` that returns early. End the block with a return. Keep both functions in the same file. The checker allows up to 32 direct calls per function. A helper must make no calls of its own. Unknown names, ambiguous bindings and unsupported statements leave the example incomplete, even on paths the input skips.
+Use top-level named functions or `const` arrows. Keep both functions in the same file. The checker allows up to 32 direct calls per function. A helper must make no calls of its own. Unknown names, ambiguous bindings and unsupported statements leave the example incomplete, even on paths the input skips.
+
+## What happens when a Pro account is suspended?
+
+A suspended account must lose export access on every plan. In [this TypeScript example](suspended-export.json), the function grants Pro access before it checks whether the account is active. Replay both versions from the checkout.
+
+```sh
+node bin/anti-slop.cjs code cases --replay examples/pr-review/suspended-export.json
+```
+
+For 101 rows on a suspended Pro account, the original returns `true` on line 2. Expect `LOGIC001` there. Moving `if (!active) return false;` above the plan check fixes this case. The checker follows the first matching return and reads the remaining branches for syntax. A block can start with up to 32 consecutive Boolean `if` statements that each return a value. End the block with a fallback return.

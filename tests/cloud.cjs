@@ -64,6 +64,17 @@ function crm() {
   const ternary = (rows, pro, cap) => pro ? true : within(rows, cap);
   const guarded = (rows, pro, cap) => { if (pro) return true; return within(rows, cap); };
   const ranged = (rows, pro, cap) => pro || (rows >= 0 && rows <= cap);
+  const negated = (rows, pro, cap) => !(!pro && rows > cap);
+  const sequential = (rows, pro, cap) => {
+    if (!pro && rows > cap) return false;
+    if (pro) return true;
+    return within(rows, cap);
+  };
+  const strictGuard = (rows, pro, cap) => {
+    if (pro) return true;
+    if (!(rows < cap)) return false;
+    return true;
+  };
   const offByOne = (rows, pro, cap) => pro || rows < cap;
   const brokenGuard = (rows, pro, cap) => { if (pro) return true; return strict(rows, cap); };
   const limits = [2, 100, 999999998, ...Array.from({length: 61}, (_, i) => (i + 1) * 123457)];
@@ -74,7 +85,8 @@ function crm() {
       for (const pro of [false, true]) inputs.push([rows, pro, cap]);
     }
   }
-  const functions = [direct, ternary, guarded, ranged, offByOne, brokenGuard].map(fn => {
+  const variants = [direct, ternary, guarded, ranged, negated, sequential, strictGuard, offByOne, brokenGuard];
+  const functions = variants.map(fn => {
     const js = `const within = ${within};\nconst strict = ${strict};\nconst canExport = ${fn};`;
     const ts = js.replaceAll('(n, limit)', '(n: number, limit: number): boolean')
       .replace('(rows, pro, cap)', '(rows: number, pro: boolean, cap: number): boolean');
@@ -83,9 +95,9 @@ function crm() {
   });
   const result = JSON.parse(run(python, [...flags, 'tests/cloud_crm.py'], {input: JSON.stringify({inputs, functions})}));
   const calls = inputs.length * functions.length;
-  assert.equal(calls, 3840);
+  assert.equal(calls, 5760);
   assert.equal(result.predictions, 2 * calls);
-  assert.equal(result.findings, 2 * 2 * limits.length);
+  assert.equal(result.findings, 2 * 3 * limits.length);
   return {limits: limits.length, inputs: inputs.length, nodeCalls: calls, ...result};
 }
 

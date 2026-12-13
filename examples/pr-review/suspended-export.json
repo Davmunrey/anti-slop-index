@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "example": {
+    "file": "contacts.ts",
+    "function": "canExport",
+    "args": [101, true, false],
+    "expected": false
+  },
+  "original": "export function canExport(rows: number, pro: boolean, active: boolean): boolean {\n  if (pro) return true;\n  if (!active) return false;\n  return rows <= 100;\n}",
+  "corrected": "export function canExport(rows: number, pro: boolean, active: boolean): boolean {\n  if (!active) return false;\n  if (pro) return true;\n  return rows <= 100;\n}"
+}
