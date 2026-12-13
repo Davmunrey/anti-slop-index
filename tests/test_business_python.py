@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Business examples use literals and syntax trees only."""
+import ast
 import unittest
 from unittest.mock import patch
 
@@ -149,6 +150,48 @@ class BusinessPython(unittest.TestCase):
         for value in (None, float("inf"), float("nan"), 10**16, [], "private_name"):
             with self.assertRaises(ValueError):
                 predict(caller, "f", [], resolver=lambda *args, answer=value: answer)
+
+    def test_local_helpers_share_one_tree_and_keep_separate_arguments(self):
+        module = ('"""Checkout."""\n'
+                  'from decimal import Decimal\n'
+                  'def checkout(n):\n'
+                  '    return charge(n) + charge(n, rebate=20) + n\n'
+                  'def charge(n, *, rebate=10):\n'
+                  '    """Apply one discount."""\n'
+                  '    n = net(n, rebate)\n'
+                  '    return n\n'
+                  'def net(n, discount, /): return n - discount\n')
+        with patch("scorer.business_python.ast.parse", wraps=ast.parse) as parse:
+            self.assertEqual(predict(module, "checkout", [100]), (270, 4, 12))
+            parse.assert_called_once()
+        # An explicit resolver still controls all calls, including local ones.
+        self.assertEqual(predict(module, "checkout", [100], resolver=lambda *args: 5)[0], 110)
+        self.assertEqual(predict("def f(x): return list(range(g(x)))\ndef g(x): return x + 1", "f", [2])[0],
+                         [0, 1, 2])
+
+    def test_local_helpers_check_skipped_calls_without_evaluating_arithmetic(self):
+        self.assertEqual(predict("def f(): return True or g(0)\ndef g(x): return 1 / x", "f", [])[0], True)
+        for helper in ("from fees import g", "from fees import g\ndef g(): return 1",
+                       "def g(x): return x", "def g(): return private_name()",
+                       "def g(): return f()", "def g(): return g()", "@wrapper\ndef g(): return 1",
+                       "def g(): return 1\ndef g(): return 2", "def g(): return 1\ng = other",
+                       "def g(): return 1\nsetup()", "def g(x=setup()): return x",
+                       "def g() -> setup(): return 1", "def g(): return 1\ndef other(g): return g"):
+            with self.subTest(helper=helper):
+                self.rejects(helper + "\ndef f(): return True or g()")
+        self.rejects("def g(): return 1\ndef f(g=2): return g()")
+        self.rejects("def g(): return 1\ndef f():\n    g = 2\n    return g()")
+        self.rejects("def g(): return list(range(3))\ndef f(): return g()")
+
+    def test_local_helpers_have_bounded_depth_and_total_calls(self):
+        chain = "".join(f"def step{i}(): return step{i + 1}()\n" for i in range(9)) + "def step9(): return 1"
+        self.rejects(chain, name="step0")
+        self.assertEqual(predict(chain, "step1", [])[0], 1)
+        repeated = "def fee(): return 1\ndef f():\n" + "    x = fee()\n" * 32
+        self.rejects(repeated + "    return fee()")
+        self.assertEqual(predict(repeated + "    return x", "f", [])[0], 1)
+        helpers = "".join(f"def h{i}(): return {i}\n" for i in range(33))
+        self.rejects(helpers + "def f():\n" + "".join(f"    x = h{i}()\n" for i in range(33)) + "    return x")
 
     def test_resolver_never_receives_unbound_shadowed_or_dynamic_calls(self):
         def resolver(*args):

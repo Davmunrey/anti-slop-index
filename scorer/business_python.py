@@ -30,12 +30,14 @@ def _number(value):
 # Recursive predictions re-enter through an analysis callback. Share this
 # budget only for that call chain, including calls to sibling helpers.
 _ACTIVE = ContextVar("business_call_budget", default=None)
+_MAX_DEPTH = 8
+_MAX_CALLS = 32
 
 
 class _Budget:
     def __init__(self):
         self.depth = 0
-        self.remaining = 32
+        self.remaining = _MAX_CALLS
 
 
 def _column(lines, node):
@@ -47,7 +49,7 @@ def _resolve(lines, resolver):
     budget = _ACTIVE.get() or _Budget()
 
     def invoke(target, args, kwargs):
-        if budget.depth >= 8 or budget.remaining == 0:
+        if budget.depth >= _MAX_DEPTH or budget.remaining == 0:
             raise ValueError
         budget.depth += 1
         budget.remaining -= 1
@@ -74,7 +76,8 @@ def _targets(tree, bindings, function):
 
 
 def _validate(body, bindings, targets):
-    """Check all branches, including those the example does not reach."""
+    """Check every branch and return direct helper calls, including skipped ones."""
+    calls = []
     pending = [(node, 1) for node in body]
     remaining = 512
     while pending:
@@ -94,6 +97,7 @@ def _validate(body, bindings, targets):
                 if (None in keys or len(keys) != len(node.keywords) or len(keys) + len(node.args) > 32
                         or any(isinstance(arg, ast.Starred) for arg in node.args)):
                     raise ValueError
+                calls.append(node)
                 pending.extend((arg, depth + 1) for arg in node.args)
                 pending.extend((k.value, depth + 1) for k in node.keywords)
                 continue
@@ -108,6 +112,7 @@ def _validate(body, bindings, targets):
             pending.extend((arg, depth + 1) for arg in inner.args)
         else:
             pending.extend((child, depth + 1) for child in ast.iter_child_nodes(node))
+    return calls
 
 
 def _value(node, env, resolve=None):
@@ -186,8 +191,63 @@ def _arguments(params, args, kwargs):
     return env
 
 
+def _body(node):
+    return node.body[1:] if ast.get_docstring(node, clean=False) is not None else node.body
+
+
+def _local_functions(tree, bindings):
+    """Decline local calls if module setup could replace a function before use."""
+    functions = {}
+    for stmt in _body(tree):
+        if isinstance(stmt, (ast.Import, ast.ImportFrom)):
+            continue
+        if not isinstance(stmt, ast.FunctionDef) or stmt.decorator_list:
+            return {}
+        # Calls in annotations or defaults can change bindings during definition.
+        for header in (stmt.args, stmt.returns):
+            if header and any(isinstance(node, ast.Call) for node in ast.walk(header)):
+                return {}
+        if bindings[stmt.name] == 1 and stmt.name not in ("list", "range"):
+            functions[stmt.name] = stmt
+    return functions
+
+
+def _run(fn, args, kwargs, invoke):
+    result = _block(_body(fn), _arguments(fn.args, args, kwargs), invoke)
+    if result is None:
+        raise ValueError
+    return result
+
+
+def _local(tree, bindings, lines, root, args, kwargs):
+    """Check the reachable definitions once, then evaluate only selected branches."""
+    functions = _local_functions(tree, bindings)
+    checked = {}
+
+    def prepare(fn, active):
+        if fn.name in active or len(active) > _MAX_DEPTH:
+            raise ValueError
+        if fn.name in checked:
+            return checked[fn.name]
+        if len(checked) > _MAX_CALLS:  # Includes the entry point.
+            raise ValueError
+        checked[fn.name] = signature(fn.args)
+        for call in _validate(_body(fn), bindings, functions):
+            target = prepare(functions[call.func.id], active + (fn.name,))
+            if mismatch(target, len(call.args), tuple(k.arg for k in call.keywords)):
+                raise ValueError
+        return checked[fn.name]
+
+    def resolve(name, positional, named, line, column):
+        return _run(functions[name], positional, named, invoke)[0]
+
+    prepare(root, ())
+    invoke = _resolve(lines, resolve)
+    return _run(root, args, kwargs, invoke)
+
+
 def predict(source: str, function: str, args: list, kwargs=None, resolver=None):
-    """Return a value and one-based return location. Only trusted analysis may resolve helpers."""
+    """Predict locally unless trusted analysis supplies its own call resolver."""
     if kwargs is None:
         kwargs = {}
     try:
@@ -207,15 +267,12 @@ def predict(source: str, function: str, args: list, kwargs=None, resolver=None):
         fn, = (n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == function)
         if fn.decorator_list:
             raise ValueError
-        env = _arguments(fn.args, args, kwargs)
-        body = fn.body[1:] if ast.get_docstring(fn, clean=False) is not None else fn.body
-        targets = _targets(tree, bindings, function) if resolver is not None else set()
-        _validate(body, bindings, targets)
         lines = source.split("\n")
-        result = _block(body, env, _resolve(lines, resolver))
-        if result is None:
-            raise ValueError
-        value, expr = result
+        if resolver is None:
+            value, expr = _local(tree, bindings, lines, fn, args, kwargs)
+        else:
+            _validate(_body(fn), bindings, _targets(tree, bindings, function))
+            value, expr = _run(fn, args, kwargs, _resolve(lines, resolver))
         return value, expr.lineno, _column(lines, expr)
     except (ArithmeticError, KeyError, RecursionError, SyntaxError, TypeError, ValueError):
         raise ValueError(_ERROR) from None
