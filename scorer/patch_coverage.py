@@ -43,12 +43,23 @@ def _read(report, root):
         excluded = _lines(row.get("excluded_lines", []))
         if executed & missing:
             raise ValueError
-        files[path] = (executed - excluded, missing - excluded)
+        files[path] = (executed - excluded, missing - excluded, excluded)
     return files
 
 
+def _ratio(covered, total):
+    if not total:
+        return "n/a"
+    percentage = f"{100 * covered / total:.1f}%"
+    if 0 < covered < total:
+        # A single miss in a large patch can round to 100.0%.
+        percentage = {"100.0%": ">99.9%", "0.0%": "<0.1%"}.get(percentage, percentage)
+    return f"{covered}/{total} ({percentage})"
+
+
 def _review(files, changes, root, includes, excludes):
-    covered = total = unmeasured = 0
+    in_scope = unmeasured = untracked = 0
+    covered = total = excluded_count = unlisted = 0
     for path, changed in sorted(changes.items()):
         if path.suffix != ".py":
             continue
@@ -56,23 +67,39 @@ def _review(files, changes, root, includes, excludes):
             continue
         if any(directory in path.parents for directory in excludes):
             continue
+        in_scope += 1
         # Escape control characters and legacy runner command prefixes in filenames.
         label = json.dumps(path.relative_to(root).as_posix()).replace("#", "\\u0023")
         if path not in files:
             print(f"Unmeasured  {label}")
             unmeasured += 1
             continue
-        executed, missing = files[path]
+        executed, missing, excluded = files[path]
         # Git has no line ranges for new, untracked files. Every reported line is new.
-        if changed is not None:
+        if changed is None:
+            untracked += 1
+        else:
             executed = executed & changed
             missing = missing & changed
+            excluded = excluded & changed
+            # Comments and continuation lines may have no individual report entry.
+            unlisted += len(changed) - len(executed) - len(missing) - len(excluded)
+        excluded_count += len(excluded)
         covered += len(executed)
         total += len(executed) + len(missing)
         if missing:
             print(f"Uncovered   {label}  " + ", ".join(f"L{line}" for line in sorted(missing)))
-    ratio = f"{covered}/{total} ({100 * covered / total:.1f}%)" if total else "n/a"
-    print(f"Changed Python lines in the report  {ratio}")
+    if in_scope:
+        print(f"Changed Python files in the report  {in_scope - unmeasured}/{in_scope}")
+    else:
+        print("No changed Python files in scope.")
+    print(f"Changed Python lines in the report  {_ratio(covered, total)}")
+    if excluded_count:
+        print(f"Changed lines excluded from coverage  {excluded_count}")
+    if unlisted:
+        print(f"Tracked changes without a line entry in reported files  {unlisted}")
+    if untracked:
+        print(f"Untracked files counted from report entries only  {untracked}")
     if unmeasured:
         print(f"Incomplete coverage. {unmeasured} changed Python file(s) missing from the report.")
         return 2
