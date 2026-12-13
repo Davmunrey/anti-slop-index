@@ -148,8 +148,9 @@ class PullRequestScan(unittest.TestCase):
 
     def test_next_page_is_fetched_after_all_first_page_files_without_a_review_cap(self):
         files = [entry(f"{i}.py") for i in range(111)]
-        get = Mock(side_effect=[snapshot(112), files[:100], *[blob(b"pass")] * 100,
-                                files[100:] + [entry("old.ts", "removed")], *[blob(b"pass")] * 11,
+        blobs = [blob(f"n = {i}".encode()) for i in range(111)]
+        get = Mock(side_effect=[snapshot(112), files[:100], *blobs[:100],
+                                files[100:] + [entry("old.ts", "removed")], *blobs[100:],
                                 snapshot(112)])
         with patch.object(verify, "check_python", return_value=[]) as check:
             report = pr_scan.scan(get, 7)
@@ -157,6 +158,53 @@ class PullRequestScan(unittest.TestCase):
         self.assertEqual(check.call_count, 111)
         self.assertEqual([item["file"] for item in report["files"]], [f["filename"] for f in files] + ["old.ts"])
         self.assertEqual((report["removed"], report["unscanned"]), (1, 0))
+
+    def test_equal_blobs_get_independent_reports_and_keep_per_path_checks(self):
+        source = b"def percent(done, total) -> int: return 100 * done // total\n"
+        files = [entry(f"{i}.py", "added") for i in range(3)]
+        get = Mock(side_effect=[snapshot(3), files, *[blob(source)] * 3, snapshot(3)])
+        with patch.object(verify, "check_python", return_value=[]) as check:
+            reports = pr_scan.scan(get, 7)["files"]
+        check.assert_called_once_with(source.decode(), ".py")
+        for i, report in enumerate(reports):
+            self.assertEqual(report["file"], f"{i}.py")
+            self.assertEqual(report["checks"], ["Python literal returns"])
+            self.assertEqual(report["advice"][0]["rule"], "PY-ZERO001")
+            self.assertEqual(report["findings"], [])
+            report["checks"].clear()
+            report["advice"].clear()
+            report["findings"].append({})
+
+    def test_linter_reuse_requires_same_review_bytes_suffix_and_parser_mode(self):
+        inputs = verify.ReviewInputs()
+        with patch.object(verify, "check_js", return_value=[]) as check, \
+                patch.object(verify, "MAX_CLEAN_BLOBS", 2), patch.dict(os.environ, ANTI_SLOP_AST="0"):
+            for name in ("a.js", "b.js", "c.ts"):
+                verify.check_input(name, b"one", inputs)
+            self.assertEqual(check.call_count, 2)
+            for name in ("d.js", "e.js"):
+                verify.check_input(name, b"two", inputs)
+            self.assertEqual(check.call_count, 4)
+            verify.check_input("f.js", b"one", inputs)
+            self.assertEqual(check.call_count, 4)
+            os.environ["ANTI_SLOP_AST"] = "1"
+            verify.check_input("g.js", b"one", inputs)
+            self.assertEqual(check.call_count, 5)
+            os.environ["ANTI_SLOP_AST"] = "0"
+            verify.check_input("h.js", b"one", verify.ReviewInputs())
+            self.assertEqual(check.call_count, 6)
+            inputs.finish([])
+            self.assertEqual(inputs._clean, {})
+
+    def test_incomplete_and_flagged_blobs_never_supply_cached_results(self):
+        source = b"def cost(): return 'free'\ndef total() -> int: return cost()\n"
+        inputs = verify.ReviewInputs()
+        with patch.object(verify, "check_python", side_effect=[FileNotFoundError(), [], []]) as check:
+            results = [verify.check_input(name, source, inputs) for name in ("a.py", "b.py", "c.py")]
+        self.assertEqual(check.call_count, 3)
+        self.assertEqual([r["status"] for r in results], ["incomplete", "findings", "findings"])
+        for result in results:
+            self.assertEqual(result["findings"][0]["definition"]["file"], result["file"])
 
     def test_short_or_failed_page_keeps_results_and_counts_every_missing_file(self):
         first = [entry(f"{i}.txt", "removed") for i in range(100)]
