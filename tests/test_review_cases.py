@@ -9,7 +9,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from scorer import web
+from scorer import review_cases, web
 
 ROOT = Path(__file__).resolve().parents[1]
 EVALS = ROOT / "evals" / "results"
@@ -120,6 +120,69 @@ class ReviewCases(unittest.TestCase):
         for part in ("bug.yml", "can_book(24, 7, 31)", "What happened", "Remove private data",
                      "What you expected", "Environment", "Nothing was sent", "examples.json"):
             self.assertIn(part, text)
+
+    def test_check_pairs_uses_only_the_bundled_contracts(self):
+        catalog = self.rows("--rule", "LOGIC001")
+        with patch("subprocess.Popen", side_effect=AssertionError), patch("socket.socket", side_effect=AssertionError), \
+                patch("builtins.open", side_effect=AssertionError), patch("io.open", side_effect=AssertionError):
+            data = json.loads(self.cli("--check", "--json"))
+            summary = self.cli("--check")
+        self.assertEqual(data["scope"], "business-contracts")
+        self.assertEqual((data["count"], data["matched"], data["status"]), (12, 12, "matched"))
+        self.assertIn("12/12 pairs matched", summary)
+        self.assertIn("No linters or sample code ran", summary)
+        for case in data["cases"]:
+            check = case.pop("check")
+            self.assertEqual(check["status"], "matched")
+            self.assertEqual(check["original"]["examples_checked"], 1)
+            finding, = check["original"]["findings"]
+            self.assertEqual((finding["rule"], finding["line"]), ("LOGIC001", case["line"]))
+            self.assertEqual(check["corrected"], {"status": "passed", "examples_checked": 1, "findings": []})
+        self.assertEqual(data["cases"], catalog)
+
+    def test_check_filters_output_and_draft(self):
+        self.assertEqual(len(self.rows("--check", "--language", "js")), 3)
+        args = ["--check", "--id", "discount-example"]
+        result = self.cli(*args)
+        draft = json.loads(self.cli(*args, "--report", "--json"))["report"]
+        for part in ("Business contracts only", "Original LOGIC001 on line 2", "Correction no findings",
+                     "subtotal(1000, 150)", "price + discount", "price - discount"):
+            self.assertIn(part, result)
+            self.assertIn(part, draft)
+        self.assertIn("slop-code cases --check --id discount-example", draft)
+        self.assertIn("Nothing was sent", draft)
+        for filters in (["--id", "discount"], ["--rule", "F821"], ["--outcome", "missed"],
+                        ["--language", "rust"], ["--report"], ["--keyword", "private"]):
+            error = self.cli("--check", *filters, status=2)
+            self.assertIn("discount-example", error)
+            self.assertNotIn("private", error)
+
+    def test_check_detects_misses_false_alarms_wrong_locations_and_incomplete_pairs(self):
+        case, = self.rows("--id", "discount-example")
+        other, = self.rows("--id", "seats-example")
+        missed = dict(case, source=case["corrected"])
+        for rows, code, status in (
+                ([missed], 1, "mismatch"),
+                ([dict(case, corrected=case["source"])], 1, "mismatch"),
+                ([dict(case, line=1)], 1, "mismatch"),
+                ([dict(case, contracts={"version": 1, "cases": []})], 2, "incomplete"),
+                ([dict(case, source="")], 2, "incomplete"),
+                ([missed, dict(other, corrected="")], 2, "incomplete")):
+            with self.subTest(rows=rows), patch.object(review_cases, "_catalog", return_value=rows), \
+                    redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(web.code_main(["cases", "--check", "--json"]), code)
+                self.assertEqual(err.getvalue(), "")
+                data = json.loads(out.getvalue())
+                self.assertEqual((data["status"], data["matched"]), (status, 0))
+                self.assertEqual(data["cases"][-1]["check"]["status"], status)
+                with redirect_stdout(io.StringIO()) as summary:
+                    self.assertEqual(web.code_main(["cases", "--check"]), code)
+                self.assertIn(status, summary.getvalue())
+
+    def test_browsing_the_catalog_never_evaluates_a_contract(self):
+        with patch.object(review_cases.business, "apply", side_effect=AssertionError):
+            self.assertNotIn("check", self.rows("--id", "discount-example")[0])
+            self.assertIn("No checks ran", self.cli())
 
     def test_unknown_options_and_private_input_are_never_echoed(self):
         for args in (["--report"], ["--id", "private"], ["--outcome", "private"], ["--language", "private"],

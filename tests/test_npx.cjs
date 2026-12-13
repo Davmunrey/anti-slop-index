@@ -106,6 +106,11 @@ async function test() {
   assert.match(cli('console', '--help'), /slop-console/);
   assert.match(cli('push', '--help'), /slop-console push/);
   assert.match(cli('code', 'compare', '--help'), /--against/);
+  const replay = JSON.parse(cli('code', 'cases', '--check', '--id', 'discount-example', '--json'));
+  assert.equal(replay.scope, 'business-contracts');
+  assert.equal(replay.matched, 1);
+  assert.equal(replay.cases[0].check.original.findings[0].rule, 'LOGIC001');
+  assert.equal(replay.cases[0].check.corrected.status, 'passed');
   assert.equal(cli('web', 'show'), fs.readFileSync(path.join(source, 'scorer/website.md'), 'utf8'));
   assert.equal(cli('code', 'show'), fs.readFileSync(path.join(source, 'scorer/coding.md'), 'utf8'));
   run(process.execPath, [bin, 'code', 'check'], 1);
