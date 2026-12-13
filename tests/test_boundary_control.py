@@ -30,6 +30,17 @@ class BoundaryControl(unittest.TestCase):
         for row in CONTROL["measure"](pairs).values():
             self.assertEqual((row["incomplete"], row["after"], row["other"]), (0, 0, 0))
 
+    def test_preserve_each_known_match_even_if_another_is_added(self):
+        # A new hit must not mask a lost one in the same group.
+        pairs = {pair["id"]: pair for pair in CONTROL["load_pairs"]()}
+        initial = ("i01", "i02", "p02", "p06", "z01")
+        later = ("i03", "i04", "i05", "p01", "p03", "p05", "z03", "z06")
+        for case in initial + later:
+            with self.subTest(case=case):
+                pair = pairs[case]
+                result = CONTROL["measure"]([pair])
+                self.assertEqual(result[pair["cause"]]["before"], 1)
+
     def test_hit_once_per_side_and_keep_unrelated_locations_separate(self):
         pair = {"cause": "index", "before": {"source": "a", "lines": [1, 3]}, "after": {"source": "b", "lines": [4]}}
         rule = "PY-INDEX001"

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
-"""Suggest an empty-input test for two Python first-item access patterns."""
+"""Suggest an empty-input test for Python first-item access patterns."""
 import ast
 
-from .verify_calls import _bindings, _function_declarations
+from .verify_calls import _bindings, _fixed_tuple, _function_declarations
 
 _CLASSIFIERS = {"isalnum", "isalpha", "isascii", "isdecimal", "isdigit", "isidentifier",
                 "islower", "isnumeric", "isprintable", "isspace", "istitle", "isupper"}
@@ -17,17 +17,33 @@ def _first(node):
     return isinstance(node, ast.Subscript) and _integer(node.slice, 0)
 
 
-def _seed(body, params):
-    """Only consider a function that opens with a seed and an immediate tail loop."""
-    i = int(isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant))
-    if len(body) < i + 2 or not isinstance(body[i], (ast.Assign, ast.AnnAssign)):
+def _plain_call(node, name, count):
+    return (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == name
+            and len(node.args) == count and not node.keywords)
+
+
+def _seed(body, params, allow_range):
+    """A first element followed by a loop over the remaining elements."""
+    if (body and isinstance(body[0], ast.Assign) and len(body[0].targets) == 1
+            and isinstance(body[0].targets[0], ast.Name) and body[0].targets[0].id not in params
+            and _integer(body[0].value, 0)):
+        body = body[1:]  # An independent counter can precede the seed.
+    if len(body) < 2 or not isinstance(body[0], (ast.Assign, ast.AnnAssign)):
         return
-    value, loop = body[i].value, body[i + 1]
+    value, loop = body[0].value, body[1]
     if isinstance(value, ast.List) and len(value.elts) == 1:
         value = value.elts[0]
     if not (_first(value) and isinstance(value.value, ast.Name) and value.value.id in params):
         return
-    if not isinstance(loop, ast.For) or not isinstance(loop.iter, ast.Subscript):
+    if not isinstance(loop, ast.For):
+        return
+    if allow_range and _plain_call(loop.iter, "range", 2):
+        start, stop = loop.iter.args
+        if (_integer(start, 1) and _plain_call(stop, "len", 1)
+                and isinstance(stop.args[0], ast.Name) and stop.args[0].id == value.value.id):
+            yield value
+        return
+    if not isinstance(loop.iter, ast.Subscript):
         return
     source, tail = loop.iter.value, loop.iter.slice
     if (isinstance(source, ast.Name) and source.id == value.value.id and isinstance(tail, ast.Slice)
@@ -35,9 +51,69 @@ def _seed(body, params):
         yield value
 
 
+def _opening_record(body, params, strings):
+    """Match an unconditional first record or the initial of a declared string."""
+    if not body or not isinstance(body[0], (ast.Assign, ast.AnnAssign, ast.Return)):
+        return
+    stmt = body[0]
+    value = stmt.value
+    unpack = (isinstance(stmt, ast.Assign) and len(stmt.targets) == 1
+              and isinstance(stmt.targets[0], ast.Tuple) and len(stmt.targets[0].elts) > 1
+              and all(isinstance(item, ast.Name) for item in stmt.targets[0].elts))
+    if isinstance(value, ast.Subscript) and isinstance(value.slice, ast.Constant) and isinstance(value.slice.value, str):
+        access = value.value
+    elif (isinstance(value, ast.Call) and not value.args and not value.keywords
+          and isinstance(value.func, ast.Attribute) and value.func.attr in {"strip", "lstrip", "rstrip", "casefold"}):
+        access = value.func.value
+    elif unpack:
+        access = value
+    elif strings and isinstance(stmt, ast.Return):
+        # Restrict concatenation to a literal prefix or suffix. Never cross a conditional.
+        if isinstance(value, ast.BinOp) and isinstance(value.op, ast.Add):
+            left, right = value.left, value.right
+            if isinstance(left, ast.Constant):
+                left, right = right, left
+            if not isinstance(right, ast.Constant) or not isinstance(right.value, str):
+                return
+            value = left
+        if (isinstance(value, ast.Call) and not value.args and not value.keywords
+                and isinstance(value.func, ast.Attribute) and value.func.attr in {"upper", "lower"}):
+            value = value.func.value
+        access, params = value, strings
+    else:
+        return
+    if _first(access) and isinstance(access.value, ast.Name) and access.value.id in params:
+        return access
+
+
+def _trimmed(body, params):
+    """Whitespace-only text can become empty, even when the input was nonempty."""
+    if (len(body) < 2 or not isinstance(body[0], ast.Assign) or len(body[0].targets) != 1
+            or not isinstance(body[0].targets[0], ast.Name) or not isinstance(body[1], ast.Return)):
+        return
+    trim, value = body[0].value, body[1].value
+    if not (isinstance(trim, ast.Call) and not trim.args and not trim.keywords
+            and isinstance(trim.func, ast.Attribute) and trim.func.attr in {"strip", "lstrip", "rstrip"}
+            and isinstance(trim.func.value, ast.Name) and trim.func.value.id in params):
+        return
+    if (isinstance(value, ast.Call) and not value.args and not value.keywords
+            and isinstance(value.func, ast.Attribute) and value.func.attr in _CLASSIFIERS | {"upper", "lower"}):
+        value = value.func.value
+    if _first(value) and isinstance(value.value, ast.Name) and value.value.id == body[0].targets[0].id:
+        yield value
+
+
 def _character(expression):
     if isinstance(expression, ast.UnaryOp) and isinstance(expression.op, ast.Not):
         expression = expression.operand
+    if (isinstance(expression, ast.Compare) and len(expression.ops) == 1
+            and isinstance(expression.ops[0], (ast.Eq, ast.NotEq))):
+        left, right = expression.left, expression.comparators[0]
+        if isinstance(left, ast.Constant):
+            left, right = right, left
+        if (_first(left) and isinstance(right, ast.Constant) and isinstance(right.value, str)
+                and len(right.value) == 1):
+            return left
     if (isinstance(expression, ast.Call) and not expression.args and not expression.keywords
             and isinstance(expression.func, ast.Attribute) and expression.func.attr in _CLASSIFIERS
             and _first(expression.func.value)):
@@ -115,6 +191,19 @@ def inspect_first_item(tree):
     allow_len = not (bindings["len"] or bindings["*"])
     for fn in _function_declarations(tree):
         args = fn.args
-        params = {a.arg for a in (*args.posonlyargs, *args.args, *args.kwonlyargs)}
-        yield from _seed(fn.body, params)
-        yield from _characters(fn.body, params, set(), set(), allow_len)
+        arguments = args.posonlyargs + args.args + args.kwonlyargs
+        params = {a.arg for a in arguments}
+        strings = {a.arg for a in arguments if isinstance(a.annotation, ast.Name) and a.annotation.id == "str"
+                   and not bindings["str"] and not bindings["*"]}
+        body = fn.body
+        if isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
+            body = body[1:]
+        fixed = {a.arg for a in arguments if _fixed_tuple(a.annotation, bindings)}
+        record = _opening_record(body, params - fixed, strings)
+        if record:
+            yield record
+        else:
+            yield from _seed(body, params - fixed, allow_len and not bindings["range"])
+        yield from _trimmed(body, params)
+        # A nonempty tuple can still contain an empty string at index zero.
+        yield from _characters(body, params, fixed, set(), allow_len)

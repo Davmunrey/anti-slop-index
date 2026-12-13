@@ -113,3 +113,53 @@ class PrecisionTests(unittest.TestCase):
             self.assertEqual(len(sites(sample)), 1, sample)
         for name, test in (("abs", "abs(n) > 255 or n < 0"), ("range", "n not in range(256)")):
             self.assertEqual(len(sites(f"{name} = custom\n" + base.replace("not 0 <= n <= 255", test))), 1)
+
+    def test_methods_and_direct_exits_use_the_same_unmodified_factor(self):
+        code = ("class Parts:\n"
+                "    async def reduce(self, n: int, *, factor: int):\n"
+                "        while n > factor:\n"
+                "            if n % factor: break\n"
+                "            n /= factor\n")
+        self.assertEqual(sites(code), [(5, 12, "n /= factor")])
+        # Each method owns its parameter bindings, including same-named inputs.
+        other = code.split("\n", 1)[1].replace("reduce", "split")
+        self.assertEqual(sites(code + other), [(5, 12, "n /= factor"), (9, 12, "n /= factor")])
+        for condition in ("n % factor != 0", "0 != n % factor"):
+            self.assertEqual(sites(code.replace("n % factor", condition)), [(5, 12, "n /= factor")])
+        for old, new in (("% factor", "% 2"), ("n % factor", "factor % n"), ("n % factor", "n % factor == 0"),
+                         ("n % factor", "n % factor and ready"), ("n % factor", "n % factor != False"),
+                         ("break", "pass"), ("break", "break\n            factor += 1"),
+                         ("break", "break\n            n = other"), ("break", "break\n            continue"),
+                         ("/=", "//="), ("n: int", "n: float"), ("factor: int", "factor: float")):
+            with self.subTest(old=old, new=new):
+                self.assertEqual(sites(code.replace(old, new)), [])
+
+    def test_range_repeats_a_checked_division_before_or_after_an_integer_cast(self):
+        # Casting a rounded float cannot recover the missing unit.
+        value = 3 * (2**53 + 1)
+        self.assertNotEqual(int(value / 3), value // 3)
+        code = ("def unpack(n: int, steps: int):\n"
+                "    for _ in range(steps):\n"
+                "        if n % 3 != 0: continue\n"
+                "        n = int(n / 3)\n"
+                "    return n")
+        self.assertEqual(sites(code), [(4, 16, "n / 3")])
+        fixed = code.replace("range(steps)", "range(2)").replace("!= 0: continue\n        n = int(n / 3)", "== 0: n /= 3")
+        self.assertEqual(sites(fixed), [(3, 23, "n /= 3")])
+        self.assertEqual(sites(fixed.replace("n % 3 == 0", "0 == n % 3")), [(3, 23, "n /= 3")])
+        self.assertEqual(sites(fixed.replace("n /=", "continue; n /=")), [])
+        for old, new in (("range(steps)", "range(0)"), ("range(steps)", "range(1)"),
+                         ("range(steps)", "range(True)"), ("range(steps)", "range(2, 3)"),
+                         ("range(steps)", "range(steps=2)"), ("range(steps)", "settings.range(2)"),
+                         ("range(steps)", "range(count)"), ("steps: int", "steps"),
+                         ("for _", "for n"), ("for _", "for steps"), ("for _", "for x, y"),
+                         ("for _", "steps = 1\n    for _"), ("n / 3", "n // 3"), ("n / 3", "n / 2"),
+                         ("int(n / 3)", "round(n / 3)"), ("int(n / 3)", "int(n / 3, 10)"),
+                         ("int(n / 3)", "int(n / 3, base=10)"), ("int(n / 3)", "self.int(n / 3)"),
+                         ("int(n / 3)", "int(3 / n)"), ("continue", "pass")):
+            with self.subTest(old=old, new=new):
+                self.assertEqual(sites(code.replace(old, new)), [])
+        for prefix in ("int = cast", "from module import *", "from helpers import range"):
+            self.assertEqual(sites(prefix + "\n" + code), [])
+        guard = "if not 0 <= n <= 256: return 0\n    "
+        self.assertEqual(sites(code.replace("for _", guard + "for _")), [])

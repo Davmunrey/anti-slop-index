@@ -1,0 +1,372 @@
+[
+  {
+    "after": "def subject(lines):\n    if not lines:\n        return False\n    header = lines[0].strip()\n    return header.lower() == 'manifest'\n",
+    "before": "def subject(lines):\n    header = lines[0].strip()\n    return header.lower() == 'manifest'\n",
+    "id": "harbour",
+    "inputs_and_expected": [
+      [
+        [
+          []
+        ],
+        false
+      ],
+      [
+        [
+          [
+            " Manifest ",
+            "42"
+          ]
+        ],
+        true
+      ]
+    ],
+    "line": 2,
+    "original_exception": "IndexError",
+    "rule": "PY-INDEX001"
+  },
+  {
+    "after": "def subject(author: str):\n    return author[0].upper() + '.' if author else '?'\n",
+    "before": "def subject(author: str):\n    return author[0].upper() + '.'\n",
+    "id": "citation",
+    "inputs_and_expected": [
+      [
+        [
+          ""
+        ],
+        "?"
+      ],
+      [
+        [
+          "Poe"
+        ],
+        "P."
+      ]
+    ],
+    "line": 2,
+    "original_exception": "IndexError",
+    "rule": "PY-INDEX001"
+  },
+  {
+    "after": "def subject(events):\n    first = next(iter(events), None)\n    if first is None:\n        return None\n    return first['title']\n",
+    "before": "def subject(events):\n    return events[0]['title']\n",
+    "id": "calendar",
+    "inputs_and_expected": [
+      [
+        [
+          []
+        ],
+        null
+      ],
+      [
+        [
+          [
+            {
+              "title": "Sync"
+            }
+          ]
+        ],
+        "Sync"
+      ]
+    ],
+    "line": 2,
+    "original_exception": "IndexError",
+    "rule": "PY-INDEX001"
+  },
+  {
+    "after": "def subject(pixels):\n    red, green, blue = next(iter(pixels), (0, 0, 0))\n    return red > max(green, blue)\n",
+    "before": "def subject(pixels):\n    red, green, blue = pixels[0]\n    return red > max(green, blue)\n",
+    "id": "palette",
+    "inputs_and_expected": [
+      [
+        [
+          []
+        ],
+        false
+      ],
+      [
+        [
+          [
+            [
+              200,
+              30,
+              40
+            ]
+          ]
+        ],
+        true
+      ]
+    ],
+    "line": 2,
+    "original_exception": "IndexError",
+    "rule": "PY-INDEX001"
+  },
+  {
+    "after": "def subject(word: str) -> bool:\n    if ' ' in word:\n        return False\n    return word.startswith('@')\n",
+    "before": "def subject(word: str) -> bool:\n    if ' ' in word:\n        return False\n    return word[0] == '@'\n",
+    "id": "mailbox",
+    "inputs_and_expected": [
+      [
+        [
+          ""
+        ],
+        false
+      ],
+      [
+        [
+          "@team"
+        ],
+        true
+      ]
+    ],
+    "line": 4,
+    "original_exception": "IndexError",
+    "rule": "PY-INDEX001"
+  },
+  {
+    "after": "def subject(complete, units):\n    if units <= 0:\n        return None\n    ratio = (complete / units) * 100\n    return round(ratio, 1)\n",
+    "before": "def subject(complete, units):\n    ratio = (complete / units) * 100\n    return round(ratio, 1)\n",
+    "id": "fulfillment",
+    "inputs_and_expected": [
+      [
+        [
+          0,
+          0
+        ],
+        null
+      ],
+      [
+        [
+          1,
+          3
+        ],
+        33.3
+      ]
+    ],
+    "line": 2,
+    "original_exception": "ZeroDivisionError",
+    "rule": "PY-ZERO001"
+  },
+  {
+    "after": "def subject(recovered, discarded):\n    total = recovered + discarded\n    if total == 0:\n        return 0\n    return 100 * recovered / total\n",
+    "before": "def subject(recovered, discarded):\n    return 100 * recovered / (recovered + discarded)\n",
+    "id": "recycle",
+    "inputs_and_expected": [
+      [
+        [
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          3,
+          1
+        ],
+        75
+      ]
+    ],
+    "line": 2,
+    "original_exception": "ZeroDivisionError",
+    "rule": "PY-ZERO001"
+  },
+  {
+    "after": "def subject(samples):\n    if not samples:\n        return None\n    passing = sum(value >= 10 for value in samples)\n    return passing * 100 / len(samples)\n",
+    "before": "def subject(samples):\n    passing = sum(value >= 10 for value in samples)\n    return passing * 100 / len(samples)\n",
+    "id": "quality",
+    "inputs_and_expected": [
+      [
+        [
+          []
+        ],
+        null
+      ],
+      [
+        [
+          [
+            9,
+            10,
+            14,
+            50
+          ]
+        ],
+        75
+      ]
+    ],
+    "line": 3,
+    "original_exception": "ZeroDivisionError",
+    "rule": "PY-ZERO001"
+  },
+  {
+    "after": "def subject(free: int, capacity: int) -> int:\n    used = capacity - free\n    return used * 100 // capacity if capacity else 0\n",
+    "before": "def subject(free: int, capacity: int) -> int:\n    used = capacity - free\n    return used * 100 // capacity\n",
+    "id": "capacity",
+    "inputs_and_expected": [
+      [
+        [
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          2,
+          3
+        ],
+        33
+      ]
+    ],
+    "line": 3,
+    "original_exception": "ZeroDivisionError",
+    "rule": "PY-ZERO001"
+  },
+  {
+    "after": "def subject(failed, requests):\n    if requests == 0:\n        return 'n/a'\n    return f\"{failed / requests:.1%}\"\n",
+    "before": "def subject(failed, requests):\n    return f\"{failed / requests:.1%}\"\n",
+    "id": "traffic",
+    "inputs_and_expected": [
+      [
+        [
+          0,
+          0
+        ],
+        "n/a"
+      ],
+      [
+        [
+          1,
+          8
+        ],
+        "12.5%"
+      ]
+    ],
+    "line": 2,
+    "original_exception": "ZeroDivisionError",
+    "rule": "PY-ZERO001"
+  },
+  {
+    "after": "def subject(count: int):\n    if count % 2:\n        return None\n    return count // 2\n",
+    "before": "def subject(count: int):\n    if count % 2:\n        return None\n    boxes = count / 2\n    return int(boxes)\n",
+    "id": "retail",
+    "inputs_and_expected": [
+      [
+        [
+          18014398509481986
+        ],
+        9007199254740993
+      ],
+      [
+        [
+          16
+        ],
+        8
+      ],
+      [
+        [
+          7
+        ],
+        null
+      ]
+    ],
+    "line": 4,
+    "original_exception": null,
+    "rule": "PY-PRECISION001"
+  },
+  {
+    "after": "def subject(workers: int):\n    levels = 0\n    while workers > 0 and workers % 3 == 0:\n        workers //= 3\n        levels += 1\n    return levels\n",
+    "before": "def subject(workers: int):\n    levels = 0\n    while workers > 0 and workers % 3 == 0:\n        workers /= 3\n        levels += 1\n    return levels\n",
+    "id": "replicas",
+    "inputs_and_expected": [
+      [
+        [
+          27021597764222979
+        ],
+        2
+      ],
+      [
+        [
+          81
+        ],
+        4
+      ]
+    ],
+    "line": 4,
+    "original_exception": null,
+    "rule": "PY-PRECISION001"
+  },
+  {
+    "after": "def subject(credits: int):\n    tiers = 0\n    while credits >= 10 and credits % 10 == 0:\n        credits = credits // 10\n        tiers += 1\n    return tiers\n",
+    "before": "def subject(credits: int):\n    tiers = 0\n    while credits >= 10 and credits % 10 == 0:\n        credits = credits / 10\n        tiers += 1\n    return tiers\n",
+    "id": "discount",
+    "inputs_and_expected": [
+      [
+        [
+          180143985094820100
+        ],
+        2
+      ],
+      [
+        [
+          150
+        ],
+        1
+      ]
+    ],
+    "line": 4,
+    "original_exception": null,
+    "rule": "PY-PRECISION001"
+  },
+  {
+    "after": "def subject(size: int, block: int):\n    while block > 1 and size and size % block == 0:\n        size //= block\n    return size\n",
+    "before": "def subject(size: int, block: int):\n    while block > 1 and size and size % block == 0:\n        size /= block\n    return size\n",
+    "id": "archive",
+    "inputs_and_expected": [
+      [
+        [
+          36028797018963972,
+          4
+        ],
+        9007199254740993
+      ],
+      [
+        [
+          192,
+          4
+        ],
+        3
+      ]
+    ],
+    "line": 3,
+    "original_exception": null,
+    "rule": "PY-PRECISION001"
+  },
+  {
+    "after": "def subject(pieces: int):\n    if pieces % 8 != 0:\n        return False\n    return (pieces // 8) % 2 == 1\n",
+    "before": "def subject(pieces: int):\n    if pieces % 8 != 0:\n        return False\n    return (pieces / 8) % 2 == 1\n",
+    "id": "packing",
+    "inputs_and_expected": [
+      [
+        [
+          72057594037927944
+        ],
+        true
+      ],
+      [
+        [
+          24
+        ],
+        true
+      ],
+      [
+        [
+          12
+        ],
+        false
+      ]
+    ],
+    "line": 4,
+    "original_exception": null,
+    "rule": "PY-PRECISION001"
+  }
+]

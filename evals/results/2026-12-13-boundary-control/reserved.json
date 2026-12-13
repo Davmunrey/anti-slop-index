@@ -1,0 +1,475 @@
+[
+  {
+    "id": "index-01",
+    "rule": "PY-INDEX001",
+    "line": 3,
+    "before": "def subject(servers):\n    \"\"\"Return the preferred server, or None if none is configured.\"\"\"\n    return servers[0]\n",
+    "after": "def subject(servers):\n    \"\"\"Return the preferred server, or None if none is configured.\"\"\"\n    return servers[0] if servers else None\n",
+    "inputs_and_expected": [
+      [
+        [
+          []
+        ],
+        null
+      ],
+      [
+        [
+          [
+            "eu-west",
+            "us-east"
+          ]
+        ],
+        "eu-west"
+      ]
+    ]
+  },
+  {
+    "id": "index-02",
+    "rule": "PY-INDEX001",
+    "line": 4,
+    "before": "def subject(command):\n    \"\"\"Normalize the verb in a command line. Blank lines have no verb.\"\"\"\n    words = command.split()\n    return words[0].casefold()\n",
+    "after": "def subject(command):\n    \"\"\"Normalize the verb in a command line. Blank lines have no verb.\"\"\"\n    words = command.split()\n    return words[0].casefold() if words else \"\"\n",
+    "inputs_and_expected": [
+      [
+        [
+          "  \t\n"
+        ],
+        ""
+      ],
+      [
+        [
+          "   Rename  weekly.csv  archive.csv"
+        ],
+        "rename"
+      ]
+    ]
+  },
+  {
+    "id": "index-03",
+    "rule": "PY-INDEX001",
+    "line": 7,
+    "before": "def subject(releases):\n    \"\"\"Find the highest stable build number, if available.\"\"\"\n    builds = sorted(\n        (item[\"build\"] for item in releases if item[\"stable\"]),\n        reverse=True,\n    )\n    return builds[0]\n",
+    "after": "def subject(releases):\n    \"\"\"Find the highest stable build number, if available.\"\"\"\n    builds = sorted(\n        (item[\"build\"] for item in releases if item[\"stable\"]),\n        reverse=True,\n    )\n    return builds[0] if builds else None\n",
+    "inputs_and_expected": [
+      [
+        [
+          [
+            {
+              "build": 71,
+              "stable": false
+            }
+          ]
+        ],
+        null
+      ],
+      [
+        [
+          [
+            {
+              "build": 84,
+              "stable": true
+            },
+            {
+              "build": 92,
+              "stable": false
+            },
+            {
+              "build": 88,
+              "stable": true
+            }
+          ]
+        ],
+        88
+      ]
+    ]
+  },
+  {
+    "id": "index-04",
+    "rule": "PY-INDEX001",
+    "line": 4,
+    "before": "def subject(preferences, default_language):\n    \"\"\"Choose the first preferred language, falling back to the site language.\"\"\"\n    languages = preferences.get(\"languages\", [])\n    selected = languages[0]\n    return selected or default_language\n",
+    "after": "def subject(preferences, default_language):\n    \"\"\"Choose the first preferred language, falling back to the site language.\"\"\"\n    languages = preferences.get(\"languages\", [])\n    selected = languages[0] if languages else None\n    return selected or default_language\n",
+    "inputs_and_expected": [
+      [
+        [
+          {},
+          "en"
+        ],
+        "en"
+      ],
+      [
+        [
+          {
+            "languages": [
+              "fr",
+              "it"
+            ]
+          },
+          "en"
+        ],
+        "fr"
+      ]
+    ]
+  },
+  {
+    "id": "index-05",
+    "rule": "PY-INDEX001",
+    "line": 3,
+    "before": "def subject(rows):\n    \"\"\"Return the column names from a CSV header, trimmed for display.\"\"\"\n    header = rows[0]\n    return [name.strip() for name in header]\n",
+    "after": "def subject(rows):\n    \"\"\"Return the column names from a CSV header, trimmed for display.\"\"\"\n    header = rows[0] if rows else []\n    return [name.strip() for name in header]\n",
+    "inputs_and_expected": [
+      [
+        [
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            [
+              " SKU ",
+              "Unit price "
+            ],
+            [
+              "AX5",
+              "1.25"
+            ]
+          ]
+        ],
+        [
+          "SKU",
+          "Unit price"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "index-06",
+    "rule": "PY-INDEX001",
+    "line": 3,
+    "before": "def subject(order):\n    \"\"\"Use the first item's name as a short label for an order.\"\"\"\n    return order[\"items\"][0][\"name\"][:24]\n",
+    "after": "def subject(order):\n    \"\"\"Use the first item's name as a short label for an order.\"\"\"\n    if not order[\"items\"]:\n        return \"Empty order\"\n    return order[\"items\"][0][\"name\"][:24]\n",
+    "inputs_and_expected": [
+      [
+        [
+          {
+            "items": []
+          }
+        ],
+        "Empty order"
+      ],
+      [
+        [
+          {
+            "items": [
+              {
+                "name": "Cotton towel"
+              },
+              {
+                "name": "Soap"
+              }
+            ]
+          }
+        ],
+        "Cotton towel"
+      ]
+    ]
+  },
+  {
+    "id": "zero-01",
+    "rule": "PY-ZERO001",
+    "line": 3,
+    "before": "def subject(uploaded, total):\n    \"\"\"Report upload progress to the nearest tenth of a percent.\"\"\"\n    return round(100 * uploaded / total, 1)\n",
+    "after": "def subject(uploaded, total):\n    \"\"\"Report upload progress to the nearest tenth of a percent.\"\"\"\n    return round(100 * uploaded / total, 1) if total else 0.0\n",
+    "inputs_and_expected": [
+      [
+        [
+          0,
+          0
+        ],
+        0.0
+      ],
+      [
+        [
+          2,
+          3
+        ],
+        66.7
+      ]
+    ]
+  },
+  {
+    "id": "zero-02",
+    "rule": "PY-ZERO001",
+    "line": 3,
+    "before": "def subject(accepted, rejected):\n    \"\"\"Percentage of processed submissions accepted in this batch.\"\"\"\n    return accepted / (accepted + rejected) * 100\n",
+    "after": "def subject(accepted, rejected):\n    \"\"\"Percentage of processed submissions accepted in this batch.\"\"\"\n    if accepted + rejected == 0:\n        return 0.0\n    return accepted / (accepted + rejected) * 100\n",
+    "inputs_and_expected": [
+      [
+        [
+          0,
+          0
+        ],
+        0.0
+      ],
+      [
+        [
+          9,
+          3
+        ],
+        75.0
+      ]
+    ]
+  },
+  {
+    "id": "zero-03",
+    "rule": "PY-ZERO001",
+    "line": 5,
+    "before": "def subject(tasks):\n    \"\"\"Return the whole percentage of required tasks marked done.\"\"\"\n    required = [task for task in tasks if task[\"required\"]]\n    done = sum(task[\"done\"] for task in required)\n    return round(done / len(required) * 100)\n",
+    "after": "def subject(tasks):\n    \"\"\"Return the whole percentage of required tasks marked done.\"\"\"\n    required = [task for task in tasks if task[\"required\"]]\n    done = sum(task[\"done\"] for task in required)\n    return round(done / len(required) * 100) if required else 0\n",
+    "inputs_and_expected": [
+      [
+        [
+          [
+            {
+              "required": false,
+              "done": true
+            }
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            {
+              "required": true,
+              "done": true
+            },
+            {
+              "required": false,
+              "done": true
+            },
+            {
+              "required": true,
+              "done": false
+            }
+          ]
+        ],
+        50
+      ]
+    ]
+  },
+  {
+    "id": "zero-04",
+    "rule": "PY-ZERO001",
+    "line": 3,
+    "before": "def subject(planned_hours, remaining_hours):\n    \"\"\"Estimate sprint progress from remaining work.\"\"\"\n    progress = 100.0 - (100.0 * remaining_hours / planned_hours)\n    return round(progress, 2)\n",
+    "after": "def subject(planned_hours, remaining_hours):\n    \"\"\"Estimate sprint progress from remaining work.\"\"\"\n    if planned_hours == 0:\n        return 0.0\n    progress = 100.0 - (100.0 * remaining_hours / planned_hours)\n    return round(progress, 2)\n",
+    "inputs_and_expected": [
+      [
+        [
+          0,
+          0
+        ],
+        0.0
+      ],
+      [
+        [
+          40,
+          15
+        ],
+        62.5
+      ]
+    ]
+  },
+  {
+    "id": "zero-05",
+    "rule": "PY-ZERO001",
+    "line": 6,
+    "before": "def subject(batches):\n    \"\"\"Compute progress across batches, weighted by the number of records.\"\"\"\n    processed = sum(batch[\"processed\"] for batch in batches)\n    expected = sum(batch[\"size\"] for batch in batches)\n    percent = (\n        processed * 100.0 / expected\n    )\n    return round(percent, 1)\n",
+    "after": "def subject(batches):\n    \"\"\"Compute progress across batches, weighted by the number of records.\"\"\"\n    processed = sum(batch[\"processed\"] for batch in batches)\n    expected = sum(batch[\"size\"] for batch in batches)\n    percent = (\n        processed * 100.0 / expected if expected else 0.0\n    )\n    return round(percent, 1)\n",
+    "inputs_and_expected": [
+      [
+        [
+          [
+            {
+              "processed": 0,
+              "size": 0
+            }
+          ]
+        ],
+        0.0
+      ],
+      [
+        [
+          [
+            {
+              "processed": 15,
+              "size": 25
+            },
+            {
+              "processed": 60,
+              "size": 75
+            }
+          ]
+        ],
+        75.0
+      ]
+    ]
+  },
+  {
+    "id": "zero-06",
+    "rule": "PY-ZERO001",
+    "line": 4,
+    "before": "def subject(outcomes):\n    \"\"\"Format the percentage of tests that failed.\"\"\"\n    failures = outcomes.count(\"failed\")\n    fraction = failures / len(outcomes)\n    return f\"{fraction:.1%}\"\n",
+    "after": "def subject(outcomes):\n    \"\"\"Format the percentage of tests that failed.\"\"\"\n    failures = outcomes.count(\"failed\")\n    fraction = failures / len(outcomes) if outcomes else 0.0\n    return f\"{fraction:.1%}\"\n",
+    "inputs_and_expected": [
+      [
+        [
+          []
+        ],
+        "0.0%"
+      ],
+      [
+        [
+          [
+            "passed",
+            "failed",
+            "passed"
+          ]
+        ],
+        "33.3%"
+      ]
+    ]
+  },
+  {
+    "id": "precision-01",
+    "rule": "PY-PRECISION001",
+    "line": 7,
+    "before": "def subject(byte_offset):\n    \"\"\"Count the trailing zero bits in a positive byte offset.\"\"\"\n    if byte_offset <= 0:\n        raise ValueError(\"Expected a positive offset\")\n    bits = 0\n    while byte_offset % 2 == 0:\n        byte_offset /= 2\n        bits += 1\n    return bits\n",
+    "after": "def subject(byte_offset):\n    \"\"\"Count the trailing zero bits in a positive byte offset.\"\"\"\n    if byte_offset <= 0:\n        raise ValueError(\"Expected a positive offset\")\n    bits = 0\n    while byte_offset % 2 == 0:\n        byte_offset //= 2\n        bits += 1\n    return bits\n",
+    "inputs_and_expected": [
+      [
+        [
+          18014398509481986
+        ],
+        1
+      ],
+      [
+        [
+          96
+        ],
+        5
+      ]
+    ]
+  },
+  {
+    "id": "precision-02",
+    "rule": "PY-PRECISION001",
+    "line": 7,
+    "before": "def subject(coefficient):\n    \"\"\"Count removable trailing zeros in a nonzero decimal coefficient.\"\"\"\n    if coefficient == 0:\n        raise ValueError(\"Zero has no finite trailing-zero count\")\n    zeros = 0\n    while coefficient % 10 == 0:\n        coefficient = coefficient / 10\n        zeros += 1\n    return zeros\n",
+    "after": "def subject(coefficient):\n    \"\"\"Count removable trailing zeros in a nonzero decimal coefficient.\"\"\"\n    if coefficient == 0:\n        raise ValueError(\"Zero has no finite trailing-zero count\")\n    zeros = 0\n    while coefficient % 10 == 0:\n        coefficient = coefficient // 10\n        zeros += 1\n    return zeros\n",
+    "inputs_and_expected": [
+      [
+        [
+          100000000000000010
+        ],
+        1
+      ],
+      [
+        [
+          125000
+        ],
+        3
+      ]
+    ]
+  },
+  {
+    "id": "precision-03",
+    "rule": "PY-PRECISION001",
+    "line": 7,
+    "before": "def subject(key_count, fanout):\n    \"\"\"Count how many times a key space can be split into equal groups.\"\"\"\n    if key_count < 1 or fanout < 2:\n        raise ValueError(\"Invalid group size or fanout\")\n    levels = 0\n    while key_count >= fanout and key_count % fanout == 0:\n        key_count /= fanout\n        levels += 1\n    return levels\n",
+    "after": "def subject(key_count, fanout):\n    \"\"\"Count how many times a key space can be split into equal groups.\"\"\"\n    if key_count < 1 or fanout < 2:\n        raise ValueError(\"Invalid group size or fanout\")\n    levels = 0\n    while key_count >= fanout and key_count % fanout == 0:\n        key_count //= fanout\n        levels += 1\n    return levels\n",
+    "inputs_and_expected": [
+      [
+        [
+          54043195528445973,
+          3
+        ],
+        1
+      ],
+      [
+        [
+          135,
+          3
+        ],
+        3
+      ]
+    ]
+  },
+  {
+    "id": "precision-04",
+    "rule": "PY-PRECISION001",
+    "line": 7,
+    "before": "def subject(length):\n    \"\"\"Check whether an FFT length factors entirely into supported radices.\"\"\"\n    if length < 1:\n        return False\n    for radix in (2, 3, 5):\n        while length % radix == 0:\n            length = length / radix\n    return length == 1\n",
+    "after": "def subject(length):\n    \"\"\"Check whether an FFT length factors entirely into supported radices.\"\"\"\n    if length < 1:\n        return False\n    for radix in (2, 3, 5):\n        while length % radix == 0:\n            length = length // radix\n    return length == 1\n",
+    "inputs_and_expected": [
+      [
+        [
+          36028797018963966
+        ],
+        false
+      ],
+      [
+        [
+          180
+        ],
+        true
+      ]
+    ]
+  },
+  {
+    "id": "precision-05",
+    "rule": "PY-PRECISION001",
+    "line": 6,
+    "before": "def subject(word):\n    \"\"\"Read the least significant nonzero byte of an unsigned integer.\"\"\"\n    if word <= 0:\n        raise ValueError(\"Expected a positive word\")\n    while word % 256 == 0:\n        word /= 256\n    return int(word % 256)\n",
+    "after": "def subject(word):\n    \"\"\"Read the least significant nonzero byte of an unsigned integer.\"\"\"\n    if word <= 0:\n        raise ValueError(\"Expected a positive word\")\n    while word % 256 == 0:\n        word //= 256\n    return int(word % 256)\n",
+    "inputs_and_expected": [
+      [
+        [
+          9223372036854776576
+        ],
+        3
+      ],
+      [
+        [
+          2033844224
+        ],
+        58
+      ]
+    ]
+  },
+  {
+    "id": "precision-06",
+    "rule": "PY-PRECISION001",
+    "line": 8,
+    "before": "def subject(tiles):\n    \"\"\"Check whether a complete quadtree can have this many leaf tiles.\"\"\"\n    if tiles < 1:\n        return False\n    while tiles > 1:\n        if tiles % 4 != 0:\n            return False\n        tiles = tiles / 4\n    return True\n",
+    "after": "def subject(tiles):\n    \"\"\"Check whether a complete quadtree can have this many leaf tiles.\"\"\"\n    if tiles < 1:\n        return False\n    while tiles > 1:\n        if tiles % 4 != 0:\n            return False\n        tiles = tiles // 4\n    return True\n",
+    "inputs_and_expected": [
+      [
+        [
+          72057594037927940
+        ],
+        false
+      ],
+      [
+        [
+          1024
+        ],
+        true
+      ]
+    ]
+  }
+]

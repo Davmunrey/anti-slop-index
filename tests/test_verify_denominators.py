@@ -25,6 +25,89 @@ class Denominators(unittest.TestCase):
         node, = inspect_denominators(tree)
         self.assertIs(node, tree.body[0].body[0].value)
 
+    def test_scaled_ratios_with_an_input_length(self):
+        for expr in ("100 * done // len(tasks)", "100 * (done / len(tasks))",
+                     "round(done * 100.0 / len(tasks), 2)", "(done / len(tasks)) * 100"):
+            with self.subTest(expr=expr):
+                self.assertEqual(lines(f"count = 0\nrate = {expr}\nreturn rate", "done, tasks"), [3])
+        tree = ast.parse("class Queue:\n"
+                         "    def report(self, /, *, tasks):\n"
+                         "        return 100 * (self.done / len(tasks))\n")
+        node, = inspect_denominators(tree)
+        self.assertIs(node, tree.body[0].body[0].body[0].value.right)
+
+    def test_length_of_a_fixed_nonempty_tuple(self):
+        ratio = "return 100 * done // len(teams)"
+        self.assertEqual(lines(ratio, "done, teams: tuple[str, str]"), [])
+        self.assertEqual(lines(ratio, "done, teams: tuple[str, ...]"), [2])
+
+    def test_input_length_requires_an_unambiguous_builtin(self):
+        body = ("def report(done, tasks, limit): return 100 * done / len(tasks), 100 * done / limit.total\n"
+                "def other(count, batch): return 100 * count / len(batch)\n")
+        self.assertEqual(len(list(inspect_denominators(ast.parse(body)))), 3)
+        for prefix in ("from helpers import *", "from helpers import size as len",
+                       "def len(tasks): return 1", "len = safe_size"):
+            with self.subTest(prefix=prefix):
+                # Ambiguous len must not silence an unrelated percentage.
+                hits = list(inspect_denominators(ast.parse(prefix + "\n" + body)))
+                self.assertEqual([ast.unparse(hit.right) for hit in hits], ["limit.total"])
+        self.assertEqual(lines("return 100 * done / len(tasks)", "done, tasks, len"), [])
+        self.assertEqual(lines("len = safe_size\nreturn 100 * done / len(tasks)", "done, tasks"), [])
+
+    def test_input_length_skips_guards_writes_and_other_call_shapes(self):
+        for guard in ("if not tasks: return 0", "if len(tasks) == 0: raise ValueError",
+                      "assert tasks", "validate(tasks)", "tasks = [1]",
+                      "n = len(tasks)\nif not n: return 0", "if not tasks: tasks.append(1)"):
+            with self.subTest(guard=guard):
+                self.assertEqual(lines(f"{guard}\nreturn 100 * done / len(tasks)", "done, tasks"), [])
+        for expr in ("100 * done / len(tasks) if tasks else 0", "100 * done / (len(tasks) or 1)",
+                     "done / len(tasks)", "100 * done / len(tasks.pending)", "100 * done / len(others)",
+                     "100 * done / safe.len(tasks)", "100 * done / len(items=tasks)",
+                     "100 * done / len(*tasks)", "100 * done / len(tasks, done)",
+                     "100 * done / len([tasks])", "100 * tasks / len(tasks)",
+                     "(tasks.append(1), 100 * done / len(tasks))[1]"):
+            with self.subTest(expr=expr):
+                self.assertEqual(lines(f"return {expr}", "done, tasks"), [])
+
+    def test_percentage_between_two_keys_of_one_input(self):
+        for expr in ("100 * batch['arrived'] / batch['due']", "batch['used'] * 100 // batch['quota']",
+                     "(batch['paid'] / batch['ordered']) * 100", "100.0 * (batch['a'] // batch['b'])"):
+            with self.subTest(expr=expr):
+                self.assertEqual(lines(f"rate = {expr}\nreturn rate", "batch"), [2])
+
+    def test_mapping_percentage_requires_two_clear_unguarded_lookups(self):
+        ratio = "100 * row['used'] / row['quota']"
+        for body in (f"if not row['quota']: return 0\nreturn {ratio}",
+                     f"assert row['quota'] > 0\nreturn {ratio}",
+                     f"row['quota'] = 1\nreturn {ratio}", f"validate(row)\nreturn {ratio}",
+                     f"try: return {ratio}\nexcept ZeroDivisionError: return 0",
+                     f"return {ratio} if row['quota'] else 0"):
+            with self.subTest(body=body):
+                self.assertEqual(lines(body, "row"), [])
+        for expr in ("row['a'] / row['b']", "100 * row['a'] / row['a']", "100 * row['a'] / other['b']",
+                     "100 * row[0] / row[1]", "100 * row['a'] / row[name]", "100 * row['a'] / row[next_key()]",
+                     "100 * row.get('a') / row['b']", "100 * row['a'] / (row['b'] or 1)",
+                     "100 * row.data['a'] / row.data['b']", "100 * info['a'] / info['b']",
+                     "100 * row['a'] / max(1, row['b'])", "100 * row['a'] / row['b'] + row['c']",
+                     "round(100 * row['a'] / row['b'])", "100 * row['a'] / row['']"):
+            with self.subTest(expr=expr):
+                self.assertEqual(lines(f"return {expr}", "row, other"), [])
+
+    def test_percent_format_and_ratio_of_two_parts(self):
+        for expr in ('f"{done / total:%}"', 'f"done {done / total:.1%}"',
+                     "100 * done / (done + total)", "done / (total + done) * 100"):
+            with self.subTest(expr=expr):
+                self.assertEqual(lines(f"return {expr}"), [2])
+                self.assertEqual(lines(f"if not total: return 0\nreturn {expr}"), [])
+        for expr in ('f"{done / total:.2f}%"', 'f"{done / total!s:%}"', 'f"{done / total:{spec}x}"',
+                     "done / (done + total)", "100 * missing / (done + total)", "100 * done / (done + 1)",
+                     "100 * done / (done + done)", "100 * done / (done + other)",
+                     "100 * done / (done - total)", "100 * done / (done + total or 1)"):
+            self.assertEqual(lines(f"return {expr}"), [])
+        self.assertEqual(lines("if done + total == 0: return 0\nreturn done * 100 / (done + total)"), [])
+        self.assertEqual(lines("validate(done, total)\nreturn done * 100 / (done + total)"), [])
+        self.assertEqual(lines("total = 1\nreturn done * 100 / (done + total)"), [])
+
     def test_elapsed_averages_require_a_variable_increment(self):
         for expr in ("(now() - start) / meter.count", "-(start - clock.read()) / meter.count"):
             with self.subTest(expr=expr):
@@ -73,6 +156,14 @@ class Denominators(unittest.TestCase):
         for expr in ("done", "end - start", "clock(zone) - start", "clock(t=0) - start"):
             with self.subTest(expr=expr):
                 self.assertEqual(lines(f"total += done\nreturn ({expr}) / total"), [])
+
+    def test_alias_via_builtin_bool_still_protects_a_formatted_percentage(self):
+        body = 'ok = bool(total)\nif not ok: return None\nreturn f"{done / total:.2%}"'
+        self.assertEqual(lines(body), [])
+        self.assertEqual(lines(body.replace("bool(total)", "total").replace("not ok", "not bool(ok)")), [])
+        self.assertEqual(lines(body, "done, total, bool"), [4])
+        self.assertEqual(lines(body.replace("bool(total)", "bool(done)")), [4])
+        self.assertEqual(lines(body.replace("bool(total)", "ready(total)")), [4])
 
     def test_guard_via_alias_or_zero_comparison(self):
         for expr in ("total", "total > 0", "0 < total", "total != 0"):

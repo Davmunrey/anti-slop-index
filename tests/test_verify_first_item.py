@@ -51,6 +51,79 @@ class FirstItem(unittest.TestCase):
                 self.assertEqual(hits(source), [])
         self.assertEqual(hits("def read(values):\n    first = values[0]\n    return first"), [])
 
+    def test_stripping_a_parameter_can_remove_every_character(self):
+        for trim in ("strip", "lstrip", "rstrip"):
+            for read in ("label[0]", "label[0].lower()", "label[0].upper()", "label[0].isalpha()"):
+                source = f"def initial(raw):\n    label = raw.{trim}()\n    return {read}"
+                self.assertEqual(hits(source), [(3, "label[0]")])
+                self.assertEqual(hits(source + " if label else None"), [])
+                self.assertEqual(hits(source.replace("return", "if not label: return None\n    return")), [])
+        for assignment in ("src.strip(prefix)", "src.clean()", "other.strip()", "get().strip()",
+                           "src.strip() or '?'", "src.strip() if src else '?'"):
+            self.assertEqual(hits(f"def initial(src):\n    label = {assignment}\n    return label[0]"), [])
+        for value in ("other[0]", "label[0].upper(5)", "label[0].custom()", "label[1]", "label[:1]"):
+            self.assertEqual(hits(f"def initial(src):\n    label = src.strip()\n    return {value}"), [])
+
+    def test_first_character_comparisons_skip_guards_and_non_character_operands(self):
+        for expr in ("row[i][0] == '!'", "'#' != row[i][0]", "row[i][0] != ' '"):
+            source = f"def check(row, i):\n    return {expr}"
+            self.assertEqual(hits(source), [(2, "row[i][0]")])
+            self.assertEqual(hits(source.replace("return", "if not row[i]: return False\n    return")), [])
+        for expr in ("row[i][0] == 'ok'", "row[i][0] == 1", "row[i][0] == other",
+                     "row[i][0] == ''", "row[i][0] is None", "row[i][0] == 'a' == other",
+                     "row[i] and row[i][0] == 'a'", "row[i][0] == 'a' if row[i] else False"):
+            self.assertEqual(hits(f"def check(row, i, other): return {expr}"), [])
+
+    def test_seed_before_indexed_tail_requires_the_builtin_range_and_length(self):
+        code = ("def count(values):\n    changes = 0\n    prior = values[0]\n"
+                "    for j in range(1, len(values)):\n        changes += values[j] != prior\n"
+                "        prior = values[j]\n    return changes")
+        self.assertEqual(hits(code), [(3, "values[0]")])
+        for prefix in ("range = custom", "from metrics import size as len", "from helpers import *"):
+            self.assertEqual(hits(prefix + "\n" + code), [])
+        for old, new in (("changes = 0", "if not values: return 0"), ("changes = 0", "values = [1]"),
+                         ("changes = 0", "validate(values)"), ("range(1", "range(0"), ("range(1", "other(1"),
+                         ("len(values)", "len(other)"), ("len(values)", "len(values), 2"),
+                         ("len(values)", "size(values)"), ("len(values)", "len(*values)"),
+                         ("len(values)", "len(values, x=1)"), ("len(values)", "len(values), step=2")):
+            with self.subTest(new=new):
+                self.assertEqual(hits(code.replace(old, new)), [])
+
+    def test_one_suggestion_when_unpacking_also_seeds_a_loop(self):
+        code = "def read(rows):\n    a, b = rows[0]\n    for row in rows[1:]: pass"
+        self.assertEqual(hits(code), [(2, "rows[0]")])
+
+    def test_fixed_tuple_only_guarantees_the_outer_item(self):
+        code = "def read(row: tuple[str, str]): return row[0] == 'X'"
+        self.assertEqual(hits(code), [])
+        self.assertEqual(hits(code.replace("row[0]", "row[0][0]")), [(1, "row[0][0]")])
+        self.assertEqual(hits("def read(rows: tuple[dict]): return rows[0]['name']"), [])
+        for annotation in ("tuple[str, ...]", "tuple[()]", "tuple[Unpack[Ts]]", "t.Tuple[str]", "list[str]"):
+            self.assertEqual(hits(code.replace("tuple[str, str]", annotation)), [(1, "row[0]")])
+        for prefix in ("tuple = custom", "from module import *"):
+            self.assertEqual(hits(prefix + "\n" + code), [(2, "row[0]")])
+
+    def test_consuming_the_first_record_at_entry(self):
+        for body in ("return items[0]['name']", "name = items[0].strip()", "red, green = items[0]",
+                     "return items[0].rstrip()", "return items[0].casefold()"):
+            with self.subTest(body=body):
+                self.assertEqual(hits("def read(items):\n    " + body), [(2, "items[0]")])
+                self.assertEqual(hits("def read(items):\n    if not items: return\n    " + body), [])
+        for body in ("return items[0]['field'] if items else None", "return items[0][field]",
+                     "return items[0][1]", "return items[0].strip(chars)", "return items[0].pop()",
+                     "assert items", "head, *tail = items[0]", "return other[0]['field']",
+                     "return items[0][name()]", "return items[-1]['name']", "return items[0].upper()"):
+            self.assertEqual(hits("def read(items):\n    " + body), [])
+
+    def test_string_parameter_initials_and_guards(self):
+        for expr in ("name[0]", "name[0].upper()", "name[0].lower() + '.'", "'@' + name[0]"):
+            self.assertEqual(hits("def init(name: str): return " + expr), [(1, "name[0]")])
+            self.assertEqual(hits("def init(name: str): return " + expr + " if name else '?'"), [])
+        for prefix in ("str = object", "from module import *"):
+            self.assertEqual(hits(prefix + "\ndef init(name: str): return name[0]"), [])
+        for expr in ("name[0].upper(1)", "prefix + name[0]", "name[0] + other()", "name[0].rstrip('x')"):
+            self.assertEqual(hits("def init(name: str): return " + expr), [])
+
     def test_character_predicates_on_inputs_or_entries(self):
         source = '''
             def parse(text):
