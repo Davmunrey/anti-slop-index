@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Suggest Python boundary tests from the syntax tree already used for calls."""
+from heapq import nsmallest
+from itertools import islice
+
 from .verify_denominators import inspect_denominators
 from .verify_first_item import inspect_first_item
 from .verify_precision import inspect_precision
@@ -19,24 +22,36 @@ CHECKS = (
 )
 
 
-def suggest(tree, lines, report):
-    """Keep the original file order and never expose the source in a suggestion."""
-    notes = []
+def _locations(tree, preferred):
+    for inspect, rule, name, problem, fix in CHECKS:
+        matches = inspect(tree)
+        if not preferred:
+            matches = islice(matches, MAX_SUGGESTIONS + 1)
+        for node in matches:
+            yield node.lineno, node.col_offset, rule, name, problem, fix
+
+
+def suggest(tree, lines, report, select_added=None):
+    """Prefer changed sites before truncation. Never retain the source in a suggestion."""
     try:
-        for inspect, rule, name, problem, fix in CHECKS:
-            for index, node in enumerate(inspect(tree)):
-                line = lines[node.lineno - 1]
-                column = len(line.encode("utf-8")[:node.col_offset].decode("utf-8")) + 1
-                notes.append(dict(rule=rule, name=name, line=node.lineno, column=column,
-                                  problem=problem, fix=fix, reference=None))
-                if index >= MAX_SUGGESTIONS:
-                    break
+        preferred = (select_added(range(1, len(lines) + 1)) if select_added else None) or ()
+
+        def priority(site):
+            return (site[0] not in preferred, *site[:3])
+
+        # One extra location signals truncation. Keep only the best candidates
+        # while scanning the bounded tree, even if the only change comes last.
+        selected = nsmallest(MAX_SUGGESTIONS + 1, _locations(tree, preferred), key=priority)
+        notes = []
+        for number, offset, rule, name, problem, fix in sorted(selected[:MAX_SUGGESTIONS]):
+            column = len(lines[number - 1].encode("utf-8")[:offset].decode("utf-8")) + 1
+            notes.append(dict(rule=rule, name=name, line=number, column=column,
+                              problem=problem, fix=fix, reference=None))
     except (RecursionError, OverflowError, ValueError):
         report["edge_checks_limited"] = True
         return
     report["edge_checks"] = True
-    if len(notes) > MAX_SUGGESTIONS:
+    if len(selected) > MAX_SUGGESTIONS:
         report["edge_checks_limited"] = True
     if notes:
-        notes.sort(key=lambda item: (item["line"], item["column"], item["rule"]))
-        report.setdefault("advice", []).extend(notes[:MAX_SUGGESTIONS])
+        report.setdefault("advice", []).extend(notes)

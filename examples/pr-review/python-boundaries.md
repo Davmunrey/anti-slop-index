@@ -33,3 +33,7 @@ Expect three suggestions, zero findings and exit code 0. The checker reads the c
 In a Python shell, compare `(2**54 + 2) / 2` with `(2**54 + 2) // 2`. Only the second result stays odd.
 
 The checks recognize specific syntax. They cannot tell whether callers allow an empty label or how large an order can get. The review shows up to ten Python boundary suggestions per file.
+
+When reviewing a GitHub diff, the scanner gives added lines priority before applying the ten-suggestion limit. If a patch is missing or its counts disagree, it keeps source order and reports the scope as unknown. The comment previews four suggestions across the whole PR. Look in the Actions summary for the rest and check for a limit warning.
+
+For repeated code, the scope of `DUP001` refers to the first line of the second block. An edit farther down the block can still matter. Compare both linked locations.
