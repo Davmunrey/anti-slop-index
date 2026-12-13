@@ -240,3 +240,45 @@ class Bot(unittest.TestCase):
             summary = out.read_text()
             self.assertEqual(summary.count("Retry locally."), 1)
             self.assertIn("`100` | unreadable | incomplete (1)", summary)
+
+    def test_summary_retains_diagnostic_locations_beyond_the_pr_preview(self):
+        issues = [dict(line=i, column=7, rule="F821", scope="changed", problem="Unknown name.",
+                       fix="Check the import.", message="private snippet") for i in range(1, 14)]
+        issues.append(dict(line=14, column=3, rule="test|`", scope="context", problem="Review @user\n<details>",
+                           fix="Fix | markup."))
+        report = dict(sha=SHA, removed=0, unscanned=0, files=[
+            dict(file="prices.py", tool="ruff", status="findings", findings=issues),
+            dict(file="a|`@team.py", tool="ruff", status="findings", findings=issues[:1]),
+        ])
+        self.assertNotIn("prices.py:13:7", bot.render(report, 42))
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "summary.md"
+            with patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(out)):
+                bot.write_summary(report)
+            summary = out.read_text(encoding="utf-8")
+        self.assertIn(f"[`prices.py:13:7`](https://github.com/owner/demo/blob/{SHA}/prices.py#L13)", summary)
+        self.assertIn("`F821` · Unknown name. **Fix** Check the import.", summary)
+        self.assertIn("prices.py:14:3", summary)
+        self.assertLess(summary.index("a%7C%60%40team.py:1:7"), summary.index("prices.py:14:3"))
+        for raw in ("private snippet", "@team", "@user", "test|`", "Fix |", "Review @user\n<details>"):
+            self.assertNotIn(raw, summary)
+
+    def test_oversized_summary_preserves_all_paths_and_marks_truncated_details(self):
+        issue = dict(line=1, column=2, rule="F821", problem="Undefined name.", fix="Check the spelling.")
+        files = [dict(file="é" * 100 + f"/{i}.py", tool="ruff", status="findings", findings=[issue] * 100)
+                 for i in range(3000)]
+        report = dict(sha=SHA, files=files, unscanned=0)
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "summary.md"
+            with patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(out)):
+                out.write_bytes(b"Earlier step output.\n" * 100)
+                bot.write_summary(report)
+                summary = out.read_text(encoding="utf-8")
+                self.assertLess(out.stat().st_size, 1024 * 1024)
+                self.assertIn("/2999.py` | ruff | findings | 100", summary)
+                self.assertIn("Check the spelling.", summary)
+                self.assertIn("Summary truncated.", summary)
+                self.assertIn("slop-code verify", summary)
+                out.write_bytes(b"x" * (1024 * 1024 - 5))
+                bot.write_summary(report)
+                self.assertEqual(out.stat().st_size, 1024 * 1024 - 5)

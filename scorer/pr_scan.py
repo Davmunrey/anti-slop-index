@@ -51,7 +51,7 @@ def _decode_blob(blob, sha):
     return data
 
 
-def _review_blob(get, filename, sha, read_large):
+def _review_blob(get, filename, sha, read_large, calls):
     def unreadable():
         return verify.unavailable(filename, "Cannot read the complete source file.",
                                   "Retry the review or check this file locally.")
@@ -71,7 +71,7 @@ def _review_blob(get, filename, sha, read_large):
         if isinstance(error, OverflowError):
             return verify.unavailable(filename, "File exceeds 2 MiB.", "Run the native checker directly on this file.")
         return unreadable()
-    return verify.review_bytes(filename, data)
+    return verify.check_input(filename, data, calls)
 
 
 def _added_lines(entry, candidates):
@@ -179,7 +179,7 @@ def _changes(get, path, count, read_many=None, deadline=None):
             return
 
 
-def scan(get, number, read_large=None, read_many=None, deadline=None, expected=None):
+def scan(get, number, read_large=None, read_many=None, deadline=None, expected=None, calls=None):
     """Use a repository-relative REST reader. Discard results if the PR changes during review."""
     if type(number) is not int or number < 1:
         raise ValueError("Expected a positive pull request number.")
@@ -187,6 +187,7 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
     sha, count = _snapshot(get(path))
     if expected is not None and sha != expected:
         raise ValueError("This event refers to a different pull request revision.")
+    calls = calls or verify.PythonCalls()
     files = []
     removed = 0
     for entry, data in _changes(get, path, count, read_many, deadline):
@@ -195,20 +196,19 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
             removed += 1
             files.append(dict(file=filename, tool="deletion", status="removed", findings=[]))
             continue
-        report = (verify.review_bytes(filename, data) if data is not None else
-                  _review_blob(get, filename, entry.get("sha"), read_large))
-        if report["findings"]:
-            is_new = entry.get("status") == "added"
-            lines = None if is_new else _added_lines(entry, {i["line"] for i in report["findings"]})
+        report = (verify.check_input(filename, data, calls) if data is not None else
+                  _review_blob(get, filename, entry.get("sha"), read_large, calls))
+        candidates = calls.lines(filename)
+        if report["findings"] or candidates:
+            candidates.update(i["line"] for i in report["findings"])
+            lines = candidates if entry["status"] == "added" else _added_lines(entry, candidates)
+            calls.changes[filename] = lines
             for issue in report["findings"]:
-                if is_new:
-                    issue["scope"] = "changed"
-                elif lines is None:
-                    issue["scope"] = "unknown"
-                else:
-                    issue["scope"] = "changed" if issue["line"] in lines else "context"
+                issue["scope"] = "unknown" if lines is None else (
+                    "changed" if issue["line"] in lines else "context")
         files.append(report)
 
+    calls.finish(files)
     if _snapshot(get(path)) != (sha, count):
         raise ValueError("Pull request changed during review. Retry on the current revision.")
     return {"sha": sha, "files": files, "removed": removed, "unscanned": count - len(files)}

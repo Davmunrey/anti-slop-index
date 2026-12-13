@@ -10,6 +10,7 @@ import stat
 import subprocess
 
 from .verify_assets import inspect_asset
+from .verify_calls import PythonCalls
 from .verify_config import inspect_config
 from .verify_js import check_js
 from .verify_markup import inspect_markup
@@ -69,7 +70,7 @@ def unavailable(filename, reason, action, tool="unreadable"):
     return dict(file=filename, tool=tool, status="incomplete", findings=[], reason=reason, next_step=action)
 
 
-def review(filename):
+def review(filename, calls=None):
     path = Path(filename)
     try:
         info = path.lstat()
@@ -81,7 +82,15 @@ def review(filename):
             data = stream.read(LIMIT + 1)
     except OSError:
         return unavailable(filename, "Cannot read this file.", "Check the path and read permissions.")
-    return review_bytes(filename, data)
+    return check_input(filename, data, calls)
+
+
+def check_input(filename, data, calls):
+    """Use exactly the bytes reviewed by the linter, even for recovered blobs."""
+    result = review_bytes(filename, data)
+    if calls is not None and result["tool"] == "ruff" and result["status"] != "incomplete":
+        calls.add(str(filename), data)
+    return result
 
 
 def review_bytes(filename, data):
@@ -147,18 +156,26 @@ def display(result):
         print(f'{path}  passed  {result["tool"]} static checks')
     for item in result["findings"]:
         print(f'{path}:{item["line"]}:{item["column"]}  {item["rule"]}  {item["problem"]}')
+        if "definition" in item:
+            definition = item["definition"]
+            print(f'  Definition at {json.dumps(definition["file"])}:{definition["line"]}')
         print(f'  {item["fix"]}')
         if item["reference"]:
             print("  " + item["reference"])
+    if result.get("calls_checked"):
+        print(f'  Python calls checked against definitions in this review · {result["calls_checked"]}')
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="slop-code verify", description=__doc__,
                                      epilog="Exit 0 for passed, 1 for findings, 2 for incomplete or usage errors.")
     parser.add_argument("--json", action="store_true", help="Output one JSON report without source excerpts.")
+    parser.add_argument("--python-root", default=".", help="Import root for Python call checks. Defaults to the current directory.")
     parser.add_argument("files", metavar="FILE", nargs="+", help="File to inspect. Checks depend on the format.")
     args = parser.parse_args(argv)
-    results = [review(path) for path in dict.fromkeys(args.files)]
+    calls = PythonCalls(local_root=args.python_root)
+    results = [review(path, calls) for path in dict.fromkeys(args.files)]
+    calls.finish(results)
     total = sum(len(r["findings"]) for r in results)
     missing = sum(r["status"] == "incomplete" for r in results)
     status = 2 if missing else 1 if total else 0
