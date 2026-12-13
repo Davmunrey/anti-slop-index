@@ -43,6 +43,39 @@ def direct(example, old=b"def f(x): return x", new=b"def f(x): return x + 1"):
 
 
 class BehaviorTrace(unittest.TestCase):
+    def test_module_imports_and_aliases_follow_the_same_checkout_boundary(self):
+        for statement, local, path in ((b"import checkout", b"checkout", "checkout.py"),
+                                       (b"import checkout as shop", b"shop", "src/checkout.py"),
+                                       (b"import store.checkout as shop", b"shop", "src/store/checkout.py")):
+            with self.subTest(statement=statement):
+                test = TEST.replace(TEST.splitlines()[0], statement).replace(b"pay(", local + b".total(")
+                # The checkout calls a second function in the same file.
+                source = PRICE + CHECKOUT.replace(b"from .pricing import discounted as adjust", b"").replace(
+                    b"adjust(", b"discounted(")
+                modules = {"tests/test_checkout.py": test}
+                count, (bad,) = check(modules, {path: source}, {path: source.replace(b">= 1000", b"> 1000")})
+                self.assertEqual((count, bad["status"]), (3, "findings"))
+                issue, = bad["findings"]
+                self.assertEqual((issue["rule"], issue["line"]), ("LOGIC002", 4))
+                self.assertEqual(issue["test"], dict(file="tests/test_checkout.py", line=5, column=5))
+                count, (good,) = check(modules, {path: source}, {path: source.replace(b">= 1000", b"> 999")})
+                self.assertEqual((count, good["findings"]), (3, []))
+
+    def test_qualified_calls_require_an_unambiguous_module_binding(self):
+        old = {"tools.py": b"def free(x): return x >= 5"}
+        new = {"tools.py": b"def free(x): return x > 5"}
+        test = b"import tools as t\ndef test_fee(): assert t.free(5)"
+        for candidate in (test.replace(b"import tools as t", b"from tools import helper as t"),
+                          test.replace(b"import tools as t", b"from . import tools as t"),
+                          test.replace(b"t.free", b"t.child.free"), test.replace(b"t.free", b"t().free"),
+                          test.replace(b"t.free", b"t"), test.replace(b"t.free", b"other.free"),
+                          test.replace(b"(5)", b"(4)"), b"import other as t\n" + test,
+                          test + b"\ndef patch(): t.free = other"):
+            with self.subTest(candidate=candidate):
+                self.assertEqual(check({"test_tools.py": candidate}, old, new)[0], 0)
+        for rival in ("src/tools.py", "tools/__init__.py"):
+            self.assertEqual(check({"test_tools.py": test, rival: b""}, old, new)[0], 0)
+
     def test_free_shipping_at_the_threshold_and_on_both_sides(self):
         source = b"def f(x): return x >= 5000"
         for expression, error in (
@@ -184,6 +217,17 @@ def f(x):
 class RetainedExamples(unittest.TestCase):
     test_path = "tests/test_store.py"
     source = b"from tools import f as work\ndef test_price():\n    assert work(1) == 1\n"
+
+    def test_qualified_claims_require_the_same_module_import_in_both_revisions(self):
+        test = b"import tools as work\ndef test_fee(): assert work.free(5)"
+        old = {"tools.py": b"def free(x): return x >= 5", self.test_path: test}
+        new = {"tools.py": b"def free(x): return x > 5", self.test_path: b"# comment\n" + test}
+        count, (report, _) = check({}, old, new)
+        self.assertEqual((count, report["findings"][0]["test"]["line"]), (1, 3))
+        for changed in (test.replace(b"tools", b"other"), test.replace(b"work.free", b"work.helper"),
+                        test.replace(b"import tools", b"from tools import helper"), test.replace(b"(5)", b"(4)")):
+            with self.subTest(changed=changed):
+                self.assertEqual(check({}, old, {**new, self.test_path: changed})[0], 0)
 
     def test_shifted_boolean_assertions_keep_their_operator_and_location(self):
         source = self.source.replace(b"work(1) == 1", b"work(1) is True")
