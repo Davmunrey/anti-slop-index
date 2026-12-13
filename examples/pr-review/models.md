@@ -2,10 +2,10 @@
 
 [Compare the commits](README.md#compare-two-pull-requests) first. The verifier works without a key. The optional `advise` command asks a model what each edit changes, who might be affected and which input to test. It keeps that answer separate from the verifier's findings. It cannot approve a PR, modify files, run suggested tests or change the automated check.
 
-Install from the root of a trusted copy of the current Anti-Slop repository in a virtual environment. The v0.11.0 tag predates this command. Run the remaining commands from your target repository.
+Install this reviewed revision in a virtual environment. The v0.11.0 tag predates this command. Run the remaining commands from your target repository.
 
 ```sh
-python3 -m pip install .
+python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@4a96ab5c4eced1f24dbee61a9e7402907b690213
 slop-code advise --list-providers
 ```
 
@@ -27,7 +27,7 @@ slop-code advise --provider litellm --model reviewer --language es \
   --base main --head HEAD --send PREVIEW_ID
 ```
 
-Changing the request or destination requires a new preview. Each confirmed invocation makes one request. Repeating it can cost money. A preview ID is a content check, not an access token. No key goes in the command, prompt or project configuration.
+Changing the request or destination requires a new preview. Each confirmed invocation makes one request. Repeating it can cost money. The preview ID checks the content. Authentication uses the environment variable. No key goes in the command, prompt or project configuration.
 
 To narrow the review, append the same project-relative paths on both invocations. Without both Git refs, supply explicit files to review their full local contents, including edits outside Git.
 

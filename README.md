@@ -13,7 +13,7 @@
 
 [Set up PR reviews](examples/pr-review/) · [Build a website](examples/project-guides/) · [Check a draft](https://davmunrey.github.io/anti-slop-index/review/#blank) · [Browse the index](https://davmunrey.github.io/anti-slop-index/directory/#index)
 
-[Compare two PRs](examples/pr-review/#compare-two-pull-requests) · [Use your own model or server](examples/pr-review/models.md) · [Review inside OpenCode](examples/opencode/)
+[Compare two PRs](examples/pr-review/#compare-by-pr-number-in-github-actions) · [Use your own model or server](examples/pr-review/models.md) · [Review inside OpenCode](examples/opencode/)
 
 ## See a review
 

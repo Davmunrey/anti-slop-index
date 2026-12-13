@@ -113,6 +113,9 @@ class ProofTests(unittest.TestCase):
         home = Directory(build_site.build())
         self.assertIn(f"{build_site.REPO_URL}/tree/main/examples/pr-review", home.anchors)
         self.assertIn(f"{build_site.REPO_URL}/tree/main/examples/project-guides", home.anchors)
+        compare = f"{build_site.REPO_URL}/tree/main/examples/pr-review/#compare-by-pr-number-in-github-actions"
+        self.assertIn(compare, home.anchors)
+        self.assertIn(f"{build_site.REPO_URL}/blob/main/examples/pr-review/models.md", home.anchors)
         self.assertIn(f"{build_site.REPO_URL}/tree/main/examples/pr-review/#check-free-shipping", home.anchors)
         line = next(i for i, text in enumerate((ROOT / SHIPPING).read_text().splitlines(), 1)
                     if "totalCents >= thresholdCents" in text)
