@@ -118,9 +118,10 @@ def _python(read, head, base, files, reports, calls, result):
         return
     candidates = {name for name in paths - reports.keys() if head[name] == base.get(name)}
     result["eligible"] = len(candidates)
-    if not candidates:
-        return
     modified = {name for name in active if name in base and base[name] != head[name]}
+    # An edited test can retain an assertion even when every Python file changed.
+    if not candidates and (len(modified) < 2 or not any(map(behavior_trace.is_test, modified))):
+        return
     prior = _select(sorted(modified), base, MAX_PRIOR, min(PRIOR_BYTES, calls.remaining), head)
     before = read(prior)
     after = read({name: head[name] for name in before})
@@ -130,7 +131,8 @@ def _python(read, head, base, files, reports, calls, result):
     result["read"] = len(modules)
     result["limited"] = len(modules) < len(candidates) or len(after) < len(modified)
     _keep_collisions(paths, reports, modules)
-    result["calls"] = calls.compare_context(files, modules, before)
+    if candidates:
+        result["calls"] = calls.compare_context(files, modules, before)
     if calls.context_unparsed:
         result["unparsed"] = calls.context_unparsed
         result["sampled"] = result["limited"]

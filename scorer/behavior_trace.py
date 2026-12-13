@@ -2,7 +2,8 @@
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Compare existing literal assertions across two snapshots without loading either project."""
 import ast
-from itertools import islice
+from collections import Counter
+from itertools import chain, islice
 from pathlib import PurePosixPath
 from typing import NamedTuple
 import warnings
@@ -20,6 +21,16 @@ class _Import(NamedTuple):
     module: str
     level: int
     name: str
+
+
+class _Example(NamedTuple):
+    line: int
+    column: int
+    local: str
+    args: list
+    kwargs: dict
+    expected: int
+    identity: tuple
 
 
 def _literal(node):
@@ -59,7 +70,10 @@ def _examples(tree, definitions):
             except ValueError:
                 continue
             if None not in kwargs and len(kwargs) == len(call.keywords):
-                yield stmt.lineno, stmt.col_offset + 1, call.func.id, args, kwargs, expected
+                # Ignore line shifts and comments. Keep test names and literal types
+                # distinct, including True vs 1 and False vs 0.
+                identity = fn.name, ast.dump(expr)
+                yield _Example(stmt.lineno, stmt.col_offset + 1, call.func.id, args, kwargs, expected, identity)
 
 
 class _Review:
@@ -133,6 +147,23 @@ class _Review:
 _UNAVAILABLE = (ValueError, KeyError, SyntaxError, RecursionError, OverflowError)
 
 
+def is_test(path):
+    name = PurePosixPath(path).name
+    return name.startswith("test_") or name.endswith("_test.py")
+
+
+def _retained(review, before, after):
+    """Match one existing claim per occurrence at its new location."""
+    _, _, old_imports, old = review.read(before)
+    _, _, new_imports, new = review.read(after)
+    available = Counter(example.identity for example in old)
+    for example in new:
+        symbol = old_imports.get(example.local)
+        if symbol and symbol[2] and symbol == new_imports.get(example.local) and available[example.identity]:
+            available[example.identity] -= 1
+            yield example
+
+
 def check_regressions(reports, modules: dict[str, bytes], before: dict[str, bytes], after: dict[str, bytes]) -> int:
     """Return the number of comparable checks, including those still satisfied."""
     targets = {r["file"]: r for r in reports if r["file"].endswith(".py")}
@@ -145,15 +176,19 @@ def check_regressions(reports, modules: dict[str, bytes], before: dict[str, byte
     base = unchanged | {p: before[p] for p in changed}
     head = unchanged | {p: after[p] for p in changed}
     checked = attempts = 0
-    for path, data in unchanged.items():
-        name = PurePosixPath(path).name
-        if not (name.startswith("test_") or name.endswith("_test.py")):
+    # Preserve the existing budget for untouched tests first. An edited test
+    # needs two verified snapshots and cannot also be an unchanged neighbor.
+    for path in chain(unchanged, sorted(changed - modules.keys())):
+        if not is_test(path):
             continue
         try:
-            examples = review.read(data)[3]
+            if path in unchanged:
+                examples = review.read(unchanged[path])[3]
+            else:
+                examples = list(_retained(review, before[path], after[path]))
         except _UNAVAILABLE:
             continue
-        for line, column, local, args, kwargs, expected in examples:
+        for line, column, local, args, kwargs, expected, _ in examples:
             if attempts >= MAX_ASSERTIONS or not review.calls:
                 return checked
             attempts += 1

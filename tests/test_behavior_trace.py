@@ -134,3 +134,37 @@ def f(x):
             count = trace.check_regressions([report], modules, {PATH: PRICE}, {PATH: PRICE.replace(b">=", b">")})
         self.assertEqual((count, report["assertions_checked"], report["status"]), (1, 3, "incomplete"))
         self.assertEqual([i["rule"] for i in report["findings"]], ["old", "LOGIC002"])
+
+
+class RetainedExamples(unittest.TestCase):
+    test_path = "tests/test_store.py"
+    source = b"from tools import f as work\ndef test_price():\n    assert work(1) == 1\n"
+
+    def edited(self, proposal, *, neighbors=None):
+        before = {"tools.py": b"def f(x): return x", self.test_path: self.source}
+        after = {"tools.py": b"def f(x): return x + 1", self.test_path: proposal}
+        return check(neighbors or {}, before, after)
+
+    def test_match_one_claim_once_and_use_the_new_line(self):
+        proposal = self.source.replace(b"assert ", b"assert work(2) == 2\n    assert ")
+        proposal += b"    assert work(1) == 1\n"
+        count, (report, test) = self.edited(proposal)
+        self.assertEqual((count, test["findings"]), (1, []))
+        issue, = report["findings"]
+        self.assertEqual((issue["rule"], issue["test"]), ("LOGIC002", dict(file=self.test_path, line=4, column=5)))
+
+    def test_changed_claims_and_ambiguous_bindings_supply_no_evidence(self):
+        for proposal in (self.source.replace(b"== 1", b"== 2"), self.source.replace(b"== 1", b"== True"),
+                         self.source.replace(b"work(1)", b"work(True)"), self.source.replace(b"tools", b"prices"),
+                         self.source.replace(b"test_price", b"test_cart"), self.source + b"work = f\n",
+                         self.source + b"from other import *\n", self.source + b"setup()\n", b"def bad("):
+            with self.subTest(proposal=proposal):
+                count, (report, _) = self.edited(proposal)
+                self.assertEqual((count, report["findings"]), (0, []))
+        for rival in ("src/tools.py", "tools/__init__.py"):
+            self.assertEqual(self.edited(b"# comment\n" + self.source, neighbors={rival: b""})[0], 0)
+
+    def test_edited_tests_share_the_budget_after_unchanged_tests(self):
+        with patch.object(trace, "MAX_ASSERTIONS", 1):
+            count, (report, _) = self.edited(b"# comment\n" + self.source, neighbors={"z_test.py": self.source})
+        self.assertEqual((count, report["findings"][0]["test"]["file"]), (1, "z_test.py"))

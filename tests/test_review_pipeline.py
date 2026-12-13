@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from scorer import pr_bot, pr_comment, pr_scan, verify
-from test_pr_context import BASE, HEAD, BAD, CALLER, OLD, PATH, POLICY, TEST, Repository
+from test_pr_context import BASE, HEAD, BAD, CALLER, OLD, PATH, POLICY, TEST, Repository, run
 
 
 def event():
@@ -265,3 +265,40 @@ if os.environ.get("ANTI_SLOP_AST") == "1":
             self.assertIn("Context was sampled", body)
             self.assertIn("Manual review required", body)
             self.assertNotIn("found no issues", body)
+
+
+class EditedTestReview(unittest.TestCase):
+    def test_no_unchanged_neighbors_with_a_preserved_assertion_and_refactor_control(self):
+        test_path = "test_pricing.py"
+        check = b"from store.pricing import total\n\ndef test_bill():\n    assert total(1000, 100) == 900\n"
+        revised = b"# Prices in cents.\n" + check
+        for data, expected in ((BAD, ["LOGIC002"]), (OLD.replace(b"- discount", b"+ (-discount)"), [])):
+            with self.subTest(data=data):
+                repo = Repository({PATH: OLD, test_path: check}, {PATH: data, test_path: revised})
+                initial = dict(event(), changed_files=2)
+                implementation, content = changed(PATH, data)
+                tests, updated = changed(test_path, revised)
+                read = Mock(side_effect=[initial, implementation + tests, content, updated, *repo.trees.values(), initial])
+                with patch.object(verify, "check_python", return_value=[]):
+                    report = pr_scan.scan(read, 17, read_many=repo.many, with_context=True)
+                context = report["context"]
+                self.assertEqual((context["eligible"], context["assertions"], context["limited"]), (0, 1, False))
+                findings = report["files"][0]["findings"]
+                self.assertEqual([item["rule"] for item in findings], expected)
+                if expected:
+                    comment = pr_comment.render(report, 17)
+                    self.assertIn("test_pricing.py#L5", comment)
+                    self.assertIn(PATH + "#L2", comment)
+                    self.assertNotIn("1000", comment)
+
+    def test_only_read_prior_versions_for_a_possible_pair_and_respect_the_cap(self):
+        test_path = "test_pricing.py"
+        base = {PATH: OLD, test_path: TEST}
+        for path, data in ((PATH, BAD), (test_path, TEST + b"\n")):
+            repo = Repository({path: base[path]}, {path: data})
+            result, _ = run({path: base[path]}, {path: data}, path, repo=repo)
+            self.assertEqual((repo.read, result["assertions"], result["limited"]), ([], 0, False))
+        head = {PATH: BAD, test_path: TEST + b"\n"}
+        with patch("scorer.pr_context.MAX_PRIOR", 1):
+            result, _ = run(base, head, PATH, test_path)
+        self.assertEqual((result["assertions"], result["limited"]), (0, True))
