@@ -48,7 +48,7 @@ Strip test: take away blur, glow, particles and grain. If the film no longer say
 ## Checking the render
 
 17. Render it and watch it. Extract frames or a contact sheet, and measure frozen time and loudness from the file. Passing the checks is the minimum, not the verdict. Stills cannot show motion or sound.
-18. Text stays on screen long enough to read, with enough contrast. Subtitles do not cover the subject.
+18. Hold each title or caption in clear contrast for at least one second plus a quarter second per word. Start when the last word is fully visible. Stop before the exit starts. Twelve words need four seconds. Shorten longer lines or split them. Keep subtitles clear of the subject.
 19. No frame too dark to read, and no blank frame at a cut.
 20. A critic that did not build the film reviews it, with the render, the brief and the references, and returns defects ranked and timestamped.
 21. Say what you did not watch, hear or measure.
