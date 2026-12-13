@@ -520,9 +520,9 @@ def build() -> str:
                  css=asset("playground.css") + asset("landing.css"))
     review = f"{REPO_URL}/tree/main/examples/pr-review"
     guide = f"{REPO_URL}/blob/main/examples/pr-review"
-    scanner = "9371e8d8ad5b628464a9369415353c53d8ae0e5d"
+    scanner = "15b352f529417128c12a59ca21f82a5c6313c1c6"
     reviewed = f"{REPO_URL}/blob/95fa77c18ed6c816b8f74a28c691b2c2f5eeeabc"
-    workflow = f"{REPO_URL}/blob/981eb5a81d5b0fa9b39e2b0f1230cc7ccf04ad6d/.github/workflows/review.yml"
+    workflow = f"{REPO_URL}/blob/5cc10ade9a2070501dd2c0cac713322ac1943142/.github/workflows/review.yml"
     arrow = ('<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" '
              'stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg>')
     guides = (
@@ -567,13 +567,13 @@ Star on GitHub</a>
 <div class="opening">
 <section class="intro" id="your-repo" aria-labelledby="review-title">
 <h2 id="review-title">Review your latest commit</h2>
-<p>Compare the last commit with its parent. Trace unchanged files that import the code you edited.</p>
+<p>See which files import the code you changed. If your commit restores an earlier file, look for a test that changed with it.</p>
 <div class="local-review">
 <div class="review-bar"><strong>Run at the repo root</strong>
 <button class="text-action" id="copy-compare" type="button" aria-label="Copy comparison command" hidden>Copy command
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
 <rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5V3H3V15H5"/></svg></button></div>
-<pre><code id="compare-command">npx --ignore-scripts github:Davmunrey/anti-slop-index#{scanner} code compare --base HEAD~1 --head HEAD --impact</code></pre>
+<pre><code id="compare-command">npx --ignore-scripts github:Davmunrey/anti-slop-index#{scanner} code compare --base HEAD~1 --head HEAD --impact --history</code></pre>
 <output id="compare-state" aria-live="polite"></output>
 </div>
 <p class="requirements">Use Node 18+, Python 3.9+ and a trusted clone with both commits. Git must support <code>--no-lazy-fetch</code>. Put Ruff (Python) and Oxlint (JS/TS) on your <code>PATH</code> outside the repo as needed.</p>
