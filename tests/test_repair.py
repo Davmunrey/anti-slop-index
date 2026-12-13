@@ -9,8 +9,9 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from scorer import business, web
+from scorer import business, repair, web
 
 
 class Repairs(unittest.TestCase):
@@ -73,6 +74,63 @@ class Repairs(unittest.TestCase):
         self.assertEqual(self.run_cli(status=1), 'no-proposal\n')
         self.cases[0]['args'] = [True]
         self.assertEqual(self.run_cli(status=2), 'incomplete\n')
+
+    def test_only_the_reviewed_proposal_can_be_applied(self):
+        self.path.chmod(0o750)
+        mode = self.path.stat().st_mode
+        report = json.loads(self.run_cli('--json'))
+        self.assertEqual(self.run_cli('--apply', report['sha256'], status=2), 'incomplete\n')
+        self.assertEqual(self.path.read_text(), self.original)
+        expected = report['proposed_sha256']
+        with self.assertRaises(SystemExit) as conflict:
+            self.run_cli('--apply', expected, '--patch')
+        self.assertEqual(conflict.exception.code, 2)
+        applied = json.loads(self.run_cli('--apply', expected, '--json'))
+        self.assertEqual(applied, dict(report, status='applied'))
+        self.assertEqual(self.path.stat().st_mode, mode)
+        self.assertEqual(sha256(self.path.read_bytes()).hexdigest(), expected)
+        self.assertEqual(self.run_cli('--apply', expected), 'clean\n')
+        self.assertEqual(self.run_cli(), 'clean\n')
+        self.path.write_bytes(self.original.encode())
+        self.assertIn('applied < → <=', self.run_cli('--apply', expected))
+
+    def test_changed_files_failed_writes_and_ambiguous_edits_do_not_get_installed(self):
+        expected = json.loads(self.run_cli('--json'))['proposed_sha256']
+        with patch.object(repair.os, 'replace', side_effect=PermissionError):
+            self.assertEqual(self.run_cli('--apply', expected, status=2), 'incomplete\n')
+        with patch.object(repair.os.path, 'samestat', return_value=False):
+            self.assertEqual(self.run_cli('--apply', expected, status=2), 'incomplete\n')
+        original_read = repair._read
+        def change_on_second_read(target):
+            reads = iter((b'', b' '))
+
+            def changed(path, limit):
+                data = original_read(path, limit)
+                return data + next(reads) if path.name == target else data
+
+            return changed
+
+        for name in (business.MANIFEST, self.path.name):
+            with patch.object(repair, '_read', side_effect=change_on_second_read(name)):
+                self.assertEqual(self.run_cli('--apply', expected, status=2), 'incomplete\n')
+        self.assertEqual(self.path.read_text(), self.original)
+        self.assertEqual(set(Path.cwd().iterdir()), {self.path.absolute(), Path(business.MANIFEST).absolute()})
+        link = Path('linked.ts')
+        os.link(self.path, link)
+        self.assertEqual(self.run_cli('--apply', expected, status=2), 'incomplete\n')
+        link.unlink()
+        self.cases.pop()
+        self.assertEqual(self.run_cli('--apply', expected, status=1), 'no-proposal\n')
+        self.assertEqual(self.path.read_text(), self.original)
+
+    def test_failed_verification_of_staged_bytes_leaves_source_intact(self):
+        raw = self.original.encode()
+        manifest = Path(business.MANIFEST)
+        self.run_cli('--json')
+        trusted = manifest.read_bytes()
+        with self.assertRaises(ValueError):
+            repair._install(self.path, raw, raw, manifest, trusted, business.parse(trusted)[self.path.name])
+        self.assertEqual(self.path.read_bytes(), raw)
 
     def test_malformed_and_oversize(self):
         for source in (b'\x00\n', b'\xff', b'a' * 17000, b'bad\n', b'a',

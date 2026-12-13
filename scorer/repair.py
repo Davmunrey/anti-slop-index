@@ -5,10 +5,12 @@ import argparse
 from difflib import unified_diff
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
 import stat
 import sys
+import tempfile
 
 from . import business
 
@@ -48,12 +50,39 @@ def _check(source, cases):
     return business.apply({'status': 'passed', 'findings': []}, source.encode(), cases)
 
 
-def propose(filename, contracts):
+def _install(path, raw, edited, manifest, trusted, cases):
+    """Recheck the staged bytes and both inputs before replacing one local file."""
+    meta = path.lstat()
+    if (meta.st_nlink != 1 or not meta.st_mode & stat.S_IWUSR
+            or meta.st_mode & (stat.S_ISUID | stat.S_ISGID | stat.S_ISVTX)):
+        raise ValueError
+    handle = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    staged = Path(handle.name)
+    try:
+        with handle:
+            handle.write(edited)
+        candidate = _read(staged, _LIMIT)
+        if candidate != edited or any(v != 'match' for v in _check(candidate.decode(), cases).values()):
+            raise ValueError
+        staged.chmod(stat.S_IMODE(meta.st_mode))
+        if _read(manifest, business.LIMIT) != trusted or _read(path, _LIMIT) != raw:
+            raise ValueError
+        current = path.lstat()
+        if not os.path.samestat(meta, current) or current.st_ctime_ns != meta.st_ctime_ns:
+            raise ValueError
+        os.replace(staged, path)
+    finally:
+        staged.unlink(missing_ok=True)
+
+
+def propose(filename, contracts, *, apply_sha=None):
     path = Path(filename)
     if (not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_./-]{0,511}', filename)
-            or path.as_posix() != filename or '..' in path.parts or '.git' in path.parts):
+            or path.as_posix() != filename or '..' in path.parts or '.git' in filename.lower().split('/')):
         raise ValueError
-    cases = business.parse(_read(Path(contracts), business.LIMIT))[filename]
+    manifest = Path(contracts)
+    trusted = _read(manifest, business.LIMIT)
+    cases = business.parse(trusted)[filename]
     raw = _read(path, _LIMIT)
     source = raw.decode('utf-8')
     if not source.endswith('\n') or any(not c.isprintable() and c not in '\t\n' for c in source):
@@ -85,21 +114,30 @@ def propose(filename, contracts):
     report.update(status='proposed', line=source.count('\n', 0, match.start()) + 1,
                   before=match[0], after=new, rechecked=len(cases),
                   proposed_sha256=sha256(edited.encode()).hexdigest())
+    if apply_sha is not None:
+        if apply_sha != report['proposed_sha256']:
+            raise ValueError
+        _install(path, raw, edited.encode(), manifest, trusted, cases)
+        report['status'] = 'applied'
+        return report, ''
     delta = unified_diff(source.splitlines(True), edited.splitlines(True), 'a/' + filename, 'b/' + filename)
     return report, ''.join(delta)
 
 
 def main(argv):
     parser = argparse.ArgumentParser(prog='slop-code repair',
-                                     description='Preview one comparison edit against known examples. Read only.')
+                                     description='Preview a checked comparison edit. Only --apply writes a file.')
     parser.add_argument('file', help='One project-relative .py, .js or .ts file.')
     parser.add_argument('--contracts', default=business.MANIFEST)
     output = parser.add_mutually_exclusive_group()
     output.add_argument('--patch', action='store_true', help='Print the local Git patch, including source.')
     output.add_argument('--json', action='store_true')
+    parser.add_argument('--apply', metavar='PROPOSED_SHA256', help='Install the exact edit previewed with --json.')
     args = parser.parse_args(argv)
+    if args.patch and args.apply is not None:
+        parser.error('Choose either --patch or --apply.')
     try:
-        report, delta = propose(args.file, args.contracts)
+        report, delta = propose(args.file, args.contracts, apply_sha=args.apply)
     except (OSError, KeyError, ValueError):
         report, delta = {'status': 'incomplete'}, ''
     if args.patch:
@@ -109,6 +147,9 @@ def main(argv):
             sys.stdout.write(delta)
     elif args.json:
         print(json.dumps(report))
+    elif report['status'] == 'applied':
+        print('{file}:{line}  applied {before} → {after}  {rechecked} examples rechecked. '
+              'Run your project tests.'.format(**report))
     elif delta:
         print('{file}:{line}  {before} → {after}  {rechecked} examples rechecked. '
               'Review with --patch and run your tests.'.format(**report))
