@@ -35,6 +35,6 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           set -euo pipefail
-          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.13.0 console --help | grep -q 'start'
-          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.13.0 code cases --id discount-example | grep -q 'LOGIC001'
-          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.13.0 code advisories --json | grep -q 'preview'
+          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.13.1 console --help | grep -q 'start'
+          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.13.1 code cases --id discount-example | grep -q 'LOGIC001'
+          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.13.1 code advisories --json | grep -q 'preview'
