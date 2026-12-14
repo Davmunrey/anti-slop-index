@@ -44,7 +44,7 @@ HOLDOUT = ROOT / "evals/results/2026-12-14-holdout"
 HOLDOUT_MANIFESTS = {"holdout.json": "191c36615c6e0c9a653208c4eb46d8268072e007b2032df2c536ace346c094c6"}
 # Cases where the pull request under review is the commit that introduced the defect, not the undo of a fix.
 INTRODUCED = ROOT / "evals/results/2026-12-15-introduced"
-INTRODUCED_MANIFESTS = {}  # Filled with the digest when the set is frozen, before any run.
+INTRODUCED_MANIFESTS = {"introduced.json": "568c1ee415e05b1a518830e3e6aa916cb4c974297d02f16d50e7593c877176c1"}
 SETS = ("dev", "holdout", "introduced")
 SET = "dev"  # Chosen with --set before the command.
 MAX_FILE = 2 * 1024 * 1024

@@ -1,0 +1,796 @@
+[
+ {
+  "kind": "introduce",
+  "repo": "pallets/werkzeug",
+  "commit": "a6a7dd14457e97185b23d45411c3314d003e67d3",
+  "parent": "cb307c144e7b9092bf72b1a1dba5281e7c6ff838",
+  "path": "src/werkzeug/routing/map.py",
+  "before": "f757d59b948c999237647d5f039599fb2d569fa7",
+  "after": "ce4799622de62fa6ba52f622799e81d2c22c96e7",
+  "lines": [
+   975,
+   976,
+   977,
+   978,
+   979,
+   980,
+   981
+  ],
+  "cause": "When subdomain matching and host matching are both turned off, the shortcut that returns a bare path now demands that one of those two modes be on, so building any URL without asking for an external one still yields an absolute URL.",
+  "test": "tests/test_routing.py",
+  "fix": "9aede751e22d4f66c6027a34abb009df4240deab"
+ },
+ {
+  "kind": "introduce",
+  "repo": "django/django",
+  "commit": "856c915326768962806705ca7733e4abbb8f794f",
+  "parent": "08aa1b5ac8fd95d165aad749f3ce29de4aa1be0d",
+  "path": "django/forms/models.py",
+  "before": "104369c0b03d2f4d239921d70f1c938798222247",
+  "after": "a53f1199955f93d75ac91e6504ef6c2a7df159c4",
+  "lines": [
+   779
+  ],
+  "cause": "The formset now reorders its queryset whenever the ordering is not total, without checking whether the queryset was already sliced, so a sliced queryset sorted on a non-unique column raises an error because a sliced query cannot be reordered.",
+  "test": "tests/model_formsets/tests.py",
+  "fix": "f0e7bd90884b5da0a7418f3c78d1fd309c905014"
+ },
+ {
+  "kind": "introduce",
+  "repo": "django/django",
+  "commit": "0c634de4e6950ec6fb83ab420b4af9c645b28acd",
+  "parent": "4d455ae2d7689ce066dfffef9fc29a6f6d3ed33e",
+  "path": "django/contrib/admin/views/main.py",
+  "before": "c510045db3765b7dfb80fad0703bd416a406907e",
+  "after": "0ceaf5f7a5c4cc04f2390ad10c00478d238c7d3d",
+  "lines": [
+   532
+  ],
+  "cause": "The changelist now names every foreign key shown in list_display explicitly in select_related(), including keys that the admin queryset defers with only(), and Django refuses to defer and traverse the same field, so such a changelist fails.",
+  "test": "tests/admin_changelist/tests.py",
+  "fix": "8afdd2bda1063a737bca7e3ecfa41bbbaf03c161"
+ },
+ {
+  "kind": "introduce",
+  "repo": "django/django",
+  "commit": "e097e8a12f21a4e92594830f1ad1942b31916d0f",
+  "parent": "f6bd90c84050a1c74fe2161cced00e7282cb845c",
+  "path": "django/db/models/fields/related_descriptors.py",
+  "before": "3e2150e0f67070975aaae5cf58ec8688cf03ef6d",
+  "after": "2c8e59f1d97eba8a6df1f92b1993467bb4eb8ae0",
+  "lines": [
+   258
+  ],
+  "cause": "After asking the fetch mode to load a forward foreign key, the descriptor returns the cached value at once and skips the later check for non-nullable relations, so peer fetching hands back None for a deleted target instead of raising DoesNotExist.",
+  "test": "tests/many_to_one/tests.py",
+  "fix": "c67d872765e05ebd009fadf7de8d834b01bae9e4"
+ },
+ {
+  "kind": "introduce",
+  "repo": "django/django",
+  "commit": "d755a98b8438c10f3cff61303ceb1fe16d414e9b",
+  "parent": "8a0ad1ebe313a4f4fca6e9068c06ee400d15b8a4",
+  "path": "django/contrib/admin/utils.py",
+  "before": "cc8ca5604dc8ab71dc5f53c38a243ff8fac78297",
+  "after": "eec93fa4be25871100f25ba27405672da03be898",
+  "lines": [
+   434
+  ],
+  "cause": "Masking the stored password hash now depends on the field's model being exactly the configured user model, so a password field inherited from a concrete parent user class, or defined on another user class, is shown in full to staff who may only view.",
+  "test": "tests/admin_utils/tests.py",
+  "fix": "f5b039a619b3b5394ea5b966e17c7546fda6f937"
+ },
+ {
+  "kind": "introduce",
+  "repo": "django/django",
+  "commit": "7e9885f99cee771b51692fadc5592bdbf19641aa",
+  "parent": "6afe7ce93964f56e33a29d477c269436f9b60cbf",
+  "path": "django/http/multipartparser.py",
+  "before": "b834b8b31b0d4ea5cb4be4db19b2fde196648bd0",
+  "after": "1195b056d95506cf9d0804fd0f6f243e4450f6b5",
+  "lines": [
+   308,
+   309,
+   311,
+   312,
+   315,
+   316,
+   317,
+   319
+  ],
+  "cause": "To realign base64 data the loop now pulls whole chunk-sized reads, whose length is itself a multiple of four, so a misaligned remainder never becomes aligned and the loop keeps reading until the entire upload sits in memory and is decoded in one piece.",
+  "test": "tests/requests_tests/tests.py",
+  "fix": "5d95d9236fa4ededfb1931c60a65432385ece85f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "django/django",
+  "commit": "0eec2a163a4b2ea4e82c53ae1d7b71bf43ac911d",
+  "parent": "7e765a68598b2b798e49bf1f4b431a7bcac085a4",
+  "path": "django/forms/boundfield.py",
+  "before": "97559fe2860a8a0de52d53808e68f15871b8731d",
+  "after": "5b8e7e5697b18e7d45f31e3f36a2d9af4878bb75",
+  "lines": [
+   195
+  ],
+  "cause": "For legend tags the method now keeps the caller's attrs dictionary instead of a copy, so appending the required CSS class edits that dictionary in place and each later render with the same attrs adds the class again.",
+  "test": "tests/forms_tests/tests/test_forms.py",
+  "fix": "817df1c4d6d38f416460d7d9354d7deab9d35139"
+ },
+ {
+  "kind": "introduce",
+  "repo": "django/django",
+  "commit": "1a9fba7a6c2a0acead19bbb45c25ceb0fdcca7c8",
+  "parent": "de6559094e81a55583fd6428b502fa925db8f593",
+  "path": "django/template/base.py",
+  "before": "f475bb900c32dcf1e9f4fdf44bdcb08542cd634d",
+  "after": "9cef22bae49329ebf95e3599ac8343012846e0a5",
+  "lines": [
+   409,
+   412,
+   416
+  ],
+  "cause": "The new patterns that detect raw comment and verbatim blocks require at least one whitespace character right after the opening brace and percent sign, so tags written without that space are no longer seen as the start or end of a raw block.",
+  "test": "tests/template_tests/syntax_tests/test_verbatim.py",
+  "fix": "45fe4636d8d147b87040170a6cee4ab036ed2324"
+ },
+ {
+  "kind": "introduce",
+  "repo": "django/django",
+  "commit": "bdbda29c3e126754c3ae04ceb5c5d35d49aae01c",
+  "parent": "7112007fcaf7a7db8a4a6bb1d45b51d8fa41d0b7",
+  "path": "django/db/transaction.py",
+  "before": "fe6d3fed3214597789415352f0d18d0a59bcafe4",
+  "after": "94f381779c5267d4485f36d0897e311d270753d2",
+  "lines": [
+   345,
+   346,
+   347
+  ],
+  "cause": "The decorator now always returns a plain synchronous wrapper around the view, so an async view stops looking like a coroutine function and the request handler no longer runs it as async.",
+  "test": "tests/handlers/tests.py",
+  "fix": "93d7e82b6a67aa56a2d9dababfefb8bda543786e"
+ },
+ {
+  "kind": "introduce",
+  "repo": "django/django",
+  "commit": "7142667340f78403cbbcaa8f33703c494282b7b7",
+  "parent": "1b0d46f715849de53563aaf6912b4ded7d61641d",
+  "path": "django/core/serializers/pyyaml.py",
+  "before": "fdc245756fd69cd3a21b02aff96eea1d49414135",
+  "after": "935d3cec493cb2b4a76d02b6db492f40c856228b",
+  "lines": [
+   63
+  ],
+  "cause": "The dump call now passes sort_keys as a fixed keyword and also spreads the caller's options, so a caller who supplies sort_keys gets a TypeError for a keyword given twice.",
+  "test": "tests/serializers/test_yaml.py",
+  "fix": "a269574f1bcf4716502b9ba8c3492abf15dc93eb"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nodejs/undici",
+  "commit": "b12081c340b69716c75a9f73687748b46858fbda",
+  "parent": "bfeacd0a0b5c3d701ac441551b6772b0ba8bccd3",
+  "path": "lib/dispatcher/proxy-agent.js",
+  "before": "4403b8d87ce9f3811b20c1a64062c9c269c6f1f2",
+  "after": "1cf9cb51f4f812cb0e48df394c83b17709d0f1e9",
+  "lines": [
+   143,
+   144
+  ],
+  "cause": "For a SOCKS5 proxy the agent passes on the username and password taken from the parsed proxy URL, which keeps them percent-encoded, so credentials containing characters such as @ or : reach the SOCKS5 server in encoded form and authentication fails.",
+  "test": "test/socks5-proxy-agent.js",
+  "fix": "ab930250bbd4ae50f2d63a6fe5f401f2fdf90234"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nodejs/undici",
+  "commit": "8b0054241c08661b994b29b5eef8a3e9990cc069",
+  "parent": "c32ea13dd2ae7fff048433e36ec5f3661a58cb5d",
+  "path": "lib/dispatcher/agent.js",
+  "before": "1e670746e8e98f0a07d88e7db46fda374abe7243",
+  "after": "95c1b0923f08bbcf0774059a212c118fd4600d0f",
+  "lines": [
+   105
+  ],
+  "cause": "The early return now also fires whenever the pool still counts a pending request at the moment the check runs, and nothing repeats the check afterwards, so a pool whose last request was aborted is never closed or removed from the agent.",
+  "test": "test/issue-6204.js",
+  "fix": "700fa4ff44c2b64bf634cf624eaa1347c32762d3"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nodejs/undici",
+  "commit": "bdfe59ff041a4a4e2a017fbfe451fb60c3cfabfc",
+  "parent": "9196a012a08b6f5573a50ea49a618d63e13c165e",
+  "path": "lib/dispatcher/client-h2.js",
+  "before": "2b93d54f248849f3bb8ddcf72791b00f60732543",
+  "after": "90d3fc3eb135955bf1eca6c833998c4a618f6235",
+  "lines": [
+   1534,
+   1535
+  ],
+  "cause": "Whenever a stream errors before its declared Content-Length has fully arrived, the handler replaces the error it was given, whatever its origin, with a content-length mismatch error, so session failures and other transport errors are lost along with their cause.",
+  "test": "test/http2-content-length-errors.js",
+  "fix": "e1a425cacea07dedfd9accdd525d6c9bb37d765c"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nodejs/undici",
+  "commit": "4e9b88b1c78349a956babef1151add83866f2dfb",
+  "parent": "d5607677d444553183b0a637f687d20167427b36",
+  "path": "lib/web/fetch/index.js",
+  "before": "0f0a94d37fe8ceec281a489bd8d039fe15c7737a",
+  "after": "e94f3593983b79f39e4dcf1d7d094bfc41aed9ec",
+  "lines": [
+   2138
+  ],
+  "cause": "When a response lists too many content codings, the code only rejects the pending fetch promise and returns, without aborting the dispatch, so the underlying request keeps running on the connection after the fetch has already failed.",
+  "test": "test/fetch/encoding.js",
+  "fix": "b5084c7dc239172d75c336b1cd51ddac023938a5"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nodejs/undici",
+  "commit": "2764d9963eb6764b15b43ca39a59e57fe7cfbfff",
+  "parent": "da911f087c62952640fdacccf4e759b295ad300c",
+  "path": "lib/dispatcher/client-h1.js",
+  "before": "5aa2137d6a71d3074425c6206fbaebd46c6d3de3",
+  "after": "620ae71dd9087f48f6bb2e7cae09d5b3947a9cab",
+  "lines": [
+   59,
+   891
+  ],
+  "cause": "The HTTP/1 client now always loads the experimental Milo parser module and chooses it from a runtime switch, so the copy of undici bundled into Node.js core also pulls in Milo and can use it instead of llhttp.",
+  "test": "test/fetch/bundle-parser.js",
+  "fix": "634c6fa9c74832fb705cab0f212d624b66a84c95"
+ },
+ {
+  "kind": "introduce",
+  "repo": "Automattic/mongoose",
+  "commit": "0173dece051669f7bd61c2ced6e30d3b7724cdde",
+  "parent": "987f1ada7ed2c4c2f3b3ce8bf812e8e58b44393e",
+  "path": "lib/connection.js",
+  "before": "9c75df9739e70248729c12034ccb7b05c1566076",
+  "after": "53137d0b10a276ee1f0b11a6c696491d8b75db28",
+  "lines": [
+   563
+  ],
+  "cause": "The empty-result object is stored in a new block-scoped constant named res, declared after the throw that already passes res to the bulk write error, so when every operation fails validation with throwOnValidationError set that earlier reference raises a ReferenceError instead of the intended error.",
+  "test": "test/connection.test.js",
+  "fix": "4aa1f5a9ed52f8393286e7e923edb724b568ccfe"
+ },
+ {
+  "kind": "introduce",
+  "repo": "Automattic/mongoose",
+  "commit": "7246fe4147d1f3165be4425a7000741cfdf689f8",
+  "parent": "15538b0d42a4eb736ee5ebf1edd4c8ed24698d6c",
+  "path": "lib/model.js",
+  "before": "86daddf48cfdc9fbff2c297895d8a893ca47ee6f",
+  "after": "c176affcdf319a3f0d1b159cf14cd10a9b4cdd68",
+  "lines": [
+   4433
+  ],
+  "cause": "When gathering the children for the deferred sub-populate, a lean parent is read with a plain bracket lookup on the populate path, so a dotted path such as a field inside an array resolves to undefined and the children that need the nested populate are never found.",
+  "test": "test/model.populate.test.js",
+  "fix": "42b676e1765db7b70fa9a4c8a8dbfc4fb5ff0069"
+ },
+ {
+  "kind": "introduce",
+  "repo": "Automattic/mongoose",
+  "commit": "5d65e17f14fd3c09651cf59fb6816031bf62d873",
+  "parent": "0aa998371e2a6deffdf525770f81d5441f73f4cb",
+  "path": "lib/types/subdocument.js",
+  "before": "b1984d08ebf609024de50a3bc2de5c58abff192c",
+  "after": "74b72ee66b8f7cfd62db893c190630acd5f29ef3",
+  "lines": [
+   427
+  ],
+  "cause": "The new subdocument override turns any empty subdocument into undefined when minimizing, without the old restriction to single nested subdocuments, so an empty element of a document array becomes undefined in toObject() and is stored as null.",
+  "test": "test/types.subdocument.test.js",
+  "fix": "7f788440023816f60de2e819a4be75cd63862c90"
+ },
+ {
+  "kind": "introduce",
+  "repo": "Automattic/mongoose",
+  "commit": "344d8e72986148c54296ceb9e826e4edee5a08f8",
+  "parent": "1405e4f36cda0c3f0b6afd2e05b8b3800613dc70",
+  "path": "lib/model.js",
+  "before": "67f017b6a49c51ef7d28f967fb291d554f8baecc",
+  "after": "e7247344a553e24fb0e4c2337504bcdba159b9a0",
+  "lines": [
+   3664
+  ],
+  "cause": "After a successful bulkSave() write the pending version increment is applied to every document, including ones that were just inserted, whereas save() skips it for inserts, so a freshly inserted document carries a higher version number in memory than the one saved in the database and its next versioned update matches nothing.",
+  "test": "test/model.test.js",
+  "fix": "a260682f1c43aa476b58195837d0acff3f4968c8"
+ },
+ {
+  "kind": "introduce",
+  "repo": "Automattic/mongoose",
+  "commit": "663c6b53f304d0142090171ee2344cbb03e47f66",
+  "parent": "e86c10260e3918c522ca7d458e3f3c5a40283aaf",
+  "path": "lib/helpers/clone.js",
+  "before": "e2638020ba3c0e270ff44b4ed8286c0077398788",
+  "after": "8d761221b5c8031ec1a1dea425112d042cf5215e",
+  "lines": [
+   179,
+   181
+  ],
+  "cause": "When cloning with retainDocuments, the new Mongoose arrays are created with the source document as their parent, so the copy's arrays report the original as their parent and filling or editing them marks paths as modified on the original document.",
+  "test": "test/document.test.js",
+  "fix": "91de1aed4aa5b05675708b8384f18f4b88dc942d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "trpc/trpc",
+  "commit": "b19e7e9a640511f49de05bcd4436dc0a514f5e0f",
+  "parent": "64714681ca127cd859a819d61ce8a990b928baf9",
+  "path": "packages/server/src/unstable-core-do-not-import/router.ts",
+  "before": "2589e6fef45e69ca43abc097a096fa582a3832bd",
+  "after": "a6f2f538ba5ca43a3a9ed580ff6411a0ac0b2fae",
+  "lines": [
+   100,
+   101
+  ],
+  "cause": "The lazy router loader caches the first promise it creates and never clears it, so if that first load rejects, every later call gets the same rejected promise and the router cannot load until the process restarts.",
+  "test": "packages/tests/server/regression/issue-8149-lazy-router-retry.test.ts",
+  "fix": "908e90a214f5430a28fedaa76c28ae0e1639c6f0"
+ },
+ {
+  "kind": "introduce",
+  "repo": "trpc/trpc",
+  "commit": "b135fde43aee7569f72ac9817e9a43c0a1105b4d",
+  "parent": "83391b53288250e14311e9c9d34949c9365556ac",
+  "path": "packages/server/src/adapters/ws.ts",
+  "before": "b8b702a6349e9ba765c2acc96ded1d51792e46b0",
+  "after": "e0936dcad97e1b3a38bbd71a8c917502cb6c357c",
+  "lines": [
+   408,
+   458
+  ],
+  "cause": "Subscription setup now only checks whether its own abort signal has fired, having dropped the check of the socket's ready state, so a socket that is already closing but whose close event has not run yet still gets subscriptions started and replies sent to it.",
+  "test": "packages/tests/server/websocketsLifecycle.test.ts",
+  "fix": "63d5b48297b080c245b63258157c0c753b470feb"
+ },
+ {
+  "kind": "introduce",
+  "repo": "trpc/trpc",
+  "commit": "caed91ee782f78ada6c8c0c82e2d9d2ff474f555",
+  "parent": "df313f4ade37202545103974aeeb4975e9c032cb",
+  "path": "packages/server/src/adapters/standalone.ts",
+  "before": "8a075416c8dfb33406d0a5a9f38a233c5274b5d3",
+  "after": "c9c8dde9b08a7686e935d39691d0bb8a49a873f8",
+  "lines": [
+   62,
+   63,
+   72
+  ],
+  "cause": "The adapter strips exactly as many characters as the base path is long from the request path, so a base path given without a trailing slash leaves a leading slash on the procedure name and every request is answered with 404.",
+  "test": "packages/tests/server/adapters/standalone.test.ts",
+  "fix": "b9321728b5ce18f45ec92782a085a10c765e3466"
+ },
+ {
+  "kind": "introduce",
+  "repo": "trpc/trpc",
+  "commit": "5cf2f3e1780f8bfaf43ba564c91a8b428af7cf2d",
+  "parent": "8374c3b1869538c8a32c2ea266c9762c98a8b91c",
+  "path": "packages/server/src/unstable-core-do-not-import/stream/utils/disposable.ts",
+  "before": "53ce4c2555f66911ca2b39ef653b3de9e52c4ffb",
+  "after": "e82d64cb2e3ad055b0fbc8aeda7f404e4111e791",
+  "lines": [
+   25,
+   50
+  ],
+  "cause": "When the wrapped object already has its own dispose method, the new wrapper keeps that method and later calls it as a bare function detached from the object, so a native dispose method that depends on this fails.",
+  "test": "packages/server/src/unstable-core-do-not-import/stream/utils/disposable.test.ts",
+  "fix": "66d054454a3339dd8421da9dcf0648f92816f704"
+ },
+ {
+  "kind": "introduce",
+  "repo": "TanStack/query",
+  "commit": "4a0a78afbc2432f8cb6828035965853fa98c86a0",
+  "parent": "5810292b384b3f1704633d925da97372a810f1b7",
+  "path": "packages/query-core/src/utils.ts",
+  "before": "dadc6d7bc39c4e4bb08bce1a1d68e81d88f753de",
+  "after": "feee9c36c6aae681492d9f629f216bbd8242cc5b",
+  "lines": [
+   472
+  ],
+  "cause": "The new helper types its cancel callback as VoidFunction, a type that exists only in the DOM type library, so projects that compile query-core without the DOM library fail to type-check.",
+  "test": "packages/query-core/src/__tests__/utils.test-d.tsx",
+  "fix": "f2215d25945e6461252b7c32bf822f31239e507e"
+ },
+ {
+  "kind": "introduce",
+  "repo": "TanStack/query",
+  "commit": "bf902df59dcc3196cbc4a379c43ee55200c75a0a",
+  "parent": "14926b7615c0a8df5f8d765b18910c3676e42f8a",
+  "path": "packages/angular-query-experimental/src/devtools/with-devtools.ts",
+  "before": "22ee80c1ca1902127414078d5188c52231cbbfa2",
+  "after": "4d4b861c7f23ba9146c5f2e5d2e4f6902747a962",
+  "lines": [
+   146
+  ],
+  "cause": "When the options change, the theme is passed to the devtools only if it is truthy, so clearing the theme never reaches them and they keep the old theme instead of falling back to the one picked in their own settings.",
+  "test": "packages/angular-query-experimental/src/__tests__/with-devtools.test.ts",
+  "fix": "9e4253766f8015d1372bcd515f50103fd067a42d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "TanStack/query",
+  "commit": "19b95c47bb5377a06cfa101a2633fbcd0b485566",
+  "parent": "3124193c085738a2fac2ffa12d9567ad708caff3",
+  "path": "packages/query-core/src/mutationCache.ts",
+  "before": "1663b50cef3053a6143c529f21cef378c8493dc7",
+  "after": "6ab95fbfed36eebddfb9aff05487cf6be5186b9d",
+  "lines": [
+   182,
+   183
+  ],
+  "cause": "clear() now sends every removal notice while the mutations are still in the cache and empties the cache only afterwards, so subscribers still see the mutations reported as removed, and any mutation a subscriber adds in response is wiped by the final clear.",
+  "test": "packages/query-core/src/__tests__/mutationCache.test.tsx",
+  "fix": "1fee0443dbeb346b8401557ca286a66cdec7ad71"
+ },
+ {
+  "kind": "introduce",
+  "repo": "TanStack/query",
+  "commit": "7b19d49e67865c9f46fc1130739c3246a4cfd8fa",
+  "parent": "e07812be21e4d19cd30fc74965a06d438b98ac71",
+  "path": "packages/query-devtools/src/Devtools.tsx",
+  "before": "e7e640a9dca361e0e8087d550708cd178ad1b024",
+  "after": "b868498daae8d0d72c188cc23ec5d1ee79790bd5",
+  "lines": [
+   667,
+   680
+  ],
+  "cause": "The query list decides whether to hide disabled queries only from the locally stored setting and never looks at the hideDisabledQueries option passed to the devtools, so that option has no effect on which queries are shown.",
+  "test": "packages/query-devtools/src/__tests__/Devtools.test.tsx",
+  "fix": "b61abc2033f9e2fbf24d6753baedeaa74b2f1c17"
+ },
+ {
+  "kind": "introduce",
+  "repo": "TanStack/query",
+  "commit": "65ef198ad865252847b6f01315ae2d14d49dbb13",
+  "parent": "08cb4b6577e44c64bb8ae7359efd49aa3a34c65a",
+  "path": "packages/query-persist-client-core/src/createPersister.ts",
+  "before": "288e03dc7782b90eed44903b6e938231f9ce77bd",
+  "after": "8eb889b1adbc1c06065ca4f658f4ab2b837b0f52",
+  "lines": [
+   170
+  ],
+  "cause": "The new async persistQuery helper calls storage.setItem without awaiting it, so the promise handed to callers such as persistQueryByKey resolves before an asynchronous storage has finished writing.",
+  "test": "packages/query-persist-client-core/src/__tests__/createPersister.test.ts",
+  "fix": "ed4d849731bfe6404be9d40aec84eda54f958d7f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "react-hook-form/react-hook-form",
+  "commit": "6067c3f85b17c22f7553b8eadc52d1f1366c4a61",
+  "parent": "85684f930c520310da51fec382c8b30f6da11502",
+  "path": "src/logic/createFormControl.ts",
+  "before": "5d3c8ee0f0c0f5531be8ebb3cf519bc149b3b549",
+  "after": "2dff90c64c529a2b7ef867940cd0ca1b9839dda7",
+  "lines": [
+   1010,
+   1011,
+   1012,
+   1013
+  ],
+  "cause": "For a trigger on named fields, each field is validated in its own call that does not pass the trigger's name, so the new form-level validate function runs once per field and never receives the names being triggered.",
+  "test": "src/__tests__/logic/createFormControl.test.ts",
+  "fix": "074d174816ae4b4e61856925d296f6afb686387d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gohugoio/hugo",
+  "commit": "974772422258f1e8aab1c7603fc09bbb1a2c2571",
+  "parent": "a17bdbc5face02ed2470895bcbfe67db7749dc73",
+  "path": "hugolib/content_map_page_assembler.go",
+  "before": "db0fb0ede7ba1e3b32d7670c5f1d9089c3dbacc4",
+  "after": "3c776922462d2659f69d7d0be85fd53a7ee7b203",
+  "lines": [
+   816,
+   817
+  ],
+  "cause": "When a bundle spans several roles, its resources are copied to every role the page appears in without checking whether a resource's own filename limits it to one role, so a resource marked for a single role also shows up in the other roles.",
+  "test": "hugolib/sitesmatrix/sitematrix_integration_test.go",
+  "fix": "84013f6665e720a9608af2399ffe2d7557fb61b2"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gohugoio/hugo",
+  "commit": "61317821e463f8c6e980de6d0c27188148464c04",
+  "parent": "6142bc701cc3b0b0ac59287d22e81de552e1382b",
+  "path": "tpl/tplimpl/templatedescriptor.go",
+  "before": "ea47afc88d3407d5fe3f6a8d96691deedf8fd039",
+  "after": "fd86f15fadb35de1ad987b969d2354c21b60bf94",
+  "lines": [
+   81
+  ],
+  "cause": "When no shortcode template matches exactly, the new fallback accepts any template whose plain text setting is acceptable without checking its layout, so a shortcode variant made for one layout can be picked when rendering another output format.",
+  "test": "tpl/tplimpl/shortcodes_integration_test.go",
+  "fix": "87e6e14c3cc7e4318169d3ab102190b64a7933da"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gohugoio/hugo",
+  "commit": "479fe6c654937a850b65e74551dc4e857d52898f",
+  "parent": "81a5cdca0788ca39574a17d444c9db29d0b19e27",
+  "path": "markup/goldmark/render_hooks.go",
+  "before": "1e91f7ab131b5b72156a6504fdc881b0ae196282",
+  "after": "4183580544d92c630c592387eb38f079eff2b6e8",
+  "lines": [
+   381
+  ],
+  "cause": "Link destinations in the default link renderer are now HTML-escaped twice, so an ampersand in a URL ends up as &amp;amp; in the href.",
+  "test": "markup/goldmark/goldmark_integration_test.go",
+  "fix": "dc9b51d2e2fa1bfc2b7c68c01417bb7ae2c9c6a2"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gohugoio/hugo",
+  "commit": "8dfcece8054179ec869ceb775d10d64bbf08d6d5",
+  "parent": "9a6bfe2667f4e59e3cb78d3e70f75e6cb0fd1f95",
+  "path": "tpl/templates/templates.go",
+  "before": "1f1eb0ad682355f6a8c72267d1942aa00242a542",
+  "after": "5f7db243c46539ab320eeb96d9cb307c51dcec2b",
+  "lines": [
+   116
+  ],
+  "cause": "When the wrapped partial never called inner, the decorator now returns an empty string, which the JavaScript escaper of html/template prints as a pair of quotes when the call sits inside a script element.",
+  "test": "tpl/templates/decorator_falsy_test.go",
+  "fix": "43aad7118da6f8365d9cdb4aaada1878ce68fb98"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gohugoio/hugo",
+  "commit": "264022a75a8e4d91d7461747eef4d06267cc519f",
+  "parent": "ff0f67ea7fc5da23da45978a1c74c5382d612370",
+  "path": "hugolib/hugo_sites_build.go",
+  "before": "12998ba8372992619c641d3aed1f0096606a87e5",
+  "after": "3cd30c41dfb5192152d0b1ec5173869771f8c867",
+  "lines": [
+   63
+  ],
+  "cause": "The new guard rejects any repeated Build call unless file watching is on and makes no exception for server mode, so running the server with watching disabled fails with the multiple builds error.",
+  "test": "testscripts/server/server__watch_false.txt",
+  "fix": "59e0446fe5c7cb8080a3f0736c4453110b89f732"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gohugoio/hugo",
+  "commit": "2d691c7e47323f9480bbf53849dfa7d17b1c4860",
+  "parent": "b96d58a14410ad8d2564d1f4c1baee24457fd42b",
+  "path": "resources/resource_factories/create/remote.go",
+  "before": "899ac8330dfcebe48c5dff761b587e369ac5eb67",
+  "after": "22aaf3ce94ac57ec9df55fee2a58715b9e59d216",
+  "lines": [
+   216,
+   218
+  ],
+  "cause": "The per-request timeout context is cancelled by a deferred call inside the function that sends the request, so it is already cancelled when the caller reads the response body and the read fails with context canceled.",
+  "test": "resources/resource_factories/create/create_integration_test.go",
+  "fix": "842d8f105256c5656e7895ee61fa5b2dfe90a9e3"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gohugoio/hugo",
+  "commit": "264022a75a8e4d91d7461747eef4d06267cc519f",
+  "parent": "ff0f67ea7fc5da23da45978a1c74c5382d612370",
+  "path": "common/paths/pathparser.go",
+  "before": "1cae710e8f1fe9522521f01724ed0f3eb4fae3d1",
+  "after": "1246694ccbeaaf5b390ecaf84c0162b2bcbdab9d",
+  "lines": [
+   191
+  ],
+  "cause": "Any path segment that both starts and ends with an underscore is now treated as a custom identifier, and a segment made of a single underscore passes that check, so a section named _ is parsed wrongly and references to it fail.",
+  "test": "hugolib/site_test.go",
+  "fix": "32027e50a1d6645a5fa270158079d267ef93acc1"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gohugoio/hugo",
+  "commit": "e569dd59a02ec1c39e6183dba30d1b3821857e00",
+  "parent": "5ba03bf657ab22a890149f933511c10caf87c085",
+  "path": "resources/images/codec.go",
+  "before": "b70d054563d863f77b15366931742b454aba00c0",
+  "after": "fd5f22433ab9061c320d6e03fe4ff14449129aac",
+  "lines": [
+   132
+  ],
+  "cause": "The WebP options map passes useSharpYuv as a Go boolean, but the encoder on the other side reads that option as a number, so the setting has no effect.",
+  "test": "resources/images/testdata/images_golden/process/webp/resize-300x300-webp.webp",
+  "fix": "b1e1eede505d8eef983d9e1154df775a2534f634"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gohugoio/hugo",
+  "commit": "7c19c196c3c1ec44826bb9f22e09d1b08830eb0c",
+  "parent": "555443b64ac51e34b5f12ffe1df220f779f102f3",
+  "path": "tpl/templates/templates.go",
+  "before": "92165e82470d4c8a7c55eaea357ff5baa01dd1a3",
+  "after": "1f1eb0ad682355f6a8c72267d1942aa00242a542",
+  "lines": [
+   103
+  ],
+  "cause": "The decorator's pop helper returns a plain boolean that the template prints, so when a partial does not call inner the word false appears in the rendered page.",
+  "test": "hugolib/embedded_templates_test.go",
+  "fix": "8dfcece8054179ec869ceb775d10d64bbf08d6d5"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gohugoio/hugo",
+  "commit": "264022a75a8e4d91d7461747eef4d06267cc519f",
+  "parent": "ff0f67ea7fc5da23da45978a1c74c5382d612370",
+  "path": "hugofs/component_fs.go",
+  "before": "f491d4d0fa27ea849dbe2f3a520fcdbf405a0e70",
+  "after": "b4aaa2acdf88796e2ce45a3219f2d32b7dea8e38",
+  "lines": [
+   210,
+   212,
+   214,
+   215
+  ],
+  "cause": "The new pass that marks files in a leaf bundle directory as resources treats every sibling of index.md that is not itself a bundle as a resource, including a _content.gotmpl content adapter, so such an adapter next to a leaf bundle is misclassified and the build fails.",
+  "test": "hugolib/pagesfromdata/pagesfromgotmpl_integration_test.go",
+  "fix": "d4c0e4452c22fcb5eab457492d989793722379ac"
+ },
+ {
+  "kind": "introduce",
+  "repo": "clap-rs/clap",
+  "commit": "ecbc775d3b4d8874786738fa4f342e6796446ff0",
+  "parent": "6784054536a18549d90221ecd300084f02ca6386",
+  "path": "clap_complete_nushell/src/lib.rs",
+  "before": "e7f064e2d4a9d32a690ccc21899fa951986c8d1a",
+  "after": "b95a835e526f721f50a54bc74c115249796f78cd",
+  "lines": [
+   74
+  ],
+  "cause": "The new value hint mapping gives directory arguments the generic nushell path type rather than the directory type, so completion for such an argument is not limited to directories.",
+  "test": "clap_complete_nushell/tests/snapshots/value_hint.nu",
+  "fix": "0b83f878fc82bc1e6d939067ea298e613216118e"
+ },
+ {
+  "kind": "introduce",
+  "repo": "clap-rs/clap",
+  "commit": "2e13847533d458991e3353b373e679ab65f1c8c3",
+  "parent": "74388d784b999da1f67a12b3481b4478b3d597bc",
+  "path": "clap_complete/src/engine/complete.rs",
+  "before": "744b3aadcbf68040cee81d5952c95ac9de866be3",
+  "after": "d99734e60fe1c8a5ed69d533abf558cefdca69bd",
+  "lines": [
+   168,
+   169,
+   170
+  ],
+  "cause": "Once a multi-value positional has its minimum number of values, the completer now also offers option names without checking whether the user already typed -- to end option parsing, so options are suggested where they cannot be used.",
+  "test": "clap_complete/tests/testsuite/engine.rs",
+  "fix": "2b3ddd0294a147d1eda917cb303243bcde0c12ee"
+ },
+ {
+  "kind": "introduce",
+  "repo": "clap-rs/clap",
+  "commit": "3604b13117cbb652c10bb44b228b300d543dcc80",
+  "parent": "63d73bcf3569bf695d7adef7d7f6d621ac02e4d1",
+  "path": "clap_builder/src/parser/parser.rs",
+  "before": "58269974dc164226e2a7b6c744a47b4d4789907e",
+  "after": "c0874ab1f82c12b04de042fe4dd3ec4cac93bc39",
+  "lines": [
+   135,
+   136,
+   137
+  ],
+  "cause": "When the first argument equals the current positional's value terminator, the parser now treats it only as a terminator and no longer as the -- escape, so trailing mode never starts and a following value meant for a last positional is rejected.",
+  "test": "tests/builder/multiple_values.rs",
+  "fix": "78a7962bbb01dd0eb9dbf33af800d6c988f47cf7"
+ },
+ {
+  "kind": "introduce",
+  "repo": "clap-rs/clap",
+  "commit": "e5eb6c9d84efac5d660322e92dbbc0158266602d",
+  "parent": "594a771030e43df8c806ea1a029862339739a0f3",
+  "path": "clap_builder/src/output/help_template.rs",
+  "before": "1bb2928d27b2660a5a59e3bcc9c37c2d1ba41c92",
+  "after": "c954f5cb2a1cdff4e234883f8b5ce1cc305cce3e",
+  "lines": [
+   714
+  ],
+  "cause": "Values such as the default are now printed after the list of possible values, but the blank separator line is only added when the argument has its own help text, so for an argument without help the default line runs straight on from the possible values.",
+  "test": "tests/builder/help.rs",
+  "fix": "d68caa8139988d1d9cd40357a3047621c3870ccb"
+ },
+ {
+  "kind": "introduce",
+  "repo": "spring-projects/spring-framework",
+  "commit": "297c74d29c0704e0879ce121ba3789b677abb9ff",
+  "parent": "49678a69abe284fbce7c83de90e4be01925c7474",
+  "path": "spring-web/src/main/java/org/springframework/web/filter/ServerHttpObservationFilter.java",
+  "before": "39f37a215fea3ac35b9322e1950f3c9776611d85",
+  "after": "87da0e283dc8a50ec0e5cb0007957aecd71c609a",
+  "lines": [
+   236
+  ],
+  "cause": "On async completion the listener now records whatever exception the container left in the request's error attribute, so an exception that escaped an async dispatch and was already reported is reported a second time, wrapped in a ServletException, and replaces the original exception in the observation.",
+  "test": "spring-web/src/test/java/org/springframework/web/filter/ServerHttpObservationFilterTests.java",
+  "fix": "088fb71f185e29d933a938f299233f68bfe7848e"
+ },
+ {
+  "kind": "introduce",
+  "repo": "spring-projects/spring-framework",
+  "commit": "8473ec3e25e508107693701bb26ebe43fdabe23a",
+  "parent": "89047909ea4bcda166c1f6d69fabb8d2cfde5073",
+  "path": "spring-expression/src/main/java/org/springframework/expression/spel/SpelParserConfiguration.java",
+  "before": "73e218ec5f89cc9abb1df2cf178d2ae33f1c2c6a",
+  "after": "ae8ef042567c848443073840436f7dc5cefde7a4",
+  "lines": [
+   84
+  ],
+  "cause": "The new default nesting limit of 1000 is set too high to work as a guard, because on threads with ordinary small stacks the recursive parser, while still interpreted, can run out of stack long before reaching that depth, so a StackOverflowError still escapes instead of the intended parse exception.",
+  "test": "spring-expression/src/test/java/org/springframework/expression/spel/standard/SpelParserTests.java",
+  "fix": "b83db743084358782504649ec9a43c489214d8d6"
+ },
+ {
+  "kind": "introduce",
+  "repo": "spring-projects/spring-framework",
+  "commit": "cd110ad14ee4f474a62f52b975f0b23274fd97cf",
+  "parent": "0d079ea435fe9f9950ee5f6ca4a415c8648a69ac",
+  "path": "spring-context/src/main/java/org/springframework/validation/DataBinder.java",
+  "before": "009fbfe3fa7e3e545ee8b68ad6c34cb54af8a826",
+  "after": "7a959d5a64d192a8c3ec5aec2510afee73a002f3",
+  "lines": [
+   1316,
+   1317,
+   1318,
+   1319
+  ],
+  "cause": "When a parameter name cannot be parsed as a property path, or is nested more deeply than allowed, the allowed-fields check now always records a binding error for it without consulting the ignoreUnknownFields setting, so one unexpected parameter name makes binding fail although unknown fields should be skipped.",
+  "test": "spring-context/src/test/java/org/springframework/validation/DataBinderTests.java",
+  "fix": "c6d64ba091e078a50a5f68b7ac5664980d346c93"
+ },
+ {
+  "kind": "introduce",
+  "repo": "spring-projects/spring-framework",
+  "commit": "d510b738f45865ac09b8097ead7d31c84a00df07",
+  "parent": "46c40e7b96f4097de8d9a936e11540e953275684",
+  "path": "spring-core/src/main/java/org/springframework/util/ExceptionTypeFilter.java",
+  "before": "d907979102a1bd25764b26461cc3dbd6e108161b",
+  "after": "3bb0c4295ff90e295ec9e89bf121afa0112362dd",
+  "lines": [
+   44,
+   45
+  ],
+  "cause": "The new two-argument constructor types its collections without the outer wildcard that the existing three-argument constructor uses, so a list declared with a narrower exception class type cannot be passed to it even though the other constructor accepts the same list.",
+  "test": "spring-core/src/test/java/org/springframework/util/ExceptionTypeFilterTests.java",
+  "fix": "c2925c3f08a18c60c4fc6114b44ef43925c2ec90"
+ },
+ {
+  "kind": "introduce",
+  "repo": "spring-projects/spring-framework",
+  "commit": "0eba6f0da3fbd879326226c9310791ceb329bb82",
+  "parent": "a5579614d9ff079560c321a6cc80ed7de2c72002",
+  "path": "spring-beans/src/main/java/org/springframework/beans/factory/support/AbstractBeanFactory.java",
+  "before": "54a5921b546c9413f1d1e6322f351b953399a82b",
+  "after": "4ce57a8a8963158f8d942af1a82cd51505cdb29a",
+  "lines": [
+   211
+  ],
+  "cause": "The new generic getBean checks the bean object itself against the requested generic type, which cannot see the generic interfaces behind a JDK dynamic proxy, so a proxied bean that does match is rejected with BeanNotOfRequiredTypeException.",
+  "test": "spring-context/src/test/java/org/springframework/cache/config/ExpressionCachingIntegrationTests.java",
+  "fix": "74a6c1c328e75c696b2833a7b284414c6c7083ce"
+ },
+ {
+  "kind": "introduce",
+  "repo": "spring-projects/spring-framework",
+  "commit": "7484b9c49173a2da9d22ea00f2298ab4ec394e37",
+  "parent": "7b2730c271eaaddf3def5165653299d438b63b2b",
+  "path": "spring-core/src/main/java/org/springframework/core/retry/RetryTemplate.java",
+  "before": "74be504183296d7bb4b3a48e0cbc00387068737b",
+  "after": "bf55b724c670523516a67033276c309935e8f0d5",
+  "lines": [
+   167
+  ],
+  "cause": "The interrupted back-off path now attaches every earlier failure, including the one from the initial attempt, as suppressed exceptions on a plain RetryException whose retry count is derived from that list, so the reported retry count is one higher than the number of retries actually made.",
+  "test": "spring-core/src/test/java/org/springframework/core/retry/RetryTemplateTests.java",
+  "fix": "1786eb2901d6ea8c9eec286f1aaab72020e0ab2d"
+ }
+]
