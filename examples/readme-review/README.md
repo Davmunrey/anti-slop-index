@@ -14,7 +14,7 @@ The shorter version loses the name of the file and what the check does. The last
 If you have [uv](https://docs.astral.sh/uv/), run this in the folder containing your README.
 
 ```sh
-uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.15.0 slop-score README.md
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.16.0 slop-score README.md
 ```
 
 The first run downloads the scorer. It reads your file locally. With a checkout of this repository, you can reproduce the table without installing a package.

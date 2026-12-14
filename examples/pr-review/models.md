@@ -7,7 +7,7 @@ For optional local token logs, see the [Trazum guide](../console/trazum.md).
 Install this release in a virtual environment. Run the remaining commands from your target repository.
 
 ```sh
-python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@v0.15.0
+python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@v0.16.0
 slop-code advise --list-providers
 ```
 

@@ -3,6 +3,7 @@
 """The free model review must run reviewed code and keep pull request runs off a team's own runner."""
 import re
 import unittest
+from pathlib import Path
 
 from test_workflows import job, workflow
 
@@ -20,6 +21,8 @@ class ModelReviewWorkflow(unittest.TestCase):
         for name, body in (("scan", self.scan), ("comment", self.comment)):
             with self.subTest(job=name):
                 steps = body.split("steps:", 1)[1]
+                # One checkout, so no second step can fetch other code under the same job.
+                self.assertEqual(steps.count("actions/checkout@"), 1)
                 checkout = steps.split("- uses: actions/checkout@", 1)[1].split("\n      - ", 1)[0]
                 self.assertIn("repository: Davmunrey/anti-slop-index\n", checkout)
                 self.assertIn(f"ref: {pin}\n", checkout)
@@ -69,6 +72,24 @@ class ModelReviewWorkflow(unittest.TestCase):
     def test_empty_arrays_work_on_old_bash(self):
         self.assertIn('${skip[@]+"${skip[@]}"}', self.scan)
         self.assertNotIn('"${skip[@]}"\n', self.scan)
+
+
+    def test_the_caller_template_uses_the_release_and_can_only_comment(self):
+        root = Path(__file__).resolve().parents[1]
+        version = re.search(r'^version = "([0-9.]+)"$', (root / "pyproject.toml").read_text(encoding="utf-8"), re.M)[1]
+        template = (root / "examples/pr-review/model-review.yml").read_text(encoding="utf-8")
+        events, jobs = template.split("\njobs:\n")
+        self.assertIn("\n  pull_request:\n    types: [opened, reopened, ready_for_review, synchronize]\n", events)
+        self.assertIn("\n  issue_comment:\n", events)
+        self.assertIn("\npermissions: {}\n", events)
+        self.assertEqual(jobs.splitlines(), [
+            "  review:", "    permissions:", "      contents: read", "      pull-requests: write",
+            f"    uses: Davmunrey/anti-slop-index/.github/workflows/model-review.yml@v{version}",
+        ])
+        for forbidden in ("pull_request_target", "secrets:", "checkout", "run:", "steps:"):
+            self.assertNotIn(forbidden, template)
+        # The guide shows the same file, so a copy from either place is the same.
+        self.assertIn(template, (root / "examples/pr-review/model-review.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@
 
 To maintain a copy of the workflow yourself, copy [review.yml](../../.github/workflows/review.yml) into `.github/workflows/review.yml` on your default branch. The file pins both jobs to the same reviewed scanner. Your repository must allow GitHub Actions and grant the listed permissions. To compare two open proposals, [install the separate manual workflow](#compare-by-pr-number-in-github-actions).
 
-For the last published release, use the [anti-slop.yml](anti-slop.yml) template. It calls the v0.15.0 workflow, which includes [Python boundary suggestions](python-boundaries.md) and the three [review questions](#ask-about-this-revision). To include the new import graph and test links, use [current-review.yml](current-review.yml). The release template predates those additions.
+For the last published release, use the [anti-slop.yml](anti-slop.yml) template. It calls the v0.16.0 workflow. That workflow blocks only on findings a pull request introduces and states the verdict first. It draws the import graph and answers the three [review questions](#ask-about-this-revision). The [current template](current-review.yml) calls the same review at a fixed commit, for teams that pin commits instead of tags. To add the free model review as well, use [model-review.yml](model-review.yml) and read [its guide](model-review.md#add-it-to-your-repository).
 
 Open a PR or push a change. Drafts get a review too. On a branch in the same repository, the bot updates one comment. For a fork or a Dependabot push, the automatic check runs with read access and reports in the Actions summary. GitHub may ask a maintainer to approve the run. The PR author, a collaborator or a maintainer can ask for a fresh comment on either kind of PR by posting this line in the conversation.
 
@@ -88,7 +88,7 @@ Use the current review workflow above. Put your expected results in [anti-slop.c
 To try the same check locally, start at the root of this repository in a clean virtual environment with npm available.
 
 ```sh
-python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@be58d2d6fdbcf390052eba702005bf8dc0f9ecc0 ruff==0.17.7 ast-grep-py==0.51.4
+python3 -m pip install git+https://github.com/Davmunrey/anti-slop-index@a497e32a1086e8594a2181ae22d66b5cae005aac ruff==0.17.7 ast-grep-py==0.51.4
 npm install --prefix "$VIRTUAL_ENV" --ignore-scripts --no-save oxlint@1.97.0
 export PATH="$VIRTUAL_ENV/node_modules/.bin:$PATH"
 export ANTI_SLOP_AST=1

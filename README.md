@@ -11,7 +11,7 @@
 
 **A free code reviewer for pull requests written with AI, measured in public.**
 
-Anti-Slop reviews pull requests with an open-weight model on a free GitHub runner. It needs no model key and no paid service, and the code goes to no one else. Each finding quotes the code it is about. Each score links to the cases, the outputs and the labels behind it, misses included.
+Anti-Slop reviews each pull request with an open-weight model on a free GitHub runner in your repository. It needs no model key and no paid service, and the code goes to no one else. Each finding quotes the code it is about. Each score links to the cases, the outputs and the labels behind it, misses included.
 
 | On 58 bugs it never saw | Precision | Cost of a review |
 | --- | --- | --- |
@@ -43,17 +43,17 @@ Original LOGIC001 on line 4
 Correction no findings
 ```
 
-Here `matched` means the checker reproduced the bug in the original and confirmed the correction for this input. The same replay works in [v0.15.0](https://github.com/Davmunrey/anti-slop-index/releases/tag/v0.15.0). The browser demo replays precomputed results. To send real HTTP requests, try the [isolated Docker example](integrations/runtime/).
+Here `matched` means the checker reproduced the bug in the original and confirmed the correction for this input. The same replay works in [v0.16.0](https://github.com/Davmunrey/anti-slop-index/releases/tag/v0.16.0). The browser demo replays precomputed results. To send real HTTP requests, try the [isolated Docker example](integrations/runtime/).
 
 Next, [review a change in your own project](examples/pr-review/first-review.md). Pick a caller you expect the review to find, then [tell us what it found or missed](https://github.com/Davmunrey/anti-slop-index/issues/new?template=first-review.yml) or [contribute a small case](CONTRIBUTING.md#reproduce-a-missed-bug).
 
 ## Add it to your repository
 
-The static review runs in your own GitHub Actions. The free model review runs on pull requests in this repository; a workflow for your repository is not published yet. Neither review checks out the pull request's code.
+Both reviews run in your own GitHub Actions, and each takes one workflow file. Neither checks out the pull request's code.
 
 | Review | What it does | Set it up |
 | --- | --- | --- |
-| Free model review | An open-weight model reads each pull request that is ready for review, three times. It keeps findings that quote changed code and lists first those that more samples agree on. It never blocks a merge. | [How it works](examples/pr-review/model-review.md) |
+| Free model review | An open-weight model reads each pull request that is ready for review, three times. It keeps findings that quote changed code and lists first those that more samples agree on. It never blocks a merge. | [Add the free model review](examples/pr-review/model-review.md#add-it-to-your-repository) |
 | Static review | Linters, business examples you write down and an import scan. It blocks only findings that the pull request introduces, and updates a single comment on each push. For a fork or Dependabot it writes to the Actions summary instead. | [Install the review workflow](examples/pr-review/) |
 
 [Read a real review](https://github.com/Davmunrey/anti-slop-index/pull/93#issuecomment-7662029122). The function accepts `discount_cents` but tries to subtract `discount`.
@@ -143,8 +143,8 @@ Save the owner key, open [your local console](http://127.0.0.1:8787) and import 
 Run one or both commands in your project with [uv](https://docs.astral.sh/uv/). Each adds a distinct section to `AGENTS.md`. Replace `init` with `show` to preview it first.
 
 ```sh
-uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.15.0 slop-web init
-uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.15.0 slop-code init
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.16.0 slop-web init
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.16.0 slop-code init
 ```
 
 [Claude Code, Copilot and local verification](examples/project-guides/) · [Read the website brief](scorer/website.md) · [Read the code brief](scorer/coding.md)
@@ -186,12 +186,12 @@ Then `python3 scorer/slop_score.py --explain W006` shows what the rule counts, i
 Without a checkout, score a file with uv, or [try a draft in your browser](https://davmunrey.github.io/anti-slop-index/review/#demo-writing). The editor reviews writing in 33 languages and lets you share scores without sharing the draft.
 
 ```sh
-uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.15.0 slop-score README.md
+uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.16.0 slop-score README.md
 ```
 
 The scorer needs Python 3.9 or newer and nothing else. It sees surface patterns only: a low score does not mean the work is good, and no score says who wrote a text. The [scorer's page](scorer/README.md) covers the GitHub Action, the pre-commit hook, the limits, and how every rule was tested on work people wrote.
 
-[Two READMEs score zero. Which one would you use?](examples/readme-review/) · [Check changed lines on pull requests](examples/readme-review/readme-review.yml) · [Download the offline editor](https://github.com/Davmunrey/anti-slop-index/releases/download/v0.15.0/anti-slop-editor-0.15.0.html)
+[Two READMEs score zero. Which one would you use?](examples/readme-review/) · [Check changed lines on pull requests](examples/readme-review/readme-review.yml) · [Download the offline editor](https://github.com/Davmunrey/anti-slop-index/releases/download/v0.16.0/anti-slop-editor-0.16.0.html)
 
 ### The index
 

@@ -14,9 +14,36 @@ The [Free model review](../../.github/workflows/model-review.yml) workflow runs 
 
 The scan job reads the pull request through the API with a read-only token and never checks out its code. It installs a pinned Ollama release after a SHA-256 check and sends at most 16 hunks, or 32 KiB, to the model on the loopback interface. A small change goes in one request, asked three times. A larger change goes in batches of up to 12 KiB, so each answer usually fits within the 15-minute limit for a local model. A single hunk larger than that still goes alone, whole. When a request runs into the limit, the other samples of its batch are skipped, and the job starts no request after 70 minutes from its start. The comment counts the hunks that were not sent and those that got no usable answer. Each answer keeps only findings on changed lines, and a line reported in any of the three answers is kept once. A review takes several minutes on a free runner. It skips removed files, binary files and any patch that looks like it holds a credential. A separate job, with permission to comment and no model, writes or updates one comment.
 
+## Add it to your repository
+
+Copy [model-review.yml](model-review.yml) into `.github/workflows/model-review.yml` on your default branch.
+
+```yaml
+name: Free model review
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  review:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: Davmunrey/anti-slop-index/.github/workflows/model-review.yml@v0.16.0
+```
+
+It calls this workflow at v0.16.0. That workflow runs the scorer from a pinned commit of this project and never checks out the code of your pull requests. It starts on the same events as here: a pull request from your repository that is opened, reopened, marked ready or pushed, and a standalone `/anti-slop model` comment from the author or a collaborator. Drafts, forks and Dependabot do not start it by themselves. To choose another model, add `with:` and `model: qwen3:8b` under `uses:`, or set the `ANTI_SLOP_MODEL` variable.
+
+On a public repository the runner is free. On a private one each review uses Actions minutes, and GitHub's standard runner there has 2 cores and 8 GB of memory, too little for `qwen3:14b`: add `model: qwen3:8b` under `with:`, or use a larger runner. The job downloads Ollama and the model, about 9 GB for `qwen3:14b`, and may run for up to 90 minutes on a CPU. `ANTI_SLOP_MODEL` and `ANTI_SLOP_MODEL_GPU` from the next section work in your repository too. GitHub gives a called workflow the caller's self-hosted runners only when both belong to the same owner, so to review on your own runner, copy [the workflow](../../.github/workflows/model-review.yml) instead of calling it.
+
 ## Use your own runner and a larger model
 
-The free runner has four CPU cores and 16 GB of memory, so a review takes several minutes and the model is limited to about 14 billion parameters. A team with its own machine can do more at no cost to this project. Set these repository variables under Settings, Secrets and variables, Actions, Variables:
+On a public repository the free runner has four CPU cores and 16 GB of memory, so a review takes several minutes and the model is limited to about 14 billion parameters. A team with its own machine can do more at no cost to this project. Set these repository variables under Settings, Secrets and variables, Actions, Variables:
 
 | Variable | Example | Effect |
 | --- | --- | --- |
