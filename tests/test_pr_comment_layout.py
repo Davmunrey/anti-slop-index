@@ -248,8 +248,8 @@ class CollapsedSections(unittest.TestCase):
         self.assertEqual(labels, [f"<summary>{older}</summary>", f"<summary>{impact}</summary>",
                                   "<summary>Import paths as text · 2 paths</summary>",
                                   "<summary>What changed · 2 files</summary>", "<summary>File coverage · 2 paths</summary>"])
-        order = ["**Why this result**", "#### On changed lines", "**Manual review required", "Import impact** ·",
-                 older, impact, "What changed ·", "File coverage ·", "**Automated check blocked.**"]
+        order = ["**Automated check blocked.**", "**Why this result**", "#### On changed lines",
+                 "**Manual review required", "Import impact** ·", older, impact, "What changed ·", "File coverage ·"]
         offsets = [body.index(text) for text in order]
         self.assertEqual(offsets, sorted(offsets))
         # GitHub renders Markdown inside <details> only after a blank line.
