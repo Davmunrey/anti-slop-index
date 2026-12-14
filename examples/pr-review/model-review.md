@@ -2,7 +2,7 @@
 
 This review is experimental. An open-weight model runs on the GitHub runner, so it costs nothing on a public repository and needs no key. Each finding it posts quotes code that exists in the change at the linked line. A quote shows the code is there. It does not show the defect is real.
 
-Read [what the model scores on known defects](https://davmunrey.github.io/anti-slop-index/bench/) before you rely on it. On a [frozen holdout](../../evals/results/2026-12-14-holdout/#results) of 58 fixes it never saw, the default setup, `qwen3:14b` asked three times with a prompt that lists common defect types, named the right cause for 31 (53%, 95% interval 41% to 66%), and 31 of its 70 findings were correct. Lines that all three samples reported were right more often. Each case undoes a real fix, which can be easier to spot than a defect written from scratch.
+Read [what the model scores on known defects](https://davmunrey.github.io/anti-slop-index/bench/) before you rely on it. On a [frozen holdout](../../evals/results/2026-12-14-holdout/#results) of 58 fixes it never saw, the default setup, `qwen3:14b` asked three times with a prompt that lists common defect types, named the right cause for 31 (53%, 95% interval 41% to 66%), and 31 of its 70 findings were correct. Lines that all three samples reported were right more often. Each case undoes a real fix, which is easier to spot than a new defect. On a [second frozen set](../../evals/results/2026-12-15-introduced/#results) of 50 commits that brought a bug in, the same setup named the right cause for 8 (16%, 95% interval 8% to 29%), and 8 of its 128 findings were correct. It often pointed at the right lines but named another problem. Treat each finding as a lead to check, not a verdict.
 
 ## Run it on a pull request
 
@@ -57,10 +57,10 @@ Automatic reviews of pull requests always run on a GitHub runner, because a `pul
 
 Each finding gives the file and line, a severity, the claim, the quoted code and one check to try. The comment keeps open at most five findings: lines that two or more samples reported, with a concrete check, outside test files. The rest are folded below as less certain, one click away.
 
-| Findings | 59 development fixes | 58-fix holdout, read after it was scored |
-| --- | --- | --- |
-| All | 43 bugs found, 41% of 105 findings correct | 31 found, 44% of 70 correct |
-| Open in the comment | 38 found, 60% of 63 correct | 28 found, 55% of 51 correct |
+| Findings | 59 development fixes | 58-fix holdout, read after it was scored | 50 introduced bugs, rule fixed before the run |
+| --- | --- | --- | --- |
+| All | 43 bugs found, 41% of 105 findings correct | 31 found, 44% of 70 correct | 8 found, 6% of 128 correct |
+| Open in the comment | 38 found, 60% of 63 correct | 28 found, 55% of 51 correct | 5 found, 7% of 67 correct |
 
 A line that one of three samples reported named a known bug 6 times in 41 on the development fixes, and none of the 10 findings across three models whose check was generic, such as "Verify that ...", did. On five pull requests to this repository, the comments listed 36 findings, none of them a defect that needed a fix. The rule would have kept 5 of them open. A finding that more than one sample reported says how many. The comment shows only findings on lines the pull request changes. It counts the findings dropped because their quote does not occur in the change or they exceed a limit, the findings on unchanged lines, the hunks the model never saw or never answered, and the requests that gave no usable answer. Text from the model cannot mention people, link issues, add web links or use HTML in the comment. Its quotes appear as code.
 

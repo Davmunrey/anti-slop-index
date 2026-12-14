@@ -2,6 +2,10 @@
 
 Changes a reader of the index or a user of the skills would notice. Dates are year, month, day.
 
+## Unreleased
+
+- [Score the free model review once](evals/results/2026-12-15-introduced/#results) on 50 commits that introduced a bug. It named the right cause for 8, against 31 of 58 on the holdout of undone fixes. The README, the landing page and the scores page now show both.
+
 ## 0.16.0 (2026-12-14)
 
 - [Add the free model review](examples/pr-review/model-review.md#add-it-to-your-repository) to any repository with one workflow file. It runs `qwen3:14b` on the GitHub runner with no key, and on a [frozen holdout](evals/results/2026-12-14-holdout/#results) of 58 fixes it named the right cause for 31.
