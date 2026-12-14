@@ -35,10 +35,10 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           set -euo pipefail
-          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.15.0 console --help | grep -q 'start'
-          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.15.0 code cases --id discount-example | grep -q 'LOGIC001'
-          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.15.0 code advisories --json | grep -q 'preview'
-          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.15.0 code graph --help | grep -q -- '--dependents'
-          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.15.0 code generate-tests --help | grep -q -- '--contracts'
-          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.15.0 code generate-tests --help | grep -q -- '--project-imports'
-          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.15.0 code repair --help | grep -q -- '--apply'
+          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.16.0 console --help | grep -q 'start'
+          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.16.0 code cases --id discount-example | grep -q 'LOGIC001'
+          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.16.0 code advisories --json | grep -q 'preview'
+          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.16.0 code graph --help | grep -q -- '--dependents'
+          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.16.0 code generate-tests --help | grep -q -- '--contracts'
+          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.16.0 code generate-tests --help | grep -q -- '--project-imports'
+          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#v0.16.0 code repair --help | grep -q -- '--apply'
