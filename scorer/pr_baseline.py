@@ -65,24 +65,31 @@ def _rest(get, sha):
 
 
 def _read(get, read_many, sizes, deadline):
-    """Accept only exact text blobs. Each missing batch entry gets one individual request."""
-    found = {}
+    """Accept only exact text blobs. Each missing batch entry gets one individual request.
+
+    Return the blobs found and the ids that were not read because the deadline had passed.
+    """
+    found, late = {}, set()
     ids = sorted(sizes)
     for start in range(0, len(ids), BATCH_SIZE):
-        if _expired(deadline):
-            break
         group = ids[start:start + BATCH_SIZE]
+        if _expired(deadline):
+            late.update(ids[start:])
+            break
         try:
             batch = read_many(group) if read_many else {}
         except _ERRORS:
             batch = {}
         for sha in group:
             data = batch.get(sha) if isinstance(batch, dict) else None
-            if not pr_tree._matches(data, sha, sizes[sha]) and not _expired(deadline):
+            if not pr_tree._matches(data, sha, sizes[sha]):
+                if _expired(deadline):
+                    late.add(sha)
+                    continue
                 data = _rest(get, sha)
             if pr_tree._matches(data, sha, sizes[sha]):
                 found[sha] = data
-    return found
+    return found, late
 
 
 def _base_findings(name, data):
@@ -112,28 +119,51 @@ def match(claims, found):
     return marked
 
 
-def mark(get, read_many, commit, pending, deadline=None, tree=None):
-    """Label findings that the base version proves were already there. Return how many."""
+def compare(get, read_many, commit, pending, deadline=None, tree=None):
+    """Label findings that the base version proves were already there.
+
+    Return how many were marked, and a Counter of files that could not be compared, by reason:
+    time, read, limit or check. Those files keep blocking on their findings outside the edits.
+    """
+    unproven = Counter()
     if not pending:
-        return 0
+        return 0, unproven
     if tree is None:
         if _expired(deadline):
-            return 0
+            unproven["time"] = len(pending)
+            return 0, unproven
         try:
             tree = pr_tree.read_tree(get, commit)
         except _ERRORS:
-            return 0
+            unproven["read"] = len(pending)
+            return 0, unproven
     selected = []
     budget = MAX_BYTES
+    unproven["limit"] = max(0, len(pending) - MAX_FILES)
     for name, path, claims in pending[:MAX_FILES]:
         pair = tree.get(path)
-        if pair is not None and pair[1] <= min(verify.LIMIT, budget):
+        if pair is None:
+            unproven["read"] += 1
+        elif pair[1] <= min(verify.LIMIT, budget):
             budget -= pair[1]
             selected.append((name, pair, claims))
-    blobs = _read(get, read_many, dict(pair for _, pair, _ in selected), deadline)
+        else:
+            unproven["limit"] += 1
+    blobs, late = _read(get, read_many, dict(pair for _, pair, _ in selected), deadline)
     marked = 0
     for name, (sha, _), claims in selected:
-        found = _base_findings(name, blobs[sha]) if sha in blobs else None
-        if found is not None:
+        if sha not in blobs:
+            # Judge by when the read stopped, not by the clock now: a later base check can take a while.
+            unproven["time" if sha in late else "read"] += 1
+            continue
+        found = _base_findings(name, blobs[sha])
+        if found is None:
+            unproven["check"] += 1
+        else:
             marked += match(claims, found)
-    return marked
+    return marked, +unproven
+
+
+def mark(get, read_many, commit, pending, deadline=None, tree=None):
+    """Label findings that the base version proves were already there. Return how many."""
+    return compare(get, read_many, commit, pending, deadline, tree)[0]

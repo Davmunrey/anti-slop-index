@@ -295,7 +295,9 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
                                 on_snapshots=importers if roots or renamed else None)
         _scope_context(files, patches)
         # Only findings from the per-file check can match. Late cross-file findings keep blocking.
-        pr_baseline.mark(get, read_many, base, pending, deadline, trees.get("base"))
+        _, unproven = pr_baseline.compare(get, read_many, base, pending, deadline, trees.get("base"))
+        if unproven:
+            result["baseline"] = {"unproven": dict(unproven)}
     else:
         calls.finish(files)
     final = get(path)
