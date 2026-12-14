@@ -49,7 +49,7 @@ The report will give two figures, fixed before the run:
 
 [Run 49260664599](https://github.com/Davmunrey/anti-slop-index/actions/runs/49260664599) scored the setup above once, on 14 December 2026, on free GitHub runners. Two of 156 requests failed and 16 answers were malformed. Both count as no findings for their sample, the rule the [holdout](../2026-12-14-holdout/#what-we-will-report) fixed in advance, and the set was not run again. A failed request belongs to one case, so at most two cases could have changed. Shard 7 shows as failed because its runner lost contact after it had uploaded a complete result.
 
-A separate agent read every claim within three lines of a labelled line, 55 from the model and 2 from the scanner, next to the cause and the diff of the fix. The [outputs and labels](results/) are in this folder.
+A separate agent read every claim within three lines of a labelled line, 55 from the model and 2 from the scanner, next to the cause and the diff of the fix. A second agent labelled the same 57 claims without seeing the first labels. They agreed on 56 of 57 (Cohen's kappa 0.94), and the two sets of labels give the same recall on every row below. Under strict labels they differed on the one claim that the first agent accepted, so strict recall is 1 of 50 with the first labels and 0 with the second. The tables use the first labels. The [outputs and both sets of labels](results/) are in this folder.
 
 | Reviewer | With the right cause | Strict | Findings | Precision | Strict precision |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -78,6 +78,6 @@ The model looked in the right place more often than it named the cause. 33 of th
 
 The second figure fixed before the run keeps the findings that the comment shows open. On this set the rule keeps exactly the 67 findings with two or more votes. None had a generic check, none was in a test file, and no pull request had more than five. They named the right cause for 5 of 50 (10%, interval 4% to 21%), and 5 of the 67 were correct.
 
-Strict labels accept a claim only when its whole account of the cause is right. Under them the review found 1 of 50. The scanner made four findings, and none named the known cause.
+Strict labels accept a claim only when its whole account of the cause is right. Under them the review found 1 of 50, or none with the second labels. The scanner made four findings, and none named the known cause.
 
 This set is now spent for this setup. Quote both figures: the holdout for a pull request that undoes a fix, this set for one that brings a bug in. A setup tuned for this task needs development cases of the same kind and a new frozen set to score it.
