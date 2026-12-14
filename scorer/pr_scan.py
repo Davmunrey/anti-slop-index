@@ -8,7 +8,7 @@ from io import StringIO
 import re
 import time
 
-from . import change_explain, impact, verify
+from . import change_explain, impact, pr_baseline, verify
 
 _SHA = re.compile(r"[0-9a-f]{40}")
 _HUNK = re.compile(r"@@ -([0-9]{1,9})(?:,([0-9]{1,9}))? \+([0-9]{1,9})(?:,([0-9]{1,9}))? @@(?: .*)?\r?")
@@ -60,7 +60,7 @@ def _decode_blob(blob, sha):
     return data
 
 
-def _review_blob(get, filename, sha, read_large, calls):
+def _review_blob(get, filename, sha, read_large, calls, keep):
     def unreadable():
         return verify.unavailable(filename, "Cannot read the complete source file.",
                                   "Retry the review or check this file locally.")
@@ -80,6 +80,7 @@ def _review_blob(get, filename, sha, read_large, calls):
         if isinstance(error, OverflowError):
             return verify.unavailable(filename, "File exceeds 2 MiB.", "Run the native checker directly on this file.")
         return unreadable()
+    keep(data)  # The caller may compare unchanged lines with the base.
     return verify.check_input(filename, data, calls)
 
 
@@ -226,9 +227,12 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
     removed = 0
     patches = {}
     renamed = set()
+    # Digests of unchanged lines with findings, never their text. See pr_baseline.
+    pending = []
     remaining = 2 * 1024 * 1024
     for entry, data in _changes(get, path, count, read_many, deadline):
         filename = entry["filename"]
+        held = [data] if data is not None else []
         if entry.get("status") == "removed":
             removed += 1
             report = dict(file=filename, tool="deletion", status="removed", findings=[])
@@ -239,7 +243,7 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
                 calls.select_added = partial(_added_lines, entry)
             try:
                 report = (verify.check_input(filename, data, calls) if data is not None else
-                          _review_blob(get, filename, entry.get("sha"), read_large, calls))
+                          _review_blob(get, filename, entry.get("sha"), read_large, calls, held.append))
             finally:
                 calls.select_added = None
         if base:
@@ -268,13 +272,19 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
             for issue in diagnostics:
                 issue["scope"] = "unknown" if lines is None else (
                     "changed" if issue["line"] in lines else "context")
+        if base and held:
+            claim = pr_baseline.candidates(entry, held[0], report["findings"])
+            if claim:
+                pending.append(claim)
 
     result = {"sha": sha, "files": files, "removed": removed, "unscanned": count - len(files)}
     if base:
         from .pr_context import run
         roots = {item["file"] for item in files if item["file"].endswith(impact.MODULES)}
+        trees = {}
 
         def importers(old, new, read, reserved):
+            trees["base"] = old
             names = roots | (renamed - new.keys())
             graph = impact.review(old, new, names, read, result["unscanned"], reserved)
             if graph is not None:
@@ -284,6 +294,8 @@ def scan(get, number, read_large=None, read_many=None, deadline=None, expected=N
         result["context"] = run(get, read_many, sha, base, deadline, files, calls,
                                 on_snapshots=importers if roots or renamed else None)
         _scope_context(files, patches)
+        # Only findings from the per-file check can match. Late cross-file findings keep blocking.
+        pr_baseline.mark(get, read_many, base, pending, deadline, trees.get("base"))
     else:
         calls.finish(files)
     final = get(path)

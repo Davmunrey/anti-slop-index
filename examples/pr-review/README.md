@@ -38,7 +38,11 @@ These are three fixed questions. They use the static report and never send your 
 
 Each finding links to its file and line at the reviewed commit. It includes a column, rule, explanation and suggested change. A missing tool or unreadable file gets a reason and a next step. A new review replaces the earlier comment. If the head commit changes before publication, the publisher discards the obsolete report.
 
-Findings on changed lines appear first. The review groups findings elsewhere in the file separately. If the patch is missing or incomplete, affected findings stay visible in a separate group. A changed line can still contain an older problem.
+Findings on changed lines appear first. The review groups findings elsewhere in the file separately. If the patch is missing or incomplete, affected findings stay visible in a separate group. A changed line can still contain an older problem, and it still blocks the check.
+
+A finding on an unchanged line of a modified or renamed file blocks unless the reviewer proves it is older. The reviewer reads the base version of the file and runs the same checks on it. It looks for the same rule on a line with the same text, ignoring spaces at either end. Each finding in the base can account for one finding in the pull request. Proven findings move to **Found before this pull request · does not block**, and **Why this result** counts them. If the base file is missing, large or binary, or its check is incomplete, the finding keeps blocking. Findings from checks across files, such as calls and examples, also keep blocking.
+
+An edit can make an older line riskier without changing it. For example, a new argument can reach an existing subprocess call. That older finding stays in the comment but no longer blocks, so read the group before you merge.
 
 Expand **File coverage** to see the first 40 paths. The comment shows up to 12 findings and highlights up to four incomplete files. The Actions summary lists the returned paths, followed by linked locations, rules and fixes beyond the preview. It warns if details reach the summary size limit. Use `slop-code verify -- PATH...` locally for the per-file reports.
 

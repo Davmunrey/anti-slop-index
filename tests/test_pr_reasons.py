@@ -107,6 +107,17 @@ class ReviewReasons(unittest.TestCase):
             self.assertIn("15 outside the edited lines", text)
             self.assertIn("could not place 1", text)
 
+    def test_findings_proven_in_the_base_are_listed_without_blocking(self):
+        old = dict(issue("context"), preexisting=True)
+        for text in self.outputs(report(checked(old)), False):
+            self.assertIn("1 finding on an unchanged line was already in the base version", text)
+            self.assertIn("Found before this pull request", text)
+            self.assertIn("NameError", text)
+            self.assertNotIn("found no issues", text)
+        for text in self.outputs(report(checked(old, issue("changed"))), True):
+            self.assertIn("Findings require review (1 on edited lines).", text)
+            self.assertIn("already in the base version", text)
+
     def test_explanation_does_not_hide_unavailable_checks_or_turn_advice_into_errors(self):
         for data in (report(), report(checked(), unscanned=1), report(checked(), context={"error": "Stopped."}),
                      report(verify.unavailable("price.py", "Unreadable.", "Check locally."))):
