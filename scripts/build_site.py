@@ -549,7 +549,7 @@ def build() -> str:
     proof = (f'On a frozen holdout of {top["defects"]} real bug fixes it never saw, the free model review named '
              f'the right cause for {top["detected"]} ({round(top["recall"] * 100)}%, interval {low}% to {high}%) '
              f'on a free GitHub runner. {round(top["precision"] * 100)}% of its findings were correct. '
-             f'On {new["defects"]} commits that brought a bug in, a harder task, it named the right cause for '
+             f'On {new["defects"]} commits that brought a bug in, a task that looks harder, it named the right cause for '
              f'{new["detected"]} ({round(new["recall"] * 100)}%, interval {new_low}% to {new_high}%), and '
              f'{round(new["precision"] * 100)}% of its findings were correct. '
              'Every output, label and miss is public.')

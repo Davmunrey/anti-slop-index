@@ -84,7 +84,7 @@ class BenchPage(unittest.TestCase):
         top, new = bench_page.headline(), bench_page.introduced()
         self.assertEqual(new["set"], "introduced")
         self.assertEqual(new["reviewer"], top["reviewer"])
-        self.assertIn(f'brought a bug in, a harder task, it named the right cause for {new["report"]["detected"]} ',
+        self.assertIn(f'brought a bug in, a task that looks harder, it named the right cause for {new["report"]["detected"]} ',
                       page)
         data = json.loads(json.dumps(DATA))
         without = [e for e in data["entries"] if not (e["set"] == "introduced" and e["reviewer"] == top["reviewer"])]
