@@ -3,14 +3,28 @@ name: Free model review
 # Experimental. Ask an open-weight model on the runner for defects in a pull request.
 # The model runs on this runner, so no secret or paid service is involved. Each posted finding
 # quotes code that exists in the change. The scan reads the pull request through the API as data
-# and runs the code already merged on the default branch, never the pull request's code.
-# It starts by itself when a pull request from this repository is ready for review, and on each later push.
-# Drafts do not start it. Anyone can still ask with /anti-slop model, which also covers forks.
+# and runs the scorer at a pinned, reviewed commit of Davmunrey/anti-slop-index, never the code of
+# the pull request or of a repository that calls this workflow.
+# It starts by itself when a pull request from the same repository is ready for review, and on each later push.
+# Drafts do not start it. The author of a pull request or a collaborator can ask with /anti-slop model,
+# which also covers forks. Other repositories call it with `uses:` and the workflow_call trigger.
 on:
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
   issue_comment:
     types: [created]
+  workflow_call:
+    inputs:
+      pull_number:
+        description: Open pull request number, for a caller started by hand
+        required: false
+        default: ''
+        type: string
+      model:
+        description: Ollama model tag. Empty uses ANTI_SLOP_MODEL, then qwen3:14b
+        required: false
+        default: ''
+        type: string
   workflow_dispatch:
     inputs:
       pull_number:
@@ -59,10 +73,12 @@ jobs:
       - name: Start the clock
         # Requests start no later than 70 minutes into the job, so the last one can finish before the 90-minute limit.
         run: echo "MODEL_DEADLINE=$(( $(date +%s) + 70 * 60 ))" >> "$GITHUB_ENV"
+      # Always use the audited scorer, the same commit as the static review. Never check out a caller,
+      # a pull request or a fork.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # A pull request event would check out the pull request. Always run the reviewed default branch.
-          ref: ${{ github.event.repository.default_branch }}
+          repository: Davmunrey/anti-slop-index
+          ref: ba0549ef9917043feee7fbb61abe0dfc195db70f
           persist-credentials: false
           sparse-checkout: scorer
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -117,10 +133,12 @@ jobs:
       group: anti-slop-model-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number || inputs.pull_number }}
       cancel-in-progress: false
     steps:
+      # Always use the audited scorer, the same commit as the static review. Never check out a caller,
+      # a pull request or a fork.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # A pull request event would check out the pull request. Always run the reviewed default branch.
-          ref: ${{ github.event.repository.default_branch }}
+          repository: Davmunrey/anti-slop-index
+          ref: ba0549ef9917043feee7fbb61abe0dfc195db70f
           persist-credentials: false
           sparse-checkout: scorer
       - name: Create or update the model comment for the reviewed commit
