@@ -1,0 +1,623 @@
+{
+ "defects": [
+  {
+   "id": "fastify/fastify@c38830f1c658:lib/server.js",
+   "case": "fastify/fastify@c38830f1c658",
+   "file": "lib/server.js",
+   "lines": [
+    364
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "fastify/fastify@a94dc370a089:fastify.js",
+   "case": "fastify/fastify@a94dc370a089",
+   "file": "fastify.js",
+   "lines": [
+    950,
+    952
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "fastify/fastify@6de5abedb244:fastify.js",
+   "case": "fastify/fastify@6de5abedb244",
+   "file": "fastify.js",
+   "lines": [
+    716
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "fastify/fastify@7e0c8febb2a1:lib/route.js",
+   "case": "fastify/fastify@7e0c8febb2a1",
+   "file": "lib/route.js",
+   "lines": [
+    252
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "fastify/fastify@728056175a3a:lib/validation.js",
+   "case": "fastify/fastify@728056175a3a",
+   "file": "lib/validation.js",
+   "lines": [
+    300,
+    301
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "fastify/fastify@2a64ae1627d7:lib/decorate.js",
+   "case": "fastify/fastify@2a64ae1627d7",
+   "file": "lib/decorate.js",
+   "lines": [
+    41,
+    42,
+    45
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "fastify/fastify@37df44a42181:lib/content-type-parser.js",
+   "case": "fastify/fastify@37df44a42181",
+   "file": "lib/content-type-parser.js",
+   "lines": [
+    225,
+    320
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "honojs/hono@a325a4916068:src/utils/body.ts",
+   "case": "honojs/hono@a325a4916068",
+   "file": "src/utils/body.ts",
+   "lines": [
+    232
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "honojs/hono@79f23af6080a:src/helper/streaming/sse.ts",
+   "case": "honojs/hono@79f23af6080a",
+   "file": "src/helper/streaming/sse.ts",
+   "lines": [
+    27,
+    29
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "honojs/hono@a4b4e9344f54:src/jsx/base.ts",
+   "case": "honojs/hono@a4b4e9344f54",
+   "file": "src/jsx/base.ts",
+   "lines": [
+    237
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "honojs/hono@979ebdfd7a62:src/utils/mime.ts",
+   "case": "honojs/hono@979ebdfd7a62",
+   "file": "src/utils/mime.ts",
+   "lines": [
+    15
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "honojs/hono@dd30c11ee00d:src/middleware/basic-auth/index.ts",
+   "case": "honojs/hono@dd30c11ee00d",
+   "file": "src/middleware/basic-auth/index.ts",
+   "lines": [
+    104,
+    106
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "honojs/hono@c59d3ddad4dc:src/utils/jwt/jwt.ts",
+   "case": "honojs/hono@c59d3ddad4dc",
+   "file": "src/utils/jwt/jwt.ts",
+   "lines": [
+    192,
+    193,
+    194,
+    200
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "honojs/hono@7d3fc31045e9:src/client/utils.ts",
+   "case": "honojs/hono@7d3fc31045e9",
+   "file": "src/client/utils.ts",
+   "lines": [
+    12,
+    13,
+    15
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "colinhacks/zod@d40c32991043:packages/zod/src/v4/core/memoizer.ts",
+   "case": "colinhacks/zod@d40c32991043",
+   "file": "packages/zod/src/v4/core/memoizer.ts",
+   "lines": [
+    426,
+    427
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "colinhacks/zod@41e286c2a123:packages/zod/src/v4/core/memoizer.ts",
+   "case": "colinhacks/zod@41e286c2a123",
+   "file": "packages/zod/src/v4/core/memoizer.ts",
+   "lines": [
+    49,
+    51
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "colinhacks/zod@00f532f1c59f:packages/zod/src/v4/classic/from-json-schema.ts",
+   "case": "colinhacks/zod@00f532f1c59f",
+   "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+   "lines": [
+    137,
+    144,
+    146,
+    147,
+    148,
+    151,
+    152
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "colinhacks/zod@fef16cba0cf6:packages/zod/src/v4/core/json-schema-processors.ts",
+   "case": "colinhacks/zod@fef16cba0cf6",
+   "file": "packages/zod/src/v4/core/json-schema-processors.ts",
+   "lines": [
+    71,
+    95,
+    96,
+    111
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "colinhacks/zod@b539e16671e0:packages/zod/src/v4/core/json-schema-processors.ts",
+   "case": "colinhacks/zod@b539e16671e0",
+   "file": "packages/zod/src/v4/core/json-schema-processors.ts",
+   "lines": [
+    524,
+    535,
+    550,
+    559,
+    560,
+    564,
+    569,
+    570,
+    571,
+    573
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "colinhacks/zod@6fd0477452e8:packages/zod/src/v4/core/util.ts",
+   "case": "colinhacks/zod@6fd0477452e8",
+   "file": "packages/zod/src/v4/core/util.ts",
+   "lines": [
+    348
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "colinhacks/zod@ab1e132c0a5d:packages/zod/src/v4/core/schemas.ts",
+   "case": "colinhacks/zod@ab1e132c0a5d",
+   "file": "packages/zod/src/v4/core/schemas.ts",
+   "lines": [
+    283,
+    284,
+    285,
+    286
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "axios/axios@4ee8d46fc463:lib/helpers/trackStream.js",
+   "case": "axios/axios@4ee8d46fc463",
+   "file": "lib/helpers/trackStream.js",
+   "lines": [
+    75,
+    76
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "axios/axios@b628e2fcc3d2:lib/core/AxiosHeaders.js",
+   "case": "axios/axios@b628e2fcc3d2",
+   "file": "lib/core/AxiosHeaders.js",
+   "lines": [
+    467,
+    468
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "axios/axios@4417c7e2e485:lib/core/dispatchRequest.js",
+   "case": "axios/axios@4417c7e2e485",
+   "file": "lib/core/dispatchRequest.js",
+   "lines": [
+    39,
+    40,
+    69,
+    75,
+    97
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "axios/axios@8d415e6af9cd:lib/core/AxiosHeaders.js",
+   "case": "axios/axios@8d415e6af9cd",
+   "file": "lib/core/AxiosHeaders.js",
+   "lines": [
+    168
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "axios/axios@b16dd7787807:lib/adapters/xhr.js",
+   "case": "axios/axios@b16dd7787807",
+   "file": "lib/adapters/xhr.js",
+   "lines": [
+    48,
+    49
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "axios/axios@43968f294eaf:lib/helpers/Http2Sessions.js",
+   "case": "axios/axios@43968f294eaf",
+   "file": "lib/helpers/Http2Sessions.js",
+   "lines": [
+    96,
+    109
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "axios/axios@ac90a5f24ddb:lib/adapters/http.js",
+   "case": "axios/axios@ac90a5f24ddb",
+   "file": "lib/adapters/http.js",
+   "lines": [
+    249,
+    250,
+    251,
+    252,
+    254,
+    255,
+    256
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "Textualize/rich@0752ff047295:rich/cells.py",
+   "case": "Textualize/rich@0752ff047295",
+   "file": "rich/cells.py",
+   "lines": [
+    57,
+    138,
+    140,
+    143
+   ],
+   "language": "python"
+  },
+  {
+   "id": "Textualize/rich@f2a1c3b8a8f7:rich/cells.py",
+   "case": "Textualize/rich@f2a1c3b8a8f7",
+   "file": "rich/cells.py",
+   "lines": [
+    60
+   ],
+   "language": "python"
+  },
+  {
+   "id": "Textualize/rich@abd5a2afc41f:rich/prompt.py",
+   "case": "Textualize/rich@abd5a2afc41f",
+   "file": "rich/prompt.py",
+   "lines": [
+    265
+   ],
+   "language": "python"
+  },
+  {
+   "id": "Textualize/rich@12eeb42c96a7:rich/_inspect.py",
+   "case": "Textualize/rich@12eeb42c96a7",
+   "file": "rich/_inspect.py",
+   "lines": [
+    103,
+    105
+   ],
+   "language": "python"
+  },
+  {
+   "id": "Textualize/rich@9e18b96652f3:rich/table.py",
+   "case": "Textualize/rich@9e18b96652f3",
+   "file": "rich/table.py",
+   "lines": [
+    703,
+    704
+   ],
+   "language": "python"
+  },
+  {
+   "id": "python-attrs/attrs@c9efbf15a44d:src/attrs/__init__.py",
+   "case": "python-attrs/attrs@c9efbf15a44d",
+   "file": "src/attrs/__init__.py",
+   "lines": [
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46
+   ],
+   "language": "python"
+  },
+  {
+   "id": "python-attrs/attrs@97f8d175656b:src/attr/_make.py",
+   "case": "python-attrs/attrs@97f8d175656b",
+   "file": "src/attr/_make.py",
+   "lines": [
+    299,
+    300
+   ],
+   "language": "python"
+  },
+  {
+   "id": "python-attrs/attrs@af9c510912ce:src/attr/validators.py",
+   "case": "python-attrs/attrs@af9c510912ce",
+   "file": "src/attr/validators.py",
+   "lines": [
+    83,
+    87
+   ],
+   "language": "python"
+  },
+  {
+   "id": "python-attrs/attrs@ce89f5d11feb:src/attr/exceptions.py",
+   "case": "python-attrs/attrs@ce89f5d11feb",
+   "file": "src/attr/exceptions.py",
+   "lines": [
+    19,
+    20
+   ],
+   "language": "python"
+  },
+  {
+   "id": "marshmallow-code/marshmallow@b4bdecd4749e:src/marshmallow/fields.py",
+   "case": "marshmallow-code/marshmallow@b4bdecd4749e",
+   "file": "src/marshmallow/fields.py",
+   "lines": [
+    1564,
+    1565,
+    1568
+   ],
+   "language": "python"
+  },
+  {
+   "id": "marshmallow-code/marshmallow@5761beab3985:src/marshmallow/fields.py",
+   "case": "marshmallow-code/marshmallow@5761beab3985",
+   "file": "src/marshmallow/fields.py",
+   "lines": [
+    713
+   ],
+   "language": "python"
+  },
+  {
+   "id": "marshmallow-code/marshmallow@902f99c4151d:src/marshmallow/validate.py",
+   "case": "marshmallow-code/marshmallow@902f99c4151d",
+   "file": "src/marshmallow/validate.py",
+   "lines": [
+    160
+   ],
+   "language": "python"
+  },
+  {
+   "id": "marshmallow-code/marshmallow@f07eadc87dfa:src/marshmallow/validate.py",
+   "case": "marshmallow-code/marshmallow@f07eadc87dfa",
+   "file": "src/marshmallow/validate.py",
+   "lines": [
+    264,
+    265,
+    295,
+    296,
+    297,
+    298,
+    299,
+    300,
+    301
+   ],
+   "language": "python"
+  },
+  {
+   "id": "marshmallow-code/marshmallow@024b5d09e9f0:src/marshmallow/fields.py",
+   "case": "marshmallow-code/marshmallow@024b5d09e9f0",
+   "file": "src/marshmallow/fields.py",
+   "lines": [
+    1950,
+    1951
+   ],
+   "language": "python"
+  },
+  {
+   "id": "marshmallow-code/marshmallow@252090c7c707:src/marshmallow/schema.py",
+   "case": "marshmallow-code/marshmallow@252090c7c707",
+   "file": "src/marshmallow/schema.py",
+   "lines": [
+    657
+   ],
+   "language": "python"
+  },
+  {
+   "id": "marshmallow-code/marshmallow@65374df0c31c:src/marshmallow/validate.py",
+   "case": "marshmallow-code/marshmallow@65374df0c31c",
+   "file": "src/marshmallow/validate.py",
+   "lines": [
+    629,
+    631
+   ],
+   "language": "python"
+  },
+  {
+   "id": "pydantic/pydantic@fa156283c7b3:pydantic/_internal/_repr.py",
+   "case": "pydantic/pydantic@fa156283c7b3",
+   "file": "pydantic/_internal/_repr.py",
+   "lines": [
+    114
+   ],
+   "language": "python"
+  },
+  {
+   "id": "pydantic/pydantic@fe5b5ce5581f:pydantic/_internal/_signature.py",
+   "case": "pydantic/pydantic@fe5b5ce5581f",
+   "file": "pydantic/_internal/_signature.py",
+   "lines": [
+    161
+   ],
+   "language": "python"
+  },
+  {
+   "id": "pydantic/pydantic@9fcca16fa794:pydantic/json_schema.py",
+   "case": "pydantic/pydantic@9fcca16fa794",
+   "file": "pydantic/json_schema.py",
+   "lines": [
+    736,
+    739,
+    740
+   ],
+   "language": "python"
+  },
+  {
+   "id": "pydantic/pydantic@dabcc6461daf:pydantic/json_schema.py",
+   "case": "pydantic/pydantic@dabcc6461daf",
+   "file": "pydantic/json_schema.py",
+   "lines": [
+    2908,
+    2951,
+    2966
+   ],
+   "language": "python"
+  },
+  {
+   "id": "pydantic/pydantic@a813d406d144:pydantic/json_schema.py",
+   "case": "pydantic/pydantic@a813d406d144",
+   "file": "pydantic/json_schema.py",
+   "lines": [
+    2049,
+    2061,
+    2090,
+    2094,
+    2095,
+    2184
+   ],
+   "language": "python"
+  },
+  {
+   "id": "pydantic/pydantic@e22d85f0af6d:pydantic/types.py",
+   "case": "pydantic/pydantic@e22d85f0af6d",
+   "file": "pydantic/types.py",
+   "lines": [
+    2065
+   ],
+   "language": "python"
+  },
+  {
+   "id": "pydantic/pydantic@577e542aa361:pydantic/_internal/_mock_val_ser.py",
+   "case": "pydantic/pydantic@577e542aa361",
+   "file": "pydantic/_internal/_mock_val_ser.py",
+   "lines": [
+    97,
+    98
+   ],
+   "language": "python"
+  },
+  {
+   "id": "urllib3/urllib3@fdbc9b7007b6:src/urllib3/response.py",
+   "case": "urllib3/urllib3@fdbc9b7007b6",
+   "file": "src/urllib3/response.py",
+   "lines": [
+    202,
+    210,
+    211,
+    212
+   ],
+   "language": "python"
+  },
+  {
+   "id": "urllib3/urllib3@2aa7e9c35234:src/urllib3/_collections.py",
+   "case": "urllib3/urllib3@2aa7e9c35234",
+   "file": "src/urllib3/_collections.py",
+   "lines": [
+    96,
+    97
+   ],
+   "language": "python"
+  },
+  {
+   "id": "urllib3/urllib3@a164d79c8cf7:src/urllib3/http2/probe.py",
+   "case": "urllib3/urllib3@a164d79c8cf7",
+   "file": "src/urllib3/http2/probe.py",
+   "lines": [
+    47,
+    49
+   ],
+   "language": "python"
+  },
+  {
+   "id": "urllib3/urllib3@cd770b059b54:src/urllib3/response.py",
+   "case": "urllib3/urllib3@cd770b059b54",
+   "file": "src/urllib3/response.py",
+   "lines": [
+    1360,
+    1471
+   ],
+   "language": "python"
+  },
+  {
+   "id": "urllib3/urllib3@0716e3153434:src/urllib3/contrib/pyopenssl.py",
+   "case": "urllib3/urllib3@0716e3153434",
+   "file": "src/urllib3/contrib/pyopenssl.py",
+   "lines": [
+    515
+   ],
+   "language": "python"
+  },
+  {
+   "id": "urllib3/urllib3@9f1b31d7daab:src/urllib3/connectionpool.py",
+   "case": "urllib3/urllib3@9f1b31d7daab",
+   "file": "src/urllib3/connectionpool.py",
+   "lines": [
+    762,
+    766
+   ],
+   "language": "python"
+  },
+  {
+   "id": "urllib3/urllib3@2bdcc44d1e16:src/urllib3/response.py",
+   "case": "urllib3/urllib3@2bdcc44d1e16",
+   "file": "src/urllib3/response.py",
+   "lines": [
+    801,
+    804,
+    805,
+    807,
+    1094
+   ],
+   "language": "python"
+  }
+ ]
+}

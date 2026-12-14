@@ -21,6 +21,8 @@ Where it stands on 14 December 2026: on the 59 development pull requests that un
 
 The same review sent exactly as the pull request workflow sends it, 3 lines of context and up to 16 hunks in a request, named the right cause for 43 of 59 (34 strict). Lines that two or more of three samples report were right 59% of the time, against 41% for all findings, so the review lists them first ([study](evals/results/2026-12-13-free-model/#the-pull-request-review-exactly-as-it-runs)).
 
+On the [frozen holdout](evals/results/2026-12-14-holdout/#results) of 58 fresh fixes, scored once, the same setup named the right cause for 31 (53%, interval 41% to 66%; 24 under strict labels), with 31 of 70 findings correct. Python reached 17 of 30 although the setup was tuned on JavaScript and TypeScript. This is the number to quote. The holdout is now spent for this setup.
+
 Decisions the owner made on 14 December 2026:
 
 - The review check will block only findings that a pull request introduces. Older findings stay in the comment but do not block. The change is in its own pull request with tests.
@@ -30,7 +32,7 @@ Decisions the owner made on 14 December 2026:
 
 Next tasks, in order:
 
-1. The frozen [holdout](evals/results/2026-12-14-holdout/) of 58 fixes from nine new projects is being scored once by the session that froze it. Do not start a second run on it, and do not read its cases if you tune the reviewer.
+1. Raise strict precision on the next frozen set without losing recall: the holdout reached 53% recall but 34% strict precision, against a target of 65%. Tune only on the development pairs and the spent holdout.
 2. Build a second frozen set from the pull requests that introduced each defect, not from undoing the fix. Use projects not in `evals/results`, find the introducing commit from the history of the fixed lines, freeze the manifest and its digest first, and let someone who does not tune the reviewer collect it. Do not run code from those projects.
 3. Add Go, Rust and Java fixes to that second set, with the same rules, so scores can be reported by language.
 4. Prepare the public sets from [Qodo](https://qodo.ai/ai-code-review-benchmark/) and [Augment](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results). Read their licenses before copying anything, then convert them to the `slop-code bench` truth format.

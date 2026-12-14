@@ -39,6 +39,30 @@ The main figures are recall with the right cause and strict precision, with 95% 
 
 If a request to the model fails or times out, the report marks the run incomplete. We will not run the holdout again to replace it. A failed request counts as no findings for its sample, and we will report how many failed. On the 59 development fixes with this setup, one request of 177 passed the 15-minute limit for a local model.
 
+## Results
+
+[Run 49216294228](https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228) scored the setup above once, on 14 December 2026, on free GitHub runners. No request failed. We read every claim that matched a labelled line, and every replacement match that appeared once a wrong one was rejected, next to the known cause. The [outputs and labels](results/) are in this folder.
+
+| Reviewer | With the right cause | Strict | Findings | Precision | Strict precision |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `qwen3:14b`, every grounded finding | 31 of 58 | 24 of 58 | 70 | 44% | 34% |
+| Lines that two or more samples agree on | 28 of 58 | 22 of 58 | 51 | 55% | 43% |
+| Lines that all three samples agree on | 23 of 58 | 16 of 58 | 37 | 62% | 43% |
+| Static scanner | 1 of 58 | 1 of 58 | 9 | 11% | 11% |
+
+```sh
+d=evals/results/2026-12-14-holdout/results
+slop-code bench $d/truth.json $d/qwen3-14b.json $d/qwen3-14b-votes-2.json $d/qwen3-14b-votes-3.json $d/scanner-diff.json --labels $d/labels.json --markdown
+```
+
+The free review named the right cause for 31 of 58, which is 53% recall with a 95% interval of 41% to 66%. It found 17 of 30 Python defects, 7 of 14 JavaScript defects and 7 of 14 TypeScript defects, although it was tuned on JavaScript and TypeScript alone. On the development pairs the same setup found 43 of 59, so tuning on those cases added about 20 points that did not carry over.
+
+The [target](../../../HANDOFF.md) was 50% recall at 65% strict precision. Recall reached it, but the lower end of the interval is 41%, and strict precision is 34%. About two in three findings point at something other than the known defect, and some of those may be real problems that no test caught. Lines that several samples agree on are right more often, which is why the review lists them first.
+
+The static scanner found one of the 58 defects with the right cause, a name in `__all__` that the module no longer defines.
+
+This set is now spent for this setup. A changed setup is scored on the next frozen set.
+
 ## Rules for this set
 
 - Score each setup on it once. A setup changed after a holdout run is scored on the next holdout.
