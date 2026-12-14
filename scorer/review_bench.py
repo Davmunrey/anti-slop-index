@@ -10,7 +10,9 @@ tolerance of a labelled line. Each finding can detect at most one defect.
 Recall is detected defects divided by known defects. Strict precision divides the
 findings that detect a defect, plus findings a maintainer labelled valid, by every
 finding in scope. Adjudicated precision leaves out unlabelled findings. A second
-finding on a defect that is already detected counts as wrong in both. Both are
+finding on a defect that is already detected counts as wrong in both. A finding
+labelled invalid detects nothing, even at the right line, so a wrong cause earns no
+credit. Both are
 reported, with Wilson 95% intervals, so a small sample is never read as a firm score.
 """
 import argparse
@@ -199,7 +201,8 @@ def _match(findings, defects, tolerance):
     by_file = defaultdict(list)
     for j, defect in enumerate(defects):
         by_file[defect["file"]].append(j)
-    edges = [[j for j in by_file.get(f["file"], ()) if f["line"] is not None and _hits(f, defects[j], tolerance)]
+    edges = [[j for j in by_file.get(f["file"], ())
+              if f["line"] is not None and not f.get("vetoed") and _hits(f, defects[j], tolerance)]
              for f in findings]
     owner = {}
     for start in range(len(findings)):
@@ -241,6 +244,8 @@ def score(defects, findings, labels=None, tolerance=DEFAULT_TOLERANCE, tool="too
     labels = labels or {}
     cases = {d["case"] for d in defects if d["case"] is not None}
     scoped = [f for f in findings if not cases or f["case"] is None or f["case"] in cases]
+    # A maintainer can reject a finding at the right line with the wrong cause. It then detects nothing.
+    scoped = [dict(f, vetoed=labels.get(f["key"]) == "invalid") for f in scoped]
     matched, edges = _match(scoped, defects, tolerance)
     detected = set(matched.values())
     valid = invalid = duplicates = 0
@@ -281,6 +286,8 @@ def score(defects, findings, labels=None, tolerance=DEFAULT_TOLERANCE, tool="too
         "precision_adjudicated": _ratio(good, good + invalid + duplicates), "f1": f1,
         "by_language": dict(sorted(languages.items())), "by_kind": dict(sorted(kinds.items())),
         "missed": [d["id"] for j, d in enumerate(defects) if j not in detected],
+        "matches": [{"key": scoped[i]["key"], "defect": defects[j]["id"], "line": scoped[i]["line"]}
+                    for i, j in sorted(matched.items())],
         "to_label": unmatched,
     }
 

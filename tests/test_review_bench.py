@@ -193,6 +193,16 @@ class ReviewFindings(unittest.TestCase):
         tool, _ = review_bench.load_findings({"tool": "x\n| fake | 100% |\x1b[31m", "findings": []}, "safe")
         self.assertEqual(tool, "safe")
 
+    def test_a_wrong_cause_at_the_right_line_detects_nothing(self):
+        defects = review_bench.load_truth(TRUTH)
+        rows = review_bench.load_findings({"findings": [finding("pr-3", "lib/date.js", 99, message="wrong cause"),
+                                                        finding("pr-1", "src/cart.ts", 10, message="right")]})[1]
+        first = review_bench.score(defects, rows)
+        self.assertEqual([m["defect"] for m in first["matches"]], ["d", "a"])
+        vetoed = review_bench.score(defects, rows, labels={first["matches"][0]["key"]: "invalid"})
+        self.assertEqual((vetoed["detected"], vetoed["labelled_invalid"], vetoed["precision"]), (1, 1, 0.5))
+        self.assertEqual(vetoed["missed"], ["b", "c", "d"])
+
     def test_duplicates_count_against_adjudicated_precision(self):
         defects = review_bench.load_truth(TRUTH)
         rows = [finding("pr-3", "lib/date.js", 99, message=str(n)) for n in range(10)]
