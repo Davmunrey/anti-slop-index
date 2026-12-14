@@ -273,3 +273,7 @@ white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;font-size:.83rem;li
 }
 .keep>span,.result span>span,.result code>span{position:relative;white-space:pre-wrap}
 #proof-writing :is(.keep,.result span)>span{white-space:nowrap}
+.scores{margin:1.5rem 0;padding:1.2rem 1.35rem;border:1px solid var(--fill);border-radius:14px;background:var(--bg-grouped)}
+.scores h2{font-size:1.27rem;letter-spacing:-.034em;margin:0 0 .35rem}
+.scores p{color:var(--label-2);font-size:.97rem;max-width:62rem;margin:0 0 .85rem}
+.scores .paths{align-items:center;gap:1.05rem}

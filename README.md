@@ -4,15 +4,18 @@
 [![Latest release](https://img.shields.io/github/v/release/Davmunrey/anti-slop-index?style=flat-square&label=release&labelColor=6B7078&color=474C54)](https://github.com/Davmunrey/anti-slop-index/releases/latest)
 [![License: CC BY 4.0 for the content, Apache 2.0 for the code](https://img.shields.io/badge/license-CC%20BY%204.0%20%2B%20Apache%202.0-474C54?style=flat-square&labelColor=6B7078)](#license-and-credit)
 
-**Review AI-generated code before you merge it.** Anti-Slop is a free, open-source toolkit for developers who merge code written with an AI agent, and for anyone who publishes text, pages or slides made with a model. It runs on your machine or in your own GitHub Actions, with no model key.
+**Review AI-generated code before you merge it.** Anti-Slop is a free, open-source code reviewer for developers who merge code written with an AI agent. An open-weight model reviews each pull request on your own GitHub runner, with no model key and no paid service.
+
+On a [frozen holdout](evals/results/2026-12-14-holdout/#results) of 58 real bug fixes it never saw, the free model review named the right cause for 31 (53%, 95% interval 41% to 66%). 44% of its findings were correct. We publish every output, every label and every miss, and you can [score your own reviewer](https://davmunrey.github.io/anti-slop-index/bench/) on the same cases.
 
 | Job | What you get | Start here |
 | --- | --- | --- |
+| Get a free model review on each pull request | Findings that quote the changed code, with the ones that several samples agree on first. Runs on a free GitHub runner or on your own machine with a GPU. | [Free model review](examples/pr-review/model-review.md) |
 | Review a code change | Check a pull request against inputs and results you write down, trace the files that import the change and keep a missed case as a regression test. | [Quick start](#quick-start) |
 | Edit generated work | Short skills that tell an agent what to do instead, and a scorer that counts detectable tells in prose, code, pages, charts and slides. | [Score a draft](#score-a-draft) |
 | Find tools that work | A curated index of anti-slop repositories, each with a verdict based on reading its main files. | [The index](#the-index) |
 
-[**Try the booking demo**](https://davmunrey.github.io/anti-slop-index/#playground) · [Where we stand](#where-we-stand) · [Review your own branch](examples/pr-review/first-review.md) · [Read a real review](https://github.com/Davmunrey/anti-slop-index/pull/213#issuecomment-7677581753) · [Wiki](https://github.com/Davmunrey/anti-slop-index/wiki)
+[**Try the booking demo**](https://davmunrey.github.io/anti-slop-index/#playground) · [Reviewer scores](https://davmunrey.github.io/anti-slop-index/bench/) · [Where we stand](#where-we-stand) · [Review your own branch](examples/pr-review/first-review.md) · [Read a real review](https://github.com/Davmunrey/anti-slop-index/pull/213#issuecomment-7677581753) · [Wiki](https://github.com/Davmunrey/anti-slop-index/wiki)
 
 **Would you merge this change?** A customer is paying for seat **C4**. Checking only `sold` lets someone else book the seat while it is on hold. The second request gets `201 Created` instead of `409 Conflict`.
 
