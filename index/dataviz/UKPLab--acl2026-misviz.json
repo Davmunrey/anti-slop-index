@@ -3,8 +3,7 @@
   "domain": "dataviz",
   "kind": "benchmark",
   "tier": "niche",
-  "license": "Apache-2.0 AND CC-BY-SA-4.0",
-  "github_license": "Apache-2.0",
+  "license": "Apache-2.0",
   "languages": [
     "en"
   ],
@@ -16,6 +15,6 @@
     "stars": 6,
     "pushed": "2026-09-06",
     "archived": false,
-    "checked": "2026-12-08"
+    "checked": "2026-12-14"
   }
 }
