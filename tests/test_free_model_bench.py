@@ -314,7 +314,10 @@ class Files(unittest.TestCase):
         data = json.loads((self.folder / "v.json").read_text())
         self.assertEqual([f["line"] for f in data["findings"]], [2])
         self.assertEqual(data["stats"]["invalid_answers"], 1)
-        self.assertEqual(data["tool"], "m via ollama on pull requests (recall, 2 of 3 samples, 4 lines of context)")
+        self.assertEqual(data["tool"], "m via ollama on pull requests (recall, 2 of 3 samples, 4 lines of context, "
+                                       "at most 1 hunks a request, temperature 0.7)")
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            RUN["main"](["model", "f", "o", "--model", "m", "--samples", "1", "--vote", "2"])
         self.assertEqual(len(bodies), 3)
         self.assertEqual(bodies[0]["temperature"], 0.7)
         self.assertIn("off-by-one", bodies[0]["messages"][0]["content"])

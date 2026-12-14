@@ -39,4 +39,26 @@ On a machine like the runner, with four CPU cores and no GPU, `qwen3:8b` read ab
 
 ## Results
 
-No run yet. The first run starts once this workflow reaches the default branch.
+### Day.js, 11 fixes, run locally
+
+The workflow has not run on the 59 fixes yet. As a first check we ran the 11 Day.js fixes on a machine like the runner, with four CPU cores and no GPU, using `qwen3:8b` through Ollama 0.40.22 with `--json-mode --no-think` and the default prompt. The [inputs, outputs and labels](dayjs/) are in this folder. A finding counts when it is within three lines of a labelled line. We then read every counted claim next to the known cause and labelled the five whose cause was wrong or too vague as invalid, so they detect nothing.
+
+| Reviewer | Mode | At the labelled line | With the right cause | Findings | Strict precision |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Scanner | Whole file | 1 of 11 | 1 of 11 | 1 | 1 of 1 |
+| Scanner | Pull request | 1 of 11 | 1 of 11 | 1 | 1 of 1 |
+| `qwen3:8b` | Whole file | 3 of 11 | 1 of 11 | 15 | 1 of 15 |
+| `qwen3:8b` | Pull request | 5 of 11 | 3 of 11 | 8 | 3 of 8 |
+
+Repeat the scoring with the [labels](dayjs/labels.json):
+
+```sh
+d=evals/results/2026-12-13-free-model/dayjs
+slop-code bench $d/truth.json $d/scanner-file.json $d/scanner-diff.json $d/qwen3-8b-file.json $d/qwen3-8b-diff.json --labels $d/labels.json --markdown
+```
+
+Pull request mode did better than whole file mode on the same model. With the change in front of it, the model named the right cause for a partial locale update that lost a sibling setting, a zero offset that changed the local time and a zoned instance that lost its locale. In whole file mode it spread 15 findings across the files and named one cause correctly. The scanner's single hit came from a rule written after reading that case.
+
+Read these numbers with care. Eleven cases from one library give a 95% interval of 10% to 57% for 3 of 11. The cases were read while the tools were built. One pull request mode request failed and counted as no findings. An earlier whole file run lost 5 of 11 answers because the model numbered its findings in the item field. The parser now accepts that when there is one item.
+
+Commercial reviewers publish 40% to 57% recall on their own pull request sets ([Augment](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results), [CR-Bench](https://www.nutanix.com/blog/the-state-of-ai-report)). Those sets differ from ours, so the figures do not compare directly. The next step is the workflow run on all 59 fixes, then a frozen holdout.

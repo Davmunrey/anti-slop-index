@@ -1,0 +1,111 @@
+{
+ "tool": "qwen3:8b via ollama on pull requests",
+ "findings": [
+  {
+   "file": "src/plugin/timezone/index.js",
+   "line": 99,
+   "end_line": 99,
+   "model_line": 12,
+   "severity": "bug",
+   "claim": "The code incorrectly calculates the timezone offset by using a flawed formula that may lead to incorrect timezone conversions.",
+   "evidence": "const diff = Math.round((date - new Date(target)) / 1000 / 60)\n    const offset = (-Math.round(date.getTimezoneOffset() / 15) * 15) - diff",
+   "test": "Input: date = new Date('2023-03-12T12:00:00Z'), timezone = 'America/New_York'; Expected: Correct offset calculation for the timezone.",
+   "changed": true,
+   "case": "iamkun/dayjs@e27ee8021a51"
+  },
+  {
+   "file": "src/plugin/updateLocale/index.js",
+   "line": 8,
+   "end_line": 8,
+   "model_line": 8,
+   "severity": "bug",
+   "claim": "The code overwrites locale configuration without checking if the existing configuration is an object and not an array, potentially causing data loss or incorrect behavior.",
+   "evidence": "localeConfig[c] = customConfig[c]",
+   "test": "customConfig = { 'dateTimeFormat': { 'year': 'numeric' } }, localeConfig = { 'dateTimeFormat': { 'year': '2-digit' } }, expected: { 'dateTimeFormat': { 'year': 'numeric' } }",
+   "changed": true,
+   "case": "iamkun/dayjs@99691c5f3bd1"
+  },
+  {
+   "file": "src/plugin/utc/index.js",
+   "line": 91,
+   "end_line": 91,
+   "model_line": 78,
+   "severity": "bug",
+   "claim": "The code fails to handle the case where the offset is zero correctly, leading to incorrect time adjustments.",
+   "evidence": "    if (keepLocalTime) {\n      ins.$offset = offset\n      ins.$u = input === 0\n      return ins\n    }",
+   "test": "Input: { keepLocalTime: true, input: 0 }, Expected Output: { $offset: 0, $u: true }",
+   "changed": true,
+   "case": "iamkun/dayjs@fefdcd4b6b80"
+  },
+  {
+   "file": "src/plugin/timezone/index.js",
+   "line": 100,
+   "end_line": 100,
+   "model_line": 88,
+   "severity": "risk",
+   "claim": "The code may not correctly set the locale when creating a new date object, potentially leading to incorrect formatting or localization.",
+   "evidence": "let ins = d(target).$set(MS, this.$ms)",
+   "test": "Input: { timezone: 'en-US', locale: 'fr-FR' }, Expected: The date object should be created with the correct locale.",
+   "changed": true,
+   "case": "iamkun/dayjs@4f4501256fa1"
+  },
+  {
+   "file": "src/plugin/timezone/index.js",
+   "line": 123,
+   "end_line": 123,
+   "model_line": 106,
+   "severity": "risk",
+   "claim": "The code may not correctly handle the locale when parsing a date string, potentially leading to incorrect date formatting.",
+   "evidence": "const withoutTz = d(this.format('YYYY-MM-DD HH:mm:ss:SSS'))",
+   "test": "Input: { locale: 'fr-FR' }, Expected: The date object should be created with the correct locale.",
+   "changed": true,
+   "case": "iamkun/dayjs@4f4501256fa1"
+  },
+  {
+   "file": "src/plugin/timezone/index.js",
+   "line": 130,
+   "end_line": 130,
+   "model_line": 123,
+   "severity": "risk",
+   "claim": "The code may not correctly parse the input when the timezone is not provided, potentially leading to incorrect timezone handling.",
+   "evidence": "const timezone = arg2 || arg1 || defaultTimezone",
+   "test": "Input: { input: '2023-10-01T12:00:00Z' }, Expected: The date should be parsed with the correct timezone.",
+   "changed": false,
+   "case": "iamkun/dayjs@4f4501256fa1"
+  },
+  {
+   "file": "src/index.js",
+   "line": 71,
+   "end_line": 71,
+   "model_line": 64,
+   "severity": "bug",
+   "claim": "The code may produce an incorrect date object when parsing a string with UTC flag due to a missing comma in the Date constructor.",
+   "evidence": "return new Date(Date.UTC(d[1], m, d[3]\n          || 1, d[4] || 0, d[5] || 0, d[6] || 0, ms))",
+   "test": "parseDate('2023-04-05 12:34:56', true) should return a Date object representing April 5, 2023, 12:34:56 UTC.",
+   "changed": false,
+   "case": "iamkun/dayjs@5f3f8786c796"
+  },
+  {
+   "file": "src/plugin/minMax/index.js",
+   "line": 3,
+   "end_line": 3,
+   "model_line": 12,
+   "severity": "bug",
+   "claim": "The code may return an invalid date object when the input is a single array with no elements.",
+   "evidence": "if (!dates || !dates.length || !dates[0] || (dates.length === 1 && !dates[0].length)) {",
+   "test": "Input: { dates: [[], []] }, Expected Output: null",
+   "changed": true,
+   "case": "iamkun/dayjs@3c2c6ee4db00"
+  }
+ ],
+ "stats": {
+  "files": 11,
+  "chunks": 11,
+  "request_errors": 1,
+  "invalid_answers": 0,
+  "rejected": 9,
+  "seconds": 666.3,
+  "prompt_tokens": 9347,
+  "completion_tokens": 2240
+ }
+}

@@ -35,6 +35,10 @@ jobs:
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # One model run per pull request. A new request replaces a running one, so repeats cannot queue up.
+    concurrency:
+      group: anti-slop-model-scan-${{ github.repository }}-${{ github.event.issue.number || inputs.pull_number }}
+      cancel-in-progress: true
     permissions:
       contents: read
       pull-requests: read

@@ -2,7 +2,7 @@
 
 This review is experimental. An open-weight model runs on the GitHub runner, so it costs nothing on a public repository and needs no key. Each finding it posts quotes code that exists in the change at the linked line. A quote shows the code is there. It does not show the defect is real.
 
-Read [what the model scores on known defects](../../evals/results/2026-12-13-free-model/) before you rely on it. On the development cases it is far below commercial reviewers.
+Read [what the model scores on known defects](../../evals/results/2026-12-13-free-model/) before you rely on it. On 11 development cases it named the right cause for 3, with 3 of its 8 findings correct. That sample is small and the cases were read while the tool was built.
 
 ## Run it on a pull request
 
@@ -15,7 +15,7 @@ The scan job reads the pull request through the API with a read-only token and n
 
 ## Read the comment
 
-Each finding gives the file and line, a severity, the claim, the quoted code and one check to try. The comment also counts the findings dropped because their quote does not occur in the change, and the hunks the model never saw. Text from the model cannot mention people or link issues in the comment.
+Each finding gives the file and line, a severity, the claim, the quoted code and one check to try. The comment also counts the findings dropped because their quote does not occur in the change, and the hunks the model never saw. Text from the model cannot mention people, link issues, add web links or use HTML in the comment. Its quotes appear as code.
 
 The review does not block a merge. The [static review](README.md) still decides the check result.
 

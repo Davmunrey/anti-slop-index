@@ -284,6 +284,10 @@ def model(folder, out, args, request=ai_transport.request):
         setup.append(f"{vote} of {samples} samples")
     if getattr(args, "context", CONTEXT) != CONTEXT and args.mode == "diff":
         setup.append(f"{args.context} lines of context")
+    if getattr(args, "batch", BATCH) != BATCH and args.mode == "diff":
+        setup.append(f"at most {args.batch} hunks a request")
+    if temperature is not None:
+        setup.append(f"temperature {temperature:g}")
     tool = f"{args.model} via {args.provider} on {where}" + ("" if setup == ["precise"] else f" ({', '.join(setup)})")
     Path(out).write_text(json.dumps({"tool": tool, "findings": findings,
                                      "stats": stats}, indent=1))
@@ -352,6 +356,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "model" and not re.fullmatch(r"([1-9]\d?)/([1-9]\d?)", args.shard):
         parser.error("Use --shard INDEX/COUNT, such as 2/8.")
+    if args.command == "model" and args.vote > args.samples:
+        parser.error("Use --vote no higher than --samples, or every finding is dropped.")
     if args.command == "fetch":
         fetch(args.folder)
     elif args.command == "scanner":

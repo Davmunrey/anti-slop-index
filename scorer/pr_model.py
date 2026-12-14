@@ -18,6 +18,8 @@ MARKER = "<!-- anti-slop-model:v1 -->"
 MAX_ITEMS = 16
 MAX_BYTES = 32 * 1024
 MAX_FILES = 100
+MAX_NAME = 300
+MAX_BODY = 60000  # GitHub refuses comments over 65,536 characters.
 _LOCAL = {"ollama", "llamacpp", "vllm", "lmstudio", "sglang"}
 _STUDY = "https://github.com/Davmunrey/anti-slop-index/tree/main/evals/results/2026-12-13-free-model"
 
@@ -28,7 +30,8 @@ def items_from(files):
     for entry in files:
         name, patch = entry.get("filename"), entry.get("patch")
         if (entry.get("status") == "removed" or not isinstance(name, str) or not isinstance(patch, str)
-                or not name.isprintable() or ai_inputs.sensitive(name) or ai_inputs.sensitive(patch)):
+                or not name.isprintable() or len(name) > MAX_NAME or ai_inputs.sensitive(name)
+                or ai_inputs.sensitive(patch)):
             omitted += 1  # Removed, binary, oversized, or possibly holding a credential.
             continue
         for hunk in re.split(r"(?m)(?=^@@ -)", patch):
@@ -50,6 +53,8 @@ def scan(get, number, provider, model, request=None):
     files = get(f"pulls/{number}/files?per_page={MAX_FILES}")
     if not isinstance(files, list):
         raise ValueError("Invalid pull request file list.")
+    if get(f"pulls/{number}")["head"]["sha"] != sha:
+        raise ValueError("The pull request changed while it was read. Run the review again.")
     items, omitted = items_from(files)
     report = {"sha": sha, "model": model, "items": len(items), "omitted": omitted,
               "truncated": pr.get("changed_files", 0) > len(files), "findings": [], "rejected": 0, "error": None}
@@ -73,9 +78,12 @@ def scan(get, number, provider, model, request=None):
 
 
 def _plain(text):
-    # Model text is untrusted. Stop markup, mentions and issue references from acting on GitHub.
-    text = re.sub(r"[`*_<>\[\]|\\]", lambda m: "\\" + m.group(0), " ".join(text.split()))
-    return text.replace("@", "@\u200b").replace("#", "#\u200b")
+    # Model text is untrusted. Stop markup, entities, mentions, issue references and autolinks acting on GitHub.
+    text = " ".join(text.split()).replace("&", "&amp;")
+    text = re.sub(r"[`*_<>\[\]|\\]", lambda m: "\\" + m.group(0), text)
+    text = text.replace("@", "@\u200b").replace("#", "#\u200b")
+    text = re.sub(r"(?i)\b(www)\.", "\\1\u200b.", text)
+    return re.sub(r"(?i)\b(gh)-(?=\d)", "\\1\u200b-", text)
 
 
 def _code(text):
@@ -84,7 +92,7 @@ def _code(text):
     return f"{fence} {text} {fence}"
 
 
-def render(report, repo):
+def render(report, repo, limit=MAX_BODY):
     lines = [MARKER, "### Anti-Slop model review (experimental)", ""]
     lines.append(f'`{report["sha"][:12]}` · model {_code(report["model"])} on this runner · '
                  f'{len(report["findings"])} findings · {report["rejected"]} dropped because their quote is not in the change')
@@ -107,7 +115,11 @@ def render(report, repo):
     lines += ["", ("Each finding quotes code found at the linked line. A quote shows the code exists, not that the "
                    f"defect is real. Reproduce it with the check before you act. [How well this model scores]({_STUDY})."),
               "", "— `github-actions[bot]`"]
-    return "\n".join(lines)
+    body = "\n".join(lines)
+    if limit is not None and len(body) > limit:
+        cut = body[:limit].rsplit("\n", 1)[0]
+        body = cut + "\n\nThe comment was shortened to fit GitHub's limit. See the Actions summary for the rest."
+    return body
 
 
 def main(mode):
@@ -118,7 +130,7 @@ def main(mode):
         report = scan(pr_bot.request, number, os.environ.get("MODEL_PROVIDER", "ollama"), os.environ["MODEL"])
         body = render(report, os.environ["GITHUB_REPOSITORY"])
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-            print(body, file=summary)
+            print(render(report, os.environ["GITHUB_REPOSITORY"], limit=None), file=summary)
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
             print("review=" + json.dumps({"sha": report["sha"], "body": body}), file=stream)
     elif mode == "publish":

@@ -73,6 +73,21 @@ class Scan(unittest.TestCase):
         report = pr_model.scan(getter(files=FILES[1:]), 7, "ollama", "m", request=None)
         self.assertEqual((report["items"], report["findings"]), (0, []))
 
+    def test_a_push_between_reads_stops_the_review(self):
+        heads = iter([SHA, "b" * 40])
+
+        def get(path):
+            if path.endswith("/files?per_page=100"):
+                return FILES
+            return {"head": {"sha": next(heads)}, "changed_files": 3}
+
+        with self.assertRaisesRegex(ValueError, "changed while it was read"):
+            pr_model.scan(get, 7, "ollama", "m")
+
+    def test_very_long_names_are_skipped(self):
+        long = {"filename": "a" * 301 + ".py", "status": "modified", "patch": PATCH}
+        self.assertEqual(pr_model.items_from([long]), ([], 1))
+
     def test_invalid_head_or_file_list(self):
         with self.assertRaises(ValueError):
             pr_model.scan(lambda path: {"head": {"sha": "bad"}}, 7, "ollama", "m")
@@ -96,6 +111,19 @@ class Render(unittest.TestCase):
         self.assertIn("`` a = `b` ``", body)
         self.assertIn("(https://github.com/owner/repo/blob/" + SHA + "/src/my%20file.py#L2)", body)
         self.assertIn("2 dropped because their quote is not in the change", body)
+
+    def test_autolinks_entities_and_issue_shortcuts_are_broken(self):
+        claim = "See www.evil.example/login, GH-12, &commat;octocat and &num;12."
+        body = pr_model.render(self.report(findings=[dict(self.report()["findings"][0], claim=claim)]), "o/r")
+        for text in ("www.evil", "GH-12", "&commat;", "&num;"):
+            self.assertNotIn(text, body)
+
+    def test_long_comments_are_shortened_but_the_summary_keeps_everything(self):
+        many = [dict(self.report()["findings"][0], claim="x" * 590, line=n) for n in range(1, 120)]
+        body = pr_model.render(self.report(findings=many), "o/r")
+        self.assertLessEqual(len(body), pr_model.MAX_BODY + 200)
+        self.assertIn("shortened to fit", body)
+        self.assertNotIn("shortened", pr_model.render(self.report(findings=many), "o/r", limit=None))
 
     def test_every_outcome_says_what_happened(self):
         self.assertIn("no usable answer", pr_model.render(self.report(findings=[], error="x"), "o/r"))
