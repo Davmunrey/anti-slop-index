@@ -140,6 +140,9 @@ class Scan(unittest.TestCase):
             (dict(base, file="src/last.test.ts"), False),
             (dict(base, file="pkg/last_test.go"), False),
             (dict(base, file="src/__tests__/last.js"), False),
+            (dict(base, file="pkg/test_last.py"), False),
+            (dict(base, file="src/test/java/LastTest.java"), False),
+            (dict(base, file="src/contest_last.py"), True),
             (dict(base, file="src/latest.py"), True),
             (dict(base, severity="risk"), True),
         ]

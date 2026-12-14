@@ -163,7 +163,7 @@ def _code(text):
 
 SHOWN = 5  # At most this many findings stay open in the comment.
 _GENERIC = re.compile(r"\s*(?:verify|check|ensure|confirm|make sure)\b", re.IGNORECASE)
-_TESTS = re.compile(r"(?:^|/)(?:tests?|__tests__|spec)/|[._-](?:test|spec)\.[A-Za-z0-9]+$")
+_TESTS = re.compile(r"(?:^|/)(?:tests?|__tests__|spec)/|(?:^|/)test_[^/]+\.py$|[._-](?:test|spec)\.[A-Za-z0-9]+$")
 
 
 def confident(finding, samples):
