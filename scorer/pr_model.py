@@ -151,6 +151,7 @@ def _plain(text):
     text = re.sub(r"[`*_<>\[\]|\\]", lambda m: "\\" + m.group(0), text)
     text = text.replace("@", "@\u200b").replace("#", "#\u200b")
     text = re.sub(r"(?i)\b(www)\.", "\\1\u200b.", text)
+    text = re.sub(r"(?i)\b([a-z][a-z0-9+.-]*):(?=//)", "\\1:\u200b", text)
     return re.sub(r"(?i)\b(gh)-(?=\d)", "\\1\u200b-", text)
 
 
@@ -175,15 +176,16 @@ def render(report, repo, limit=MAX_BODY):
         lines += ["", "No reviewable change. Removed, binary and very large files are skipped."]
     elif not report["findings"]:
         lines += ["", "No grounded findings in the reviewed hunks."]
-    # Findings arrive with the most votes first. Show the first one in each file and fold the rest: on 58
-    # fresh fixes the first finding of each pull request named the right cause 67% of the time, against 44%
-    # for all findings, and folding keeps every finding one click away.
+    # Findings arrive with the most votes first. Show the first one in each file and fold the rest. On the
+    # 58-fix holdout, read after it was scored, the first finding of each pull request named the right cause
+    # 67% of the time, against 44% for all findings. Folding keeps every finding one click away.
     first, more, files = [], [], set()
     for finding in report["findings"]:
         (more if finding["file"] in files else first).append(finding)
         files.add(finding["file"])
-    if first and samples > 1:
-        lines += ["", "The first finding in each file is the one most samples agreed on."]
+    if more:
+        order = "Findings are sorted by how many samples reported them. " if samples > 1 else ""
+        lines += ["", order + "The first finding in each file is shown, and the rest are folded below."]
     lines += _finding_rows(first, 1, report, repo)
     if more:
         noun = "finding" if len(more) == 1 else "findings"
@@ -203,7 +205,9 @@ def render(report, repo, limit=MAX_BODY):
     body = "\n".join(lines)
     if limit is not None and len(body) > limit:
         cut = body[:limit].rsplit("\n", 1)[0]
-        if cut.count("<details>") > cut.count("</details>"):
+        # Count whole lines: a tag that the model quotes sits inside a row and never fills a line.
+        rows = cut.split("\n")
+        if rows.count("<details>") > rows.count("</details>"):
             cut += "\n\n</details>"  # Never leave a folded section open.
         body = cut + "\n\nThe comment was shortened to fit GitHub's limit. See the Actions summary for the rest."
     return body

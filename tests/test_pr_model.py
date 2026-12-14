@@ -93,17 +93,36 @@ class Scan(unittest.TestCase):
         report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=lambda *a: answers.pop(0), samples=3)
         self.assertEqual([(f["line"], f["votes"]) for f in report["findings"]], [(10, 3), (2, 1)])
         body = pr_model.render(report, "o/r")
-        self.assertIn("The first finding in each file is the one most samples agreed on.", body)
+        self.assertIn("Findings are sorted by how many samples reported them. The first finding in each file is "
+                      "shown, and the rest are folded below.", body)
         self.assertIn("1. [` src/last.py:10 `]", body)
         self.assertIn("bug · 3 of 3 samples · Skips the first item.", body)
         self.assertNotIn("1 of 3 samples", body)
         # The rest of the file's findings stay one click away, after the first one.
         self.assertIn("<details>\n<summary>1 more finding in the same files</summary>", body)
         self.assertLess(body.index("Skips the first item."), body.index("<details>"), body.index("src/last.py:2 "))
-        self.assertEqual(body.count("<details>"), body.count("</details>"))
+        rows = body.split("\n")
+        self.assertEqual(rows.count("<details>"), rows.count("</details>"))
         cut = pr_model.render(report, "o/r", limit=body.index("src/last.py:2 ") + 5)
-        self.assertEqual(cut.count("<details>"), cut.count("</details>"))
+        rows = cut.split("\n")
+        self.assertEqual((rows.count("<details>"), rows.count("</details>")), (1, 1))
         self.assertIn("shortened to fit", cut)
+        # A quoted tag cannot fool the cut into leaving the fold open or closing one that never opened.
+        tags = lambda n, quote: dict(report["findings"][0], line=n, evidence=quote, votes=1)
+        for quoted, opened in (("</details>", 1), ("<details>", 0)):
+            findings = [tags(n, quoted) for n in range(1, 60)]
+            if not opened:
+                findings = [dict(f, file=f"src/{n}.py") for n, f in enumerate(findings)]
+            full = pr_model.render(dict(report, findings=findings), "o/r", limit=None)
+            rows = pr_model.render(dict(report, findings=findings), "o/r", limit=full.index("#L40")).split("\n")
+            with self.subTest(quoted=quoted):
+                self.assertEqual((rows.count("<details>"), rows.count("</details>")), (opened, opened))
+                notice = next(n for n, row in enumerate(rows) if "shortened to fit" in row)
+                if opened:
+                    self.assertLess(rows.index("</details>"), notice)
+        one = pr_model.render(dict(report, samples=1, findings=[dict(f, votes=1) for f in report["findings"]]), "o/r")
+        self.assertIn("\nThe first finding in each file is shown, and the rest are folded below.", one)
+        self.assertNotIn("sorted by how many samples", one)
 
     def test_large_changes_go_in_batches_with_their_own_ids_and_a_time_budget(self):
         hunk = "@@ -{n},1 +{n},1 @@\n-a{n} = 1\n+a{n} = " + "1" * 3000 + "\n"
@@ -162,12 +181,15 @@ class Scan(unittest.TestCase):
         # Item 2 of the second batch is the sixth hunk of the file.
         self.assertEqual([(f["file"], f["line"], f["votes"]) for f in report["findings"]], [("big.py", 6, 3)])
         self.assertIn("4 hunks got no usable answer from the model", pr_model.render(report, "o/r"))
-        # A quick failure is not a timeout: the batch still gets its other samples.
+        # A failure well under the local limit is not a timeout: the batch still gets its other samples.
+        # 600 seconds is above the remote limit, so this also pins the local one for a local provider.
+        self.assertLess(0.9 * pr_model.ai_transport.TIMEOUT, 600)
+        self.assertLess(600, 0.9 * pr_model.ai_transport.LOCAL_TIMEOUT)
         now[0], calls[:] = 0, []
 
         def flaky(url, body, key, protocol):
             calls.append(1)
-            now[0] += 5
+            now[0] += 600
             raise ValueError("Could not complete the request. Check the connection and provider.")
 
         report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=flaky, samples=3, clock=lambda: now[0])
@@ -259,10 +281,12 @@ class Render(unittest.TestCase):
         self.assertIn("2 findings dropped as ungrounded or over the limit", body)
 
     def test_autolinks_entities_and_issue_shortcuts_are_broken(self):
-        claim = "See www.evil.example/login, GH-12, &commat;octocat and &num;12."
+        claim = ("See www.evil.example/login, GH-12, &commat;octocat, &num;12, https://evil.example/a, "
+                 "HTTP://evil.example/b and ftp://evil.example/c.")
         body = pr_model.render(self.report(findings=[dict(self.report()["findings"][0], claim=claim)]), "o/r")
-        for text in ("www.evil", "GH-12", "&commat;", "&num;"):
+        for text in ("www.evil", "GH-12", "&commat;", "&num;", "https://evil", "HTTP://evil", "ftp://evil"):
             self.assertNotIn(text, body)
+        self.assertIn("https:\u200b//evil.example/a", body)
 
     def test_long_comments_are_shortened_but_the_summary_keeps_everything(self):
         many = [dict(self.report()["findings"][0], claim="x" * 590, line=n) for n in range(1, 120)]
