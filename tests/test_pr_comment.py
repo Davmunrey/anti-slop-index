@@ -304,7 +304,7 @@ class ReviewComment(unittest.TestCase):
         for f in files:
             self.assertIn(f["reason"], inventory)
             self.assertIn(f["next_step"], inventory)
-        self.assertIn("Automated check blocked", body.split("</details>")[1])
+        self.assertIn("Automated check blocked", body.split("<details>")[0])
 
     def test_preview_stops_after_forty_rows_and_counts_even_hidden_findings(self):
         files = [checked(f"src/{n}.py") for n in range(3000)]
@@ -333,7 +333,10 @@ class ReviewComment(unittest.TestCase):
         for line in body.splitlines():
             if line.startswith("|"):
                 self.assertEqual(line.count("|"), 4)
-        self.assertIn("Automated check blocked", body.split("</details>")[1])
+        # The verdict leads the comment, before any text that a file name or finding controls.
+        self.assertIn("Automated check blocked", body.split("<details>")[0])
+        self.assertLess(body.index("Automated check blocked"), body.index("**Why this result**"))
+        self.assertTrue(body.split("\n")[5].startswith("**Automated check blocked.**"))
         self.assertTrue(body.endswith("`github-actions[bot]`"))
 
     def test_invalid_coordinates_and_counts_cannot_inject_markdown(self):

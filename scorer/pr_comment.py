@@ -60,6 +60,10 @@ def _blocks(item):
     return new or item["status"] not in ("passed", "removed")
 
 
+BLOCKED = ("**Automated check blocked.** Resolve any findings, verify coverage gaps "
+           "and rerun the review before merging.")
+
+
 def needs_review(report):
     """Block the automated check on new findings, missing results or incomplete checks."""
     return bool(report.get("context", {}).get("error") or report["unscanned"] or not report["files"]
@@ -597,6 +601,9 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
 
     rows = [MARKER, "### Anti-Slop review", "",
             f"PR #{number} · `{sha[:12]}` · " + " · ".join(counts), ""]
+    # The verdict leads, outside every <details>, so untrusted text further down cannot hide it.
+    if needs_review(report):
+        rows.extend([BLOCKED, ""])
     base = f"https://github.com/{repository}/blob/{sha}"
     if question:
         rows.extend(_answer(report, question, base))
@@ -656,9 +663,6 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
     if incomplete or skipped or total > FINDING_LIMIT:
         footer.extend(["", "To repeat locally at this commit, run `slop-code verify -- FILE ...` "
                        "with the changed file paths."])
-    if needs_review(report):
-        footer.extend(["", "**Automated check blocked.** Resolve any findings, verify coverage gaps "
-                       "and rerun the review before merging."])
     footer.extend(["", "Request another review with `@anti-slop review` or `/anti-slop review` "
                    "as a standalone comment in the PR conversation.", "", "— `github-actions[bot]`"])
     if files:
