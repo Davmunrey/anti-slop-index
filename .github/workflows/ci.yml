@@ -312,9 +312,9 @@ jobs:
         timeout-minutes: 2
         run: |
           export PATH="$RUNNER_TEMP/lint/node_modules/.bin:$PATH"
-          grep -Fq 'github:Davmunrey/anti-slop-index#518e8d8ea3fcba31c2f66f40d2851235a3aa19f3 code compare --base HEAD~1 --head HEAD --impact --history' docs/index.html
+          grep -Fq 'github:Davmunrey/anti-slop-index#be58d2d6fdbcf390052eba702005bf8dc0f9ecc0 code compare --base HEAD~1 --head HEAD --impact --history' docs/index.html
           cd "$RUNNER_TEMP/order-history"
-          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#518e8d8ea3fcba31c2f66f40d2851235a3aa19f3 code compare --base HEAD~1 --head HEAD --impact --history > impact.txt
+          npx --yes --ignore-scripts github:Davmunrey/anti-slop-index#be58d2d6fdbcf390052eba702005bf8dc0f9ecc0 code compare --base HEAD~1 --head HEAD --impact --history > impact.txt
           grep -F 'History · ' impact.txt
           grep -F '"examples/pr-review/checkout/shipping.ts" ← "examples/pr-review/checkout/cart.ts":3' impact.txt
           test -z "$(git diff --name-only HEAD)"

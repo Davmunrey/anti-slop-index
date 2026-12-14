@@ -184,7 +184,7 @@ async function home(p) {
   assert(await p.locator('.local-review pre').evaluate(el => el.scrollWidth <= el.clientWidth));
   await p.setViewportSize({width:1280,height:800});
   await clipboard(p, true);
-  const compare = 'npx --ignore-scripts github:Davmunrey/anti-slop-index#518e8d8ea3fcba31c2f66f40d2851235a3aa19f3' +
+  const compare = 'npx --ignore-scripts github:Davmunrey/anti-slop-index#be58d2d6fdbcf390052eba702005bf8dc0f9ecc0' +
     ' code compare --base HEAD~1 --head HEAD --impact --history';
   await p.click('#copy-compare');
   assert.equal(await p.evaluate(() => window.copied), compare);
