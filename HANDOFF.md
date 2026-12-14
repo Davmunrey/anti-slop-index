@@ -21,7 +21,7 @@ Where it stands on 14 December 2026: on the 59 development pull requests that un
 
 Next tasks, in order:
 
-1. Freeze a holdout of at least 50 fresh fixes with a regression test, from projects not in `evals/results`, committed after the models' training cutoff where possible. Commit the manifest and its digest first, then run the [benchmark](.github/workflows/free-model-bench.yml) with `set: holdout`, the default setup and `product` ticked, and label every matched claim by hand. This is the number to quote. Whoever tunes the reviewer should not read the holdout cases.
+1. Score the [frozen holdout](evals/results/2026-12-14-holdout/) of 58 fixes from nine new projects, committed between September 2025 and November 2026. Run the [benchmark](.github/workflows/free-model-bench.yml) once with `set: holdout`, the default setup and `product` ticked, and label every matched claim by hand. This is the number to quote. Whoever tunes the reviewer should not read the holdout cases.
 2. Add cases that do not undo a fix: find the pull request that introduced each defect and review that change. Undoing a fix shows the removed guard, which may be easier.
 3. Raise precision toward 60%. Measure keeping lines that two of three samples report, a stronger open model as judge, and deterministic filters from the traces. Report recall and precision together.
 4. The scanner's `react(no-this-in-sfc)` warnings on non-React files are scoped in pull request 247. Its `S603` on `scorer/verify_js.py` predates that change and needs the owner's decision, since the scanner ignores `noqa`.

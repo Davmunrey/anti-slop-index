@@ -41,7 +41,7 @@ MANIFESTS = {
 }
 # The holdout was frozen before any reviewer saw it. Score each setup on it once, and never tune on what it shows.
 HOLDOUT = ROOT / "evals/results/2026-12-14-holdout"
-HOLDOUT_MANIFESTS = {"holdout.json": "HOLDOUT_DIGEST"}
+HOLDOUT_MANIFESTS = {"holdout.json": "191c36615c6e0c9a653208c4eb46d8268072e007b2032df2c536ace346c094c6"}
 SET = "dev"  # Chosen with --set before the command.
 MAX_FILE = 2 * 1024 * 1024
 CHUNK_BYTES = 20 * 1024

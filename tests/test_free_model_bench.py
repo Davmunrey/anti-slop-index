@@ -75,6 +75,16 @@ class Inputs(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid row"):
                 RUN["rows"]()
 
+    def test_holdout_is_frozen_and_shares_no_project_with_the_development_fixes(self):
+        module = RUN["rows"].__globals__
+        self.addCleanup(module.__setitem__, "SET", module["SET"])
+        dev = {r["repo"] for r in RUN["rows"]()}
+        module["SET"] = "holdout"
+        rows = RUN["rows"]()
+        self.assertEqual(len(rows), 58)
+        self.assertEqual(len({(r["case"], r["path"]) for r in rows}), 58)
+        self.assertFalse(dev & {r["repo"] for r in rows})
+
     def test_holdout_is_a_separate_frozen_set(self):
         module = RUN["rows"].__globals__
         self.addCleanup(module.__setitem__, "SET", module["SET"])

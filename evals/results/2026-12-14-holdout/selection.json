@@ -1,0 +1,134 @@
+{
+ "window": {
+  "from": "2025-09-01",
+  "to": "2026-11-30",
+  "date": "committer date in its own time zone, default branch, first parent"
+ },
+ "target_per_project": 7,
+ "projects": [
+  {
+   "repo": "fastify/fastify",
+   "examined": 39,
+   "taken": 7,
+   "skipped": {
+    "1_not_a_bug_fix": 28,
+    "2_not_one_production_file": 4,
+    "3_no_test_change": 0,
+    "4_diff_over_40_lines_or_file_over_2mb": 0,
+    "5_cause_unclear": 0
+   }
+  },
+  {
+   "repo": "honojs/hono",
+   "examined": 15,
+   "taken": 7,
+   "skipped": {
+    "1_not_a_bug_fix": 6,
+    "2_not_one_production_file": 1,
+    "3_no_test_change": 1,
+    "4_diff_over_40_lines_or_file_over_2mb": 0,
+    "5_cause_unclear": 0
+   }
+  },
+  {
+   "repo": "colinhacks/zod",
+   "examined": 18,
+   "taken": 7,
+   "skipped": {
+    "1_not_a_bug_fix": 2,
+    "2_not_one_production_file": 4,
+    "3_no_test_change": 0,
+    "4_diff_over_40_lines_or_file_over_2mb": 5,
+    "5_cause_unclear": 0
+   }
+  },
+  {
+   "repo": "axios/axios",
+   "examined": 71,
+   "taken": 7,
+   "skipped": {
+    "1_not_a_bug_fix": 58,
+    "2_not_one_production_file": 4,
+    "3_no_test_change": 0,
+    "4_diff_over_40_lines_or_file_over_2mb": 2,
+    "5_cause_unclear": 0
+   }
+  },
+  {
+   "repo": "encode/httpx",
+   "examined": 19,
+   "taken": 0,
+   "skipped": {
+    "1_not_a_bug_fix": 18,
+    "2_not_one_production_file": 1,
+    "3_no_test_change": 0,
+    "4_diff_over_40_lines_or_file_over_2mb": 0,
+    "5_cause_unclear": 0
+   }
+  },
+  {
+   "repo": "Textualize/rich",
+   "examined": 58,
+   "taken": 5,
+   "skipped": {
+    "1_not_a_bug_fix": 48,
+    "2_not_one_production_file": 3,
+    "3_no_test_change": 1,
+    "4_diff_over_40_lines_or_file_over_2mb": 1,
+    "5_cause_unclear": 0
+   }
+  },
+  {
+   "repo": "python-attrs/attrs",
+   "examined": 178,
+   "taken": 4,
+   "skipped": {
+    "1_not_a_bug_fix": 172,
+    "2_not_one_production_file": 1,
+    "3_no_test_change": 0,
+    "4_diff_over_40_lines_or_file_over_2mb": 1,
+    "5_cause_unclear": 0
+   }
+  },
+  {
+   "repo": "marshmallow-code/marshmallow",
+   "examined": 93,
+   "taken": 7,
+   "skipped": {
+    "1_not_a_bug_fix": 86,
+    "2_not_one_production_file": 0,
+    "3_no_test_change": 0,
+    "4_diff_over_40_lines_or_file_over_2mb": 0,
+    "5_cause_unclear": 0
+   }
+  },
+  {
+   "repo": "pydantic/pydantic",
+   "examined": 128,
+   "taken": 7,
+   "skipped": {
+    "1_not_a_bug_fix": 109,
+    "2_not_one_production_file": 11,
+    "3_no_test_change": 1,
+    "4_diff_over_40_lines_or_file_over_2mb": 0,
+    "5_cause_unclear": 0
+   }
+  },
+  {
+   "repo": "urllib3/urllib3",
+   "examined": 114,
+   "taken": 7,
+   "skipped": {
+    "1_not_a_bug_fix": 96,
+    "2_not_one_production_file": 11,
+    "3_no_test_change": 0,
+    "4_diff_over_40_lines_or_file_over_2mb": 0,
+    "5_cause_unclear": 0
+   }
+  }
+ ],
+ "total": {
+  "examined": 733,
+  "taken": 58
+ }
+}
