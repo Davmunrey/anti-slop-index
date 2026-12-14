@@ -61,4 +61,20 @@ Pull request mode did better than whole file mode on the same model. With the ch
 
 Read these numbers with care. Eleven cases from one library give a 95% interval of 10% to 57% for 3 of 11. The cases were read while the tools were built. One pull request mode request failed and counted as no findings. An earlier whole file run lost 5 of 11 answers because the model numbered its findings in the item field. The parser now accepts that when there is one item.
 
+### Raising recall on the same 11 fixes
+
+We then changed one thing at a time in pull request mode and read every counted claim next to the known cause, as above. These runs are also local, on four CPU cores, with the same 11 cases, so they guide the next measurement rather than settle anything.
+
+| Setup | With the right cause | Findings | Correct findings | Time for 11 |
+| --- | ---: | ---: | ---: | ---: |
+| `qwen3:8b`, product prompt, one sample | 3 of 11 | 8 | 3 | 11 min |
+| `qwen3:8b`, recall prompt, one sample | 2 of 11 | 6 | 2 | 11 min |
+| `qwen3:8b`, recall prompt, 40 lines of context | 1 of 11 | 6 | 1 | 13 min |
+| `qwen3:8b`, recall prompt, three samples at temperature 0.7, joined | 5 of 11 | 15 | 5 | 34 min |
+| `deepseek-coder-v2:16b`, recall prompt, one sample | 6 of 11 | 6 | 6 | 3.5 min |
+
+The recall prompt lists common defect types such as a boundary error, an empty value or a lost guard. More context did not help the 8B model. Three samples found cases that a single sample missed, at the cost of more wrong findings. `deepseek-coder-v2:16b` is a mixture of experts with about 2.4 billion active parameters, so it answered three times faster than the dense 8B model and named the right cause for 6 of 11 with no wrong finding. It needed 13 GB of memory with a 16k context. Pull request mode now uses an 8k context, so the model fits a free 16 GB runner. Two of its requests failed here for lack of memory while another model was loaded, and on a retry both answers quoted code that is not in the change, so they still count as misses.
+
+With a 95% interval of 28% to 79%, 6 of 11 does not establish that this setup beats anything. The 59 fixes are the next check.
+
 Commercial reviewers publish 40% to 57% recall on their own pull request sets ([Augment](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results), [CR-Bench](https://www.nutanix.com/blog/the-state-of-ai-report)). Those sets differ from ours, so the figures do not compare directly. The next step is the workflow run on all 59 fixes, then a frozen holdout.
