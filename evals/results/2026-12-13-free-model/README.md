@@ -39,6 +39,22 @@ On a machine like the runner, with four CPU cores and no GPU, `qwen3:8b` read ab
 
 ## Results
 
+### All 59 fixes, on free GitHub runners
+
+[Run 49192373686](https://github.com/Davmunrey/anti-slop-index/actions/runs/49192373686) reviewed the 59 pull requests with `qwen3:8b`, the recall prompt and three samples at temperature 0.7, joined by line, in eight parallel jobs. It cost nothing. The [outputs and labels](all59/) are in this folder. As before, we read each of the 32 claims that matched a labelled line next to the known cause and marked 9 as invalid: 6 named another problem or the opposite condition, and 3 were too vague to point at the cause. Four more were plausible but not certain, and the strict labels reject those too.
+
+| Reviewer | At the labelled line | With the right cause | Strict | Findings | Correct findings |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Scanner, pull request mode | 3 of 59 | 3 of 59 | 3 of 59 | 3 | 3 |
+| `qwen3:8b`, recall prompt, three samples | 31 of 59 | 23 of 59 | 21 of 59 | 75 | 23 |
+
+```sh
+d=evals/results/2026-12-13-free-model/all59
+slop-code bench $d/truth.json $d/scanner-diff.json $d/qwen3-8b-diff-recall-3-samples.json --labels $d/labels.json --markdown
+```
+
+That is 39% recall with the right cause (95% interval 28% to 52%), or 36% under the strict labels, and 31% of findings correct. It found 9 of 27 JavaScript defects and 12 of 32 TypeScript defects under the strict labels. Recall comes near the figures vendors publish for some commercial reviewers on other data, while precision stays about half of theirs. These are development cases, and the setup was chosen on 11 of them.
+
 ### Day.js, 11 fixes, run locally
 
 The workflow has not run on the 59 fixes yet. As a first check we ran the 11 Day.js fixes on a machine like the runner, with four CPU cores and no GPU, using `qwen3:8b` through Ollama 0.40.22 with `--json-mode --no-think` and the default prompt. The [inputs, outputs and labels](dayjs/) are in this folder. A finding counts when it is within three lines of a labelled line. We then read every counted claim next to the known cause and labelled the five whose cause was wrong or too vague as invalid, so they detect nothing.

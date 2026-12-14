@@ -1,0 +1,563 @@
+{
+ "defects": [
+  {
+   "id": "eslint/eslint@6577127f3fd1:lib/rules/prefer-named-capture-group.js",
+   "case": "eslint/eslint@6577127f3fd1",
+   "file": "lib/rules/prefer-named-capture-group.js",
+   "lines": [
+    80
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "eslint/eslint@2fbb04e9ba35:lib/rules/constructor-super.js",
+   "case": "eslint/eslint@2fbb04e9ba35",
+   "file": "lib/rules/constructor-super.js",
+   "lines": [
+    447
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "eslint/eslint@3ee1e0c42824:lib/rules/arrow-body-style.js",
+   "case": "eslint/eslint@3ee1e0c42824",
+   "file": "lib/rules/arrow-body-style.js",
+   "lines": [
+    98,
+    99
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "eslint/eslint@bb05bb184304:lib/rules/capitalized-comments.js",
+   "case": "eslint/eslint@bb05bb184304",
+   "file": "lib/rules/capitalized-comments.js",
+   "lines": [
+    300
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "eslint/eslint@305477f809ca:lib/rules/utils/ast-utils.js",
+   "case": "eslint/eslint@305477f809ca",
+   "file": "lib/rules/utils/ast-utils.js",
+   "lines": [
+    2360,
+    2372
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "eslint/eslint@87b3e190dcb1:lib/rules/no-unused-vars.js",
+   "case": "eslint/eslint@87b3e190dcb1",
+   "file": "lib/rules/no-unused-vars.js",
+   "lines": [
+    1788
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "eslint/eslint@26d59893aad8:lib/rules/no-useless-escape.js",
+   "case": "eslint/eslint@26d59893aad8",
+   "file": "lib/rules/no-useless-escape.js",
+   "lines": [
+    348
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "eslint/eslint@36b6342136e7:lib/rules/no-shadow.js",
+   "case": "eslint/eslint@36b6342136e7",
+   "file": "lib/rules/no-shadow.js",
+   "lines": [
+    28
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "nodejs/node@8e0133010ecf:lib/internal/vfs/providers/composable.js",
+   "case": "nodejs/node@8e0133010ecf",
+   "file": "lib/internal/vfs/providers/composable.js",
+   "lines": [
+    43
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "nodejs/node@4d8f7d5cc6b5:lib/net.js",
+   "case": "nodejs/node@4d8f7d5cc6b5",
+   "file": "lib/net.js",
+   "lines": [
+    2312,
+    2318
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "nodejs/node@da46d7e2743d:lib/internal/webstreams/adapters.js",
+   "case": "nodejs/node@da46d7e2743d",
+   "file": "lib/internal/webstreams/adapters.js",
+   "lines": [
+    423
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "nodejs/node@57c5e869b1fe:lib/internal/fs/streams.js",
+   "case": "nodejs/node@57c5e869b1fe",
+   "file": "lib/internal/fs/streams.js",
+   "lines": [
+    162,
+    163
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "nodejs/node@92d2e0da6d6b:lib/buffer.js",
+   "case": "nodejs/node@92d2e0da6d6b",
+   "file": "lib/buffer.js",
+   "lines": [
+    1206,
+    1243
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "nodejs/node@234efd70702e:lib/events.js",
+   "case": "nodejs/node@234efd70702e",
+   "file": "lib/events.js",
+   "lines": [
+    963,
+    964
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "nodejs/node@f0890131725c:lib/internal/modules/cjs/loader.js",
+   "case": "nodejs/node@f0890131725c",
+   "file": "lib/internal/modules/cjs/loader.js",
+   "lines": [
+    1369
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "nodejs/node@7ed1ca025672:lib/internal/http/client.js",
+   "case": "nodejs/node@7ed1ca025672",
+   "file": "lib/internal/http/client.js",
+   "lines": [
+    903
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "vitejs/vite@ff9a3d6c526f:packages/plugin-legacy/src/index.ts",
+   "case": "vitejs/vite@ff9a3d6c526f",
+   "file": "packages/plugin-legacy/src/index.ts",
+   "lines": [
+    281,
+    287
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vitejs/vite@5213600f6b99:packages/vite/src/node/server/pluginContainer.ts",
+   "case": "vitejs/vite@5213600f6b99",
+   "file": "packages/vite/src/node/server/pluginContainer.ts",
+   "lines": [
+    496,
+    528,
+    529
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vitejs/vite@f6409546af8c:packages/vite/src/node/preview.ts",
+   "case": "vitejs/vite@f6409546af8c",
+   "file": "packages/vite/src/node/preview.ts",
+   "lines": [
+    249,
+    298,
+    321
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vitejs/vite@10889fad8973:packages/vite/src/node/utils.ts",
+   "case": "vitejs/vite@10889fad8973",
+   "file": "packages/vite/src/node/utils.ts",
+   "lines": [
+    1764,
+    1765,
+    1766
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vitejs/vite@1b34d86d957e:packages/vite/src/node/plugins/css.ts",
+   "case": "vitejs/vite@1b34d86d957e",
+   "file": "packages/vite/src/node/plugins/css.ts",
+   "lines": [
+    1086
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vitejs/vite@24eb35ad1569:packages/vite/src/node/plugins/index.ts",
+   "case": "vitejs/vite@24eb35ad1569",
+   "file": "packages/vite/src/node/plugins/index.ts",
+   "lines": [
+    252
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vitejs/vite@826dcb822394:packages/vite/src/node/server/environment.ts",
+   "case": "vitejs/vite@826dcb822394",
+   "file": "packages/vite/src/node/server/environment.ts",
+   "lines": [
+    394
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vitejs/vite@3567471998e3:packages/vite/src/node/utils.ts",
+   "case": "vitejs/vite@3567471998e3",
+   "file": "packages/vite/src/node/utils.ts",
+   "lines": [
+    744,
+    761,
+    784
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "angular/angular@7fe3866661e5:packages/core/src/resource/resource.ts",
+   "case": "angular/angular@7fe3866661e5",
+   "file": "packages/core/src/resource/resource.ts",
+   "lines": [
+    243
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "angular/angular@37c7084d1395:packages/core/src/reflection/reflection_capabilities.ts",
+   "case": "angular/angular@37c7084d1395",
+   "file": "packages/core/src/reflection/reflection_capabilities.ts",
+   "lines": [
+    62
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "angular/angular@0af5e2a2b8b5:packages/core/src/change_detection/scheduling/zoneless_scheduling_impl.ts",
+   "case": "angular/angular@0af5e2a2b8b5",
+   "file": "packages/core/src/change_detection/scheduling/zoneless_scheduling_impl.ts",
+   "lines": [
+    199
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "angular/angular@a5acd1611ae3:packages/common/src/location/location.ts",
+   "case": "angular/angular@a5acd1611ae3",
+   "file": "packages/common/src/location/location.ts",
+   "lines": [
+    241
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "angular/angular@88ed4f4bfbcf:packages/core/src/linker/view_container_ref.ts",
+   "case": "angular/angular@88ed4f4bfbcf",
+   "file": "packages/core/src/linker/view_container_ref.ts",
+   "lines": [
+    560,
+    563
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "angular/angular@46c079369f28:packages/router/src/navigation_transition.ts",
+   "case": "angular/angular@46c079369f28",
+   "file": "packages/router/src/navigation_transition.ts",
+   "lines": [
+    748,
+    749
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "angular/angular@aafc1f4190a2:packages/forms/src/directives/ng_control.ts",
+   "case": "angular/angular@aafc1f4190a2",
+   "file": "packages/forms/src/directives/ng_control.ts",
+   "lines": [
+    99,
+    229
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "angular/angular@4ac98e8e8f1f:packages/core/src/render3/interfaces/injector.ts",
+   "case": "angular/angular@4ac98e8e8f1f",
+   "file": "packages/core/src/render3/interfaces/injector.ts",
+   "lines": [
+    74,
+    75
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "microsoft/vscode@5e01a16bec07:src/vs/sessions/contrib/chat/browser/newSessionTitleBarMenu.ts",
+   "case": "microsoft/vscode@5e01a16bec07",
+   "file": "src/vs/sessions/contrib/chat/browser/newSessionTitleBarMenu.ts",
+   "lines": [
+    31
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "microsoft/vscode@07f8a514cd94:src/vs/base/browser/ui/menu/menubar.ts",
+   "case": "microsoft/vscode@07f8a514cd94",
+   "file": "src/vs/base/browser/ui/menu/menubar.ts",
+   "lines": [
+    949
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "microsoft/vscode@f3e4640e9f2c:src/vs/workbench/contrib/debug/common/debugUtils.ts",
+   "case": "microsoft/vscode@f3e4640e9f2c",
+   "file": "src/vs/workbench/contrib/debug/common/debugUtils.ts",
+   "lines": [
+    54
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "microsoft/vscode@6c1cefc1a090:extensions/markdown-language-features/markdown-editor-src/editor.ts",
+   "case": "microsoft/vscode@6c1cefc1a090",
+   "file": "extensions/markdown-language-features/markdown-editor-src/editor.ts",
+   "lines": [
+    871
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "microsoft/vscode@4c82bc182fa6:src/vs/workbench/contrib/notebook/browser/view/renderers/backLayerWebView.ts",
+   "case": "microsoft/vscode@4c82bc182fa6",
+   "file": "src/vs/workbench/contrib/notebook/browser/view/renderers/backLayerWebView.ts",
+   "lines": [
+    553
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "microsoft/vscode@f12e9a35adda:src/vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remoteTroubleshooting.ts",
+   "case": "microsoft/vscode@f12e9a35adda",
+   "file": "src/vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remoteTroubleshooting.ts",
+   "lines": [
+    194
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "microsoft/vscode@93c9a2ac4514:src/vs/editor/browser/controller/mouseTarget.ts",
+   "case": "microsoft/vscode@93c9a2ac4514",
+   "file": "src/vs/editor/browser/controller/mouseTarget.ts",
+   "lines": [
+    806,
+    807
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "microsoft/vscode@c97a29485b55:src/vs/editor/contrib/comment/browser/lineCommentCommand.ts",
+   "case": "microsoft/vscode@c97a29485b55",
+   "file": "src/vs/editor/contrib/comment/browser/lineCommentCommand.ts",
+   "lines": [
+    166,
+    412
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vuejs/core@374a046fd444:packages/runtime-core/src/vnode.ts",
+   "case": "vuejs/core@374a046fd444",
+   "file": "packages/runtime-core/src/vnode.ts",
+   "lines": [
+    591,
+    592
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vuejs/core@597cc5461a1f:packages/compiler-core/src/transforms/cacheStatic.ts",
+   "case": "vuejs/core@597cc5461a1f",
+   "file": "packages/compiler-core/src/transforms/cacheStatic.ts",
+   "lines": [
+    117
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vuejs/core@afa671c4a9d5:packages/runtime-core/src/components/KeepAlive.ts",
+   "case": "vuejs/core@afa671c4a9d5",
+   "file": "packages/runtime-core/src/components/KeepAlive.ts",
+   "lines": [
+    234
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vuejs/core@b26f2a109beb:packages/runtime-dom/src/directives/vOn.ts",
+   "case": "vuejs/core@b26f2a109beb",
+   "file": "packages/runtime-dom/src/directives/vOn.ts",
+   "lines": [
+    120,
+    121
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vuejs/core@2f2872cfa69c:packages/shared/src/domAttrConfig.ts",
+   "case": "vuejs/core@2f2872cfa69c",
+   "file": "packages/shared/src/domAttrConfig.ts",
+   "lines": [
+    156
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vuejs/core@7bccac3849eb:packages/runtime-core/src/hydration.ts",
+   "case": "vuejs/core@7bccac3849eb",
+   "file": "packages/runtime-core/src/hydration.ts",
+   "lines": [
+    241
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vuejs/core@b62a02c2e21b:packages/reactivity/src/watch.ts",
+   "case": "vuejs/core@b62a02c2e21b",
+   "file": "packages/reactivity/src/watch.ts",
+   "lines": [
+    210
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vuejs/core@d71d6be41e40:packages/shared/src/normalizeProp.ts",
+   "case": "vuejs/core@d71d6be41e40",
+   "file": "packages/shared/src/normalizeProp.ts",
+   "lines": [
+    57
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "iamkun/dayjs@e27ee8021a51:src/plugin/timezone/index.js",
+   "case": "iamkun/dayjs@e27ee8021a51",
+   "file": "src/plugin/timezone/index.js",
+   "lines": [
+    99,
+    100
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "iamkun/dayjs@99691c5f3bd1:src/plugin/updateLocale/index.js",
+   "case": "iamkun/dayjs@99691c5f3bd1",
+   "file": "src/plugin/updateLocale/index.js",
+   "lines": [
+    8
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "iamkun/dayjs@9e9f76cf117f:src/locale/it.js",
+   "case": "iamkun/dayjs@9e9f76cf117f",
+   "file": "src/locale/it.js",
+   "lines": [
+    26
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "iamkun/dayjs@fefdcd4b6b80:src/plugin/utc/index.js",
+   "case": "iamkun/dayjs@fefdcd4b6b80",
+   "file": "src/plugin/utc/index.js",
+   "lines": [
+    90,
+    93,
+    96,
+    103
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "iamkun/dayjs@d0e6738a66e1:src/index.js",
+   "case": "iamkun/dayjs@d0e6738a66e1",
+   "file": "src/index.js",
+   "lines": [
+    53
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "iamkun/dayjs@4f4501256fa1:src/plugin/timezone/index.js",
+   "case": "iamkun/dayjs@4f4501256fa1",
+   "file": "src/plugin/timezone/index.js",
+   "lines": [
+    100,
+    123
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "iamkun/dayjs@5470a15e437f:src/locale/sl.js",
+   "case": "iamkun/dayjs@5470a15e437f",
+   "file": "src/locale/sl.js",
+   "lines": [
+    26
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "iamkun/dayjs@a9d7d0398d22:src/plugin/duration/index.js",
+   "case": "iamkun/dayjs@a9d7d0398d22",
+   "file": "src/plugin/duration/index.js",
+   "lines": [
+    142
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "iamkun/dayjs@5f3f8786c796:src/index.js",
+   "case": "iamkun/dayjs@5f3f8786c796",
+   "file": "src/index.js",
+   "lines": [
+    9
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "iamkun/dayjs@3c2c6ee4db00:src/plugin/minMax/index.js",
+   "case": "iamkun/dayjs@3c2c6ee4db00",
+   "file": "src/plugin/minMax/index.js",
+   "lines": [
+    3
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "iamkun/dayjs@c93c85eaa115:src/locale/nl.js",
+   "case": "iamkun/dayjs@c93c85eaa115",
+   "file": "src/locale/nl.js",
+   "lines": [
+    11
+   ],
+   "language": "javascript"
+  }
+ ]
+}
