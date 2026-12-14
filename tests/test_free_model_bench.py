@@ -341,7 +341,7 @@ class Files(unittest.TestCase):
         self.assertEqual(bodies[0]["temperature"], 0.7)
         self.assertIn("off-by-one", bodies[0]["messages"][0]["content"])
         kept = {"file": "a.js", "line": 2, "claim": "first"}
-        self.assertEqual(RUN["_vote"]([[kept], [dict(kept, claim="second")]], 1), [kept])
+        self.assertEqual(RUN["_vote"]([[kept], [dict(kept, claim="second")]], 1), [dict(kept, votes=2)])
         self.assertEqual(RUN["_vote"]([[kept], []], 2), [])
 
     def test_changed_only_filters_each_sample_before_joining(self):
@@ -454,6 +454,17 @@ class Files(unittest.TestCase):
         self.assertEqual((len(merged["findings"]), merged["stats"]["chunks"]), (2, 5))
         with self.assertRaisesRegex(ValueError, "one reviewer"):
             RUN["merge"](self.folder / "all.json", [first, other])
+        with self.assertRaisesRegex(ValueError, "do not record votes"):
+            RUN["merge"](self.folder / "all.json", [first], 2)
+
+    def test_merge_keeps_lines_that_enough_samples_agree_on(self):
+        part = self.folder / "a.json"
+        part.write_text(json.dumps({"tool": "m (recall, 1 of 3 samples)", "findings": [
+            {"line": 1, "votes": 1}, {"line": 2, "votes": 2}, {"line": 3, "votes": 3}]}))
+        RUN["main"](["merge", str(self.folder / "two.json"), str(part), "--votes", "2"])
+        merged = json.loads((self.folder / "two.json").read_text())
+        self.assertEqual([f["line"] for f in merged["findings"]], [2, 3])
+        self.assertEqual(merged["tool"], "m (recall, 1 of 3 samples), kept at 2 or more votes")
 
 
 if __name__ == "__main__":

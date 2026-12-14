@@ -224,14 +224,17 @@ RECALL = advise._FINDINGS_RECALL
 
 
 def _vote(samples, minimum):
-    """Keep a finding when at least `minimum` samples report the same line. Keep the first wording."""
+    """Keep a finding when at least `minimum` samples report the same line. Keep the first wording.
+
+    Each finding records how many samples reported its line, so one run can score every threshold.
+    """
     counts, first = {}, {}
     for kept in samples:
         for key in {(f["file"], f["line"]) for f in kept}:
             counts[key] = counts.get(key, 0) + 1
         for finding in kept:
             first.setdefault((finding["file"], finding["line"]), finding)
-    return [finding for key, finding in first.items() if counts[key] >= minimum]
+    return [dict(finding, votes=counts[key]) for key, finding in first.items() if counts[key] >= minimum]
 
 
 def model(folder, out, args, request=ai_transport.request):
@@ -372,7 +375,7 @@ def judge(folder, findings_path, out, args, request=ai_transport.request):
     return failed
 
 
-def merge(out, paths):
+def merge(out, paths, votes=1):
     tools, findings, stats = set(), [], {}
     for path in paths:
         data = json.loads(Path(path).read_text())
@@ -382,7 +385,14 @@ def merge(out, paths):
             stats[key] = round(stats.get(key, 0) + value, 1)
     if len(tools) != 1:
         raise ValueError("Merge results from one reviewer at a time.")
-    Path(out).write_text(json.dumps({"tool": tools.pop(), "findings": findings, "stats": stats}, indent=1))
+    tool = tools.pop()
+    if votes > 1:
+        if any("votes" not in f for f in findings):
+            raise ValueError("These results do not record votes. Run the model again with this version.")
+        # Keep the lines that several samples agree on, as --vote would have, from a run that kept them all.
+        findings = [f for f in findings if f["votes"] >= votes]
+        tool += f", kept at {votes} or more votes"
+    Path(out).write_text(json.dumps({"tool": tool, "findings": findings, "stats": stats}, indent=1))
 
 
 def main(argv=None):
@@ -431,6 +441,8 @@ def main(argv=None):
     command = commands.add_parser("merge")
     command.add_argument("out")
     command.add_argument("paths", nargs="+")
+    command.add_argument("--votes", type=int, default=1, choices=range(1, 6), metavar="1-5",
+                         help="Keep findings that at least this many samples reported.")
     args = parser.parse_args(argv)
     global SET
     SET = args.set
@@ -453,7 +465,7 @@ def main(argv=None):
         print("INCOMPLETE: " + ", ".join(problems) if problems else "Complete run.")
         return 1 if problems else 0
     else:
-        merge(args.out, args.paths)
+        merge(args.out, args.paths, args.votes)
     return 0
 
 

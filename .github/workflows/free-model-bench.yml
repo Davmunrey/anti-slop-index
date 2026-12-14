@@ -209,6 +209,8 @@ jobs:
         env:
           MODES: ${{ inputs.modes }}
           SET: ${{ inputs.set }}
+          SAMPLES: ${{ inputs.samples }}
+          VOTE: ${{ inputs.vote }}
         run: |
           set -euo pipefail
           echo "Set: $SET" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -229,6 +231,13 @@ jobs:
               | tee -a "$GITHUB_STEP_SUMMARY"
             python3 -I "$run" --set "$SET" check "$results/model-$mode.json" --shards "$count" > /dev/null || complete=1
             tools+=("$results/model-$mode.json")
+            # Each finding records how many samples reported its line, so one run also scores stricter votes.
+            if [ "$VOTE" = 1 ] && [ "$SAMPLES" -gt 1 ]; then
+              for votes in $(seq 2 "$SAMPLES"); do
+                python3 -I "$run" merge "$results/model-$mode-votes-$votes.json" $shards --votes "$votes"
+                tools+=("$results/model-$mode-votes-$votes.json")
+              done
+            fi
             python3 -I -c 'import json, sys; print("\nModel on", sys.argv[2] + ":", json.load(open(sys.argv[1]))["stats"])' \
               "$results/model-$mode.json" "$mode" | tee -a "$GITHUB_STEP_SUMMARY"
           done
