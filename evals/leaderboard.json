@@ -1,6 +1,13 @@
 {
  "sets": [
   {
+   "id": "holdout",
+   "title": "Frozen holdout: 58 fresh fixes",
+   "truth": "evals/results/2026-12-14-holdout/results/truth.json",
+   "about": "evals/results/2026-12-14-holdout/",
+   "note": "58 fixes with regression tests from fastify, hono, zod, axios, rich, attrs, marshmallow, pydantic and urllib3, committed between September 2025 and November 2026. A separate agent collected them, the manifest was frozen before any run, and each setup is scored once."
+  },
+  {
    "id": "dev",
    "title": "59 development fixes",
    "truth": "evals/results/2026-12-13-free-model/all59/truth.json",
@@ -9,6 +16,46 @@
   }
  ],
  "entries": [
+  {
+   "set": "holdout",
+   "reviewer": "Anti-Slop free review, qwen3:14b, as it runs on pull requests",
+   "findings": "evals/results/2026-12-14-holdout/results/qwen3-14b.json",
+   "labels": "evals/results/2026-12-14-holdout/results/labels.json",
+   "strict": "evals/results/2026-12-14-holdout/results/labels-strict.json",
+   "hardware": "Free GitHub runner, 4 CPU cores",
+   "cost": "$0",
+   "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228"
+  },
+  {
+   "set": "holdout",
+   "reviewer": "Same review, lines that two or more samples agree on",
+   "findings": "evals/results/2026-12-14-holdout/results/qwen3-14b-votes-2.json",
+   "labels": "evals/results/2026-12-14-holdout/results/labels.json",
+   "strict": "evals/results/2026-12-14-holdout/results/labels-strict.json",
+   "hardware": "Free GitHub runner, 4 CPU cores",
+   "cost": "$0",
+   "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228"
+  },
+  {
+   "set": "holdout",
+   "reviewer": "Same review, lines that all three samples agree on",
+   "findings": "evals/results/2026-12-14-holdout/results/qwen3-14b-votes-3.json",
+   "labels": "evals/results/2026-12-14-holdout/results/labels.json",
+   "strict": "evals/results/2026-12-14-holdout/results/labels-strict.json",
+   "hardware": "Free GitHub runner, 4 CPU cores",
+   "cost": "$0",
+   "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228"
+  },
+  {
+   "set": "holdout",
+   "reviewer": "Anti-Slop static scanner",
+   "findings": "evals/results/2026-12-14-holdout/results/scanner-diff.json",
+   "labels": "evals/results/2026-12-14-holdout/results/labels.json",
+   "strict": "evals/results/2026-12-14-holdout/results/labels-strict.json",
+   "hardware": "Free GitHub runner",
+   "cost": "$0",
+   "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228"
+  },
   {
    "set": "dev",
    "reviewer": "Anti-Slop free review, qwen3:14b, as it runs on pull requests",

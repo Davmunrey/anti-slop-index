@@ -171,6 +171,15 @@ preserveAspectRatio="none" fill="none">
 <p>Each set is a list of real bugs that a later fix proved. A finding counts when it points near the bug and a person agrees that it names the cause.</p>
 </header>
 <section class="bench paper" aria-label="Reviewer scores">
+<h2>Frozen holdout: 58 fresh fixes</h2>
+<p class="note">58 fixes with regression tests from fastify, hono, zod, axios, rich, attrs, marshmallow, pydantic and urllib3, committed between September 2025 and November 2026. A separate agent collected them, the manifest was frozen before any run, and each setup is scored once. <a href="https://github.com/Davmunrey/anti-slop-index/tree/HEAD/evals/results/2026-12-14-holdout/">Method, outputs and labels</a>.</p>
+<table><thead><tr><th>Reviewer</th><th>Right cause (95% interval)</th><th>Strict</th><th>Correct findings</th><th>Findings</th><th>Runs on</th><th></th></tr></thead>
+<tbody>
+<tr><td>Anti-Slop free review, qwen3:14b, as it runs on pull requests</td><td class="num">31 of 58 (41–66%)</td><td class="num">24 of 58</td><td class="num">44%</td><td class="num">70</td><td>Free GitHub runner, 4 CPU cores · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228">run</a></td></tr>
+<tr><td>Same review, lines that two or more samples agree on</td><td class="num">28 of 58 (36–61%)</td><td class="num">22 of 58</td><td class="num">55%</td><td class="num">51</td><td>Free GitHub runner, 4 CPU cores · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228">run</a></td></tr>
+<tr><td>Same review, lines that all three samples agree on</td><td class="num">23 of 58 (28–53%)</td><td class="num">16 of 58</td><td class="num">62%</td><td class="num">37</td><td>Free GitHub runner, 4 CPU cores · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228">run</a></td></tr>
+<tr><td>Anti-Slop static scanner</td><td class="num">1 of 58 (0–9%)</td><td class="num">1 of 58</td><td class="num">11%</td><td class="num">9</td><td>Free GitHub runner · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228">run</a></td></tr>
+</tbody></table>
 <h2>59 development fixes</h2>
 <p class="note">Each pull request undoes a real fix in Angular, ESLint, Node.js, VS Code, Vite, Vue or Day.js. These cases were read while the free review was tuned, so they guide the work and are not a claim about new code. <a href="https://github.com/Davmunrey/anti-slop-index/tree/HEAD/evals/results/2026-12-13-free-model/">Method, outputs and labels</a>.</p>
 <table><thead><tr><th>Reviewer</th><th>Right cause (95% interval)</th><th>Strict</th><th>Correct findings</th><th>Findings</th><th>Runs on</th><th></th></tr></thead>
