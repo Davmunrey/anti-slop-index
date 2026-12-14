@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Davmunrey/anti-slop-index
-          ref: be58d2d6fdbcf390052eba702005bf8dc0f9ecc0
+          ref: a497e32a1086e8594a2181ae22d66b5cae005aac
           persist-credentials: false
           sparse-checkout: scorer
       - name: Install local linters
