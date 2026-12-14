@@ -1,0 +1,104 @@
+name: Free model review
+
+# Experimental. Ask an open-weight model on the runner for defects in a pull request.
+# The model runs on this runner, so no secret or paid service is involved. Each posted finding
+# quotes code that exists in the change. The scan reads the pull request through the API as data
+# and runs the code already merged on the default branch, never the pull request's code.
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pull_number:
+        description: Open pull request number
+        required: true
+        type: string
+      model:
+        description: Ollama model tag
+        required: true
+        default: qwen3:8b
+        type: string
+
+permissions: {}
+
+env:
+  OLLAMA_VERSION: v0.40.22
+  OLLAMA_SHA256: 6145ff43ff5238ad5ff4ddec271f45ab87e6f068dd6be8c288b95417e78c4bc2
+
+jobs:
+  scan:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.issue.pull_request && github.event.issue.state == 'open' &&
+      github.event.comment.body == '/anti-slop model' &&
+      (github.event.comment.user.login == github.event.issue.user.login ||
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # One model run per pull request. A new request replaces a running one, so repeats cannot queue up.
+    concurrency:
+      group: anti-slop-model-scan-${{ github.repository }}-${{ github.event.issue.number || inputs.pull_number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      review: ${{ steps.review.outputs.review }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scorer
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install the pinned Ollama release for CPU
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --proto '=https' --max-time 600 \
+            -o ollama.tar.zst "https://github.com/ollama/ollama/releases/download/$OLLAMA_VERSION/ollama-linux-amd64.tar.zst"
+          echo "$OLLAMA_SHA256  ollama.tar.zst" | sha256sum --check --strict
+          mkdir ollama
+          tar --zstd -xf ollama.tar.zst -C ollama --exclude='lib/ollama/cuda*' --exclude='lib/ollama/rocm*' \
+            --exclude='lib/ollama/vulkan*'
+          rm ollama.tar.zst
+      - name: Serve the model on the loopback interface
+        env:
+          MODEL: ${{ inputs.model || 'qwen3:8b' }}
+        run: |
+          set -euo pipefail
+          python3 -I -c 'import os, re, sys; sys.exit(not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}(:[a-z0-9._-]{1,63})?", os.environ["MODEL"]))'
+          export OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_MODELS="$RUNNER_TEMP/models"
+          nohup "$RUNNER_TEMP/ollama/bin/ollama" serve > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for _ in $(seq 30); do curl --silent --fail http://127.0.0.1:11434/api/version && break; sleep 1; done
+          "$RUNNER_TEMP/ollama/bin/ollama" pull "$MODEL"
+      - name: Read the pull request as data and ask the model
+        id: review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODEL: ${{ inputs.model || 'qwen3:8b' }}
+          PR_NUMBER: ${{ github.event.issue.number || inputs.pull_number }}
+        run: python3 -m scorer.pr_model scan
+
+  comment:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: anti-slop-model-${{ github.repository }}-${{ github.event.issue.number || inputs.pull_number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scorer
+      - name: Create or update the model comment for the reviewed commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.issue.number || inputs.pull_number }}
+          REVIEW: ${{ needs.scan.outputs.review }}
+        run: python3 -m scorer.pr_model publish

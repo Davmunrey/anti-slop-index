@@ -1,0 +1,377 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Score the scanner and a free open-weight model on the same 59 historical fixes.
+
+Every reviewer sees the whole original file, with no hint of the labelled lines.
+The files come from raw.githubusercontent.com at the parent of each fix and are
+kept only when their Git blob ID matches the frozen manifest.
+
+    python3 -I run.py fetch OUT
+    python3 -I run.py scanner OUT OUT/scanner.json
+    python3 -I run.py model OUT OUT/model-1.json --model qwen3:8b --shard 1/8
+    python3 -I run.py merge OUT/model.json OUT/model-*.json
+    python3 -I run.py check OUT/model.json --shards 8
+    slop-code bench OUT/truth.json OUT/scanner.json OUT/model.json --markdown
+
+Upstream code is data. Nothing here runs it.
+"""
+import argparse
+import difflib
+import hashlib
+import json
+import re
+import sys
+import time
+import urllib.request
+from pathlib import Path, PurePosixPath
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT))
+from scorer import advise, ai_providers, ai_transport, review_bench
+
+STUDY = ROOT / "evals/results/2026-12-13-projects"
+# Freeze the inputs. A changed manifest is a different benchmark.
+MANIFESTS = {
+    "pairs.json": "59c5fad651ccf85fc4342876c49f1587cb156d549d88e984afa7ca656bce222a",
+    "dayjs.json": "ddc313681fa6ce45cf3ef3287f9816a53fde783071394b9452b6dfe33e882f9e",
+    "dayjs-followup.json": "8a8c792c38d01e148a904553db4dc4c581e4d6dc48bdc2520595eae2bdc5f4e8",
+}
+MAX_FILE = 2 * 1024 * 1024
+CHUNK_BYTES = 20 * 1024
+OVERLAP = 20
+CONTEXT = 12  # Lines of context around each change in pull request mode.
+BATCH = 8  # Hunks per model request in pull request mode.
+_OID = re.compile(r"[0-9a-f]{40}")
+_REPO = re.compile(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+")
+
+
+def _digest(raw):
+    return hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def rows():
+    """Return every labelled fix with its case key, in a stable order."""
+    result = []
+    for name, expected in MANIFESTS.items():
+        raw = (STUDY / name).read_bytes()
+        if _digest(raw) != expected:
+            raise ValueError(f"{name} changed. Freeze a new benchmark instead of editing this one.")
+        data = json.loads(raw)
+        for row in data["rows"] if isinstance(data, dict) else data:
+            path = PurePosixPath(row["path"])
+            if (not _REPO.fullmatch(row["repo"])
+                    or not all(_OID.fullmatch(row[k]) for k in ("commit", "parent", "before", "after"))
+                    or path.is_absolute() or ".." in path.parts):
+                raise ValueError(f"{name} has an invalid row.")
+            result.append(dict(row, case=f'{row["repo"]}@{row["commit"][:12]}', manifest=name))
+    return result
+
+
+def blob_id(data):
+    # Git names a blob by SHA-1. This identifies content and does not protect a secret.
+    return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
+
+
+def local(folder, row, side="files"):
+    return Path(folder) / side / row["case"].replace("/", "__") / row["path"]
+
+
+def read(folder, row, side="files"):
+    """Check the Git identity again, so a changed artifact cannot enter a score."""
+    data = local(folder, row, side).read_bytes()
+    if blob_id(data) != row["before" if side == "files" else "after"]:
+        raise ValueError(f'{row["case"]} {row["path"]} does not match the frozen blob.')
+    return data
+
+
+def revert(folder, row, context=CONTEXT):
+    """Return the pull request that undoes the fix: from the fixed file back to the original.
+
+    A reviewer of this patch sees what a reviewer of the original change saw near the defect.
+    Its new side is the original file, so line numbers match the labels.
+    """
+    fixed = advise._git_lines(read(folder, row, "after").decode("utf-8", errors="replace"))
+    original = advise._git_lines(read(folder, row).decode("utf-8", errors="replace"))
+    path = row["path"]
+    rows = list(difflib.unified_diff(fixed, original, "a/" + path, "b/" + path, n=context, lineterm=""))
+    return "\n".join(rows) + "\n" if rows else ""
+
+
+def hunks(patch):
+    header, *parts = re.split(r"(?m)(?=^@@ -)", patch)
+    return [header + part for part in parts]
+
+
+def fetch(folder, opener=urllib.request.urlopen):
+    """Download each original file once and keep it only if its Git identity matches."""
+    for row in rows():
+        for side, commit, blob in (("files", row["parent"], row["before"]), ("after", row["commit"], row["after"])):
+            target = local(folder, row, side)
+            if target.is_file() and blob_id(target.read_bytes()) == blob:
+                continue
+            url = f'https://raw.githubusercontent.com/{row["repo"]}/{commit}/{row["path"]}'
+            with opener(url, timeout=60) as reply:
+                data = reply.read(MAX_FILE + 1)
+            if len(data) > MAX_FILE or blob_id(data) != blob:
+                raise ValueError(f'{row["case"]} {row["path"]} does not match the frozen blob.')
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+    truth = []
+    for name in MANIFESTS:
+        truth.extend(review_bench.load_truth(json.loads((STUDY / name).read_bytes())))
+    (Path(folder) / "truth.json").write_text(json.dumps({"defects": truth}, indent=1))
+
+
+def chunks(text, limit=CHUNK_BYTES, overlap=OVERLAP):
+    """Split on line boundaries. Neighbouring chunks share a few lines of context."""
+    lines = advise._git_lines(text)
+    start = 0
+    while start < len(lines):
+        size, end = 0, start
+        while end < len(lines) and (end == start or size + len(lines[end].encode()) + 1 <= limit):
+            size += len(lines[end].encode()) + 1
+            end += 1
+        yield start + 1, "\n".join(lines[start:end]) + "\n"
+        if end >= len(lines):
+            return
+        # Share lines only when the chunk is long enough, so very long lines cannot stall progress.
+        start = end - overlap if end - start > 2 * overlap else end
+
+
+def shard(selected, folder, index, count):
+    """Balance by file size, largest first, so every job ends at about the same time."""
+    loads = [0] * count
+    owner = {}
+    for row in sorted(selected, key=lambda r: (-local(folder, r).stat().st_size, r["case"], r["path"])):
+        slot = loads.index(min(loads))
+        loads[slot] += local(folder, row).stat().st_size
+        owner[(row["case"], row["path"])] = slot + 1
+    return [row for row in selected if owner[(row["case"], row["path"])] == index]
+
+
+def scanner(folder, out, mode="file"):
+    import importlib.util
+    import os
+
+    from scorer import verify
+    if os.environ.get("ANTI_SLOP_AST") == "1" and importlib.util.find_spec("ast_grep_py") is None:
+        raise ValueError("ANTI_SLOP_AST is set but ast-grep-py is missing. Install the pinned version.")
+    findings, skipped = [], 0
+    for row in rows():
+        data = read(folder, row)
+        inputs = verify.ReviewInputs()
+        if mode == "diff":
+            # Like a pull request review, report only on the lines the reverting change adds.
+            added = set().union(*(advise._new_side({"patch": h})[1] for h in hunks(revert(folder, row))))
+            inputs.select_added = added.intersection
+        else:
+            added = None
+            inputs.select_added = set  # Treat every line as new. The labels stay hidden.
+        report = verify.check_input(row["path"], data, inputs)
+        inputs.finish([report])
+        if report["status"] == "incomplete":
+            skipped += 1
+            continue
+        for kind, label in (("findings", "finding"), ("advice", "suggestion")):
+            for item in report.get(kind, []):
+                if (isinstance(item.get("line"), int) and item["line"] > 0
+                        and (added is None or item["line"] in added)):
+                    findings.append({"case": row["case"], "file": row["path"], "line": item["line"],
+                                     "kind": label, "message": item.get("rule", "")})
+    name = "anti-slop scanner" + (" on pull requests" if mode == "diff" else " on whole files")
+    Path(out).write_text(json.dumps({"tool": name, "findings": findings,
+                                     "stats": {"files": len(rows()), "incomplete": skipped}}, indent=1))
+
+
+def requests(folder, row, mode, context=CONTEXT, size=BATCH):
+    """Yield a label and the items for each model request about one fix."""
+    if mode == "diff":
+        parts = hunks(revert(folder, row, context))
+        for start in range(0, len(parts), size):
+            batch = parts[start:start + size]
+            yield f"hunks {start + 1}-{start + len(batch)}", [
+                {"id": n, "file": row["path"], "patch": part} for n, part in enumerate(batch, 1)]
+        return
+    text = read(folder, row).decode("utf-8", errors="replace")
+    for first, source in chunks(text):
+        yield first, [{"id": 1, "file": row["path"], "source": source, "first_line": first}]
+
+
+# An experimental prompt that trades precision for recall. Measure it before it reaches a product.
+RECALL = advise._FINDINGS.replace(
+    "If you are not confident, leave it out. An empty list is a good answer.",
+    "Check each change against common defects: an off-by-one or boundary error; a null, undefined or empty value; "
+    "a removed or weakened guard; the wrong variable, field, operator or unit; a missing case in a branch or "
+    "lookup; state that is not reset or is shared; an ordering or timing problem; a result that no longer matches "
+    "the code around it or its callers. Report the most likely defect in each item when you find one. "
+    "Leave out style and guesses you cannot tie to a line.")
+
+
+def _vote(samples, minimum):
+    """Keep a finding when at least `minimum` samples report the same line. Keep the first wording."""
+    counts, first = {}, {}
+    for kept in samples:
+        for key in {(f["file"], f["line"]) for f in kept}:
+            counts[key] = counts.get(key, 0) + 1
+        for finding in kept:
+            first.setdefault((finding["file"], finding["line"]), finding)
+    return [finding for key, finding in first.items() if counts[key] >= minimum]
+
+
+def model(folder, out, args, request=ai_transport.request):
+    route = ai_providers.resolve(args.provider, args.model, args.endpoint)
+    prompt = RECALL if getattr(args, "prompt", "precise") == "recall" else advise._FINDINGS
+    system = prompt + " Write the values in English. Keep the JSON field names unchanged."
+    samples = getattr(args, "samples", 1)
+    vote = getattr(args, "vote", 1)
+    temperature = getattr(args, "temperature", None)
+    index, count = (int(n) for n in args.shard.split("/"))
+    selected = shard(rows(), folder, index, count)
+    findings, seen = [], set()
+    stats = {"files": len(selected), "chunks": 0, "request_errors": 0, "invalid_answers": 0, "rejected": 0,
+             "seconds": 0.0,
+             "prompt_tokens": 0, "completion_tokens": 0}
+    for row in selected:
+        for first, items in requests(folder, row, args.mode, getattr(args, "context", CONTEXT),
+                                     getattr(args, "batch", BATCH)):
+            data = ai_providers.payload(route, args.model, system, advise._json({"items": items}), args.max_tokens)
+            if args.json_mode:
+                data["response_format"] = {"type": "json_object"}
+            if args.no_think:
+                data["reasoning_effort"] = "none"
+            if temperature is not None:
+                data["temperature"] = temperature
+            usage = []
+            began = time.monotonic()
+            runs, rejected = [], []
+            for _ in range(samples):
+                try:
+                    answer = request(route.url, advise._json(data).encode(), "", route.protocol,
+                                     on_usage=usage.append)
+                except ValueError:
+                    # The server failed or the answer was cut off. The report treats the run as incomplete.
+                    stats["request_errors"] += 1
+                    continue
+                try:
+                    found, dropped = advise._findings(answer, items, "", row["case"])
+                except ValueError:
+                    stats["invalid_answers"] += 1  # A malformed answer finds nothing, like a silent reviewer.
+                    continue
+                runs.append(found)
+                rejected += dropped
+            kept = _vote(runs, vote)
+            stats["seconds"] += time.monotonic() - began
+            stats["chunks"] += 1
+            stats["rejected"] += len(rejected)
+            for entry in usage:
+                if isinstance(entry, dict):
+                    stats["prompt_tokens"] += entry.get("prompt_tokens") or 0
+                    stats["completion_tokens"] += entry.get("completion_tokens") or 0
+            for finding in kept:
+                # Score one line, like the scanner, so a longer quote earns no extra tolerance.
+                finding["end_line"] = finding["line"]
+                key = (finding["case"], finding["file"], finding["line"])
+                if key not in seen:  # Overlapping chunks can report the same quote twice.
+                    seen.add(key)
+                    findings.append(finding)
+            print(f'{row["case"]} {row["path"]}:{first} kept {len(kept)} dropped {len(rejected)} '
+                  f'{time.monotonic() - began:.0f}s', file=sys.stderr, flush=True)
+    stats["seconds"] = round(stats["seconds"], 1)
+    where = "pull requests" if args.mode == "diff" else "whole files"
+    setup = [getattr(args, "prompt", "precise")]
+    if samples > 1:
+        setup.append(f"{vote} of {samples} samples")
+    if getattr(args, "context", CONTEXT) != CONTEXT and args.mode == "diff":
+        setup.append(f"{args.context} lines of context")
+    if getattr(args, "batch", BATCH) != BATCH and args.mode == "diff":
+        setup.append(f"at most {args.batch} hunks a request")
+    if temperature is not None:
+        setup.append(f"temperature {temperature:g}")
+    tool = f"{args.model} via {args.provider} on {where}" + ("" if setup == ["precise"] else f" ({', '.join(setup)})")
+    Path(out).write_text(json.dumps({"tool": tool, "findings": findings,
+                                     "stats": stats}, indent=1))
+
+
+def check(path, shards, files):
+    """Refuse to present a partial run as a score."""
+    stats = json.loads(Path(path).read_text())["stats"]
+    problems = []
+    if shards != 8:
+        problems.append(f"{shards} of 8 shards")
+    if stats.get("files") != files:
+        problems.append(f'{stats.get("files")} of {files} files')
+    if stats.get("request_errors"):
+        problems.append(f'{stats["request_errors"]:g} failed requests')
+    return problems
+
+
+def merge(out, paths):
+    tools, findings, stats = set(), [], {}
+    for path in paths:
+        data = json.loads(Path(path).read_text())
+        tools.add(data["tool"])
+        findings.extend(data["findings"])
+        for key, value in data.get("stats", {}).items():
+            stats[key] = round(stats.get(key, 0) + value, 1)
+    if len(tools) != 1:
+        raise ValueError("Merge results from one reviewer at a time.")
+    Path(out).write_text(json.dumps({"tool": tools.pop(), "findings": findings, "stats": stats}, indent=1))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("fetch").add_argument("folder")
+    command = commands.add_parser("scanner")
+    command.add_argument("folder")
+    command.add_argument("out")
+    command.add_argument("--mode", choices=["file", "diff"], default="file")
+    command = commands.add_parser("model")
+    command.add_argument("folder")
+    command.add_argument("out")
+    command.add_argument("--provider", default="ollama", choices=["ollama", "llamacpp", "vllm", "lmstudio", "sglang"])
+    command.add_argument("--endpoint")
+    command.add_argument("--model", required=True)
+    command.add_argument("--shard", default="1/1")
+    command.add_argument("--mode", choices=["file", "diff"], default="file",
+                         help="Review whole files, or the pull request that reintroduces each defect.")
+    command.add_argument("--max-tokens", type=int, default=2048)
+    command.add_argument("--json-mode", action="store_true", help="Ask the server for a JSON object.")
+    command.add_argument("--no-think", action="store_true", help="Ask a reasoning model to answer directly.")
+    command.add_argument("--prompt", choices=["precise", "recall"], default="precise",
+                         help="The product prompt, or an experimental one that asks about common defects.")
+    command.add_argument("--samples", type=int, default=1, choices=range(1, 6), metavar="1-5")
+    command.add_argument("--vote", type=int, default=1, choices=range(1, 6), metavar="1-5",
+                         help="Keep a line reported by at least this many samples.")
+    command.add_argument("--temperature", type=float)
+    command.add_argument("--context", type=int, default=CONTEXT, choices=range(201), metavar="0-200")
+    command.add_argument("--batch", type=int, default=BATCH, choices=range(1, 17), metavar="1-16")
+    command = commands.add_parser("check")
+    command.add_argument("path")
+    command.add_argument("--shards", type=int, required=True)
+    command = commands.add_parser("merge")
+    command.add_argument("out")
+    command.add_argument("paths", nargs="+")
+    args = parser.parse_args(argv)
+    if args.command == "model" and not re.fullmatch(r"([1-9]\d?)/([1-9]\d?)", args.shard):
+        parser.error("Use --shard INDEX/COUNT, such as 2/8.")
+    if args.command == "model" and args.vote > args.samples:
+        parser.error("Use --vote no higher than --samples, or every finding is dropped.")
+    if args.command == "fetch":
+        fetch(args.folder)
+    elif args.command == "scanner":
+        scanner(args.folder, args.out, args.mode)
+    elif args.command == "model":
+        model(args.folder, args.out, args)
+    elif args.command == "check":
+        problems = check(args.path, args.shards, len(rows()))
+        print("INCOMPLETE: " + ", ".join(problems) if problems else "Complete run.")
+        return 1 if problems else 0
+    else:
+        merge(args.out, args.paths)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

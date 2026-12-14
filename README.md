@@ -4,9 +4,15 @@
 [![Latest release](https://img.shields.io/github/v/release/Davmunrey/anti-slop-index?style=flat-square&label=release&labelColor=6B7078&color=474C54)](https://github.com/Davmunrey/anti-slop-index/releases/latest)
 [![License: CC BY 4.0 for the content, Apache 2.0 for the code](https://img.shields.io/badge/license-CC%20BY%204.0%20%2B%20Apache%202.0-474C54?style=flat-square&labelColor=6B7078)](#license-and-credit)
 
-**Review AI-generated code before you merge it.** Trace a change to the files that depend on it. Check business rules against your own examples and turn a missed case into a regression test. Run locally or in GitHub Actions without a model key.
+**Review AI-generated code before you merge it.** Anti-Slop is a free, open-source toolkit for developers who merge code written with an AI agent, and for anyone who publishes text, pages or slides made with a model. It runs on your machine or in your own GitHub Actions, with no model key.
 
-[**Try the booking demo**](https://davmunrey.github.io/anti-slop-index/#playground) · [Review your own branch](examples/pr-review/first-review.md) · [Read a real review](https://github.com/Davmunrey/anti-slop-index/pull/213#issuecomment-7677581753) · [Browse the index](https://davmunrey.github.io/anti-slop-index/directory/#index) · [Wiki](https://github.com/Davmunrey/anti-slop-index/wiki)
+| Job | What you get | Start here |
+| --- | --- | --- |
+| Review a code change | Check a pull request against inputs and results you write down, trace the files that import the change and keep a missed case as a regression test. | [Quick start](#quick-start) |
+| Edit generated work | Short skills that tell an agent what to do instead, and a scorer that counts detectable tells in prose, code, pages, charts and slides. | [Score a draft](#score-a-draft) |
+| Find tools that work | A curated index of anti-slop repositories, each with a verdict based on reading its main files. | [The index](#the-index) |
+
+[**Try the booking demo**](https://davmunrey.github.io/anti-slop-index/#playground) · [Where we stand](#where-we-stand) · [Review your own branch](examples/pr-review/first-review.md) · [Read a real review](https://github.com/Davmunrey/anti-slop-index/pull/213#issuecomment-7677581753) · [Wiki](https://github.com/Davmunrey/anti-slop-index/wiki)
 
 **Would you merge this change?** A customer is paying for seat **C4**. Checking only `sold` lets someone else book the seat while it is on hold. The second request gets `201 Created` instead of `409 Conflict`.
 
@@ -16,7 +22,7 @@ Open the demo and select **Apply fix**, then **Run checks**. All four seat state
 
 ## Quick start
 
-Replay [the C4 case](examples/booking/) with Git, Node 18+ and Python 3.9+. No package installation is needed. The same replay works in [v0.15.0](https://github.com/Davmunrey/anti-slop-index/releases/tag/v0.15.0).
+Replay [the C4 case](examples/booking/) with Git, Node 18+ and Python 3.9+. Nothing gets installed.
 
 ```sh
 git clone --depth 1 https://github.com/Davmunrey/anti-slop-index.git
@@ -30,9 +36,33 @@ Original LOGIC001 on line 4
 Correction no findings
 ```
 
-Here `matched` means the checker reproduced the bug and verified the correction for this input. The browser replays precomputed results. To send real HTTP requests, try the [isolated Docker example](integrations/runtime/).
+Here `matched` means the checker reproduced the bug in the original and confirmed the correction for this input. The same replay works in [v0.15.0](https://github.com/Davmunrey/anti-slop-index/releases/tag/v0.15.0). The browser demo replays precomputed results. To send real HTTP requests, try the [isolated Docker example](integrations/runtime/).
 
-[**Try a change in your own project**](examples/pr-review/first-review.md). Pick a caller you expect the review to find. [Tell us what it found or missed](https://github.com/Davmunrey/anti-slop-index/issues/new?template=first-review.yml) or [contribute a small case](CONTRIBUTING.md#reproduce-a-missed-bug).
+Next, [review a change in your own project](examples/pr-review/first-review.md). Pick a caller you expect the review to find, then [tell us what it found or missed](https://github.com/Davmunrey/anti-slop-index/issues/new?template=first-review.yml) or [contribute a small case](CONTRIBUTING.md#reproduce-a-missed-bug).
+
+## Where we stand
+
+We publish what the reviewer misses. It catches the C4 bug because a business example says what a held seat must return. Without examples like that, the static scanner finds few defects in real projects today.
+
+| Measurement | Result | Limits |
+| --- | --- | --- |
+| [48 historical fixes](evals/results/2026-12-13-projects/) from Angular, ESLint, Node.js, VS Code, Vite and Vue | A matching suggestion on 2. Missed 46. No blocking finding on the labelled lines. | Chosen by hand and reviewed one file at a time. 24 of the 48 corrected files still drew a warning somewhere. |
+| [11 Day.js fixes](evals/results/2026-12-13-projects/#dayjs-after-tuning) | A matching suggestion on 1. Missed 10. No signal on any correction. | The rule behind the one hit was written after reading that case. |
+| [Restoring an old file](evals/results/2026-12-13-projects/#can-the-tool-retrieve-a-test-for-a-reversal) | Found the test that guarded the fix in 46 of 48. Flagged none of 48 controls. | Measures retrieval on known reversals, not detection of new bugs. |
+
+[Repeat the comparison](evals/results/2026-12-13-projects/#repeat-the-comparison) from bare Git mirrors of the six projects. The runner reads Git objects and never runs their code. Smaller studies cover [20 historical Python fixes](evals/results/2026-12-13-review-trial/) and [synthetic Python boundary cases](evals/results/2026-12-13-boundary-control/).
+
+Published results for commercial reviewers are higher, and each comes from its own data. On 50 pull requests, Augment reports [57% recall and 65% precision](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results) for its own reviewer and 41% and 60% for Cursor Bugbot. Nutanix's [CR-Bench](https://www.nutanix.com/blog/the-state-of-ai-report) found that the best tool it tested detected 40% of known defects. Greptile reports an [82% catch rate](https://www.greptile.com/benchmarks) on 50 bugs without counting false positives. These figures cannot be compared with each other or with ours, and ours are far lower today. Qodo [notes](https://www.qodo.ai/glossary/what-is-ai-code-review-benchmarks/) that there is no standard benchmark.
+
+To put any reviewer on the same cases, run [`slop-code bench`](examples/pr-review/models.md#score-a-reviewer-on-known-defects). It scores a reviewer's JSON or SARIF output against known defects and reports recall and precision with 95% intervals. Try it on the reviewer you use now and [share what you measured](https://github.com/Davmunrey/anti-slop-index/discussions). An optional [free model review](examples/pr-review/model-review.md) runs an open-weight model on the GitHub runner and keeps a finding only when the code it quotes exists in the change. [Its first scores](evals/results/2026-12-13-free-model/) are on the same development cases.
+
+## Why try it
+
+- The reviewer, the scorer and the index are free and open source, and need no paid service or model key.
+- It runs on your machine, in your own GitHub Actions or as a [self-hosted GitHub App](examples/pr-review/github-app.md). The static review sends no code to a model.
+- A model is optional. [Ask one about a change](examples/pr-review/models.md) through a local server such as Ollama or a provider you choose, and read the preview before anything is sent.
+- Each finding links to a file and line, a rule ID and, for business rules, the example whose result changed.
+- Every number here links to its cases and the commands that repeat it, misses included.
 
 ## What can I check?
 
@@ -46,23 +76,9 @@ Here `matched` means the checker reproduced the bug and verified the correction 
 | Which of two PRs follows the original rule? | [Compare both against the same examples](examples/pr-review/#compare-the-same-business-example) or [open a report](https://davmunrey.github.io/anti-slop-index/reports/). |
 | How did we handle this finding before? | [Look up prior team decisions](examples/pr-review/team-feedback.md) in a local export. |
 
-### Turn a bug into a regression test
+Guides that use `slop-code` need the checkout installed with `python3 -m pip install .` in a virtual environment. You can also use `node bin/anti-slop.cjs code` in place of `slop-code`.
 
-The [shipping rule](examples/pr-review/checkout/shipping.ts) grants free delivery starting at €50. [Three examples](anti-slop.contracts.json) cover €49.99, €50 and €50.01. From the checkout above, preview the tests for those orders.
-
-```sh
-node bin/anti-slop.cjs code generate-tests examples/pr-review/checkout/shipping.ts
-```
-
-Look for **Contract case 3**. It expects `shipsFree(5000, 5000)` to return `true`. In a trusted copy, [run the generated tests](examples/pr-review/generate-tests.md#run-trusted-code) with Node 24. Change `>=` to `>` and only case 3 should fail. Running the suite executes the selected module and its imports.
-
-For guides that use `slop-code generate-tests`, `slop-code graph` or other CLI commands, install the checkout with `python3 -m pip install .` in a virtual environment. You can also use `node bin/anti-slop.cjs code` in place of `slop-code`.
-
-**What the benchmark measures.** Across [20 historical Python fixes](evals/results/2026-12-13-review-trial/), Anti-Slop and Ruff F flagged the same four undefined names. That comparison only scores undefined names. On [45 new synthetic pairs](evals/results/2026-12-13-boundary-control/#two-more-rounds-with-frozen-inputs), three [Python checks](examples/pr-review/python-boundaries.md) suggested a test at the expected line on 19 originals and missed 26. They stayed quiet on all 45 fixes and 30 separate controls. [Compare six languages on HumanEvalPack](evals/results/2026-12-13-humanevalpack/). [Check the latest replay](https://github.com/Davmunrey/anti-slop-index/actions/workflows/historical-review.yml) and run your own tests for behavior the examples leave out.
-
-[Review a renewal reminder across nine languages](evals/results/2026-12-13-mixed-review/). Replay three implementations of a business rule, five integer guards and a SQL suggestion. See why a second Go function still drops the last day of the reminder window.
-
-[Replay 12 business cases](examples/maintenance/#check-a-discount-in-memory) · [Cloud test results](https://github.com/Davmunrey/anti-slop-index/actions/workflows/cloud-tests.yml) · [Load tests](tests/cloud.md) · [Daily advisories](https://github.com/Davmunrey/anti-slop-index/actions/workflows/maintenance.yml)
+[Review a renewal reminder across nine languages](evals/results/2026-12-13-mixed-review/) · [Replay 12 business cases](examples/maintenance/#check-a-discount-in-memory) · [Cloud test results](https://github.com/Davmunrey/anti-slop-index/actions/workflows/cloud-tests.yml) · [Load tests](tests/cloud.md)
 
 ## See a review
 
@@ -78,11 +94,9 @@ In [PR #213](https://github.com/Davmunrey/anti-slop-index/pull/213#issuecomment-
 
 [**before.py · line 5, column 26**](examples/pr-review/before.py#L5) · [F821](https://docs.astral.sh/ruff/rules/undefined-name/) · The name has no definition in scope.
 
-What if the name exists but the function now requires a keyword? [Try a broken call across two Python files](examples/pr-review/#check-a-call-across-files). The report links to both lines.
-
 ### Ask the bot on GitHub
 
-[Install the current review workflow](examples/pr-review/) on your default branch. The bot reviews pushes to open PRs, including drafts. For forks and Dependabot, open the Actions summary. The PR author or a project collaborator can post one of these commands as a standalone comment in the PR conversation.
+[Install the current review workflow](examples/pr-review/) on your default branch. The bot reviews pushes to open PRs, including drafts, and updates a single comment. For forks and Dependabot, open the Actions summary. The PR author or a collaborator can post one of these commands as a standalone comment.
 
 | Comment | What to look for |
 | --- | --- |
@@ -91,19 +105,19 @@ What if the name exists but the function now requires a keyword? [Try a broken c
 | `/anti-slop coverage` | Files with limited checks, deletions and paths outside the scan. |
 | `/anti-slop review` | A fresh review of the current commit. |
 
-The bot updates a single comment. Expand **File coverage** to see how each path was checked. For executed lines and branches, use [test coverage](examples/project-guides/#which-changed-lines-did-the-tests-miss).
+Expand **File coverage** to see how each path was checked. For executed lines, use [test coverage](examples/project-guides/#which-changed-lines-did-the-tests-miss).
 
 [Private GitHub App](examples/pr-review/github-app.md) · [Choose a model](examples/pr-review/models.md) · [Review inside OpenCode](examples/opencode/) · [Inspect four missed errors](evals/results/2026-12-13-code-review/)
 
 ## Review with your team
 
-[Try the console](https://davmunrey.github.io/anti-slop-index/console/). [Compare two PRs](examples/pr-review/#compare-by-pr-number-in-github-actions), inspect the failed example and record a decision. To work with your own reports, start a local server from the checkout above.
+[Try the console](https://davmunrey.github.io/anti-slop-index/console/) to [compare two PRs](examples/pr-review/#compare-by-pr-number-in-github-actions), inspect the failed example and record a decision. For your own reports, start a local server from the checkout above.
 
 ```sh
 python3 -m scorer.console start
 ```
 
-Save the owner key and open [your local console](http://127.0.0.1:8787). Import [the shipping comparison](examples/console/shipping.json) to see which proposal keeps a €50 order eligible for free shipping. Give each team separate access keys and a retention period.
+Save the owner key, open [your local console](http://127.0.0.1:8787) and import [the shipping comparison](examples/console/shipping.json).
 
 [Install options](examples/console/) · [Docker Compose](examples/console/container.md) · [Host the viewer](infra/amplify/) · [Reuse team decisions](examples/console/memory.md) · [Model usage](examples/console/trazum.md)
 
@@ -120,7 +134,7 @@ uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.15.0 slop-code in
 
 ### Two print shops, two different jobs
 
-A promoter needs a price for 100 posters. A collector needs to compare two prints at the same scale. These are working pages built by separate agents with the same website instructions.
+Separate agents built these working pages from the same website instructions: a quote for 100 posters and a side-by-side view of two prints.
 
 <a href="evals/results/2026-12-13-web-build/pages/2.html"><img src="assets/estimate.jpg" width="49%" alt="Poster quote with a two-ink print preview and a final price of £121"></a>
 <a href="evals/results/2026-12-13-web-build/pages/3.html"><img src="assets/collection.jpg" width="49%" alt="Two woodcuts at the same scale with a private shortlist"></a>
@@ -135,23 +149,36 @@ A promoter needs a price for 100 posters. A collector needs to compare two print
   <img src="assets/checks-light.svg" alt="46 of 54 archived design pages scored zero. One failed at runtime. Four new pages passed eight keyboard journeys across two widths." width="100%">
 </picture>
 
-In [the archived runs](evals/results/2026-12-09-haiku-opus/), a dashboard scored zero while a script error kept its data off the screen. In [a separate browser exercise](evals/results/2026-12-13-web-build/), we checked prices, selections, reset and overflow at phone and desktop widths. The two samples measure different things.
+In [the archived runs](evals/results/2026-12-09-haiku-opus/), a dashboard scored zero while a script error kept its data off the screen. The [browser exercise](evals/results/2026-12-13-web-build/) checked prices, selections, reset and overflow at phone and desktop widths.
 
 </details>
 
-## Check your README
+## Score a draft
 
-Run the scorer locally or [try a draft in your browser](https://davmunrey.github.io/anti-slop-index/review/#demo-writing). The editor reviews writing in 33 languages and lets you share scores without sharing the draft.
+From the checkout above, score a sentence.
+
+```bash
+printf '%s\n' 'It’s worth noting that search now takes 80 ms.' | python3 scorer/slop_score.py - --domain writing
+```
+
+```text
+<stdin>  [writing]  9 words  score 10.0 per 1,000 words
+  W006  x1   Announcing in place of saying: L1 "It's worth noting"
+```
+
+Then `python3 scorer/slop_score.py --explain W006` shows what the rule counts, its sources and examples that pass and fail.
+
+Without a checkout, score a file with uv, or [try a draft in your browser](https://davmunrey.github.io/anti-slop-index/review/#demo-writing). The editor reviews writing in 33 languages and lets you share scores without sharing the draft.
 
 ```sh
 uvx --from git+https://github.com/Davmunrey/anti-slop-index@v0.15.0 slop-score README.md
 ```
 
-[Two READMEs score zero. Which one would you use?](examples/readme-review/) · [Check changed lines on pull requests](examples/readme-review/readme-review.yml)
+The scorer needs Python 3.9 or newer and nothing else. It sees surface patterns only: a low score does not mean the work is good, and no score says who wrote a text. The [scorer's page](scorer/README.md) covers the GitHub Action, the pre-commit hook, the limits, and how every rule was tested on work people wrote.
 
-To work offline, download [the standalone HTML file](https://github.com/Davmunrey/anti-slop-index/releases/download/v0.15.0/anti-slop-editor-0.15.0.html) and open it in your browser. The editor runs without a server or API key.
+[Two READMEs score zero. Which one would you use?](examples/readme-review/) · [Check changed lines on pull requests](examples/readme-review/readme-review.yml) · [Download the offline editor](https://github.com/Davmunrey/anti-slop-index/releases/download/v0.15.0/anti-slop-editor-0.15.0.html)
 
-[The index](#the-index) · [Use the skills](#use-the-skills) · [Score your work](#score-your-work) · [Does it work](#does-it-work) · [Why an index](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
+[The index](#the-index) · [Use the skills](#use-the-skills) · [Does it work](#does-it-work) · [Why an index](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
 
 Translations: [Español](i18n/README.es.md) · [Português](i18n/README.pt-BR.md) · [Français](i18n/README.fr.md) · [Deutsch](i18n/README.de.md) · [日本語](i18n/README.ja.md) · [简体中文](i18n/README.zh-CN.md) · [한국어](i18n/README.ko.md) · [Русский](i18n/README.ru.md) · [all 51 languages](i18n/README.md)
 
@@ -162,9 +189,7 @@ Translations: [Español](i18n/README.es.md) · [Português](i18n/README.pt-BR.md
   <img src="assets/banner-light.svg" alt="Anti-Slop with a red proofreader’s loop through Slop and a magnifying glass over a code diff" width="380">
 </picture>
 
-[Query the full source catalog in SQLite](examples/maintenance/source-catalog.md) to find projects with tests, review license labels and check gaps in the evidence. [Download the catalog and evaluation reports from a completed run](https://github.com/Davmunrey/anti-slop-index/actions/workflows/review-evidence.yml).
-
-[Choose a library by the problem you need to solve](index/LIBRARIES.md), from a broken quickstart to a menu that opens offscreen. In the [searchable directory](https://davmunrey.github.io/anti-slop-index/directory/#index?area=writing&tier=core), narrow the list by language, license or evidence. See [the December 12 additions](https://davmunrey.github.io/anti-slop-index/directory/#index?added=2026-12-12). Share the search link or save individual entries in your browser and export the shortlist as Markdown.
+[Choose a library by the problem you need to solve](index/LIBRARIES.md), from a broken quickstart to a menu that opens offscreen. In the [searchable directory](https://davmunrey.github.io/anti-slop-index/directory/#index?area=writing&tier=core), narrow the list by language, license or evidence, then share the search link or export a shortlist as Markdown. To check gaps in the evidence, [query the full source catalog in SQLite](examples/maintenance/source-catalog.md).
 
 <!-- index:start -->
 
@@ -215,7 +240,7 @@ npx skills add Davmunrey/anti-slop-index
 
 <!-- skills:end -->
 
-Each skill is one Markdown file under 800 words, with its sources credited in the `SOURCES.md` beside it. The skills put process before prohibition. In the projects we read, a list of banned patterns on its own moved the model to its next default, so each skill starts with what to do and ends with guards against over-correcting.
+Each skill is one Markdown file under 800 words, with its sources credited in the `SOURCES.md` beside it. In the projects we read, a list of banned patterns on its own moved the model to its next default, so each skill starts with what to do and ends with guards against over-correcting.
 
 In Claude Code, install all of them as a plugin:
 
@@ -234,35 +259,9 @@ In any other agent, paste the body of a `SKILL.md` into the rules file your agen
 
 A skill is text that an agent will obey, so read one before you install it, ours included. Ours contain no commands and no links outside this repository, and CI rejects a change that adds either.
 
-## Score your work
-
-From a checkout, try a short draft and look up the rule that found the opening phrase.
-
-```bash
-printf '%s\n' 'It’s worth noting that search now takes 80 ms.' | python3 scorer/slop_score.py - --domain writing
-python3 scorer/slop_score.py --explain W006
-```
-
-For a file, let the scorer choose the rules.
-
-```bash
-python3 scorer/slop_score.py draft.md
-```
-
-```
-draft.md  [writing]  99 words  score 135.0 per 1,000 words
-  W019  x7   AI vocabulary, as a cluster: L3 "game-changer"; L5 "tapestry"; L5 "fostering"
-  W004  x1   Assistant residue: L13 "I hope this helps"
-  W001  x1   Not X, but Y: L3 "It's not just about flexibility, it's"
-```
-
-It needs Python 3.9 or newer and nothing else, and it also runs as a GitHub Action, a pre-commit hook or a command installed with pip. It sees surface patterns only: a low score does not mean the work is good, and no score says who wrote a text. The [scorer's page](scorer/README.md) has the setup for each, the limits, and how every rule was tested on work people wrote. If your CI runs it, a [badge](scorer/README.md#a-badge-for-your-readme) can say so.
-
 ## Does it work
 
-[Check for regressions in individual tasks](evals/OUTCOMES.md) when you change a prompt, skill or model. The first [documentation trial](evals/results/2026-12-12-docs-review/) caught a missing condition for retrying an export. Inspect all 60 replies or [add the check to a pull request](examples/task-review/).
-
-[Compare the saved replies offline](evals/README.md#compare-saved-replies-offline) to see how often scores fell, stayed level or rose. Check the length alongside the score. Longer replies can dilute the same number of hits.
+This table measures the skills, not the code reviewer, which has [its own numbers](#where-we-stand). When you change a prompt, skill or model, [check individual tasks for regressions](evals/OUTCOMES.md).
 
 <!-- evals:start -->
 
@@ -282,9 +281,7 @@ Run [`2026-12-08-sonnet-3runs`](evals/results/2026-12-08-sonnet-3runs/), 3 runs 
 
 <!-- evals:end -->
 
-A lower score shows that the model followed the skill. It does not show that readers prefer the result, and no blind comparison by people has been run yet. Anyone can take part on [the comparison page](https://davmunrey.github.io/anti-slop-index/compare/), which shows the replies in pairs without saying which had the skill, and the [issue](https://github.com/Davmunrey/anti-slop-index/issues/9) gives the protocol. The shipping skill scored zero in both arms, and a blind rubric is what showed its effect. Image and video prompts written with a skill were two to three times as long, which lowers a score per 1,000 words by itself, so a blind rubric was the measure there too. The same holds for pictures drawn in code, films built in code and reviews of a picture, where the image and video rules find nothing to count; a [run graded against a rubric](evals/results/2026-12-10-drawing-film-review/README.md) covered them. A [run with Haiku and Opus](evals/results/2026-12-09-haiku-opus/README.md) found both models starting lower than Sonnet and the skills taking most areas to zero, with problems of their own that the notes list. The [evals page](evals/README.md) gives the other cautions, the later runs, and how to repeat a run on your own model.
-
-To see what changed rather than the numbers, the [gallery](evals/GALLERY.md) sets twelve pairs of replies side by side, five of them where a skill made things worse or changed little.
+A lower score shows that the model followed the skill. It does not show that readers prefer the result, and no blind comparison by people has been run yet. [Take part on the comparison page](https://davmunrey.github.io/anti-slop-index/compare/), which hides which reply had the skill. The [issue](https://github.com/Davmunrey/anti-slop-index/issues/9) gives the protocol. Where the rules find nothing to count, as with the [shipping skill](evals/results/2026-12-08-shipping/README.md) and [pictures and films built in code](evals/results/2026-12-10-drawing-film-review/README.md), a separate agent graded the replies blind against a rubric written in advance. [Compare the saved replies offline](evals/README.md#compare-saved-replies-offline) and check the length alongside the score, since longer replies dilute the same number of hits. The [evals page](evals/README.md) gives the other cautions and how to repeat a run on your own model. The [gallery](evals/GALLERY.md) shows twelve pairs of replies, five of them where a skill made things worse or changed little.
 
 ## Why an index and not one big merge
 
@@ -292,13 +289,13 @@ The obvious project is to copy every anti-slop prompt on GitHub into one reposit
 
 So the project links to the sources with a verdict on each, distils one short skill per area from the rules that several independent sources agree on, and measures what the skills change.
 
-The maintainer directed AI agents to read the listed projects. The reviews describe the files and published evidence. A link in the index does not mean we ran the software. A project about generic AI output that was written with an AI model owes its readers that disclosure, and a way to check the work: the [reading notes](research/) are published, the scorer runs on every document here in CI, and a wrong verdict is a bug you can [report](https://github.com/Davmunrey/anti-slop-index/issues/new?template=dispute-verdict.yml).
+The maintainer directed AI agents to read the listed projects. The reviews describe the files and published evidence, and a link does not mean we ran the software. To check the work, read the [reading notes](research/), see the scorer run on every document here in CI, and [report](https://github.com/Davmunrey/anti-slop-index/issues/new?template=dispute-verdict.yml) a wrong verdict as a bug.
 
 ## Contribute
 
-Start with [a first contribution](CONTRIBUTING.md#pick-a-first-contribution). You can reproduce a missed bug, [compare two screenshots](https://davmunrey.github.io/anti-slop-index/reports/#screenshots) or check keyboard access. [CONTRIBUTING.md](CONTRIBUTING.md) also explains how to add a repository, propose a rule or improve a skill.
+Start with [a first contribution](CONTRIBUTING.md#pick-a-first-contribution). You can reproduce a missed bug, [compare two screenshots](https://davmunrey.github.io/anti-slop-index/reports/#screenshots) or check keyboard access. [CONTRIBUTING.md](CONTRIBUTING.md) also explains how to add a repository, propose a rule or improve a skill. A real defect the reviewer missed, with the fix and the test that guards it, is the most useful case you can send.
 
-Questions and ideas that are not yet an issue go to [Discussions](https://github.com/Davmunrey/anti-slop-index/discussions).
+Questions and ideas that are not yet an issue go to [Discussions](https://github.com/Davmunrey/anti-slop-index/discussions). If the project is useful to you, star it so other people can find it.
 
 ## License and credit
 

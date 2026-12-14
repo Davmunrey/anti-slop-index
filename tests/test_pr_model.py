@@ -1,0 +1,168 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Review a pull request with a local model and publish only grounded findings."""
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from scorer import pr_model
+
+SHA = "a" * 40
+PATCH = "@@ -1,3 +1,3 @@\n def last(items):\n-    return items[-1]\n+    return items[len(items)]\n"
+FILES = [{"filename": "src/last.py", "status": "modified", "patch": PATCH},
+         {"filename": "logo.png", "status": "modified"},
+         {"filename": "old.py", "status": "removed", "patch": "@@ -1 +0,0 @@\n-x = 1\n"}]
+FINDING = {"id": 1, "line": 2, "severity": "bug", "claim": "Reads past the end. Ask @octocat about #12.",
+           "evidence": "return items[len(items)]", "test": "last([1]) returns 1."}
+
+
+def getter(files=FILES, changed=3):
+    def get(path):
+        if path.endswith("/files?per_page=100"):
+            return files
+        return {"head": {"sha": SHA}, "changed_files": changed}
+    return get
+
+
+class Items(unittest.TestCase):
+    def test_hunks_skip_removed_binary_and_secret_files(self):
+        secret = {"filename": "conf.py", "status": "modified",
+                  "patch": "@@ -1 +1 @@\n-x = 1\n+token = 'abcd1234efgh5678'\n"}
+        items, omitted = pr_model.items_from(FILES + [secret])
+        self.assertEqual([(i["id"], i["file"]) for i in items], [(1, "src/last.py")])
+        self.assertEqual(omitted, 3)
+
+    def test_limits_on_hunks_and_bytes(self):
+        many = "".join(f"@@ -{n},1 +{n},1 @@\n-a{n}\n+b{n}\n" for n in range(1, 21))
+        items, omitted = pr_model.items_from([{"filename": "m.py", "status": "modified", "patch": many}])
+        self.assertEqual((len(items), omitted), (16, 4))
+        big = "@@ -1,1 +1,1 @@\n-a\n+" + "x" * (pr_model.MAX_BYTES + 1) + "\n"
+        items, omitted = pr_model.items_from([{"filename": "b.py", "status": "modified", "patch": big}])
+        self.assertEqual((items, omitted), ([], 1))
+
+
+class Scan(unittest.TestCase):
+    def test_grounded_findings_and_local_json_mode(self):
+        bodies = []
+
+        def request(url, body, key, protocol):
+            bodies.append(json.loads(body))
+            return json.dumps({"findings": [FINDING, dict(FINDING, evidence="items.pop()")]})
+
+        report = pr_model.scan(getter(), 7, "ollama", "qwen3:8b", request=request)
+        self.assertEqual((report["sha"], report["items"], report["omitted"], report["rejected"]), (SHA, 1, 2, 1))
+        self.assertEqual([(f["file"], f["line"], f["changed"]) for f in report["findings"]], [("src/last.py", 2, True)])
+        self.assertEqual(bodies[0]["response_format"], {"type": "json_object"})
+        self.assertEqual(bodies[0]["reasoning_effort"], "none")
+        self.assertFalse(report["truncated"])
+
+    def test_remote_providers_keep_their_payload_and_errors_post_nothing(self):
+        def request(url, body, key, protocol):
+            self.assertNotIn("reasoning_effort", json.loads(body))
+            raise ValueError("Could not complete the request. Check the connection and provider.")
+
+        with mock.patch("scorer.ai_providers.resolve", return_value=pr_model.ai_providers.PROVIDERS["openai"]):
+            report = pr_model.scan(getter(changed=500), 7, "openai", "reviewer", request=request)
+        self.assertEqual((report["findings"], report["truncated"]), ([], True))
+        self.assertIn("Could not complete", report["error"])
+
+    def test_nothing_reviewable_sends_nothing(self):
+        report = pr_model.scan(getter(files=FILES[1:]), 7, "ollama", "m", request=None)
+        self.assertEqual((report["items"], report["findings"]), (0, []))
+
+    def test_a_push_between_reads_stops_the_review(self):
+        heads = iter([SHA, "b" * 40])
+
+        def get(path):
+            if path.endswith("/files?per_page=100"):
+                return FILES
+            return {"head": {"sha": next(heads)}, "changed_files": 3}
+
+        with self.assertRaisesRegex(ValueError, "changed while it was read"):
+            pr_model.scan(get, 7, "ollama", "m")
+
+    def test_very_long_names_are_skipped(self):
+        long = {"filename": "a" * 301 + ".py", "status": "modified", "patch": PATCH}
+        self.assertEqual(pr_model.items_from([long]), ([], 1))
+
+    def test_invalid_head_or_file_list(self):
+        with self.assertRaises(ValueError):
+            pr_model.scan(lambda path: {"head": {"sha": "bad"}}, 7, "ollama", "m")
+        with self.assertRaises(ValueError):
+            pr_model.scan(lambda path: {"head": {"sha": SHA}} if "files" not in path else {}, 7, "ollama", "m")
+
+
+class Render(unittest.TestCase):
+    def report(self, **changes):
+        finding = {"file": "src/my file.py", "line": 2, "severity": "bug", "claim": FINDING["claim"],
+                   "evidence": "a = `b`", "test": "Check <script>."}
+        return dict({"sha": SHA, "model": "qwen3:8b", "items": 1, "omitted": 0, "truncated": False,
+                     "findings": [finding], "rejected": 2, "error": None}, **changes)
+
+    def test_untrusted_text_cannot_mention_or_inject(self):
+        body = pr_model.render(self.report(), "owner/repo")
+        self.assertTrue(body.startswith(pr_model.MARKER))
+        self.assertNotIn("@octocat", body)
+        self.assertNotIn(" #12", body)
+        self.assertNotIn("<script>", body)
+        self.assertIn("`` a = `b` ``", body)
+        self.assertIn("(https://github.com/owner/repo/blob/" + SHA + "/src/my%20file.py#L2)", body)
+        self.assertIn("2 dropped because their quote is not in the change", body)
+
+    def test_autolinks_entities_and_issue_shortcuts_are_broken(self):
+        claim = "See www.evil.example/login, GH-12, &commat;octocat and &num;12."
+        body = pr_model.render(self.report(findings=[dict(self.report()["findings"][0], claim=claim)]), "o/r")
+        for text in ("www.evil", "GH-12", "&commat;", "&num;"):
+            self.assertNotIn(text, body)
+
+    def test_long_comments_are_shortened_but_the_summary_keeps_everything(self):
+        many = [dict(self.report()["findings"][0], claim="x" * 590, line=n) for n in range(1, 120)]
+        body = pr_model.render(self.report(findings=many), "o/r")
+        self.assertLessEqual(len(body), pr_model.MAX_BODY + 200)
+        self.assertIn("shortened to fit", body)
+        self.assertNotIn("shortened", pr_model.render(self.report(findings=many), "o/r", limit=None))
+
+    def test_every_outcome_says_what_happened(self):
+        self.assertIn("no usable answer", pr_model.render(self.report(findings=[], error="x"), "o/r"))
+        self.assertIn("No reviewable change", pr_model.render(self.report(findings=[], items=0), "o/r"))
+        self.assertIn("No grounded findings", pr_model.render(self.report(findings=[]), "o/r"))
+        text = pr_model.render(self.report(omitted=3, truncated=True), "o/r")
+        self.assertIn("3 hunks or files were not sent", text)
+        self.assertIn("more files than were read", text)
+
+
+class Main(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.dir = Path(folder.name)
+        self.env = {"PR_NUMBER": "7", "MODEL": "qwen3:8b", "GITHUB_REPOSITORY": "owner/repo",
+                    "GITHUB_OUTPUT": str(self.dir / "out"), "GITHUB_STEP_SUMMARY": str(self.dir / "summary")}
+
+    def test_scan_writes_output_and_publish_uses_the_model_marker(self):
+        answer = json.dumps({"findings": [FINDING]})
+        with mock.patch.dict(os.environ, self.env, clear=True), \
+                mock.patch("scorer.pr_bot.request", getter()), \
+                mock.patch("scorer.ai_transport.request", return_value=answer):
+            pr_model.main("scan")
+        line = (self.dir / "out").read_text().strip()
+        review = json.loads(line.removeprefix("review="))
+        self.assertEqual(review["sha"], SHA)
+        self.assertIn("src/last.py:2", (self.dir / "summary").read_text())
+        with mock.patch.dict(os.environ, dict(self.env, REVIEW=json.dumps(review)), clear=True), \
+                mock.patch("scorer.pr_bot.publish") as publish:
+            pr_model.main("publish")
+        publish.assert_called_once_with(7, SHA, review["body"], marker=pr_model.MARKER)
+
+    def test_invalid_mode_or_number(self):
+        with mock.patch.dict(os.environ, dict(self.env, PR_NUMBER="0"), clear=True), self.assertRaises(ValueError):
+            pr_model.main("scan")
+        with mock.patch.dict(os.environ, self.env, clear=True), self.assertRaises(ValueError):
+            pr_model.main("other")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,16 @@
+{
+ "tool": "anti-slop scanner",
+ "findings": [
+  {
+   "case": "iamkun/dayjs@e27ee8021a51",
+   "file": "src/plugin/timezone/index.js",
+   "line": 99,
+   "kind": "suggestion",
+   "message": "JS-DATE001"
+  }
+ ],
+ "stats": {
+  "files": 11,
+  "incomplete": 0
+ }
+}

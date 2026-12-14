@@ -103,6 +103,7 @@ def run(prog: str, topic: str, argv: list[str] | None) -> int:
         commands.add_parser("verify", help="Check files with slop-code verify [--json] FILE ...")
         commands.add_parser("advise", help="Preview optional model advice with --list-providers or --provider.")
         commands.add_parser("compare", help="Review two local commits with --base REV --head REV.")
+        commands.add_parser("bench", help="Score reviewers on known defects with TRUTH FINDINGS ...")
         commands.add_parser("coverage", help="Review changed Python lines with --base REF coverage.json.")
     args = parser.parse_args(argv)
     try:
@@ -144,6 +145,9 @@ def code_main(argv: list[str] | None = None) -> int:
     if argv and argv[0] == "advise":
         from .advise import main as advise_main
         return advise_main(argv[1:])
+    if argv and argv[0] == "bench":
+        from .review_bench import main as bench_main
+        return bench_main(argv[1:])
     if argv and argv[0] == "compare":
         from .verify_compare import main as compare_main
         return compare_main(argv[1:])

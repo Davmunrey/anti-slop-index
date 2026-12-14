@@ -12,6 +12,8 @@ from . import ai_native
 DEFAULT_ENDPOINT = "https://api.openai.com/v1/chat/completions"
 MAX_RESPONSE = 256 * 1024
 TIMEOUT = 30
+# A model on the same machine may need minutes on a CPU. Remote providers keep the short limit.
+LOCAL_TIMEOUT = 900
 
 # Accept a literal origin and path. URL normalization must never silently
 # remove whitespace, change the destination or turn a path into another URL.
@@ -134,7 +136,7 @@ def _post(url: str, body: bytes, key: str, protocol: str):
         headers["Authorization"] = "Bearer " + key
     connect = http.client.HTTPConnection if local_http else http.client.HTTPSConnection
     try:
-        with closing(connect(host, port, timeout=TIMEOUT)) as conn:
+        with closing(connect(host, port, timeout=LOCAL_TIMEOUT if local_http else TIMEOUT)) as conn:
             # Embedding applications may enable wire traces globally, including headers and source.
             conn.set_debuglevel(0)
             conn.request("POST", path, body, headers)

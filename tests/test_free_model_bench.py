@@ -1,0 +1,377 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Check the free model benchmark without a network or a model."""
+import io
+import json
+import runpy
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+from scorer.advise import _new_side as advise_new_side
+
+ROOT = Path(__file__).resolve().parent.parent
+RUN = runpy.run_path(str(ROOT / "evals/results/2026-12-13-free-model/run.py"))
+SOURCE = b"export function last(items) {\n  return items[items.length]\n}\n"
+
+
+FIXED = b"export function last(items) {\n  return items[items.length - 1]\n}\n"
+
+
+def row(data=SOURCE, path="src/last.js", after=FIXED):
+    return {"repo": "example/demo", "commit": "a" * 40, "parent": "b" * 40, "before": RUN["blob_id"](data),
+            "after": RUN["blob_id"](after), "path": path, "lines": [2], "case": "example/demo@aaaaaaaaaaaa",
+            "manifest": "x"}
+
+
+def place(folder, entry, data=SOURCE, after=FIXED):
+    for side, content in (("files", data), ("after", after)):
+        target = RUN["local"](folder, entry, side)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
+
+
+class Reply(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+class Inputs(unittest.TestCase):
+    def test_manifests_are_frozen_and_complete(self):
+        rows = RUN["rows"]()
+        self.assertEqual(len(rows), 59)
+        self.assertEqual(len({(r["case"], r["path"]) for r in rows}), 59)
+        self.assertTrue(all(r["case"] == f'{r["repo"]}@{r["commit"][:12]}' for r in rows))
+
+    def test_blob_id_matches_git(self):
+        # Values from `git hash-object` for an empty file and for "hello" with a line feed.
+        self.assertEqual(RUN["blob_id"](b""), "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391")
+        self.assertEqual(RUN["blob_id"](b"hello\n"), "ce013625030ba8dba906f756967f9e9ca394464a")
+
+    def test_changed_or_invalid_manifests_are_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            study = Path(folder)
+            for name in RUN["MANIFESTS"]:
+                (study / name).write_bytes((RUN["STUDY"] / name).read_bytes())
+            module = RUN["rows"].__globals__
+            original = module["STUDY"], dict(module["MANIFESTS"])
+            self.addCleanup(module.__setitem__, "STUDY", original[0])
+            self.addCleanup(module["MANIFESTS"].update, original[1])
+            module["STUDY"] = study
+            self.assertEqual(len(RUN["rows"]()), 59)
+            (study / "dayjs.json").write_bytes((study / "dayjs.json").read_bytes() + b" ")
+            with self.assertRaisesRegex(ValueError, "changed"):
+                RUN["rows"]()
+            bad = [dict(json.loads((RUN["STUDY"] / "pairs.json").read_bytes())[0], path="../escape.js")]
+            raw = json.dumps(bad).encode()
+            (study / "dayjs.json").write_bytes((RUN["STUDY"] / "dayjs.json").read_bytes())
+            (study / "pairs.json").write_bytes(raw)
+            module["MANIFESTS"]["pairs.json"] = RUN["_digest"](raw)
+            with self.assertRaisesRegex(ValueError, "invalid row"):
+                RUN["rows"]()
+
+    def test_empty_text_has_no_chunks(self):
+        self.assertEqual(list(RUN["chunks"]("")), [])
+
+    def test_long_lines_advance_without_tiny_steps(self):
+        text = "".join(f"v{n} = '{'x' * 200}'\n" for n in range(1, 31))
+        parts = list(RUN["chunks"](text, limit=1000, overlap=5))
+        self.assertLessEqual(len(parts), 8)
+        self.assertEqual(parts[-1][0] + len(parts[-1][1].splitlines()) - 1, 30)
+
+    def test_chunks_cover_every_line_with_overlap(self):
+        text = "".join(f"line_{n} = {n}\n" for n in range(1, 401))
+        parts = list(RUN["chunks"](text, limit=1000, overlap=5))
+        self.assertGreater(len(parts), 3)
+        self.assertEqual(parts[0][0], 1)
+        covered = set()
+        for first, chunk in parts:
+            numbers = [int(line.split(" = ")[1]) for line in chunk.splitlines()]
+            self.assertEqual(numbers[0], first)
+            self.assertEqual(numbers, list(range(first, first + len(numbers))))
+            covered.update(numbers)
+        self.assertEqual(covered, set(range(1, 401)))
+        self.assertEqual(parts[1][0], int(parts[0][1].splitlines()[-1].split(" = ")[1]) - 4)
+        long = list(RUN["chunks"]("x" * 5000 + "\nshort\n", limit=100, overlap=5))
+        self.assertEqual([first for first, _ in long], [1, 2])
+
+
+class Files(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.row = row()
+        self.rows = RUN["rows"]
+        RUN["rows"].__globals__["rows"] = lambda: [self.row]
+        self.addCleanup(RUN["rows"].__globals__.__setitem__, "rows", self.rows)
+
+    def test_fetch_keeps_only_matching_blobs_and_writes_truth(self):
+        urls = []
+
+        def opener(url, timeout):
+            urls.append(url)
+            return Reply(SOURCE if "/" + "b" * 40 + "/" in url else FIXED)
+
+        RUN["fetch"](self.folder, opener)
+        base = "https://raw.githubusercontent.com/example/demo/"
+        self.assertEqual(urls, [base + "b" * 40 + "/src/last.js", base + "a" * 40 + "/src/last.js"])
+        self.assertEqual(RUN["read"](self.folder, self.row, "after"), FIXED)
+        self.assertEqual(RUN["read"](self.folder, self.row), SOURCE)
+        truth = json.loads((self.folder / "truth.json").read_text())["defects"]
+        self.assertEqual(len(truth), 59)
+        RUN["fetch"](self.folder, opener)
+        self.assertEqual(len(urls), 2)
+        RUN["local"](self.folder, self.row).write_bytes(SOURCE + b"// changed\n")
+        with self.assertRaisesRegex(ValueError, "frozen blob"):
+            RUN["read"](self.folder, self.row)
+        with self.assertRaisesRegex(ValueError, "frozen blob"):
+            RUN["fetch"](self.folder, lambda url, timeout: Reply(b"other"))
+
+    def test_shards_partition_the_files(self):
+        rows = [row(SOURCE * n, f"src/f{n}.js") for n in range(1, 8)]
+        for entry in rows:
+            target = RUN["local"](self.folder, entry)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(SOURCE * int(entry["path"][5]))
+        groups = [RUN["shard"](rows, self.folder, i, 3) for i in (1, 2, 3)]
+        self.assertEqual(sorted(r["path"] for g in groups for r in g), sorted(r["path"] for r in rows))
+        sizes = [sum(len(SOURCE) * int(r["path"][5]) for r in g) for g in groups]
+        self.assertLessEqual(max(sizes) - min(sizes), len(SOURCE) * 7)
+
+    def test_model_keeps_grounded_findings_once_and_counts_errors(self):
+        target = RUN["local"](self.folder, self.row)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(SOURCE)
+        bodies = []
+        answers = [json.dumps({"findings": [{"id": 1, "line": 2, "severity": "bug", "claim": "Reads past the end.",
+                                             "evidence": "items[items.length]", "test": "last([1]) is 1."},
+                                            {"id": 1, "line": 1, "severity": "risk", "claim": "Invented.",
+                                             "evidence": "items.pop()", "test": "None."}]})]
+
+        def request(url, body, key, protocol, on_usage):
+            bodies.append(json.loads(body))
+            on_usage({"prompt_tokens": 10, "completion_tokens": 5})
+            if not answers:
+                raise ValueError("bad")
+            return answers.pop()
+
+        args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "qwen3:8b", "shard": "1/1",
+                                 "max_tokens": 2048, "json_mode": True, "no_think": True, "mode": "file"})
+        out = self.folder / "model.json"
+        progress = io.StringIO()
+        with redirect_stderr(progress):
+            RUN["model"](self.folder, out, args, request=request)
+        self.assertIn("kept 1 dropped 1", progress.getvalue())
+        data = json.loads(out.read_text())
+        self.assertEqual(data["tool"], "qwen3:8b via ollama on whole files")
+        self.assertEqual([(f["line"], f["case"]) for f in data["findings"]], [(2, self.row["case"])])
+        self.assertEqual((data["stats"]["rejected"], data["stats"]["request_errors"], data["stats"]["prompt_tokens"]),
+                         (1, 0, 10))
+        self.assertEqual(data["findings"][0]["end_line"], data["findings"][0]["line"])
+        self.assertEqual(bodies[0]["response_format"], {"type": "json_object"})
+        self.assertEqual(bodies[0]["reasoning_effort"], "none")
+        self.assertIn('"first_line":1', bodies[0]["messages"][1]["content"])
+        with redirect_stderr(progress):
+            RUN["model"](self.folder, out, args, request=request)
+        stats = json.loads(out.read_text())["stats"]
+        self.assertEqual((stats["request_errors"], stats["invalid_answers"]), (1, 0))
+        answers.append("not json")
+        with redirect_stderr(progress):
+            RUN["model"](self.folder, out, args, request=request)
+        stats = json.loads(out.read_text())["stats"]
+        self.assertEqual((stats["request_errors"], stats["invalid_answers"]), (0, 1))
+        self.assertEqual(RUN["check"](out, 8, 1), [])
+        self.assertEqual(RUN["check"](out, 7, 2), ["7 of 8 shards", "1 of 2 files"])
+
+    def test_scanner_reviews_whole_files_without_labels(self):
+        self.row = row(b"def ratio(a, b):\n    return a / b\n", "src/ratio.py")
+        target = RUN["local"](self.folder, self.row)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"def ratio(a, b):\n    return a / b\n")
+        out = self.folder / "scanner.json"
+        RUN["scanner"](self.folder, out)
+        data = json.loads(out.read_text())
+        self.assertEqual((data["tool"], data["stats"]["files"]), ("anti-slop scanner on whole files", 1))
+        self.assertTrue(all(f["case"] == self.row["case"] and f["line"] > 0 for f in data["findings"]))
+
+    def test_overlapping_chunks_report_a_quote_once(self):
+        lines = [f"marker_{n} = {n}  # padding to make the file long enough" for n in range(1, 1001)]
+        data = ("\n".join(lines) + "\n").encode()
+        self.row = row(data, "src/long.js")
+        target = RUN["local"](self.folder, self.row)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        firsts = [first for first, _ in RUN["chunks"](data.decode())]
+        self.assertGreater(len(firsts), 1)
+        shared = firsts[1] + 2
+        answer = json.dumps({"findings": [{"id": 1, "line": shared, "severity": "risk", "claim": "Shared.",
+                                           "evidence": f"marker_{shared} = {shared}", "test": "None."}]})
+        bodies = []
+
+        def request(url, body, key, protocol, on_usage):
+            bodies.append(json.loads(body))
+            on_usage(None)
+            return answer
+
+        args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "m", "shard": "1/1",
+                                 "max_tokens": 1024, "json_mode": False, "no_think": False, "mode": "file"})
+        with redirect_stderr(io.StringIO()):
+            RUN["model"](self.folder, self.folder / "m.json", args, request=request)
+        data = json.loads((self.folder / "m.json").read_text())
+        self.assertEqual([f["line"] for f in data["findings"]], [shared])
+        self.assertEqual(data["stats"]["prompt_tokens"], 0)
+        self.assertNotIn("response_format", bodies[0])
+        self.assertNotIn("reasoning_effort", bodies[0])
+
+    def test_scanner_skips_incomplete_reports_and_keeps_line_findings(self):
+        reports = iter([{"status": "incomplete"},
+                        {"status": "findings", "findings": [{"line": 2, "rule": "R1"}, {"line": None}],
+                         "advice": [{"line": 1, "rule": "A1"}]}])
+        self.rows_two = [row(), row(SOURCE, "src/other.js")]
+        RUN["rows"].__globals__["rows"] = lambda: self.rows_two
+        for entry in self.rows_two:
+            target = RUN["local"](self.folder, entry)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(SOURCE)
+
+        class Inputs:
+            def finish(self, reports):
+                self.done = reports
+
+        with mock.patch("scorer.verify.ReviewInputs", Inputs), \
+                mock.patch("scorer.verify.check_input", lambda name, data, inputs: next(reports)):
+            RUN["scanner"](self.folder, self.folder / "s.json")
+        data = json.loads((self.folder / "s.json").read_text())
+        self.assertEqual(data["stats"], {"files": 2, "incomplete": 1})
+        self.assertEqual([(f["line"], f["kind"], f["message"]) for f in data["findings"]],
+                         [(2, "finding", "R1"), (1, "suggestion", "A1")])
+
+    def test_pull_request_mode_reintroduces_the_defect(self):
+        place(self.folder, self.row)
+        patch = RUN["revert"](self.folder, self.row)
+        self.assertIn("-  return items[items.length - 1]\n+  return items[items.length]\n", patch)
+        [(label, items)] = list(RUN["requests"](self.folder, self.row, "diff"))
+        self.assertEqual((label, [i["id"] for i in items]), ("hunks 1-1", [1]))
+        self.assertEqual(advise_new_side(items[0])[1], {2})
+        many = "".join(f"keep_{n} = {n}\n" for n in range(200))
+        changed = many.replace("keep_10 =", "lost_10 =").replace("keep_190 =", "lost_190 =")
+        wide = row(changed.encode(), "src/wide.js", many.encode())
+        place(self.folder, wide, changed.encode(), many.encode())
+        self.assertEqual(len(RUN["hunks"](RUN["revert"](self.folder, wide))), 2)
+        same = row(FIXED, "src/same.js", FIXED)
+        place(self.folder, same, FIXED, FIXED)
+        self.assertEqual(list(RUN["requests"](self.folder, same, "diff")), [])
+
+    def test_pull_request_mode_batches_many_hunks(self):
+        base = "".join(f"keep_{n} = {n}\n" for n in range(600))
+        changed = base
+        for n in range(0, 600, 60):
+            changed = changed.replace(f"keep_{n} = {n}\n", f"lost_{n} = {n}\n")
+        entry = row(changed.encode(), "src/many.js", base.encode())
+        place(self.folder, entry, changed.encode(), base.encode())
+        batches = list(RUN["requests"](self.folder, entry, "diff"))
+        self.assertEqual([label for label, _ in batches], ["hunks 1-8", "hunks 9-10"])
+        self.assertEqual([i["id"] for i in batches[1][1]], [1, 2])
+
+    def test_scanner_in_pull_request_mode_keeps_changed_lines_only(self):
+        place(self.folder, self.row)
+        report = {"status": "findings", "findings": [{"line": 2, "rule": "R1"}, {"line": 1, "rule": "R2"}]}
+
+        class Inputs:
+            def finish(self, reports):
+                self.done = reports
+
+        with mock.patch("scorer.verify.ReviewInputs", Inputs), \
+                mock.patch("scorer.verify.check_input", lambda name, data, inputs: report):
+            RUN["scanner"](self.folder, self.folder / "d.json", "diff")
+        data = json.loads((self.folder / "d.json").read_text())
+        self.assertEqual((data["tool"], [f["line"] for f in data["findings"]]), ("anti-slop scanner on pull requests", [2]))
+
+    def test_samples_vote_and_recall_prompt(self):
+        place(self.folder, self.row)
+        good = {"id": 1, "line": 2, "severity": "bug", "claim": "Reads past the end.",
+                "evidence": "items[items.length]", "test": "last([1]) is 1."}
+        other = dict(good, line=1, claim="Other.", evidence="export function last(items)")
+        answers = [json.dumps({"findings": [good, other]}), json.dumps({"findings": [good]}), "bad"]
+        bodies = []
+
+        def request(url, body, key, protocol, on_usage):
+            bodies.append(json.loads(body))
+            return answers.pop(0)
+
+        args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "m", "shard": "1/1",
+                                 "max_tokens": 1024, "json_mode": False, "no_think": False, "mode": "diff",
+                                 "prompt": "recall", "samples": 3, "vote": 2, "temperature": 0.7,
+                                 "context": 4, "batch": 1})
+        with redirect_stderr(io.StringIO()):
+            RUN["model"](self.folder, self.folder / "v.json", args, request=request)
+        data = json.loads((self.folder / "v.json").read_text())
+        self.assertEqual([f["line"] for f in data["findings"]], [2])
+        self.assertEqual(data["stats"]["invalid_answers"], 1)
+        self.assertEqual(data["tool"], "m via ollama on pull requests (recall, 2 of 3 samples, 4 lines of context, "
+                                       "at most 1 hunks a request, temperature 0.7)")
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            RUN["main"](["model", "f", "o", "--model", "m", "--samples", "1", "--vote", "2"])
+        self.assertEqual(len(bodies), 3)
+        self.assertEqual(bodies[0]["temperature"], 0.7)
+        self.assertIn("off-by-one", bodies[0]["messages"][0]["content"])
+        kept = {"file": "a.js", "line": 2, "claim": "first"}
+        self.assertEqual(RUN["_vote"]([[kept], [dict(kept, claim="second")]], 1), [kept])
+        self.assertEqual(RUN["_vote"]([[kept], []], 2), [])
+
+    def test_scanner_refuses_to_run_without_its_parser(self):
+        with mock.patch.dict("os.environ", {"ANTI_SLOP_AST": "1"}), \
+                mock.patch("importlib.util.find_spec", return_value=None), \
+                self.assertRaisesRegex(ValueError, "ast-grep-py"):
+            RUN["scanner"](self.folder, self.folder / "s.json")
+
+    def test_check_reports_failed_requests(self):
+        out = self.folder / "m.json"
+        out.write_text(json.dumps({"tool": "m", "findings": [], "stats": {"files": 59, "request_errors": 2}}))
+        self.assertEqual(RUN["check"](out, 8, 59), ["2 failed requests"])
+        module = RUN["main"].__globals__
+        self.addCleanup(module.__setitem__, "rows", module["rows"])
+        module["rows"] = lambda: [None] * 59
+        with redirect_stdout(io.StringIO()) as printed:
+            self.assertEqual(RUN["main"](["check", str(out), "--shards", "8"]), 1)
+        self.assertIn("INCOMPLETE: 2 failed requests", printed.getvalue())
+        out.write_text(json.dumps({"tool": "m", "findings": [], "stats": {"files": 59, "request_errors": 0}}))
+        with redirect_stdout(io.StringIO()) as printed:
+            self.assertEqual(RUN["main"](["check", str(out), "--shards", "8"]), 0)
+        self.assertIn("Complete run.", printed.getvalue())
+
+    def test_command_line_routes_each_step(self):
+        module = RUN["main"].__globals__
+        calls = []
+        for name in ("fetch", "scanner", "model", "merge"):
+            original = module[name]
+            self.addCleanup(module.__setitem__, name, original)
+            module[name] = lambda *args, name=name: calls.append(name)
+        RUN["main"](["fetch", "f"])
+        RUN["main"](["scanner", "f", "o"])
+        RUN["main"](["model", "f", "o", "--model", "m", "--shard", "2/8"])
+        RUN["main"](["merge", "o", "a", "b"])
+        self.assertEqual(calls, ["fetch", "scanner", "model", "merge"])
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            RUN["main"](["model", "f", "o", "--model", "m", "--shard", "0/8"])
+
+    def test_merge_refuses_mixed_reviewers(self):
+        first, second, other = (self.folder / name for name in ("a.json", "b.json", "c.json"))
+        first.write_text(json.dumps({"tool": "m", "findings": [{"line": 1}], "stats": {"chunks": 2}}))
+        second.write_text(json.dumps({"tool": "m", "findings": [{"line": 2}], "stats": {"chunks": 3}}))
+        other.write_text(json.dumps({"tool": "n", "findings": []}))
+        RUN["merge"](self.folder / "all.json", [first, second])
+        merged = json.loads((self.folder / "all.json").read_text())
+        self.assertEqual((len(merged["findings"]), merged["stats"]["chunks"]), (2, 5))
+        with self.assertRaisesRegex(ValueError, "one reviewer"):
+            RUN["merge"](self.folder / "all.json", [first, other])
+
+
+if __name__ == "__main__":
+    unittest.main()

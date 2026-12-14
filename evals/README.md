@@ -33,6 +33,12 @@ python3 evals/check_outcomes.py evals/results/2026-12-12-docs-review/outcomes-1.
 python3 evals/check_outcomes.py evals/results/2026-12-12-docs-review/outcomes-2.json --fail-on-regression
 ```
 
+## Score a code reviewer
+
+`slop-code bench` scores any code reviewer on a list of known defects: our scanner, a model asked through `slop-code advise --findings`, or another product that writes JSON or SARIF. Every tool gets the same matching rules. The report gives recall and precision separately, each with a 95% interval, and counts by language and by kind of finding. The [models guide](../examples/pr-review/models.md#score-a-reviewer-on-known-defects) describes the files.
+
+Cases that were read while a reviewer was built are development data. Report them apart from a frozen holdout.
+
 ## Compare saved replies offline
 
 Reproduce the main table's prompt counts with [analyze.py](analyze.py). It reads the saved scores in `results.json`, prints Markdown and leaves the archive untouched. It never calls a model or runs code from a reply.

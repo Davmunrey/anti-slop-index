@@ -212,15 +212,15 @@ def write_summary(report):
             remaining -= len(data)
 
 
-def publish(number, expected, body, base=None):
-    if not re.fullmatch("[0-9a-f]{40}", expected) or not body.startswith(MARKER):
+def publish(number, expected, body, base=None, marker=MARKER):
+    if not re.fullmatch("[0-9a-f]{40}", expected) or not body.startswith(marker):
         raise ValueError("Missing or invalid review output.")
     path = f"issues/{number}/comments"
     for page in range(1, 11):
         comments = request(f"{path}?per_page=100&page={page}")
         existing = next((item for item in comments
                          if item["user"]["login"] == "github-actions[bot]"
-                         and (item["body"] or "").startswith(MARKER)), None)
+                         and (item["body"] or "").startswith(marker)), None)
         if existing or len(comments) < 100:
             break
     else:

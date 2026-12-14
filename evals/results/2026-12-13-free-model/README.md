@@ -1,0 +1,64 @@
+# Score a free model and the scanner on the same 59 fixes
+
+This study asks whether an open-weight model running on a free GitHub runner finds more of the 59 known regressions than the scanner, and at what precision. Each reviewer works in two modes.
+
+In pull request mode, the reviewer sees the change that undoes each fix, with 12 lines of context. That change brings the defect back, so the reviewer sees what a reviewer of the original change saw near the defect. Commercial reviewers are measured on pull requests in the same way. The scanner reports only on the lines this change adds.
+
+In whole file mode, each reviewer reads the original file of each fix. The scanner reads it whole. The model reads a file longer than 20 KiB in chunks, which applies to 23 of the 59 files. Neither sees the labelled lines, the cause or the test.
+
+The 59 fixes are the [48 project pairs and the 11 Day.js pairs](../2026-12-13-projects/). Earlier work read these cases while tuning rules, so they are development data. A score here guides the work. It is not a claim about unseen code.
+
+## Run it
+
+Start the [Free model benchmark](../../../.github/workflows/free-model-bench.yml) workflow from the Actions tab and choose an Ollama model tag. The default is `qwen3:8b`. The workflow:
+
+1. Downloads the original and the fixed version of each file from `raw.githubusercontent.com` and keeps each only if its Git blob ID matches the frozen manifest.
+2. Runs the scanner with the pinned linters in both modes.
+3. Installs the pinned Ollama release after checking its SHA-256, pulls the model and reviews in both modes in eight parallel jobs with `--json-mode --no-think`. Pull request mode runs first, because it is short.
+4. Scores both reviewers with `slop-code bench`, once with exact lines and once with a tolerance of three lines, and writes the tables to the job summary. Each model finding counts at the first line of its quote, as each scanner finding counts at one line.
+5. Fails the report if a shard is missing, a file was skipped or a request to the model failed. The tables stay in the summary for diagnosis.
+
+A public repository pays nothing for these minutes. No job needs a secret.
+
+To run it locally, start Ollama, then run each step of the [runner](run.py) from the repository root.
+
+```sh
+python3 -I evals/results/2026-12-13-free-model/run.py fetch bench
+python3 -I evals/results/2026-12-13-free-model/run.py scanner bench bench/scanner-diff.json --mode diff
+python3 -I evals/results/2026-12-13-free-model/run.py model bench bench/model-diff.json --model qwen3:8b --mode diff --json-mode --no-think
+slop-code bench bench/truth.json bench/scanner-diff.json bench/model-diff.json --markdown
+```
+
+## How to read the result
+
+A finding counts when it names the right file near a labelled line. The benchmark does not read the claim. On a synthetic sample the model reported a division by zero three lines below an off-by-one loop. The location matched with a tolerance of three, but the explanation was wrong. Report both tolerances, and read the matched claims before you quote a recall figure. A later version can compare each claim with the `cause` field of the manifest.
+
+Files longer than 20 KiB are split into chunks that share 20 lines. A chunk loses the rest of its file, so a defect that depends on distant code is harder to find. The scanner reviews each file whole. A malformed model answer counts as no findings for its chunk, and the run reports how many there were.
+
+On a machine like the runner, with four CPU cores and no GPU, `qwen3:8b` read about 48 prompt tokens and wrote about 4 tokens a second. A 20 KiB chunk then takes about two to three minutes.
+
+## Results
+
+### Day.js, 11 fixes, run locally
+
+The workflow has not run on the 59 fixes yet. As a first check we ran the 11 Day.js fixes on a machine like the runner, with four CPU cores and no GPU, using `qwen3:8b` through Ollama 0.40.22 with `--json-mode --no-think` and the default prompt. The [inputs, outputs and labels](dayjs/) are in this folder. A finding counts when it is within three lines of a labelled line. We then read every counted claim next to the known cause and labelled the five whose cause was wrong or too vague as invalid, so they detect nothing.
+
+| Reviewer | Mode | At the labelled line | With the right cause | Findings | Strict precision |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Scanner | Whole file | 1 of 11 | 1 of 11 | 1 | 1 of 1 |
+| Scanner | Pull request | 1 of 11 | 1 of 11 | 1 | 1 of 1 |
+| `qwen3:8b` | Whole file | 3 of 11 | 1 of 11 | 15 | 1 of 15 |
+| `qwen3:8b` | Pull request | 5 of 11 | 3 of 11 | 8 | 3 of 8 |
+
+Repeat the scoring with the [labels](dayjs/labels.json):
+
+```sh
+d=evals/results/2026-12-13-free-model/dayjs
+slop-code bench $d/truth.json $d/scanner-file.json $d/scanner-diff.json $d/qwen3-8b-file.json $d/qwen3-8b-diff.json --labels $d/labels.json --markdown
+```
+
+Pull request mode did better than whole file mode on the same model. With the change in front of it, the model named the right cause for a partial locale update that lost a sibling setting, a zero offset that changed the local time and a zoned instance that lost its locale. In whole file mode it spread 15 findings across the files and named one cause correctly. The scanner's single hit came from a rule written after reading that case.
+
+Read these numbers with care. Eleven cases from one library give a 95% interval of 10% to 57% for 3 of 11. The cases were read while the tools were built. One pull request mode request failed and counted as no findings. An earlier whole file run lost 5 of 11 answers because the model numbered its findings in the item field. The parser now accepts that when there is one item.
+
+Commercial reviewers publish 40% to 57% recall on their own pull request sets ([Augment](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results), [CR-Bench](https://www.nutanix.com/blog/the-state-of-ai-report)). Those sets differ from ours, so the figures do not compare directly. The next step is the workflow run on all 59 fixes, then a frozen holdout.

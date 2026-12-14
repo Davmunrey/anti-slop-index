@@ -1,0 +1,168 @@
+name: Free model benchmark
+
+# Score the scanner and a free open-weight model on the same 59 historical fixes.
+# Public repositories run these jobs at no cost. Nothing here needs a secret or calls a paid API.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Ollama model tag, for example qwen3:8b
+        required: true
+        default: qwen3:8b
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: free-model-bench-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  OLLAMA_VERSION: v0.40.22
+  OLLAMA_SHA256: 6145ff43ff5238ad5ff4ddec271f45ab87e6f068dd6be8c288b95417e78c4bc2
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install the pinned linters
+        run: |
+          python3 -m pip install --only-binary=:all: --no-deps ruff==0.17.7 ast-grep-py==0.51.4
+          npm install --prefix "$RUNNER_TEMP/lint" --ignore-scripts --no-audit --no-fund oxlint@1.97.0
+      - name: Read the original files as data and check their Git identity
+        run: python3 -I evals/results/2026-12-13-free-model/run.py fetch "$RUNNER_TEMP/bench"
+      - name: Score the scanner on whole files
+        run: |
+          export PATH="$RUNNER_TEMP/lint/node_modules/.bin:$PATH" ANTI_SLOP_AST=1
+          for mode in file diff; do
+            python3 -I evals/results/2026-12-13-free-model/run.py scanner "$RUNNER_TEMP/bench" \
+              "$RUNNER_TEMP/bench/scanner-$mode.json" --mode "$mode"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bench-inputs
+          path: ${{ runner.temp }}/bench
+          retention-days: 30
+          if-no-files-found: error
+
+  model:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bench-inputs
+          path: ${{ runner.temp }}/bench
+      - name: Install the pinned Ollama release for CPU
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --proto '=https' --max-time 600 \
+            -o ollama.tar.zst "https://github.com/ollama/ollama/releases/download/$OLLAMA_VERSION/ollama-linux-amd64.tar.zst"
+          echo "$OLLAMA_SHA256  ollama.tar.zst" | sha256sum --check --strict
+          mkdir ollama
+          tar --zstd -xf ollama.tar.zst -C ollama --exclude='lib/ollama/cuda*' --exclude='lib/ollama/rocm*' \
+            --exclude='lib/ollama/vulkan*'
+          rm ollama.tar.zst
+      - name: Serve the model on the loopback interface
+        env:
+          MODEL: ${{ inputs.model }}
+        run: |
+          set -euo pipefail
+          python3 -I -c 'import os, re, sys; sys.exit(not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}(:[a-z0-9._-]{1,63})?", os.environ["MODEL"]))'
+          export OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_MODELS="$RUNNER_TEMP/models"
+          nohup "$RUNNER_TEMP/ollama/bin/ollama" serve > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for _ in $(seq 30); do curl --silent --fail http://127.0.0.1:11434/api/version && break; sleep 1; done
+          "$RUNNER_TEMP/ollama/bin/ollama" pull "$MODEL"
+          "$RUNNER_TEMP/ollama/bin/ollama" list | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Review shard ${{ matrix.shard }} of 8 with the free model
+        env:
+          MODEL: ${{ inputs.model }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          # Pull request mode first: it is short, so a timeout still leaves its result.
+          for mode in diff file; do
+            python3 -I evals/results/2026-12-13-free-model/run.py model "$RUNNER_TEMP/bench" \
+              "$RUNNER_TEMP/model-$mode-$SHARD.json" --model "$MODEL" --shard "$SHARD/8" --mode "$mode" \
+              --json-mode --no-think
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && !cancelled()
+        with:
+          name: model-${{ matrix.shard }}
+          path: ${{ runner.temp }}/model-*-${{ matrix.shard }}.json
+          retention-days: 30
+          if-no-files-found: error
+
+  report:
+    needs: [prepare, model]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ${{ runner.temp }}/results
+      - name: Score every reviewer with the same rules
+        run: |
+          set -euo pipefail
+          results="$RUNNER_TEMP/results"
+          run=evals/results/2026-12-13-free-model/run.py
+          complete=0
+          for mode in diff file; do
+            shards=$(find "$results" -name "model-$mode-*.json" -type f | sort)
+            count=$(echo "$shards" | grep -c . || true)
+            python3 -I "$run" merge "$results/model-$mode.json" $shards
+            echo "Model on $mode: $(python3 -I "$run" check "$results/model-$mode.json" --shards "$count" || true)" \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+            python3 -I "$run" check "$results/model-$mode.json" --shards "$count" > /dev/null || complete=1
+          done
+          for tolerance in 0 3; do
+            {
+              echo
+              echo "### Lines within $tolerance of a labelled line"
+              echo
+              python3 -I scorer/review_bench.py "$results/bench-inputs/truth.json" \
+                "$results/bench-inputs/scanner-diff.json" "$results/model-diff.json" \
+                "$results/bench-inputs/scanner-file.json" "$results/model-file.json" \
+                --markdown --tolerance "$tolerance"
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          for mode in diff file; do
+            python3 -I -c 'import json, sys; print("\nModel on", sys.argv[2] + ":", json.load(open(sys.argv[1]))["stats"])' \
+              "$results/model-$mode.json" "$mode" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          # Keep the tables for diagnosis, but never let a partial run look like a score.
+          exit "$complete"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: free-model-results
+          path: ${{ runner.temp }}/results
+          retention-days: 90
+          if-no-files-found: error
