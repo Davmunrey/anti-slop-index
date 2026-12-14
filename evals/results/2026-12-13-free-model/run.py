@@ -16,6 +16,7 @@ kept only when their Git blob ID matches the frozen manifest.
 Upstream code is data. Nothing here runs it.
 """
 import argparse
+import difflib
 import hashlib
 import json
 import re
@@ -39,6 +40,8 @@ MANIFESTS = {
 MAX_FILE = 2 * 1024 * 1024
 CHUNK_BYTES = 20 * 1024
 OVERLAP = 20
+CONTEXT = 12  # Lines of context around each change in pull request mode.
+BATCH = 8  # Hunks per model request in pull request mode.
 _OID = re.compile(r"[0-9a-f]{40}")
 _REPO = re.compile(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+")
 
@@ -57,7 +60,8 @@ def rows():
         data = json.loads(raw)
         for row in data["rows"] if isinstance(data, dict) else data:
             path = PurePosixPath(row["path"])
-            if (not _REPO.fullmatch(row["repo"]) or not all(_OID.fullmatch(row[k]) for k in ("commit", "parent", "before"))
+            if (not _REPO.fullmatch(row["repo"])
+                    or not all(_OID.fullmatch(row[k]) for k in ("commit", "parent", "before", "after"))
                     or path.is_absolute() or ".." in path.parts):
                 raise ValueError(f"{name} has an invalid row.")
             result.append(dict(row, case=f'{row["repo"]}@{row["commit"][:12]}', manifest=name))
@@ -69,31 +73,50 @@ def blob_id(data):
     return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
 
 
-def local(folder, row):
-    return Path(folder) / "files" / row["case"].replace("/", "__") / row["path"]
+def local(folder, row, side="files"):
+    return Path(folder) / side / row["case"].replace("/", "__") / row["path"]
 
 
-def read(folder, row):
+def read(folder, row, side="files"):
     """Check the Git identity again, so a changed artifact cannot enter a score."""
-    data = local(folder, row).read_bytes()
-    if blob_id(data) != row["before"]:
+    data = local(folder, row, side).read_bytes()
+    if blob_id(data) != row["before" if side == "files" else "after"]:
         raise ValueError(f'{row["case"]} {row["path"]} does not match the frozen blob.')
     return data
+
+
+def revert(folder, row):
+    """Return the pull request that undoes the fix: from the fixed file back to the original.
+
+    A reviewer of this patch sees what a reviewer of the original change saw near the defect.
+    Its new side is the original file, so line numbers match the labels.
+    """
+    fixed = advise._git_lines(read(folder, row, "after").decode("utf-8", errors="replace"))
+    original = advise._git_lines(read(folder, row).decode("utf-8", errors="replace"))
+    path = row["path"]
+    rows = list(difflib.unified_diff(fixed, original, "a/" + path, "b/" + path, n=CONTEXT, lineterm=""))
+    return "\n".join(rows) + "\n" if rows else ""
+
+
+def hunks(patch):
+    header, *parts = re.split(r"(?m)(?=^@@ -)", patch)
+    return [header + part for part in parts]
 
 
 def fetch(folder, opener=urllib.request.urlopen):
     """Download each original file once and keep it only if its Git identity matches."""
     for row in rows():
-        target = local(folder, row)
-        if target.is_file() and blob_id(target.read_bytes()) == row["before"]:
-            continue
-        url = f'https://raw.githubusercontent.com/{row["repo"]}/{row["parent"]}/{row["path"]}'
-        with opener(url, timeout=60) as reply:
-            data = reply.read(MAX_FILE + 1)
-        if len(data) > MAX_FILE or blob_id(data) != row["before"]:
-            raise ValueError(f'{row["case"]} {row["path"]} does not match the frozen blob.')
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
+        for side, commit, blob in (("files", row["parent"], row["before"]), ("after", row["commit"], row["after"])):
+            target = local(folder, row, side)
+            if target.is_file() and blob_id(target.read_bytes()) == blob:
+                continue
+            url = f'https://raw.githubusercontent.com/{row["repo"]}/{commit}/{row["path"]}'
+            with opener(url, timeout=60) as reply:
+                data = reply.read(MAX_FILE + 1)
+            if len(data) > MAX_FILE or blob_id(data) != blob:
+                raise ValueError(f'{row["case"]} {row["path"]} does not match the frozen blob.')
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
     truth = []
     for name in MANIFESTS:
         truth.extend(review_bench.load_truth(json.loads((STUDY / name).read_bytes())))
@@ -127,7 +150,7 @@ def shard(selected, folder, index, count):
     return [row for row in selected if owner[(row["case"], row["path"])] == index]
 
 
-def scanner(folder, out):
+def scanner(folder, out, mode="file"):
     import importlib.util
     import os
 
@@ -138,7 +161,13 @@ def scanner(folder, out):
     for row in rows():
         data = read(folder, row)
         inputs = verify.ReviewInputs()
-        inputs.select_added = set  # Treat every line as new. The labels stay hidden.
+        if mode == "diff":
+            # Like a pull request review, report only on the lines the reverting change adds.
+            added = set().union(*(advise._new_side({"patch": h})[1] for h in hunks(revert(folder, row))))
+            inputs.select_added = added.intersection
+        else:
+            added = None
+            inputs.select_added = set  # Treat every line as new. The labels stay hidden.
         report = verify.check_input(row["path"], data, inputs)
         inputs.finish([report])
         if report["status"] == "incomplete":
@@ -146,11 +175,27 @@ def scanner(folder, out):
             continue
         for kind, label in (("findings", "finding"), ("advice", "suggestion")):
             for item in report.get(kind, []):
-                if isinstance(item.get("line"), int) and item["line"] > 0:
+                if (isinstance(item.get("line"), int) and item["line"] > 0
+                        and (added is None or item["line"] in added)):
                     findings.append({"case": row["case"], "file": row["path"], "line": item["line"],
                                      "kind": label, "message": item.get("rule", "")})
-    Path(out).write_text(json.dumps({"tool": "anti-slop scanner", "findings": findings,
+    name = "anti-slop scanner" + (" on pull requests" if mode == "diff" else " on whole files")
+    Path(out).write_text(json.dumps({"tool": name, "findings": findings,
                                      "stats": {"files": len(rows()), "incomplete": skipped}}, indent=1))
+
+
+def requests(folder, row, mode):
+    """Yield a label and the items for each model request about one fix."""
+    if mode == "diff":
+        parts = hunks(revert(folder, row))
+        for start in range(0, len(parts), BATCH):
+            batch = parts[start:start + BATCH]
+            yield f"hunks {start + 1}-{start + len(batch)}", [
+                {"id": n, "file": row["path"], "patch": part} for n, part in enumerate(batch, 1)]
+        return
+    text = read(folder, row).decode("utf-8", errors="replace")
+    for first, source in chunks(text):
+        yield first, [{"id": 1, "file": row["path"], "source": source, "first_line": first}]
 
 
 def model(folder, out, args, request=ai_transport.request):
@@ -163,10 +208,8 @@ def model(folder, out, args, request=ai_transport.request):
              "seconds": 0.0,
              "prompt_tokens": 0, "completion_tokens": 0}
     for row in selected:
-        text = read(folder, row).decode("utf-8", errors="replace")
-        for first, source in chunks(text):
-            item = {"id": 1, "file": row["path"], "source": source, "first_line": first}
-            data = ai_providers.payload(route, args.model, system, advise._json({"items": [item]}), args.max_tokens)
+        for first, items in requests(folder, row, args.mode):
+            data = ai_providers.payload(route, args.model, system, advise._json({"items": items}), args.max_tokens)
             if args.json_mode:
                 data["response_format"] = {"type": "json_object"}
             if args.no_think:
@@ -181,7 +224,7 @@ def model(folder, out, args, request=ai_transport.request):
                 stats["request_errors"] += 1
             else:
                 try:
-                    kept, rejected = advise._findings(answer, [item], "", row["case"])
+                    kept, rejected = advise._findings(answer, items, "", row["case"])
                 except ValueError:
                     stats["invalid_answers"] += 1  # A malformed answer finds nothing, like a silent reviewer.
             stats["seconds"] += time.monotonic() - began
@@ -201,7 +244,8 @@ def model(folder, out, args, request=ai_transport.request):
             print(f'{row["case"]} {row["path"]}:{first} kept {len(kept)} dropped {len(rejected)} '
                   f'{time.monotonic() - began:.0f}s', file=sys.stderr, flush=True)
     stats["seconds"] = round(stats["seconds"], 1)
-    Path(out).write_text(json.dumps({"tool": f"{args.model} via {args.provider}", "findings": findings,
+    where = "pull requests" if args.mode == "diff" else "whole files"
+    Path(out).write_text(json.dumps({"tool": f"{args.model} via {args.provider} on {where}", "findings": findings,
                                      "stats": stats}, indent=1))
 
 
@@ -238,6 +282,7 @@ def main(argv=None):
     command = commands.add_parser("scanner")
     command.add_argument("folder")
     command.add_argument("out")
+    command.add_argument("--mode", choices=["file", "diff"], default="file")
     command = commands.add_parser("model")
     command.add_argument("folder")
     command.add_argument("out")
@@ -245,6 +290,8 @@ def main(argv=None):
     command.add_argument("--endpoint")
     command.add_argument("--model", required=True)
     command.add_argument("--shard", default="1/1")
+    command.add_argument("--mode", choices=["file", "diff"], default="file",
+                         help="Review whole files, or the pull request that reintroduces each defect.")
     command.add_argument("--max-tokens", type=int, default=2048)
     command.add_argument("--json-mode", action="store_true", help="Ask the server for a JSON object.")
     command.add_argument("--no-think", action="store_true", help="Ask a reasoning model to answer directly.")
@@ -260,7 +307,7 @@ def main(argv=None):
     if args.command == "fetch":
         fetch(args.folder)
     elif args.command == "scanner":
-        scanner(args.folder, args.out)
+        scanner(args.folder, args.out, args.mode)
     elif args.command == "model":
         model(args.folder, args.out, args)
     elif args.command == "check":

@@ -10,14 +10,27 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
+from scorer.advise import _new_side as advise_new_side
+
 ROOT = Path(__file__).resolve().parent.parent
 RUN = runpy.run_path(str(ROOT / "evals/results/2026-12-13-free-model/run.py"))
 SOURCE = b"export function last(items) {\n  return items[items.length]\n}\n"
 
 
-def row(data=SOURCE, path="src/last.js"):
+FIXED = b"export function last(items) {\n  return items[items.length - 1]\n}\n"
+
+
+def row(data=SOURCE, path="src/last.js", after=FIXED):
     return {"repo": "example/demo", "commit": "a" * 40, "parent": "b" * 40, "before": RUN["blob_id"](data),
-            "path": path, "lines": [2], "case": "example/demo@aaaaaaaaaaaa", "manifest": "x"}
+            "after": RUN["blob_id"](after), "path": path, "lines": [2], "case": "example/demo@aaaaaaaaaaaa",
+            "manifest": "x"}
+
+
+def place(folder, entry, data=SOURCE, after=FIXED):
+    for side, content in (("files", data), ("after", after)):
+        target = RUN["local"](folder, entry, side)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
 
 
 class Reply(io.BytesIO):
@@ -103,15 +116,17 @@ class Files(unittest.TestCase):
 
         def opener(url, timeout):
             urls.append(url)
-            return Reply(SOURCE)
+            return Reply(SOURCE if "/" + "b" * 40 + "/" in url else FIXED)
 
         RUN["fetch"](self.folder, opener)
-        self.assertEqual(urls, ["https://raw.githubusercontent.com/example/demo/" + "b" * 40 + "/src/last.js"])
+        base = "https://raw.githubusercontent.com/example/demo/"
+        self.assertEqual(urls, [base + "b" * 40 + "/src/last.js", base + "a" * 40 + "/src/last.js"])
+        self.assertEqual(RUN["read"](self.folder, self.row, "after"), FIXED)
         self.assertEqual(RUN["read"](self.folder, self.row), SOURCE)
         truth = json.loads((self.folder / "truth.json").read_text())["defects"]
         self.assertEqual(len(truth), 59)
         RUN["fetch"](self.folder, opener)
-        self.assertEqual(len(urls), 1)
+        self.assertEqual(len(urls), 2)
         RUN["local"](self.folder, self.row).write_bytes(SOURCE + b"// changed\n")
         with self.assertRaisesRegex(ValueError, "frozen blob"):
             RUN["read"](self.folder, self.row)
@@ -147,14 +162,14 @@ class Files(unittest.TestCase):
             return answers.pop()
 
         args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "qwen3:8b", "shard": "1/1",
-                                 "max_tokens": 2048, "json_mode": True, "no_think": True})
+                                 "max_tokens": 2048, "json_mode": True, "no_think": True, "mode": "file"})
         out = self.folder / "model.json"
         progress = io.StringIO()
         with redirect_stderr(progress):
             RUN["model"](self.folder, out, args, request=request)
         self.assertIn("kept 1 dropped 1", progress.getvalue())
         data = json.loads(out.read_text())
-        self.assertEqual(data["tool"], "qwen3:8b via ollama")
+        self.assertEqual(data["tool"], "qwen3:8b via ollama on whole files")
         self.assertEqual([(f["line"], f["case"]) for f in data["findings"]], [(2, self.row["case"])])
         self.assertEqual((data["stats"]["rejected"], data["stats"]["request_errors"], data["stats"]["prompt_tokens"]),
                          (1, 0, 10))
@@ -182,7 +197,7 @@ class Files(unittest.TestCase):
         out = self.folder / "scanner.json"
         RUN["scanner"](self.folder, out)
         data = json.loads(out.read_text())
-        self.assertEqual((data["tool"], data["stats"]["files"]), ("anti-slop scanner", 1))
+        self.assertEqual((data["tool"], data["stats"]["files"]), ("anti-slop scanner on whole files", 1))
         self.assertTrue(all(f["case"] == self.row["case"] and f["line"] > 0 for f in data["findings"]))
 
     def test_overlapping_chunks_report_a_quote_once(self):
@@ -205,7 +220,7 @@ class Files(unittest.TestCase):
             return answer
 
         args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "m", "shard": "1/1",
-                                 "max_tokens": 1024, "json_mode": False, "no_think": False})
+                                 "max_tokens": 1024, "json_mode": False, "no_think": False, "mode": "file"})
         with redirect_stderr(io.StringIO()):
             RUN["model"](self.folder, self.folder / "m.json", args, request=request)
         data = json.loads((self.folder / "m.json").read_text())
@@ -236,6 +251,47 @@ class Files(unittest.TestCase):
         self.assertEqual(data["stats"], {"files": 2, "incomplete": 1})
         self.assertEqual([(f["line"], f["kind"], f["message"]) for f in data["findings"]],
                          [(2, "finding", "R1"), (1, "suggestion", "A1")])
+
+    def test_pull_request_mode_reintroduces_the_defect(self):
+        place(self.folder, self.row)
+        patch = RUN["revert"](self.folder, self.row)
+        self.assertIn("-  return items[items.length - 1]\n+  return items[items.length]\n", patch)
+        [(label, items)] = list(RUN["requests"](self.folder, self.row, "diff"))
+        self.assertEqual((label, [i["id"] for i in items]), ("hunks 1-1", [1]))
+        self.assertEqual(advise_new_side(items[0])[1], {2})
+        many = "".join(f"keep_{n} = {n}\n" for n in range(200))
+        changed = many.replace("keep_10 =", "lost_10 =").replace("keep_190 =", "lost_190 =")
+        wide = row(changed.encode(), "src/wide.js", many.encode())
+        place(self.folder, wide, changed.encode(), many.encode())
+        self.assertEqual(len(RUN["hunks"](RUN["revert"](self.folder, wide))), 2)
+        same = row(FIXED, "src/same.js", FIXED)
+        place(self.folder, same, FIXED, FIXED)
+        self.assertEqual(list(RUN["requests"](self.folder, same, "diff")), [])
+
+    def test_pull_request_mode_batches_many_hunks(self):
+        base = "".join(f"keep_{n} = {n}\n" for n in range(600))
+        changed = base
+        for n in range(0, 600, 60):
+            changed = changed.replace(f"keep_{n} = {n}\n", f"lost_{n} = {n}\n")
+        entry = row(changed.encode(), "src/many.js", base.encode())
+        place(self.folder, entry, changed.encode(), base.encode())
+        batches = list(RUN["requests"](self.folder, entry, "diff"))
+        self.assertEqual([label for label, _ in batches], ["hunks 1-8", "hunks 9-10"])
+        self.assertEqual([i["id"] for i in batches[1][1]], [1, 2])
+
+    def test_scanner_in_pull_request_mode_keeps_changed_lines_only(self):
+        place(self.folder, self.row)
+        report = {"status": "findings", "findings": [{"line": 2, "rule": "R1"}, {"line": 1, "rule": "R2"}]}
+
+        class Inputs:
+            def finish(self, reports):
+                self.done = reports
+
+        with mock.patch("scorer.verify.ReviewInputs", Inputs), \
+                mock.patch("scorer.verify.check_input", lambda name, data, inputs: report):
+            RUN["scanner"](self.folder, self.folder / "d.json", "diff")
+        data = json.loads((self.folder / "d.json").read_text())
+        self.assertEqual((data["tool"], [f["line"] for f in data["findings"]]), ("anti-slop scanner on pull requests", [2]))
 
     def test_scanner_refuses_to_run_without_its_parser(self):
         with mock.patch.dict("os.environ", {"ANTI_SLOP_AST": "1"}), \

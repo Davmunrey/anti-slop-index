@@ -42,7 +42,10 @@ jobs:
       - name: Score the scanner on whole files
         run: |
           export PATH="$RUNNER_TEMP/lint/node_modules/.bin:$PATH" ANTI_SLOP_AST=1
-          python3 -I evals/results/2026-12-13-free-model/run.py scanner "$RUNNER_TEMP/bench" "$RUNNER_TEMP/bench/scanner.json"
+          for mode in file diff; do
+            python3 -I evals/results/2026-12-13-free-model/run.py scanner "$RUNNER_TEMP/bench" \
+              "$RUNNER_TEMP/bench/scanner-$mode.json" --mode "$mode"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bench-inputs
@@ -96,13 +99,17 @@ jobs:
           MODEL: ${{ inputs.model }}
           SHARD: ${{ matrix.shard }}
         run: |
-          python3 -I evals/results/2026-12-13-free-model/run.py model "$RUNNER_TEMP/bench" \
-            "$RUNNER_TEMP/model-$SHARD.json" --model "$MODEL" --shard "$SHARD/8" --json-mode --no-think
+          # Pull request mode first: it is short, so a timeout still leaves its result.
+          for mode in diff file; do
+            python3 -I evals/results/2026-12-13-free-model/run.py model "$RUNNER_TEMP/bench" \
+              "$RUNNER_TEMP/model-$mode-$SHARD.json" --model "$MODEL" --shard "$SHARD/8" --mode "$mode" \
+              --json-mode --no-think
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && !cancelled()
         with:
           name: model-${{ matrix.shard }}
-          path: ${{ runner.temp }}/model-${{ matrix.shard }}.json
+          path: ${{ runner.temp }}/model-*-${{ matrix.shard }}.json
           retention-days: 30
           if-no-files-found: error
 
@@ -121,27 +128,35 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: ${{ runner.temp }}/results
-      - name: Score both reviewers with the same rules
+      - name: Score every reviewer with the same rules
         run: |
           set -euo pipefail
           results="$RUNNER_TEMP/results"
-          shards=$(find "$results" -name 'model-*.json' -type f | sort)
-          count=$(echo "$shards" | grep -c . || true)
-          python3 -I evals/results/2026-12-13-free-model/run.py merge "$results/model.json" $shards
+          run=evals/results/2026-12-13-free-model/run.py
           complete=0
-          python3 -I evals/results/2026-12-13-free-model/run.py check "$results/model.json" --shards "$count" \
-            | tee -a "$GITHUB_STEP_SUMMARY" || complete=$?
+          for mode in diff file; do
+            shards=$(find "$results" -name "model-$mode-*.json" -type f | sort)
+            count=$(echo "$shards" | grep -c . || true)
+            python3 -I "$run" merge "$results/model-$mode.json" $shards
+            echo "Model on $mode: $(python3 -I "$run" check "$results/model-$mode.json" --shards "$count" || true)" \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+            python3 -I "$run" check "$results/model-$mode.json" --shards "$count" > /dev/null || complete=1
+          done
           for tolerance in 0 3; do
             {
               echo
               echo "### Lines within $tolerance of a labelled line"
               echo
               python3 -I scorer/review_bench.py "$results/bench-inputs/truth.json" \
-                "$results/bench-inputs/scanner.json" "$results/model.json" --markdown --tolerance "$tolerance"
+                "$results/bench-inputs/scanner-diff.json" "$results/model-diff.json" \
+                "$results/bench-inputs/scanner-file.json" "$results/model-file.json" \
+                --markdown --tolerance "$tolerance"
             } | tee -a "$GITHUB_STEP_SUMMARY"
           done
-          python3 -I -c 'import json, sys; print("\nModel run:", json.load(open(sys.argv[1]))["stats"])' \
-            "$results/model.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          for mode in diff file; do
+            python3 -I -c 'import json, sys; print("\nModel on", sys.argv[2] + ":", json.load(open(sys.argv[1]))["stats"])' \
+              "$results/model-$mode.json" "$mode" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
           # Keep the tables for diagnosis, but never let a partial run look like a score.
           exit "$complete"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
