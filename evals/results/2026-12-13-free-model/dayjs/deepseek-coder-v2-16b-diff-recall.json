@@ -1,0 +1,87 @@
+{
+ "tool": "deepseek-coder-v2:16b via ollama on pull requests (recall)",
+ "findings": [
+  {
+   "file": "src/plugin/updateLocale/index.js",
+   "line": 7,
+   "end_line": 7,
+   "model_line": 19,
+   "severity": "bug",
+   "claim": "Incorrectly assigns customConfig values to localeConfig without merging when both are objects",
+   "evidence": "customConfigKeys.forEach((c) => {\n  localeConfig[c] = customConfig[c]\n})",
+   "test": "dayjs.updateLocale(dayjs.Ls['en'], { format: {} });",
+   "changed": true,
+   "case": "iamkun/dayjs@99691c5f3bd1"
+  },
+  {
+   "file": "src/locale/it.js",
+   "line": 26,
+   "end_line": 26,
+   "model_line": 20,
+   "severity": "bug",
+   "claim": "Typo in string 'un\\' ora'",
+   "evidence": "    h: 'un\\' ora'",
+   "test": "dayjs.locale('it', null, true)",
+   "changed": true,
+   "case": "iamkun/dayjs@9e9f76cf117f"
+  },
+  {
+   "file": "src/index.js",
+   "line": 53,
+   "end_line": 53,
+   "model_line": 51,
+   "severity": "bug",
+   "claim": "Incorrect handling of utc flag",
+   "evidence": "    utc: instance.$u,\n",
+   "test": "new Date('invalid date') should return invalid date",
+   "changed": true,
+   "case": "iamkun/dayjs@d0e6738a66e1"
+  },
+  {
+   "file": "src/plugin/duration/index.js",
+   "line": 142,
+   "end_line": 142,
+   "model_line": 133,
+   "severity": "bug",
+   "claim": "The rounding operation is incorrect for milliseconds.",
+   "evidence": "       seconds += Math.round(this.$d.milliseconds) / 1000\n",
+   "test": "{ milliseconds: 123456, seconds: 123 } should yield seconds as 123.456",
+   "changed": true,
+   "case": "iamkun/dayjs@a9d7d0398d22"
+  },
+  {
+   "file": "src/plugin/minMax/index.js",
+   "line": 3,
+   "end_line": 3,
+   "model_line": 21,
+   "severity": "bug",
+   "claim": "The code incorrectly returns null when dates is a single non-empty array.",
+   "evidence": "if (!dates || !dates.length || !dates[0] || (dates.length === 1 && !dates[0].length)) {\n       return null\n     }\n",
+   "test": "[new Date(), new Date()]",
+   "changed": true,
+   "case": "iamkun/dayjs@3c2c6ee4db00"
+  },
+  {
+   "file": "src/locale/nl.js",
+   "line": 11,
+   "end_line": 11,
+   "model_line": 22,
+   "severity": "bug",
+   "claim": "Incorrect ordinal function format",
+   "evidence": "ordinal: n => `${n}${n === 1 || n === 8 || n >= 20 ? 'ste' : 'de'}`",
+   "test": "20ste",
+   "changed": true,
+   "case": "iamkun/dayjs@c93c85eaa115"
+  }
+ ],
+ "stats": {
+  "files": 11,
+  "chunks": 11,
+  "request_errors": 2,
+  "invalid_answers": 0,
+  "rejected": 4,
+  "seconds": 204.7,
+  "prompt_tokens": 8530,
+  "completion_tokens": 1057
+ }
+}

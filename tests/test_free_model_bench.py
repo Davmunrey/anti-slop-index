@@ -75,6 +75,35 @@ class Inputs(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid row"):
                 RUN["rows"]()
 
+    def test_holdout_is_frozen_and_shares_no_project_with_the_development_fixes(self):
+        module = RUN["rows"].__globals__
+        self.addCleanup(module.__setitem__, "SET", module["SET"])
+        dev = {r["repo"] for r in RUN["rows"]()}
+        module["SET"] = "holdout"
+        rows = RUN["rows"]()
+        self.assertEqual(len(rows), 58)
+        self.assertEqual(len({(r["case"], r["path"]) for r in rows}), 58)
+        self.assertFalse(dev & {r["repo"] for r in rows})
+
+    def test_holdout_is_a_separate_frozen_set(self):
+        module = RUN["rows"].__globals__
+        self.addCleanup(module.__setitem__, "SET", module["SET"])
+        with tempfile.TemporaryDirectory() as folder:
+            raw = json.dumps(json.loads((RUN["STUDY"] / "pairs.json").read_bytes())[:2]).encode()
+            Path(folder, "holdout.json").write_bytes(raw)
+            calls = []
+            with mock.patch.dict(module, {"HOLDOUT": Path(folder),
+                                          "HOLDOUT_MANIFESTS": {"holdout.json": RUN["_digest"](raw)},
+                                          "fetch": lambda folder: calls.append(len(module["rows"]()))}):
+                module["main"](["--set", "holdout", "fetch", "f"])
+                self.assertEqual(calls, [2])
+                self.assertEqual(module["sources"]()[0], Path(folder))
+                module["main"](["fetch", "f"])
+                self.assertEqual(calls, [2, 59])
+            with mock.patch.dict(module, {"HOLDOUT": Path(folder), "SET": "holdout"}), \
+                    self.assertRaisesRegex(ValueError, "changed"):
+                module["rows"]()
+
     def test_empty_text_has_no_chunks(self):
         self.assertEqual(list(RUN["chunks"]("")), [])
 
@@ -315,15 +344,79 @@ class Files(unittest.TestCase):
         self.assertEqual([f["line"] for f in data["findings"]], [2])
         self.assertEqual(data["stats"]["invalid_answers"], 1)
         self.assertEqual(data["tool"], "m via ollama on pull requests (recall, 2 of 3 samples, 4 lines of context, "
-                                       "at most 1 hunks a request, temperature 0.7)")
+                                       "at most 1 hunks a request, temperature 0.7, 1024 tokens)")
         with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             RUN["main"](["model", "f", "o", "--model", "m", "--samples", "1", "--vote", "2"])
         self.assertEqual(len(bodies), 3)
         self.assertEqual(bodies[0]["temperature"], 0.7)
         self.assertIn("off-by-one", bodies[0]["messages"][0]["content"])
         kept = {"file": "a.js", "line": 2, "claim": "first"}
-        self.assertEqual(RUN["_vote"]([[kept], [dict(kept, claim="second")]], 1), [kept])
+        self.assertEqual(RUN["_vote"]([[kept], [dict(kept, claim="second")]], 1), [dict(kept, votes=2)])
         self.assertEqual(RUN["_vote"]([[kept], []], 2), [])
+
+    def test_changed_only_filters_each_sample_before_joining(self):
+        # Sample 1 quotes an unchanged line. Sample 2 quotes the same first line plus the changed one.
+        place(self.folder, self.row)
+        context = {"id": 1, "line": 1, "severity": "bug", "claim": "Context.", "evidence": "export function last(items) {",
+                   "test": "t"}
+        spanning = dict(context, claim="Reads past the end.",
+                        evidence="export function last(items) {\n  return items[items.length]")
+        answers = [json.dumps({"findings": [context]}), json.dumps({"findings": [spanning]})]
+        args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "m", "shard": "1/1",
+                                 "max_tokens": 4096, "json_mode": True, "no_think": True, "mode": "diff",
+                                 "prompt": "recall", "samples": 2, "vote": 1, "temperature": None,
+                                 "context": 3, "batch": 16, "changed_only": True})
+        with redirect_stderr(io.StringIO()):
+            RUN["model"](self.folder, self.folder / "c.json", args,
+                         request=lambda url, body, key, protocol, on_usage: answers.pop(0))
+        data = json.loads((self.folder / "c.json").read_text())
+        self.assertEqual([(f["line"], f["claim"]) for f in data["findings"]], [(1, "Reads past the end.")])
+        self.assertTrue(data["tool"].endswith("3 lines of context, at most 16 hunks a request, 4096 tokens, "
+                                              "changed lines only)"))
+
+    def test_judge_rejects_matches_whose_claim_names_another_cause(self):
+        self.row = dict(row(), cause="Reads one past the end of the list.")
+        (self.folder / "truth.json").write_text(json.dumps({"defects": [
+            {"id": "d", "case": self.row["case"], "file": "src/last.js", "lines": [2]}]}))
+        found = self.folder / "found.json"
+        found.write_text(json.dumps({"tool": "m", "findings": [
+            {"case": self.row["case"], "file": "src/last.js", "line": 2, "claim": "Off by one at the end."},
+            {"case": self.row["case"], "file": "src/last.js", "line": 2, "claim": "Unrelated style."}]}))
+        RUN["rows"].__globals__["rows"] = lambda: [self.row]
+        prompts = []
+
+        def request(url, body, key, protocol):
+            prompts.append(json.loads(body))
+            return json.dumps({"same": True, "reason": "Both describe reading past the end."})
+
+        args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "judge", "tolerance": 3})
+        RUN["judge"](self.folder, found, self.folder / "labels.json", args, request=request)
+        data = json.loads((self.folder / "labels.json").read_text())
+        self.assertEqual((data["labels"], len(data["notes"]), data["notes"][0]["same"]), ({}, 1, True))
+        self.assertIn("Reads one past the end", prompts[0]["messages"][1]["content"])
+        self.assertIn('"fix":""', prompts[0]["messages"][1]["content"])
+        place(self.folder, self.row)
+        RUN["judge"](self.folder, found, self.folder / "labels.json", args, request=request)
+        self.assertIn("items.length - 1", json.loads(prompts[-1]["messages"][1]["content"])["fix"])
+        self.assertEqual(prompts[0]["temperature"], 0)
+        # An outage or an unclear answer is not a verdict. It leaves the claim for a person to label.
+        def down(*args):
+            raise ValueError("Could not complete the request.")
+
+        for broken in (lambda *a: "not json", lambda *a: json.dumps({"same": "maybe"}), down):
+            self.assertEqual(RUN["judge"](self.folder, found, self.folder / "labels.json", args, request=broken), 1)
+            data = json.loads((self.folder / "labels.json").read_text())
+            self.assertEqual((data["labels"], data["no_verdict"], data["notes"][0]["same"]), ({}, 1, None))
+        self.assertEqual(RUN["judge"](self.folder, found, self.folder / "labels.json", args,
+                                      request=lambda *a: json.dumps({"same": False, "reason": "different"})), 0)
+        self.assertEqual(list(json.loads((self.folder / "labels.json").read_text())["labels"].values()), ["invalid"])
+        with mock.patch.dict(RUN["main"].__globals__, {"judge": lambda *a: calls.append("judge")}):
+            calls = []
+            self.assertEqual(RUN["main"](["judge", "f", "x.json", "o.json", "--model", "m"]), 0)
+            self.assertEqual(calls, ["judge"])
+        with mock.patch.dict(RUN["main"].__globals__, {"judge": lambda *a: 2}), redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(RUN["main"](["judge", "f", "x.json", "o.json", "--model", "m"]), 1)
+        self.assertIn("Label them by hand", err.getvalue())
 
     def test_scanner_refuses_to_run_without_its_parser(self):
         with mock.patch.dict("os.environ", {"ANTI_SLOP_AST": "1"}), \
@@ -371,6 +464,17 @@ class Files(unittest.TestCase):
         self.assertEqual((len(merged["findings"]), merged["stats"]["chunks"]), (2, 5))
         with self.assertRaisesRegex(ValueError, "one reviewer"):
             RUN["merge"](self.folder / "all.json", [first, other])
+        with self.assertRaisesRegex(ValueError, "do not record votes"):
+            RUN["merge"](self.folder / "all.json", [first], 2)
+
+    def test_merge_keeps_lines_that_enough_samples_agree_on(self):
+        part = self.folder / "a.json"
+        part.write_text(json.dumps({"tool": "m (recall, 1 of 3 samples)", "findings": [
+            {"line": 1, "votes": 1}, {"line": 2, "votes": 2}, {"line": 3, "votes": 3}]}))
+        RUN["main"](["merge", str(self.folder / "two.json"), str(part), "--votes", "2"])
+        merged = json.loads((self.folder / "two.json").read_text())
+        self.assertEqual([f["line"] for f in merged["findings"]], [2, 3])
+        self.assertEqual(merged["tool"], "m (recall, 1 of 3 samples), kept at 2 or more votes")
 
 
 if __name__ == "__main__":

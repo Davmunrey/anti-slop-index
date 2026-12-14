@@ -22,7 +22,7 @@ Install the scanner used by the pinned workflow in a temporary directory. From y
   tools=$(mktemp -d)
   python3 -I -m venv "$tools"
   "$tools/bin/python" -I -m pip install \
-    git+https://github.com/Davmunrey/anti-slop-index@bbec5fda53397305e7967267c674af002d31be3b \
+    git+https://github.com/Davmunrey/anti-slop-index@ba0549ef9917043feee7fbb61abe0dfc195db70f \
     ruff==0.17.7 ast-grep-py==0.51.4
   npm install --prefix "$tools" --no-save --ignore-scripts --no-audit --no-fund oxlint@1.97.0
   export PATH="$tools/bin:$tools/node_modules/.bin:$PATH" ANTI_SLOP_AST=1

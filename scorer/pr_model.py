@@ -45,11 +45,14 @@ def items_from(files):
     return items, omitted
 
 
-def scan(get, number, provider, model, request=None):
+def scan(get, number, provider, model, request=None, samples=1, prompt="precise", temperature=None):
+    """Ask the model `samples` times and keep each grounded line once, so samples can add what others missed."""
     pr = get(f"pulls/{number}")
     sha = pr["head"]["sha"]
     if not isinstance(sha, str) or not re.fullmatch("[0-9a-f]{40}", sha):
         raise ValueError("Invalid head revision.")
+    if not 1 <= samples <= 5 or prompt not in ("precise", "recall"):
+        raise ValueError("Use 1 to 5 samples and the precise or recall prompt.")
     files = get(f"pulls/{number}/files?per_page={MAX_FILES}")
     if not isinstance(files, list):
         raise ValueError("Invalid pull request file list.")
@@ -57,23 +60,50 @@ def scan(get, number, provider, model, request=None):
         raise ValueError("The pull request changed while it was read. Run the review again.")
     items, omitted = items_from(files)
     report = {"sha": sha, "model": model, "items": len(items), "omitted": omitted,
-              "truncated": pr.get("changed_files", 0) > len(files), "findings": [], "rejected": 0, "error": None}
+              "truncated": pr.get("changed_files", 0) > len(files), "findings": [], "rejected": 0, "outside": 0,
+              "samples": samples, "error": None}
     if not items:
         return report
     route = ai_providers.resolve(provider, model)
-    system = advise._FINDINGS + " Write the values in English. Keep the JSON field names unchanged."
+    text = advise._FINDINGS_RECALL if prompt == "recall" else advise._FINDINGS
+    system = text + " Write the values in English. Keep the JSON field names unchanged."
     data = ai_providers.payload(route, model, system, advise._json({"items": items}), 4096)
     if provider in _LOCAL:
         # Small local models follow a JSON schema more reliably, and answer faster without a long chain of thought.
         data.update(response_format={"type": "json_object"}, reasoning_effort="none")
-    try:
-        send = request or ai_transport.request  # Look it up at call time, so tests can replace it.
-        answer = send(route.url, advise._json(data).encode(), "", route.protocol)
-        kept, rejected = advise._findings(answer, items, "")
-    except ValueError as error:
-        report["error"] = str(error)
+    if temperature is not None:
+        data["temperature"] = temperature
+    send = request or ai_transport.request  # Look it up at call time, so tests can replace it.
+    kept, seen, outside, rejected, errors, votes = [], set(), set(), 0, [], {}
+    for _ in range(samples):
+        try:
+            answer = send(route.url, advise._json(data).encode(), "", route.protocol)
+            found, dropped = advise._findings(answer, items, "")
+        except ValueError as error:
+            errors.append(str(error))
+            continue
+        rejected += len(dropped)
+        for key in {(f["file"], f["line"]) for f in found if f.get("changed")}:
+            votes[key] = votes.get(key, 0) + 1
+        for finding in found:
+            key = (finding["file"], finding["line"])
+            # Comment only where the pull request changes code. Filter each sample before joining them,
+            # so a quote of context lines in one sample cannot hide a quote of changed lines in another.
+            # On 59 historical fixes with qwen3:14b this dropped 26 of 113 findings, lost one borderline match
+            # and raised precision from 35% to 44%.
+            if not finding.get("changed"):
+                outside.add(key)
+            elif key not in seen:
+                seen.add(key)
+                kept.append(finding)
+    if len(errors) == samples:
+        report["error"] = errors[0]
         return report
-    report.update(findings=kept, rejected=len(rejected))
+    # List the lines that several samples agree on first. On 59 historical fixes with qwen3:14b, 67% of the lines
+    # from two or more of three samples sat at a known defect, against 39% of the lines from one sample.
+    kept = [dict(f, votes=votes[(f["file"], f["line"])]) for f in kept]
+    kept.sort(key=lambda f: -f["votes"])
+    report.update(findings=kept, rejected=rejected, outside=len(outside - seen), answered=samples - len(errors))
     return report
 
 
@@ -94,18 +124,28 @@ def _code(text):
 
 def render(report, repo, limit=MAX_BODY):
     lines = [MARKER, "### Anti-Slop model review (experimental)", ""]
-    lines.append(f'`{report["sha"][:12]}` · model {_code(report["model"])} on this runner · '
-                 f'{len(report["findings"])} findings · {report["rejected"]} dropped because their quote is not in the change')
+    samples = report.get("samples", 1)
+    answered = report.get("answered", samples)
+    asked = (f' · {answered} of {samples} samples answered' if answered < samples
+             else f' · {samples} samples' if samples > 1 else "")
+    lines.append(f'`{report["sha"][:12]}` · model {_code(report["model"])} on this runner' + asked + ' · '
+                 f'{len(report["findings"])} findings · {report["rejected"]} answers dropped as ungrounded or over the limit'
+                 + (f' · {report["outside"]} on unchanged lines not shown' if report.get("outside") else ""))
     if report["error"]:
         lines += ["", "The model gave no usable answer. Nothing was posted as a finding. Rerun the job to try again."]
     elif not report["items"]:
         lines += ["", "No reviewable change. Removed, binary and very large files are skipped."]
     elif not report["findings"]:
         lines += ["", "No grounded findings in the reviewed hunks."]
+    agreed = sum(f.get("votes", 1) > 1 for f in report["findings"])
+    if agreed:
+        lines += ["", f'{agreed} of the findings were reported by more than one sample. They come first.']
     for n, finding in enumerate(report["findings"], 1):
         link = f'https://github.com/{repo}/blob/{report["sha"]}/{quote(finding["file"])}#L{finding["line"]}'
+        votes = finding.get("votes", 1)
+        agree = f' · {votes} of {report.get("samples", 1)} samples' if votes > 1 else ""
         lines += ["", (f'{n}. [{_code(finding["file"] + ":" + str(finding["line"]))}]({link}) · '
-                       f'{finding["severity"]} · {_plain(finding["claim"])}'),
+                       f'{finding["severity"]}{agree} · {_plain(finding["claim"])}'),
                   f'   Quote {_code(finding["evidence"])}',
                   f'   Check · {_plain(finding["test"])}']
     if report["omitted"] or report["truncated"]:
@@ -122,12 +162,34 @@ def render(report, repo, limit=MAX_BODY):
     return body
 
 
+def _temperature(text):
+    """Read a sampling temperature; "none" leaves it to the model's own default."""
+    if text.lower() == "none":
+        return None
+    value = float(text)
+    if not 0 <= value <= 2:
+        raise ValueError("out of range")
+    return value
+
+
+def _setting(name, default, kind=str):
+    """Read an optional setting. Unset or blank uses the default; a bad value names the variable."""
+    text = os.environ.get(name, "").strip() or default
+    try:
+        return kind(text)
+    except ValueError:
+        raise ValueError(f"{name} has an invalid value: {text[:40]!r}.") from None
+
+
 def main(mode):
     number = int(os.environ["PR_NUMBER"])
     if number < 1:
         raise ValueError("Invalid pull request number.")
     if mode == "scan":
-        report = scan(pr_bot.request, number, os.environ.get("MODEL_PROVIDER", "ollama"), os.environ["MODEL"])
+        # Defaults follow the best free setup measured on 59 historical fixes: three samples of the recall prompt.
+        report = scan(pr_bot.request, number, _setting("MODEL_PROVIDER", "ollama"), os.environ["MODEL"],
+                      samples=_setting("MODEL_SAMPLES", "3", int), prompt=_setting("MODEL_PROMPT", "recall"),
+                      temperature=_setting("MODEL_TEMPERATURE", "0.7", _temperature))
         body = render(report, os.environ["GITHUB_REPOSITORY"])
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
             print(render(report, os.environ["GITHUB_REPOSITORY"], limit=None), file=summary)

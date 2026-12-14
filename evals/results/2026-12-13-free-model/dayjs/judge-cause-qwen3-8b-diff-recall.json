@@ -1,0 +1,36 @@
+{
+ "tool": "qwen3:8b via ollama on pull requests (recall)",
+ "judge": "qwen3:8b",
+ "labels": {
+  "7da99cf2c46efd7c": "invalid",
+  "c438aa1b27fc694c": "invalid",
+  "8fd61bb316ea5a2d": "invalid",
+  "efbf4c5569fbcb48": "invalid"
+ },
+ "notes": [
+  {
+   "key": "7da99cf2c46efd7c",
+   "defect": "iamkun/dayjs@e27ee8021a51:src/plugin/timezone/index.js",
+   "same": false,
+   "reason": "The claim refers to an incorrect formula, while the cause is about importing host DST into fixed-offset Guadeloupe."
+  },
+  {
+   "key": "c438aa1b27fc694c",
+   "defect": "iamkun/dayjs@d0e6738a66e1:src/index.js",
+   "same": false,
+   "reason": "The claim refers to invalidity of `instance.$u` while the cause is about locale changes affecting timezone handling."
+  },
+  {
+   "key": "8fd61bb316ea5a2d",
+   "defect": "iamkun/dayjs@4f4501256fa1:src/plugin/timezone/index.js",
+   "same": false,
+   "reason": "The claim refers to timezone configuration issues, while the cause is about respecting the locale week start."
+  },
+  {
+   "key": "efbf4c5569fbcb48",
+   "defect": "iamkun/dayjs@a9d7d0398d22:src/plugin/duration/index.js",
+   "same": false,
+   "reason": "The claim refers to incorrect rounding of milliseconds to seconds, while the cause is about the incorrect representation of negative durations in ISO format."
+  }
+ ]
+}

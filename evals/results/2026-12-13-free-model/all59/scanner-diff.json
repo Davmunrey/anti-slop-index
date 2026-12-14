@@ -1,0 +1,30 @@
+{
+ "tool": "anti-slop scanner on pull requests",
+ "findings": [
+  {
+   "case": "angular/angular@a5acd1611ae3",
+   "file": "packages/common/src/location/location.ts",
+   "line": 241,
+   "kind": "suggestion",
+   "message": "JS-LOOKUP001"
+  },
+  {
+   "case": "vuejs/core@374a046fd444",
+   "file": "packages/runtime-core/src/vnode.ts",
+   "line": 592,
+   "kind": "suggestion",
+   "message": "JS-LOOKUP001"
+  },
+  {
+   "case": "iamkun/dayjs@e27ee8021a51",
+   "file": "src/plugin/timezone/index.js",
+   "line": 99,
+   "kind": "suggestion",
+   "message": "JS-DATE001"
+  }
+ ],
+ "stats": {
+  "files": 59,
+  "incomplete": 0
+ }
+}

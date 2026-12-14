@@ -2,27 +2,40 @@
 
 This review is experimental. An open-weight model runs on the GitHub runner, so it costs nothing on a public repository and needs no key. Each finding it posts quotes code that exists in the change at the linked line. A quote shows the code is there. It does not show the defect is real.
 
-Read [what the model scores on known defects](../../evals/results/2026-12-13-free-model/) before you rely on it. On 11 development cases it named the right cause for 3, with 3 of its 8 findings correct. That sample is small and the cases were read while the tool was built.
+Read [what the model scores on known defects](../../evals/results/2026-12-13-free-model/) before you rely on it. With the default setup, `qwen3:14b` asked three times with a prompt that lists common defect types, it named the right cause for 38 of 59 historical regressions, and 38 of its 87 findings were correct. Each case undoes a real fix, which can be easier to spot than a defect written from scratch. The cases were read while the setup was chosen.
 
 ## Run it on a pull request
 
-The [Free model review](../../.github/workflows/model-review.yml) workflow runs in this repository in two ways.
+The [Free model review](../../.github/workflows/model-review.yml) workflow runs in this repository in three ways.
 
-- Post `/anti-slop model` as a standalone comment on an open pull request. The author of the pull request or a collaborator can do this.
-- Start the workflow from the Actions tab with the pull request number and an Ollama model tag. The default is `qwen3:8b`.
+- It starts by itself when a pull request from this repository is opened or marked ready for review, and again on each push. Drafts do not start it, and a new push stops the review of the previous commit.
+- Post `/anti-slop model` as a standalone comment on an open pull request. The author of the pull request or a collaborator can do this, also for a pull request from a fork.
+- Start the workflow from the Actions tab with the pull request number and an Ollama model tag. The default is `qwen3:14b`.
 
-The scan job reads the pull request through the API with a read-only token and never checks out its code. It installs a pinned Ollama release after a SHA-256 check and sends at most 16 hunks, or 32 KiB, to the model on the loopback interface. It skips removed files, binary files and any patch that looks like it holds a credential. A separate job, with permission to comment and no model, writes or updates one comment.
+The scan job reads the pull request through the API with a read-only token and never checks out its code. It installs a pinned Ollama release after a SHA-256 check and sends at most 16 hunks, or 32 KiB, to the model on the loopback interface, three times. Each answer keeps only findings on changed lines, and a line reported in any of the three answers is kept once. A review takes several minutes on a free runner. It skips removed files, binary files and any patch that looks like it holds a credential. A separate job, with permission to comment and no model, writes or updates one comment.
+
+## Use your own runner and a larger model
+
+The free runner has four CPU cores and 16 GB of memory, so a review takes several minutes and the model is limited to about 14 billion parameters. A team with its own machine can do more at no cost to this project. Set these repository variables under Settings, Secrets and variables, Actions, Variables:
+
+| Variable | Example | Effect |
+| --- | --- | --- |
+| `ANTI_SLOP_MODEL_RUNNER` | `gpu-review` | The runner label for the scan job. The job that writes the comment stays on a GitHub runner. |
+| `ANTI_SLOP_MODEL_GPU` | `true` | Keeps the GPU libraries of the pinned Ollama release. |
+| `ANTI_SLOP_MODEL` | `qwen3:32b` | The default model tag. A tag given when you start the workflow still wins. |
+
+Put the runner in a runner group that only this workflow can use. On a public repository, any workflow that names the label could otherwise reach the machine. The scan job never checks out the pull request, but other workflows might. Only `qwen3:8b`, `qwen3:14b` and `deepseek-coder-v2:16b` have [scores](../../evals/results/2026-12-13-free-model/). Run the [benchmark](../../.github/workflows/free-model-bench.yml) before you trust another model.
 
 ## Read the comment
 
-Each finding gives the file and line, a severity, the claim, the quoted code and one check to try. The comment also counts the findings dropped because their quote does not occur in the change, and the hunks the model never saw. Text from the model cannot mention people, link issues, add web links or use HTML in the comment. Its quotes appear as code.
+Each finding gives the file and line, a severity, the claim, the quoted code and one check to try. Findings that two or three samples reported come first and say so. On 59 historical fixes, 67% of those sat at a known defect, against 39% of the findings from one sample. The comment shows only findings on lines the pull request changes. It counts the answers dropped because their quote does not occur in the change or they exceed a limit, the findings on unchanged lines, the hunks the model never saw, and the samples that gave no usable answer. Text from the model cannot mention people, link issues, add web links or use HTML in the comment. Its quotes appear as code.
 
 The review does not block a merge. The [static review](README.md) still decides the check result.
 
-## Run the same review locally
+## Run a shorter review locally
 
 ```sh
-slop-code advise --provider ollama --model qwen3:8b --findings --base main --head HEAD --json
+slop-code advise --provider ollama --model qwen3:14b --findings --base main --head HEAD --json
 ```
 
-Repeat the command with `--send` and the preview ID it prints. See [the models guide](models.md#ask-for-defects-with-quoted-code) for other providers and limits.
+Repeat the command with `--send` and the preview ID it prints. This asks once, with the shorter prompt, so it is not the review measured above. The pull request review asks three times with the prompt that lists defect types. See [the models guide](models.md#ask-for-defects-with-quoted-code) for other providers and limits.

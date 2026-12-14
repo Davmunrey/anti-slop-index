@@ -1,0 +1,72 @@
+{
+ "tool": "anti-slop scanner on pull requests",
+ "findings": [
+  {
+   "case": "axios/axios@b16dd7787807",
+   "file": "lib/adapters/xhr.js",
+   "line": 48,
+   "kind": "finding",
+   "message": "eslint(no-unused-expressions)"
+  },
+  {
+   "case": "axios/axios@b16dd7787807",
+   "file": "lib/adapters/xhr.js",
+   "line": 49,
+   "kind": "finding",
+   "message": "eslint(no-unused-expressions)"
+  },
+  {
+   "case": "python-attrs/attrs@c9efbf15a44d",
+   "file": "src/attrs/__init__.py",
+   "line": 39,
+   "kind": "finding",
+   "message": "F822"
+  },
+  {
+   "case": "python-attrs/attrs@c9efbf15a44d",
+   "file": "src/attrs/__init__.py",
+   "line": 40,
+   "kind": "finding",
+   "message": "F822"
+  },
+  {
+   "case": "python-attrs/attrs@c9efbf15a44d",
+   "file": "src/attrs/__init__.py",
+   "line": 41,
+   "kind": "finding",
+   "message": "F822"
+  },
+  {
+   "case": "python-attrs/attrs@c9efbf15a44d",
+   "file": "src/attrs/__init__.py",
+   "line": 43,
+   "kind": "finding",
+   "message": "F822"
+  },
+  {
+   "case": "python-attrs/attrs@c9efbf15a44d",
+   "file": "src/attrs/__init__.py",
+   "line": 44,
+   "kind": "finding",
+   "message": "F822"
+  },
+  {
+   "case": "python-attrs/attrs@c9efbf15a44d",
+   "file": "src/attrs/__init__.py",
+   "line": 45,
+   "kind": "finding",
+   "message": "F822"
+  },
+  {
+   "case": "python-attrs/attrs@c9efbf15a44d",
+   "file": "src/attrs/__init__.py",
+   "line": 46,
+   "kind": "finding",
+   "message": "F822"
+  }
+ ],
+ "stats": {
+  "files": 58,
+  "incomplete": 0
+ }
+}

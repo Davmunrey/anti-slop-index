@@ -1,0 +1,87 @@
+{
+ "tool": "qwen3:8b via ollama on pull requests (recall)",
+ "findings": [
+  {
+   "file": "src/plugin/timezone/index.js",
+   "line": 100,
+   "end_line": 100,
+   "model_line": 135,
+   "severity": "bug",
+   "claim": "The calculation of the offset may be incorrect due to an incorrect formula that does not accurately reflect the timezone difference.",
+   "evidence": "const offset = (-Math.round(date.getTimezoneOffset() / 15) * 15) - diff",
+   "test": "Input: date = new Date('2023-03-12T00:00:00Z'), timezone = 'Europe/London'. Expected: offset should correctly reflect the timezone difference.",
+   "changed": true,
+   "case": "iamkun/dayjs@e27ee8021a51"
+  },
+  {
+   "file": "src/index.js",
+   "line": 53,
+   "end_line": 53,
+   "model_line": 46,
+   "severity": "risk",
+   "claim": "The `utc` configuration may incorrectly assume `instance.$u` is always valid, potentially leading to incorrect timezone handling.",
+   "evidence": "utc: instance.$u",
+   "test": "Pass an instance where `$u` is false but `$offset` is non-zero to verify incorrect UTC handling.",
+   "changed": true,
+   "case": "iamkun/dayjs@d0e6738a66e1"
+  },
+  {
+   "file": "src/plugin/timezone/index.js",
+   "line": 100,
+   "end_line": 100,
+   "model_line": 12,
+   "severity": "bug",
+   "claim": "The code may not correctly set the timezone when converting a date string due to missing locale configuration.",
+   "evidence": "let ins = d(target).$set(MS, this.$ms)",
+   "test": "Input: { timezone: 'America/New_York', keepLocalTime: true }, Expected: Date object with correct timezone and local time.",
+   "changed": true,
+   "case": "iamkun/dayjs@4f4501256fa1"
+  },
+  {
+   "file": "src/plugin/timezone/index.js",
+   "line": 123,
+   "end_line": 123,
+   "model_line": 24,
+   "severity": "risk",
+   "claim": "The code may not handle locale settings correctly when parsing date strings, potentially leading to incorrect date formatting.",
+   "evidence": "const withoutTz = d(this.format('YYYY-MM-DD HH:mm:ss:SSS'))",
+   "test": "Input: { locale: 'fr-FR' }, Expected: Date object formatted with French locale.",
+   "changed": true,
+   "case": "iamkun/dayjs@4f4501256fa1"
+  },
+  {
+   "file": "src/plugin/timezone/index.js",
+   "line": 134,
+   "end_line": 134,
+   "model_line": 41,
+   "severity": "bug",
+   "claim": "The code may not correctly parse non-string inputs when initializing a date object, leading to incorrect timezone handling.",
+   "evidence": "return d(input).tz(timezone)",
+   "test": "Input: new Date(), Expected: Date object with correct timezone.",
+   "changed": false,
+   "case": "iamkun/dayjs@4f4501256fa1"
+  },
+  {
+   "file": "src/plugin/duration/index.js",
+   "line": 142,
+   "end_line": 142,
+   "model_line": 17,
+   "severity": "bug",
+   "claim": "The code incorrectly rounds milliseconds to seconds by using Math.round on milliseconds before dividing by 1000, which can lead to incorrect second values.",
+   "evidence": "seconds += Math.round(this.$d.milliseconds) / 1000",
+   "test": "Input: { $d: { milliseconds: 1234 } }, Expected Output: 1.234 seconds",
+   "changed": true,
+   "case": "iamkun/dayjs@a9d7d0398d22"
+  }
+ ],
+ "stats": {
+  "files": 11,
+  "chunks": 11,
+  "request_errors": 0,
+  "invalid_answers": 1,
+  "rejected": 10,
+  "seconds": 672.9,
+  "prompt_tokens": 10938,
+  "completion_tokens": 2314
+ }
+}

@@ -17,9 +17,27 @@ Work in this order.
 
 Targets for the next 90 days, with a free open-weight model: 50% holdout recall at 65% strict precision, with at most five comments on a pull request and zero cost for each review.
 
-The first task is to start the [Free model benchmark](.github/workflows/free-model-bench.yml) from the Actions tab once it is on the default branch. It scores the scanner and `qwen3:8b` on the 59 development pairs at no cost and writes both tables to the job summary. Record the result in [the study](evals/results/2026-12-13-free-model/), with the model digest and both tolerances. That gives the baseline that every later change must beat. Read the matched claims as well: the benchmark checks locations, not explanations. The Day.js task further down remains, as development data.
+Where it stands on 14 December 2026: on the 59 development pull requests that undo a real fix, `qwen3:14b` on a free runner, asked three times with the recall prompt and keeping findings on changed lines only, named the right cause for 38 (27 under strict labels), with 38 of 87 findings correct. The scanner found 3. Read [the study](evals/results/2026-12-13-free-model/#the-best-free-setup-so-far) before quoting any of it. The [free model review](examples/pr-review/model-review.md) uses the same model, prompt, samples and filter, but it sends GitHub's patches with 3 lines of context and up to 16 hunks in a request. Run the benchmark with `product` ticked to measure exactly that. A 16B model that looked best on 11 Day.js fixes scored 7 of 59, so decide on all cases, never on a small sample. A `qwen3:8b` judge agreed with hand labels on 7 of 12 Day.js claims ([verdicts](evals/results/2026-12-13-free-model/dayjs/)), so hand labels remain the reference.
 
-An independent local run of the scanner on the 59 whole files found 3 defects with 1.1% strict precision. Of its 262 findings, 199 were `react(no-this-in-sfc)` on files that are not React components. Confirm this in the workflow run. If it holds, scope that rule to React files with a regression test and a control, and report the change in precision with `slop-code bench`.
+The same review sent exactly as the pull request workflow sends it, 3 lines of context and up to 16 hunks in a request, named the right cause for 43 of 59 (34 strict). Lines that two or more of three samples report were right 59% of the time, against 41% for all findings, so the review lists them first ([study](evals/results/2026-12-13-free-model/#the-pull-request-review-exactly-as-it-runs)).
+
+On the [frozen holdout](evals/results/2026-12-14-holdout/#results) of 58 fresh fixes, scored once, the same setup named the right cause for 31 (53%, interval 41% to 66%; 24 under strict labels), with 31 of 70 findings correct. Python reached 17 of 30 although the setup was tuned on JavaScript and TypeScript. This is the number to quote. The holdout is now spent for this setup.
+
+Decisions the owner made on 14 December 2026:
+
+- The review check will block only findings that a pull request introduces. Older findings stay in the comment but do not block. The change is in its own pull request with tests.
+- Holdout scores are published as they come out, in the README, the landing page, a release and a public leaderboard.
+- Rule pull requests such as 243 and 245 are measured on the bench before review. A rule that does not raise holdout recall without lowering strict precision is closed with the numbers.
+- The free review stays free by default. Teams may run it on their own runner, for example one with a GPU, to use a larger model.
+
+Next tasks, in order:
+
+1. Raise strict precision on the next frozen set without losing recall: the holdout reached 53% recall but 34% strict precision, against a target of 65%. Tune only on the development pairs and the spent holdout.
+2. Build a second frozen set from the pull requests that introduced each defect, not from undoing the fix. Use projects not in `evals/results`, find the introducing commit from the history of the fixed lines, freeze the manifest and its digest first, and let someone who does not tune the reviewer collect it. Do not run code from those projects.
+3. Add Go, Rust and Java fixes to that second set, with the same rules, so scores can be reported by language.
+4. Prepare the public sets from [Qodo](https://qodo.ai/ai-code-review-benchmark/) and [Augment](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results). Read their licenses before copying anything, then convert them to the `slop-code bench` truth format.
+5. Aim for at most five comments on a pull request. On the development pairs, measure the precision of the five findings with the most votes, and report recall and precision together.
+6. Add a heuristic rule only when it raises holdout recall without lowering strict precision.
 
 ## Check what changed
 
@@ -34,7 +52,7 @@ git log --oneline 2f90c0fe1942a7114c443d6ed20f06ca82383fda..origin/main
 
 **Checkpoint on 13 December 2026.** The last main commit before this template update was [#239](https://github.com/Davmunrey/anti-slop-index/pull/239) at `2f90c0f`. The [published version](https://github.com/Davmunrey/anti-slop-index/releases/tag/v0.15.0) was still v0.15.0. Its [template](examples/pr-review/anti-slop.yml) stays separate.
 
-The [current template](examples/pr-review/current-review.yml) calls workflow `2f90c0f`. Both [review jobs](.github/workflows/review.yml) and [PR comparison](.github/workflows/compare-prs.yml) pin scanner `bbec5fd`. An existing installation needs to update its pinned workflow or its copy. Follow [the first review](examples/pr-review/first-review.md) and check both hashes before attributing a result to a revision. The bot reads submitted code as data.
+The [current template](examples/pr-review/current-review.yml) calls workflow `2f90c0f`. Both [review jobs](.github/workflows/review.yml) and [PR comparison](.github/workflows/compare-prs.yml) pin scanner `ba0549e`. An existing installation needs to update its pinned workflow or its copy. Follow [the first review](examples/pr-review/first-review.md) and check both hashes before attributing a result to a revision. The bot reads submitted code as data.
 
 - [#224](https://github.com/Davmunrey/anti-slop-index/pull/224) added this guide. [#225](https://github.com/Davmunrey/anti-slop-index/pull/225) gave single `test-` and `test_` prefixes equal rank for exact reversals. Four of six name and order combinations failed before the change. All six pass with no suggestions on six forward controls. A true tie still gives no suggestion. [#237](https://github.com/Davmunrey/anti-slop-index/pull/237) recognizes JS and TS candidates in import previews and explains changed assertions. A helper can share the prefix.
 - [#226](https://github.com/Davmunrey/anti-slop-index/pull/226) explains the result, the risk of an edit and a check the reviewer can try. See [the automatic comment on #227](https://github.com/Davmunrey/anti-slop-index/pull/227#issuecomment-7681526173). [#233](https://github.com/Davmunrey/anti-slop-index/pull/233) adds guidance for simple conditions. [#234](https://github.com/Davmunrey/anti-slop-index/pull/234) calls out removed examples and preserves a complete explanation when space permits. Across 1,584 synthetic comments, 197 lost every edit explanation before the change and zero did after. [#235](https://github.com/Davmunrey/anti-slop-index/pull/235) fixes omission notices in the GitHub App.

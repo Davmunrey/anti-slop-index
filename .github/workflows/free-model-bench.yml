@@ -1,15 +1,55 @@
 name: Free model benchmark
 
-# Score the scanner and a free open-weight model on the same 59 historical fixes.
+# Score the scanner and a free open-weight model on the 59 development fixes or on the frozen holdout.
 # Public repositories run these jobs at no cost. Nothing here needs a secret or calls a paid API.
 on:
   workflow_dispatch:
     inputs:
+      set:
+        description: The development fixes, or the frozen holdout (score each setup on it once)
+        required: true
+        default: dev
+        type: choice
+        options: [dev, holdout]
       model:
         description: Ollama model tag, for example qwen3:8b
         required: true
         default: qwen3:8b
         type: string
+      modes:
+        description: Review pull requests, whole files or both
+        required: true
+        default: diff file
+        type: choice
+        options: [diff file, diff, file]
+      prompt:
+        description: The product prompt or the experimental recall prompt
+        required: true
+        default: precise
+        type: choice
+        options: [precise, recall]
+      samples:
+        description: Samples per request, joined by line
+        required: true
+        default: '1'
+        type: choice
+        options: ['1', '2', '3']
+      temperature:
+        description: Sampling temperature, empty for the server default
+        required: false
+        default: ''
+        type: string
+      vote:
+        description: Keep a line reported by at least this many samples
+        required: true
+        default: '1'
+        type: choice
+        options: ['1', '2', '3']
+      product:
+        description: Send hunks as the pull request review does (3 lines of context, 16 hunks, changed lines only)
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -26,7 +66,23 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      modes: ${{ steps.modes.outputs.modes }}
     steps:
+      - name: Refuse settings that would drop every finding
+        env:
+          SAMPLES: ${{ inputs.samples }}
+          VOTE: ${{ inputs.vote }}
+        run: |
+          if [ "$VOTE" -gt "$SAMPLES" ]; then
+            echo "::error::Use a vote no higher than the number of samples."
+            exit 1
+          fi
+      - name: List the review modes as data
+        id: modes
+        env:
+          MODES: ${{ inputs.modes }}
+        run: python3 -I -c 'import json, os; print("modes=" + json.dumps([m for m in ("diff", "file") if m in os.environ["MODES"].split()]))' >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -38,12 +94,16 @@ jobs:
           python3 -m pip install --only-binary=:all: --no-deps ruff==0.17.7 ast-grep-py==0.51.4
           npm install --prefix "$RUNNER_TEMP/lint" --ignore-scripts --no-audit --no-fund oxlint@1.97.0
       - name: Read the original files as data and check their Git identity
-        run: python3 -I evals/results/2026-12-13-free-model/run.py fetch "$RUNNER_TEMP/bench"
+        env:
+          SET: ${{ inputs.set }}
+        run: python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" fetch "$RUNNER_TEMP/bench"
       - name: Score the scanner on whole files
+        env:
+          SET: ${{ inputs.set }}
         run: |
           export PATH="$RUNNER_TEMP/lint/node_modules/.bin:$PATH" ANTI_SLOP_AST=1
           for mode in file diff; do
-            python3 -I evals/results/2026-12-13-free-model/run.py scanner "$RUNNER_TEMP/bench" \
+            python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" scanner "$RUNNER_TEMP/bench" \
               "$RUNNER_TEMP/bench/scanner-$mode.json" --mode "$mode"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -55,11 +115,14 @@ jobs:
 
   model:
     needs: prepare
-    runs-on: ubuntu-latest
+    # A free runner by default, or the team runner named in ANTI_SLOP_MODEL_RUNNER for larger models.
+    runs-on: ${{ vars.ANTI_SLOP_MODEL_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 340
+    # One job for each mode and shard, so a runner lost during a long whole file job keeps the other results.
     strategy:
       fail-fast: false
       matrix:
+        mode: ${{ fromJSON(needs.prepare.outputs.modes) }}
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -72,7 +135,9 @@ jobs:
         with:
           name: bench-inputs
           path: ${{ runner.temp }}/bench
-      - name: Install the pinned Ollama release for CPU
+      - name: Install the pinned Ollama release
+        env:
+          GPU: ${{ vars.ANTI_SLOP_MODEL_GPU }}
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
@@ -80,36 +145,52 @@ jobs:
             -o ollama.tar.zst "https://github.com/ollama/ollama/releases/download/$OLLAMA_VERSION/ollama-linux-amd64.tar.zst"
           echo "$OLLAMA_SHA256  ollama.tar.zst" | sha256sum --check --strict
           mkdir ollama
-          tar --zstd -xf ollama.tar.zst -C ollama --exclude='lib/ollama/cuda*' --exclude='lib/ollama/rocm*' \
-            --exclude='lib/ollama/vulkan*'
+          skip=(--exclude='lib/ollama/cuda*' --exclude='lib/ollama/rocm*' --exclude='lib/ollama/vulkan*')
+          if [ "$GPU" = true ]; then skip=(); fi
+          tar --zstd -xf ollama.tar.zst -C ollama "${skip[@]}"
           rm ollama.tar.zst
       - name: Serve the model on the loopback interface
         env:
           MODEL: ${{ inputs.model }}
+          MODE: ${{ matrix.mode }}
+          PRODUCT: ${{ inputs.product }}
         run: |
           set -euo pipefail
           python3 -I -c 'import os, re, sys; sys.exit(not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}(:[a-z0-9._-]{1,63})?", os.environ["MODEL"]))'
-          export OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_MODELS="$RUNNER_TEMP/models"
+          # Pull request prompts are short. A smaller context leaves room for a 16B model on a 16 GB runner.
+          # The pull request review sends up to 16 hunks in one request, so it keeps the larger context.
+          context=16384
+          if [ "$MODE" = diff ] && [ "$PRODUCT" != true ]; then context=8192; fi
+          export OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH="$context" OLLAMA_MODELS="$RUNNER_TEMP/models"
           nohup "$RUNNER_TEMP/ollama/bin/ollama" serve > "$RUNNER_TEMP/serve.log" 2>&1 &
           for _ in $(seq 30); do curl --silent --fail http://127.0.0.1:11434/api/version && break; sleep 1; done
           "$RUNNER_TEMP/ollama/bin/ollama" pull "$MODEL"
           "$RUNNER_TEMP/ollama/bin/ollama" list | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Review shard ${{ matrix.shard }} of 8 with the free model
+      - name: Review shard ${{ matrix.shard }} of 8 in ${{ matrix.mode }} mode with the free model
         env:
           MODEL: ${{ inputs.model }}
+          MODE: ${{ matrix.mode }}
           SHARD: ${{ matrix.shard }}
+          PROMPT: ${{ inputs.prompt }}
+          SAMPLES: ${{ inputs.samples }}
+          TEMPERATURE: ${{ inputs.temperature }}
+          VOTE: ${{ inputs.vote }}
+          SET: ${{ inputs.set }}
+          PRODUCT: ${{ inputs.product }}
         run: |
-          # Pull request mode first: it is short, so a timeout still leaves its result.
-          for mode in diff file; do
-            python3 -I evals/results/2026-12-13-free-model/run.py model "$RUNNER_TEMP/bench" \
-              "$RUNNER_TEMP/model-$mode-$SHARD.json" --model "$MODEL" --shard "$SHARD/8" --mode "$mode" \
-              --json-mode --no-think
-          done
+          set -euo pipefail
+          extra=()
+          if [ -n "$TEMPERATURE" ]; then extra+=(--temperature "$TEMPERATURE"); fi
+          # Match scorer/pr_model.py: GitHub patches carry 3 lines of context, one request holds up to 16 hunks.
+          if [ "$PRODUCT" = true ]; then extra+=(--context 3 --batch 16 --max-tokens 4096 --changed-only); fi
+          python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" model "$RUNNER_TEMP/bench" \
+            "$RUNNER_TEMP/model-$MODE-$SHARD.json" --model "$MODEL" --shard "$SHARD/8" --mode "$MODE" \
+            --prompt "$PROMPT" --samples "$SAMPLES" --vote "$VOTE" --json-mode --no-think "${extra[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && !cancelled()
         with:
-          name: model-${{ matrix.shard }}
-          path: ${{ runner.temp }}/model-*-${{ matrix.shard }}.json
+          name: model-${{ matrix.mode }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/model-${{ matrix.mode }}-${{ matrix.shard }}.json
           retention-days: 30
           if-no-files-found: error
 
@@ -129,33 +210,49 @@ jobs:
         with:
           path: ${{ runner.temp }}/results
       - name: Score every reviewer with the same rules
+        env:
+          MODES: ${{ inputs.modes }}
+          SET: ${{ inputs.set }}
+          SAMPLES: ${{ inputs.samples }}
+          VOTE: ${{ inputs.vote }}
         run: |
           set -euo pipefail
+          echo "Set: $SET" | tee -a "$GITHUB_STEP_SUMMARY"
           results="$RUNNER_TEMP/results"
           run=evals/results/2026-12-13-free-model/run.py
           complete=0
-          for mode in diff file; do
+          tools=("$results/bench-inputs/scanner-diff.json" "$results/bench-inputs/scanner-file.json")
+          for mode in $MODES; do
             shards=$(find "$results" -name "model-$mode-*.json" -type f | sort)
             count=$(echo "$shards" | grep -c . || true)
+            if [ "$count" -eq 0 ]; then
+              echo "Model on $mode: INCOMPLETE: 0 of 8 shards" | tee -a "$GITHUB_STEP_SUMMARY"
+              complete=1
+              continue
+            fi
             python3 -I "$run" merge "$results/model-$mode.json" $shards
-            echo "Model on $mode: $(python3 -I "$run" check "$results/model-$mode.json" --shards "$count" || true)" \
+            echo "Model on $mode: $(python3 -I "$run" --set "$SET" check "$results/model-$mode.json" --shards "$count" || true)" \
               | tee -a "$GITHUB_STEP_SUMMARY"
-            python3 -I "$run" check "$results/model-$mode.json" --shards "$count" > /dev/null || complete=1
+            python3 -I "$run" --set "$SET" check "$results/model-$mode.json" --shards "$count" > /dev/null || complete=1
+            tools+=("$results/model-$mode.json")
+            # Each finding records how many samples reported its line, so one run also scores stricter votes.
+            if [ "$VOTE" = 1 ] && [ "$SAMPLES" -gt 1 ]; then
+              for votes in $(seq 2 "$SAMPLES"); do
+                python3 -I "$run" merge "$results/model-$mode-votes-$votes.json" $shards --votes "$votes"
+                tools+=("$results/model-$mode-votes-$votes.json")
+              done
+            fi
+            python3 -I -c 'import json, sys; print("\nModel on", sys.argv[2] + ":", json.load(open(sys.argv[1]))["stats"])' \
+              "$results/model-$mode.json" "$mode" | tee -a "$GITHUB_STEP_SUMMARY"
           done
           for tolerance in 0 3; do
             {
               echo
               echo "### Lines within $tolerance of a labelled line"
               echo
-              python3 -I scorer/review_bench.py "$results/bench-inputs/truth.json" \
-                "$results/bench-inputs/scanner-diff.json" "$results/model-diff.json" \
-                "$results/bench-inputs/scanner-file.json" "$results/model-file.json" \
+              python3 -I scorer/review_bench.py "$results/bench-inputs/truth.json" "${tools[@]}" \
                 --markdown --tolerance "$tolerance"
             } | tee -a "$GITHUB_STEP_SUMMARY"
-          done
-          for mode in diff file; do
-            python3 -I -c 'import json, sys; print("\nModel on", sys.argv[2] + ":", json.load(open(sys.argv[1]))["stats"])' \
-              "$results/model-$mode.json" "$mode" | tee -a "$GITHUB_STEP_SUMMARY"
           done
           # Keep the tables for diagnosis, but never let a partial run look like a score.
           exit "$complete"

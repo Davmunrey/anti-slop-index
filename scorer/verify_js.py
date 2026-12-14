@@ -49,15 +49,29 @@ def _finding(item: dict, filename: str) -> dict:
     return {"rule": code, "name": name, "line": first["line"], "column": first["column"]}
 
 
+_REACT = re.compile(r"""(?:\bfrom\s*|\brequire\s*\(\s*|\bimport\s*\(\s*|^\s*import\s+)["'](?:p?react(?:-dom)?)(?:/[^"']*)?["']"""
+                    r"""|@jsx(?:ImportSource)?\b""", re.MULTILINE)
+
+
+def uses_react(source: str, suffix: str) -> bool:
+    """Treat JSX files and modules that load React as components."""
+    return suffix in (".jsx", ".tsx") or bool(_REACT.search(source))
+
+
 def check_js(source: str, suffix: str) -> list:
     """Check one private copy without loading project configuration or returning source text."""
     if suffix not in _SUFFIXES:
         raise ValueError("Expected a JavaScript or TypeScript file.")
     filename = "input" + suffix
     command = ["oxlint", "-c", "config.json", "--disable-nested-config", "--no-ignore", "-f", "json",
-               "-D", "correctness", "--react-plugin", "-D", "no-eval", "-D", "no-new-func",
-               "-D", "no-script-url", "-D", "react/no-danger", "-D", "react/jsx-no-target-blank",
-               "-D", "react/jsx-no-script-url", filename]
+               "-D", "correctness", "-D", "no-eval", "-D", "no-new-func", "-D", "no-script-url",
+               "--react-plugin", "-D", "react/no-danger", "-D", "react/jsx-no-target-blank",
+               "-D", "react/jsx-no-script-url"]
+    if not uses_react(source, suffix):
+        # JSX in a .js file still gets the JSX rules. Only this one misreads ordinary functions that use `this`:
+        # on 59 historical fixes, 199 of 262 whole-file warnings were react(no-this-in-sfc) on code that is not React.
+        command += ["-A", "react/no-this-in-sfc"]
+    command.append(filename)
     with tempfile.TemporaryDirectory() as folder:
         # Keep user configuration and Node startup options out of the tool process.
         env = {"PATH": os.environ.get("PATH", os.defpath), "HOME": folder, "XDG_CONFIG_HOME": folder}

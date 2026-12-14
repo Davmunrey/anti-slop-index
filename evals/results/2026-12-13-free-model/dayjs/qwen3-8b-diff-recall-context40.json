@@ -1,0 +1,87 @@
+{
+ "tool": "qwen3:8b via ollama on pull requests (recall, 40 lines of context)",
+ "findings": [
+  {
+   "file": "src/plugin/timezone/index.js",
+   "line": 100,
+   "end_line": 100,
+   "model_line": 12,
+   "severity": "bug",
+   "claim": "The code fails to set the locale when creating a new date object, which may lead to incorrect localization of dates.",
+   "evidence": "let ins = d(target).$set(MS, this.$ms)",
+   "test": "Create a date object with a specific locale and check if the locale is correctly applied.",
+   "changed": true,
+   "case": "iamkun/dayjs@4f4501256fa1"
+  },
+  {
+   "file": "src/plugin/timezone/index.js",
+   "line": 123,
+   "end_line": 123,
+   "model_line": 24,
+   "severity": "risk",
+   "claim": "The code may not correctly handle timezone conversions when the locale is not specified, leading to potential inaccuracies.",
+   "evidence": "const withoutTz = d(this.format('YYYY-MM-DD HH:mm:ss:SSS'))",
+   "test": "Format a date with and without a locale and check if the timezone conversion is consistent.",
+   "changed": true,
+   "case": "iamkun/dayjs@4f4501256fa1"
+  },
+  {
+   "file": "src/plugin/timezone/index.js",
+   "line": 132,
+   "end_line": 132,
+   "model_line": 64,
+   "severity": "bug",
+   "claim": "The code incorrectly assumes that the input is a string when it may be a timestamp or Date object, leading to incorrect parsing.",
+   "evidence": "if (typeof input !== 'string') { // timestamp number || js Date || Day.js return d(input).tz(timezone) }",
+   "test": "Pass a timestamp or Date object to the tz function and verify if it is parsed correctly.",
+   "changed": false,
+   "case": "iamkun/dayjs@4f4501256fa1"
+  },
+  {
+   "file": "src/plugin/minMax/index.js",
+   "line": 3,
+   "end_line": 3,
+   "model_line": 12,
+   "severity": "risk",
+   "claim": "The code may incorrectly return null when dates is an array of arrays with empty subarrays.",
+   "evidence": "if (!dates || !dates.length || !dates[0] || (dates.length === 1 && !dates[0].length)) {",
+   "test": "dates = [[], []], sortBy('isAfter', dates) should return null",
+   "changed": true,
+   "case": "iamkun/dayjs@3c2c6ee4db00"
+  },
+  {
+   "file": "src/plugin/minMax/index.js",
+   "line": 10,
+   "end_line": 10,
+   "model_line": 18,
+   "severity": "bug",
+   "claim": "The code may incorrectly assign [result] = dates when dates is an empty array.",
+   "evidence": "[result] = dates",
+   "test": "dates = [], sortBy('isAfter', dates) should return null",
+   "changed": false,
+   "case": "iamkun/dayjs@3c2c6ee4db00"
+  },
+  {
+   "file": "src/plugin/minMax/index.js",
+   "line": 12,
+   "end_line": 12,
+   "model_line": 24,
+   "severity": "bug",
+   "claim": "The code may incorrectly assign result = dates[i] when dates[i] is not a valid date.",
+   "evidence": "if (!dates[i].isValid() || dates[i][method](result)) { result = dates[i] }",
+   "test": "dates = [new Date('Invalid Date'), new Date('2023-01-01')], sortBy('isAfter', dates) should return new Date('2023-01-01')",
+   "changed": false,
+   "case": "iamkun/dayjs@3c2c6ee4db00"
+  }
+ ],
+ "stats": {
+  "files": 11,
+  "chunks": 11,
+  "request_errors": 0,
+  "invalid_answers": 0,
+  "rejected": 13,
+  "seconds": 797.4,
+  "prompt_tokens": 14727,
+  "completion_tokens": 2406
+ }
+}
