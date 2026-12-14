@@ -1,0 +1,303 @@
+{
+ "window": {
+  "from": "2025-09-01",
+  "to": "2026-11-30",
+  "date": "committer date in its own time zone, default branch, first parent"
+ },
+ "introducer_min_date": "2025-01-01 (committer date)",
+ "reasons": {
+  "1_not_a_bug_fix": "The message does not say the change fixes a defect.",
+  "2_not_one_production_file": "The commit does not change exactly one production source file in the project's language.",
+  "3_no_test_change": "The commit adds or changes no test.",
+  "4_production_diff_over_40_lines": "The production file diff changes more than 40 lines.",
+  "5_fix_changes_no_faulty_line": "The fix only adds logic; any removed or changed lines are not the faulty logic.",
+  "6_introducer_before_2025": "The faulty logic was written before 2025-01-01, after following moves and reformatting back.",
+  "7_no_single_introducer_or_cause_unclear": "No single commit introduced the defect, or the cause cannot be stated from the diffs and the regression test.",
+  "8_file_added_by_introducer": "The introducing commit created the file.",
+  "9_introducer_diff_over_300_lines": "The introducing commit changes more than 300 lines in the file.",
+  "10_defect_written_in_another_file": "The faulty logic was written in a different file and later moved.",
+  "11_introducing_change_already_taken": "The same introducing commit and file is already a case."
+ },
+ "projects": [
+  {
+   "repo": "pallets/werkzeug",
+   "language": "Python",
+   "role": "listed",
+   "examined": 127,
+   "taken": 1,
+   "skipped": {
+    "1_not_a_bug_fix": 14,
+    "2_not_one_production_file": 86,
+    "3_no_test_change": 21,
+    "4_production_diff_over_40_lines": 5
+   }
+  },
+  {
+   "repo": "encode/starlette",
+   "language": "Python",
+   "role": "listed",
+   "examined": 312,
+   "taken": 0,
+   "skipped": {
+    "1_not_a_bug_fix": 71,
+    "2_not_one_production_file": 176,
+    "3_no_test_change": 52,
+    "4_production_diff_over_40_lines": 9,
+    "5_fix_changes_no_faulty_line": 1,
+    "6_introducer_before_2025": 3
+   }
+  },
+  {
+   "repo": "django/django",
+   "language": "Python",
+   "role": "substitute for pallets/werkzeug and encode/starlette",
+   "examined": 164,
+   "taken": 9,
+   "skipped": {
+    "1_not_a_bug_fix": 17,
+    "2_not_one_production_file": 100,
+    "3_no_test_change": 15,
+    "4_production_diff_over_40_lines": 2,
+    "5_fix_changes_no_faulty_line": 5,
+    "6_introducer_before_2025": 13,
+    "7_no_single_introducer_or_cause_unclear": 2,
+    "8_file_added_by_introducer": 1
+   }
+  },
+  {
+   "repo": "nodejs/undici",
+   "language": "JavaScript",
+   "role": "listed",
+   "examined": 137,
+   "taken": 5,
+   "skipped": {
+    "2_not_one_production_file": 84,
+    "3_no_test_change": 6,
+    "4_production_diff_over_40_lines": 8,
+    "5_fix_changes_no_faulty_line": 8,
+    "6_introducer_before_2025": 20,
+    "7_no_single_introducer_or_cause_unclear": 2,
+    "8_file_added_by_introducer": 3,
+    "9_introducer_diff_over_300_lines": 1
+   }
+  },
+  {
+   "repo": "sindresorhus/got",
+   "language": "JavaScript",
+   "role": "listed",
+   "examined": 254,
+   "taken": 0,
+   "skipped": {
+    "2_not_one_production_file": 254
+   },
+   "note": "All production source is TypeScript, so no commit changes a JavaScript production file."
+  },
+  {
+   "repo": "Automattic/mongoose",
+   "language": "JavaScript",
+   "role": "substitute for sindresorhus/got",
+   "examined": 334,
+   "taken": 5,
+   "skipped": {
+    "1_not_a_bug_fix": 10,
+    "2_not_one_production_file": 236,
+    "3_no_test_change": 22,
+    "4_production_diff_over_40_lines": 5,
+    "5_fix_changes_no_faulty_line": 16,
+    "6_introducer_before_2025": 38,
+    "7_no_single_introducer_or_cause_unclear": 1,
+    "10_defect_written_in_another_file": 1
+   }
+  },
+  {
+   "repo": "trpc/trpc",
+   "language": "TypeScript",
+   "role": "listed",
+   "examined": 718,
+   "taken": 4,
+   "skipped": {
+    "1_not_a_bug_fix": 9,
+    "2_not_one_production_file": 584,
+    "3_no_test_change": 14,
+    "4_production_diff_over_40_lines": 25,
+    "5_fix_changes_no_faulty_line": 11,
+    "6_introducer_before_2025": 49,
+    "7_no_single_introducer_or_cause_unclear": 1,
+    "8_file_added_by_introducer": 20,
+    "11_introducing_change_already_taken": 1
+   }
+  },
+  {
+   "repo": "TanStack/query",
+   "language": "TypeScript",
+   "role": "listed",
+   "examined": 564,
+   "taken": 5,
+   "skipped": {
+    "1_not_a_bug_fix": 2,
+    "2_not_one_production_file": 509,
+    "3_no_test_change": 18,
+    "4_production_diff_over_40_lines": 2,
+    "5_fix_changes_no_faulty_line": 7,
+    "6_introducer_before_2025": 19,
+    "7_no_single_introducer_or_cause_unclear": 1,
+    "8_file_added_by_introducer": 1
+   }
+  },
+  {
+   "repo": "react-hook-form/react-hook-form",
+   "language": "TypeScript",
+   "role": "substitute for trpc/trpc",
+   "examined": 15,
+   "taken": 1,
+   "skipped": {
+    "2_not_one_production_file": 9,
+    "3_no_test_change": 1,
+    "5_fix_changes_no_faulty_line": 3,
+    "6_introducer_before_2025": 1
+   }
+  },
+  {
+   "repo": "spf13/cobra",
+   "language": "Go",
+   "role": "listed",
+   "examined": 14,
+   "taken": 0,
+   "skipped": {
+    "1_not_a_bug_fix": 1,
+    "2_not_one_production_file": 7,
+    "3_no_test_change": 5,
+    "6_introducer_before_2025": 1
+   }
+  },
+  {
+   "repo": "go-chi/chi",
+   "language": "Go",
+   "role": "listed",
+   "examined": 54,
+   "taken": 0,
+   "skipped": {
+    "1_not_a_bug_fix": 14,
+    "2_not_one_production_file": 19,
+    "3_no_test_change": 9,
+    "4_production_diff_over_40_lines": 3,
+    "5_fix_changes_no_faulty_line": 6,
+    "6_introducer_before_2025": 2,
+    "10_defect_written_in_another_file": 1
+   }
+  },
+  {
+   "repo": "gohugoio/hugo",
+   "language": "Go",
+   "role": "substitute for spf13/cobra and go-chi/chi",
+   "examined": 743,
+   "taken": 10,
+   "skipped": {
+    "1_not_a_bug_fix": 92,
+    "2_not_one_production_file": 474,
+    "3_no_test_change": 106,
+    "4_production_diff_over_40_lines": 13,
+    "5_fix_changes_no_faulty_line": 10,
+    "6_introducer_before_2025": 32,
+    "7_no_single_introducer_or_cause_unclear": 1,
+    "8_file_added_by_introducer": 3,
+    "9_introducer_diff_over_300_lines": 2
+   }
+  },
+  {
+   "repo": "clap-rs/clap",
+   "language": "Rust",
+   "role": "listed",
+   "examined": 250,
+   "taken": 4,
+   "skipped": {
+    "1_not_a_bug_fix": 4,
+    "2_not_one_production_file": 178,
+    "3_no_test_change": 42,
+    "4_production_diff_over_40_lines": 5,
+    "5_fix_changes_no_faulty_line": 2,
+    "6_introducer_before_2025": 14,
+    "7_no_single_introducer_or_cause_unclear": 1
+   }
+  },
+  {
+   "repo": "serde-rs/json",
+   "language": "Rust",
+   "role": "listed",
+   "examined": 57,
+   "taken": 0,
+   "skipped": {
+    "1_not_a_bug_fix": 6,
+    "2_not_one_production_file": 26,
+    "3_no_test_change": 22,
+    "4_production_diff_over_40_lines": 2,
+    "6_introducer_before_2025": 1
+   }
+  },
+  {
+   "repo": "tokio-rs/tokio",
+   "language": "Rust",
+   "role": "substitute for clap-rs/clap and serde-rs/json",
+   "examined": 593,
+   "taken": 0,
+   "skipped": {
+    "1_not_a_bug_fix": 85,
+    "2_not_one_production_file": 336,
+    "3_no_test_change": 139,
+    "4_production_diff_over_40_lines": 19,
+    "5_fix_changes_no_faulty_line": 4,
+    "6_introducer_before_2025": 8,
+    "7_no_single_introducer_or_cause_unclear": 1,
+    "8_file_added_by_introducer": 1
+   }
+  },
+  {
+   "repo": "google/gson",
+   "language": "Java",
+   "role": "listed",
+   "examined": 152,
+   "taken": 0,
+   "skipped": {
+    "1_not_a_bug_fix": 11,
+    "2_not_one_production_file": 110,
+    "3_no_test_change": 15,
+    "4_production_diff_over_40_lines": 3,
+    "5_fix_changes_no_faulty_line": 2,
+    "6_introducer_before_2025": 11
+   }
+  },
+  {
+   "repo": "FasterXML/jackson-core",
+   "language": "Java",
+   "role": "listed",
+   "examined": 382,
+   "taken": 0,
+   "skipped": {
+    "1_not_a_bug_fix": 34,
+    "2_not_one_production_file": 295,
+    "3_no_test_change": 30,
+    "4_production_diff_over_40_lines": 19,
+    "5_fix_changes_no_faulty_line": 1,
+    "6_introducer_before_2025": 3
+   }
+  },
+  {
+   "repo": "spring-projects/spring-framework",
+   "language": "Java",
+   "role": "substitute for google/gson and FasterXML/jackson-core",
+   "examined": 1797,
+   "taken": 6,
+   "skipped": {
+    "1_not_a_bug_fix": 244,
+    "2_not_one_production_file": 1105,
+    "3_no_test_change": 328,
+    "4_production_diff_over_40_lines": 52,
+    "5_fix_changes_no_faulty_line": 8,
+    "6_introducer_before_2025": 41,
+    "7_no_single_introducer_or_cause_unclear": 3,
+    "8_file_added_by_introducer": 8,
+    "9_introducer_diff_over_300_lines": 2
+   }
+  }
+ ]
+}

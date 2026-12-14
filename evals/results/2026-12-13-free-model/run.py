@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
-"""Score the scanner and a free open-weight model on the same 59 historical fixes.
+"""Score the scanner and a free open-weight model on the same historical defects.
 
 Every reviewer sees the whole original file, with no hint of the labelled lines.
 The files come from raw.githubusercontent.com at the parent of each fix and are
@@ -13,7 +13,8 @@ kept only when their Git blob ID matches the frozen manifest.
     python3 -I run.py check OUT/model.json --shards 8
     slop-code bench OUT/truth.json OUT/scanner.json OUT/model.json --markdown
 
-Put --set holdout before a command to use the frozen holdout instead of the development fixes.
+Put --set holdout or --set introduced before a command to use a frozen set instead of the 59 development
+fixes. In the introduced set, the pull request is the commit that brought the defect in.
 
 Upstream code is data. Nothing here runs it.
 """
@@ -30,7 +31,7 @@ from pathlib import Path, PurePosixPath
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
-from scorer import advise, ai_providers, ai_transport, review_bench
+from scorer import advise, ai_providers, ai_transport, pr_model, review_bench
 
 STUDY = ROOT / "evals/results/2026-12-13-projects"
 # Freeze the inputs. A changed manifest is a different benchmark.
@@ -42,6 +43,10 @@ MANIFESTS = {
 # The holdout was frozen before any reviewer saw it. Score each setup on it once, and never tune on what it shows.
 HOLDOUT = ROOT / "evals/results/2026-12-14-holdout"
 HOLDOUT_MANIFESTS = {"holdout.json": "191c36615c6e0c9a653208c4eb46d8268072e007b2032df2c536ace346c094c6"}
+# Cases where the pull request under review is the commit that introduced the defect, not the undo of a fix.
+INTRODUCED = ROOT / "evals/results/2026-12-15-introduced"
+INTRODUCED_MANIFESTS = {"introduced.json": "568c1ee415e05b1a518830e3e6aa916cb4c974297d02f16d50e7593c877176c1"}
+SETS = ("dev", "holdout", "introduced")
 SET = "dev"  # Chosen with --set before the command.
 MAX_FILE = 2 * 1024 * 1024
 CHUNK_BYTES = 20 * 1024
@@ -58,7 +63,13 @@ def _digest(raw):
 
 def sources():
     """Return the folder and frozen manifests of the selected set."""
-    return (HOLDOUT, HOLDOUT_MANIFESTS) if SET == "holdout" else (STUDY, MANIFESTS)
+    if SET == "holdout":
+        return HOLDOUT, HOLDOUT_MANIFESTS
+    if SET == "introduced":
+        if not INTRODUCED_MANIFESTS:
+            raise ValueError("The introduced set is not frozen yet.")
+        return INTRODUCED, INTRODUCED_MANIFESTS
+    return STUDY, MANIFESTS
 
 
 def rows():
@@ -74,6 +85,8 @@ def rows():
             path = PurePosixPath(row["path"])
             if (not _REPO.fullmatch(row["repo"])
                     or not all(_OID.fullmatch(row[k]) for k in ("commit", "parent", "before", "after"))
+                    or row.get("kind", "revert") not in ("revert", "introduce")
+                    or ("fix" in row and not _OID.fullmatch(str(row["fix"])))
                     or path.is_absolute() or ".." in path.parts):
                 raise ValueError(f"{name} has an invalid row.")
             result.append(dict(row, case=f'{row["repo"]}@{row["commit"][:12]}', manifest=name))
@@ -118,9 +131,49 @@ def forward(folder, row, context=3):
     return "\n".join(difflib.unified_diff(original, fixed, "a/" + path, "b/" + path, n=context, lineterm=""))
 
 
+def introduced(row):
+    return row.get("kind") == "introduce"
+
+
+def defect_side(row):
+    """The version that holds the defect: the original of a fix, or the result of an introducing commit."""
+    return "after" if introduced(row) else "files"
+
+
+def change(folder, row, context=CONTEXT):
+    """Return the pull request under review. Its new side always holds the defect, so lines match the labels.
+
+    For a fix, that is the change that undoes it. For an introducing commit, it is the commit itself.
+    """
+    if not introduced(row):
+        return revert(folder, row, context)
+    patch = forward(folder, row, context)
+    return patch + "\n" if patch else ""
+
+
 def hunks(patch):
     header, *parts = re.split(r"(?m)(?=^@@ -)", patch)
     return [header + part for part in parts]
+
+
+def product_batches(parts):
+    """Group hunks as the free model review does: at most 16 hunks and 32 KiB in all, in requests of up to
+    12 KiB. Sizes leave out the file header, which the review's API patches do not have."""
+    sized = [(part, len(re.split(r"(?m)(?=^@@ -)", part, maxsplit=1)[-1].encode())) for part in parts]
+    kept, total = [], 0
+    for part, length in sized:
+        if len(kept) >= pr_model.MAX_ITEMS or total + length > pr_model.MAX_BYTES:
+            continue  # The review leaves these hunks out and says so.
+        kept.append((part, length))
+        total += length
+    groups, size = [], 0
+    for part, length in kept:
+        if not groups or size + length > pr_model.BATCH_BYTES:
+            groups.append([])
+            size = 0
+        groups[-1].append(part)
+        size += length
+    return groups
 
 
 def fetch(folder, opener=urllib.request.urlopen):
@@ -180,11 +233,11 @@ def scanner(folder, out, mode="file"):
         raise ValueError("ANTI_SLOP_AST is set but ast-grep-py is missing. Install the pinned version.")
     findings, skipped = [], 0
     for row in rows():
-        data = read(folder, row)
+        data = read(folder, row, defect_side(row))
         inputs = verify.ReviewInputs()
         if mode == "diff":
-            # Like a pull request review, report only on the lines the reverting change adds.
-            added = set().union(*(advise._new_side({"patch": h})[1] for h in hunks(revert(folder, row))))
+            # Like a pull request review, report only on the lines the change under review adds.
+            added = set().union(*(advise._new_side({"patch": h})[1] for h in hunks(change(folder, row))))
             inputs.select_added = added.intersection
         else:
             added = None
@@ -208,13 +261,16 @@ def scanner(folder, out, mode="file"):
 def requests(folder, row, mode, context=CONTEXT, size=BATCH):
     """Yield a label and the items for each model request about one fix."""
     if mode == "diff":
-        parts = hunks(revert(folder, row, context))
-        for start in range(0, len(parts), size):
-            batch = parts[start:start + size]
+        parts = hunks(change(folder, row, context))
+        groups = (product_batches(parts) if size >= pr_model.MAX_ITEMS
+                  else [parts[start:start + size] for start in range(0, len(parts), size)])
+        start = 0
+        for batch in groups:
             yield f"hunks {start + 1}-{start + len(batch)}", [
                 {"id": n, "file": row["path"], "patch": part} for n, part in enumerate(batch, 1)]
+            start += len(batch)
         return
-    text = read(folder, row).decode("utf-8", errors="replace")
+    text = read(folder, row, defect_side(row)).decode("utf-8", errors="replace")
     for first, source in chunks(text):
         yield first, [{"id": 1, "file": row["path"], "source": source, "first_line": first}]
 
@@ -353,8 +409,9 @@ def judge(folder, findings_path, out, args, request=ai_transport.request):
         defect = defects[match["defect"]]
         entry = entries.get((defect["case"], defect["file"]))
         fix = ""
-        if entry is not None and local(folder, entry, "after").is_file():
+        if entry is not None and not introduced(entry) and local(folder, entry, "after").is_file():
             # The fix is the reverse of the change that brought the defect back, capped to keep the prompt short.
+            # An introducing case stores the commit under review, not the fix, so the judge sees the cause alone.
             fix = forward(folder, entry)[:4000]
         prompt = advise._json({"cause": entry.get("cause", "") if entry else "", "fix": fix, "claim": claim})
         data = ai_providers.payload(route, args.model, JUDGE, prompt, 256)
@@ -397,8 +454,9 @@ def merge(out, paths, votes=1):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--set", choices=["dev", "holdout"], default="dev",
-                        help="The development fixes, or the frozen holdout. Put it before the command.")
+    parser.add_argument("--set", choices=SETS, default="dev",
+                        help="The development fixes, the frozen holdout, or the introducing commits. "
+                             "Put it before the command.")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("fetch").add_argument("folder")
     command = commands.add_parser("scanner")
@@ -413,7 +471,7 @@ def main(argv=None):
     command.add_argument("--model", required=True)
     command.add_argument("--shard", default="1/1")
     command.add_argument("--mode", choices=["file", "diff"], default="file",
-                         help="Review whole files, or the pull request that reintroduces each defect.")
+                         help="Review whole files, or the pull request that brings in each defect.")
     command.add_argument("--max-tokens", type=int, default=2048)
     command.add_argument("--json-mode", action="store_true", help="Ask the server for a JSON object.")
     command.add_argument("--no-think", action="store_true", help="Ask a reasoning model to answer directly.")
@@ -424,7 +482,8 @@ def main(argv=None):
                          help="Keep a line reported by at least this many samples.")
     command.add_argument("--temperature", type=float)
     command.add_argument("--context", type=int, default=CONTEXT, choices=range(201), metavar="0-200")
-    command.add_argument("--batch", type=int, default=BATCH, choices=range(1, 17), metavar="1-16")
+    command.add_argument("--batch", type=int, default=BATCH, choices=range(1, 17), metavar="1-16",
+                         help="Hunks per request. 16 groups hunks as the free model review does, at any context.")
     command.add_argument("--changed-only", action="store_true",
                          help="Keep findings on lines the pull request changes, as the free model review does.")
     command = commands.add_parser("judge", help="Label location matches whose claim names another cause.")

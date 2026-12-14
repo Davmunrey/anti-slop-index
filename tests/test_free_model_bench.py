@@ -85,6 +85,24 @@ class Inputs(unittest.TestCase):
         self.assertEqual(len({(r["case"], r["path"]) for r in rows}), 58)
         self.assertFalse(dev & {r["repo"] for r in rows})
 
+    def test_introduced_set_must_be_frozen_before_it_runs(self):
+        module = RUN["rows"].__globals__
+        with mock.patch.dict(module, {"SET": "introduced", "INTRODUCED_MANIFESTS": {}}), \
+                self.assertRaisesRegex(ValueError, "not frozen"):
+            module["rows"]()
+        row = json.loads((RUN["STUDY"] / "pairs.json").read_bytes())[0]
+        with tempfile.TemporaryDirectory() as folder:
+            for extra in ({"kind": "introduce", "fix": "c" * 40}, {"kind": "other"}, {"fix": "nope"}):
+                raw = json.dumps([dict(row, **extra)]).encode()
+                Path(folder, "introduced.json").write_bytes(raw)
+                with mock.patch.dict(module, {"SET": "introduced", "INTRODUCED": Path(folder),
+                                              "INTRODUCED_MANIFESTS": {"introduced.json": RUN["_digest"](raw)}}):
+                    if extra.get("kind") == "introduce":
+                        self.assertEqual(module["rows"]()[0]["kind"], "introduce")
+                    else:
+                        with self.assertRaisesRegex(ValueError, "invalid row"):
+                            module["rows"]()
+
     def test_holdout_is_a_separate_frozen_set(self):
         module = RUN["rows"].__globals__
         self.addCleanup(module.__setitem__, "SET", module["SET"])
@@ -354,6 +372,24 @@ class Files(unittest.TestCase):
         self.assertEqual(RUN["_vote"]([[kept], [dict(kept, claim="second")]], 1), [dict(kept, votes=2)])
         self.assertEqual(RUN["_vote"]([[kept], []], 2), [])
 
+    def test_an_introducing_commit_is_reviewed_as_it_was_written(self):
+        # The defect lives in the commit's version, so the pull request runs from the parent to the commit.
+        place(self.folder, self.row)
+        self.assertIn("+  return items[items.length]", RUN["change"](self.folder, self.row, 3))
+        entry = dict(self.row, kind="introduce", before=RUN["blob_id"](FIXED), after=RUN["blob_id"](SOURCE))
+        place(self.folder, entry, FIXED, SOURCE)
+        self.assertEqual(RUN["defect_side"](entry), "after")
+        self.assertEqual(RUN["defect_side"](self.row), "files")
+        patch = RUN["change"](self.folder, entry, 3)
+        self.assertIn("+  return items[items.length]", patch)
+        self.assertIn("-  return items[items.length - 1]", patch)
+        self.assertEqual(advise_new_side({"patch": RUN["hunks"](patch)[0]})[1], {2})
+        (_, items), = RUN["requests"](self.folder, entry, "file")
+        self.assertIn("items[items.length]", items[0]["source"])
+        same = dict(entry, after=entry["before"])
+        place(self.folder, same, FIXED, FIXED)
+        self.assertEqual(RUN["change"](self.folder, same, 3), "")
+
     def test_changed_only_filters_each_sample_before_joining(self):
         # Sample 1 quotes an unchanged line. Sample 2 quotes the same first line plus the changed one.
         place(self.folder, self.row)
@@ -475,6 +511,29 @@ class Files(unittest.TestCase):
         merged = json.loads((self.folder / "two.json").read_text())
         self.assertEqual([f["line"] for f in merged["findings"]], [2, 3])
         self.assertEqual(merged["tool"], "m (recall, 1 of 3 samples), kept at 2 or more votes")
+
+
+class ProductBatches(unittest.TestCase):
+    def test_product_mode_sends_hunks_as_the_free_review_does(self):
+        header = "--- a/x.py\n+++ b/x.py\n"
+        small = [header + f"@@ -{n},1 +{n},1 @@\n-a = {n}\n+a = {n + 1}\n" for n in range(1, 21)]
+        groups = RUN["product_batches"](small)
+        # Small hunks: one request, cut at the review's 16 hunks.
+        self.assertEqual([len(g) for g in groups], [16])
+        self.assertEqual(groups[0], small[:16])
+        big = [header + f"@@ -{n},1 +{n},1 @@\n+" + "x" * 5000 + "\n" for n in range(1, 9)]
+        groups = RUN["product_batches"](big)
+        # About 5 KiB each: two to a 12 KiB request, and nothing past 32 KiB in all.
+        self.assertEqual([len(g) for g in groups], [2, 2, 2])
+        self.assertEqual(sum(groups, []), big[:6])
+        # The requests carry the same items as before, numbered from one in each request.
+        requests = RUN["requests"]
+        with mock.patch.dict(requests.__globals__, change=lambda folder, row, context: "".join(big),
+                             hunks=RUN["hunks"]):
+            labels = [label for label, _ in requests("f", {"path": "x.py"}, "diff", 3, 16)]
+            self.assertEqual(labels, ["hunks 1-2", "hunks 3-4", "hunks 5-6"])
+            labels = [label for label, _ in requests("f", {"path": "x.py"}, "diff", 3, 8)]
+            self.assertEqual(labels, ["hunks 1-8"])
 
 
 if __name__ == "__main__":
