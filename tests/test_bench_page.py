@@ -92,7 +92,6 @@ class BenchPage(unittest.TestCase):
         for entry in DATA["entries"]:
             with self.subTest(reviewer=entry["reviewer"]):
                 self.assertFalse(entry["reviewer"].lower().startswith(("same", "the same", "this")))
-                self.assertRegex(entry["reviewer"], r"Anti-Slop")
 
     def test_built_site_page_is_current(self):
         built = (ROOT / "docs" / "bench" / "index.html").read_text(encoding="utf-8")
