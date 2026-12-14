@@ -30,11 +30,12 @@ Report only defects that make the code behave wrongly for a specific input or se
 wrong results, crashes, lost or corrupted data, broken contracts with callers, races, leaks or security flaws.
 Skip style, naming, formatting, comments, refactoring ideas and anything you cannot tie to a line.
 If you are not confident, leave it out. An empty list is a good answer.
-For each defect give the item id, the line in the new version of that item, severity "bug" when a
-concrete input triggers it or "risk" when it depends on code you cannot see, a one-sentence claim,
-evidence copied exactly from the defective line of the new version, at most three lines and never a whole
-function, and one test input with the expected result. In a patch hunk count lines from the + start of its @@ header over context and
-added lines. In a full file count from its first_line, or from 1 when it has none. Report at most 3 defects per item and 12 in total.
+For each defect give the id of the item it is in (an item number, never a count of defects), the line in the
+new version of that item, severity "bug" when a concrete input triggers it or "risk" when it depends on code
+you cannot see, a one-sentence claim, evidence copied exactly from the defective line of the new version
+(at most three lines, never a whole function, never shortened with ...), and one test input with the expected
+result. In a patch hunk count lines from the + start of its @@ header over context and added lines. In a full
+file count from its first_line, or from 1 when it has none. Report at most 3 defects per item and 12 in total.
 Never claim a test ran, approve a merge, suggest commands or invent evidence.
 Return only a JSON object of this shape:
 {"findings":[{"id":1,"line":12,"severity":"bug","claim":"...","evidence":"...","test":"..."}]}
@@ -163,7 +164,11 @@ def _text(value, limit, key, code=False):
 
 
 def _findings(text, items, key, case=None):
-    """Keep well-formed findings whose evidence occurs in the selection. Reject malformed answers."""
+    """Keep well-formed findings whose evidence occurs in the selection. Reject malformed answers.
+
+    A finding that names an unknown item or goes past a limit is dropped on its own. With one item,
+    any item number means that item, since small models often count findings in the id field.
+    """
     try:
         text = text.strip()
         if text.startswith("```json\n") and text.endswith("\n```"):
@@ -173,29 +178,37 @@ def _findings(text, items, key, case=None):
         if not isinstance(data, dict) or set(data) != {"findings"} or not isinstance(data["findings"], list):
             raise ValueError
         rows = data["findings"]
-        if len(rows) > 12:
+        if len(rows) > 100:
             raise ValueError
-        per_item = {}
         for row in rows:
             if (not isinstance(row, dict) or set(row) != {"id", "line", "severity", "claim", "evidence", "test"}
-                    or type(row["id"]) is not int or not 1 <= row["id"] <= len(items)
+                    or type(row["id"]) is not int or row["id"] < 1
                     or type(row["line"]) is not int or row["line"] < 1 or row["severity"] not in ("bug", "risk")
                     or not _text(row["claim"], 600, key) or not _text(row["test"], 600, key)
                     or not _text(row["evidence"], 300, key, code=True)):
                 raise ValueError
-            per_item[row["id"]] = per_item.get(row["id"], 0) + 1
-            if per_item[row["id"]] > 3:
-                raise ValueError
     except (ValueError, RecursionError):
         raise ValueError(_INVALID_FINDINGS) from None
-    kept, rejected = [], []
+    kept, rejected, per_item = [], [], {}
+
+    def drop(row, file, reason):
+        rejected.append({"file": file, "model_line": row["line"], "severity": row["severity"],
+                         "claim": row["claim"], "reason": reason})
+
     for row in rows:
-        item = items[row["id"] - 1]
+        number = 1 if len(items) == 1 else row["id"]
+        if number > len(items):
+            drop(row, None, "unknown item")
+            continue
+        item = items[number - 1]
+        per_item[number] = per_item.get(number, 0) + 1
+        if per_item[number] > 3 or len(kept) >= 12:
+            drop(row, item["file"], "over the limit of 3 for an item or 12 in total")
+            continue
         lines, added = _new_side(item)
         place = _locate(lines, row["evidence"], row["line"])
         if place is None:
-            rejected.append({"file": item["file"], "model_line": row["line"], "severity": row["severity"],
-                             "claim": row["claim"], "reason": "evidence not found in the new version"})
+            drop(row, item["file"], "evidence not found in the new version")
             continue
         finding = {"file": item["file"], "line": place[0], "end_line": place[1], "model_line": row["line"],
                    "severity": row["severity"], "claim": row["claim"], "evidence": row["evidence"],

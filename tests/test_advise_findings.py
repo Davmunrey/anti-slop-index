@@ -95,11 +95,10 @@ class Findings(unittest.TestCase):
 
     def test_malformed_or_injected_answers_are_rejected_whole(self):
         items = [{"id": 1, "file": "cost.py", "source": SOURCE}]
-        too_many = [dict(GOOD, line=n) for n in range(1, 5)]
-        for rows in ([dict(GOOD, id=2)], [dict(GOOD, id=True)], [dict(GOOD, line=0)], [dict(GOOD, severity="style")],
+        for rows in ([dict(GOOD, id=0)], [dict(GOOD, id=True)], [dict(GOOD, line=0)], [dict(GOOD, severity="style")],
                      [dict(GOOD, claim="see https://example.org")], [dict(GOOD, claim="x\n::error::escape")],
                      [dict(GOOD, test=VALUE)], [dict(GOOD, evidence="x" * 301)], [dict(GOOD, extra=1)],
-                     [{k: v for k, v in GOOD.items() if k != "test"}], too_many):
+                     [{k: v for k, v in GOOD.items() if k != "test"}], [GOOD] * 101):
             with self.subTest(rows=rows), self.assertRaisesRegex(ValueError, "findings list"):
                 advise._findings(answer(*rows), items, VALUE)
         for raw in ("[]", "{}", '{"findings":null}', '{"findings":[],"findings":[]}', "bad"):
@@ -117,9 +116,22 @@ class Findings(unittest.TestCase):
             fenced = "```json\n" + answer(dict(GOOD, line=hint, evidence="a = load(1)")) + "\n```"
             kept, _ = advise._findings(fenced, items, "")
             self.assertEqual(kept[0]["line"], expected)
-        with self.assertRaisesRegex(ValueError, "findings list"):
-            advise._findings(answer(*[dict(GOOD, id=1)] * 3, *[dict(GOOD, id=2)] * 3, *[dict(GOOD, id=3)] * 3,
-                                    *[dict(GOOD, id=4)] * 3, dict(GOOD, id=5)), items * 5, "")
+
+    def test_limits_and_unknown_items_drop_single_findings(self):
+        items = [{"id": 1, "file": "cost.py", "source": SOURCE}]
+        # A small model may count findings in the id field. With one item, the quote check still applies.
+        kept, rejected = advise._findings(answer(dict(GOOD, id=2), dict(GOOD, id=3, evidence="made up code")), items, "")
+        self.assertEqual(([f["line"] for f in kept], [r["reason"] for r in rejected]),
+                         ([4], ["evidence not found in the new version"]))
+        kept, rejected = advise._findings(answer(*[dict(GOOD, line=n) for n in range(1, 5)]), items, "")
+        self.assertEqual((len(kept), rejected[0]["reason"]), (3, "over the limit of 3 for an item or 12 in total"))
+        two = items + [{"id": 2, "file": "other.py", "source": SOURCE}]
+        kept, rejected = advise._findings(answer(dict(GOOD, id=2), dict(GOOD, id=3)), two, "")
+        self.assertEqual(([f["file"] for f in kept], [(r["file"], r["reason"]) for r in rejected]),
+                         (["other.py"], [(None, "unknown item")]))
+        many = [dict(GOOD, id=n) for n in range(1, 5) for _ in range(3)] + [dict(GOOD, id=5)]
+        kept, rejected = advise._findings(answer(*many), items * 5, "")
+        self.assertEqual((len(kept), len(rejected)), (12, 1))
 
     def test_quotes_may_span_blank_lines_and_follow_git_line_breaks(self):
         source = "def f(x):\n    y = x + 1\n\n    return y / 0\n"
