@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
-"""Score the scanner and a free open-weight model on the same 59 historical fixes.
+"""Score the scanner and a free open-weight model on the same historical defects.
 
 Every reviewer sees the whole original file, with no hint of the labelled lines.
 The files come from raw.githubusercontent.com at the parent of each fix and are
@@ -13,7 +13,8 @@ kept only when their Git blob ID matches the frozen manifest.
     python3 -I run.py check OUT/model.json --shards 8
     slop-code bench OUT/truth.json OUT/scanner.json OUT/model.json --markdown
 
-Put --set holdout before a command to use the frozen holdout instead of the development fixes.
+Put --set holdout or --set introduced before a command to use a frozen set instead of the 59 development
+fixes. In the introduced set, the pull request is the commit that brought the defect in.
 
 Upstream code is data. Nothing here runs it.
 """
@@ -30,7 +31,7 @@ from pathlib import Path, PurePosixPath
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
-from scorer import advise, ai_providers, ai_transport, review_bench
+from scorer import advise, ai_providers, ai_transport, pr_model, review_bench
 
 STUDY = ROOT / "evals/results/2026-12-13-projects"
 # Freeze the inputs. A changed manifest is a different benchmark.
@@ -155,6 +156,26 @@ def hunks(patch):
     return [header + part for part in parts]
 
 
+def product_batches(parts):
+    """Group hunks as the free model review does: at most 16 hunks and 32 KiB in all, in requests of up to
+    12 KiB. Sizes leave out the file header, which the review's API patches do not have."""
+    sized = [(part, len(re.split(r"(?m)(?=^@@ -)", part, maxsplit=1)[-1].encode())) for part in parts]
+    kept, total = [], 0
+    for part, length in sized:
+        if len(kept) >= pr_model.MAX_ITEMS or total + length > pr_model.MAX_BYTES:
+            continue  # The review leaves these hunks out and says so.
+        kept.append((part, length))
+        total += length
+    groups, size = [], 0
+    for part, length in kept:
+        if not groups or size + length > pr_model.BATCH_BYTES:
+            groups.append([])
+            size = 0
+        groups[-1].append(part)
+        size += length
+    return groups
+
+
 def fetch(folder, opener=urllib.request.urlopen):
     """Download each original file once and keep it only if its Git identity matches."""
     for row in rows():
@@ -241,10 +262,13 @@ def requests(folder, row, mode, context=CONTEXT, size=BATCH):
     """Yield a label and the items for each model request about one fix."""
     if mode == "diff":
         parts = hunks(change(folder, row, context))
-        for start in range(0, len(parts), size):
-            batch = parts[start:start + size]
+        groups = (product_batches(parts) if size >= pr_model.MAX_ITEMS
+                  else [parts[start:start + size] for start in range(0, len(parts), size)])
+        start = 0
+        for batch in groups:
             yield f"hunks {start + 1}-{start + len(batch)}", [
                 {"id": n, "file": row["path"], "patch": part} for n, part in enumerate(batch, 1)]
+            start += len(batch)
         return
     text = read(folder, row, defect_side(row)).decode("utf-8", errors="replace")
     for first, source in chunks(text):
@@ -447,7 +471,7 @@ def main(argv=None):
     command.add_argument("--model", required=True)
     command.add_argument("--shard", default="1/1")
     command.add_argument("--mode", choices=["file", "diff"], default="file",
-                         help="Review whole files, or the pull request that reintroduces each defect.")
+                         help="Review whole files, or the pull request that brings in each defect.")
     command.add_argument("--max-tokens", type=int, default=2048)
     command.add_argument("--json-mode", action="store_true", help="Ask the server for a JSON object.")
     command.add_argument("--no-think", action="store_true", help="Ask a reasoning model to answer directly.")

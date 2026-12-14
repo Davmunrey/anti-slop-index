@@ -1,6 +1,6 @@
 name: Free model benchmark
 
-# Score the scanner and a free open-weight model on the 59 development fixes or on the frozen holdout.
+# Score the scanner and a free open-weight model on the 59 development fixes or on a frozen set.
 # Public repositories run these jobs at no cost. Nothing here needs a secret or calls a paid API.
 on:
   workflow_dispatch:
@@ -181,8 +181,8 @@ jobs:
           set -euo pipefail
           extra=()
           if [ -n "$TEMPERATURE" ]; then extra+=(--temperature "$TEMPERATURE"); fi
-          # Match scorer/pr_model.py: GitHub patches carry 3 lines of context, one request holds up to 16 hunks.
-          # The review also splits a change over 12 KiB, which no benchmark case reaches.
+          # Match scorer/pr_model.py: GitHub patches carry 3 lines of context. With --batch 16 the runner keeps
+          # at most 16 hunks and 32 KiB and sends them in requests of up to 12 KiB, as the review does.
           if [ "$PRODUCT" = true ]; then extra+=(--context 3 --batch 16 --max-tokens 4096 --changed-only); fi
           python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" model "$RUNNER_TEMP/bench" \
             "$RUNNER_TEMP/model-$MODE-$SHARD.json" --model "$MODEL" --shard "$SHARD/8" --mode "$MODE" \

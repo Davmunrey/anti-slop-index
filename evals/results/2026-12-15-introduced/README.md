@@ -2,7 +2,7 @@
 
 The [holdout](../2026-12-14-holdout/) asks a reviewer to spot a bug in a pull request that undoes a real fix. That may be easier than the everyday task: a pull request that brings in a new bug, among other changes. This set measures that task. Each case is the commit that introduced a defect, which a later commit then fixed with a regression test. The reviewer sees the introducing change. The labels point at the lines that the later fix had to change.
 
-A separate agent collected the cases. The person who tunes the reviewer has not read them and should not read them before a setup is scored on them. The [manifest](introduced.json) has the fields of the [holdout](../2026-12-14-holdout/holdout.json), plus `kind: "introduce"` and the commit that fixed the defect. Its SHA-256 digest is `568c1ee415e05b1a518830e3e6aa916cb4c974297d02f16d50e7593c877176c1`, and the [runner](../2026-12-13-free-model/run.py) refuses the file if a byte changes. [selection.json](selection.json) records which commits the agent read and why it skipped each one.
+A separate agent collected the cases. The person who tunes the reviewer has not read them and should not read them before a setup is scored on them. The [manifest](introduced.json) has the fields of the [holdout](../2026-12-14-holdout/holdout.json), plus `kind: "introduce"` and the commit that fixed the defect. Its SHA-256 digest is `568c1ee415e05b1a518830e3e6aa916cb4c974297d02f16d50e7593c877176c1`, and the [runner](../2026-12-13-free-model/run.py) refuses the file if a byte changes. [selection.json](selection.json) records, for each project, how many commits the agent read and how many it skipped for each reason.
 
 ## How the cases were chosen
 
@@ -33,11 +33,14 @@ The plan was 60 cases, ten per language, from two projects each. Where those two
 - In three cases the regression evidence is not test source: binary golden images, a testscript file and a completion snapshot.
 - With 4 Rust and 6 Java cases, those languages can show only a rough figure.
 - A defect can span more lines than the fix changed. A finding near another line of the same defect may count as a miss.
+- In one case a later commit rewrote the labelled lines before the fix changed them again. The defect is in the labelled lines of the introducing version, so the case stays.
+- Four changes are larger than the review sends in one request. The runner sends them as the review would: at most 16 hunks and 32 KiB, in requests of up to 12 KiB. The labelled lines of all four fall inside what is sent.
 
 ## Run it once
 
-```sh
-python3 evals/results/2026-12-13-free-model/run.py --set introduced --product
-```
+Run the [benchmark workflow](../../../.github/workflows/free-model-bench.yml) with `set: introduced`, `product` ticked, `qwen3:14b`, the recall prompt, three samples and temperature 0.7, as for the holdout. A setup is scored once on this set. We read every claim that matches a labelled line next to the cause, as for the holdout, and publish the outputs and labels here.
 
-A setup is scored once on this set. We read every claim that matches a labelled line next to the cause, as for the holdout, and publish the outputs and labels here.
+The report will give two figures, fixed before the run:
+
+- all findings, as for the holdout;
+- the findings the comment shows open: lines that two or more samples reported, with a concrete check, outside test files, at most five for each pull request.

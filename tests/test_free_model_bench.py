@@ -515,3 +515,26 @@ class Files(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ProductBatches(unittest.TestCase):
+    def test_product_mode_sends_hunks_as_the_free_review_does(self):
+        header = "--- a/x.py\n+++ b/x.py\n"
+        small = [header + f"@@ -{n},1 +{n},1 @@\n-a = {n}\n+a = {n + 1}\n" for n in range(1, 21)]
+        groups = RUN["product_batches"](small)
+        # Small hunks: one request, cut at the review's 16 hunks.
+        self.assertEqual([len(g) for g in groups], [16])
+        self.assertEqual(groups[0], small[:16])
+        big = [header + f"@@ -{n},1 +{n},1 @@\n+" + "x" * 5000 + "\n" for n in range(1, 9)]
+        groups = RUN["product_batches"](big)
+        # About 5 KiB each: two to a 12 KiB request, and nothing past 32 KiB in all.
+        self.assertEqual([len(g) for g in groups], [2, 2, 2])
+        self.assertEqual(sum(groups, []), big[:6])
+        # The requests carry the same items as before, numbered from one in each request.
+        requests = RUN["requests"]
+        with mock.patch.dict(requests.__globals__, change=lambda folder, row, context: "".join(big),
+                             hunks=RUN["hunks"]):
+            labels = [label for label, _ in requests("f", {"path": "x.py"}, "diff", 3, 16)]
+            self.assertEqual(labels, ["hunks 1-2", "hunks 3-4", "hunks 5-6"])
+            labels = [label for label, _ in requests("f", {"path": "x.py"}, "diff", 3, 8)]
+            self.assertEqual(labels, ["hunks 1-8"])
