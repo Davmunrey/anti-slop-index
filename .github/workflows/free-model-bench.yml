@@ -118,10 +118,14 @@ jobs:
       - name: Serve the model on the loopback interface
         env:
           MODEL: ${{ inputs.model }}
+          MODE: ${{ matrix.mode }}
         run: |
           set -euo pipefail
           python3 -I -c 'import os, re, sys; sys.exit(not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}(:[a-z0-9._-]{1,63})?", os.environ["MODEL"]))'
-          export OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_MODELS="$RUNNER_TEMP/models"
+          # Pull request prompts are short. A smaller context leaves room for a 16B model on a 16 GB runner.
+          context=16384
+          if [ "$MODE" = diff ]; then context=8192; fi
+          export OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH="$context" OLLAMA_MODELS="$RUNNER_TEMP/models"
           nohup "$RUNNER_TEMP/ollama/bin/ollama" serve > "$RUNNER_TEMP/serve.log" 2>&1 &
           for _ in $(seq 30); do curl --silent --fail http://127.0.0.1:11434/api/version && break; sleep 1; done
           "$RUNNER_TEMP/ollama/bin/ollama" pull "$MODEL"
