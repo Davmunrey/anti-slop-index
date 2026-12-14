@@ -2,6 +2,7 @@
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """The reviewer scores page computes every number from published outputs and labels."""
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -113,23 +114,40 @@ class BenchPage(unittest.TestCase):
             labels = Path(folder) / "labels.json"
             labels.write_text(json.dumps({"labels": {"k": "maybe"}}), encoding="utf-8")
             name = str(labels.relative_to(ROOT))
-            with self.assertRaisesRegex(ValueError, f"^{name}: "):
+            with self.assertRaisesRegex(ValueError, f"^{re.escape(repr(name))}: "):
                 bench_page.rows({"sets": DATA["sets"][:1], "entries": [dict(entry, labels=name)]})
         with self.assertRaisesRegex(ValueError, "no entries"):
             bench_page.rows({"sets": DATA["sets"][:1], "entries": []})
 
     def test_errors_name_the_missing_file_and_the_unknown_set(self):
-        entry = dict(DATA["entries"][0], set=DATA["sets"][0]["id"])
+        first = DATA["sets"][0]
+        entry = dict(DATA["entries"][0], set=first["id"])
         for key in ("findings", "labels", "strict"):
             missing = f"evals/results/missing-{key}.json"
-            with self.subTest(key=key), self.assertRaisesRegex(ValueError, f"^{missing}: "):
-                bench_page.rows({"sets": DATA["sets"][:1], "entries": [dict(entry, **{key: missing})]})
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, f"^{re.escape(repr(missing))}: "):
+                bench_page.rows({"sets": [first], "entries": [dict(entry, **{key: missing})]})
+        # Valid JSON with the wrong shape is named too, for findings and for the truth file.
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+            wrong = Path(folder) / "wrong.json"
+            wrong.write_text(json.dumps({"unexpected": True}), encoding="utf-8")
+            name = str(wrong.relative_to(ROOT))
+            for options in ({"entries": [dict(entry, findings=name)], "sets": [first]},
+                            {"entries": [entry], "sets": [dict(first, truth=name)]}):
+                with self.subTest(options=options), self.assertRaisesRegex(ValueError, f"^{re.escape(repr(name))}: "):
+                    bench_page.rows(options)
         typo = dict(entry, set="holdut")
-        with self.assertRaisesRegex(ValueError, "does not exist: holdut"):
-            bench_page.rows({"sets": DATA["sets"][:1], "entries": [entry, typo]})
-        twice = [DATA["sets"][0], dict(DATA["sets"][0])]
-        with self.assertRaisesRegex(ValueError, "own id"):
-            bench_page.rows({"sets": twice, "entries": [entry]})
+        with self.assertRaisesRegex(ValueError, "does not exist: 'holdut'"):
+            bench_page.rows({"sets": [first], "entries": [entry, typo]})
+        # A set id that only matches as text must not drop the entry without a word.
+        for loose in ({"set": 1}, {"set": None}, {}):
+            entry_without = {k: v for k, v in entry.items() if k != "set"}
+            with self.subTest(loose=loose), self.assertRaisesRegex(ValueError, "does not exist"):
+                bench_page.rows({"sets": [dict(first, id=str(loose.get("set")))],
+                                 "entries": [dict(entry_without, set=str(loose.get("set"))),
+                                             dict(entry_without, **loose)]})
+        for ids in ([first, dict(first)], [dict(first, id=1)], [dict(first, id="")]):
+            with self.subTest(ids=[item.get("id") for item in ids]), self.assertRaisesRegex(ValueError, "own id"):
+                bench_page.rows({"sets": ids, "entries": [entry]})
 
     def test_missing_labels_fall_back_and_percent_handles_no_findings(self):
         entry = dict(DATA["entries"][0])

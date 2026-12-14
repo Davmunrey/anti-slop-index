@@ -47,16 +47,17 @@ def _bench(name, read):
     try:
         return read(path)
     except review_bench.BenchError as error:
-        raise ValueError(f"{name}: {error}") from None
+        raise ValueError(f"{name!r}: {error}") from None
 
 
-def _load(name):
-    return _bench(name, review_bench._read)
+def _load(name, shape=None):
+    """Read a file and, when given, check its shape. A failure names the file."""
+    return _bench(name, lambda path: (shape or (lambda data: data))(review_bench._read(path)))
 
 
 def score(entry, truth):
     """Score one entry with its own labels and with the strict labels."""
-    tool, findings = review_bench.load_findings(_load(entry["findings"]))
+    tool, findings = _load(entry["findings"], review_bench.load_findings)
     labels = _bench(entry["labels"], review_bench._labels) if entry.get("labels") else {}
     strict = _bench(entry["strict"], review_bench._labels) if entry.get("strict") else labels
     report = review_bench.score(truth, findings, labels=labels, tool=tool)
@@ -67,15 +68,16 @@ def score(entry, truth):
 def rows(data=None):
     """Return each set with its scored entries, best recall first."""
     data = data if data is not None else json.loads(DATA.read_text(encoding="utf-8"))
-    ids = [item["id"] for item in data["sets"]]
-    if len(set(ids)) != len(ids):
-        raise ValueError("Each set needs its own id.")
-    unknown = sorted({str(entry.get("set")) for entry in data["entries"]} - set(ids))
+    ids = [item.get("id") for item in data["sets"]]
+    if any(not isinstance(name, str) or not name for name in ids) or len(set(ids)) != len(ids):
+        raise ValueError("Each set needs its own id as text.")
+    # Compare the raw values, so a set of 1 cannot pass as the set "1" and then drop out.
+    unknown = [entry.get("set") for entry in data["entries"] if entry.get("set") not in ids]
     if unknown:
-        raise ValueError(f"Entries name a set that does not exist: {', '.join(unknown)}.")
+        raise ValueError(f"Entries name a set that does not exist: {', '.join(map(repr, unknown))}.")
     result = []
     for item in data["sets"]:
-        truth = review_bench.load_truth(_load(item["truth"]))
+        truth = _load(item["truth"], review_bench.load_truth)
         scored = []
         for entry in data["entries"]:
             if entry["set"] != item["id"]:
