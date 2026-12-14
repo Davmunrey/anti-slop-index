@@ -56,6 +56,9 @@ jobs:
     outputs:
       review: ${{ steps.review.outputs.review }}
     steps:
+      - name: Start the clock
+        # Requests start no later than 70 minutes into the job, so the last one can finish before the 90-minute limit.
+        run: echo "MODEL_DEADLINE=$(( $(date +%s) + 70 * 60 ))" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # A pull request event would check out the pull request. Always run the reviewed default branch.

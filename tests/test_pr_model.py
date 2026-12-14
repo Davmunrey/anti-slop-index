@@ -93,9 +93,39 @@ class Scan(unittest.TestCase):
         report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=lambda *a: answers.pop(0), samples=3)
         self.assertEqual([(f["line"], f["votes"]) for f in report["findings"]], [(10, 3), (2, 1)])
         body = pr_model.render(report, "o/r")
-        self.assertIn("1 of the findings were reported by more than one sample", body)
+        self.assertIn("Findings are sorted by how many samples reported them. The first finding in each file is "
+                      "shown, and the rest are folded below.", body)
+        self.assertIn("1. [` src/last.py:10 `]", body)
         self.assertIn("bug · 3 of 3 samples · Skips the first item.", body)
         self.assertNotIn("1 of 3 samples", body)
+        # The rest of the file's findings stay one click away, after the first one.
+        self.assertIn("<details>\n<summary>1 more finding in the same files</summary>", body)
+        self.assertLess(body.index("Skips the first item."), body.index("<details>"), body.index("src/last.py:2 "))
+        rows = body.split("\n")
+        self.assertEqual(rows.count("<details>"), rows.count("</details>"))
+        cut = pr_model.render(report, "o/r", limit=body.index("src/last.py:2 ") + 5)
+        rows = cut.split("\n")
+        self.assertEqual((rows.count("<details>"), rows.count("</details>")), (1, 1))
+        self.assertIn("shortened to fit", cut)
+        # A quoted tag cannot fool the cut into leaving the fold open or closing one that never opened.
+        tags = lambda n, quote: dict(report["findings"][0], line=n, evidence=quote, votes=1)
+        for quoted, opened in (("</details>", 1), ("<details>", 0)):
+            findings = [tags(n, quoted) for n in range(1, 60)]
+            if not opened:
+                findings = [dict(f, file=f"src/{n}.py") for n, f in enumerate(findings)]
+            full = pr_model.render(dict(report, findings=findings), "o/r", limit=None)
+            rows = pr_model.render(dict(report, findings=findings), "o/r", limit=full.index("#L40")).split("\n")
+            with self.subTest(quoted=quoted):
+                self.assertEqual((rows.count("<details>"), rows.count("</details>")), (opened, opened))
+                notice = next(n for n, row in enumerate(rows) if "shortened to fit" in row)
+                if opened:
+                    self.assertLess(rows.index("</details>"), notice)
+        # Without a fold there is nothing to explain.
+        alone = pr_model.render(dict(report, findings=report["findings"][:1]), "o/r")
+        self.assertNotIn("folded below", alone)
+        one = pr_model.render(dict(report, samples=1, findings=[dict(f, votes=1) for f in report["findings"]]), "o/r")
+        self.assertIn("\nThe first finding in each file is shown, and the rest are folded below.", one)
+        self.assertNotIn("sorted by how many samples", one)
 
     def test_large_changes_go_in_batches_with_their_own_ids_and_a_time_budget(self):
         hunk = "@@ -{n},1 +{n},1 @@\n-a{n} = 1\n+a{n} = " + "1" * 3000 + "\n"
@@ -117,16 +147,57 @@ class Scan(unittest.TestCase):
         self.assertEqual((report["requests"], report["failed"], report["late"], report["error"]), (6, 0, 0, None))
         self.assertEqual(len(json.loads(bodies[3]["messages"][1]["content"])["items"]), 4)
         # A slow runner stops starting requests: the second batch is reported, not lost silently.
-        ticks = iter([0, 0, 0, 0, 0, 5000, 5000, 5000])
-        report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=request, samples=3, budget=4200,
-                               clock=lambda: next(ticks))
-        self.assertEqual((report["requests"], report["late"]), (3, 4))
+        now = [0]
+
+        def slow(url, body, key, protocol):
+            now[0] += 1500  # Each answer takes 25 minutes.
+            return json.dumps({"findings": []})
+
+        report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=slow, samples=3, budget=4200,
+                               clock=lambda: now[0])
+        self.assertEqual((report["requests"], report["late"], report["unanswered"]), (3, 4, 0))
         self.assertGreaterEqual(report["omitted"], 4)
-        self.assertIn("4 of them waited past the time limit", pr_model.render(report, "o/r"))
+        self.assertIn("4 of them waited past the time limit of this job", pr_model.render(report, "o/r"))
         stalled = pr_model.scan(getter(files=files), 7, "ollama", "m", request=request, samples=3, budget=0,
                                 clock=lambda: 1)
         self.assertEqual(stalled["requests"], 0)
         self.assertIn("ran out of time", stalled["error"])
+
+    def test_a_timeout_skips_the_rest_of_its_batch_and_its_hunks_are_reported(self):
+        hunk = "@@ -{n},1 +{n},1 @@\n-a{n} = 1\n+a{n} = " + "1" * 3000 + "\n"
+        files = [{"filename": "big.py", "status": "modified", "patch": "".join(hunk.format(n=n) for n in range(1, 9))}]
+        now, calls = [0], []
+        second = {"id": 2, "line": 6, "severity": "bug", "claim": "Sixth hunk.", "evidence": "a6 = 111", "test": "t"}
+
+        def request(url, body, key, protocol):
+            calls.append(json.loads(json.loads(body)["messages"][1]["content"])["items"][0]["patch"][:12])
+            if len(calls) == 1:
+                now[0] += 890  # The first request ran into the local limit.
+                raise ValueError("Could not complete the request. Check the connection and provider.")
+            now[0] += 60
+            return json.dumps({"findings": [second]})
+
+        report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=request, samples=3,
+                               clock=lambda: now[0])
+        # One request for the slow batch, three for the next one.
+        self.assertEqual((report["requests"], report["failed"], report["unanswered"]), (4, 1, 4))
+        # Item 2 of the second batch is the sixth hunk of the file.
+        self.assertEqual([(f["file"], f["line"], f["votes"]) for f in report["findings"]], [("big.py", 6, 3)])
+        self.assertIn("4 hunks got no usable answer from the model", pr_model.render(report, "o/r"))
+        # A failure well under the local limit is not a timeout: the batch still gets its other samples.
+        # 600 seconds is above the remote limit, so this also pins the local one for a local provider.
+        self.assertLess(0.9 * pr_model.ai_transport.TIMEOUT, 600)
+        self.assertLess(600, 0.9 * pr_model.ai_transport.LOCAL_TIMEOUT)
+        now[0], calls[:] = 0, []
+
+        def flaky(url, body, key, protocol):
+            calls.append(1)
+            now[0] += 600
+            raise ValueError("Could not complete the request. Check the connection and provider.")
+
+        report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=flaky, samples=3, clock=lambda: now[0])
+        self.assertEqual((len(calls), report["unanswered"]), (6, 8))
+        self.assertIn("Could not complete", report["error"])
 
     def test_each_sample_is_filtered_to_changed_lines_before_joining(self):
         # One sample quotes only the unchanged first line, another quotes it with the changed line below.
@@ -213,10 +284,13 @@ class Render(unittest.TestCase):
         self.assertIn("2 findings dropped as ungrounded or over the limit", body)
 
     def test_autolinks_entities_and_issue_shortcuts_are_broken(self):
-        claim = "See www.evil.example/login, GH-12, &commat;octocat and &num;12."
+        claim = ("See www.evil.example/login, GH-12, &commat;octocat, &num;12, https://evil.example/a, "
+                 "HTTP://evil.example/b, ftp://evil.example/c, _https://evil.example/d, 1https://evil.example/e, "
+                 "\u00e9https://evil.example/f and _www.evil.example/g.")
         body = pr_model.render(self.report(findings=[dict(self.report()["findings"][0], claim=claim)]), "o/r")
-        for text in ("www.evil", "GH-12", "&commat;", "&num;"):
+        for text in ("www.evil", "GH-12", "&commat;", "&num;", "://evil", "WWW.evil"):
             self.assertNotIn(text, body)
+        self.assertIn("https:\u200b//evil.example/a", body)
 
     def test_long_comments_are_shortened_but_the_summary_keeps_everything(self):
         many = [dict(self.report()["findings"][0], claim="x" * 590, line=n) for n in range(1, 120)]
@@ -290,6 +364,32 @@ class Main(unittest.TestCase):
             send.assert_not_called()
         with mock.patch.dict(os.environ, dict(self.env, MODEL_SAMPLES="9"), clear=True), \
                 mock.patch("scorer.pr_bot.request", getter()), self.assertRaises(ValueError):
+            pr_model.main("scan")
+
+    def test_a_stale_review_posts_nothing_without_failing(self):
+        review = json.dumps({"sha": SHA, "body": "x"})
+        with mock.patch.dict(os.environ, dict(self.env, REVIEW=review), clear=True), \
+                mock.patch("scorer.pr_bot.publish", side_effect=ValueError(pr_model.STALE)), \
+                mock.patch("builtins.print") as said:
+            pr_model.main("publish")
+        self.assertIn("Nothing was posted", said.call_args.args[0])
+        with mock.patch.dict(os.environ, dict(self.env, REVIEW=review), clear=True), \
+                mock.patch("scorer.pr_bot.publish", side_effect=ValueError("Too many comments.")), \
+                self.assertRaisesRegex(ValueError, "Too many"):
+            pr_model.main("publish")
+        # The message must stay the one the publisher raises.
+        self.assertIn(f'raise ValueError("{pr_model.STALE}")', Path(pr_model.pr_bot.__file__).read_text())
+
+    def test_the_job_deadline_limits_the_budget(self):
+        with mock.patch.dict(os.environ, dict(self.env, MODEL_DEADLINE="1"), clear=True), \
+                mock.patch("scorer.pr_bot.request", getter()), \
+                mock.patch("scorer.ai_transport.request") as send:
+            pr_model.main("scan")
+        send.assert_not_called()  # The deadline passed long ago, so no request starts.
+        review = json.loads((self.dir / "out").read_text().strip().splitlines()[-1].removeprefix("review="))
+        self.assertIn("no usable answer", review["body"])
+        with mock.patch.dict(os.environ, dict(self.env, MODEL_DEADLINE="soon"), clear=True), \
+                mock.patch("scorer.pr_bot.request", getter()), self.assertRaisesRegex(ValueError, "MODEL_DEADLINE"):
             pr_model.main("scan")
 
     def test_invalid_mode_or_number(self):

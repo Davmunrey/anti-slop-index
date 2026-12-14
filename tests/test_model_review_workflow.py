@@ -42,7 +42,9 @@ class ModelReviewWorkflow(unittest.TestCase):
         self.assertNotIn("ANTI_SLOP_MODEL_RUNNER", self.comment)
         blocks = re.findall(r"run: \|\n((?:          .*\n)+)", self.source)
         self.assertGreaterEqual(len(blocks), 2)
-        for block in blocks:
+        lines = re.findall(r"\n +run: (?!\|)(.+)", self.source)
+        self.assertGreaterEqual(len(lines), 1)
+        for block in blocks + lines:
             self.assertNotIn("${{", block)
 
     def test_empty_arrays_work_on_old_bash(self):
