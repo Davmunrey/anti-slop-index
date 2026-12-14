@@ -33,6 +33,12 @@ on:
         required: false
         default: ''
         type: string
+      vote:
+        description: Keep a line reported by at least this many samples
+        required: true
+        default: '1'
+        type: choice
+        options: ['1', '2', '3']
 
 permissions:
   contents: read
@@ -138,13 +144,14 @@ jobs:
           PROMPT: ${{ inputs.prompt }}
           SAMPLES: ${{ inputs.samples }}
           TEMPERATURE: ${{ inputs.temperature }}
+          VOTE: ${{ inputs.vote }}
         run: |
           set -euo pipefail
           extra=()
           if [ -n "$TEMPERATURE" ]; then extra+=(--temperature "$TEMPERATURE"); fi
           python3 -I evals/results/2026-12-13-free-model/run.py model "$RUNNER_TEMP/bench" \
             "$RUNNER_TEMP/model-$MODE-$SHARD.json" --model "$MODEL" --shard "$SHARD/8" --mode "$MODE" \
-            --prompt "$PROMPT" --samples "$SAMPLES" --json-mode --no-think "${extra[@]}"
+            --prompt "$PROMPT" --samples "$SAMPLES" --vote "$VOTE" --json-mode --no-think "${extra[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && !cancelled()
         with:
