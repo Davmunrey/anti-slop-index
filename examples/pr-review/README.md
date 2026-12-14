@@ -32,6 +32,8 @@ These are three fixed questions. They use the static report and never send your 
 
 ## What appears in the comment
 
+The comment opens with what blocks the check. **Why this result** comes first, then incomplete files, blocking findings and the manual review list. Four sections stay collapsed until you select them: older findings, **Import impact**, **What changed** and **File coverage**. Each label carries a count, for example `Import impact · 3 changed modules · 116 potential dependents`.
+
 **Why this result** explains the outcome on every automatic review. It separates findings from suggestions and flags missing evidence. The Actions summary carries the same explanation. No command is needed. If your workflow calls an older revision, update its `uses` line from [current-review.yml](current-review.yml). Keep the full commit hash.
 
 **Why it matters** connects an edit to a check. If a comparison excludes equality, an order exactly at the threshold can move to a different branch. Test just below, at and above the threshold. When a patch is truncated or the reviewer cannot identify a specific operation, the advice stays general. A reviewer still needs to confirm the intended behavior.
@@ -40,7 +42,7 @@ Each finding links to its file and line at the reviewed commit. It includes a co
 
 Findings on changed lines appear first. The review groups findings elsewhere in the file separately. If the patch is missing or incomplete, affected findings stay visible in a separate group. A changed line can still contain an older problem, and it still blocks the check.
 
-A finding on an unchanged line of a modified or renamed file blocks unless the reviewer proves it is older. The reviewer reads the base version of the file and runs the same checks on it. It looks for the same rule on a line with the same text, ignoring spaces at either end. Each finding in the base can account for one finding in the pull request. Proven findings move to **Found before this pull request · does not block**, and **Why this result** counts them. If the base file is missing, large or binary, or its check is incomplete, the finding keeps blocking. Findings from checks across files, such as calls and examples, also keep blocking.
+A finding on an unchanged line of a modified or renamed file blocks unless the reviewer proves it is older. The reviewer reads the base version of the file and runs the same checks on it. It looks for the same rule on a line with the same text, ignoring spaces at either end. Each finding in the base can account for one finding in the pull request. Proven findings move to a collapsed group, **Found before this pull request · does not block**, and **Why this result** counts them. If the base file is missing, large or binary, or its check is incomplete, the finding keeps blocking. Findings from checks across files, such as calls and examples, also keep blocking.
 
 An edit can make an older line riskier without changing it. For example, a new argument can reach an existing subprocess call. That older finding stays in the comment but no longer blocks, so read the group before you merge.
 
@@ -51,6 +53,10 @@ Some archived chart answers in this repository contain a single Python block ins
 ## Which tests depend on this change?
 
 The current workflow links [unchanged importers](impact.md#read-the-graph-in-a-pull-request) for Python, JavaScript and TypeScript. For example, edit only the shipping rule in [shipping.ts](checkout/shipping.ts). The report points back to the import in [cart.ts](checkout/cart.ts#L3). Check the three totals there. A path through an importer alone cannot tell you whether the result changed.
+
+Expand **Import impact** to see a diagram of these paths. Changed modules come first, and each arrow points from a file to one that imports it. Changed modules have square corners, importers round corners and test candidates are pill-shaped, so the three kinds differ without color. The comment draws up to 15 files and 20 arrows. A line under the diagram counts the paths it left out. The Actions summary draws up to 60 files and 80 arrows, then lists every path. In the comment, the linked list sits under the diagram in a collapsed section of its own, for screen readers and clients that show only text.
+
+File names come from the pull request, so the diagram never copies them as they are. Each file gets a generated ID such as `n0`. Its label keeps ASCII letters, digits, underscores, dots, slashes and hyphens, and replaces any other character with an underscore. A long path keeps its parent folder and file name. The diagram contains no links or click actions. When the comment runs short of space, it drops the diagram before any import path and says so. Findings and the manual review list always stay.
 
 Use `/anti-slop tests` for [links to assertions](assertion-evidence.md#find-the-test-in-a-large-pull-request) when the reviewer predicts that a test will fail. These predictions have stronger evidence than a filename that looks like a test. Keep an eye on skipped files and unresolved imports in large changes.
 

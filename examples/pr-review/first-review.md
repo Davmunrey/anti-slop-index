@@ -6,7 +6,7 @@ Pick a small change with a test you know. Check whether the review points to tha
 
 1. Copy [current-review.yml](current-review.yml) to `.github/workflows/anti-slop.yml` on your default branch. Use one review workflow per repository. Allow GitHub Actions to call the [pinned workflow](https://github.com/Davmunrey/anti-slop-index/blob/2f90c0fe1942a7114c443d6ed20f06ca82383fda/.github/workflows/review.yml).
 2. Open a PR or push a commit to an open PR. Match the comment to the latest commit, as in [PR #237](https://github.com/Davmunrey/anti-slop-index/pull/237#issuecomment-7681743138). For fork and Dependabot runs, open the Actions summary.
-3. Read **Why this result**. Under **What changed**, look for the risk and the suggested check. If the advice is general, compare both versions on an input whose expected result you know.
+3. Read **Why this result**. Expand **What changed** and look for the risk and the suggested check. If the advice is general, compare both versions on an input whose expected result you know.
 4. Check **File coverage** for missing paths. Ask [`/anti-slop tests`](README.md#ask-about-this-revision) in a PR comment. Follow an [import path](impact.md) and check what the test asserts.
 
 ## Locally

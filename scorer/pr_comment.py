@@ -19,6 +19,22 @@ INCOMPLETE_LIMIT = 4
 PATH_LIMIT = 40
 IMPACT_LIMIT = 3
 COMMENT_BYTES = 55_000
+# The diagram draws whole import paths until one of these caps would be passed.
+DIAGRAM_NODES, DIAGRAM_EDGES = 15, 20
+SUMMARY_NODES, SUMMARY_EDGES = 60, 80
+LABEL_LIMIT = 40
+# File names come from the pull request. Inside a quoted Mermaid label these characters are plain text.
+_UNSAFE = re.compile(r"[^A-Za-z0-9_./-]")
+# The shape repeats the class without color: square, rounded or pill-shaped.
+_SHAPES = {"changed": ('["', '"]'), "importer": ('("', '")'), "test": ('(["', '"])')}
+_STYLES = {
+    "changed": "fill:#fff8c5,stroke:#9a6700,stroke-width:3px,color:#1f2328",
+    "importer": "fill:#ddf4ff,stroke:#0969da,color:#1f2328",
+    "test": "fill:#dafbe1,stroke:#1a7f37,stroke-dasharray:5 3,color:#1f2328",
+}
+LEGEND = ("Each arrow points from a file to one that imports it. Changed modules have square corners, "
+          "importers round corners and test candidates are pill-shaped.")
+DROPPED = "The diagram did not fit in this comment."
 LIMITS = {
     "text": ("Basic text checks", "Verify syntax and meaning manually."),
     "binary": ("Binary metadata only", "Inspect the actual asset manually."),
@@ -146,10 +162,14 @@ def _why_result(report):
     return "**Why this result** " + " ".join(reasons)
 
 
-def _context_rows(report):
+def _context_error(context):
+    return "**Repository checks incomplete.** " + _advice(context["error"])
+
+
+def _context_rows(report, *, errors=True):
     context = report.get("context", {})
-    if context.get("error"):
-        yield "**Repository checks incomplete.** " + _advice(context["error"])
+    if errors and context.get("error"):
+        yield _context_error(context)
     if context.get("eligible"):
         yield (f'Read {context["read"]} of {context["eligible"]} unchanged Python files for related code. '
                f'{_count(context["calls"], "call")} checked across the change. '
@@ -200,26 +220,29 @@ def _context_rows(report):
                    f'{_count(graph["omitted"], "trace")} omitted.')
 
 
+def _candidate(trace):
+    return bool(_TEST.search(trace[-1]["file"].lower()))
+
+
+def _ordered(traces):
+    """Lead with test candidates. Keep the analyzer's order within each group."""
+    return sorted(traces, key=lambda route: not _candidate(route))
+
+
 def _impact_rows(base, graph, budget=None):
-    """Show import lines at the head. Changed roots may have been deleted."""
-    if not graph or not graph["traces"]:
-        return []
+    """Link each import line at the head. Changed roots may have been deleted."""
     traces = graph["traces"]
-
-    def candidate(trace):
-        return bool(_TEST.search(trace[-1]["file"].lower()))
-
-    rows = ["", "#### Unchanged importers", "",
-            "Arrows follow static imports. Test candidates are selected by path. No tests ran here.", ""]
+    rows = ["", "Arrows follow static imports. Test candidates are selected by path. No tests ran here.", ""]
     limit = len(traces) if budget is None else IMPACT_LIMIT
     shown = 0
-    for trace in sorted(traces, key=lambda route: not candidate(route))[:limit]:
+    for trace in _ordered(traces)[:limit]:
         steps = [_location(base, hop["file"], hop["line"], 1) for hop in reversed(trace[1:])]
         steps.append(f'`{_filename(trace[0]["file"])}`')
-        label = "**Test candidate** · " if candidate(trace) else ""
+        label = "**Test candidate** · " if _candidate(trace) else ""
         row = "- " + label + " → ".join(steps)
-        # Keep chains intact and reserve room for the omission notice.
-        if budget is not None and len("\n".join(rows + [row]).encode("utf-8")) + 128 > budget:
+        # Keep chains intact and reserve room for the omission notice while one may follow.
+        reserve = 128 if shown + 1 < len(traces) else 0
+        if budget is not None and len("\n".join(rows + [row]).encode("utf-8")) + reserve > budget:
             break
         rows.append(row)
         shown += 1
@@ -227,7 +250,90 @@ def _impact_rows(base, graph, budget=None):
         if not shown:
             rows = []
         rows.extend(["", f"Showing {shown} of {len(traces)} import paths. See the Actions summary for details."])
+    return rows, shown
+
+
+def _node_label(path):
+    """Build Mermaid text from an allow-list. A long path keeps its parent folder and file name."""
+    text = _UNSAFE.sub("_", path) or "_"
+    parts = text.split("/")
+    if len(text) > LABEL_LIMIT and len(parts) > 2:
+        text = ".../" + "/".join(parts[-2:])
+    if len(text) > LABEL_LIMIT:
+        text = text[:LABEL_LIMIT - 20] + "..." + text[-17:]
+    return text
+
+
+def _diagram(graph, max_nodes, max_edges):
+    """Draw whole import paths. IDs are generated and labels are inert, so no name reaches the syntax."""
+    changed = set(graph["roots"]) | {trace[0]["file"] for trace in graph["traces"]}
+    nodes, edges, drawn = {}, {}, 0
+    for trace in _ordered(graph["traces"]):
+        files = [hop["file"] for hop in trace]
+        new = [name for name in dict.fromkeys(files) if name not in nodes]
+        pairs = dict.fromkeys((files[i], files[i + 1]) for i in range(len(files) - 1))
+        links = [pair for pair in pairs if pair[0] != pair[1] and pair not in edges]
+        if len(nodes) + len(new) > max_nodes or len(edges) + len(links) > max_edges:
+            continue
+        for name in new:
+            nodes[name] = f"n{len(nodes)}"
+        edges.update(dict.fromkeys(links))
+        drawn += 1
+    lines = ["```mermaid", "flowchart LR", "  accTitle: Import graph",
+             "  accDescr: Changed modules come first. Each arrow points from a file to one that imports it."]
+    groups = {kind: [] for kind in _STYLES}
+    for name, node in nodes.items():
+        kind = "changed" if name in changed else "test" if _TEST.search(name.lower()) else "importer"
+        groups[kind].append(node)
+        start, end = _SHAPES[kind]
+        lines.append(f"  {node}{start}{_node_label(name)}{end}")
+    lines.extend(f"  {nodes[source]} --> {nodes[target]}" for source, target in edges)
+    for kind, members in groups.items():
+        if members:
+            lines.extend([f"  classDef {kind} {_STYLES[kind]}", f"  class {','.join(members)} {kind}"])
+    lines.append("```")
+    return "\n".join(lines), drawn
+
+
+def _picture(graph, max_nodes, max_edges):
+    """Keep the fenced block in one row so a cut can never leave it open."""
+    block, drawn = _diagram(graph, max_nodes, max_edges)
+    if not drawn:
+        return ["", "The import paths are too long to draw. Read them in the list below."]
+    rows = ["", LEGEND, "", block]
+    if drawn < len(graph["traces"]):
+        rows.extend(["", f'The diagram shows {drawn} of {len(graph["traces"])} import paths.'])
     return rows
+
+
+def _impact_summary(graph):
+    count = len(graph["traces"]) + graph["omitted"]
+    return (f'Import impact · {_count(len(graph["roots"]), "changed module")} · '
+            f'{_count(count, "potential dependent")}')
+
+
+def _impact_section(base, graph, budget):
+    """Collapse the diagram above the linked paths. Under a tight budget, drop the diagram first."""
+    if not graph or not graph["traces"]:
+        return []
+    outer = ["", "<details>", f"<summary>{_impact_summary(graph)}</summary>"]
+    close = ["", "</details>"]
+    dropped = ["", DROPPED]
+    # Size the paths for the fallback without a diagram, so that version always fits.
+    routes, shown = _impact_rows(base, graph, budget - _row_bytes(outer + dropped + close))
+    if not shown:
+        return routes
+    inner = ["", "<details>", f'<summary>Import paths as text · {_count(len(graph["traces"]), "path")}</summary>']
+    full = outer + _picture(graph, DIAGRAM_NODES, DIAGRAM_EDGES) + inner + routes + close + close
+    return full if _row_bytes(full) <= budget else outer + dropped + routes + close
+
+
+def _impact_summary_rows(base, graph):
+    """The Actions summary has room for a larger diagram and every path in the report."""
+    if not graph or not graph["traces"]:
+        return []
+    routes, _ = _impact_rows(base, graph)
+    return ["", "#### Import impact", *_picture(graph, SUMMARY_NODES, SUMMARY_EDGES), *routes]
 
 
 def _suggestions(base, files):
@@ -296,11 +402,12 @@ def _row_bytes(rows):
 def _change_previews(base, files):
     """Offer up to three complete previews, shortest first, with a disclosure for hidden edits."""
     changes = [item for item in files if "change" in item]
-    rows = ["", "#### What changed", ""]
+    head = ["", "<details>", f"<summary>What changed · {_count(len(changes), 'file')}</summary>", ""]
+    rows = []
     for count, item in enumerate(sorted(changes, key=_change_priority)[:CHANGE_LIMIT], 1):
         rows.append(_change_row(base, item))
         note = ["", "See the Actions summary for the remaining changes and suggested checks."]
-        preview = rows + note if count < len(changes) else rows
+        preview = head + rows + (note if count < len(changes) else []) + ["", "</details>"]
         yield _row_bytes(preview), preview
 
 
@@ -368,6 +475,33 @@ def _prioritized(files, key="findings"):
         for index, (name, issue) in enumerate(_in_scope(files, key, scope)):
             if index not in shown:
                 yield heading, name, issue
+
+
+def _finding_rows(base, files, total, old):
+    """Return the blocking rows and a collapsed group for findings the base already had."""
+    blocking, older = [], []
+    rows, section = blocking, None
+    for heading, name, issue in islice(_prioritized(files), FINDING_LIMIT):
+        if heading != section:
+            if heading == SECTIONS["preexisting"]:
+                rows = older
+                rows.extend(["", "<details>", f"<summary>{heading} · {_count(old, 'finding')}</summary>", ""])
+            else:
+                rows.extend(["", f"#### {heading}", ""])
+            section = heading
+        location = _location(base, name, issue["line"], issue["column"])
+        rule = "`" + quote(issue["rule"], safe="()", errors="replace")[:150] + "`"
+        reference = issue.get("reference") or ""
+        if len(reference) <= 300 and REFERENCE.fullmatch(reference):
+            rule = f"[{rule}]({reference})"
+        rows.append(f"1. {location} · {rule}  ")
+        definition = definition_link(base, issue)
+        rows.append(f"   {_advice(issue['problem'])}{definition} **Fix** {_advice(issue['fix'])}")
+    if total > FINDING_LIMIT:
+        rows.extend(["", f"{_count(total - FINDING_LIMIT, 'more finding')} omitted."])
+    if older:
+        older.extend(["", "</details>"])
+    return blocking, older
 
 
 def _test_plan(base, files):
@@ -470,18 +604,25 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
             rows.extend(_suggestion_preview(base, files, suggestions))
         rows.append("")
     rows.append(_why_result(report))
-    rows.extend(_context_rows(report))
-    if incomplete or skipped or report.get("context", {}).get("error"):
+    error = report.get("context", {}).get("error")
+    if error:
+        rows.append(_context_error(report["context"]))
+    if incomplete or skipped or error:
         rows.append("**Review incomplete.** Some files still need checking.")
     elif not checked:
         rows.append("**No files checked.**")
-    if checked:
-        if limited:
-            rows.append("Expand File coverage to see what ran on each path.")
-        else:
-            rows.append("Checks cover whole files, including lines outside the diff.")
-    if total:
-        rows.append("Findings may predate this PR, even on changed lines.")
+
+    # Everything that blocks comes first and stays outside <details>.
+    if incomplete:
+        rows.extend(["", "#### Incomplete files", ""])
+        for f in incomplete[:INCOMPLETE_LIMIT]:
+            rows.append(f"- `{_filename(f['file'])}` — {_advice(f['reason'])}  ")
+            rows.append(f"  **Next step** {_advice(f['next_step'])}")
+        if len(incomplete) > INCOMPLETE_LIMIT:
+            rows.extend(["", f"{_count(len(incomplete) - INCOMPLETE_LIMIT, 'incomplete file')} omitted from this section."])
+    blocking, older = _finding_rows(base, files, total, old)
+    rows.extend(blocking)
+
     dropped = report.get("context", {}).get("removed_examples")
     if limited or removed or dropped:
         rows.extend(["", "**Manual review required before merging.**", ""])
@@ -496,33 +637,20 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
             if levels[level]:
                 rows.append(f"- **{label}** · {_count(levels[level], 'file')}. {advice}")
 
-    if incomplete:
-        rows.extend(["", "#### Incomplete files", ""])
-        for f in incomplete[:INCOMPLETE_LIMIT]:
-            rows.append(f"- `{_filename(f['file'])}` — {_advice(f['reason'])}  ")
-            rows.append(f"  **Next step** {_advice(f['next_step'])}")
-        if len(incomplete) > INCOMPLETE_LIMIT:
-            rows.extend(["", f"{_count(len(incomplete) - INCOMPLETE_LIMIT, 'incomplete file')} omitted from this section."])
-
+    notes = list(_context_rows(report, errors=False))
+    if checked:
+        if limited:
+            notes.append("Expand File coverage to see what ran on each path.")
+        else:
+            notes.append("Checks cover whole files, including lines outside the diff.")
     if total:
-        section = None
-        for heading, name, issue in islice(_prioritized(files), FINDING_LIMIT):
-            if heading != section:
-                rows.extend(["", f"#### {heading}", ""])
-                section = heading
-            location = _location(base, name, issue["line"], issue["column"])
-            rule = "`" + quote(issue["rule"], safe="()", errors="replace")[:150] + "`"
-            reference = issue.get("reference") or ""
-            if len(reference) <= 300 and REFERENCE.fullmatch(reference):
-                rule = f"[{rule}]({reference})"
-            rows.append(f"1. {location} · {rule}  ")
-            definition = definition_link(base, issue)
-            rows.append(f"   {_advice(issue['problem'])}{definition} **Fix** {_advice(issue['fix'])}")
-        if total > FINDING_LIMIT:
-            rows.extend(["", f"{_count(total - FINDING_LIMIT, 'more finding')} omitted."])
+        notes.append("Findings may predate this PR, even on changed lines.")
+    if notes:
+        rows.extend(["", *notes])
 
     if question != "tests":
         rows.extend(_suggestion_preview(base, files, suggestions))
+    rows.extend(older)
 
     footer = []
     if incomplete or skipped or total > FINDING_LIMIT:
@@ -543,7 +671,7 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
         previews = [(size, lines) for size, lines in _change_previews(base, files) if size + notice <= space]
         spare = space - (previews[0][0] if previews else 0)
         if spare >= 128:
-            routes = _impact_rows(base, graph, spare)
+            routes = _impact_section(base, graph, spare)
             rows.extend(routes)
             space -= _row_bytes(routes)
         for size, lines in reversed(previews):

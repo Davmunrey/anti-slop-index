@@ -42,7 +42,7 @@ class ReviewTriage(unittest.TestCase):
             self.assertNotIn("5000", body)
             self.assertNotIn("free(", body)
             if question == "tests":
-                answer = body.split("Checks cover whole files")[0]
+                answer = body.split("**Why this result**")[0]
                 self.assertIn(link, answer)
                 self.assertIn("predict", answer)
         summary = "\n".join(pr_bot._summary_rows(data))
@@ -90,7 +90,7 @@ class ReviewTriage(unittest.TestCase):
         records = [regression(5, "context")] + [regression(i, "changed") for i in (2, 2, 3, 4)]
         changes = [dict(result(f"doc{x}.md"), change=dict(check="Check links.", summary="Edited.")) for x in range(5)]
         answer = pr_comment.render(report(*changes, result("price.py", records)), 7,
-                                   question="tests").split("Checks cover whole files")[0]
+                                   question="tests").split("**Why this result**")[0]
         for line in (2, 3, 4):
             self.assertEqual(answer.count(f"tests/%40team%20%23one.py#L{line}"), 1)
         for omitted in ("Check links.", "private", "@team", "#L5"):
@@ -99,5 +99,5 @@ class ReviewTriage(unittest.TestCase):
     def test_without_traced_assertions_a_specific_code_change_beats_generic_documents(self):
         docs = [dict(result(f"d{x}.md"), change=dict(check="Check links.", summary="Edited.")) for x in range(8)]
         concrete = dict(result("shipping.js"), change=dict(check="Test the threshold.", summary="Edit.", line=8))
-        answer = pr_comment.render(report(*docs, concrete), 7, question="tests").split("Checks cover whole files")[0]
+        answer = pr_comment.render(report(*docs, concrete), 7, question="tests").split("**Why this result**")[0]
         self.assertLess(answer.index("Test the threshold."), answer.index("Check links."))

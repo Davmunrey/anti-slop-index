@@ -56,11 +56,13 @@ class ImpactDisplay(unittest.TestCase):
             self.assertIn("3 potential dependents", text)
             self.assertNotIn("Partial import graph", text)
             self.assertIn("Test candidate", text)
-            first = next(line for line in text.splitlines() if "cart.spec.ts" in line)
+            # The diagram names the same files first. Read the linked list below it.
+            chains = text.split("Arrows follow static imports.")[1]
+            first = next(line for line in chains.splitlines() if "cart.spec.ts" in line)
             self.assertLess(first.index(f"{BASE}/cart.spec.ts#L3"), first.index(f"{BASE}/cart.ts#L2"))
             self.assertIn("`fees.ts`", first)
             self.assertNotIn("export const", text)
-            self.assertLess(text.index("cart.spec.ts"), text.index("store.ts"))
+            self.assertLess(chains.index("cart.spec.ts"), chains.index("store.ts"))
         self.assertFalse(pr_comment.needs_review(data))
         self.assertEqual(data, original)
 
@@ -106,7 +108,11 @@ class ImpactDisplay(unittest.TestCase):
         body = pr_comment.render(data, 7, REPO)
         self.assertIn("Showing 3 of 40", body)
         self.assertEqual(body.count("**Test candidate**"), 3)
-        self.assertNotIn("view0.ts", body)
+        # The text list stops at three paths. The diagram has its own cap of 15 files.
+        self.assertNotIn("view0.ts", body.split("Arrows follow static imports.")[1])
+        self.assertIn("The diagram shows 14 of 40 import paths.", body)
+        self.assertIn('"view10.ts"', body)
+        self.assertNotIn("view11.ts", body)
         full = summary(data)
         self.assertIn("view36.ts", full)
         self.assertIn("tests/checkout.ts", full)

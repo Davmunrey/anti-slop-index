@@ -49,7 +49,7 @@ class ReviewComment(unittest.TestCase):
         text = pr_comment.render(data, 4, question="tests")
         self.assertIn("Reproduce base cases 2, 3", text)
         self.assertIn("Replay the removed inputs", text)
-        self.assertIn("Test the boundary.", text.split("#### What changed")[0])
+        self.assertIn("Test the boundary.", text.split("<summary>What changed · 1 file</summary>")[0])
         self.assertNotIn("@private", text)
         context["base_examples"] = outcomes[:1]
         self.assertIn("neighboring input", pr_comment.render(data, 4, question="tests"))
@@ -75,7 +75,7 @@ class ReviewComment(unittest.TestCase):
                  dict(checked("file.ts"), change=changed), dict(checked("price.py"), change=lead),
                  dict(checked("cart.py"), change=changed)]
         body = pr_comment.render(report(*files), 41)
-        preview = body.split("#### What changed")[1].split("<details>")[0]
+        preview = body.split("<summary>What changed · 4 files</summary>")[1].split("</details>")[0]
         self.assertIn(f"/blob/{SHA}/price.py#L13", preview)
         self.assertIn("(+1/-1)", preview)
         self.assertIn(lead["summary"], preview)
