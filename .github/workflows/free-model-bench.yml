@@ -182,6 +182,7 @@ jobs:
           extra=()
           if [ -n "$TEMPERATURE" ]; then extra+=(--temperature "$TEMPERATURE"); fi
           # Match scorer/pr_model.py: GitHub patches carry 3 lines of context, one request holds up to 16 hunks.
+          # The review also splits a change over 12 KiB, which no benchmark case reaches.
           if [ "$PRODUCT" = true ]; then extra+=(--context 3 --batch 16 --max-tokens 4096 --changed-only); fi
           python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" model "$RUNNER_TEMP/bench" \
             "$RUNNER_TEMP/model-$MODE-$SHARD.json" --model "$MODEL" --shard "$SHARD/8" --mode "$MODE" \
