@@ -541,8 +541,7 @@ def build() -> str:
     )
     links = "".join(f'<li><a href="{url}">{label}{arrow}</a><p>{note}</p></li>' for url, label, note in guides)
     # The headline score comes from the same files as the reviewer scores page, never from typed numbers.
-    best = bench_page.rows()[0]
-    top = best["entries"][0]["report"]
+    top = bench_page.headline()["report"]
     low, high = (round(n * 100) for n in top["recall_ci"])
     proof = (f'On a frozen holdout of {top["defects"]} real bug fixes it never saw, the free model review named '
              f'the right cause for {top["detected"]} ({round(top["recall"] * 100)}%, interval {low}% to {high}%) '

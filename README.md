@@ -4,7 +4,7 @@
 [![Latest release](https://img.shields.io/github/v/release/Davmunrey/anti-slop-index?style=flat-square&label=release&labelColor=6B7078&color=474C54)](https://github.com/Davmunrey/anti-slop-index/releases/latest)
 [![License: CC BY 4.0 for the content, Apache 2.0 for the code](https://img.shields.io/badge/license-CC%20BY%204.0%20%2B%20Apache%202.0-474C54?style=flat-square&labelColor=6B7078)](#license-and-credit)
 
-**Review AI-generated code before you merge it.** Anti-Slop is a free, open-source code reviewer for developers who merge code written with an AI agent. An open-weight model reviews each pull request on your own GitHub runner, with no model key and no paid service.
+**Review AI-generated code before you merge it.** Anti-Slop is a free, open-source code reviewer for developers who merge code written with an AI agent. An open-weight model reviews each pull request on a free GitHub runner in your repository, with no model key and no paid service.
 
 On a [frozen holdout](evals/results/2026-12-14-holdout/#results) of 58 real bug fixes it never saw, the free model review named the right cause for 31 (53%, 95% interval 41% to 66%). 44% of its findings were correct. We publish every output, every label and every miss, and you can [score your own reviewer](https://davmunrey.github.io/anti-slop-index/bench/) on the same cases.
 

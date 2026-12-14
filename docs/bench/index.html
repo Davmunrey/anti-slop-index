@@ -143,10 +143,12 @@ color:var(--label-2);border-radius:3rem}
 .segmented button[aria-pressed=true]{outline:2px solid ButtonText}
 }
 
-.bench table{border-collapse:collapse;width:100%;margin:1rem 0 2rem;font-size:.95rem}
+.bench .table{overflow-x:auto;margin:1rem 0 2rem}
+.bench table{border-collapse:collapse;width:100%;font-size:.95rem}
 .bench th,.bench td{border-bottom:1px solid var(--line,#ddd);padding:.45rem .5rem;text-align:left;vertical-align:top}
 .bench td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.bench .note{color:var(--grey)}
+.bench .note,.bench td small{color:var(--grey)}
+.bench td small{display:block}
 .bench ol li{margin:.35rem 0}
 </style>
 </head>
@@ -173,22 +175,22 @@ preserveAspectRatio="none" fill="none">
 <section class="bench paper" aria-label="Reviewer scores">
 <h2>Frozen holdout: 58 fresh fixes</h2>
 <p class="note">58 fixes with regression tests from fastify, hono, zod, axios, rich, attrs, marshmallow, pydantic and urllib3, committed between September 2025 and November 2026. A separate agent collected them, the manifest was frozen before any run, and each setup is scored once. <a href="https://github.com/Davmunrey/anti-slop-index/tree/HEAD/evals/results/2026-12-14-holdout/">Method, outputs and labels</a>.</p>
-<table><thead><tr><th>Reviewer</th><th>Right cause (95% interval)</th><th>Strict</th><th>Correct findings</th><th>Findings</th><th>Runs on</th><th></th></tr></thead>
+<div class="table" role="region" tabindex="0" aria-label="Frozen holdout: 58 fresh fixes"><table><thead><tr><th>Reviewer</th><th>Right cause (95% interval)</th><th>Strict</th><th>Correct findings</th><th>Findings</th><th>Runs on</th><th>Run</th></tr></thead>
 <tbody>
-<tr><td>Anti-Slop free review, qwen3:14b, as it runs on pull requests</td><td class="num">31 of 58 (41–66%)</td><td class="num">24 of 58</td><td class="num">44%</td><td class="num">70</td><td>Free GitHub runner, 4 CPU cores · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228">run</a></td></tr>
-<tr><td>Same review, lines that two or more samples agree on</td><td class="num">28 of 58 (36–61%)</td><td class="num">22 of 58</td><td class="num">55%</td><td class="num">51</td><td>Free GitHub runner, 4 CPU cores · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228">run</a></td></tr>
-<tr><td>Same review, lines that all three samples agree on</td><td class="num">23 of 58 (28–53%)</td><td class="num">16 of 58</td><td class="num">62%</td><td class="num">37</td><td>Free GitHub runner, 4 CPU cores · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228">run</a></td></tr>
-<tr><td>Anti-Slop static scanner</td><td class="num">1 of 58 (0–9%)</td><td class="num">1 of 58</td><td class="num">11%</td><td class="num">9</td><td>Free GitHub runner · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228">run</a></td></tr>
-</tbody></table>
+<tr><td>Anti-Slop free review, qwen3:14b, as it runs on pull requests</td><td class="num">31 of 58 (41–66%)</td><td class="num">24 of 58</td><td class="num">44%</td><td class="num">70</td><td>Free GitHub runner, 4 CPU cores · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228">Run 49216294228</a></td></tr>
+<tr><td>Same review, lines that two or more samples agree on</td><td class="num">28 of 58 (36–61%)</td><td class="num">22 of 58</td><td class="num">55%</td><td class="num">51</td><td>Free GitHub runner, 4 CPU cores · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228">Run 49216294228</a></td></tr>
+<tr><td>Same review, lines that all three samples agree on</td><td class="num">23 of 58 (28–53%)</td><td class="num">16 of 58</td><td class="num">62%</td><td class="num">37</td><td>Free GitHub runner, 4 CPU cores · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228">Run 49216294228</a></td></tr>
+<tr><td>Anti-Slop static scanner</td><td class="num">1 of 58 (0–9%)</td><td class="num">1 of 58</td><td class="num">11%</td><td class="num">9</td><td>Free GitHub runner · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228">Run 49216294228</a></td></tr>
+</tbody></table></div>
 <h2>59 development fixes</h2>
 <p class="note">Each pull request undoes a real fix in Angular, ESLint, Node.js, VS Code, Vite, Vue or Day.js. These cases were read while the free review was tuned, so they guide the work and are not a claim about new code. <a href="https://github.com/Davmunrey/anti-slop-index/tree/HEAD/evals/results/2026-12-13-free-model/">Method, outputs and labels</a>.</p>
-<table><thead><tr><th>Reviewer</th><th>Right cause (95% interval)</th><th>Strict</th><th>Correct findings</th><th>Findings</th><th>Runs on</th><th></th></tr></thead>
+<div class="table" role="region" tabindex="0" aria-label="59 development fixes"><table><thead><tr><th>Reviewer</th><th>Right cause (95% interval)</th><th>Strict</th><th>Correct findings</th><th>Findings</th><th>Runs on</th><th>Run</th></tr></thead>
 <tbody>
-<tr><td>Anti-Slop free review, qwen3:14b, as it runs on pull requests</td><td class="num">43 of 59 (60–83%)</td><td class="num">34 of 59</td><td class="num">41%</td><td class="num">105</td><td>Free GitHub runner, 4 CPU cores · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49212115691">run</a></td></tr>
-<tr><td>Same review, lines that two or more samples agree on</td><td class="num">38 of 59 (52–75%)</td><td class="num">28 of 59</td><td class="num">59%</td><td class="num">64</td><td>Free GitHub runner, 4 CPU cores · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49212115691">run</a></td></tr>
-<tr><td>Anti-Slop free review, qwen3:8b, three samples</td><td class="num">23 of 59 (28–52%)</td><td class="num">21 of 59</td><td class="num">40%</td><td class="num">57</td><td>Free GitHub runner, 4 CPU cores · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49192373686">run</a></td></tr>
-<tr><td>Anti-Slop static scanner</td><td class="num">3 of 59 (2–14%)</td><td class="num">3 of 59</td><td class="num">100%</td><td class="num">3</td><td>Free GitHub runner · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49192373686">run</a></td></tr>
-</tbody></table>
+<tr><td>Anti-Slop free review, qwen3:14b, as it runs on pull requests<small>One of 177 requests passed the 15-minute limit, so one case had two samples.</small></td><td class="num">43 of 59 (60–83%)</td><td class="num">34 of 59</td><td class="num">41%</td><td class="num">105</td><td>Free GitHub runner, 4 CPU cores · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49212115691">Run 49212115691</a></td></tr>
+<tr><td>Same review, lines that two or more samples agree on</td><td class="num">38 of 59 (52–75%)</td><td class="num">28 of 59</td><td class="num">59%</td><td class="num">64</td><td>Free GitHub runner, 4 CPU cores · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49212115691">Run 49212115691</a></td></tr>
+<tr><td>Anti-Slop free review, qwen3:8b, three samples, 12 lines of context<small>Findings on unchanged lines were removed after the run.</small></td><td class="num">23 of 59 (28–52%)</td><td class="num">21 of 59</td><td class="num">40%</td><td class="num">57</td><td>Free GitHub runner, 4 CPU cores · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49192373686">Run 49192373686</a></td></tr>
+<tr><td>Anti-Slop static scanner</td><td class="num">3 of 59 (2–14%)</td><td class="num">3 of 59</td><td class="num">100%</td><td class="num">3</td><td>Free GitHub runner · $0</td><td><a href="https://github.com/Davmunrey/anti-slop-index/actions/runs/49192373686">Run 49192373686</a></td></tr>
+</tbody></table></div>
 <h2>How to read it</h2>
 <p><strong>Right cause</strong> counts the bugs a reviewer found with a correct explanation. <strong>Strict</strong> also rejects claims that point at the right place with a vague or partly wrong account. <strong>Correct findings</strong> is the share of all findings that named a known bug with the right cause, so a finding about another real problem counts against it.</p>
 <h2>Add your reviewer</h2>

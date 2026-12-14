@@ -20,34 +20,39 @@ from scorer import review_bench  # noqa: E402
 DATA = ROOT / "evals" / "leaderboard.json"
 _TEXT = ("reviewer", "hardware", "cost")
 CSS = """
-.bench table{border-collapse:collapse;width:100%;margin:1rem 0 2rem;font-size:.95rem}
+.bench .table{overflow-x:auto;margin:1rem 0 2rem}
+.bench table{border-collapse:collapse;width:100%;font-size:.95rem}
 .bench th,.bench td{border-bottom:1px solid var(--line,#ddd);padding:.45rem .5rem;text-align:left;vertical-align:top}
 .bench td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.bench .note{color:var(--grey)}
+.bench .note,.bench td small{color:var(--grey)}
+.bench td small{display:block}
 .bench ol li{margin:.35rem 0}
 """
 
 
 def _path(name):
-    """Accept only files inside the repository, named relative to its root."""
+    """Accept only files and folders inside the repository, named relative to its root."""
+    if not isinstance(name, str) or not name or Path(name).is_absolute():
+        raise ValueError(f"{name!r} must be a path inside the repository.")
     path = (ROOT / name).resolve()
-    if not isinstance(name, str) or Path(name).is_absolute() or ROOT.resolve() not in path.parents:
-        raise ValueError(f"{name!r} must be a file inside the repository.")
+    if ROOT.resolve() not in path.parents:
+        raise ValueError(f"{name!r} must be a path inside the repository.")
     return path
 
 
 def _load(name):
-    return json.loads(_path(name).read_text(encoding="utf-8"))
+    # The same size limit and JSON checks as `slop-code bench`.
+    return review_bench._read(_path(name))
 
 
 def score(entry, truth):
     """Score one entry with its own labels and with the strict labels."""
     tool, findings = review_bench.load_findings(_load(entry["findings"]))
-    labels = _load(entry["labels"])["labels"] if entry.get("labels") else {}
-    strict = _load(entry["strict"])["labels"] if entry.get("strict") else labels
+    labels = review_bench._labels(_path(entry["labels"])) if entry.get("labels") else {}
+    strict = review_bench._labels(_path(entry["strict"])) if entry.get("strict") else labels
     report = review_bench.score(truth, findings, labels=labels, tool=tool)
     harsh = review_bench.score(truth, findings, labels=strict, tool=tool)
-    return {"report": report, "strict": harsh}
+    return {"report": report, "strict_report": harsh}
 
 
 def rows(data=None):
@@ -62,14 +67,28 @@ def rows(data=None):
                 continue
             if any(not isinstance(entry.get(key), str) or not entry[key] for key in _TEXT):
                 raise ValueError("Each entry needs a reviewer, hardware and cost.")
-            if not entry.get("run", "").startswith("https://"):
+            if not isinstance(entry.get("run"), str) or not entry["run"].startswith("https://"):
                 raise ValueError("Each entry needs a link to the run that produced it.")
+            if not isinstance(entry.get("note", ""), str):
+                raise ValueError("A note must be text.")
             scored.append(dict(entry, **score(entry, truth)))
         if not scored:
             raise ValueError(f"Set {item['id']!r} has no entries.")
-        scored.sort(key=lambda e: (-e["report"]["detected"], -e["strict"]["detected"], e["reviewer"]))
+        if not _path(item["about"]).is_dir():
+            raise ValueError(f"Set {item['id']!r} must link to a folder in the repository.")
+        scored.sort(key=lambda e: (-e["report"]["detected"], -e["strict_report"]["detected"], e["reviewer"]))
         result.append(dict(item, entries=scored, defects=len(truth)))
     return result
+
+
+def headline(sets=None):
+    """Return the one entry marked as the headline. It must be on the holdout, so the landing page
+    never shows a development score or another reviewer's row under the free review's name."""
+    sets = rows() if sets is None else sets
+    marked = [(item, entry) for item in sets for entry in item["entries"] if entry.get("headline") is True]
+    if len(marked) != 1 or marked[0][0]["id"] != "holdout":
+        raise ValueError("Mark exactly one holdout entry as the headline.")
+    return marked[0][1]
 
 
 def _percent(value):
@@ -81,27 +100,31 @@ def _interval(pair):
 
 
 def _row(entry):
-    report, strict = entry["report"], entry["strict"]
+    report, strict = entry["report"], entry["strict_report"]
+    note = f'<small>{html.escape(entry["note"])}</small>' if entry.get("note") else ""
+    run = entry["run"].rstrip("/").rsplit("/", 1)[-1]
+    label = f"Run {run}" if run.isdigit() else "Run"
     cells = [
-        ("", html.escape(entry["reviewer"])),
+        ("", html.escape(entry["reviewer"]) + note),
         ("num", f'{report["detected"]} of {report["defects"]}{html.escape(_interval(report["recall_ci"]))}'),
         ("num", f'{strict["detected"]} of {strict["defects"]}'),
         ("num", _percent(report["precision"])),
         ("num", str(report["findings"])),
         ("", f'{html.escape(entry["hardware"])} · {html.escape(entry["cost"])}'),
-        ("", f'<a href="{html.escape(entry["run"])}">run</a>'),
+        ("", f'<a href="{html.escape(entry["run"])}">{html.escape(label)}</a>'),
     ]
     return "<tr>" + "".join(f'<td class="{c}">{v}</td>' if c else f"<td>{v}</td>" for c, v in cells) + "</tr>"
 
 
 def _table(item):
     head = ("<thead><tr><th>Reviewer</th><th>Right cause (95% interval)</th><th>Strict</th>"
-            "<th>Correct findings</th><th>Findings</th><th>Runs on</th><th></th></tr></thead>")
+            "<th>Correct findings</th><th>Findings</th><th>Runs on</th><th>Run</th></tr></thead>")
     body = "\n".join(_row(entry) for entry in item["entries"])
     about = f'{REPO_URL}/tree/HEAD/{html.escape(item["about"])}'
     return (f'<h2>{html.escape(item["title"])}</h2>\n<p class="note">{html.escape(item["note"])} '
             f'<a href="{about}">Method, outputs and labels</a>.</p>\n'
-            f"<table>{head}\n<tbody>\n{body}\n</tbody></table>")
+            f'<div class="table" role="region" tabindex="0" aria-label="{html.escape(item["title"])}">'
+            f"<table>{head}\n<tbody>\n{body}\n</tbody></table></div>")
 
 
 def build(base_css, mark, credit=None):
