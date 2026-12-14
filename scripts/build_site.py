@@ -541,11 +541,17 @@ def build() -> str:
     )
     links = "".join(f'<li><a href="{url}">{label}{arrow}</a><p>{note}</p></li>' for url, label, note in guides)
     # The headline score comes from the same files as the reviewer scores page, never from typed numbers.
-    top = bench_page.headline()["report"]
+    sets = bench_page.rows()
+    top = bench_page.headline(sets)["report"]
+    new = bench_page.introduced(sets)["report"]
     low, high = (round(n * 100) for n in top["recall_ci"])
+    new_low, new_high = (round(n * 100) for n in new["recall_ci"])
     proof = (f'On a frozen holdout of {top["defects"]} real bug fixes it never saw, the free model review named '
              f'the right cause for {top["detected"]} ({round(top["recall"] * 100)}%, interval {low}% to {high}%) '
              f'on a free GitHub runner. {round(top["precision"] * 100)}% of its findings were correct. '
+             f'On {new["defects"]} commits that brought a bug in, a harder task, it named the right cause for '
+             f'{new["detected"]} ({round(new["recall"] * 100)}%, interval {new_low}% to {new_high}%), and '
+             f'{round(new["precision"] * 100)}% of its findings were correct. '
              'Every output, label and miss is public.')
     return page + f"""
 <header class="pitch">

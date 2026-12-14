@@ -108,6 +108,18 @@ def headline(sets=None):
     return marked[0][1]
 
 
+def introduced(sets=None):
+    """Return the headline reviewer's entry on the set of commits that introduced a bug. The landing page
+    shows it next to the headline, so the easier holdout never stands alone."""
+    sets = rows() if sets is None else sets
+    top = headline(sets)
+    found = [entry for item in sets if item["id"] == "introduced" for entry in item["entries"]
+             if entry["reviewer"] == top["reviewer"]]
+    if len(found) != 1:
+        raise ValueError("Give the headline reviewer exactly one entry on the introduced set.")
+    return found[0]
+
+
 def _percent(value):
     return "n/a" if value is None else f"{value * 100:.0f}%"
 

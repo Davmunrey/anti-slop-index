@@ -8,6 +8,13 @@
    "note": "58 fixes with regression tests from fastify, hono, zod, axios, rich, attrs, marshmallow, pydantic and urllib3, committed between September 2025 and November 2026. A separate agent collected them, the manifest was frozen before any run, and each setup is scored once."
   },
   {
+   "id": "introduced",
+   "title": "Frozen set: 50 commits that introduced a bug",
+   "truth": "evals/results/2026-12-15-introduced/results/truth.json",
+   "about": "evals/results/2026-12-15-introduced/",
+   "note": "Each pull request is the commit that brought a defect in, which a later commit fixed with a regression test. 50 cases from werkzeug, django, undici, mongoose, tRPC, TanStack Query, React Hook Form, Hugo, clap and Spring Framework, in Python, JavaScript, TypeScript, Go, Rust and Java. A separate agent collected them, the manifest was frozen before the run, and each setup is scored once."
+  },
+  {
    "id": "dev",
    "title": "59 development fixes",
    "truth": "evals/results/2026-12-13-free-model/all59/truth.json",
@@ -56,6 +63,47 @@
    "hardware": "Free GitHub runner",
    "cost": "$0",
    "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228"
+  },
+  {
+   "set": "introduced",
+   "reviewer": "Anti-Slop free review, qwen3:14b, as it runs on pull requests",
+   "findings": "evals/results/2026-12-15-introduced/results/qwen3-14b.json",
+   "labels": "evals/results/2026-12-15-introduced/results/labels.json",
+   "strict": "evals/results/2026-12-15-introduced/results/labels-strict.json",
+   "hardware": "Free GitHub runner, 4 CPU cores",
+   "cost": "$0",
+   "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49260664599",
+   "note": "Two of 156 requests failed and count as no findings for their sample."
+  },
+  {
+   "set": "introduced",
+   "reviewer": "Anti-Slop free review, qwen3:14b, lines that two or more samples agree on, which are the findings the comment shows open",
+   "findings": "evals/results/2026-12-15-introduced/results/qwen3-14b-votes-2.json",
+   "labels": "evals/results/2026-12-15-introduced/results/labels.json",
+   "strict": "evals/results/2026-12-15-introduced/results/labels-strict.json",
+   "hardware": "Free GitHub runner, 4 CPU cores",
+   "cost": "$0",
+   "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49260664599"
+  },
+  {
+   "set": "introduced",
+   "reviewer": "Anti-Slop free review, qwen3:14b, lines that all three samples agree on",
+   "findings": "evals/results/2026-12-15-introduced/results/qwen3-14b-votes-3.json",
+   "labels": "evals/results/2026-12-15-introduced/results/labels.json",
+   "strict": "evals/results/2026-12-15-introduced/results/labels-strict.json",
+   "hardware": "Free GitHub runner, 4 CPU cores",
+   "cost": "$0",
+   "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49260664599"
+  },
+  {
+   "set": "introduced",
+   "reviewer": "Anti-Slop static scanner",
+   "findings": "evals/results/2026-12-15-introduced/results/scanner-diff.json",
+   "labels": "evals/results/2026-12-15-introduced/results/labels.json",
+   "strict": "evals/results/2026-12-15-introduced/results/labels-strict.json",
+   "hardware": "Free GitHub runner",
+   "cost": "$0",
+   "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49260664599"
   },
   {
    "set": "dev",
