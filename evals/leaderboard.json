@@ -1,0 +1,53 @@
+{
+ "sets": [
+  {
+   "id": "dev",
+   "title": "59 development fixes",
+   "truth": "evals/results/2026-12-13-free-model/all59/truth.json",
+   "about": "evals/results/2026-12-13-free-model/",
+   "note": "Each pull request undoes a real fix in Angular, ESLint, Node.js, VS Code, Vite, Vue or Day.js. These cases were read while the free review was tuned, so they guide the work and are not a claim about new code."
+  }
+ ],
+ "entries": [
+  {
+   "set": "dev",
+   "reviewer": "Anti-Slop free review, qwen3:14b, as it runs on pull requests",
+   "findings": "evals/results/2026-12-13-free-model/all59/qwen3-14b-product.json",
+   "labels": "evals/results/2026-12-13-free-model/all59/labels.json",
+   "strict": "evals/results/2026-12-13-free-model/all59/labels-strict.json",
+   "hardware": "Free GitHub runner, 4 CPU cores",
+   "cost": "$0",
+   "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49212115691"
+  },
+  {
+   "set": "dev",
+   "reviewer": "Same review, lines that two or more samples agree on",
+   "findings": "evals/results/2026-12-13-free-model/all59/qwen3-14b-product-votes-2.json",
+   "labels": "evals/results/2026-12-13-free-model/all59/labels.json",
+   "strict": "evals/results/2026-12-13-free-model/all59/labels-strict.json",
+   "hardware": "Free GitHub runner, 4 CPU cores",
+   "cost": "$0",
+   "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49212115691"
+  },
+  {
+   "set": "dev",
+   "reviewer": "Anti-Slop free review, qwen3:8b, three samples",
+   "findings": "evals/results/2026-12-13-free-model/all59/qwen3-8b-diff-recall-3-samples-changed.json",
+   "labels": "evals/results/2026-12-13-free-model/all59/labels.json",
+   "strict": "evals/results/2026-12-13-free-model/all59/labels-strict.json",
+   "hardware": "Free GitHub runner, 4 CPU cores",
+   "cost": "$0",
+   "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49192373686"
+  },
+  {
+   "set": "dev",
+   "reviewer": "Anti-Slop static scanner",
+   "findings": "evals/results/2026-12-13-free-model/all59/scanner-diff.json",
+   "labels": "evals/results/2026-12-13-free-model/all59/labels.json",
+   "strict": "evals/results/2026-12-13-free-model/all59/labels-strict.json",
+   "hardware": "Free GitHub runner",
+   "cost": "$0",
+   "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49192373686"
+  }
+ ]
+}

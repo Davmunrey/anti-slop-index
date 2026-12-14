@@ -34,6 +34,7 @@ from verify_markup import parse_xml  # noqa: E402
 
 from site_frame import BASE_CSS, MARK, SITE_URL, asset, footer, intro, start  # noqa: E402
 import booking  # noqa: E402
+import bench_page  # noqa: E402
 import compare_page  # noqa: E402
 import review_page  # noqa: E402
 import examples  # noqa: E402
@@ -799,7 +800,8 @@ def stale_files() -> dict:
               DOCS / "directory" / "index.html": directory().encode("utf-8"),
               DOCS / "skills" / "index.html": skills().encode("utf-8"),
               DOCS / "review" / "index.html": review_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8"),
-              DOCS / "compare" / "index.html": compare_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8")}
+              DOCS / "compare" / "index.html": compare_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8"),
+              DOCS / "bench" / "index.html": bench_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8")}
     for name in ("index.html", "app.css", "app.js"):
         wanted[DOCS / "reports" / name] = (CONSOLE_ROOT / "examples/amplify/app" / name).read_bytes()
     for name in COPIED:
