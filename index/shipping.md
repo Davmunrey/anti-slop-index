@@ -6,13 +6,13 @@ Apps an agent calls finished before they are: routes that never check who is ask
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md), [`shipping.json`](../scorer/rules/shipping.json)
 
-18 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-13.
+18 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
 
 ## Worth knowing
 
 ### [addyosmani/agent-skills: shipping-and-launch](https://github.com/addyosmani/agent-skills/tree/HEAD/skills/shipping-and-launch)
 
-skill · evidence: tests · license: MIT · 123.5k stars
+skill · evidence: tests · license: MIT · 124.8k stars
 
 From a general engineering pack: a launch checklist, a staged rollout with thresholds for rolling back, and a rollback plan written before the deploy.
 
@@ -20,7 +20,7 @@ Our verdict: Written for teams with dashboards and feature flags, so heavy for a
 
 ### [microsoft/playwright](https://github.com/microsoft/playwright)
 
-tool · evidence: tests · license: Apache-2.0 · 102.4k stars
+tool · evidence: tests · license: Apache-2.0 · 102.5k stars
 
 Playwright runs keyboard tests in real browsers and checks which control has focus and how much of it lies inside the viewport.
 
@@ -28,7 +28,7 @@ Our verdict: Tab through a generated form and pair toBeFocused() with toBeInView
 
 ### [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill)
 
-skill · evidence: tests · license: MIT · 83.3k stars
+skill · evidence: tests · license: MIT · 87.6k stars
 
 A six-phase security audit skill: recon with a coverage ledger, isolated hunters, a fresh verifier that tries to disprove each lead, schema-checked findings and a report.
 
@@ -60,7 +60,7 @@ Our verdict: Covers the account flows vibe-coded apps miss: login and OTP attemp
 
 ### [trailofbits/skills: insecure-defaults](https://github.com/trailofbits/skills/tree/HEAD/plugins/insecure-defaults)
 
-skill · evidence: tests · license: CC-BY-SA-4.0 · 8.7k stars
+skill · evidence: tests · license: CC-BY-SA-4.0 · 8.8k stars
 
 A Trail of Bits audit plugin for fail-open defaults: fallback secrets, default credentials, auth or debug switches that default on, CORS *, weak crypto and permissive access.
 
@@ -76,7 +76,7 @@ Our verdict: Review the incomplete results as well as the violations. A gradient
 
 ### [anthropics/claude-code-security-review](https://github.com/anthropics/claude-code-security-review)
 
-github-action · evidence: tests · license: MIT · 7.3k stars
+github-action · evidence: tests · license: MIT · 7.4k stars
 
 Anthropic's GitHub Action and slash command that reviews a pull request diff for security issues with Claude, reporting only findings above 80% confidence.
 

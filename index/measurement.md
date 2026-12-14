@@ -6,7 +6,7 @@ Tools that count slop: over-represented phrases, scores, samplers and benchmarks
 
 [All areas](README.md)
 
-5 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-13.
+5 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
 
 ## Worth knowing
 
@@ -30,7 +30,7 @@ Our verdict: Try it when repeated calls give you the same story idea. The model 
 
 ### [microsoft/SkillOpt](https://github.com/microsoft/SkillOpt)
 
-tool · evidence: benchmark · license: MIT · 19.7k stars
+tool · evidence: benchmark · license: MIT · 19.9k stars
 
 Research code that tunes a skill file through scored runs and accepts an edit only when a held-out score improves.
 
@@ -48,7 +48,7 @@ Our verdict: Says nothing about AI text. Listed for its eval notes: 0.74 against
 
 ### [alchaincyf/darwin-skill](https://github.com/alchaincyf/darwin-skill)
 
-skill · zh · evidence: examples · license: MIT · 7.2k stars
+skill · zh · evidence: examples · license: MIT · 7.3k stars
 
 Chinese skill that keeps an edit to another skill only if blind-judged outputs improve against a bare-model baseline.
 

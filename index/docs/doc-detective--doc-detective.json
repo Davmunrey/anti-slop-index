@@ -3,8 +3,7 @@
   "domain": "docs",
   "kind": "tool",
   "tier": "notable",
-  "license": "AGPL-3.0-only",
-  "github_license": "AGPL-3.0",
+  "license": "AGPL-3.0",
   "languages": [
     "en"
   ],
@@ -14,8 +13,8 @@
   "added": "2026-12-13",
   "stats": {
     "stars": 140,
-    "pushed": "2026-12-12",
+    "pushed": "2026-12-14",
     "archived": false,
-    "checked": "2026-12-13"
+    "checked": "2026-12-14"
   }
 }

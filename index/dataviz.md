@@ -6,13 +6,13 @@ Charts left on library defaults or crowded with decoration, and diagrams that ar
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-dataviz`](../skills/anti-slop-dataviz/SKILL.md), [`dataviz.json`](../scorer/rules/dataviz.json)
 
-12 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-12.
+12 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
 
 ## Read first
 
 ### [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design)
 
-skill · evidence: tests · license: MIT · 80.5k stars
+skill · evidence: tests · license: MIT · 82.1k stars
 
 Diagram skill with hard budgets for nodes, arrows and accents, connector rules, and a script that verifies the geometry.
 
@@ -38,7 +38,7 @@ Our verdict: Aims straight at the identical-box diagram: bans rows of equal boxe
 
 ### [tt-a1i/archify](https://github.com/tt-a1i/archify)
 
-tool · evidence: tests · license: Apache-2.0 · 105.7k stars
+tool · evidence: tests · license: Apache-2.0 · 110.3k stars
 
 Skill and command line tool that turns a plan or a codebase into a diagram, with validation, source-evidence gates and a check in a real browser.
 
@@ -46,7 +46,7 @@ Our verdict: Strong validation. Its default look, dark with cyan and one monospa
 
 ### [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid)
 
-tool · evidence: tests · license: MIT · 91.4k stars
+tool · evidence: tests · license: MIT · 91.5k stars
 
 Mermaid turns text into diagrams and lets a flowchart carry a visible title and a separate description for assistive technology.
 
@@ -54,7 +54,7 @@ Our verdict: Use accTitle to name the decision and accDescr to explain where eac
 
 ### [anthropics/knowledge-work-plugins: data-visualization](https://github.com/anthropics/knowledge-work-plugins/tree/HEAD/data/skills/data-visualization)
 
-skill · license: Apache-2.0 · 37.7k stars
+skill · license: Apache-2.0 · 38.1k stars
 
 Anthropic's data-visualization skill in its data plugin: chart choice by relationship, design rules, an accessibility section and matplotlib, seaborn and Plotly code.
 
@@ -94,7 +94,7 @@ Our verdict: Keep the table action when you trim the toolbar for mobile so reade
 
 ### [Sleepy-Avacado/FigGenie-paper-diagram-skill: figgenie-paper-diagram](https://github.com/Sleepy-Avacado/FigGenie-paper-diagram-skill/tree/HEAD/skills/figgenie-paper-diagram)
 
-skill · evidence: examples · license: MIT · 521 stars
+skill · evidence: examples · license: MIT · 549 stars
 
 A skill for research-paper architecture and mechanism figures drawn as SVG in points, with numbers measured from published figures and a geometry and style linter.
 
@@ -104,7 +104,7 @@ Our verdict: Bans gradients, 3D, drop shadows, rainbow fills and a new shape per
 
 ### [larashero3-dotcom/lieflat-charts](https://github.com/larashero3-dotcom/lieflat-charts)
 
-skill · zh · evidence: tests · license: PolyForm-Noncommercial-1.0.0 · 7.1k stars
+skill · zh · evidence: tests · license: PolyForm-Noncommercial-1.0.0 · 7.2k stars
 
 Chinese chart skill with HTML template galleries and a validator that rejects random demo data and colours outside the palette.
 

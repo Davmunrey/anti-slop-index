@@ -6,13 +6,13 @@ Prompts and output styles that make an agent's replies short and direct.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md), [`chat-style.json`](../scorer/rules/chat-style.json)
 
-8 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-08.
+8 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
 
 ## Read first
 
 ### [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman)
 
-skill · evidence: benchmark · license: Apache-2.0 · 125.5k stars
+skill · evidence: benchmark · license: Apache-2.0 · 126.8k stars
 
 Terse-reply skill inside a larger token-saving toolset, with a list of the cases where full prose is required.
 
@@ -20,7 +20,7 @@ Our verdict: Good core rules and candid numbers: 3% less output than a plain req
 
 ### [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd)
 
-skill · evidence: evals · license: MIT · 65.3k stars
+skill · evidence: evals · license: MIT · 66.5k stars
 
 Ten rules for replies that lead with the answer, each with a bad and a good example, and a check to run before sending.
 
@@ -28,7 +28,7 @@ Our verdict: Clear, short and widely adopted. Its results file is honest: a blin
 
 ### [alexgreensh/attention-span](https://github.com/alexgreensh/attention-span)
 
-skill-pack · evidence: benchmark · license: AGPL-3.0 · 1.6k stars
+skill-pack · evidence: benchmark · license: AGPL-3.0 · 1.7k stars
 
 Three output styles and a summary skill, benchmarked on 12 coding tasks with hidden tests and no model as judge.
 
@@ -54,7 +54,7 @@ Our verdict: The best public evidence on phrasing a rule so a model obeys it: mo
 
 ### [JayPokale/Chisle](https://github.com/JayPokale/Chisle)
 
-skill · evidence: benchmark · license: MIT · 1.3k stars
+skill · evidence: benchmark · license: MIT · 1.4k stars
 
 A terse-reply skill that began as a merge of caveman and ponytail, writes in full for security warnings and irreversible steps, and leaves code, commits and PRs normal.
 
@@ -62,7 +62,7 @@ Our verdict: Publishes its losses: on Haiku billed output was 91% of bare (CI 78
 
 ### [NB-Corp/gpt-with-taste](https://github.com/NB-Corp/gpt-with-taste)
 
-prompt · evidence: examples · license: MIT · 1.1k stars
+prompt · evidence: examples · license: MIT · 1.2k stars
 
 Standing prompts and turn reminders for GPT coding agents, packaged for 12 tools.
 
@@ -72,7 +72,7 @@ Our verdict: Distinctive reply rules: disclose only what changes the reader's ne
 
 ### [openai/model_spec](https://github.com/openai/model_spec)
 
-policy · evidence: examples · license: CC0-1.0 · 847 stars
+policy · evidence: examples · license: CC0-1.0 · 851 stars
 
 OpenAI's published Model Spec, the behaviour rules for its models, with a section against sycophancy that keeps factual answers stable however a question is phrased.
 

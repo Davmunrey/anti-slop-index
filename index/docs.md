@@ -6,7 +6,7 @@ READMEs and guides that read as generated: a wall of badges, emoji on every head
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md)
 
-10 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-12.
+10 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
 
 ## Read first
 
@@ -22,7 +22,7 @@ Our verdict: The root source for docs built around the reader's task. It warns a
 
 ### [anthropics/skills: doc-coauthoring](https://github.com/anthropics/skills/tree/HEAD/skills/doc-coauthoring)
 
-skill · license: none · 205.8k stars
+skill · license: none · 208.1k stars
 
 Anthropic's skill for co-writing specs, proposals and decision docs in three stages: gather context, draft section by section, then test with a fresh reader.
 
@@ -62,7 +62,7 @@ Our verdict: Useful hard rules: a one-line description under 120 characters and 
 
 ### [lycheeverse/lychee](https://github.com/lycheeverse/lychee)
 
-tool · evidence: tests · license: Apache-2.0 OR MIT · 4.2k stars
+tool · evidence: tests · license: Apache-2.0 · 4.2k stars
 
 Lychee checks links in Markdown and HTML and can verify that the section a link points to still exists.
 

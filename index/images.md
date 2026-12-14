@@ -6,7 +6,7 @@ Generated images with the familiar sheen, and field guides for spotting them.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-images`](../skills/anti-slop-images/SKILL.md), [`images.json`](../scorer/rules/images.json)
 
-3 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-08.
+3 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
 
 ## Worth knowing
 
@@ -20,7 +20,7 @@ Our verdict: Strong on concrete bans and on checking the image at thumbnail size
 
 ### [alexgreensh/anidoodle](https://github.com/alexgreensh/anidoodle)
 
-skill · evidence: tests · license: Apache-2.0 · 3.0k stars
+skill · evidence: tests · license: Apache-2.0 · 3.2k stars
 
 Skill for code-drawn illustration and animation in 32 styles, with a craft bar that lists the tells of mechanical shape-assembly and what passes instead.
 

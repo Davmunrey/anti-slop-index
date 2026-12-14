@@ -215,9 +215,9 @@ The scorer needs Python 3.9 or newer and nothing else. It sees surface patterns 
 | [Video and motion](index/video.md) | 9 | [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) | [`anti-slop-video`](skills/anti-slop-video/SKILL.md) · [`video.json`](scorer/rules/video.json) |
 | [Agent reply style](index/chat-style.md) | 8 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | [`anti-slop-chat-style`](skills/anti-slop-chat-style/SKILL.md) · [`chat-style.json`](scorer/rules/chat-style.json) |
 | [Measurement](index/measurement.md) | 5 | [NVIDIA/SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) | none yet |
-| [Defences](index/defences.md) | 13 | [llvm/llvm-project: AIToolPolicy.md](https://github.com/llvm/llvm-project/tree/HEAD/llvm/docs/AIToolPolicy.md) | none yet |
+| [Defences](index/defences.md) | 14 | [llvm/llvm-project: AIToolPolicy.md](https://github.com/llvm/llvm-project/tree/HEAD/llvm/docs/AIToolPolicy.md) | none yet |
 
-211 entries in 13 areas. Each repository had at least 500 GitHub stars at its last check. Latest check on 2026-12-13. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
+212 entries in 13 areas. Each repository had at least 500 GitHub stars at its last check. Latest check on 2026-12-14. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
 
 <!-- index:end -->
 
