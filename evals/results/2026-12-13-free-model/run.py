@@ -206,14 +206,8 @@ def requests(folder, row, mode, context=CONTEXT, size=BATCH):
         yield first, [{"id": 1, "file": row["path"], "source": source, "first_line": first}]
 
 
-# An experimental prompt that trades precision for recall. Measure it before it reaches a product.
-RECALL = advise._FINDINGS.replace(
-    "If you are not confident, leave it out. An empty list is a good answer.",
-    "Check each change against common defects: an off-by-one or boundary error; a null, undefined or empty value; "
-    "a removed or weakened guard; the wrong variable, field, operator or unit; a missing case in a branch or "
-    "lookup; state that is not reset or is shared; an ordering or timing problem; a result that no longer matches "
-    "the code around it or its callers. Report the most likely defect in each item when you find one. "
-    "Leave out style and guesses you cannot tie to a line.")
+# The recall prompt now lives in the product, where the free model review uses it.
+RECALL = advise._FINDINGS_RECALL
 
 
 def _vote(samples, minimum):

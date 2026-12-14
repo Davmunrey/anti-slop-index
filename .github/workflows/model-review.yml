@@ -16,7 +16,7 @@ on:
       model:
         description: Ollama model tag
         required: true
-        default: qwen3:8b
+        default: qwen3:14b
         type: string
 
 permissions: {}
@@ -65,7 +65,7 @@ jobs:
           rm ollama.tar.zst
       - name: Serve the model on the loopback interface
         env:
-          MODEL: ${{ inputs.model || 'qwen3:8b' }}
+          MODEL: ${{ inputs.model || 'qwen3:14b' }}
         run: |
           set -euo pipefail
           python3 -I -c 'import os, re, sys; sys.exit(not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}(:[a-z0-9._-]{1,63})?", os.environ["MODEL"]))'
@@ -77,8 +77,12 @@ jobs:
         id: review
         env:
           GH_TOKEN: ${{ github.token }}
-          MODEL: ${{ inputs.model || 'qwen3:8b' }}
+          MODEL: ${{ inputs.model || 'qwen3:14b' }}
           PR_NUMBER: ${{ github.event.issue.number || inputs.pull_number }}
+          # The best free setup measured on 59 historical fixes: three samples of the recall prompt.
+          MODEL_PROMPT: recall
+          MODEL_SAMPLES: '3'
+          MODEL_TEMPERATURE: '0.7'
         run: python3 -m scorer.pr_model scan
 
   comment:

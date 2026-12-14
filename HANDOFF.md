@@ -17,9 +17,15 @@ Work in this order.
 
 Targets for the next 90 days, with a free open-weight model: 50% holdout recall at 65% strict precision, with at most five comments on a pull request and zero cost for each review.
 
-The first task is to start the [Free model benchmark](.github/workflows/free-model-bench.yml) from the Actions tab once it is on the default branch. It scores the scanner and `qwen3:8b` on the 59 development pairs at no cost and writes both tables to the job summary. Record the result in [the study](evals/results/2026-12-13-free-model/), with the model digest and both tolerances. That gives the baseline that every later change must beat. Read the matched claims as well: the benchmark checks locations, not explanations. The Day.js task further down remains, as development data.
+Where it stands on 14 December 2026: on the 59 development pull requests that undo a real fix, `qwen3:14b` on a free runner, asked three times with the recall prompt and keeping findings on changed lines only, named the right cause for 38 (27 under strict labels), with 38 of 87 findings correct. The scanner found 3. Read [the study](evals/results/2026-12-13-free-model/#the-best-free-setup-so-far) before quoting any of it. The [free model review](examples/pr-review/model-review.md) uses that setup by default. A 16B model that looked best on 11 Day.js fixes scored 7 of 59, so decide on all cases, never on a small sample. A `qwen3:8b` judge agreed with hand labels on 7 of 12 claims, so hand labels remain the reference.
 
-An independent local run of the scanner on the 59 whole files found 3 defects with 1.1% strict precision. Of its 262 findings, 199 were `react(no-this-in-sfc)` on files that are not React components. Confirm this in the workflow run. If it holds, scope that rule to React files with a regression test and a control, and report the change in precision with `slop-code bench`.
+Next tasks, in order:
+
+1. Freeze a holdout of at least 50 fresh fixes with a regression test, from projects not in `evals/results`, committed after the models' training cutoff where possible. Commit the manifest and its digest first, then run the [benchmark](.github/workflows/free-model-bench.yml) with the default setup and label every matched claim by hand. This is the number to quote.
+2. Add cases that do not undo a fix: find the pull request that introduced each defect and review that change. Undoing a fix shows the removed guard, which may be easier.
+3. Raise precision toward 60%. Measure keeping lines that two of three samples report, a stronger open model as judge, and deterministic filters from the traces. Report recall and precision together.
+4. The scanner's `react(no-this-in-sfc)` warnings on non-React files are scoped in pull request 247. Its `S603` on `scorer/verify_js.py` predates that change and needs the owner's decision, since the scanner ignores `noqa`.
+
 
 ## Check what changed
 

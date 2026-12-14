@@ -60,6 +60,35 @@ class Scan(unittest.TestCase):
         self.assertEqual(bodies[0]["reasoning_effort"], "none")
         self.assertFalse(report["truncated"])
 
+    def test_samples_add_findings_once_and_survive_a_failed_sample(self):
+        other_patch = PATCH + "@@ -9,2 +9,2 @@\n def first(items):\n-    return items[0]\n+    return items[1]\n"
+        files = [{"filename": "src/last.py", "status": "modified", "patch": other_patch}]
+        second = dict(FINDING, id=2, line=10, evidence="return items[1]", claim="Skips the first item.")
+        answers = [json.dumps({"findings": [FINDING]}), "not json", json.dumps({"findings": [FINDING, second]})]
+        bodies = []
+
+        def request(url, body, key, protocol):
+            bodies.append(json.loads(body))
+            return answers.pop(0)
+
+        report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=request, samples=3, prompt="recall",
+                               temperature=0.7)
+        self.assertEqual([(f["line"], f["claim"]) for f in report["findings"]],
+                         [(2, FINDING["claim"]), (10, "Skips the first item.")])
+        self.assertIsNone(report["error"])
+        self.assertEqual((len(bodies), bodies[0]["temperature"]), (3, 0.7))
+        self.assertIn("off-by-one", bodies[0]["messages"][0]["content"])
+        self.assertIn("3 samples", pr_model.render(report, "o/r"))
+
+    def test_every_sample_failing_reports_an_error(self):
+        report = pr_model.scan(getter(), 7, "ollama", "m", request=lambda *a: "bad", samples=2)
+        self.assertEqual(report["findings"], [])
+        self.assertIn("findings list", report["error"])
+        with self.assertRaisesRegex(ValueError, "1 to 5 samples"):
+            pr_model.scan(getter(), 7, "ollama", "m", samples=0)
+        with self.assertRaisesRegex(ValueError, "precise or recall"):
+            pr_model.scan(getter(), 7, "ollama", "m", prompt="loud")
+
     def test_findings_on_unchanged_lines_are_counted_but_not_posted(self):
         context = dict(FINDING, line=1, evidence="def last(items):", claim="The name hides a builtin.")
 
@@ -159,7 +188,7 @@ class Main(unittest.TestCase):
                 mock.patch("scorer.pr_bot.request", getter()), \
                 mock.patch("scorer.ai_transport.request", return_value=answer):
             pr_model.main("scan")
-        line = (self.dir / "out").read_text().strip()
+        line = (self.dir / "out").read_text().strip().splitlines()[-1]
         review = json.loads(line.removeprefix("review="))
         self.assertEqual(review["sha"], SHA)
         self.assertIn("src/last.py:2", (self.dir / "summary").read_text())
@@ -167,6 +196,14 @@ class Main(unittest.TestCase):
                 mock.patch("scorer.pr_bot.publish") as publish:
             pr_model.main("publish")
         publish.assert_called_once_with(7, SHA, review["body"], marker=pr_model.MARKER)
+        self.assertIn("3 samples", review["body"])
+        env = dict(self.env, MODEL_SAMPLES="1", MODEL_PROMPT="precise", MODEL_TEMPERATURE="")
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch("scorer.pr_bot.request", getter()), \
+                mock.patch("scorer.ai_transport.request", return_value=answer) as send:
+            pr_model.main("scan")
+        body = json.loads(send.call_args.args[1])
+        self.assertNotIn("temperature", body)
+        self.assertNotIn("off-by-one", body["messages"][0]["content"])
 
     def test_invalid_mode_or_number(self):
         with mock.patch.dict(os.environ, dict(self.env, PR_NUMBER="0"), clear=True), self.assertRaises(ValueError):

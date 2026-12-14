@@ -45,11 +45,14 @@ def items_from(files):
     return items, omitted
 
 
-def scan(get, number, provider, model, request=None):
+def scan(get, number, provider, model, request=None, samples=1, prompt="precise", temperature=None):
+    """Ask the model `samples` times and keep each grounded line once, so samples can add what others missed."""
     pr = get(f"pulls/{number}")
     sha = pr["head"]["sha"]
     if not isinstance(sha, str) or not re.fullmatch("[0-9a-f]{40}", sha):
         raise ValueError("Invalid head revision.")
+    if not 1 <= samples <= 5 or prompt not in ("precise", "recall"):
+        raise ValueError("Use 1 to 5 samples and the precise or recall prompt.")
     files = get(f"pulls/{number}/files?per_page={MAX_FILES}")
     if not isinstance(files, list):
         raise ValueError("Invalid pull request file list.")
@@ -58,26 +61,39 @@ def scan(get, number, provider, model, request=None):
     items, omitted = items_from(files)
     report = {"sha": sha, "model": model, "items": len(items), "omitted": omitted,
               "truncated": pr.get("changed_files", 0) > len(files), "findings": [], "rejected": 0, "outside": 0,
-              "error": None}
+              "samples": samples, "error": None}
     if not items:
         return report
     route = ai_providers.resolve(provider, model)
-    system = advise._FINDINGS + " Write the values in English. Keep the JSON field names unchanged."
+    text = advise._FINDINGS_RECALL if prompt == "recall" else advise._FINDINGS
+    system = text + " Write the values in English. Keep the JSON field names unchanged."
     data = ai_providers.payload(route, model, system, advise._json({"items": items}), 4096)
     if provider in _LOCAL:
         # Small local models follow a JSON schema more reliably, and answer faster without a long chain of thought.
         data.update(response_format={"type": "json_object"}, reasoning_effort="none")
-    try:
-        send = request or ai_transport.request  # Look it up at call time, so tests can replace it.
-        answer = send(route.url, advise._json(data).encode(), "", route.protocol)
-        kept, rejected = advise._findings(answer, items, "")
-    except ValueError as error:
-        report["error"] = str(error)
+    if temperature is not None:
+        data["temperature"] = temperature
+    send = request or ai_transport.request  # Look it up at call time, so tests can replace it.
+    kept, seen, rejected, errors = [], set(), 0, []
+    for _ in range(samples):
+        try:
+            answer = send(route.url, advise._json(data).encode(), "", route.protocol)
+            found, dropped = advise._findings(answer, items, "")
+        except ValueError as error:
+            errors.append(str(error))
+            continue
+        rejected += len(dropped)
+        for finding in found:
+            if (finding["file"], finding["line"]) not in seen:
+                seen.add((finding["file"], finding["line"]))
+                kept.append(finding)
+    if len(errors) == samples:
+        report["error"] = errors[0]
         return report
     # Comment only where the pull request changes code. On 59 historical fixes, none of the 18 findings on
     # unchanged context lines named a known defect, and dropping them raised precision from 31% to 40%.
     changed = [f for f in kept if f.get("changed")]
-    report.update(findings=changed, rejected=len(rejected), outside=len(kept) - len(changed))
+    report.update(findings=changed, rejected=rejected, outside=len(kept) - len(changed))
     return report
 
 
@@ -98,7 +114,9 @@ def _code(text):
 
 def render(report, repo, limit=MAX_BODY):
     lines = [MARKER, "### Anti-Slop model review (experimental)", ""]
-    lines.append(f'`{report["sha"][:12]}` · model {_code(report["model"])} on this runner · '
+    samples = report.get("samples", 1)
+    lines.append(f'`{report["sha"][:12]}` · model {_code(report["model"])} on this runner'
+                 + (f' · {samples} samples' if samples > 1 else "") + ' · '
                  f'{len(report["findings"])} findings · {report["rejected"]} dropped because their quote is not in the change'
                  + (f' · {report["outside"]} on unchanged lines not shown' if report.get("outside") else ""))
     if report["error"]:
@@ -132,7 +150,11 @@ def main(mode):
     if number < 1:
         raise ValueError("Invalid pull request number.")
     if mode == "scan":
-        report = scan(pr_bot.request, number, os.environ.get("MODEL_PROVIDER", "ollama"), os.environ["MODEL"])
+        # Defaults follow the best free setup measured on 59 historical fixes: three samples of the recall prompt.
+        temperature = os.environ.get("MODEL_TEMPERATURE", "0.7")
+        report = scan(pr_bot.request, number, os.environ.get("MODEL_PROVIDER", "ollama"), os.environ["MODEL"],
+                      samples=int(os.environ.get("MODEL_SAMPLES", "3")), prompt=os.environ.get("MODEL_PROMPT", "recall"),
+                      temperature=float(temperature) if temperature else None)
         body = render(report, os.environ["GITHUB_REPOSITORY"])
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
             print(render(report, os.environ["GITHUB_REPOSITORY"], limit=None), file=summary)

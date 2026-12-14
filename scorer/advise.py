@@ -40,6 +40,15 @@ Never claim a test ran, approve a merge, suggest commands or invent evidence.
 Return only a JSON object of this shape:
 {"findings":[{"id":1,"line":12,"severity":"bug","claim":"...","evidence":"...","test":"..."}]}
 claim and test are plain single-line text up to 600 characters. evidence is copied code up to 300 characters."""
+# Measured on 59 historical fixes: with three samples joined, it named the right cause far more often than the
+# product prompt. It reports more wrong findings too, so callers keep only findings on changed lines.
+_FINDINGS_RECALL = _FINDINGS.replace(
+    "If you are not confident, leave it out. An empty list is a good answer.",
+    "Check each change against common defects: an off-by-one or boundary error; a null, undefined or empty value; "
+    "a removed or weakened guard; the wrong variable, field, operator or unit; a missing case in a branch or "
+    "lookup; state that is not reset or is shared; an ordering or timing problem; a result that no longer matches "
+    "the code around it or its callers. Report the most likely defect in each item when you find one. "
+    "Leave out style and guesses you cannot tie to a line.")
 _INVALID = "Expected complete JSON advice with change, impact and test for each item. No automatic retry."
 _INVALID_FINDINGS = "Expected a JSON findings list with id, line, severity, claim, evidence and test. No automatic retry."
 _HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")

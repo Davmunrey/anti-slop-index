@@ -2,16 +2,16 @@
 
 This review is experimental. An open-weight model runs on the GitHub runner, so it costs nothing on a public repository and needs no key. Each finding it posts quotes code that exists in the change at the linked line. A quote shows the code is there. It does not show the defect is real.
 
-Read [what the model scores on known defects](../../evals/results/2026-12-13-free-model/) before you rely on it. On 11 development cases it named the right cause for 3, with 3 of its 8 findings correct. That sample is small and the cases were read while the tool was built.
+Read [what the model scores on known defects](../../evals/results/2026-12-13-free-model/) before you rely on it. With the default setup, `qwen3:14b` asked three times with a prompt that lists common defect types, it named the right cause for 38 of 59 historical regressions, and 38 of its 87 findings were correct. Each case undoes a real fix, which can be easier to spot than a defect written from scratch. The cases were read while the setup was chosen.
 
 ## Run it on a pull request
 
 The [Free model review](../../.github/workflows/model-review.yml) workflow runs in this repository in two ways.
 
 - Post `/anti-slop model` as a standalone comment on an open pull request. The author of the pull request or a collaborator can do this.
-- Start the workflow from the Actions tab with the pull request number and an Ollama model tag. The default is `qwen3:8b`.
+- Start the workflow from the Actions tab with the pull request number and an Ollama model tag. The default is `qwen3:14b`.
 
-The scan job reads the pull request through the API with a read-only token and never checks out its code. It installs a pinned Ollama release after a SHA-256 check and sends at most 16 hunks, or 32 KiB, to the model on the loopback interface. It skips removed files, binary files and any patch that looks like it holds a credential. A separate job, with permission to comment and no model, writes or updates one comment.
+The scan job reads the pull request through the API with a read-only token and never checks out its code. It installs a pinned Ollama release after a SHA-256 check and sends at most 16 hunks, or 32 KiB, to the model on the loopback interface, three times. A line reported in any of the three answers is kept once. A review takes several minutes on a free runner. It skips removed files, binary files and any patch that looks like it holds a credential. A separate job, with permission to comment and no model, writes or updates one comment.
 
 ## Read the comment
 
