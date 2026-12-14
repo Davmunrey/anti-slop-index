@@ -6,9 +6,10 @@ Read [what the model scores on known defects](../../evals/results/2026-12-13-fre
 
 ## Run it on a pull request
 
-The [Free model review](../../.github/workflows/model-review.yml) workflow runs in this repository in two ways.
+The [Free model review](../../.github/workflows/model-review.yml) workflow runs in this repository in three ways.
 
-- Post `/anti-slop model` as a standalone comment on an open pull request. The author of the pull request or a collaborator can do this.
+- It starts by itself when a pull request from this repository is opened or marked ready for review, and again on each push. Drafts do not start it, and a new push stops the review of the previous commit.
+- Post `/anti-slop model` as a standalone comment on an open pull request. The author of the pull request or a collaborator can do this, also for a pull request from a fork.
 - Start the workflow from the Actions tab with the pull request number and an Ollama model tag. The default is `qwen3:14b`.
 
 The scan job reads the pull request through the API with a read-only token and never checks out its code. It installs a pinned Ollama release after a SHA-256 check and sends at most 16 hunks, or 32 KiB, to the model on the loopback interface, three times. Each answer keeps only findings on changed lines, and a line reported in any of the three answers is kept once. A review takes several minutes on a free runner. It skips removed files, binary files and any patch that looks like it holds a credential. A separate job, with permission to comment and no model, writes or updates one comment.

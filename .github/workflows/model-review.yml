@@ -4,7 +4,11 @@ name: Free model review
 # The model runs on this runner, so no secret or paid service is involved. Each posted finding
 # quotes code that exists in the change. The scan reads the pull request through the API as data
 # and runs the code already merged on the default branch, never the pull request's code.
+# It starts by itself when a pull request from this repository is ready for review, and on each later push.
+# Drafts do not start it. Anyone can still ask with /anti-slop model, which also covers forks.
 on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
   issue_comment:
     types: [created]
   workflow_dispatch:
@@ -29,6 +33,8 @@ jobs:
   scan:
     if: >-
       github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') ||
       (github.event.issue.pull_request && github.event.issue.state == 'open' &&
       github.event.comment.body == '/anti-slop model' &&
       (github.event.comment.user.login == github.event.issue.user.login ||
@@ -40,7 +46,7 @@ jobs:
     timeout-minutes: 90
     # One model run per pull request. A new request replaces a running one, so repeats cannot queue up.
     concurrency:
-      group: anti-slop-model-scan-${{ github.repository }}-${{ github.event.issue.number || inputs.pull_number }}
+      group: anti-slop-model-scan-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number || inputs.pull_number }}
       cancel-in-progress: true
     permissions:
       contents: read
@@ -50,6 +56,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # A pull request event would check out the pull request. Always run the reviewed default branch.
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
           sparse-checkout: scorer
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -85,7 +93,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MODEL: ${{ inputs.model || vars.ANTI_SLOP_MODEL || 'qwen3:14b' }}
-          PR_NUMBER: ${{ github.event.issue.number || inputs.pull_number }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pull_number }}
           # The best free setup measured on 59 historical fixes: three samples of the recall prompt.
           MODEL_PROMPT: recall
           MODEL_SAMPLES: '3'
@@ -100,16 +108,18 @@ jobs:
       contents: read
       pull-requests: write
     concurrency:
-      group: anti-slop-model-${{ github.repository }}-${{ github.event.issue.number || inputs.pull_number }}
+      group: anti-slop-model-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number || inputs.pull_number }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # A pull request event would check out the pull request. Always run the reviewed default branch.
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
           sparse-checkout: scorer
       - name: Create or update the model comment for the reviewed commit
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.issue.number || inputs.pull_number }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pull_number }}
           REVIEW: ${{ needs.scan.outputs.review }}
         run: python3 -m scorer.pr_model publish
