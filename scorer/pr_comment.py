@@ -28,6 +28,7 @@ SECTIONS = {
     "changed": "On changed lines",
     "context": "Elsewhere in the file",
     "unknown": "Diff unavailable or incomplete",
+    "preexisting": "Found before this pull request · does not block",
 }
 REFERENCE = re.compile(
     r"https://(?:docs\.astral\.sh/ruff/rules/[a-z0-9-]+/|"
@@ -35,11 +36,18 @@ REFERENCE = re.compile(
 )
 
 
+def _blocks(item):
+    """Block on an incomplete file and on every finding that the base check did not prove older."""
+    new = any(_scope(issue) != "preexisting" for issue in item["findings"])
+    if item["status"] == "findings":
+        return new or not item["findings"]
+    return new or item["status"] not in ("passed", "removed")
+
+
 def needs_review(report):
-    """Block the automated check on findings, missing results or incomplete checks."""
-    return bool(report.get("context", {}).get("error") or report["unscanned"] or not report["files"] or any(
-        item["status"] not in ("passed", "removed") or item["findings"] for item in report["files"]
-    ))
+    """Block the automated check on new findings, missing results or incomplete checks."""
+    return bool(report.get("context", {}).get("error") or report["unscanned"] or not report["files"]
+                or any(map(_blocks, report["files"])))
 
 
 def _count(n, noun):
@@ -105,6 +113,7 @@ def _why_result(report):
     files = report["files"]
     reasons = []
     scopes = Counter(_scope(issue) for item in files for issue in item["findings"])
+    old = scopes.pop("preexisting", 0)
     if scopes:
         counts = []
         changed, other = scopes["changed"], scopes["context"]
@@ -116,6 +125,11 @@ def _why_result(report):
         if unknown:
             counts.append(f"the diff could not place {unknown}")
         reasons.append("Findings require review (" + ", ".join(counts) + ").")
+    if old:
+        noun, verb, pronoun = ("finding on an unchanged line", "was", "it") if old == 1 else (
+            "findings on unchanged lines", "were", "them")
+        reasons.append(f"{old} {noun} {verb} already in the base version, "
+                       f"so the automated check leaves {pronoun} out.")
     if needs_review(report) and (not scopes or report["unscanned"] or report.get("context", {}).get("error")
                                  or any(item["status"] == "incomplete" for item in files)):
         reasons.append("Required evidence is missing. Complete the scan before relying on it.")
@@ -321,6 +335,9 @@ def _inventory(files, budget):
 
 def _scope(issue):
     location = issue.get("scope")
+    # Only an unchanged line can carry a finding from the base. Ignore the mark elsewhere.
+    if location == "context" and issue.get("preexisting") is True:
+        return "preexisting"
     return location if location in ("changed", "context") else "unknown"
 
 
@@ -380,7 +397,7 @@ def _answer(report, question, base):
     context = report.get("context", {})
     if question == "explain":
         yield "#### What should I address first?"
-        first = next(_prioritized(files), None)
+        first = next((row for row in _prioritized(files) if row[0] != SECTIONS["preexisting"]), None)
         if first:
             scope, name, issue = first
             location = _location(base, name, issue["line"], issue["column"])
@@ -435,6 +452,9 @@ def render(report, number, repository="Davmunrey/anti-slop-index", *, question=N
     if any(type(n) is not int or not 0 <= n < 10**12 for n in (skipped, removed)):
         raise ValueError("Invalid file count.")
     counts = [f"{_count(checked, 'file')} checked", _count(total, "finding")]
+    old = sum(_scope(issue) == "preexisting" for f in files for issue in f["findings"])
+    if old:
+        counts.append(f"{old} found before this PR")
     if suggestions:
         counts.append(_count(suggestions, "suggestion"))
     for n, label in ((len(incomplete), "incomplete"), (skipped, "skipped"), (removed, "removed")):
