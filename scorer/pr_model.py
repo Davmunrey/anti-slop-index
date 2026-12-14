@@ -1,0 +1,132 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""Ask a model on this runner for defects in a pull request, and keep only findings that quote the change.
+
+The scan step reads the pull request through the GitHub API as data and sends its patches to a
+model server on the loopback interface. No secret and no paid service is involved. The separate
+publish step writes one comment and never runs a model.
+"""
+import json
+import os
+import re
+import sys
+from urllib.parse import quote
+
+from . import advise, ai_inputs, ai_providers, ai_transport, pr_bot
+
+MARKER = "<!-- anti-slop-model:v1 -->"
+MAX_ITEMS = 16
+MAX_BYTES = 32 * 1024
+MAX_FILES = 100
+_LOCAL = {"ollama", "llamacpp", "vllm", "lmstudio", "sglang"}
+_STUDY = "https://github.com/Davmunrey/anti-slop-index/tree/main/evals/results/2026-12-13-free-model"
+
+
+def items_from(files):
+    """Turn API file entries into reviewable hunks, within the limits a small model can read."""
+    items, omitted, size = [], 0, 0
+    for entry in files:
+        name, patch = entry.get("filename"), entry.get("patch")
+        if (entry.get("status") == "removed" or not isinstance(name, str) or not isinstance(patch, str)
+                or not name.isprintable() or ai_inputs.sensitive(name) or ai_inputs.sensitive(patch)):
+            omitted += 1  # Removed, binary, oversized, or possibly holding a credential.
+            continue
+        for hunk in re.split(r"(?m)(?=^@@ -)", patch):
+            if not hunk.startswith("@@ -"):
+                continue
+            if len(items) >= MAX_ITEMS or size + len(hunk.encode()) > MAX_BYTES:
+                omitted += 1
+                continue
+            items.append({"id": len(items) + 1, "file": name, "patch": hunk})
+            size += len(hunk.encode())
+    return items, omitted
+
+
+def scan(get, number, provider, model, request=None):
+    pr = get(f"pulls/{number}")
+    sha = pr["head"]["sha"]
+    if not isinstance(sha, str) or not re.fullmatch("[0-9a-f]{40}", sha):
+        raise ValueError("Invalid head revision.")
+    files = get(f"pulls/{number}/files?per_page={MAX_FILES}")
+    if not isinstance(files, list):
+        raise ValueError("Invalid pull request file list.")
+    items, omitted = items_from(files)
+    report = {"sha": sha, "model": model, "items": len(items), "omitted": omitted,
+              "truncated": pr.get("changed_files", 0) > len(files), "findings": [], "rejected": 0, "error": None}
+    if not items:
+        return report
+    route = ai_providers.resolve(provider, model)
+    system = advise._FINDINGS + " Write the values in English. Keep the JSON field names unchanged."
+    data = ai_providers.payload(route, model, system, advise._json({"items": items}), 4096)
+    if provider in _LOCAL:
+        # Small local models follow a JSON schema more reliably, and answer faster without a long chain of thought.
+        data.update(response_format={"type": "json_object"}, reasoning_effort="none")
+    try:
+        send = request or ai_transport.request  # Look it up at call time, so tests can replace it.
+        answer = send(route.url, advise._json(data).encode(), "", route.protocol)
+        kept, rejected = advise._findings(answer, items, "")
+    except ValueError as error:
+        report["error"] = str(error)
+        return report
+    report.update(findings=kept, rejected=len(rejected))
+    return report
+
+
+def _plain(text):
+    # Model text is untrusted. Stop markup, mentions and issue references from acting on GitHub.
+    text = re.sub(r"[`*_<>\[\]|\\]", lambda m: "\\" + m.group(0), " ".join(text.split()))
+    return text.replace("@", "@\u200b").replace("#", "#\u200b")
+
+
+def _code(text):
+    text = " ".join(text.split())
+    fence = "`" * (max((len(run) for run in re.findall(r"`+", text)), default=0) + 1)
+    return f"{fence} {text} {fence}"
+
+
+def render(report, repo):
+    lines = [MARKER, "### Anti-Slop model review (experimental)", ""]
+    lines.append(f'`{report["sha"][:12]}` · model {_code(report["model"])} on this runner · '
+                 f'{len(report["findings"])} findings · {report["rejected"]} dropped because their quote is not in the change')
+    if report["error"]:
+        lines += ["", "The model gave no usable answer. Nothing was posted as a finding. Rerun the job to try again."]
+    elif not report["items"]:
+        lines += ["", "No reviewable change. Removed, binary and very large files are skipped."]
+    elif not report["findings"]:
+        lines += ["", "No grounded findings in the reviewed hunks."]
+    for n, finding in enumerate(report["findings"], 1):
+        link = f'https://github.com/{repo}/blob/{report["sha"]}/{quote(finding["file"])}#L{finding["line"]}'
+        lines += ["", (f'{n}. [{_code(finding["file"] + ":" + str(finding["line"]))}]({link}) · '
+                       f'{finding["severity"]} · {_plain(finding["claim"])}'),
+                  f'   Quote {_code(finding["evidence"])}',
+                  f'   Check · {_plain(finding["test"])}']
+    if report["omitted"] or report["truncated"]:
+        lines += ["", f'{report["omitted"]} hunks or files were not sent to the model. '
+                      + ("The pull request has more files than were read. " if report["truncated"] else "")
+                      + "Review them by hand."]
+    lines += ["", ("Each finding quotes code found at the linked line. A quote shows the code exists, not that the "
+                   f"defect is real. Reproduce it with the check before you act. [How well this model scores]({_STUDY})."),
+              "", "— `github-actions[bot]`"]
+    return "\n".join(lines)
+
+
+def main(mode):
+    number = int(os.environ["PR_NUMBER"])
+    if number < 1:
+        raise ValueError("Invalid pull request number.")
+    if mode == "scan":
+        report = scan(pr_bot.request, number, os.environ.get("MODEL_PROVIDER", "ollama"), os.environ["MODEL"])
+        body = render(report, os.environ["GITHUB_REPOSITORY"])
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+            print(body, file=summary)
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+            print("review=" + json.dumps({"sha": report["sha"], "body": body}), file=stream)
+    elif mode == "publish":
+        data = json.loads(os.environ["REVIEW"])
+        pr_bot.publish(number, data["sha"], data["body"], marker=MARKER)
+    else:
+        raise ValueError("Choose scan or publish.")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

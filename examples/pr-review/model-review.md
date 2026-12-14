@@ -1,0 +1,28 @@
+# Ask a free model to review a pull request
+
+This review is experimental. An open-weight model runs on the GitHub runner, so it costs nothing on a public repository and needs no key. Each finding it posts quotes code that exists in the change at the linked line. A quote shows the code is there. It does not show the defect is real.
+
+Read [what the model scores on known defects](../../evals/results/2026-12-13-free-model/) before you rely on it. On the development cases it is far below commercial reviewers.
+
+## Run it on a pull request
+
+The [Free model review](../../.github/workflows/model-review.yml) workflow runs in this repository in two ways.
+
+- Post `/anti-slop model` as a standalone comment on an open pull request. The author of the pull request or a collaborator can do this.
+- Start the workflow from the Actions tab with the pull request number and an Ollama model tag. The default is `qwen3:8b`.
+
+The scan job reads the pull request through the API with a read-only token and never checks out its code. It installs a pinned Ollama release after a SHA-256 check and sends at most 16 hunks, or 32 KiB, to the model on the loopback interface. It skips removed files, binary files and any patch that looks like it holds a credential. A separate job, with permission to comment and no model, writes or updates one comment.
+
+## Read the comment
+
+Each finding gives the file and line, a severity, the claim, the quoted code and one check to try. The comment also counts the findings dropped because their quote does not occur in the change, and the hunks the model never saw. Text from the model cannot mention people or link issues in the comment.
+
+The review does not block a merge. The [static review](README.md) still decides the check result.
+
+## Run the same review locally
+
+```sh
+slop-code advise --provider ollama --model qwen3:8b --findings --base main --head HEAD --json
+```
+
+Repeat the command with `--send` and the preview ID it prints. See [the models guide](models.md#ask-for-defects-with-quoted-code) for other providers and limits.

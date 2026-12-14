@@ -74,7 +74,7 @@ slop-code advise --provider ollama --model "$LOCAL_MODEL" --findings --case orde
   --send PREVIEW_ID > model.json
 ```
 
-A quote proves that the code exists. It does not prove the defect. Reproduce each finding with its test before you act on it.
+A quote proves that the code exists. It does not prove the defect. Reproduce each finding with its test before you act on it. To run this review on every pull request at no cost, see [the free model review](model-review.md).
 
 ## Score a reviewer on known defects
 
