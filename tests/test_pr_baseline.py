@@ -102,7 +102,7 @@ class BaseFindings(unittest.TestCase):
         self.assertEqual(self.routes.count(f"git/trees/{BASE}?recursive=1"), 1)
         self.assertNotIn("subprocess.run", json.dumps(report))
         comment = pr_comment.render(report, 7)
-        self.assertIn("#### Found before this pull request · does not block", comment)
+        self.assertIn("<summary>Found before this pull request · does not block · 1 finding</summary>", comment)
         self.assertIn("1 finding · 1 found before this PR", comment)
         self.assertIn("1 finding on an unchanged line was already in the base version, "
                       "so the automated check leaves it out.", comment)
@@ -126,7 +126,7 @@ class BaseFindings(unittest.TestCase):
         comment = pr_comment.render(report, 7)
         self.assertIn("Automated check blocked", comment)
         offsets = [comment.index(text) for text in ("#### Elsewhere in the file", "app.py:5:1",
-                                                    "#### Found before this pull request", "app.py:6:1")]
+                                                    "<summary>Found before this pull request", "app.py:6:1")]
         self.assertEqual(offsets, sorted(offsets))
 
     def test_edited_line_blocks_even_when_the_base_has_the_same_rule_and_text(self):
@@ -315,8 +315,10 @@ class GateAndComment(unittest.TestCase):
             self.assertIn("Findings require review (1 on edited lines).", text)
             self.assertIn("2 findings on unchanged lines were already in the base version, "
                           "so the automated check leaves them out.", text)
+            # The comment collapses the older group. The Actions summary keeps a heading.
+            older = "<summary>" if text is comment else "#### "
             offsets = [text.index(part) for part in ("#### On changed lines", "tool.py:2:5",
-                                                     "#### Found before this pull request · does not block",
+                                                     older + "Found before this pull request · does not block",
                                                      "tool.py:7:5", "tool.py:8:5")]
             self.assertEqual(offsets, sorted(offsets))
             self.assertIn("Suggestions need confirmation", text)
