@@ -325,6 +325,39 @@ class Files(unittest.TestCase):
         self.assertEqual(RUN["_vote"]([[kept], [dict(kept, claim="second")]], 1), [kept])
         self.assertEqual(RUN["_vote"]([[kept], []], 2), [])
 
+    def test_judge_rejects_matches_whose_claim_names_another_cause(self):
+        self.row = dict(row(), cause="Reads one past the end of the list.")
+        (self.folder / "truth.json").write_text(json.dumps({"defects": [
+            {"id": "d", "case": self.row["case"], "file": "src/last.js", "lines": [2]}]}))
+        found = self.folder / "found.json"
+        found.write_text(json.dumps({"tool": "m", "findings": [
+            {"case": self.row["case"], "file": "src/last.js", "line": 2, "claim": "Off by one at the end."},
+            {"case": self.row["case"], "file": "src/last.js", "line": 2, "claim": "Unrelated style."}]}))
+        RUN["rows"].__globals__["rows"] = lambda: [self.row]
+        prompts = []
+
+        def request(url, body, key, protocol):
+            prompts.append(json.loads(body))
+            return json.dumps({"same": True, "reason": "Both describe reading past the end."})
+
+        args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "judge", "tolerance": 3})
+        RUN["judge"](self.folder, found, self.folder / "labels.json", args, request=request)
+        data = json.loads((self.folder / "labels.json").read_text())
+        self.assertEqual((data["labels"], len(data["notes"]), data["notes"][0]["same"]), ({}, 1, True))
+        self.assertIn("Reads one past the end", prompts[0]["messages"][1]["content"])
+        self.assertEqual(prompts[0]["temperature"], 0)
+        RUN["judge"](self.folder, found, self.folder / "labels.json", args, request=lambda *a: "not json")
+        data = json.loads((self.folder / "labels.json").read_text())
+        self.assertEqual(list(data["labels"].values()), ["invalid"])
+        self.assertEqual(data["notes"][0]["reason"], "no usable verdict")
+        RUN["judge"](self.folder, found, self.folder / "labels.json", args,
+                     request=lambda *a: json.dumps({"same": False, "reason": "different"}))
+        self.assertEqual(list(json.loads((self.folder / "labels.json").read_text())["labels"].values()), ["invalid"])
+        with mock.patch.dict(RUN["main"].__globals__, {"judge": lambda *a: calls.append("judge")}):
+            calls = []
+            RUN["main"](["judge", "f", "x.json", "o.json", "--model", "m"])
+            self.assertEqual(calls, ["judge"])
+
     def test_scanner_refuses_to_run_without_its_parser(self):
         with mock.patch.dict("os.environ", {"ANTI_SLOP_AST": "1"}), \
                 mock.patch("importlib.util.find_spec", return_value=None), \
