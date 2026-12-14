@@ -523,7 +523,7 @@ def build() -> str:
     guide = f"{REPO_URL}/blob/main/examples/pr-review"
     scanner = "be58d2d6fdbcf390052eba702005bf8dc0f9ecc0"
     reviewed = f"{REPO_URL}/blob/95fa77c18ed6c816b8f74a28c691b2c2f5eeeabc"
-    workflow = f"{REPO_URL}/blob/2f90c0fe1942a7114c443d6ed20f06ca82383fda/.github/workflows/review.yml"
+    workflow = f"{REPO_URL}/blob/30e5c16ef5ec2db79f38bb4f72e60a9bcbbb072b/.github/workflows/review.yml"
     results = f"{REPO_URL}/tree/main/evals/results/2026-12-13-projects"
     arrow = ('<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" '
              'stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg>')

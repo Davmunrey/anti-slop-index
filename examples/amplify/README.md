@@ -40,7 +40,7 @@ For [Amplify Hosting manual deployments](https://docs.aws.amazon.com/amplify/hos
 [Amplify plans](https://aws.amazon.com/amplify/pricing/) apply to this option. Use it only with an account and plan you intend to use for Gen 3. For the [Amplify CLI](https://docs.aws.amazon.com/cli/latest/reference/amplifygen3/deploy.html), check the AWS account, region, permissions and pricing first. In a clean directory, use the reviewed ZIP with an approved app name. This command can create an app and IAM roles if the name is new.
 
 ```sh
-aws amplifygen3 deploy --app anti-slop-review --env preview --prebuilt anti-slop-review-0.15.0.zip
+aws amplifygen3 deploy --app anti-slop-review --env preview --prebuilt anti-slop-review-0.16.0.zip
 ```
 
 ## Deploy from GitHub

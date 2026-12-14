@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "anti-slop-index"
-version = "0.15.0"
+version = "0.16.0"
 description = "Check business examples, compare code changes, run a team console and review drafts locally."
 keywords = ["code-review", "pull-requests", "github-actions", "static-analysis", "regression-testing"]
 requires-python = ">=3.9"

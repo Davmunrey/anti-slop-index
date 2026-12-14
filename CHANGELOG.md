@@ -2,6 +2,14 @@
 
 Changes a reader of the index or a user of the skills would notice. Dates are year, month, day.
 
+## 0.16.0 (2026-12-14)
+
+- [Add the free model review](examples/pr-review/model-review.md#add-it-to-your-repository) to any repository with one workflow file. It runs `qwen3:14b` on the GitHub runner with no key, and on a [frozen holdout](evals/results/2026-12-14-holdout/#results) of 58 fixes it named the right cause for 31.
+- [Score any reviewer](examples/pr-review/models.md#score-a-reviewer-on-known-defects) on known defects with `slop-code bench`, and compare it on the [scores page](https://davmunrey.github.io/anti-slop-index/bench/).
+- The model review shows first, in each file, the finding that the most samples reported and folds the rest. Large pull requests go in batches that fit the free runner.
+- The static review blocks only findings a pull request introduces, says why a file could not be compared with the base and puts a blocked verdict first. The comment draws the import graph and folds what does not block.
+- [Compare three free models](evals/results/2026-12-13-free-model/#two-other-free-models-on-the-same-pull-requests) on 59 development fixes. `qwen3:14b` named the right cause most often.
+
 ## 0.15.0 (2026-12-13)
 
 - [Try three Python boundary checks](examples/pr-review/python-boundaries.md) for a zero total, an empty sequence or an integer quotient that loses precision. The bot suggests tests and gives changed lines priority when a file reaches the suggestion limit.
