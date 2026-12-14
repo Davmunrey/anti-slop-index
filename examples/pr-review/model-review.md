@@ -15,7 +15,7 @@ The scan job reads the pull request through the API with a read-only token and n
 
 ## Read the comment
 
-Each finding gives the file and line, a severity, the claim, the quoted code and one check to try. The comment also counts the findings dropped because their quote does not occur in the change, and the hunks the model never saw. Text from the model cannot mention people, link issues, add web links or use HTML in the comment. Its quotes appear as code.
+Each finding gives the file and line, a severity, the claim, the quoted code and one check to try. The comment shows only findings on lines the pull request changes. It counts the findings dropped because their quote does not occur in the change, those on unchanged lines, and the hunks the model never saw. Text from the model cannot mention people, link issues, add web links or use HTML in the comment. Its quotes appear as code.
 
 The review does not block a merge. The [static review](README.md) still decides the check result.
 

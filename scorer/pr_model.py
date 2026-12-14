@@ -57,7 +57,8 @@ def scan(get, number, provider, model, request=None):
         raise ValueError("The pull request changed while it was read. Run the review again.")
     items, omitted = items_from(files)
     report = {"sha": sha, "model": model, "items": len(items), "omitted": omitted,
-              "truncated": pr.get("changed_files", 0) > len(files), "findings": [], "rejected": 0, "error": None}
+              "truncated": pr.get("changed_files", 0) > len(files), "findings": [], "rejected": 0, "outside": 0,
+              "error": None}
     if not items:
         return report
     route = ai_providers.resolve(provider, model)
@@ -73,7 +74,10 @@ def scan(get, number, provider, model, request=None):
     except ValueError as error:
         report["error"] = str(error)
         return report
-    report.update(findings=kept, rejected=len(rejected))
+    # Comment only where the pull request changes code. On 59 historical fixes, none of the 18 findings on
+    # unchanged context lines named a known defect, and dropping them raised precision from 31% to 40%.
+    changed = [f for f in kept if f.get("changed")]
+    report.update(findings=changed, rejected=len(rejected), outside=len(kept) - len(changed))
     return report
 
 
@@ -95,7 +99,8 @@ def _code(text):
 def render(report, repo, limit=MAX_BODY):
     lines = [MARKER, "### Anti-Slop model review (experimental)", ""]
     lines.append(f'`{report["sha"][:12]}` · model {_code(report["model"])} on this runner · '
-                 f'{len(report["findings"])} findings · {report["rejected"]} dropped because their quote is not in the change')
+                 f'{len(report["findings"])} findings · {report["rejected"]} dropped because their quote is not in the change'
+                 + (f' · {report["outside"]} on unchanged lines not shown' if report.get("outside") else ""))
     if report["error"]:
         lines += ["", "The model gave no usable answer. Nothing was posted as a finding. Rerun the job to try again."]
     elif not report["items"]:

@@ -55,9 +55,20 @@ class Scan(unittest.TestCase):
         report = pr_model.scan(getter(), 7, "ollama", "qwen3:8b", request=request)
         self.assertEqual((report["sha"], report["items"], report["omitted"], report["rejected"]), (SHA, 1, 2, 1))
         self.assertEqual([(f["file"], f["line"], f["changed"]) for f in report["findings"]], [("src/last.py", 2, True)])
+        self.assertEqual(report["outside"], 0)
         self.assertEqual(bodies[0]["response_format"], {"type": "json_object"})
         self.assertEqual(bodies[0]["reasoning_effort"], "none")
         self.assertFalse(report["truncated"])
+
+    def test_findings_on_unchanged_lines_are_counted_but_not_posted(self):
+        context = dict(FINDING, line=1, evidence="def last(items):", claim="The name hides a builtin.")
+
+        def request(url, body, key, protocol):
+            return json.dumps({"findings": [FINDING, context]})
+
+        report = pr_model.scan(getter(), 7, "ollama", "m", request=request)
+        self.assertEqual(([f["line"] for f in report["findings"]], report["outside"]), ([2], 1))
+        self.assertIn("1 on unchanged lines not shown", pr_model.render(report, "o/r"))
 
     def test_remote_providers_keep_their_payload_and_errors_post_nothing(self):
         def request(url, body, key, protocol):
