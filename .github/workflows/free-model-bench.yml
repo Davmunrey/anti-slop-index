@@ -10,6 +10,29 @@ on:
         required: true
         default: qwen3:8b
         type: string
+      modes:
+        description: Review pull requests, whole files or both
+        required: true
+        default: diff file
+        type: choice
+        options: [diff file, diff, file]
+      prompt:
+        description: The product prompt or the experimental recall prompt
+        required: true
+        default: precise
+        type: choice
+        options: [precise, recall]
+      samples:
+        description: Samples per request, joined by line
+        required: true
+        default: '1'
+        type: choice
+        options: ['1', '2', '3']
+      temperature:
+        description: Sampling temperature, empty for the server default
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -26,7 +49,14 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      modes: ${{ steps.modes.outputs.modes }}
     steps:
+      - name: List the review modes as data
+        id: modes
+        env:
+          MODES: ${{ inputs.modes }}
+        run: python3 -I -c 'import json, os; print("modes=" + json.dumps([m for m in ("diff", "file") if m in os.environ["MODES"].split()]))' >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -57,9 +87,11 @@ jobs:
     needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    # One job for each mode and shard, so a runner lost during a long whole file job keeps the other results.
     strategy:
       fail-fast: false
       matrix:
+        mode: ${{ fromJSON(needs.prepare.outputs.modes) }}
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -94,22 +126,26 @@ jobs:
           for _ in $(seq 30); do curl --silent --fail http://127.0.0.1:11434/api/version && break; sleep 1; done
           "$RUNNER_TEMP/ollama/bin/ollama" pull "$MODEL"
           "$RUNNER_TEMP/ollama/bin/ollama" list | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Review shard ${{ matrix.shard }} of 8 with the free model
+      - name: Review shard ${{ matrix.shard }} of 8 in ${{ matrix.mode }} mode with the free model
         env:
           MODEL: ${{ inputs.model }}
+          MODE: ${{ matrix.mode }}
           SHARD: ${{ matrix.shard }}
+          PROMPT: ${{ inputs.prompt }}
+          SAMPLES: ${{ inputs.samples }}
+          TEMPERATURE: ${{ inputs.temperature }}
         run: |
-          # Pull request mode first: it is short, so a timeout still leaves its result.
-          for mode in diff file; do
-            python3 -I evals/results/2026-12-13-free-model/run.py model "$RUNNER_TEMP/bench" \
-              "$RUNNER_TEMP/model-$mode-$SHARD.json" --model "$MODEL" --shard "$SHARD/8" --mode "$mode" \
-              --json-mode --no-think
-          done
+          set -euo pipefail
+          extra=()
+          if [ -n "$TEMPERATURE" ]; then extra+=(--temperature "$TEMPERATURE"); fi
+          python3 -I evals/results/2026-12-13-free-model/run.py model "$RUNNER_TEMP/bench" \
+            "$RUNNER_TEMP/model-$MODE-$SHARD.json" --model "$MODEL" --shard "$SHARD/8" --mode "$MODE" \
+            --prompt "$PROMPT" --samples "$SAMPLES" --json-mode --no-think "${extra[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && !cancelled()
         with:
-          name: model-${{ matrix.shard }}
-          path: ${{ runner.temp }}/model-*-${{ matrix.shard }}.json
+          name: model-${{ matrix.mode }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/model-${{ matrix.mode }}-${{ matrix.shard }}.json
           retention-days: 30
           if-no-files-found: error
 
@@ -129,33 +165,38 @@ jobs:
         with:
           path: ${{ runner.temp }}/results
       - name: Score every reviewer with the same rules
+        env:
+          MODES: ${{ inputs.modes }}
         run: |
           set -euo pipefail
           results="$RUNNER_TEMP/results"
           run=evals/results/2026-12-13-free-model/run.py
           complete=0
-          for mode in diff file; do
+          tools=("$results/bench-inputs/scanner-diff.json" "$results/bench-inputs/scanner-file.json")
+          for mode in $MODES; do
             shards=$(find "$results" -name "model-$mode-*.json" -type f | sort)
             count=$(echo "$shards" | grep -c . || true)
+            if [ "$count" -eq 0 ]; then
+              echo "Model on $mode: INCOMPLETE: 0 of 8 shards" | tee -a "$GITHUB_STEP_SUMMARY"
+              complete=1
+              continue
+            fi
             python3 -I "$run" merge "$results/model-$mode.json" $shards
             echo "Model on $mode: $(python3 -I "$run" check "$results/model-$mode.json" --shards "$count" || true)" \
               | tee -a "$GITHUB_STEP_SUMMARY"
             python3 -I "$run" check "$results/model-$mode.json" --shards "$count" > /dev/null || complete=1
+            tools+=("$results/model-$mode.json")
+            python3 -I -c 'import json, sys; print("\nModel on", sys.argv[2] + ":", json.load(open(sys.argv[1]))["stats"])' \
+              "$results/model-$mode.json" "$mode" | tee -a "$GITHUB_STEP_SUMMARY"
           done
           for tolerance in 0 3; do
             {
               echo
               echo "### Lines within $tolerance of a labelled line"
               echo
-              python3 -I scorer/review_bench.py "$results/bench-inputs/truth.json" \
-                "$results/bench-inputs/scanner-diff.json" "$results/model-diff.json" \
-                "$results/bench-inputs/scanner-file.json" "$results/model-file.json" \
+              python3 -I scorer/review_bench.py "$results/bench-inputs/truth.json" "${tools[@]}" \
                 --markdown --tolerance "$tolerance"
             } | tee -a "$GITHUB_STEP_SUMMARY"
-          done
-          for mode in diff file; do
-            python3 -I -c 'import json, sys; print("\nModel on", sys.argv[2] + ":", json.load(open(sys.argv[1]))["stats"])' \
-              "$results/model-$mode.json" "$mode" | tee -a "$GITHUB_STEP_SUMMARY"
           done
           # Keep the tables for diagnosis, but never let a partial run look like a score.
           exit "$complete"
