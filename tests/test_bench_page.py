@@ -1,0 +1,135 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Davmunrey and the Anti-Slop Index contributors
+"""The reviewer scores page computes every number from published outputs and labels."""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import bench_page  # noqa: E402
+import build_site  # noqa: E402
+
+from scorer import review_bench  # noqa: E402
+
+DATA = json.loads((ROOT / "evals" / "leaderboard.json").read_text(encoding="utf-8"))
+
+
+class BenchPage(unittest.TestCase):
+    def test_numbers_come_from_the_bench_with_each_entrys_labels(self):
+        sets = bench_page.rows()
+        self.assertEqual([item["id"] for item in sets], [item["id"] for item in DATA["sets"]])
+        for item in sets:
+            truth = review_bench.load_truth(json.loads((ROOT / item["truth"]).read_text()))
+            for entry in item["entries"]:
+                _, findings = review_bench.load_findings(json.loads((ROOT / entry["findings"]).read_text()))
+                labels = json.loads((ROOT / entry["labels"]).read_text())["labels"]
+                expected = review_bench.score(truth, findings, labels=labels)
+                self.assertEqual(entry["report"]["detected"], expected["detected"])
+                self.assertEqual(entry["report"]["findings"], expected["findings"])
+                self.assertEqual(entry["report"]["precision"], expected["precision"])
+                strict = json.loads((ROOT / entry["strict"]).read_text())["labels"]
+                harsh = review_bench.score(truth, findings, labels=strict)
+                self.assertEqual(entry["strict_report"]["detected"], harsh["detected"])
+            detected = [e["report"]["detected"] for e in item["entries"]]
+            self.assertEqual(detected, sorted(detected, reverse=True))
+
+    def test_page_shows_each_entry_with_its_run_and_escapes_text(self):
+        page = bench_page.build(build_site.BASE_CSS, build_site.MARK)
+        for entry in DATA["entries"]:
+            self.assertIn(entry["run"], page)
+        data = json.loads(json.dumps(DATA))
+        data["entries"][0]["reviewer"] = "<script>alert(1)</script>"
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "leaderboard.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with patch.object(bench_page, "DATA", path):
+                page = bench_page.build(build_site.BASE_CSS, build_site.MARK)
+        self.assertNotIn("<script>alert", page)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", page)
+
+    def _with_data(self, data):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name) / "leaderboard.json"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return patch.object(bench_page, "DATA", path)
+
+    def test_landing_headline_is_the_marked_holdout_entry_whatever_else_is_added(self):
+        page = build_site.build()
+        expected = bench_page.headline()
+        self.assertEqual(expected["set"], "holdout")
+        self.assertIn(f'named the right cause for {expected["report"]["detected"]} ', page)
+        data = json.loads(json.dumps(DATA))
+        rival = next(e for e in data["entries"] if e.get("headline"))
+        better = dict(rival, reviewer="Another reviewer", labels="", strict="")
+        better.pop("headline")
+        data["entries"].append(better)
+        data["sets"].reverse()
+        with self._with_data(data):
+            self.assertEqual(bench_page.headline()["report"]["detected"], expected["report"]["detected"])
+            self.assertEqual(build_site.build(), page)
+        for broken in ([dict(e, headline=True) for e in data["entries"]],
+                       [{k: v for k, v in e.items() if k != "headline"} for e in data["entries"]],
+                       [dict(e, headline=e["set"] == "dev") for e in data["entries"]]):
+            with self._with_data(dict(data, entries=broken)), self.assertRaisesRegex(ValueError, "headline"):
+                bench_page.headline()
+
+    def test_tables_scroll_inside_their_region_and_rows_name_their_run(self):
+        page = bench_page.build(build_site.BASE_CSS, build_site.MARK)
+        self.assertEqual(page.count('<div class="table" role="region" tabindex="0"'), len(DATA["sets"]))
+        self.assertIn(".bench .table{overflow-x:auto", page)
+        self.assertIn(">Run 49216294228</a>", page)
+        self.assertIn("<th>Run</th>", page)
+        self.assertIn("<small>One of 177 requests", page)
+
+    def test_built_site_page_is_current(self):
+        built = (ROOT / "docs" / "bench" / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(built, bench_page.build(build_site.BASE_CSS, build_site.MARK, build_site.CREDIT))
+
+    def test_bad_entries_are_refused(self):
+        entry = DATA["entries"][0]
+        cases = [
+            dict(entry, findings="/etc/passwd"),
+            dict(entry, findings="../outside.json"),
+            dict(entry, cost=""),
+            dict(entry, run="http://example.com/run"),
+        ]
+        cases += [dict(entry, run=None), dict(entry, note=3)]
+        for bad in cases:
+            data = {"sets": DATA["sets"][:1], "entries": [dict(bad, set=DATA["sets"][0]["id"])]}
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                bench_page.rows(data)
+        for name in (None, "", 3):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                bench_page._path(name)
+        outside = dict(DATA["sets"][0], about="../../../../evil")
+        with self.assertRaises(ValueError):
+            bench_page.rows({"sets": [outside], "entries": [entry]})
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+            labels = Path(folder) / "labels.json"
+            labels.write_text(json.dumps({"labels": {"k": "maybe"}}), encoding="utf-8")
+            with self.assertRaises(review_bench.BenchError):
+                bench_page.rows({"sets": DATA["sets"][:1],
+                                 "entries": [dict(entry, labels=str(labels.relative_to(ROOT)))]})
+        with self.assertRaisesRegex(ValueError, "no entries"):
+            bench_page.rows({"sets": DATA["sets"][:1], "entries": []})
+
+    def test_missing_labels_fall_back_and_percent_handles_no_findings(self):
+        entry = dict(DATA["entries"][0])
+        entry.pop("labels")
+        entry.pop("strict")
+        truth = review_bench.load_truth(json.loads((ROOT / DATA["sets"][0]["truth"]).read_text()))
+        scored = bench_page.score(entry, truth)
+        self.assertGreaterEqual(scored["report"]["detected"], scored["strict_report"]["detected"])
+        self.assertEqual(bench_page._percent(None), "n/a")
+        self.assertEqual(bench_page._interval(None), "")
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertRaises(ValueError, bench_page._path, str(Path(folder) / "x.json"))
+
+
+if __name__ == "__main__":
+    unittest.main()

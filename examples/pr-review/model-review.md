@@ -2,7 +2,7 @@
 
 This review is experimental. An open-weight model runs on the GitHub runner, so it costs nothing on a public repository and needs no key. Each finding it posts quotes code that exists in the change at the linked line. A quote shows the code is there. It does not show the defect is real.
 
-Read [what the model scores on known defects](../../evals/results/2026-12-13-free-model/) before you rely on it. With the default setup, `qwen3:14b` asked three times with a prompt that lists common defect types, it named the right cause for 38 of 59 historical regressions, and 38 of its 87 findings were correct. Each case undoes a real fix, which can be easier to spot than a defect written from scratch. The cases were read while the setup was chosen.
+Read [what the model scores on known defects](https://davmunrey.github.io/anti-slop-index/bench/) before you rely on it. On a [frozen holdout](../../evals/results/2026-12-14-holdout/#results) of 58 fixes it never saw, the default setup, `qwen3:14b` asked three times with a prompt that lists common defect types, named the right cause for 31 (53%, 95% interval 41% to 66%), and 31 of its 70 findings were correct. Lines that all three samples reported were right more often. Each case undoes a real fix, which can be easier to spot than a defect written from scratch.
 
 ## Run it on a pull request
 

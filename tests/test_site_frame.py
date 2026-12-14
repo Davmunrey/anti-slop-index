@@ -38,7 +38,7 @@ class Page(HTMLParser):
 
 class SiteFrameTests(unittest.TestCase):
     def test_every_page_links_to_the_same_destinations(self):
-        routes = ["", "skills/", "directory/", "review/", "compare/"]
+        routes = ["", "skills/", "directory/", "review/", "compare/", "bench/"]
         base = "https://davmunrey.github.io/anti-slop-index/"
         target = [base + route for route in routes] + ["https://github.com/Davmunrey/anti-slop-index"]
         for route in routes:

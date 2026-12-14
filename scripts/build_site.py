@@ -34,6 +34,7 @@ from verify_markup import parse_xml  # noqa: E402
 
 from site_frame import BASE_CSS, MARK, SITE_URL, asset, footer, intro, start  # noqa: E402
 import booking  # noqa: E402
+import bench_page  # noqa: E402
 import compare_page  # noqa: E402
 import review_page  # noqa: E402
 import examples  # noqa: E402
@@ -539,13 +540,20 @@ def build() -> str:
          "Find a condition that accepts every row count, even zero."),
     )
     links = "".join(f'<li><a href="{url}">{label}{arrow}</a><p>{note}</p></li>' for url, label, note in guides)
+    # The headline score comes from the same files as the reviewer scores page, never from typed numbers.
+    top = bench_page.headline()["report"]
+    low, high = (round(n * 100) for n in top["recall_ci"])
+    proof = (f'On a frozen holdout of {top["defects"]} real bug fixes it never saw, the free model review named '
+             f'the right cause for {top["detected"]} ({round(top["recall"] * 100)}%, interval {low}% to {high}%) '
+             f'on a free GitHub runner. {round(top["precision"] * 100)}% of its findings were correct. '
+             'Every output, label and miss is public.')
     return page + f"""
 <header class="pitch">
 <div>
 <h1>Would you merge <span class="inked">this?<svg aria-hidden="true" viewBox="0 0 230 46" fill="none" preserveAspectRatio="none">
 <path pathLength="1" d="M5 38 Q85 28 174 31 C204 32 218 22 215 10 C212 -1 197 1 199 13 C201 24 215 23 226 18"/>
 </svg></span></h1>
-<p>Free, open-source review for AI-generated code. Check a change against your own examples on your machine or in GitHub Actions. No API key required.</p>
+<p>Free, open-source review for AI-generated code. An open-weight model reviews each pull request on your GitHub runner, and you can check a change against your own examples. No API key required.</p>
 </div>
 <div class="paths">
 <button id="try-review" type="button" class="primary action" hidden>
@@ -564,6 +572,14 @@ def build() -> str:
 <a class="action star" href="{REPO_URL}">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 3.1 6.6 7.1.9-5.2 5.1 1.3 7.1-6.3-3.4-6.3 3.4L7 14.6 1.8 9.5l7.1-.9Z"/></svg>
 Star on GitHub</a>
+</section>
+<section class="scores" aria-labelledby="scores-title">
+<h2 id="scores-title">Measured on bugs it never saw</h2>
+<p>{esc(proof)}</p>
+<div class="paths">
+<a class="action" href="bench/">See reviewer scores {arrow}</a>
+<a class="text-action" href="{guide}/model-review.md">Add the free review</a>
+</div>
 </section>
 <div class="opening">
 <section class="intro" id="your-repo" aria-labelledby="review-title">
@@ -799,7 +815,8 @@ def stale_files() -> dict:
               DOCS / "directory" / "index.html": directory().encode("utf-8"),
               DOCS / "skills" / "index.html": skills().encode("utf-8"),
               DOCS / "review" / "index.html": review_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8"),
-              DOCS / "compare" / "index.html": compare_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8")}
+              DOCS / "compare" / "index.html": compare_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8"),
+              DOCS / "bench" / "index.html": bench_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8")}
     for name in ("index.html", "app.css", "app.js"):
         wanted[DOCS / "reports" / name] = (CONSOLE_ROOT / "examples/amplify/app" / name).read_bytes()
     for name in COPIED:

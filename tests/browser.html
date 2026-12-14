@@ -228,13 +228,16 @@ async function run(width) {
   check(compare('#start').disabled, 'Empty comparison still enabled');
   compare('#select-all').click();
   check(!compare('#start').disabled, 'Could not restore the selection');
+
+  const bench = await visit('bench/', width);
+  check(bench('.bench .table table tbody tr'), 'Reviewer scores table missing');
 }
 
 (async () => {
   let result;
   try {
     for (const width of [390, 1280]) await run(width);
-    result = {ok:true, message:'All five pages passed at 390 and 1280 pixels.'};
+    result = {ok:true, message:'All six pages passed at 390 and 1280 pixels.'};
   } catch (error) {
     result = {ok:false, message:step + ' — ' + error.message};
   }

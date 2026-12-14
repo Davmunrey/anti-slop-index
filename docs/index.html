@@ -561,6 +561,10 @@ white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;font-size:.83rem;li
 }
 .keep>span,.result span>span,.result code>span{position:relative;white-space:pre-wrap}
 #proof-writing :is(.keep,.result span)>span{white-space:nowrap}
+.scores{margin:1.5rem 0;padding:1.2rem 1.35rem;border:1px solid var(--fill);border-radius:14px;background:var(--bg-grouped)}
+.scores h2{font-size:1.27rem;letter-spacing:-.034em;margin:0 0 .35rem}
+.scores p{color:var(--label-2);font-size:.97rem;max-width:62rem;margin:0 0 .85rem}
+.scores .paths{align-items:center;gap:1.05rem}
 </style>
 </head>
 <body class="home">
@@ -569,7 +573,7 @@ white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;font-size:.83rem;li
 <header class="mast">
 <a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect class="mark-ink" x="3" y="36" width="38" height="18" rx="1.5"/><path class="mark-cut" d="M1 45H36C48 45 56 36 56 25C56 15 44 13 43 23C42 32 50 37 60 33"/></svg>Anti-Slop Index</a>
 <nav aria-label="Main">
-<a href="skills/">Skills</a><a href="directory/">Directory</a><a href="review/">Editor</a><a href="compare/">Compare replies</a>
+<a href="skills/">Skills</a><a href="directory/">Directory</a><a href="review/">Editor</a><a href="compare/">Compare replies</a><a href="bench/">Reviewer scores</a>
 <a href="https://github.com/Davmunrey/anti-slop-index">GitHub <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
 <path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
 </nav>
@@ -581,7 +585,7 @@ white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;font-size:.83rem;li
 <h1>Would you merge <span class="inked">this?<svg aria-hidden="true" viewBox="0 0 230 46" fill="none" preserveAspectRatio="none">
 <path pathLength="1" d="M5 38 Q85 28 174 31 C204 32 218 22 215 10 C212 -1 197 1 199 13 C201 24 215 23 226 18"/>
 </svg></span></h1>
-<p>Free, open-source review for AI-generated code. Check a change against your own examples on your machine or in GitHub Actions. No API key required.</p>
+<p>Free, open-source review for AI-generated code. An open-weight model reviews each pull request on your GitHub runner, and you can check a change against your own examples. No API key required.</p>
 </div>
 <div class="paths">
 <button id="try-review" type="button" class="primary action" hidden>
@@ -665,6 +669,14 @@ white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;font-size:.83rem;li
 <a class="action star" href="https://github.com/Davmunrey/anti-slop-index">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 3.1 6.6 7.1.9-5.2 5.1 1.3 7.1-6.3-3.4-6.3 3.4L7 14.6 1.8 9.5l7.1-.9Z"/></svg>
 Star on GitHub</a>
+</section>
+<section class="scores" aria-labelledby="scores-title">
+<h2 id="scores-title">Measured on bugs it never saw</h2>
+<p>On a frozen holdout of 58 real bug fixes it never saw, the free model review named the right cause for 31 (53%, interval 41% to 66%) on a free GitHub runner. 44% of its findings were correct. Every output, label and miss is public.</p>
+<div class="paths">
+<a class="action" href="bench/">See reviewer scores <svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
+<a class="text-action" href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/model-review.md">Add the free review</a>
+</div>
 </section>
 <div class="opening">
 <section class="intro" id="your-repo" aria-labelledby="review-title">

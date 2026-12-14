@@ -41,7 +41,7 @@ If a request to the model fails or times out, the report marks the run incomplet
 
 ## Results
 
-[Run 49216294228](https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228) scored the setup above once, on 14 December 2026, on free GitHub runners. No request failed. We read every claim that matched a labelled line, and every replacement match that appeared once a wrong one was rejected, next to the known cause. The [outputs and labels](results/) are in this folder.
+[Run 49216294228](https://github.com/Davmunrey/anti-slop-index/actions/runs/49216294228) scored the setup above once, on 14 December 2026, on free GitHub runners. No request failed. 12 of the 174 answers were malformed and count as no findings, as a silent reviewer would. We read every claim that matched a labelled line, and every replacement match that appeared once a wrong one was rejected, next to the known cause. The [outputs and labels](results/) are in this folder.
 
 | Reviewer | With the right cause | Strict | Findings | Precision | Strict precision |
 | --- | ---: | ---: | ---: | ---: | ---: |
