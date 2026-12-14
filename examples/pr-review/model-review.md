@@ -28,7 +28,14 @@ Automatic reviews of pull requests always run on a GitHub runner, because a `pul
 
 ## Read the comment
 
-Each finding gives the file and line, a severity, the claim, the quoted code and one check to try. The comment shows first the finding in each file that most samples reported, and folds the others below it. On the 58-fix holdout, read again after it was scored, the first finding of each pull request named the right cause 67% of the time, against 44% for all findings. A finding that more than one sample reported says how many. The comment shows only findings on lines the pull request changes. It counts the findings dropped because their quote does not occur in the change or they exceed a limit, the findings on unchanged lines, the hunks the model never saw or never answered, and the requests that gave no usable answer. Text from the model cannot mention people, link issues, add web links or use HTML in the comment. Its quotes appear as code.
+Each finding gives the file and line, a severity, the claim, the quoted code and one check to try. The comment keeps open at most five findings: lines that two or more samples reported, with a concrete check, outside test files. The rest are folded below as less certain, one click away.
+
+| Findings | 59 development fixes | 58-fix holdout, read after it was scored |
+| --- | --- | --- |
+| All | 43 bugs found, 41% of 105 findings correct | 31 found, 44% of 70 correct |
+| Open in the comment | 38 found, 60% of 63 correct | 28 found, 55% of 51 correct |
+
+A line that one of three samples reported named a known bug 6 times in 41 on the development fixes, and none of the 10 findings across three models whose check was generic, such as "Verify that ...", did. On five pull requests to this repository, the comments listed 36 findings, none of them a defect that needed a fix. The rule would have kept 5 of them open. A finding that more than one sample reported says how many. The comment shows only findings on lines the pull request changes. It counts the findings dropped because their quote does not occur in the change or they exceed a limit, the findings on unchanged lines, the hunks the model never saw or never answered, and the requests that gave no usable answer. Text from the model cannot mention people, link issues, add web links or use HTML in the comment. Its quotes appear as code.
 
 The review does not block a merge. The [static review](README.md) still decides the check result.
 

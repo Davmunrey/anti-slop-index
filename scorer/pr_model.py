@@ -161,6 +161,26 @@ def _code(text):
     return f"{fence} {text} {fence}"
 
 
+SHOWN = 5  # At most this many findings stay open in the comment.
+_GENERIC = re.compile(r"\s*(?:verify|check|ensure|confirm|make sure)\b", re.IGNORECASE)
+_TESTS = re.compile(r"(?:^|/)(?:tests?|__tests__|spec|androidTest)/|(?:^|/)(?:test_[^/]+|tests|conftest)\.py$"
+                    r"|(?:^|/)tests\.rs$|[._-](?:test|spec)\.[A-Za-z0-9]+$", re.IGNORECASE)
+
+
+def confident(finding, samples):
+    """Return whether a finding earns a place open in the comment.
+
+    On the 59 development fixes with qwen3:14b, a line that one of three samples reported named a known bug
+    6 times in 41. None of the 10 findings across three models whose check was generic, such as "Verify that
+    ...", named one. Findings in test files were all wrong on our own pull requests; the benchmark has none.
+    Keeping the rest cut the open findings from 105 to 63 and raised precision from 41% to 60%. Five of the
+    43 bugs found move into the fold, where they stay one click away.
+    """
+    return ((samples < 2 or finding.get("votes", 1) >= 2)
+            and not _GENERIC.match(finding.get("test", ""))
+            and not _TESTS.search(finding.get("file", "")))
+
+
 def render(report, repo, limit=MAX_BODY):
     lines = [MARKER, "### Anti-Slop model review (experimental)", ""]
     samples, requests, failed = report.get("samples", 1), report.get("requests", 0), report.get("failed", 0)
@@ -176,21 +196,22 @@ def render(report, repo, limit=MAX_BODY):
         lines += ["", "No reviewable change. Removed, binary and very large files are skipped."]
     elif not report["findings"]:
         lines += ["", "No grounded findings in the reviewed hunks."]
-    # Findings arrive with the most votes first. Show the first one in each file and fold the rest. On the
-    # 58-fix holdout, read after it was scored, the first finding of each pull request named the right cause
-    # 67% of the time, against 44% for all findings. Folding keeps every finding one click away.
-    first, more, files = [], [], set()
-    for finding in report["findings"]:
-        (more if finding["file"] in files else first).append(finding)
-        files.add(finding["file"])
-    if more:
-        order = "Findings are sorted by how many samples reported them. " if samples > 1 else ""
-        lines += ["", order + "The first finding in each file is shown, and the rest are folded below."]
-    lines += _finding_rows(first, 1, report, repo)
-    if more:
-        noun = "finding" if len(more) == 1 else "findings"
-        lines += ["", "<details>", f"<summary>{len(more)} more {noun} in the same files</summary>"]
-        lines += _finding_rows(more, len(first) + 1, report, repo) + ["", "</details>"]
+    # Findings arrive with the most votes first. Show open only those that pass confident(), at most SHOWN,
+    # and fold the rest, so every finding stays one click away.
+    picked = [n for n, finding in enumerate(report["findings"]) if confident(finding, samples)][:SHOWN]
+    shown = [report["findings"][n] for n in picked]
+    folded = [finding for n, finding in enumerate(report["findings"]) if n not in picked]
+    bar = ("reported by two or more samples, with a concrete check, outside test files" if samples > 1
+           else "with a concrete check, outside test files")
+    if shown and folded:
+        lines += ["", f"Open below: findings {bar}, at most {SHOWN}. The rest are folded."]
+    elif folded:
+        lines += ["", f"No finding was {bar}. The less certain ones are folded below."]
+    lines += _finding_rows(shown, 1, report, repo)
+    if folded:
+        noun = "finding" if len(folded) == 1 else "findings"
+        lines += ["", "<details>", f"<summary>{len(folded)} less certain {noun}</summary>"]
+        lines += _finding_rows(folded, len(shown) + 1, report, repo) + ["", "</details>"]
     if report.get("unanswered"):
         lines += ["", f'{report["unanswered"]} hunks got no usable answer from the model. Review them by hand.']
     if report["omitted"] or report["truncated"]:
