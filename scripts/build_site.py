@@ -520,7 +520,7 @@ def build() -> str:
                  css=asset("playground.css") + asset("landing.css"))
     review = f"{REPO_URL}/tree/main/examples/pr-review"
     guide = f"{REPO_URL}/blob/main/examples/pr-review"
-    scanner = "bbec5fda53397305e7967267c674af002d31be3b"
+    scanner = "ba0549ef9917043feee7fbb61abe0dfc195db70f"
     reviewed = f"{REPO_URL}/blob/95fa77c18ed6c816b8f74a28c691b2c2f5eeeabc"
     workflow = f"{REPO_URL}/blob/2f90c0fe1942a7114c443d6ed20f06ca82383fda/.github/workflows/review.yml"
     results = f"{REPO_URL}/tree/main/evals/results/2026-12-13-projects"
