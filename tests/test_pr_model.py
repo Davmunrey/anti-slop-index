@@ -84,6 +84,19 @@ class Scan(unittest.TestCase):
         report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=lambda *a: answers.pop(), samples=3)
         self.assertIn(" · 3 samples · ", pr_model.render(report, "o/r"))
 
+    def test_lines_that_samples_agree_on_come_first(self):
+        other_patch = PATCH + "@@ -9,2 +9,2 @@\n def first(items):\n-    return items[0]\n+    return items[1]\n"
+        files = [{"filename": "src/last.py", "status": "modified", "patch": other_patch}]
+        second = dict(FINDING, id=2, line=10, evidence="return items[1]", claim="Skips the first item.")
+        answers = [json.dumps({"findings": [FINDING, second]}), json.dumps({"findings": [second, second]}),
+                   json.dumps({"findings": [second]})]
+        report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=lambda *a: answers.pop(0), samples=3)
+        self.assertEqual([(f["line"], f["votes"]) for f in report["findings"]], [(10, 3), (2, 1)])
+        body = pr_model.render(report, "o/r")
+        self.assertIn("1 of the findings were reported by more than one sample", body)
+        self.assertIn("bug · 3 of 3 samples · Skips the first item.", body)
+        self.assertNotIn("1 of 3 samples", body)
+
     def test_each_sample_is_filtered_to_changed_lines_before_joining(self):
         # One sample quotes only the unchanged first line, another quotes it with the changed line below.
         context = dict(FINDING, line=1, evidence="def last(items):", claim="Context only.")
