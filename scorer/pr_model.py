@@ -16,6 +16,7 @@ from urllib.parse import quote
 from . import advise, ai_inputs, ai_providers, ai_transport, pr_bot
 
 MARKER = "<!-- anti-slop-model:v1 -->"
+STALE = "The pull request changed. Skipping the stale review."  # The message of pr_bot.publish.
 MAX_ITEMS = 16
 MAX_BYTES = 32 * 1024
 MAX_FILES = 100
@@ -259,7 +260,13 @@ def main(mode):
             print("review=" + json.dumps({"sha": report["sha"], "body": body}), file=stream)
     elif mode == "publish":
         data = json.loads(os.environ["REVIEW"])
-        pr_bot.publish(number, data["sha"], data["body"], marker=MARKER)
+        try:
+            pr_bot.publish(number, data["sha"], data["body"], marker=MARKER)
+        except ValueError as error:
+            # A newer commit or a merge made this review stale. Posting nothing is the right result, not a failure.
+            if str(error) != STALE:
+                raise
+            print("The pull request moved on while the model reviewed it. Nothing was posted.")
     else:
         raise ValueError("Choose scan or publish.")
 

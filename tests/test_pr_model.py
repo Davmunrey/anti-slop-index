@@ -338,6 +338,20 @@ class Main(unittest.TestCase):
                 mock.patch("scorer.pr_bot.request", getter()), self.assertRaises(ValueError):
             pr_model.main("scan")
 
+    def test_a_stale_review_posts_nothing_without_failing(self):
+        review = json.dumps({"sha": SHA, "body": "x"})
+        with mock.patch.dict(os.environ, dict(self.env, REVIEW=review), clear=True), \
+                mock.patch("scorer.pr_bot.publish", side_effect=ValueError(pr_model.STALE)), \
+                mock.patch("builtins.print") as said:
+            pr_model.main("publish")
+        self.assertIn("Nothing was posted", said.call_args.args[0])
+        with mock.patch.dict(os.environ, dict(self.env, REVIEW=review), clear=True), \
+                mock.patch("scorer.pr_bot.publish", side_effect=ValueError("Too many comments.")), \
+                self.assertRaisesRegex(ValueError, "Too many"):
+            pr_model.main("publish")
+        # The message must stay the one the publisher raises.
+        self.assertIn(f'raise ValueError("{pr_model.STALE}")', Path(pr_model.pr_bot.__file__).read_text())
+
     def test_the_job_deadline_limits_the_budget(self):
         with mock.patch.dict(os.environ, dict(self.env, MODEL_DEADLINE="1"), clear=True), \
                 mock.patch("scorer.pr_bot.request", getter()), \
