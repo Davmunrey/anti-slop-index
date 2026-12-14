@@ -513,10 +513,6 @@ class Files(unittest.TestCase):
         self.assertEqual(merged["tool"], "m (recall, 1 of 3 samples), kept at 2 or more votes")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ProductBatches(unittest.TestCase):
     def test_product_mode_sends_hunks_as_the_free_review_does(self):
         header = "--- a/x.py\n+++ b/x.py\n"
@@ -538,3 +534,7 @@ class ProductBatches(unittest.TestCase):
             self.assertEqual(labels, ["hunks 1-2", "hunks 3-4", "hunks 5-6"])
             labels = [label for label, _ in requests("f", {"path": "x.py"}, "diff", 3, 8)]
             self.assertEqual(labels, ["hunks 1-8"])
+
+
+if __name__ == "__main__":
+    unittest.main()

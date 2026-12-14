@@ -482,7 +482,8 @@ def main(argv=None):
                          help="Keep a line reported by at least this many samples.")
     command.add_argument("--temperature", type=float)
     command.add_argument("--context", type=int, default=CONTEXT, choices=range(201), metavar="0-200")
-    command.add_argument("--batch", type=int, default=BATCH, choices=range(1, 17), metavar="1-16")
+    command.add_argument("--batch", type=int, default=BATCH, choices=range(1, 17), metavar="1-16",
+                         help="Hunks per request. 16 groups hunks as the free model review does, at any context.")
     command.add_argument("--changed-only", action="store_true",
                          help="Keep findings on lines the pull request changes, as the free model review does.")
     command = commands.add_parser("judge", help="Label location matches whose claim names another cause.")

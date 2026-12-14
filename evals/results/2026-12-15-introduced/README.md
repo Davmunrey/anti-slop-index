@@ -43,4 +43,4 @@ Run the [benchmark workflow](../../../.github/workflows/free-model-bench.yml) wi
 The report will give two figures, fixed before the run:
 
 - all findings, as for the holdout;
-- the findings the comment shows open: lines that two or more samples reported, with a concrete check, outside test files, at most five for each pull request.
+- the findings the comment shows open: at most five for each pull request, in the order of the output, among lines that two or more samples reported, whose check does not start with verify, check, ensure, confirm or make sure (ignoring case), and whose path is not under a `tests`, `test`, `__tests__` or `spec` folder and is not named `test_*.py`, `*.test.*`, `*_test.*`, `*-test.*`, `*.spec.*`, `*_spec.*` or `*-spec.*`. This is `confident()` in `scorer/pr_model.py`, added in #261 before the run.
