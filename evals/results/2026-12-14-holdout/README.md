@@ -37,6 +37,8 @@ The setup was fixed on the development pairs before this set existed: `qwen3:14b
 
 The main figures are recall with the right cause and strict precision, with 95% intervals, by language. We read every claim that matches a labelled line next to the known cause and publish the labels with the outputs. The report also scores lines that two or three samples agree on. Those rows are for information, and the default will not change because of them.
 
+If a request to the model fails or times out, the report marks the run incomplete. We will not run the holdout again to replace it. A failed request counts as no findings for its sample, and we will report how many failed. On the 59 development fixes with this setup, one request of 177 passed the 15-minute limit for a local model.
+
 ## Rules for this set
 
 - Score each setup on it once. A setup changed after a holdout run is scored on the next holdout.
