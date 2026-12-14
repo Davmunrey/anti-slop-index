@@ -18,9 +18,9 @@ on:
         required: true
         type: string
       model:
-        description: Ollama model tag
-        required: true
-        default: qwen3:14b
+        description: Ollama model tag. Empty uses ANTI_SLOP_MODEL, then qwen3:14b
+        required: false
+        default: ''
         type: string
 
 permissions: {}
@@ -40,8 +40,10 @@ jobs:
       (github.event.comment.user.login == github.event.issue.user.login ||
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
     # A free GitHub runner by default. A team can name its own runner, for example one with a GPU, in the
-    # repository variable ANTI_SLOP_MODEL_RUNNER. Restrict that runner's group to this workflow.
-    runs-on: ${{ vars.ANTI_SLOP_MODEL_RUNNER || 'ubuntu-latest' }}
+    # repository variable ANTI_SLOP_MODEL_RUNNER. A pull_request event runs the workflow file from the pull
+    # request itself, so those runs always stay on a GitHub runner. Comment and manual runs use this file
+    # from the default branch.
+    runs-on: ${{ github.event_name != 'pull_request' && vars.ANTI_SLOP_MODEL_RUNNER || 'ubuntu-latest' }}
     # Three samples may each take up to 15 minutes on a CPU, after the model download.
     timeout-minutes: 90
     # One model run per pull request. A new request replaces a running one, so repeats cannot queue up.
@@ -65,7 +67,7 @@ jobs:
           python-version: '3.12'
       - name: Install the pinned Ollama release
         env:
-          GPU: ${{ vars.ANTI_SLOP_MODEL_GPU }}
+          GPU: ${{ github.event_name != 'pull_request' && vars.ANTI_SLOP_MODEL_GPU || '' }}
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
@@ -76,7 +78,8 @@ jobs:
           # Keep the GPU libraries only for a runner that has a GPU. They are large and unused on a CPU.
           skip=(--exclude='lib/ollama/cuda*' --exclude='lib/ollama/rocm*' --exclude='lib/ollama/vulkan*')
           if [ "$GPU" = true ]; then skip=(); fi
-          tar --zstd -xf ollama.tar.zst -C ollama "${skip[@]}"
+          # The guard keeps an empty array working under set -u on bash before 4.4.
+          tar --zstd -xf ollama.tar.zst -C ollama ${skip[@]+"${skip[@]}"}
           rm ollama.tar.zst
       - name: Serve the model on the loopback interface
         env:

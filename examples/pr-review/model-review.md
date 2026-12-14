@@ -12,7 +12,7 @@ The [Free model review](../../.github/workflows/model-review.yml) workflow runs 
 - Post `/anti-slop model` as a standalone comment on an open pull request. The author of the pull request or a collaborator can do this, also for a pull request from a fork.
 - Start the workflow from the Actions tab with the pull request number and an Ollama model tag. The default is `qwen3:14b`.
 
-The scan job reads the pull request through the API with a read-only token and never checks out its code. It installs a pinned Ollama release after a SHA-256 check and sends at most 16 hunks, or 32 KiB, to the model on the loopback interface, three times. Each answer keeps only findings on changed lines, and a line reported in any of the three answers is kept once. A review takes several minutes on a free runner. It skips removed files, binary files and any patch that looks like it holds a credential. A separate job, with permission to comment and no model, writes or updates one comment.
+The scan job reads the pull request through the API with a read-only token and never checks out its code. It installs a pinned Ollama release after a SHA-256 check and sends at most 16 hunks, or 32 KiB, to the model on the loopback interface. A small change goes in one request, asked three times. A larger change goes in batches of up to 12 KiB, so each answer fits within the 15-minute limit of a free runner, and the job starts no request after 70 minutes. The comment counts the hunks that were not sent. Each answer keeps only findings on changed lines, and a line reported in any of the three answers is kept once. A review takes several minutes on a free runner. It skips removed files, binary files and any patch that looks like it holds a credential. A separate job, with permission to comment and no model, writes or updates one comment.
 
 ## Use your own runner and a larger model
 
@@ -22,9 +22,9 @@ The free runner has four CPU cores and 16 GB of memory, so a review takes severa
 | --- | --- | --- |
 | `ANTI_SLOP_MODEL_RUNNER` | `gpu-review` | The runner label for the scan job. The job that writes the comment stays on a GitHub runner. |
 | `ANTI_SLOP_MODEL_GPU` | `true` | Keeps the GPU libraries of the pinned Ollama release. |
-| `ANTI_SLOP_MODEL` | `qwen3:32b` | The default model tag. A tag given when you start the workflow still wins. |
+| `ANTI_SLOP_MODEL` | `qwen3:32b` | The default model tag for every run. A tag typed when you start the workflow by hand wins. |
 
-Put the runner in a runner group that only this workflow can use. On a public repository, any workflow that names the label could otherwise reach the machine. The scan job never checks out the pull request, but other workflows might. Only `qwen3:8b`, `qwen3:14b` and `deepseek-coder-v2:16b` have [scores](../../evals/results/2026-12-13-free-model/). Run the [benchmark](../../.github/workflows/free-model-bench.yml) before you trust another model.
+Automatic reviews of pull requests always run on a GitHub runner, because a `pull_request` event runs the workflow file from the pull request itself. Your runner takes the `/anti-slop model` comments and the manual runs, which use the workflow file from the default branch. In an organization, put the runner in a group restricted to `.github/workflows/model-review.yml` at the default branch. GitHub advises against self-hosted runners on public repositories, so prefer a private repository or an ephemeral runner. Only `qwen3:8b`, `qwen3:14b` and `deepseek-coder-v2:16b` have [scores](../../evals/results/2026-12-13-free-model/). Run the [benchmark](../../.github/workflows/free-model-bench.yml) before you trust another model.
 
 ## Read the comment
 

@@ -147,7 +147,7 @@ jobs:
           mkdir ollama
           skip=(--exclude='lib/ollama/cuda*' --exclude='lib/ollama/rocm*' --exclude='lib/ollama/vulkan*')
           if [ "$GPU" = true ]; then skip=(); fi
-          tar --zstd -xf ollama.tar.zst -C ollama "${skip[@]}"
+          tar --zstd -xf ollama.tar.zst -C ollama ${skip[@]+"${skip[@]}"}
           rm ollama.tar.zst
       - name: Serve the model on the loopback interface
         env:
@@ -185,7 +185,7 @@ jobs:
           if [ "$PRODUCT" = true ]; then extra+=(--context 3 --batch 16 --max-tokens 4096 --changed-only); fi
           python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" model "$RUNNER_TEMP/bench" \
             "$RUNNER_TEMP/model-$MODE-$SHARD.json" --model "$MODEL" --shard "$SHARD/8" --mode "$MODE" \
-            --prompt "$PROMPT" --samples "$SAMPLES" --vote "$VOTE" --json-mode --no-think "${extra[@]}"
+            --prompt "$PROMPT" --samples "$SAMPLES" --vote "$VOTE" --json-mode --no-think ${extra[@]+"${extra[@]}"}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && !cancelled()
         with:

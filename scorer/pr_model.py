@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import time
 from urllib.parse import quote
 
 from . import advise, ai_inputs, ai_providers, ai_transport, pr_bot
@@ -20,6 +21,10 @@ MAX_BYTES = 32 * 1024
 MAX_FILES = 100
 MAX_NAME = 300
 MAX_BODY = 60000  # GitHub refuses comments over 65,536 characters.
+# A free runner read about 25 prompt tokens a second with qwen3:14b. One request of 32 KiB passed the
+# 15-minute limit, while the measured pull requests averaged about 3 KiB. Larger changes go in batches.
+BATCH_BYTES = 12 * 1024
+BUDGET_SECONDS = 70 * 60  # Start no request after this, so the 90-minute job can still finish.
 _LOCAL = {"ollama", "llamacpp", "vllm", "lmstudio", "sglang"}
 _STUDY = "https://github.com/Davmunrey/anti-slop-index/tree/main/evals/results/2026-12-13-free-model"
 
@@ -45,8 +50,22 @@ def items_from(files):
     return items, omitted
 
 
-def scan(get, number, provider, model, request=None, samples=1, prompt="precise", temperature=None):
-    """Ask the model `samples` times and keep each grounded line once, so samples can add what others missed."""
+def batches(items, limit=BATCH_BYTES):
+    """Split hunks into requests that a free runner answers in time. A small change stays one request."""
+    groups, size = [], 0
+    for item in items:
+        length = len(item["patch"].encode())
+        if not groups or size + length > limit:
+            groups.append([])
+            size = 0
+        groups[-1].append(dict(item, id=len(groups[-1]) + 1))
+        size += length
+    return groups
+
+
+def scan(get, number, provider, model, request=None, samples=1, prompt="precise", temperature=None,
+         budget=BUDGET_SECONDS, clock=time.monotonic):
+    """Ask the model `samples` times for each batch and keep each grounded line once."""
     pr = get(f"pulls/{number}")
     sha = pr["head"]["sha"]
     if not isinstance(sha, str) or not re.fullmatch("[0-9a-f]{40}", sha):
@@ -61,49 +80,58 @@ def scan(get, number, provider, model, request=None, samples=1, prompt="precise"
     items, omitted = items_from(files)
     report = {"sha": sha, "model": model, "items": len(items), "omitted": omitted,
               "truncated": pr.get("changed_files", 0) > len(files), "findings": [], "rejected": 0, "outside": 0,
-              "samples": samples, "error": None}
+              "samples": samples, "requests": 0, "failed": 0, "late": 0, "error": None}
     if not items:
         return report
     route = ai_providers.resolve(provider, model)
     text = advise._FINDINGS_RECALL if prompt == "recall" else advise._FINDINGS
     system = text + " Write the values in English. Keep the JSON field names unchanged."
-    data = ai_providers.payload(route, model, system, advise._json({"items": items}), 4096)
-    if provider in _LOCAL:
-        # Small local models follow a JSON schema more reliably, and answer faster without a long chain of thought.
-        data.update(response_format={"type": "json_object"}, reasoning_effort="none")
-    if temperature is not None:
-        data["temperature"] = temperature
     send = request or ai_transport.request  # Look it up at call time, so tests can replace it.
     kept, seen, outside, rejected, errors, votes = [], set(), set(), 0, [], {}
-    for _ in range(samples):
-        try:
-            answer = send(route.url, advise._json(data).encode(), "", route.protocol)
-            found, dropped = advise._findings(answer, items, "")
-        except ValueError as error:
-            errors.append(str(error))
+    start = clock()
+    for group in batches(items):
+        if clock() - start >= budget:
+            report["late"] += len(group)  # Not sent: the job would run out of time.
             continue
-        rejected += len(dropped)
-        for key in {(f["file"], f["line"]) for f in found if f.get("changed")}:
-            votes[key] = votes.get(key, 0) + 1
-        for finding in found:
-            key = (finding["file"], finding["line"])
-            # Comment only where the pull request changes code. Filter each sample before joining them,
-            # so a quote of context lines in one sample cannot hide a quote of changed lines in another.
-            # On 59 historical fixes with qwen3:14b this dropped 26 of 113 findings, lost one borderline match
-            # and raised precision from 35% to 44%.
-            if not finding.get("changed"):
-                outside.add(key)
-            elif key not in seen:
-                seen.add(key)
-                kept.append(finding)
-    if len(errors) == samples:
-        report["error"] = errors[0]
+        data = ai_providers.payload(route, model, system, advise._json({"items": group}), 4096)
+        if provider in _LOCAL:
+            # Small local models follow a JSON schema more reliably, and answer faster without a long chain of thought.
+            data.update(response_format={"type": "json_object"}, reasoning_effort="none")
+        if temperature is not None:
+            data["temperature"] = temperature
+        for _ in range(samples):
+            if clock() - start >= budget:
+                break
+            report["requests"] += 1
+            try:
+                answer = send(route.url, advise._json(data).encode(), "", route.protocol)
+                found, dropped = advise._findings(answer, group, "")
+            except ValueError as error:
+                errors.append(str(error))
+                continue
+            rejected += len(dropped)
+            for key in {(f["file"], f["line"]) for f in found if f.get("changed")}:
+                votes[key] = votes.get(key, 0) + 1
+            for finding in found:
+                key = (finding["file"], finding["line"])
+                # Comment only where the pull request changes code. Filter each sample before joining them,
+                # so a quote of context lines in one sample cannot hide a quote of changed lines in another.
+                # On 59 historical fixes with qwen3:14b this dropped 26 of 113 findings, lost one borderline
+                # match and raised precision from 35% to 44%.
+                if not finding.get("changed"):
+                    outside.add(key)
+                elif key not in seen:
+                    seen.add(key)
+                    kept.append(finding)
+    report.update(failed=len(errors), omitted=omitted + report["late"])
+    if len(errors) == report["requests"]:
+        report["error"] = errors[0] if errors else "The review ran out of time before the model answered."
         return report
     # List the lines that several samples agree on first. On 59 historical fixes with qwen3:14b, 67% of the lines
     # from two or more of three samples sat at a known defect, against 39% of the lines from one sample.
     kept = [dict(f, votes=votes[(f["file"], f["line"])]) for f in kept]
     kept.sort(key=lambda f: -f["votes"])
-    report.update(findings=kept, rejected=rejected, outside=len(outside - seen), answered=samples - len(errors))
+    report.update(findings=kept, rejected=rejected, outside=len(outside - seen))
     return report
 
 
@@ -124,12 +152,12 @@ def _code(text):
 
 def render(report, repo, limit=MAX_BODY):
     lines = [MARKER, "### Anti-Slop model review (experimental)", ""]
-    samples = report.get("samples", 1)
-    answered = report.get("answered", samples)
-    asked = (f' · {answered} of {samples} samples answered' if answered < samples
-             else f' · {samples} samples' if samples > 1 else "")
+    samples, requests, failed = report.get("samples", 1), report.get("requests", 0), report.get("failed", 0)
+    asked = f' · {samples} samples' if samples > 1 else ""
+    if failed:
+        asked += f' · {requests - failed} of {requests} requests answered'
     lines.append(f'`{report["sha"][:12]}` · model {_code(report["model"])} on this runner' + asked + ' · '
-                 f'{len(report["findings"])} findings · {report["rejected"]} answers dropped as ungrounded or over the limit'
+                 f'{len(report["findings"])} findings · {report["rejected"]} findings dropped as ungrounded or over the limit'
                  + (f' · {report["outside"]} on unchanged lines not shown' if report.get("outside") else ""))
     if report["error"]:
         lines += ["", "The model gave no usable answer. Nothing was posted as a finding. Rerun the job to try again."]
@@ -150,6 +178,8 @@ def render(report, repo, limit=MAX_BODY):
                   f'   Check · {_plain(finding["test"])}']
     if report["omitted"] or report["truncated"]:
         lines += ["", f'{report["omitted"]} hunks or files were not sent to the model. '
+                      + (f'{report["late"]} of them waited past the time limit of the free runner. '
+                         if report.get("late") else "")
                       + ("The pull request has more files than were read. " if report["truncated"] else "")
                       + "Review them by hand."]
     lines += ["", ("Each finding quotes code found at the linked line. A quote shows the code exists, not that the "

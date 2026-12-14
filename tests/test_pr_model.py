@@ -78,8 +78,8 @@ class Scan(unittest.TestCase):
         self.assertIsNone(report["error"])
         self.assertEqual((len(bodies), bodies[0]["temperature"]), (3, 0.7))
         self.assertIn("off-by-one", bodies[0]["messages"][0]["content"])
-        self.assertEqual(report["answered"], 2)
-        self.assertIn("2 of 3 samples answered", pr_model.render(report, "o/r"))
+        self.assertEqual((report["requests"], report["failed"]), (3, 1))
+        self.assertIn("2 of 3 requests answered", pr_model.render(report, "o/r"))
         answers = [json.dumps({"findings": [FINDING]})] * 3
         report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=lambda *a: answers.pop(), samples=3)
         self.assertIn(" · 3 samples · ", pr_model.render(report, "o/r"))
@@ -96,6 +96,37 @@ class Scan(unittest.TestCase):
         self.assertIn("1 of the findings were reported by more than one sample", body)
         self.assertIn("bug · 3 of 3 samples · Skips the first item.", body)
         self.assertNotIn("1 of 3 samples", body)
+
+    def test_large_changes_go_in_batches_with_their_own_ids_and_a_time_budget(self):
+        hunk = "@@ -{n},1 +{n},1 @@\n-a{n} = 1\n+a{n} = " + "1" * 3000 + "\n"
+        patch = "".join(hunk.format(n=n) for n in range(1, 9))
+        files = [{"filename": "big.py", "status": "modified", "patch": patch}]
+        items, _ = pr_model.items_from(files)
+        groups = pr_model.batches(items)
+        self.assertEqual([len(g) for g in groups], [4, 4])
+        self.assertEqual([i["id"] for i in groups[1]], [1, 2, 3, 4])
+        self.assertTrue(all(sum(len(i["patch"].encode()) for i in g) <= pr_model.BATCH_BYTES for g in groups))
+        self.assertEqual(len(pr_model.batches(items[:1])), 1)
+        bodies = []
+
+        def request(url, body, key, protocol):
+            bodies.append(json.loads(body))
+            return json.dumps({"findings": []})
+
+        report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=request, samples=3)
+        self.assertEqual((report["requests"], report["failed"], report["late"], report["error"]), (6, 0, 0, None))
+        self.assertEqual(len(json.loads(bodies[3]["messages"][1]["content"])["items"]), 4)
+        # A slow runner stops starting requests: the second batch is reported, not lost silently.
+        ticks = iter([0, 0, 0, 0, 0, 5000, 5000, 5000])
+        report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=request, samples=3, budget=4200,
+                               clock=lambda: next(ticks))
+        self.assertEqual((report["requests"], report["late"]), (3, 4))
+        self.assertGreaterEqual(report["omitted"], 4)
+        self.assertIn("4 of them waited past the time limit", pr_model.render(report, "o/r"))
+        stalled = pr_model.scan(getter(files=files), 7, "ollama", "m", request=request, samples=3, budget=0,
+                                clock=lambda: 1)
+        self.assertEqual(stalled["requests"], 0)
+        self.assertIn("ran out of time", stalled["error"])
 
     def test_each_sample_is_filtered_to_changed_lines_before_joining(self):
         # One sample quotes only the unchanged first line, another quotes it with the changed line below.
@@ -179,7 +210,7 @@ class Render(unittest.TestCase):
         self.assertNotIn("<script>", body)
         self.assertIn("`` a = `b` ``", body)
         self.assertIn("(https://github.com/owner/repo/blob/" + SHA + "/src/my%20file.py#L2)", body)
-        self.assertIn("2 answers dropped as ungrounded or over the limit", body)
+        self.assertIn("2 findings dropped as ungrounded or over the limit", body)
 
     def test_autolinks_entities_and_issue_shortcuts_are_broken(self):
         claim = "See www.evil.example/login, GH-12, &commat;octocat and &num;12."
