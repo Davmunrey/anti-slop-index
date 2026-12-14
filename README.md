@@ -11,11 +11,11 @@
 
 **A free code reviewer for pull requests written with AI, measured in public.**
 
-Anti-Slop reviews each pull request with an open-weight model on a free GitHub runner in your repository. It needs no model key and no paid service, and your code goes to no one else. Each finding quotes the code it is about. Each score links to the cases, the outputs and the labels behind it, misses included.
+Anti-Slop reviews pull requests with an open-weight model on a free GitHub runner. It needs no model key and no paid service, and the code goes to no one else. Each finding quotes the code it is about. Each score links to the cases, the outputs and the labels behind it, misses included.
 
 | On 58 bugs it never saw | Precision | Cost of a review |
 | --- | --- | --- |
-| [31 found with the right cause](evals/results/2026-12-14-holdout/#results) (53%, 95% interval 41% to 66%) | 44% of findings correct | $0 on a free runner |
+| [31 found with the right cause](evals/results/2026-12-14-holdout/#results) (53%, 95% interval 41% to 66%) | 44% of findings correct | $0 on a public repository |
 
 [**Try the booking demo**](https://davmunrey.github.io/anti-slop-index/#playground) · [Add it to your repository](#add-it-to-your-repository) · [Reviewer scores](https://davmunrey.github.io/anti-slop-index/bench/) · [Where we stand](#where-we-stand) · [Wiki](https://github.com/Davmunrey/anti-slop-index/wiki)
 
@@ -49,12 +49,12 @@ Next, [review a change in your own project](examples/pr-review/first-review.md).
 
 ## Add it to your repository
 
-Two reviews run in your own GitHub Actions. Neither checks out the pull request's code.
+The static review runs in your own GitHub Actions. The free model review runs on pull requests in this repository; a workflow for your repository is not published yet. Neither review checks out the pull request's code.
 
 | Review | What it does | Set it up |
 | --- | --- | --- |
-| Free model review | An open-weight model reads each pull request that is ready for review, three times. It keeps findings that quote changed code and shows first the one most samples agree on. It never blocks a merge. | [Free model review](examples/pr-review/model-review.md) |
-| Static review | Linters, business examples you write down and an import scan. It blocks only findings that the pull request introduces, and updates a single comment on each push. | [Install the review workflow](examples/pr-review/) |
+| Free model review | An open-weight model reads each pull request that is ready for review, three times. It keeps findings that quote changed code and lists first those that more samples agree on. It never blocks a merge. | [How it works](examples/pr-review/model-review.md) |
+| Static review | Linters, business examples you write down and an import scan. It blocks only findings that the pull request introduces, and updates a single comment on each push. For a fork or Dependabot it writes to the Actions summary instead. | [Install the review workflow](examples/pr-review/) |
 
 [Read a real review](https://github.com/Davmunrey/anti-slop-index/pull/93#issuecomment-7662029122). The function accepts `discount_cents` but tries to subtract `discount`.
 
@@ -76,7 +76,7 @@ The author of a pull request or a collaborator can ask the bot for more with a s
 | `/anti-slop review` | A fresh static review of the current commit. |
 | `/anti-slop model` | A fresh free model review, also for a pull request from a fork. |
 
-In [PR #213](https://github.com/Davmunrey/anti-slop-index/pull/213#issuecomment-7677581753), the bot traced a change in `shipping.ts` to [line 3 of `cart.ts`](https://github.com/Davmunrey/anti-slop-index/blob/95fa77c18ed6c816b8f74a28c691b2c2f5eeeabc/examples/pr-review/checkout/cart.ts#L3) and listed the gaps in its import scan. Expand **File coverage** in any review to see how each path was checked. For the lines your tests ran, use [test coverage](examples/project-guides/#which-changed-lines-did-the-tests-miss).
+In [PR #213](https://github.com/Davmunrey/anti-slop-index/pull/213#issuecomment-7677581753), the bot traced a change in `shipping.ts` to [line 3 of `cart.ts`](https://github.com/Davmunrey/anti-slop-index/blob/95fa77c18ed6c816b8f74a28c691b2c2f5eeeabc/examples/pr-review/checkout/cart.ts#L3) and listed the gaps in its import scan. Expand **File coverage** in a static review to see how each path was checked. For the lines your tests ran, use [test coverage](examples/project-guides/#which-changed-lines-did-the-tests-miss).
 
 [Private GitHub App](examples/pr-review/github-app.md) · [Use your own runner and a larger model](examples/pr-review/model-review.md#use-your-own-runner-and-a-larger-model) · [Choose a model](examples/pr-review/models.md) · [Review inside OpenCode](examples/opencode/) · [Inspect four missed errors](evals/results/2026-12-13-code-review/)
 
@@ -118,11 +118,11 @@ The same project gives your agent a short brief before it writes, scores generat
 
 | Tool | What it does | Start here |
 | --- | --- | --- |
-| Agent briefs | Short instructions for your coding agent, added to `AGENTS.md`. | [Give your agent a brief](#give-your-agent-a-brief) |
-| Writing scorer | Counts detectable tells in prose, code, pages, charts and slides, in 33 languages. | [Score a draft](#score-a-draft) |
-| Skills | One short file per area that tells an agent what to do instead. | [Use the skills](#use-the-skills) |
-| The index | Anti-slop repositories, each with a verdict based on reading its main files. | [The index](#the-index) |
 | Team console | Compare two pull requests and record decisions. | [Review with your team](#review-with-your-team) |
+| Agent briefs | Short instructions for your coding agent, added to `AGENTS.md`. | [Give your agent a brief](#give-your-agent-a-brief) |
+| Writing scorer | Counts detectable tells in prose in 33 languages, and in code, pages, charts and slides. | [Score a draft](#score-a-draft) |
+| The index | Anti-slop repositories, each with a verdict based on reading its main files. | [The index](#the-index) |
+| Skills | One short file per area that tells an agent what to do instead. | [Use the skills](#use-the-skills) |
 
 [Does it work](#does-it-work) · [Why an index and not one big merge](#why-an-index-and-not-one-big-merge) · [Contribute](#contribute) · [License and credit](#license-and-credit)
 
@@ -168,7 +168,7 @@ In [the archived runs](evals/results/2026-12-09-haiku-opus/), a dashboard scored
 
 </details>
 
-## Score a draft
+### Score a draft
 
 From the checkout above, score a sentence.
 
@@ -193,7 +193,7 @@ The scorer needs Python 3.9 or newer and nothing else. It sees surface patterns 
 
 [Two READMEs score zero. Which one would you use?](examples/readme-review/) · [Check changed lines on pull requests](examples/readme-review/readme-review.yml) · [Download the offline editor](https://github.com/Davmunrey/anti-slop-index/releases/download/v0.15.0/anti-slop-editor-0.15.0.html)
 
-## The index
+### The index
 
 [Choose a library by the problem you need to solve](index/LIBRARIES.md), from a broken quickstart to a menu that opens offscreen. In the [searchable directory](https://davmunrey.github.io/anti-slop-index/directory/#index?area=writing&tier=core), narrow the list by language, license or evidence, then share the search link or export a shortlist as Markdown. To check gaps in the evidence, [query the full source catalog in SQLite](examples/maintenance/source-catalog.md).
 
@@ -219,7 +219,7 @@ The scorer needs Python 3.9 or newer and nothing else. It sees surface patterns 
 
 <!-- index:end -->
 
-## Use the skills
+### Use the skills
 
 Run this in your project and choose the skills to install.
 
