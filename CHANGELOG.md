@@ -9,6 +9,7 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 - The model review shows first, in each file, the finding that the most samples reported and folds the rest. Large pull requests go in batches that fit the free runner.
 - The static review blocks only findings a pull request introduces, says why a file could not be compared with the base and puts a blocked verdict first. The comment draws the import graph and folds what does not block.
 - [Compare three free models](evals/results/2026-12-13-free-model/#two-other-free-models-on-the-same-pull-requests) on 59 development fixes. `qwen3:14b` named the right cause most often.
+- The static review traces JavaScript and TypeScript behaviour and Python values through guards and aggregates. It also explains duplicate completions in loops, host time zone regressions, dropped nested merges and Kubernetes selectors that miss their Pod labels. Each automatic review says why it suggests each check, links predicted failing tests and keeps the reason for manual review when examples disappear.
 
 ## 0.15.0 (2026-12-13)
 

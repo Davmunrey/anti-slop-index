@@ -39,11 +39,11 @@ jobs:
 
 It calls this workflow at v0.16.0. That workflow runs the scorer from a pinned commit of this project and never checks out the code of your pull requests. It starts on the same events as here: a pull request from your repository that is opened, reopened, marked ready or pushed, and a standalone `/anti-slop model` comment from the author or a collaborator. Drafts, forks and Dependabot do not start it by themselves. To choose another model, add `with:` and `model: qwen3:8b` under `uses:`, or set the `ANTI_SLOP_MODEL` variable.
 
-On a public repository the runner is free. On a private one each review uses Actions minutes. The job downloads Ollama and the model, about 9 GB for `qwen3:14b`, and may run for up to 90 minutes on a CPU. `ANTI_SLOP_MODEL` and `ANTI_SLOP_MODEL_GPU` from the next section work in your repository too. GitHub gives a called workflow the caller's self-hosted runners only when both belong to the same owner, so to review on your own runner, copy [the workflow](../../.github/workflows/model-review.yml) instead of calling it.
+On a public repository the runner is free. On a private one each review uses Actions minutes, and GitHub's standard runner there has 2 cores and 8 GB of memory, too little for `qwen3:14b`: add `model: qwen3:8b` under `with:`, or use a larger runner. The job downloads Ollama and the model, about 9 GB for `qwen3:14b`, and may run for up to 90 minutes on a CPU. `ANTI_SLOP_MODEL` and `ANTI_SLOP_MODEL_GPU` from the next section work in your repository too. GitHub gives a called workflow the caller's self-hosted runners only when both belong to the same owner, so to review on your own runner, copy [the workflow](../../.github/workflows/model-review.yml) instead of calling it.
 
 ## Use your own runner and a larger model
 
-The free runner has four CPU cores and 16 GB of memory, so a review takes several minutes and the model is limited to about 14 billion parameters. A team with its own machine can do more at no cost to this project. Set these repository variables under Settings, Secrets and variables, Actions, Variables:
+On a public repository the free runner has four CPU cores and 16 GB of memory, so a review takes several minutes and the model is limited to about 14 billion parameters. A team with its own machine can do more at no cost to this project. Set these repository variables under Settings, Secrets and variables, Actions, Variables:
 
 | Variable | Example | Effect |
 | --- | --- | --- |
