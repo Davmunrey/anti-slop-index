@@ -112,11 +112,24 @@ class BenchPage(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT) as folder:
             labels = Path(folder) / "labels.json"
             labels.write_text(json.dumps({"labels": {"k": "maybe"}}), encoding="utf-8")
-            with self.assertRaises(review_bench.BenchError):
-                bench_page.rows({"sets": DATA["sets"][:1],
-                                 "entries": [dict(entry, labels=str(labels.relative_to(ROOT)))]})
+            name = str(labels.relative_to(ROOT))
+            with self.assertRaisesRegex(ValueError, f"^{name}: "):
+                bench_page.rows({"sets": DATA["sets"][:1], "entries": [dict(entry, labels=name)]})
         with self.assertRaisesRegex(ValueError, "no entries"):
             bench_page.rows({"sets": DATA["sets"][:1], "entries": []})
+
+    def test_errors_name_the_missing_file_and_the_unknown_set(self):
+        entry = dict(DATA["entries"][0], set=DATA["sets"][0]["id"])
+        for key in ("findings", "labels", "strict"):
+            missing = f"evals/results/missing-{key}.json"
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, f"^{missing}: "):
+                bench_page.rows({"sets": DATA["sets"][:1], "entries": [dict(entry, **{key: missing})]})
+        typo = dict(entry, set="holdut")
+        with self.assertRaisesRegex(ValueError, "does not exist: holdut"):
+            bench_page.rows({"sets": DATA["sets"][:1], "entries": [entry, typo]})
+        twice = [DATA["sets"][0], dict(DATA["sets"][0])]
+        with self.assertRaisesRegex(ValueError, "own id"):
+            bench_page.rows({"sets": twice, "entries": [entry]})
 
     def test_missing_labels_fall_back_and_percent_handles_no_findings(self):
         entry = dict(DATA["entries"][0])

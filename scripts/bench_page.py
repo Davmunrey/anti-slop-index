@@ -40,16 +40,25 @@ def _path(name):
     return path
 
 
+def _bench(name, read):
+    """Read a file with the same size limit and JSON checks as `slop-code bench`, and name the
+    file when it fails. The command keeps its error generic; this page is built from our own data."""
+    path = _path(name)
+    try:
+        return read(path)
+    except review_bench.BenchError as error:
+        raise ValueError(f"{name}: {error}") from None
+
+
 def _load(name):
-    # The same size limit and JSON checks as `slop-code bench`.
-    return review_bench._read(_path(name))
+    return _bench(name, review_bench._read)
 
 
 def score(entry, truth):
     """Score one entry with its own labels and with the strict labels."""
     tool, findings = review_bench.load_findings(_load(entry["findings"]))
-    labels = review_bench._labels(_path(entry["labels"])) if entry.get("labels") else {}
-    strict = review_bench._labels(_path(entry["strict"])) if entry.get("strict") else labels
+    labels = _bench(entry["labels"], review_bench._labels) if entry.get("labels") else {}
+    strict = _bench(entry["strict"], review_bench._labels) if entry.get("strict") else labels
     report = review_bench.score(truth, findings, labels=labels, tool=tool)
     harsh = review_bench.score(truth, findings, labels=strict, tool=tool)
     return {"report": report, "strict_report": harsh}
@@ -58,6 +67,12 @@ def score(entry, truth):
 def rows(data=None):
     """Return each set with its scored entries, best recall first."""
     data = data if data is not None else json.loads(DATA.read_text(encoding="utf-8"))
+    ids = [item["id"] for item in data["sets"]]
+    if len(set(ids)) != len(ids):
+        raise ValueError("Each set needs its own id.")
+    unknown = sorted({str(entry.get("set")) for entry in data["entries"]} - set(ids))
+    if unknown:
+        raise ValueError(f"Entries name a set that does not exist: {', '.join(unknown)}.")
     result = []
     for item in data["sets"]:
         truth = review_bench.load_truth(_load(item["truth"]))
