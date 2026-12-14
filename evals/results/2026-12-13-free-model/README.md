@@ -10,13 +10,14 @@ The 59 fixes are the [48 project pairs and the 11 Day.js pairs](../2026-12-13-pr
 
 ## Run it
 
-Start the [Free model benchmark](../../../.github/workflows/free-model-bench.yml) workflow from the Actions tab and choose an Ollama model tag. The default is `qwen3:8b`. The workflow:
+Start the [Free model benchmark](../../../.github/workflows/free-model-bench.yml) workflow from the Actions tab. Choose the development fixes or the frozen holdout, an Ollama model tag, the modes, the prompt, the number of samples, the temperature and the vote. Tick `product` to send hunks as the free model review does: 3 lines of context, up to 16 hunks in a request, 4096 output tokens and findings on changed lines only. The workflow:
 
-1. Downloads the original and the fixed version of each file from `raw.githubusercontent.com` and keeps each only if its Git blob ID matches the frozen manifest.
-2. Runs the scanner with the pinned linters in both modes.
-3. Installs the pinned Ollama release after checking its SHA-256, pulls the model and reviews in both modes in eight parallel jobs with `--json-mode --no-think`. Pull request mode runs first, because it is short.
-4. Scores both reviewers with `slop-code bench`, once with exact lines and once with a tolerance of three lines, and writes the tables to the job summary. Each model finding counts at the first line of its quote, as each scanner finding counts at one line.
-5. Fails the report if a shard is missing, a file was skipped or a request to the model failed. The tables stay in the summary for diagnosis.
+1. Refuses a vote higher than the number of samples before it starts any job.
+2. Downloads the original and the fixed version of each file from `raw.githubusercontent.com` and keeps each only if its Git blob ID matches the frozen manifest.
+3. Runs the scanner with the pinned linters in both modes.
+4. Installs the pinned Ollama release after checking its SHA-256, pulls the model and reviews with `--json-mode --no-think` in one job for each mode and shard, 16 jobs for both modes. A lost runner then costs one shard.
+5. Scores both reviewers with `slop-code bench`, once with exact lines and once with a tolerance of three lines, and writes the tables to the job summary. Each model finding counts at the first line of its quote, as each scanner finding counts at one line.
+6. Fails the report if a shard is missing, a file was skipped or a request to the model failed. The tables stay in the summary for diagnosis.
 
 A public repository pays nothing for these minutes. No job needs a secret.
 
@@ -25,9 +26,12 @@ To run it locally, start Ollama, then run each step of the [runner](run.py) from
 ```sh
 python3 -I evals/results/2026-12-13-free-model/run.py fetch bench
 python3 -I evals/results/2026-12-13-free-model/run.py scanner bench bench/scanner-diff.json --mode diff
-python3 -I evals/results/2026-12-13-free-model/run.py model bench bench/model-diff.json --model qwen3:8b --mode diff --json-mode --no-think
+python3 -I evals/results/2026-12-13-free-model/run.py model bench bench/model-diff.json --model qwen3:14b --mode diff \
+  --prompt recall --samples 3 --temperature 0.7 --changed-only --json-mode --no-think
 slop-code bench bench/truth.json bench/scanner-diff.json bench/model-diff.json --markdown
 ```
+
+Put `--set holdout` before each command to use the frozen holdout. Score each setup on it once, and never tune on what it shows.
 
 ## How to read the result
 
@@ -56,7 +60,9 @@ slop-code bench $d/truth.json $d/scanner-diff.json $d/qwen3-8b-diff-recall-3-sam
 
 `qwen3:14b` named the right cause for 38 of 59, which is 64% recall with a 95% interval of 52% to 75%, and 44% of its findings were correct. The strict labels also reject 11 claims that pointed at the right mechanism with a vague or partly wrong account, which leaves 27 of 59. It found 22 of 32 TypeScript defects and 16 of 27 JavaScript defects. A runner took about 50 minutes for a shard of seven or eight pull requests, so a single review takes several minutes.
 
-Two cautions apply. Each case undoes a real fix, so the model sees a guard or a condition being removed, and many correct claims read like "no longer checks X". That can be easier than finding a defect written from scratch. The setup was also chosen on these cases. The free model review now uses it by default, and a holdout of fresh fixes is the next measurement.
+Before the filter there were 113 findings. We also labelled the matches that the filter removed. It cost one borderline claim, from 39 to 38 of 59, with 27 under strict labels either way, and it raised precision from 35% to 44%. The run joined the samples before it filtered them, so a quote of context lines in one sample could hide a quote of changed lines in another. The review and the runner now filter each sample first.
+
+Two cautions apply. Each case undoes a real fix, so the model sees a guard or a condition being removed, and many correct claims read like "no longer checks X". That can be easier than finding a defect written from scratch. The setup was also chosen on these cases. The free model review uses the same model, prompt, samples, temperature and filter, but it sends GitHub's patches: 3 lines of context instead of 12, up to 16 hunks in a request instead of 8, and up to 4096 output tokens instead of 2048. The `product` option measures that exact setup. A holdout of fresh fixes is the next measurement.
 
 ### All 59 fixes, on free GitHub runners
 
@@ -76,7 +82,7 @@ That is 39% recall with the right cause (95% interval 28% to 52%), or 36% under 
 
 ### Day.js, 11 fixes, run locally
 
-The workflow has not run on the 59 fixes yet. As a first check we ran the 11 Day.js fixes on a machine like the runner, with four CPU cores and no GPU, using `qwen3:8b` through Ollama 0.40.22 with `--json-mode --no-think` and the default prompt. The [inputs, outputs and labels](dayjs/) are in this folder. A finding counts when it is within three lines of a labelled line. We then read every counted claim next to the known cause and labelled the five whose cause was wrong or too vague as invalid, so they detect nothing.
+Before the workflow ran on all 59 fixes, we ran the 11 Day.js fixes on a machine like the runner, with four CPU cores and no GPU, using `qwen3:8b` through Ollama 0.40.22 with `--json-mode --no-think` and the default prompt. The [inputs, outputs and labels](dayjs/) are in this folder. A finding counts when it is within three lines of a labelled line. We then read every counted claim next to the known cause and labelled the five whose cause was wrong or too vague as invalid, so they detect nothing.
 
 | Reviewer | Mode | At the labelled line | With the right cause | Findings | Strict precision |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -94,6 +100,8 @@ slop-code bench $d/truth.json $d/scanner-file.json $d/scanner-diff.json $d/qwen3
 
 Pull request mode did better than whole file mode on the same model. With the change in front of it, the model named the right cause for a partial locale update that lost a sibling setting, a zero offset that changed the local time and a zoned instance that lost its locale. In whole file mode it spread 15 findings across the files and named one cause correctly. The scanner's single hit came from a rule written after reading that case.
 
+We also asked `qwen3:8b` to judge each claim that matched a labelled line, with the `judge` command of the runner. It agreed with our labels on 6 of 12 claims when it saw the cause alone, and on 7 of 12 when it also saw the fix. Its [verdicts](dayjs/) are in the files that start with `judge-cause-` and `judge-fix-`. Hand labels remain the reference.
+
 Read these numbers with care. Eleven cases from one library give a 95% interval of 10% to 57% for 3 of 11. The cases were read while the tools were built. One pull request mode request failed and counted as no findings. An earlier whole file run lost 5 of 11 answers because the model numbered its findings in the item field. The parser now accepts that when there is one item.
 
 ### Raising recall on the same 11 fixes
@@ -110,6 +118,6 @@ We then changed one thing at a time in pull request mode and read every counted 
 
 The recall prompt lists common defect types such as a boundary error, an empty value or a lost guard. More context did not help the 8B model. Three samples found cases that a single sample missed, at the cost of more wrong findings. `deepseek-coder-v2:16b` is a mixture of experts with about 2.4 billion active parameters, so it answered three times faster than the dense 8B model and named the right cause for 6 of 11 with no wrong finding. It needed 13 GB of memory with a 16k context. Pull request mode now uses an 8k context, so the model fits a free 16 GB runner. Two of its requests failed here for lack of memory while another model was loaded, and on a retry both answers quoted code that is not in the change, so they still count as misses.
 
-With a 95% interval of 28% to 79%, 6 of 11 does not establish that this setup beats anything. The 59 fixes are the next check.
+With a 95% interval of 28% to 79%, 6 of 11 does not establish that this setup beats anything. On all 59 fixes it named the right cause for 7, as the results above show.
 
-Commercial reviewers publish 40% to 57% recall on their own pull request sets ([Augment](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results), [CR-Bench](https://www.nutanix.com/blog/the-state-of-ai-report)). Those sets differ from ours, so the figures do not compare directly. The next step is the workflow run on all 59 fixes, then a frozen holdout.
+Commercial reviewers publish 40% to 57% recall on their own pull request sets ([Augment](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results), [CR-Bench](https://www.nutanix.com/blog/the-state-of-ai-report)). Those sets differ from ours, so the figures do not compare directly. The next step is a frozen holdout.

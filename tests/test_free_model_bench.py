@@ -334,7 +334,7 @@ class Files(unittest.TestCase):
         self.assertEqual([f["line"] for f in data["findings"]], [2])
         self.assertEqual(data["stats"]["invalid_answers"], 1)
         self.assertEqual(data["tool"], "m via ollama on pull requests (recall, 2 of 3 samples, 4 lines of context, "
-                                       "at most 1 hunks a request, temperature 0.7)")
+                                       "at most 1 hunks a request, temperature 0.7, 1024 tokens)")
         with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             RUN["main"](["model", "f", "o", "--model", "m", "--samples", "1", "--vote", "2"])
         self.assertEqual(len(bodies), 3)
@@ -343,6 +343,26 @@ class Files(unittest.TestCase):
         kept = {"file": "a.js", "line": 2, "claim": "first"}
         self.assertEqual(RUN["_vote"]([[kept], [dict(kept, claim="second")]], 1), [kept])
         self.assertEqual(RUN["_vote"]([[kept], []], 2), [])
+
+    def test_changed_only_filters_each_sample_before_joining(self):
+        # Sample 1 quotes an unchanged line. Sample 2 quotes the same first line plus the changed one.
+        place(self.folder, self.row)
+        context = {"id": 1, "line": 1, "severity": "bug", "claim": "Context.", "evidence": "export function last(items) {",
+                   "test": "t"}
+        spanning = dict(context, claim="Reads past the end.",
+                        evidence="export function last(items) {\n  return items[items.length]")
+        answers = [json.dumps({"findings": [context]}), json.dumps({"findings": [spanning]})]
+        args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "m", "shard": "1/1",
+                                 "max_tokens": 4096, "json_mode": True, "no_think": True, "mode": "diff",
+                                 "prompt": "recall", "samples": 2, "vote": 1, "temperature": None,
+                                 "context": 3, "batch": 16, "changed_only": True})
+        with redirect_stderr(io.StringIO()):
+            RUN["model"](self.folder, self.folder / "c.json", args,
+                         request=lambda url, body, key, protocol, on_usage: answers.pop(0))
+        data = json.loads((self.folder / "c.json").read_text())
+        self.assertEqual([(f["line"], f["claim"]) for f in data["findings"]], [(1, "Reads past the end.")])
+        self.assertTrue(data["tool"].endswith("3 lines of context, at most 16 hunks a request, 4096 tokens, "
+                                              "changed lines only)"))
 
     def test_judge_rejects_matches_whose_claim_names_another_cause(self):
         self.row = dict(row(), cause="Reads one past the end of the list.")
@@ -369,17 +389,24 @@ class Files(unittest.TestCase):
         RUN["judge"](self.folder, found, self.folder / "labels.json", args, request=request)
         self.assertIn("items.length - 1", json.loads(prompts[-1]["messages"][1]["content"])["fix"])
         self.assertEqual(prompts[0]["temperature"], 0)
-        RUN["judge"](self.folder, found, self.folder / "labels.json", args, request=lambda *a: "not json")
-        data = json.loads((self.folder / "labels.json").read_text())
-        self.assertEqual(list(data["labels"].values()), ["invalid"])
-        self.assertEqual(data["notes"][0]["reason"], "no usable verdict")
-        RUN["judge"](self.folder, found, self.folder / "labels.json", args,
-                     request=lambda *a: json.dumps({"same": False, "reason": "different"}))
+        # An outage or an unclear answer is not a verdict. It leaves the claim for a person to label.
+        def down(*args):
+            raise ValueError("Could not complete the request.")
+
+        for broken in (lambda *a: "not json", lambda *a: json.dumps({"same": "maybe"}), down):
+            self.assertEqual(RUN["judge"](self.folder, found, self.folder / "labels.json", args, request=broken), 1)
+            data = json.loads((self.folder / "labels.json").read_text())
+            self.assertEqual((data["labels"], data["no_verdict"], data["notes"][0]["same"]), ({}, 1, None))
+        self.assertEqual(RUN["judge"](self.folder, found, self.folder / "labels.json", args,
+                                      request=lambda *a: json.dumps({"same": False, "reason": "different"})), 0)
         self.assertEqual(list(json.loads((self.folder / "labels.json").read_text())["labels"].values()), ["invalid"])
         with mock.patch.dict(RUN["main"].__globals__, {"judge": lambda *a: calls.append("judge")}):
             calls = []
-            RUN["main"](["judge", "f", "x.json", "o.json", "--model", "m"])
+            self.assertEqual(RUN["main"](["judge", "f", "x.json", "o.json", "--model", "m"]), 0)
             self.assertEqual(calls, ["judge"])
+        with mock.patch.dict(RUN["main"].__globals__, {"judge": lambda *a: 2}), redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(RUN["main"](["judge", "f", "x.json", "o.json", "--model", "m"]), 1)
+        self.assertIn("Label them by hand", err.getvalue())
 
     def test_scanner_refuses_to_run_without_its_parser(self):
         with mock.patch.dict("os.environ", {"ANTI_SLOP_AST": "1"}), \

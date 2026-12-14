@@ -45,6 +45,11 @@ on:
         default: '1'
         type: choice
         options: ['1', '2', '3']
+      product:
+        description: Send hunks as the pull request review does (3 lines of context, 16 hunks, changed lines only)
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -64,6 +69,15 @@ jobs:
     outputs:
       modes: ${{ steps.modes.outputs.modes }}
     steps:
+      - name: Refuse settings that would drop every finding
+        env:
+          SAMPLES: ${{ inputs.samples }}
+          VOTE: ${{ inputs.vote }}
+        run: |
+          if [ "$VOTE" -gt "$SAMPLES" ]; then
+            echo "::error::Use a vote no higher than the number of samples."
+            exit 1
+          fi
       - name: List the review modes as data
         id: modes
         env:
@@ -135,12 +149,14 @@ jobs:
         env:
           MODEL: ${{ inputs.model }}
           MODE: ${{ matrix.mode }}
+          PRODUCT: ${{ inputs.product }}
         run: |
           set -euo pipefail
           python3 -I -c 'import os, re, sys; sys.exit(not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}(:[a-z0-9._-]{1,63})?", os.environ["MODEL"]))'
           # Pull request prompts are short. A smaller context leaves room for a 16B model on a 16 GB runner.
+          # The pull request review sends up to 16 hunks in one request, so it keeps the larger context.
           context=16384
-          if [ "$MODE" = diff ]; then context=8192; fi
+          if [ "$MODE" = diff ] && [ "$PRODUCT" != true ]; then context=8192; fi
           export OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH="$context" OLLAMA_MODELS="$RUNNER_TEMP/models"
           nohup "$RUNNER_TEMP/ollama/bin/ollama" serve > "$RUNNER_TEMP/serve.log" 2>&1 &
           for _ in $(seq 30); do curl --silent --fail http://127.0.0.1:11434/api/version && break; sleep 1; done
@@ -156,10 +172,13 @@ jobs:
           TEMPERATURE: ${{ inputs.temperature }}
           VOTE: ${{ inputs.vote }}
           SET: ${{ inputs.set }}
+          PRODUCT: ${{ inputs.product }}
         run: |
           set -euo pipefail
           extra=()
           if [ -n "$TEMPERATURE" ]; then extra+=(--temperature "$TEMPERATURE"); fi
+          # Match scorer/pr_model.py: GitHub patches carry 3 lines of context, one request holds up to 16 hunks.
+          if [ "$PRODUCT" = true ]; then extra+=(--context 3 --batch 16 --max-tokens 4096 --changed-only); fi
           python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" model "$RUNNER_TEMP/bench" \
             "$RUNNER_TEMP/model-$MODE-$SHARD.json" --model "$MODEL" --shard "$SHARD/8" --mode "$MODE" \
             --prompt "$PROMPT" --samples "$SAMPLES" --vote "$VOTE" --json-mode --no-think "${extra[@]}"

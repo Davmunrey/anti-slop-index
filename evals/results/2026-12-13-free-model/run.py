@@ -273,6 +273,9 @@ def model(folder, out, args, request=ai_transport.request):
                 except ValueError:
                     stats["invalid_answers"] += 1  # A malformed answer finds nothing, like a silent reviewer.
                     continue
+                if getattr(args, "changed_only", False):
+                    # Like the pull request review, filter each sample before joining or voting.
+                    found = [f for f in found if f.get("changed")]
                 runs.append(found)
                 rejected += dropped
             kept = _vote(runs, vote)
@@ -303,6 +306,10 @@ def model(folder, out, args, request=ai_transport.request):
         setup.append(f"at most {args.batch} hunks a request")
     if temperature is not None:
         setup.append(f"temperature {temperature:g}")
+    if getattr(args, "max_tokens", 2048) != 2048:
+        setup.append(f"{args.max_tokens} tokens")
+    if getattr(args, "changed_only", False):
+        setup.append("changed lines only")
     tool = f"{args.model} via {args.provider} on {where}" + ("" if setup == ["precise"] else f" ({', '.join(setup)})")
     Path(out).write_text(json.dumps({"tool": tool, "findings": findings,
                                      "stats": stats}, indent=1))
@@ -337,7 +344,7 @@ def judge(folder, findings_path, out, args, request=ai_transport.request):
            for f in json.loads(Path(findings_path).read_text())["findings"]}
     report = review_bench.score(list(defects.values()), findings, tolerance=args.tolerance)
     route = ai_providers.resolve(args.provider, args.model, args.endpoint)
-    labels, notes = {}, []
+    labels, notes, failed = {}, [], 0
     for match in report["matches"]:
         claim = raw[match["key"]].get("claim") or raw[match["key"]].get("message", "")
         defect = defects[match["defect"]]
@@ -351,15 +358,18 @@ def judge(folder, findings_path, out, args, request=ai_transport.request):
         data.update(response_format={"type": "json_object"}, reasoning_effort="none", temperature=0)
         try:
             verdict = json.loads(request(route.url, advise._json(data).encode(), "", route.protocol))
-            same = verdict.get("same") is True
+            same = verdict.get("same") if isinstance(verdict.get("same"), bool) else None
             reason = str(verdict.get("reason", ""))[:300]
         except (ValueError, AttributeError):
-            same, reason = False, "no usable verdict"
-        if not same:
+            same, reason = None, "no usable verdict"
+        # Only a clear "no" labels a claim. A failed request or an unclear answer leaves it for a person.
+        if same is False:
             labels[match["key"]] = "invalid"
+        failed += same is None
         notes.append({"key": match["key"], "defect": match["defect"], "same": same, "reason": reason})
-    Path(out).write_text(json.dumps({"tool": tool, "judge": args.model, "labels": labels, "notes": notes},
-                                    indent=1))
+    Path(out).write_text(json.dumps({"tool": tool, "judge": args.model, "labels": labels, "notes": notes,
+                                     "no_verdict": failed}, indent=1))
+    return failed
 
 
 def merge(out, paths):
@@ -405,6 +415,8 @@ def main(argv=None):
     command.add_argument("--temperature", type=float)
     command.add_argument("--context", type=int, default=CONTEXT, choices=range(201), metavar="0-200")
     command.add_argument("--batch", type=int, default=BATCH, choices=range(1, 17), metavar="1-16")
+    command.add_argument("--changed-only", action="store_true",
+                         help="Keep findings on lines the pull request changes, as the free model review does.")
     command = commands.add_parser("judge", help="Label location matches whose claim names another cause.")
     command.add_argument("folder")
     command.add_argument("findings")
@@ -433,7 +445,9 @@ def main(argv=None):
     elif args.command == "model":
         model(args.folder, args.out, args)
     elif args.command == "judge":
-        judge(args.folder, args.findings, args.out, args)
+        if judge(args.folder, args.findings, args.out, args):
+            print("Some claims got no verdict. Label them by hand.", file=sys.stderr)
+            return 1
     elif args.command == "check":
         problems = check(args.path, args.shards, len(rows()))
         print("INCOMPLETE: " + ", ".join(problems) if problems else "Complete run.")

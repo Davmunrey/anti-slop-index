@@ -1,0 +1,42 @@
+{
+ "tool": "qwen3:8b via ollama on pull requests",
+ "judge": "qwen3:8b",
+ "labels": {
+  "69a0ba56dc14e541": "invalid",
+  "3843e4bc6444bdb0": "invalid",
+  "1cb128ac16656de7": "invalid",
+  "b9e94e47d5066b7e": "invalid"
+ },
+ "notes": [
+  {
+   "key": "69a0ba56dc14e541",
+   "defect": "iamkun/dayjs@e27ee8021a51:src/plugin/timezone/index.js",
+   "same": false,
+   "reason": "The claim refers to a flawed formula causing incorrect conversions, while the cause is about importing host DST into fixed-offset Guadeloupe."
+  },
+  {
+   "key": "3843e4bc6444bdb0",
+   "defect": "iamkun/dayjs@99691c5f3bd1:src/plugin/updateLocale/index.js",
+   "same": false,
+   "reason": "The claim refers to locale configuration handling, while the cause is about preserving LT during patching."
+  },
+  {
+   "key": "36e62490d8259bc9",
+   "defect": "iamkun/dayjs@fefdcd4b6b80:src/plugin/utc/index.js",
+   "same": true,
+   "reason": "Both refer to incorrect handling of zero offset in time adjustments."
+  },
+  {
+   "key": "1cb128ac16656de7",
+   "defect": "iamkun/dayjs@4f4501256fa1:src/plugin/timezone/index.js",
+   "same": false,
+   "reason": "The claim refers to locale setting during date object creation, while the cause is about week start handling in zoned instances."
+  },
+  {
+   "key": "b9e94e47d5066b7e",
+   "defect": "iamkun/dayjs@3c2c6ee4db00:src/plugin/minMax/index.js",
+   "same": false,
+   "reason": "The claim refers to an invalid date object from an empty array, while the cause is about handling null and single dates."
+  }
+ ]
+}

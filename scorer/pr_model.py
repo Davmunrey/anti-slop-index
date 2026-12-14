@@ -74,7 +74,7 @@ def scan(get, number, provider, model, request=None, samples=1, prompt="precise"
     if temperature is not None:
         data["temperature"] = temperature
     send = request or ai_transport.request  # Look it up at call time, so tests can replace it.
-    kept, seen, rejected, errors = [], set(), 0, []
+    kept, seen, outside, rejected, errors = [], set(), set(), 0, []
     for _ in range(samples):
         try:
             answer = send(route.url, advise._json(data).encode(), "", route.protocol)
@@ -84,16 +84,20 @@ def scan(get, number, provider, model, request=None, samples=1, prompt="precise"
             continue
         rejected += len(dropped)
         for finding in found:
-            if (finding["file"], finding["line"]) not in seen:
-                seen.add((finding["file"], finding["line"]))
+            key = (finding["file"], finding["line"])
+            # Comment only where the pull request changes code. Filter each sample before joining them,
+            # so a quote of context lines in one sample cannot hide a quote of changed lines in another.
+            # On 59 historical fixes with qwen3:14b this dropped 26 of 113 findings, lost one borderline match
+            # and raised precision from 35% to 44%.
+            if not finding.get("changed"):
+                outside.add(key)
+            elif key not in seen:
+                seen.add(key)
                 kept.append(finding)
     if len(errors) == samples:
         report["error"] = errors[0]
         return report
-    # Comment only where the pull request changes code. On 59 historical fixes, none of the 18 findings on
-    # unchanged context lines named a known defect, and dropping them raised precision from 31% to 40%.
-    changed = [f for f in kept if f.get("changed")]
-    report.update(findings=changed, rejected=rejected, outside=len(kept) - len(changed))
+    report.update(findings=kept, rejected=rejected, outside=len(outside - seen), answered=samples - len(errors))
     return report
 
 
@@ -115,9 +119,11 @@ def _code(text):
 def render(report, repo, limit=MAX_BODY):
     lines = [MARKER, "### Anti-Slop model review (experimental)", ""]
     samples = report.get("samples", 1)
-    lines.append(f'`{report["sha"][:12]}` · model {_code(report["model"])} on this runner'
-                 + (f' · {samples} samples' if samples > 1 else "") + ' · '
-                 f'{len(report["findings"])} findings · {report["rejected"]} dropped because their quote is not in the change'
+    answered = report.get("answered", samples)
+    asked = (f' · {answered} of {samples} samples answered' if answered < samples
+             else f' · {samples} samples' if samples > 1 else "")
+    lines.append(f'`{report["sha"][:12]}` · model {_code(report["model"])} on this runner' + asked + ' · '
+                 f'{len(report["findings"])} findings · {report["rejected"]} answers dropped as ungrounded or over the limit'
                  + (f' · {report["outside"]} on unchanged lines not shown' if report.get("outside") else ""))
     if report["error"]:
         lines += ["", "The model gave no usable answer. Nothing was posted as a finding. Rerun the job to try again."]

@@ -1,0 +1,27 @@
+{
+ "tool": "qwen3:8b via ollama",
+ "judge": "qwen3:8b",
+ "labels": {
+  "8f1b51186690e42d": "invalid"
+ },
+ "notes": [
+  {
+   "key": "fe517903324a246f",
+   "defect": "iamkun/dayjs@fefdcd4b6b80:src/plugin/utc/index.js",
+   "same": true,
+   "reason": "The claim refers to incorrect handling of $offset during local time conversion, which matches the fix's focus on offset zero and $offset adjustments."
+  },
+  {
+   "key": "8f1b51186690e42d",
+   "defect": "iamkun/dayjs@5f3f8786c796:src/index.js",
+   "same": false,
+   "reason": "The claim refers to a global locale object issue, while the fix addresses instance detection and marking."
+  },
+  {
+   "key": "e33d6a388a3e851d",
+   "defect": "iamkun/dayjs@3c2c6ee4db00:src/plugin/minMax/index.js",
+   "same": true,
+   "reason": "The claim matches the fix's address of incorrectly returning null for invalid inputs when a valid result might exist."
+  }
+ ]
+}

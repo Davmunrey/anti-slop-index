@@ -30,7 +30,7 @@ class VerifyJS(unittest.TestCase):
         self.run.return_value = subprocess.CompletedProcess(["oxlint"], status, output)
         return verify_js.check_js("const example = 1", ".tsx")
 
-    def test_react_rules_only_for_jsx_files_and_modules_that_load_react(self):
+    def test_this_in_component_rule_only_for_jsx_files_and_modules_that_load_react(self):
         commands = []
 
         def capture(command, **kwargs):
@@ -41,14 +41,18 @@ class VerifyJS(unittest.TestCase):
         cases = (("class A { m() { return this.x } }", ".js", False), ("import React from 'react'", ".js", True),
                  ("const dom = require('react-dom/client')", ".cjs", True), ("import { h } from 'preact'", ".mjs", True),
                  ("/** @jsx h */ const x = 1", ".js", True), ("const text = 'from react'", ".js", False),
-                 ("const x = 1", ".jsx", True), ("const x = 1", ".tsx", True), ("const x = 1", ".ts", False))
+                 ("const x = 1", ".jsx", True), ("const x = 1", ".tsx", True), ("const x = 1", ".ts", False),
+                 ("const R = require ('react')", ".js", True), ("const R = await import ('react')", ".mjs", True),
+                 ("export default () => <a href={u} target='_blank'>x</a>", ".js", False))
         for source, suffix, react in cases:
             with self.subTest(source=source, suffix=suffix):
                 self.assertEqual(verify_js.uses_react(source, suffix), react)
                 verify_js.check_js(source, suffix)
                 command = commands[-1]
-                self.assertEqual("--react-plugin" in command, react)
-                self.assertEqual("react/no-danger" in command, react)
+                # The JSX security rules run on every file, including JSX in .js files without a React import.
+                self.assertIn("--react-plugin", command)
+                self.assertIn("react/jsx-no-target-blank", command)
+                self.assertEqual("react/no-this-in-sfc" in command, not react)
                 self.assertEqual(command[-1], "input" + suffix)
                 self.assertIn("no-eval", command)
 
@@ -62,12 +66,12 @@ class VerifyJS(unittest.TestCase):
                     self.assertEqual({p.name for p in folder.iterdir()}, {expected, "config.json"})
                     self.assertEqual((folder / expected).read_bytes(), source.encode("utf-8"))
                     self.assertEqual((folder / "config.json").read_bytes(), b"{}")
-                    react = ["--react-plugin", "-D", "react/no-danger", "-D", "react/jsx-no-target-blank",
-                             "-D", "react/jsx-no-script-url"] if jsx else []
+                    quiet = [] if jsx else ["-A", "react/no-this-in-sfc"]
                     self.assertEqual(command, [
                         "oxlint", "-c", "config.json", "--disable-nested-config", "--no-ignore", "-f", "json",
                         "-D", "correctness", "-D", "no-eval", "-D", "no-new-func", "-D", "no-script-url",
-                        *react, expected,
+                        "--react-plugin", "-D", "react/no-danger", "-D", "react/jsx-no-target-blank",
+                        "-D", "react/jsx-no-script-url", *quiet, expected,
                     ])
                     self.assertNotIn("NODE_OPTIONS", kwargs["env"])
                     self.assertEqual(kwargs["env"]["HOME"], str(folder))

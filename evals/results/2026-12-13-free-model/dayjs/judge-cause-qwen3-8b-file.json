@@ -1,0 +1,28 @@
+{
+ "tool": "qwen3:8b via ollama",
+ "judge": "qwen3:8b",
+ "labels": {
+  "8f1b51186690e42d": "invalid",
+  "e33d6a388a3e851d": "invalid"
+ },
+ "notes": [
+  {
+   "key": "fe517903324a246f",
+   "defect": "iamkun/dayjs@fefdcd4b6b80:src/plugin/utc/index.js",
+   "same": true,
+   "reason": "Both refer to incorrect handling of time conversion with offset leading to wrong calculations."
+  },
+  {
+   "key": "8f1b51186690e42d",
+   "defect": "iamkun/dayjs@5f3f8786c796:src/index.js",
+   "same": false,
+   "reason": "The claim refers to locale object issues, while the cause is about handling Date instances."
+  },
+  {
+   "key": "e33d6a388a3e851d",
+   "defect": "iamkun/dayjs@3c2c6ee4db00:src/plugin/minMax/index.js",
+   "same": false,
+   "reason": "The claim refers to incorrect null return on invalid input, while the cause is about handling nulls and dates incorrectly."
+  }
+ ]
+}

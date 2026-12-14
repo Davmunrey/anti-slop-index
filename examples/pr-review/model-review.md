@@ -11,18 +11,18 @@ The [Free model review](../../.github/workflows/model-review.yml) workflow runs 
 - Post `/anti-slop model` as a standalone comment on an open pull request. The author of the pull request or a collaborator can do this.
 - Start the workflow from the Actions tab with the pull request number and an Ollama model tag. The default is `qwen3:14b`.
 
-The scan job reads the pull request through the API with a read-only token and never checks out its code. It installs a pinned Ollama release after a SHA-256 check and sends at most 16 hunks, or 32 KiB, to the model on the loopback interface, three times. A line reported in any of the three answers is kept once. A review takes several minutes on a free runner. It skips removed files, binary files and any patch that looks like it holds a credential. A separate job, with permission to comment and no model, writes or updates one comment.
+The scan job reads the pull request through the API with a read-only token and never checks out its code. It installs a pinned Ollama release after a SHA-256 check and sends at most 16 hunks, or 32 KiB, to the model on the loopback interface, three times. Each answer keeps only findings on changed lines, and a line reported in any of the three answers is kept once. A review takes several minutes on a free runner. It skips removed files, binary files and any patch that looks like it holds a credential. A separate job, with permission to comment and no model, writes or updates one comment.
 
 ## Read the comment
 
-Each finding gives the file and line, a severity, the claim, the quoted code and one check to try. The comment shows only findings on lines the pull request changes. It counts the findings dropped because their quote does not occur in the change, those on unchanged lines, and the hunks the model never saw. Text from the model cannot mention people, link issues, add web links or use HTML in the comment. Its quotes appear as code.
+Each finding gives the file and line, a severity, the claim, the quoted code and one check to try. The comment shows only findings on lines the pull request changes. It counts the answers dropped because their quote does not occur in the change or they exceed a limit, the findings on unchanged lines, the hunks the model never saw, and the samples that gave no usable answer. Text from the model cannot mention people, link issues, add web links or use HTML in the comment. Its quotes appear as code.
 
 The review does not block a merge. The [static review](README.md) still decides the check result.
 
-## Run the same review locally
+## Run a shorter review locally
 
 ```sh
-slop-code advise --provider ollama --model qwen3:8b --findings --base main --head HEAD --json
+slop-code advise --provider ollama --model qwen3:14b --findings --base main --head HEAD --json
 ```
 
-Repeat the command with `--send` and the preview ID it prints. See [the models guide](models.md#ask-for-defects-with-quoted-code) for other providers and limits.
+Repeat the command with `--send` and the preview ID it prints. This asks once, with the shorter prompt, so it is not the review measured above. The pull request review asks three times with the prompt that lists defect types. See [the models guide](models.md#ask-for-defects-with-quoted-code) for other providers and limits.
