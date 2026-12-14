@@ -135,10 +135,10 @@ html:has(#preview[open]){overflow:hidden}
 #playground.is-fixed+.save .after-fix{display:inline}
 #playground[hidden]+.save>div{display:none}
 .home .star{flex:none;padding-inline:1.4rem}
-.home .opening,.guides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(2rem,6.6vw,6.5rem);border-top:1px solid var(--rule);
+.home .opening,.guides,.standing{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(2rem,6.6vw,6.5rem);border-top:1px solid var(--rule);
 margin:0;padding:clamp(2.5rem,5vw,4.7rem) 0}
-.home .intro h2,.guides h2,.editing h2{font:650 clamp(2rem,3.2vw,2.85rem)/1.1 var(--text);letter-spacing:-.055em;text-wrap:balance}
-.home .intro>p:not(.requirements),.guides>div>p{color:var(--label-2);font-size:1.1rem;line-height:1.55;max-width:28em;margin-top:1.2rem;text-wrap:pretty}
+.home .intro h2,.guides h2,.standing h2,.editing h2{font:650 clamp(2rem,3.2vw,2.85rem)/1.1 var(--text);letter-spacing:-.055em;text-wrap:balance}
+.home .intro>p:not(.requirements),.guides>div>p,.standing>div>p:not(.report-note){color:var(--label-2);font-size:1.1rem;line-height:1.55;max-width:28em;margin-top:1.2rem;text-wrap:pretty}
 .home .opening{align-items:center}
 .local-review{margin:1.15rem 0 0;border-radius:.75rem;background:var(--bg-grouped);padding:0 .9rem .9rem}
 .review-bar,.report-links{display:flex;align-items:center;flex-wrap:wrap}
@@ -182,6 +182,13 @@ white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;font-size:.83rem;li
 .guides li:first-child a svg{top:.3rem}
 .guides li a:hover,.guides li a:focus-visible{text-decoration:underline}
 .guides li p{color:var(--label-2);font-size:.98rem;margin-top:.12rem;text-wrap:pretty}
+/* Measured results read as sentences, not as a strip of large figures. */
+.standing ul{list-style:none;padding:0;margin:0}
+.standing li{padding:.92rem 0 1.08rem;font-size:1.02rem;line-height:1.48;text-wrap:pretty}
+.standing li:first-child{padding-top:0}
+.standing li+li{border-top:1px solid var(--rule)}
+.standing li a{font-weight:610}
+.standing>div>.text-action{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding-inline:0;margin-top:1rem;font-weight:600}
 .more{display:flex;gap:.3rem 2rem;border-top:1px solid var(--rule);padding:.8rem 0;flex-wrap:wrap;justify-content:center}
 .more a{display:inline-flex;align-items:center;min-height:44px;font-size:.95rem}
 
@@ -191,7 +198,7 @@ white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;font-size:.83rem;li
 .home .pitch h1{font-size:clamp(2.85rem,6.3vw,4.25rem)}
 }
 @media(max-width:61rem){
-.home .opening,.guides{grid-template-columns:minmax(0,1fr);max-width:38rem;margin:auto;gap:2rem;padding:2.5rem 0}
+.home .opening,.guides,.standing{grid-template-columns:minmax(0,1fr);max-width:38rem;margin:auto;gap:2rem;padding:2.5rem 0}
 .checkout{padding-inline:1.8rem}
 }
 @media(max-width:46rem){
@@ -207,8 +214,9 @@ white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;font-size:.83rem;li
 .home .ide,.home #lab-tests{font-size:clamp(.75rem,3.2vw,.91rem)}
 .home .seat-key{font-size:.76rem}
 .home .save{align-items:flex-start;flex-direction:column;padding:1rem 0 1.5rem}
-.home .opening,.guides{gap:1.5rem;padding:2rem 0}
-.home .intro>p:not(.requirements),.guides>div>p{font-size:1rem;margin-top:.7rem}
+.home .opening,.guides,.standing{gap:1.5rem;padding:2rem 0}
+.home .intro>p:not(.requirements),.guides>div>p,.standing>div>p:not(.report-note){font-size:1rem;margin-top:.7rem}
+.standing li{font-size:.95rem}
 .report-links,.more{gap:0 1rem}
 .local-review pre{font-size:.8rem}
 .report-links a{font-size:.86rem}

@@ -5,13 +5,13 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anti-Slop Index · Review AI-generated code</title>
-<meta name="description" content="Review pull requests with your own examples. Find a booking bug, trace imports across repositories and generate tests. Free and open source. No API key required.">
+<meta name="description" content="Free, open-source review for AI-generated code. Check pull requests against your own examples, trace imports and generate tests with no API key. See what it catches and what it misses.">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://davmunrey.github.io/anti-slop-index/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Anti-Slop Index · Review AI-generated code">
-<meta property="og:description" content="Review pull requests with your own examples. Find a booking bug, trace imports across repositories and generate tests. Free and open source. No API key required.">
+<meta property="og:description" content="Free, open-source review for AI-generated code. Check pull requests against your own examples, trace imports and generate tests with no API key. See what it catches and what it misses.">
 <meta property="og:url" content="https://davmunrey.github.io/anti-slop-index/">
 <meta property="og:image" content="https://davmunrey.github.io/anti-slop-index/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -423,10 +423,10 @@ html:has(#preview[open]){overflow:hidden}
 #playground.is-fixed+.save .after-fix{display:inline}
 #playground[hidden]+.save>div{display:none}
 .home .star{flex:none;padding-inline:1.4rem}
-.home .opening,.guides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(2rem,6.6vw,6.5rem);border-top:1px solid var(--rule);
+.home .opening,.guides,.standing{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(2rem,6.6vw,6.5rem);border-top:1px solid var(--rule);
 margin:0;padding:clamp(2.5rem,5vw,4.7rem) 0}
-.home .intro h2,.guides h2,.editing h2{font:650 clamp(2rem,3.2vw,2.85rem)/1.1 var(--text);letter-spacing:-.055em;text-wrap:balance}
-.home .intro>p:not(.requirements),.guides>div>p{color:var(--label-2);font-size:1.1rem;line-height:1.55;max-width:28em;margin-top:1.2rem;text-wrap:pretty}
+.home .intro h2,.guides h2,.standing h2,.editing h2{font:650 clamp(2rem,3.2vw,2.85rem)/1.1 var(--text);letter-spacing:-.055em;text-wrap:balance}
+.home .intro>p:not(.requirements),.guides>div>p,.standing>div>p:not(.report-note){color:var(--label-2);font-size:1.1rem;line-height:1.55;max-width:28em;margin-top:1.2rem;text-wrap:pretty}
 .home .opening{align-items:center}
 .local-review{margin:1.15rem 0 0;border-radius:.75rem;background:var(--bg-grouped);padding:0 .9rem .9rem}
 .review-bar,.report-links{display:flex;align-items:center;flex-wrap:wrap}
@@ -470,6 +470,13 @@ white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;font-size:.83rem;li
 .guides li:first-child a svg{top:.3rem}
 .guides li a:hover,.guides li a:focus-visible{text-decoration:underline}
 .guides li p{color:var(--label-2);font-size:.98rem;margin-top:.12rem;text-wrap:pretty}
+/* Measured results read as sentences, not as a strip of large figures. */
+.standing ul{list-style:none;padding:0;margin:0}
+.standing li{padding:.92rem 0 1.08rem;font-size:1.02rem;line-height:1.48;text-wrap:pretty}
+.standing li:first-child{padding-top:0}
+.standing li+li{border-top:1px solid var(--rule)}
+.standing li a{font-weight:610}
+.standing>div>.text-action{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding-inline:0;margin-top:1rem;font-weight:600}
 .more{display:flex;gap:.3rem 2rem;border-top:1px solid var(--rule);padding:.8rem 0;flex-wrap:wrap;justify-content:center}
 .more a{display:inline-flex;align-items:center;min-height:44px;font-size:.95rem}
 
@@ -479,7 +486,7 @@ white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;font-size:.83rem;li
 .home .pitch h1{font-size:clamp(2.85rem,6.3vw,4.25rem)}
 }
 @media(max-width:61rem){
-.home .opening,.guides{grid-template-columns:minmax(0,1fr);max-width:38rem;margin:auto;gap:2rem;padding:2.5rem 0}
+.home .opening,.guides,.standing{grid-template-columns:minmax(0,1fr);max-width:38rem;margin:auto;gap:2rem;padding:2.5rem 0}
 .checkout{padding-inline:1.8rem}
 }
 @media(max-width:46rem){
@@ -495,8 +502,9 @@ white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;font-size:.83rem;li
 .home .ide,.home #lab-tests{font-size:clamp(.75rem,3.2vw,.91rem)}
 .home .seat-key{font-size:.76rem}
 .home .save{align-items:flex-start;flex-direction:column;padding:1rem 0 1.5rem}
-.home .opening,.guides{gap:1.5rem;padding:2rem 0}
-.home .intro>p:not(.requirements),.guides>div>p{font-size:1rem;margin-top:.7rem}
+.home .opening,.guides,.standing{gap:1.5rem;padding:2rem 0}
+.home .intro>p:not(.requirements),.guides>div>p,.standing>div>p:not(.report-note){font-size:1rem;margin-top:.7rem}
+.standing li{font-size:.95rem}
 .report-links,.more{gap:0 1rem}
 .local-review pre{font-size:.8rem}
 .report-links a{font-size:.86rem}
@@ -573,7 +581,7 @@ white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;font-size:.83rem;li
 <h1>Would you merge <span class="inked">this?<svg aria-hidden="true" viewBox="0 0 230 46" fill="none" preserveAspectRatio="none">
 <path pathLength="1" d="M5 38 Q85 28 174 31 C204 32 218 22 215 10 C212 -1 197 1 199 13 C201 24 215 23 226 18"/>
 </svg></span></h1>
-<p>Review AI-generated code against your own examples. No API key required.</p>
+<p>Free, open-source review for AI-generated code. Check a change against your own examples on your machine or in GitHub Actions. No API key required.</p>
 </div>
 <div class="paths">
 <button id="try-review" type="button" class="primary action" hidden>
@@ -737,8 +745,23 @@ Star on GitHub</a>
 <ul><li><a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/python-invoices.md">Follow a shipping change<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a><p>Find the €3.99 overcharge in a Python invoice that nobody edited.</p></li><li><a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/repository-graph.md">Map dependencies across repositories<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a><p>Link two local checkouts and trace imports back to a tax rule.</p></li><li><a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/generate-tests.md">Generate unit tests<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a><p>Turn your examples into Python or Node tests for the actual function.</p></li><li><a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review/repair/">Review a suggested fix<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a><p>Preview a patch that lets a free account export its 100th contact.</p></li><li><a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/integer-guards.md">Check integer ranges<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a><p>Find a condition that accepts every row count, even zero.</p></li></ul>
 </div>
 </section>
+<section class="standing" aria-labelledby="standing-title">
+<div>
+<h2 id="standing-title">Where the reviewer stands</h2>
+<p>We publish the misses. The booking bug is caught because an example says what a held seat must return. Without examples like that, the scanner finds few defects in real projects today.</p>
+<a class="text-action" href="https://github.com/Davmunrey/anti-slop-index/tree/main/evals/results/2026-12-13-projects#repeat-the-comparison">Repeat the comparison <svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
+</div>
+<div>
+<ul>
+<li><a href="https://github.com/Davmunrey/anti-slop-index/tree/main/evals/results/2026-12-13-projects">48 historical fixes</a> from Angular, ESLint, Node.js, VS Code, Vite and Vue: a matching suggestion on 2 and no blocking finding. It missed 46.</li>
+<li><a href="https://github.com/Davmunrey/anti-slop-index/tree/main/evals/results/2026-12-13-projects#dayjs-after-tuning">11 Day.js fixes</a>: a matching suggestion on 1, from a rule written after reading that case.</li>
+<li><a href="https://github.com/Davmunrey/anti-slop-index/tree/main/evals/results/2026-12-13-projects#can-the-tool-retrieve-a-test-for-a-reversal">48 restored files</a>: it found the test that guarded the fix in 46 and flagged none of 48 controls.</li>
+</ul>
+<p class="report-note"><a href="https://github.com/Davmunrey/anti-slop-index#where-we-stand">Published results</a> for commercial reviewers are higher, and each comes from its own data, so they cannot be compared with ours. <a href="https://github.com/Davmunrey/anti-slop-index/pull/246">Pull request #246</a> adds <code>slop-code bench</code>, which scores any reviewer’s JSON or SARIF output on the same known defects. It is still in review, and you can try it from that branch on the reviewer you use now.</p>
+</div>
+</section>
 <nav class="more" aria-label="Project resources">
-<a href="https://github.com/Davmunrey/anti-slop-index/tree/main/evals/results/2026-12-13-mixed-review/">Detection results</a>
+<a href="https://github.com/Davmunrey/anti-slop-index/tree/main/evals/results/2026-12-13-mixed-review/">Nine-language example</a>
 <a href="console/">Team console</a><a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/console/">Self-host</a>
 <a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/models.md">Use your own model</a><a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/maintenance/#replay-a-business-rule">Contribute a case</a><a href="trends/">Repo trends</a>
 </nav>

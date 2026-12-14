@@ -515,14 +515,15 @@ def index_html() -> tuple[str, dict]:
 def build() -> str:
     count = len(list(SKILLS_DIR.glob("*/SKILL.md")))
     page = start("Anti-Slop Index · Review AI-generated code",
-                 "Review pull requests with your own examples. Find a booking bug, trace imports across repositories "
-                 "and generate tests. Free and open source. No API key required.",
+                 "Free, open-source review for AI-generated code. Check pull requests against your own examples, "
+                 "trace imports and generate tests with no API key. See what it catches and what it misses.",
                  css=asset("playground.css") + asset("landing.css"))
     review = f"{REPO_URL}/tree/main/examples/pr-review"
     guide = f"{REPO_URL}/blob/main/examples/pr-review"
     scanner = "bbec5fda53397305e7967267c674af002d31be3b"
     reviewed = f"{REPO_URL}/blob/95fa77c18ed6c816b8f74a28c691b2c2f5eeeabc"
     workflow = f"{REPO_URL}/blob/2f90c0fe1942a7114c443d6ed20f06ca82383fda/.github/workflows/review.yml"
+    results = f"{REPO_URL}/tree/main/evals/results/2026-12-13-projects"
     arrow = ('<svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" '
              'stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg>')
     guides = (
@@ -544,7 +545,7 @@ def build() -> str:
 <h1>Would you merge <span class="inked">this?<svg aria-hidden="true" viewBox="0 0 230 46" fill="none" preserveAspectRatio="none">
 <path pathLength="1" d="M5 38 Q85 28 174 31 C204 32 218 22 215 10 C212 -1 197 1 199 13 C201 24 215 23 226 18"/>
 </svg></span></h1>
-<p>Review AI-generated code against your own examples. No API key required.</p>
+<p>Free, open-source review for AI-generated code. Check a change against your own examples on your machine or in GitHub Actions. No API key required.</p>
 </div>
 <div class="paths">
 <button id="try-review" type="button" class="primary action" hidden>
@@ -616,8 +617,23 @@ Star on GitHub</a>
 <ul>{links}</ul>
 </div>
 </section>
+<section class="standing" aria-labelledby="standing-title">
+<div>
+<h2 id="standing-title">Where the reviewer stands</h2>
+<p>We publish the misses. The booking bug is caught because an example says what a held seat must return. Without examples like that, the scanner finds few defects in real projects today.</p>
+<a class="text-action" href="{results}#repeat-the-comparison">Repeat the comparison {arrow}</a>
+</div>
+<div>
+<ul>
+<li><a href="{results}">48 historical fixes</a> from Angular, ESLint, Node.js, VS Code, Vite and Vue: a matching suggestion on 2 and no blocking finding. It missed 46.</li>
+<li><a href="{results}#dayjs-after-tuning">11 Day.js fixes</a>: a matching suggestion on 1, from a rule written after reading that case.</li>
+<li><a href="{results}#can-the-tool-retrieve-a-test-for-a-reversal">48 restored files</a>: it found the test that guarded the fix in 46 and flagged none of 48 controls.</li>
+</ul>
+<p class="report-note"><a href="{REPO_URL}#where-we-stand">Published results</a> for commercial reviewers are higher, and each comes from its own data, so they cannot be compared with ours. <a href="{REPO_URL}/pull/246">Pull request #246</a> adds <code>slop-code bench</code>, which scores any reviewer’s JSON or SARIF output on the same known defects. It is still in review, and you can try it from that branch on the reviewer you use now.</p>
+</div>
+</section>
 <nav class="more" aria-label="Project resources">
-<a href="{REPO_URL}/tree/main/evals/results/2026-12-13-mixed-review/">Detection results</a>
+<a href="{REPO_URL}/tree/main/evals/results/2026-12-13-mixed-review/">Nine-language example</a>
 <a href="console/">Team console</a><a href="{REPO_URL}/tree/main/examples/console/">Self-host</a>
 <a href="{guide}/models.md">Use your own model</a><a href="{REPO_URL}/tree/main/examples/maintenance/#replay-a-business-rule">Contribute a case</a><a href="trends/">Repo trends</a>
 </nav>
