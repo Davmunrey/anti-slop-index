@@ -112,28 +112,50 @@ def match(claims, found):
     return marked
 
 
-def mark(get, read_many, commit, pending, deadline=None, tree=None):
-    """Label findings that the base version proves were already there. Return how many."""
+def compare(get, read_many, commit, pending, deadline=None, tree=None):
+    """Label findings that the base version proves were already there.
+
+    Return how many were marked, and a Counter of files that could not be compared, by reason:
+    time, read, limit or check. Those files keep blocking on their findings outside the edits.
+    """
+    unproven = Counter()
     if not pending:
-        return 0
+        return 0, unproven
     if tree is None:
         if _expired(deadline):
-            return 0
+            unproven["time"] = len(pending)
+            return 0, unproven
         try:
             tree = pr_tree.read_tree(get, commit)
         except _ERRORS:
-            return 0
+            unproven["read"] = len(pending)
+            return 0, unproven
     selected = []
     budget = MAX_BYTES
+    unproven["limit"] = max(0, len(pending) - MAX_FILES)
     for name, path, claims in pending[:MAX_FILES]:
         pair = tree.get(path)
-        if pair is not None and pair[1] <= min(verify.LIMIT, budget):
+        if pair is None:
+            unproven["read"] += 1
+        elif pair[1] <= min(verify.LIMIT, budget):
             budget -= pair[1]
             selected.append((name, pair, claims))
+        else:
+            unproven["limit"] += 1
     blobs = _read(get, read_many, dict(pair for _, pair, _ in selected), deadline)
     marked = 0
     for name, (sha, _), claims in selected:
-        found = _base_findings(name, blobs[sha]) if sha in blobs else None
-        if found is not None:
+        if sha not in blobs:
+            unproven["time" if _expired(deadline) else "read"] += 1
+            continue
+        found = _base_findings(name, blobs[sha])
+        if found is None:
+            unproven["check"] += 1
+        else:
             marked += match(claims, found)
-    return marked
+    return marked, +unproven
+
+
+def mark(get, read_many, commit, pending, deadline=None, tree=None):
+    """Label findings that the base version proves were already there. Return how many."""
+    return compare(get, read_many, commit, pending, deadline, tree)[0]

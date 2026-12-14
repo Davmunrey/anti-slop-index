@@ -124,6 +124,26 @@ def _limited(report):
                    or f.get("edge_checks_limited") for f in report["files"] if f["status"] != "removed"))
 
 
+_UNPROVEN = {"time": "the review ran out of time", "read": "the base version could not be read",
+             "limit": "over the comparison limit", "check": "the base check did not finish"}
+
+
+def _baseline_gap(report):
+    """Say why some files were not compared with the base version, so their old findings still block."""
+    gaps = report.get("baseline", {}).get("unproven", {})
+    if not isinstance(gaps, dict) or any(key not in _UNPROVEN or type(n) is not int or not 0 < n < 10**12
+                                         for key, n in gaps.items()):
+        raise ValueError("Invalid base comparison counts.")
+    if not gaps:
+        return []
+    parts = [f"{gaps[key]} {_UNPROVEN[key]}" if key == "limit" else f"{gaps[key]} because {_UNPROVEN[key]}"
+             for key in _UNPROVEN if key in gaps]
+    total = sum(gaps.values())
+    noun = "file" if total == 1 else "files"
+    return [f"{total} {noun} could not be compared with the base version ({'; '.join(parts)}), "
+            "so their findings outside the edited lines still block."]
+
+
 def _why_result(report):
     """Explain the existing gate using all results, including those outside the preview."""
     files = report["files"]
@@ -141,6 +161,8 @@ def _why_result(report):
         if unknown:
             counts.append(f"the diff could not place {unknown}")
         reasons.append("Findings require review (" + ", ".join(counts) + ").")
+        if other:
+            reasons.extend(_baseline_gap(report))
     if old:
         noun, verb, pronoun = ("finding on an unchanged line", "was", "it") if old == 1 else (
             "findings on unchanged lines", "were", "them")

@@ -98,6 +98,7 @@ class BaseFindings(unittest.TestCase):
         report = self.scan({"tool.py": SHELL}, {"tool.py": SHELL_NEW})
         self.assertEqual(self.findings(report), [("S603", 5, "context", True)])
         self.assertFalse(pr_comment.needs_review(report))
+        self.assertNotIn("baseline", report)
         # The import graph already read the base tree. Reuse it.
         self.assertEqual(self.routes.count(f"git/trees/{BASE}?recursive=1"), 1)
         self.assertNotIn("subprocess.run", json.dumps(report))
@@ -162,18 +163,25 @@ class BaseFindings(unittest.TestCase):
         self.assertTrue(pr_comment.needs_review(report))
         old = SHELL.replace(b"LIMIT", b"LIMIT_")
         cases = {
-            "unreadable": dict(blocked=[oid(old)]),
-            "different bytes": dict(raw={oid(old): old + b"# other\n"}),
-            "binary": dict(raw={oid(old): old.replace(b"\n\n\n", b"\n\0\n")}),
-            "checker missing": dict(check=fails_on_base(FileNotFoundError)),
-            "checker crash": dict(check=fails_on_base(RuntimeError)),
+            "unreadable": (dict(blocked=[oid(old)]), "read"),
+            "different bytes": (dict(raw={oid(old): old + b"# other\n"}), "read"),
+            "binary": (dict(raw={oid(old): old.replace(b"\n\n\n", b"\n\0\n")}), "read"),
+            "checker missing": (dict(check=fails_on_base(FileNotFoundError)), "check"),
+            "checker crash": (dict(check=fails_on_base(RuntimeError)), "check"),
         }
-        for label, options in cases.items():
+        for label, (options, reason) in cases.items():
             with self.subTest(label):
                 report = self.scan({"tool.py": old}, {"tool.py": SHELL_NEW.replace(b"LIMIT", b"LIMIT_")},
                                    **options)
                 self.assertEqual(self.findings(report), [("S603", 5, "context", False)])
                 self.assertTrue(pr_comment.needs_review(report))
+                # The comment says why the old finding could not be proven, without private detail.
+                self.assertEqual(report["baseline"], {"unproven": {reason: 1}})
+                comment = pr_comment.render(report, 7)
+                self.assertIn("1 file could not be compared with the base version (1 because the base "
+                              + ("version could not be read" if reason == "read" else "check did not finish")
+                              + "), so their findings outside the edited lines still block.", comment)
+                self.assertNotIn("private failure", comment)
 
     def test_lines_that_linters_could_number_differently_are_never_matched(self):
         for marker in ("\u2028", "\r", "\x0c"):
@@ -207,9 +215,13 @@ class BaseFindings(unittest.TestCase):
             report = self.scan(base, head, many=many)
         self.assertEqual(sum(f["findings"][0].get("preexisting", False) for f in report["files"]), 3)
         self.assertTrue(pr_comment.needs_review(report))
+        self.assertEqual(report["baseline"], {"unproven": {"limit": 7}})
+        self.assertIn("7 files could not be compared with the base version (7 over the comparison limit)",
+                      pr_comment.render(report, 7))
         with patch.object(pr_baseline, "MAX_BYTES", 2 * len(SHELL) + 2):
             report = self.scan(base, head, many=many)
         self.assertEqual(sum(f["findings"][0].get("preexisting", False) for f in report["files"]), 2)
+        self.assertEqual(report["baseline"], {"unproven": {"limit": 8}})
 
 
 class MarkDirectly(unittest.TestCase):
@@ -245,6 +257,32 @@ class MarkDirectly(unittest.TestCase):
         expired = Mock()
         self.assertEqual(pr_baseline.mark(expired, None, BASE, pending, time.monotonic() - 1, tree), 0)
         expired.assert_not_called()
+
+    def test_compare_counts_each_file_it_could_not_compare_by_reason(self):
+        issue, pending, tree = self.pending()
+        late = time.monotonic() - 1
+        failing = Mock(side_effect=OSError("private"))
+        cases = [
+            ((Mock(), None, BASE, []), {}),
+            ((failing, None, BASE, pending, late), {"time": 1}),
+            ((failing, None, BASE, pending), {"read": 1}),
+            ((Mock(), None, BASE, pending, None, {}), {"read": 1}),
+            ((Mock(), None, BASE, pending, None, {"tool.py": (oid(SHELL), verify.LIMIT + 1)}), {"limit": 1}),
+            ((failing, Mock(side_effect=ValueError), BASE, pending, None, tree), {"read": 1}),
+            ((Mock(), None, BASE, pending, late, tree), {"time": 1}),
+            ((Mock(), None, BASE, pending * 3, None, tree), {"read": 3}),
+        ]
+        for args, expected in cases:
+            with self.subTest(args=args[3:]):
+                self.assertEqual(pr_baseline.compare(*args), (0, Counter(expected)))
+        with patch.object(pr_baseline, "MAX_FILES", 0):
+            self.assertEqual(pr_baseline.compare(Mock(), None, BASE, pending, None, tree), (0, Counter(limit=1)))
+        repo = Repository({"tool.py": SHELL}, {})
+        with patch.object(pr_baseline, "_base_findings", return_value=None):
+            self.assertEqual(pr_baseline.compare(repo.get, repo.many, BASE, pending), (0, Counter(check=1)))
+        with patch.object(verify, "check_python", side_effect=lint):
+            self.assertEqual(pr_baseline.compare(repo.get, repo.many, BASE, pending), (1, Counter()))
+        self.assertTrue(issue["preexisting"])
 
     def test_tree_read_and_batch_success(self):
         repo = Repository({"tool.py": SHELL}, {})
@@ -302,6 +340,21 @@ class GateAndComment(unittest.TestCase):
         self.assertIn("Required evidence is missing", pr_comment._why_result(incomplete))
         self.assertFalse(pr_comment.needs_review(self.report(old, status="passed")))
         self.assertTrue(pr_comment.needs_review(self.report(old, status="unknown")))
+
+    def test_reason_for_a_missing_comparison_is_checked_and_shown_only_with_findings_outside_edits(self):
+        gaps = {"time": 1, "read": 2, "limit": 3, "check": 4}
+        report = self.report(self.issue("context"), baseline={"unproven": gaps})
+        why = pr_comment._why_result(report)
+        self.assertIn("10 files could not be compared with the base version (1 because the review ran out "
+                      "of time; 2 because the base version could not be read; 3 over the comparison limit; "
+                      "4 because the base check did not finish), so their findings outside the edited lines "
+                      "still block.", why)
+        self.assertNotIn("could not be compared", pr_comment._why_result(
+            self.report(self.issue("changed"), baseline={"unproven": gaps})))
+        self.assertNotIn("could not be compared", pr_comment._why_result(self.report(self.issue("context"))))
+        for bad in ({"other": 1}, {"read": 0}, {"read": True}, {"read": "1"}, {"read": 10**12}, ["read"]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                pr_comment.render(self.report(self.issue("context"), baseline={"unproven": bad}), 7)
 
     @patch.dict(os.environ, GITHUB_REPOSITORY="team/project")
     def test_comment_groups_old_findings_last_and_counts_them_in_the_reason(self):
