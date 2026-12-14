@@ -143,6 +143,17 @@ class Scan(unittest.TestCase):
             (dict(base, file="pkg/test_last.py"), False),
             (dict(base, file="src/test/java/LastTest.java"), False),
             (dict(base, file="src/contest_last.py"), True),
+            (dict(base, file="app/tests.py"), False),
+            (dict(base, file="conftest.py"), False),
+            (dict(base, file="src/foo/tests.rs"), False),
+            (dict(base, file="app/src/androidTest/java/LastTest.java"), False),
+            (dict(base, file="App/Tests/LastTests.swift"), False),
+            (dict(base, file="src/last.TEST.js"), False),
+            (dict(base, file="src/attest.py"), True),
+            (dict(base, file="src/contests.py"), True),
+            (dict(base, file="src/protests.rs"), True),
+            (dict(base, file="src/myconftest.py"), True),
+            (dict(base, file="src/TestUtils.java"), True),
             (dict(base, file="src/latest.py"), True),
             (dict(base, severity="risk"), True),
         ]
@@ -161,6 +172,12 @@ class Scan(unittest.TestCase):
         self.assertIn("No finding was reported by two or more samples, with a concrete check, outside test files. "
                       "The less certain ones are folded below.", body)
         self.assertLess(body.index("<details>"), body.index("Lonely."))
+        # The same finding twice keeps both places, even when the cap falls between them.
+        same = dict(base, claim="Twice.")
+        report["findings"] = [dict(base, line=n, claim=f"Claim {n}.") for n in range(1, 5)] + [same, same]
+        body = pr_model.render(report, "o/r")
+        self.assertEqual(body.count("Twice."), 2)
+        self.assertLess(body.index("Twice."), body.index("<details>"), body.rindex("Twice."))
 
     def test_large_changes_go_in_batches_with_their_own_ids_and_a_time_budget(self):
         hunk = "@@ -{n},1 +{n},1 @@\n-a{n} = 1\n+a{n} = " + "1" * 3000 + "\n"

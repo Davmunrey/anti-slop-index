@@ -163,7 +163,8 @@ def _code(text):
 
 SHOWN = 5  # At most this many findings stay open in the comment.
 _GENERIC = re.compile(r"\s*(?:verify|check|ensure|confirm|make sure)\b", re.IGNORECASE)
-_TESTS = re.compile(r"(?:^|/)(?:tests?|__tests__|spec)/|(?:^|/)test_[^/]+\.py$|[._-](?:test|spec)\.[A-Za-z0-9]+$")
+_TESTS = re.compile(r"(?:^|/)(?:tests?|__tests__|spec|androidTest)/|(?:^|/)(?:test_[^/]+|tests|conftest)\.py$"
+                    r"|(?:^|/)tests\.rs$|[._-](?:test|spec)\.[A-Za-z0-9]+$", re.IGNORECASE)
 
 
 def confident(finding, samples):
@@ -197,9 +198,9 @@ def render(report, repo, limit=MAX_BODY):
         lines += ["", "No grounded findings in the reviewed hunks."]
     # Findings arrive with the most votes first. Show open only those that pass confident(), at most SHOWN,
     # and fold the rest, so every finding stays one click away.
-    shown = [finding for finding in report["findings"] if confident(finding, samples)][:SHOWN]
-    picked = {id(finding) for finding in shown}
-    folded = [finding for finding in report["findings"] if id(finding) not in picked]
+    picked = [n for n, finding in enumerate(report["findings"]) if confident(finding, samples)][:SHOWN]
+    shown = [report["findings"][n] for n in picked]
+    folded = [finding for n, finding in enumerate(report["findings"]) if n not in picked]
     bar = ("reported by two or more samples, with a concrete check, outside test files" if samples > 1
            else "with a concrete check, outside test files")
     if shown and folded:
