@@ -44,3 +44,40 @@ The report will give two figures, fixed before the run:
 
 - all findings, as for the holdout;
 - the findings the comment shows open. For each pull request, sort the findings by votes, highest first, with ties in the order of the output. Keep the first five that `confident(finding, 3)` in `scorer/pr_model.py`, as #261 merges it, accepts. Under that rule, a finding has two or more votes, its check does not match `\s*(?:verify|check|ensure|confirm|make sure)\b` (ignoring case, at the start), and its path does not match `(?:^|/)(?:tests?|__tests__|spec|androidTest)/|(?:^|/)(?:test_[^/]+|tests|conftest)\.py$|(?:^|/)tests\.rs$|[._-](?:test|spec)\.[A-Za-z0-9]+$` (ignoring case).
+
+## Results
+
+[Run 49260664599](https://github.com/Davmunrey/anti-slop-index/actions/runs/49260664599) scored the setup above once, on 14 December 2026, on free GitHub runners. Two of 156 requests failed and 16 answers were malformed. A failed request counts as no findings for its sample, the rule the [holdout](../2026-12-14-holdout/#what-we-will-report) fixed in advance, and the set was not run again. A malformed answer counts as no findings too, as it did on the holdout. A failed request belongs to one case, so at most two cases could have changed. Shard 7 shows as failed because its runner lost contact after it had uploaded a complete result.
+
+A separate agent read every claim within three lines of a labelled line, 55 from the model and 2 from the scanner, next to the cause and the diff of the fix. A second agent labelled the same 57 claims without seeing the first labels. They agreed on 56 of 57 (Cohen's kappa 0.94), and the two sets of labels give the same recall on every row below. Under strict labels they differed on the one claim that the first agent accepted, so strict recall is 1 of 50 with the first labels and 0 with the second. The tables use the first labels. The independent reviewer of this result then labelled 20 of the claims, all 10 that either agent accepted and 10 others at random, without seeing either set. They agreed with the first labels on 18 and with the second on 17. Both differences from the first labels fall in one case and would put the first row at 7 of 50. The third difference from the second labels is the one claim the two agents split on, and it changes no row. The [outputs and both sets of labels](results/) are in this folder.
+
+| Reviewer | With the right cause | Strict | Findings | Precision | Strict precision |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `qwen3:14b`, every grounded finding | 8 of 50 | 1 of 50 | 128 | 6% | 1% |
+| Findings the comment shows open | 5 of 50 | 1 of 50 | 67 | 7% | 1% |
+| Lines that all three samples agree on | 4 of 50 | 0 of 50 | 37 | 11% | 0% |
+| Static scanner | 0 of 50 | 0 of 50 | 4 | 0% | 0% |
+
+```sh
+d=evals/results/2026-12-15-introduced/results
+slop-code bench $d/truth.json $d/qwen3-14b.json $d/qwen3-14b-votes-2.json $d/qwen3-14b-votes-3.json $d/scanner-diff.json --labels $d/labels.json --markdown
+```
+
+The free review named the right cause for 8 of 50, which is 16% recall with a 95% interval of 8% to 29%. On the [holdout](../2026-12-14-holdout/#results), where each pull request undoes a fix, the same setup found 31 of 58. The two sets come from different projects, so part of the gap may come from the projects. Even so, the holdout overstates what the review does on a pull request that brings a bug in.
+
+The model looked in the right place more often than it named the cause. 33 of the 50 defects had a finding within three lines, against 43 of 58 on the holdout. On the holdout, 31 of those 43 named the cause. Here, 8 of 33 did. Most of the other claims near the defect named another problem in the same lines or the opposite condition. One likely reason: a pull request that undoes a fix removes a guard that the diff shows. A pull request that brings a bug in adds code that looks intended, and the defect is a consequence that its author did not see.
+
+| Language | Every finding | Open in the comment |
+| --- | ---: | ---: |
+| Python | 3 of 10 | 1 of 10 |
+| JavaScript | 3 of 10 | 3 of 10 |
+| TypeScript | 1 of 10 | 1 of 10 |
+| Go | 0 of 10 | 0 of 10 |
+| Rust | 0 of 4 | 0 of 4 |
+| Java | 1 of 6 | 0 of 6 |
+
+The second figure fixed before the run keeps the findings that the comment shows open. On this set the rule keeps exactly the 67 findings with two or more votes. None had a generic check, none was in a test file, and no pull request had more than five. They named the right cause for 5 of 50 (10%, interval 4% to 21%), and 5 of the 67 were correct.
+
+Strict labels accept a claim only when its whole account of the cause is right. Under them the review found 1 of 50, or none with the second labels. The scanner made four findings, and none named the known cause.
+
+This set is now spent for this setup. Quote both figures: the holdout for a pull request that undoes a fix, this set for one that brings a bug in. A setup tuned for this task needs development cases of the same kind and a new frozen set to score it.

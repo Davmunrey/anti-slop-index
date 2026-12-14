@@ -21,7 +21,9 @@ Where it stands on 14 December 2026: on the 59 development pull requests that un
 
 The same review sent exactly as the pull request workflow sends it, 3 lines of context and up to 16 hunks in a request, named the right cause for 43 of 59 (34 strict). Lines that two or more of three samples report were right 59% of the time, against 41% for all findings, so the review lists them first ([study](evals/results/2026-12-13-free-model/#the-pull-request-review-exactly-as-it-runs)).
 
-On the [frozen holdout](evals/results/2026-12-14-holdout/#results) of 58 fresh fixes, scored once, the same setup named the right cause for 31 (53%, interval 41% to 66%; 24 under strict labels), with 31 of 70 findings correct. Python reached 17 of 30 although the setup was tuned on JavaScript and TypeScript. This is the number to quote. The holdout is now spent for this setup.
+On the [frozen holdout](evals/results/2026-12-14-holdout/#results) of 58 fresh fixes, scored once, the same setup named the right cause for 31 (53%, interval 41% to 66%; 24 under strict labels), with 31 of 70 findings correct. Python reached 17 of 30 although the setup was tuned on JavaScript and TypeScript. This is the number to quote for a pull request that undoes a fix. The holdout is now spent for this setup.
+
+On the [frozen set of 50 commits that introduced a bug](evals/results/2026-12-15-introduced/#results), in Python, JavaScript, TypeScript, Go, Rust and Java, scored once on 14 December 2026, the same setup named the right cause for 8 (16%, interval 8% to 29%; 1 under strict labels), with 8 of 128 findings correct. It put a finding within three lines of 33 defects, but most of those claims named another problem. The findings the comment shows open found 5. Quote this figure next to the holdout: it is the everyday task. That set is now spent for this setup too.
 
 Decisions the owner made on 14 December 2026:
 
@@ -32,12 +34,15 @@ Decisions the owner made on 14 December 2026:
 
 Next tasks, in order:
 
-1. Raise strict precision on the next frozen set without losing recall: the holdout reached 53% recall but 34% strict precision, against a target of 65%. Tune only on the development pairs and the spent holdout.
-2. Build a second frozen set from the pull requests that introduced each defect, not from undoing the fix. Use projects not in `evals/results`, find the introducing commit from the history of the fixed lines, freeze the manifest and its digest first, and let someone who does not tune the reviewer collect it. Do not run code from those projects.
-3. Add Go, Rust and Java fixes to that second set, with the same rules, so scores can be reported by language.
-4. Prepare the public sets from [Qodo](https://qodo.ai/ai-code-review-benchmark/) and [Augment](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results). Read their licenses before copying anything, then convert them to the `slop-code bench` truth format.
-5. Aim for at most five comments on a pull request. On the development pairs, measure the precision of the five findings with the most votes, and report recall and precision together.
-6. Add a heuristic rule only when it raises holdout recall without lowering strict precision.
+1. Raise right-cause recall on pull requests that bring a bug in. The free review reached 16% there, against 53% on undone fixes, and it already looks near the defect in 33 of 50 cases. Build development cases of this kind from projects not in `evals/results`, tune on them alone, then freeze a third set and score the new setup once. Ideas worth measuring: ask for the consequence of each change rather than a list of defect types, and send the callers and tests that the static review already finds.
+2. Raise strict precision without losing recall: 34% on the holdout and 1% on the introduced set, against a target of 65%.
+3. Prepare the public sets from [Qodo](https://qodo.ai/ai-code-review-benchmark/) and [Augment](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results). Read their licenses before copying anything, then convert them to the `slop-code bench` truth format.
+4. Add Rust and Java cases. The introduced set has 4 and 6, so those languages give only a rough figure.
+5. Add a heuristic rule only when it raises holdout recall without lowering strict precision.
+
+Done on 14 December 2026: the second frozen set, built from introducing commits ([#259](https://github.com/Davmunrey/anti-slop-index/pull/259)); Go, Rust and Java cases in it; and at most five open findings in the model review comment ([#261](https://github.com/Davmunrey/anti-slop-index/pull/261)). Version 0.16.0 is [published](https://github.com/Davmunrey/anti-slop-index/releases/tag/v0.16.0).
+
+When the static review sees a pull request change during a scan, it fails on the old commit and a new run reviews the new one. Leave that as it is: a pass would mark a commit that nobody reviewed as reviewed.
 
 ## Check what changed
 

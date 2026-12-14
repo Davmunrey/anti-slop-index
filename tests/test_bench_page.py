@@ -79,6 +79,21 @@ class BenchPage(unittest.TestCase):
             with self._with_data(dict(data, entries=broken)), self.assertRaisesRegex(ValueError, "headline"):
                 bench_page.headline()
 
+    def test_landing_shows_the_introduced_set_next_to_the_headline(self):
+        page = build_site.build()
+        top, new = bench_page.headline(), bench_page.introduced()
+        self.assertEqual(new["set"], "introduced")
+        self.assertEqual(new["reviewer"], top["reviewer"])
+        self.assertIn(f'brought a bug in, a task that looks harder, it named the right cause for {new["report"]["detected"]} ',
+                      page)
+        data = json.loads(json.dumps(DATA))
+        without = [e for e in data["entries"] if not (e["set"] == "introduced" and e["reviewer"] == top["reviewer"])]
+        twice = data["entries"] + [e for e in data["entries"]
+                                   if e["set"] == "introduced" and e["reviewer"] == top["reviewer"]]
+        for entries in (without, twice):
+            with self._with_data(dict(data, entries=entries)), self.assertRaisesRegex(ValueError, "introduced"):
+                bench_page.introduced()
+
     def test_tables_scroll_inside_their_region_and_rows_name_their_run(self):
         page = bench_page.build(build_site.BASE_CSS, build_site.MARK)
         self.assertEqual(page.count('<div class="table" role="region" tabindex="0"'), len(DATA["sets"]))
