@@ -42,6 +42,10 @@ MANIFESTS = {
 # The holdout was frozen before any reviewer saw it. Score each setup on it once, and never tune on what it shows.
 HOLDOUT = ROOT / "evals/results/2026-12-14-holdout"
 HOLDOUT_MANIFESTS = {"holdout.json": "191c36615c6e0c9a653208c4eb46d8268072e007b2032df2c536ace346c094c6"}
+# Cases where the pull request under review is the commit that introduced the defect, not the undo of a fix.
+INTRODUCED = ROOT / "evals/results/2026-12-15-introduced"
+INTRODUCED_MANIFESTS = {}  # Filled with the digest when the set is frozen, before any run.
+SETS = ("dev", "holdout", "introduced")
 SET = "dev"  # Chosen with --set before the command.
 MAX_FILE = 2 * 1024 * 1024
 CHUNK_BYTES = 20 * 1024
@@ -58,7 +62,13 @@ def _digest(raw):
 
 def sources():
     """Return the folder and frozen manifests of the selected set."""
-    return (HOLDOUT, HOLDOUT_MANIFESTS) if SET == "holdout" else (STUDY, MANIFESTS)
+    if SET == "holdout":
+        return HOLDOUT, HOLDOUT_MANIFESTS
+    if SET == "introduced":
+        if not INTRODUCED_MANIFESTS:
+            raise ValueError("The introduced set is not frozen yet.")
+        return INTRODUCED, INTRODUCED_MANIFESTS
+    return STUDY, MANIFESTS
 
 
 def rows():
@@ -74,6 +84,8 @@ def rows():
             path = PurePosixPath(row["path"])
             if (not _REPO.fullmatch(row["repo"])
                     or not all(_OID.fullmatch(row[k]) for k in ("commit", "parent", "before", "after"))
+                    or row.get("kind", "revert") not in ("revert", "introduce")
+                    or ("fix" in row and not _OID.fullmatch(str(row["fix"])))
                     or path.is_absolute() or ".." in path.parts):
                 raise ValueError(f"{name} has an invalid row.")
             result.append(dict(row, case=f'{row["repo"]}@{row["commit"][:12]}', manifest=name))
@@ -116,6 +128,26 @@ def forward(folder, row, context=3):
     fixed = advise._git_lines(read(folder, row, "after").decode("utf-8", errors="replace"))
     path = row["path"]
     return "\n".join(difflib.unified_diff(original, fixed, "a/" + path, "b/" + path, n=context, lineterm=""))
+
+
+def introduced(row):
+    return row.get("kind") == "introduce"
+
+
+def defect_side(row):
+    """The version that holds the defect: the original of a fix, or the result of an introducing commit."""
+    return "after" if introduced(row) else "files"
+
+
+def change(folder, row, context=CONTEXT):
+    """Return the pull request under review. Its new side always holds the defect, so lines match the labels.
+
+    For a fix, that is the change that undoes it. For an introducing commit, it is the commit itself.
+    """
+    if not introduced(row):
+        return revert(folder, row, context)
+    patch = forward(folder, row, context)
+    return patch + "\n" if patch else ""
 
 
 def hunks(patch):
@@ -180,11 +212,11 @@ def scanner(folder, out, mode="file"):
         raise ValueError("ANTI_SLOP_AST is set but ast-grep-py is missing. Install the pinned version.")
     findings, skipped = [], 0
     for row in rows():
-        data = read(folder, row)
+        data = read(folder, row, defect_side(row))
         inputs = verify.ReviewInputs()
         if mode == "diff":
-            # Like a pull request review, report only on the lines the reverting change adds.
-            added = set().union(*(advise._new_side({"patch": h})[1] for h in hunks(revert(folder, row))))
+            # Like a pull request review, report only on the lines the change under review adds.
+            added = set().union(*(advise._new_side({"patch": h})[1] for h in hunks(change(folder, row))))
             inputs.select_added = added.intersection
         else:
             added = None
@@ -208,13 +240,13 @@ def scanner(folder, out, mode="file"):
 def requests(folder, row, mode, context=CONTEXT, size=BATCH):
     """Yield a label and the items for each model request about one fix."""
     if mode == "diff":
-        parts = hunks(revert(folder, row, context))
+        parts = hunks(change(folder, row, context))
         for start in range(0, len(parts), size):
             batch = parts[start:start + size]
             yield f"hunks {start + 1}-{start + len(batch)}", [
                 {"id": n, "file": row["path"], "patch": part} for n, part in enumerate(batch, 1)]
         return
-    text = read(folder, row).decode("utf-8", errors="replace")
+    text = read(folder, row, defect_side(row)).decode("utf-8", errors="replace")
     for first, source in chunks(text):
         yield first, [{"id": 1, "file": row["path"], "source": source, "first_line": first}]
 
@@ -353,8 +385,9 @@ def judge(folder, findings_path, out, args, request=ai_transport.request):
         defect = defects[match["defect"]]
         entry = entries.get((defect["case"], defect["file"]))
         fix = ""
-        if entry is not None and local(folder, entry, "after").is_file():
+        if entry is not None and not introduced(entry) and local(folder, entry, "after").is_file():
             # The fix is the reverse of the change that brought the defect back, capped to keep the prompt short.
+            # An introducing case stores the commit under review, not the fix, so the judge sees the cause alone.
             fix = forward(folder, entry)[:4000]
         prompt = advise._json({"cause": entry.get("cause", "") if entry else "", "fix": fix, "claim": claim})
         data = ai_providers.payload(route, args.model, JUDGE, prompt, 256)
@@ -397,8 +430,9 @@ def merge(out, paths, votes=1):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--set", choices=["dev", "holdout"], default="dev",
-                        help="The development fixes, or the frozen holdout. Put it before the command.")
+    parser.add_argument("--set", choices=SETS, default="dev",
+                        help="The development fixes, the frozen holdout, or the introducing commits. "
+                             "Put it before the command.")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("fetch").add_argument("folder")
     command = commands.add_parser("scanner")

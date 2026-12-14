@@ -85,6 +85,24 @@ class Inputs(unittest.TestCase):
         self.assertEqual(len({(r["case"], r["path"]) for r in rows}), 58)
         self.assertFalse(dev & {r["repo"] for r in rows})
 
+    def test_introduced_set_must_be_frozen_before_it_runs(self):
+        module = RUN["rows"].__globals__
+        with mock.patch.dict(module, {"SET": "introduced", "INTRODUCED_MANIFESTS": {}}), \
+                self.assertRaisesRegex(ValueError, "not frozen"):
+            module["rows"]()
+        row = json.loads((RUN["STUDY"] / "pairs.json").read_bytes())[0]
+        with tempfile.TemporaryDirectory() as folder:
+            for extra in ({"kind": "introduce", "fix": "c" * 40}, {"kind": "other"}, {"fix": "nope"}):
+                raw = json.dumps([dict(row, **extra)]).encode()
+                Path(folder, "introduced.json").write_bytes(raw)
+                with mock.patch.dict(module, {"SET": "introduced", "INTRODUCED": Path(folder),
+                                              "INTRODUCED_MANIFESTS": {"introduced.json": RUN["_digest"](raw)}}):
+                    if extra.get("kind") == "introduce":
+                        self.assertEqual(module["rows"]()[0]["kind"], "introduce")
+                    else:
+                        with self.assertRaisesRegex(ValueError, "invalid row"):
+                            module["rows"]()
+
     def test_holdout_is_a_separate_frozen_set(self):
         module = RUN["rows"].__globals__
         self.addCleanup(module.__setitem__, "SET", module["SET"])
@@ -353,6 +371,24 @@ class Files(unittest.TestCase):
         kept = {"file": "a.js", "line": 2, "claim": "first"}
         self.assertEqual(RUN["_vote"]([[kept], [dict(kept, claim="second")]], 1), [dict(kept, votes=2)])
         self.assertEqual(RUN["_vote"]([[kept], []], 2), [])
+
+    def test_an_introducing_commit_is_reviewed_as_it_was_written(self):
+        # The defect lives in the commit's version, so the pull request runs from the parent to the commit.
+        place(self.folder, self.row)
+        self.assertIn("+  return items[items.length]", RUN["change"](self.folder, self.row, 3))
+        entry = dict(self.row, kind="introduce", before=RUN["blob_id"](FIXED), after=RUN["blob_id"](SOURCE))
+        place(self.folder, entry, FIXED, SOURCE)
+        self.assertEqual(RUN["defect_side"](entry), "after")
+        self.assertEqual(RUN["defect_side"](self.row), "files")
+        patch = RUN["change"](self.folder, entry, 3)
+        self.assertIn("+  return items[items.length]", patch)
+        self.assertIn("-  return items[items.length - 1]", patch)
+        self.assertEqual(advise_new_side({"patch": RUN["hunks"](patch)[0]})[1], {2})
+        (_, items), = RUN["requests"](self.folder, entry, "file")
+        self.assertIn("items[items.length]", items[0]["source"])
+        same = dict(entry, after=entry["before"])
+        place(self.folder, same, FIXED, FIXED)
+        self.assertEqual(RUN["change"](self.folder, same, 3), "")
 
     def test_changed_only_filters_each_sample_before_joining(self):
         # Sample 1 quotes an unchanged line. Sample 2 quotes the same first line plus the changed one.
