@@ -29,7 +29,7 @@
   },
   {
    "set": "holdout",
-   "reviewer": "Same review, lines that two or more samples agree on",
+   "reviewer": "Anti-Slop free review, qwen3:14b, lines that two or more samples agree on",
    "findings": "evals/results/2026-12-14-holdout/results/qwen3-14b-votes-2.json",
    "labels": "evals/results/2026-12-14-holdout/results/labels.json",
    "strict": "evals/results/2026-12-14-holdout/results/labels-strict.json",
@@ -39,7 +39,7 @@
   },
   {
    "set": "holdout",
-   "reviewer": "Same review, lines that all three samples agree on",
+   "reviewer": "Anti-Slop free review, qwen3:14b, lines that all three samples agree on",
    "findings": "evals/results/2026-12-14-holdout/results/qwen3-14b-votes-3.json",
    "labels": "evals/results/2026-12-14-holdout/results/labels.json",
    "strict": "evals/results/2026-12-14-holdout/results/labels-strict.json",
@@ -70,7 +70,7 @@
   },
   {
    "set": "dev",
-   "reviewer": "Same review, lines that two or more samples agree on",
+   "reviewer": "Anti-Slop free review, qwen3:14b, lines that two or more samples agree on",
    "findings": "evals/results/2026-12-13-free-model/all59/qwen3-14b-product-votes-2.json",
    "labels": "evals/results/2026-12-13-free-model/all59/labels.json",
    "strict": "evals/results/2026-12-13-free-model/all59/labels-strict.json",
@@ -98,6 +98,28 @@
    "hardware": "Free GitHub runner",
    "cost": "$0",
    "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49192373686"
+  },
+  {
+   "set": "dev",
+   "reviewer": "Anti-Slop free review setup with gemma3:12b",
+   "findings": "evals/results/2026-12-13-free-model/all59/gemma3-12b-product.json",
+   "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49233590085",
+   "note": "14 of 177 answers were unusable.",
+   "labels": "evals/results/2026-12-13-free-model/all59/labels.json",
+   "strict": "evals/results/2026-12-13-free-model/all59/labels-strict.json",
+   "hardware": "Free GitHub runner, 4 CPU cores",
+   "cost": "$0"
+  },
+  {
+   "set": "dev",
+   "reviewer": "Anti-Slop free review setup with qwen2.5-coder:14b",
+   "findings": "evals/results/2026-12-13-free-model/all59/qwen2.5-coder-14b-product.json",
+   "run": "https://github.com/Davmunrey/anti-slop-index/actions/runs/49233587620",
+   "note": "One of 177 requests failed and 11 answers were unusable.",
+   "labels": "evals/results/2026-12-13-free-model/all59/labels.json",
+   "strict": "evals/results/2026-12-13-free-model/all59/labels-strict.json",
+   "hardware": "Free GitHub runner, 4 CPU cores",
+   "cost": "$0"
   }
  ]
 }

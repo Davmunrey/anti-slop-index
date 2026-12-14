@@ -81,6 +81,26 @@ slop-code bench $d/truth.json $d/qwen3-14b-product.json $d/qwen3-14b-product-vot
 
 This run named the right cause for 43 of 59, against 38 for the run with 12 lines of context. The intervals overlap, so the shorter context did no harm, and part of the gap is chance. Lines that two or more samples agree on are right far more often. The review therefore keeps every grounded finding and lists those first.
 
+### Two other free models on the same pull requests
+
+[Run 49233590085](https://github.com/Davmunrey/anti-slop-index/actions/runs/49233590085) and [run 49233587620](https://github.com/Davmunrey/anti-slop-index/actions/runs/49233587620) repeated the setup above with `gemma3:12b` and `qwen2.5-coder:14b`. Both runs used the same prompt, three samples and free runners. The `qwen2.5-coder:14b` run had one failed request of 177, so the report marked it incomplete. The two models gave 14 and 11 unusable answers. As before, we read every claim within three lines of a labelled line, and every replacement match, next to the cause in the project manifests and the diff of the fix. That made 68 claims for `gemma3:12b` and 81 for `qwen2.5-coder:14b`. A second reader checked 57 of these labels and agreed with 55. We changed those two, and one strict label, to match how near-identical claims from the other models were judged.
+
+| Model, three samples | At the labelled line | With the right cause | Strict | Findings | Precision | Strict precision |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `qwen3:14b`, a line from any sample | 49 of 59 | 43 of 59 | 34 of 59 | 105 | 41% | 32% |
+| `qwen2.5-coder:14b`, a line from any sample | 54 of 59 | 40 of 59 | 28 of 59 | 143 | 28% | 20% |
+| `gemma3:12b`, a line from any sample | 53 of 59 | 34 of 59 | 19 of 59 | 99 | 34% | 19% |
+| `qwen3:14b`, two or more samples | 43 of 59 | 38 of 59 | 28 of 59 | 64 | 59% | 44% |
+| `qwen2.5-coder:14b`, two or more samples | 48 of 59 | 33 of 59 | 24 of 59 | 82 | 40% | 29% |
+| `gemma3:12b`, two or more samples | 41 of 59 | 25 of 59 | 15 of 59 | 62 | 40% | 24% |
+
+```sh
+d=evals/results/2026-12-13-free-model/all59
+slop-code bench $d/truth.json $d/qwen3-14b-product.json $d/qwen2.5-coder-14b-product.json $d/gemma3-12b-product.json --labels $d/labels.json --markdown
+```
+
+With a line from any sample, both models put a finding near more of the known bugs than `qwen3:14b`, but they named the cause less often. Without reading the claims, `qwen2.5-coder:14b` would have looked best, at 54 of 59. In most of the cases it lost on reading, its claim named another problem on the right line, such as a missing null check, an undefined variable or a type mismatch. `qwen3:14b` stays the default. Even if every borderline call went their way, the other two models would stay below it at each vote level: 41 and 42 of 59 for a line from any sample, against 43. These are development cases, so the comparison guides the choice of model and is not a holdout result.
+
 ### Keeping lines that two of three samples report
 
 [Run 49200689417](https://github.com/Davmunrey/anti-slop-index/actions/runs/49200689417) asked `qwen3:8b` three times with the recall prompt and kept a line only when two answers reported it. We read the 22 claims that matched a labelled line next to the known cause, judged them as we judged the earlier runs, and kept findings on changed lines.

@@ -87,6 +87,12 @@ class BenchPage(unittest.TestCase):
         self.assertIn("<th>Run</th>", page)
         self.assertIn("<small>One of 177 requests", page)
 
+    def test_each_row_names_its_reviewer_on_its_own(self):
+        # Rows are sorted by score, so a name such as "Same review" could end up under another model.
+        for entry in DATA["entries"]:
+            with self.subTest(reviewer=entry["reviewer"]):
+                self.assertFalse(entry["reviewer"].lower().startswith(("same", "the same", "this")))
+
     def test_built_site_page_is_current(self):
         built = (ROOT / "docs" / "bench" / "index.html").read_text(encoding="utf-8")
         self.assertEqual(built, bench_page.build(build_site.BASE_CSS, build_site.MARK, build_site.CREDIT))
