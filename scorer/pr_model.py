@@ -145,16 +145,34 @@ def render(report, repo, limit=MAX_BODY):
     return body
 
 
+def _temperature(text):
+    """Read a sampling temperature; "none" leaves it to the model's own default."""
+    if text.lower() == "none":
+        return None
+    value = float(text)
+    if not 0 <= value <= 2:
+        raise ValueError("out of range")
+    return value
+
+
+def _setting(name, default, kind=str):
+    """Read an optional setting. Unset or blank uses the default; a bad value names the variable."""
+    text = os.environ.get(name, "").strip() or default
+    try:
+        return kind(text)
+    except ValueError:
+        raise ValueError(f"{name} has an invalid value: {text[:40]!r}.") from None
+
+
 def main(mode):
     number = int(os.environ["PR_NUMBER"])
     if number < 1:
         raise ValueError("Invalid pull request number.")
     if mode == "scan":
         # Defaults follow the best free setup measured on 59 historical fixes: three samples of the recall prompt.
-        temperature = os.environ.get("MODEL_TEMPERATURE", "0.7")
-        report = scan(pr_bot.request, number, os.environ.get("MODEL_PROVIDER", "ollama"), os.environ["MODEL"],
-                      samples=int(os.environ.get("MODEL_SAMPLES", "3")), prompt=os.environ.get("MODEL_PROMPT", "recall"),
-                      temperature=float(temperature) if temperature else None)
+        report = scan(pr_bot.request, number, _setting("MODEL_PROVIDER", "ollama"), os.environ["MODEL"],
+                      samples=_setting("MODEL_SAMPLES", "3", int), prompt=_setting("MODEL_PROMPT", "recall"),
+                      temperature=_setting("MODEL_TEMPERATURE", "0.7", _temperature))
         body = render(report, os.environ["GITHUB_REPOSITORY"])
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
             print(render(report, os.environ["GITHUB_REPOSITORY"], limit=None), file=summary)

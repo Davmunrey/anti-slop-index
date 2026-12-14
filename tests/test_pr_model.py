@@ -197,13 +197,40 @@ class Main(unittest.TestCase):
             pr_model.main("publish")
         publish.assert_called_once_with(7, SHA, review["body"], marker=pr_model.MARKER)
         self.assertIn("3 samples", review["body"])
-        env = dict(self.env, MODEL_SAMPLES="1", MODEL_PROMPT="precise", MODEL_TEMPERATURE="")
+        env = dict(self.env, MODEL_SAMPLES="1", MODEL_PROMPT="precise", MODEL_TEMPERATURE="none")
         with mock.patch.dict(os.environ, env, clear=True), mock.patch("scorer.pr_bot.request", getter()), \
                 mock.patch("scorer.ai_transport.request", return_value=answer) as send:
             pr_model.main("scan")
         body = json.loads(send.call_args.args[1])
         self.assertNotIn("temperature", body)
         self.assertNotIn("off-by-one", body["messages"][0]["content"])
+
+    def test_blank_settings_use_the_defaults(self):
+        answer = json.dumps({"findings": [FINDING]})
+        env = dict(self.env, MODEL_SAMPLES="", MODEL_PROMPT=" ", MODEL_TEMPERATURE="", MODEL_PROVIDER="")
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch("scorer.pr_bot.request", getter()), \
+                mock.patch("scorer.ai_transport.request", return_value=answer) as send:
+            pr_model.main("scan")
+        self.assertEqual(send.call_count, 3)
+        self.assertIn("127.0.0.1:11434", send.call_args.args[0])
+        body = json.loads(send.call_args.args[1])
+        self.assertEqual(body["response_format"], {"type": "json_object"})
+        self.assertEqual(body["temperature"], 0.7)
+        self.assertIn("off-by-one", body["messages"][0]["content"])
+
+    def test_bad_settings_name_the_variable(self):
+        for name, value in (("MODEL_SAMPLES", "three"), ("MODEL_TEMPERATURE", "hot"), ("MODEL_TEMPERATURE", "9"),
+                            ("MODEL_TEMPERATURE", "nan")):
+            with self.subTest(name=name, value=value), mock.patch.dict(os.environ, dict(self.env, **{name: value}),
+                                                                      clear=True), \
+                    mock.patch("scorer.pr_bot.request", getter()), \
+                    mock.patch("scorer.ai_transport.request") as send, \
+                    self.assertRaisesRegex(ValueError, name):
+                pr_model.main("scan")
+            send.assert_not_called()
+        with mock.patch.dict(os.environ, dict(self.env, MODEL_SAMPLES="9"), clear=True), \
+                mock.patch("scorer.pr_bot.request", getter()), self.assertRaises(ValueError):
+            pr_model.main("scan")
 
     def test_invalid_mode_or_number(self):
         with mock.patch.dict(os.environ, dict(self.env, PR_NUMBER="0"), clear=True), self.assertRaises(ValueError):
