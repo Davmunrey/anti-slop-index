@@ -14,12 +14,31 @@ class ModelReviewWorkflow(unittest.TestCase):
         cls.scan = job(cls.source, "scan")
         cls.comment = job(cls.source, "comment")
 
-    def test_both_jobs_check_out_the_default_branch_without_credentials(self):
+    def test_both_jobs_check_out_the_pinned_scorer_without_credentials(self):
+        # The same reviewed commit as the static review, so a caller never runs its own or a pull request's code.
+        pin = re.search(r"\n          ref: ([0-9a-f]{40})\n", job(workflow("review"), "scan"))[1]
         for name, body in (("scan", self.scan), ("comment", self.comment)):
             with self.subTest(job=name):
-                self.assertIn("ref: ${{ github.event.repository.default_branch }}", body)
-                self.assertIn("persist-credentials: false", body)
-                self.assertNotIn("github.event.pull_request.head", body.split("steps:", 1)[1])
+                steps = body.split("steps:", 1)[1]
+                checkout = steps.split("- uses: actions/checkout@", 1)[1].split("\n      - ", 1)[0]
+                self.assertIn("repository: Davmunrey/anti-slop-index\n", checkout)
+                self.assertIn(f"ref: {pin}\n", checkout)
+                self.assertIn("persist-credentials: false", checkout)
+                self.assertIn("sparse-checkout: scorer", checkout)
+                self.assertNotIn("github.event.pull_request.head", steps)
+                self.assertNotIn("default_branch", steps)
+
+    def test_other_repositories_can_call_it_with_the_same_inputs(self):
+        trigger = self.source.split("\n  workflow_call:\n", 1)[1].split("\n  workflow_dispatch:\n", 1)[0]
+        for name in ("pull_number", "model"):
+            with self.subTest(input=name):
+                entry = trigger.split(f"\n      {name}:\n", 1)[1].split("type: string", 1)[0]
+                self.assertIn("required: false", entry)
+                self.assertIn("default: ''", entry)
+        self.assertNotIn("secrets:", trigger)
+        # The caller's event decides when it runs, so the same draft, fork and author checks apply.
+        self.assertIn("inputs.pull_number", self.scan.split("PR_NUMBER:", 1)[1].split("\n", 1)[0])
+        self.assertIn("inputs.model", self.scan.split("MODEL:", 1)[1].split("\n", 1)[0])
 
     def test_automatic_runs_skip_drafts_forks_and_dependabot(self):
         condition = self.scan.split("if: >-", 1)[1].split("runs-on:", 1)[0]
