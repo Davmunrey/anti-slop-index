@@ -64,6 +64,23 @@ Before the filter there were 113 findings. We also labelled the matches that the
 
 Two cautions apply. Each case undoes a real fix, so the model sees a guard or a condition being removed, and many correct claims read like "no longer checks X". That can be easier than finding a defect written from scratch. The setup was also chosen on these cases. The free model review uses the same model, prompt, samples, temperature and filter, but it sends GitHub's patches: 3 lines of context instead of 12, up to 16 hunks in a request instead of 8, and up to 4096 output tokens instead of 2048. The `product` option measures that exact setup. A holdout of fresh fixes is the next measurement.
 
+### The pull request review exactly as it runs
+
+[Run 49212115691](https://github.com/Davmunrey/anti-slop-index/actions/runs/49212115691) used the `product` option: 3 lines of context, up to 16 hunks in a request, up to 4096 output tokens and findings on changed lines only, as the free model review sends them. Each finding records how many of the three samples reported its line. One request of 177 passed the 15-minute limit, so one case had two samples, and the report marked the run incomplete. We read every claim that matched a labelled line, and every replacement match, next to the known cause.
+
+| `qwen3:14b`, recall prompt, three samples | With the right cause | Strict | Findings | Precision | Strict precision |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A line from any sample | 43 of 59 | 34 of 59 | 105 | 41% | 32% |
+| A line from two or more samples | 38 of 59 | 28 of 59 | 64 | 59% | 44% |
+| A line from all three samples | 29 of 59 | 24 of 59 | 46 | 63% | 52% |
+
+```sh
+d=evals/results/2026-12-13-free-model/all59
+slop-code bench $d/truth.json $d/qwen3-14b-product.json $d/qwen3-14b-product-votes-2.json $d/qwen3-14b-product-votes-3.json --labels $d/labels.json --markdown
+```
+
+This run named the right cause for 43 of 59, against 38 for the run with 12 lines of context. The intervals overlap, so the shorter context did no harm, and part of the gap is chance. Lines that two or more samples agree on are right far more often. The review therefore keeps every grounded finding and lists those first.
+
 ### Keeping lines that two of three samples report
 
 [Run 49200689417](https://github.com/Davmunrey/anti-slop-index/actions/runs/49200689417) asked `qwen3:8b` three times with the recall prompt and kept a line only when two answers reported it. We read the 22 claims that matched a labelled line next to the known cause, judged them as we judged the earlier runs, and kept findings on changed lines.
