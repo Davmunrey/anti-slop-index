@@ -1,0 +1,498 @@
+{
+ "defects": [
+  {
+   "id": "pallets/werkzeug@a6a7dd14457e:src/werkzeug/routing/map.py",
+   "case": "pallets/werkzeug@a6a7dd14457e",
+   "file": "src/werkzeug/routing/map.py",
+   "lines": [
+    975,
+    976,
+    977,
+    978,
+    979,
+    980,
+    981
+   ],
+   "language": "python"
+  },
+  {
+   "id": "django/django@856c91532676:django/forms/models.py",
+   "case": "django/django@856c91532676",
+   "file": "django/forms/models.py",
+   "lines": [
+    779
+   ],
+   "language": "python"
+  },
+  {
+   "id": "django/django@0c634de4e695:django/contrib/admin/views/main.py",
+   "case": "django/django@0c634de4e695",
+   "file": "django/contrib/admin/views/main.py",
+   "lines": [
+    532
+   ],
+   "language": "python"
+  },
+  {
+   "id": "django/django@e097e8a12f21:django/db/models/fields/related_descriptors.py",
+   "case": "django/django@e097e8a12f21",
+   "file": "django/db/models/fields/related_descriptors.py",
+   "lines": [
+    258
+   ],
+   "language": "python"
+  },
+  {
+   "id": "django/django@d755a98b8438:django/contrib/admin/utils.py",
+   "case": "django/django@d755a98b8438",
+   "file": "django/contrib/admin/utils.py",
+   "lines": [
+    434
+   ],
+   "language": "python"
+  },
+  {
+   "id": "django/django@7e9885f99cee:django/http/multipartparser.py",
+   "case": "django/django@7e9885f99cee",
+   "file": "django/http/multipartparser.py",
+   "lines": [
+    308,
+    309,
+    311,
+    312,
+    315,
+    316,
+    317,
+    319
+   ],
+   "language": "python"
+  },
+  {
+   "id": "django/django@0eec2a163a4b:django/forms/boundfield.py",
+   "case": "django/django@0eec2a163a4b",
+   "file": "django/forms/boundfield.py",
+   "lines": [
+    195
+   ],
+   "language": "python"
+  },
+  {
+   "id": "django/django@1a9fba7a6c2a:django/template/base.py",
+   "case": "django/django@1a9fba7a6c2a",
+   "file": "django/template/base.py",
+   "lines": [
+    409,
+    412,
+    416
+   ],
+   "language": "python"
+  },
+  {
+   "id": "django/django@bdbda29c3e12:django/db/transaction.py",
+   "case": "django/django@bdbda29c3e12",
+   "file": "django/db/transaction.py",
+   "lines": [
+    345,
+    346,
+    347
+   ],
+   "language": "python"
+  },
+  {
+   "id": "django/django@7142667340f7:django/core/serializers/pyyaml.py",
+   "case": "django/django@7142667340f7",
+   "file": "django/core/serializers/pyyaml.py",
+   "lines": [
+    63
+   ],
+   "language": "python"
+  },
+  {
+   "id": "nodejs/undici@b12081c340b6:lib/dispatcher/proxy-agent.js",
+   "case": "nodejs/undici@b12081c340b6",
+   "file": "lib/dispatcher/proxy-agent.js",
+   "lines": [
+    143,
+    144
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "nodejs/undici@8b0054241c08:lib/dispatcher/agent.js",
+   "case": "nodejs/undici@8b0054241c08",
+   "file": "lib/dispatcher/agent.js",
+   "lines": [
+    105
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "nodejs/undici@bdfe59ff041a:lib/dispatcher/client-h2.js",
+   "case": "nodejs/undici@bdfe59ff041a",
+   "file": "lib/dispatcher/client-h2.js",
+   "lines": [
+    1534,
+    1535
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "nodejs/undici@4e9b88b1c783:lib/web/fetch/index.js",
+   "case": "nodejs/undici@4e9b88b1c783",
+   "file": "lib/web/fetch/index.js",
+   "lines": [
+    2138
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "nodejs/undici@2764d9963eb6:lib/dispatcher/client-h1.js",
+   "case": "nodejs/undici@2764d9963eb6",
+   "file": "lib/dispatcher/client-h1.js",
+   "lines": [
+    59,
+    891
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "Automattic/mongoose@0173dece0516:lib/connection.js",
+   "case": "Automattic/mongoose@0173dece0516",
+   "file": "lib/connection.js",
+   "lines": [
+    563
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "Automattic/mongoose@7246fe4147d1:lib/model.js",
+   "case": "Automattic/mongoose@7246fe4147d1",
+   "file": "lib/model.js",
+   "lines": [
+    4433
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "Automattic/mongoose@5d65e17f14fd:lib/types/subdocument.js",
+   "case": "Automattic/mongoose@5d65e17f14fd",
+   "file": "lib/types/subdocument.js",
+   "lines": [
+    427
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "Automattic/mongoose@344d8e729861:lib/model.js",
+   "case": "Automattic/mongoose@344d8e729861",
+   "file": "lib/model.js",
+   "lines": [
+    3664
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "Automattic/mongoose@663c6b53f304:lib/helpers/clone.js",
+   "case": "Automattic/mongoose@663c6b53f304",
+   "file": "lib/helpers/clone.js",
+   "lines": [
+    179,
+    181
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "trpc/trpc@b19e7e9a6405:packages/server/src/unstable-core-do-not-import/router.ts",
+   "case": "trpc/trpc@b19e7e9a6405",
+   "file": "packages/server/src/unstable-core-do-not-import/router.ts",
+   "lines": [
+    100,
+    101
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "trpc/trpc@b135fde43aee:packages/server/src/adapters/ws.ts",
+   "case": "trpc/trpc@b135fde43aee",
+   "file": "packages/server/src/adapters/ws.ts",
+   "lines": [
+    408,
+    458
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "trpc/trpc@caed91ee782f:packages/server/src/adapters/standalone.ts",
+   "case": "trpc/trpc@caed91ee782f",
+   "file": "packages/server/src/adapters/standalone.ts",
+   "lines": [
+    62,
+    63,
+    72
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "trpc/trpc@5cf2f3e1780f:packages/server/src/unstable-core-do-not-import/stream/utils/disposable.ts",
+   "case": "trpc/trpc@5cf2f3e1780f",
+   "file": "packages/server/src/unstable-core-do-not-import/stream/utils/disposable.ts",
+   "lines": [
+    25,
+    50
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "TanStack/query@4a0a78afbc24:packages/query-core/src/utils.ts",
+   "case": "TanStack/query@4a0a78afbc24",
+   "file": "packages/query-core/src/utils.ts",
+   "lines": [
+    472
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "TanStack/query@bf902df59dcc:packages/angular-query-experimental/src/devtools/with-devtools.ts",
+   "case": "TanStack/query@bf902df59dcc",
+   "file": "packages/angular-query-experimental/src/devtools/with-devtools.ts",
+   "lines": [
+    146
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "TanStack/query@19b95c47bb53:packages/query-core/src/mutationCache.ts",
+   "case": "TanStack/query@19b95c47bb53",
+   "file": "packages/query-core/src/mutationCache.ts",
+   "lines": [
+    182,
+    183
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "TanStack/query@7b19d49e6786:packages/query-devtools/src/Devtools.tsx",
+   "case": "TanStack/query@7b19d49e6786",
+   "file": "packages/query-devtools/src/Devtools.tsx",
+   "lines": [
+    667,
+    680
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "TanStack/query@65ef198ad865:packages/query-persist-client-core/src/createPersister.ts",
+   "case": "TanStack/query@65ef198ad865",
+   "file": "packages/query-persist-client-core/src/createPersister.ts",
+   "lines": [
+    170
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "react-hook-form/react-hook-form@6067c3f85b17:src/logic/createFormControl.ts",
+   "case": "react-hook-form/react-hook-form@6067c3f85b17",
+   "file": "src/logic/createFormControl.ts",
+   "lines": [
+    1010,
+    1011,
+    1012,
+    1013
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "gohugoio/hugo@974772422258:hugolib/content_map_page_assembler.go",
+   "case": "gohugoio/hugo@974772422258",
+   "file": "hugolib/content_map_page_assembler.go",
+   "lines": [
+    816,
+    817
+   ],
+   "language": "go"
+  },
+  {
+   "id": "gohugoio/hugo@61317821e463:tpl/tplimpl/templatedescriptor.go",
+   "case": "gohugoio/hugo@61317821e463",
+   "file": "tpl/tplimpl/templatedescriptor.go",
+   "lines": [
+    81
+   ],
+   "language": "go"
+  },
+  {
+   "id": "gohugoio/hugo@479fe6c65493:markup/goldmark/render_hooks.go",
+   "case": "gohugoio/hugo@479fe6c65493",
+   "file": "markup/goldmark/render_hooks.go",
+   "lines": [
+    381
+   ],
+   "language": "go"
+  },
+  {
+   "id": "gohugoio/hugo@8dfcece80541:tpl/templates/templates.go",
+   "case": "gohugoio/hugo@8dfcece80541",
+   "file": "tpl/templates/templates.go",
+   "lines": [
+    116
+   ],
+   "language": "go"
+  },
+  {
+   "id": "gohugoio/hugo@264022a75a8e:hugolib/hugo_sites_build.go",
+   "case": "gohugoio/hugo@264022a75a8e",
+   "file": "hugolib/hugo_sites_build.go",
+   "lines": [
+    63
+   ],
+   "language": "go"
+  },
+  {
+   "id": "gohugoio/hugo@2d691c7e4732:resources/resource_factories/create/remote.go",
+   "case": "gohugoio/hugo@2d691c7e4732",
+   "file": "resources/resource_factories/create/remote.go",
+   "lines": [
+    216,
+    218
+   ],
+   "language": "go"
+  },
+  {
+   "id": "gohugoio/hugo@264022a75a8e:common/paths/pathparser.go",
+   "case": "gohugoio/hugo@264022a75a8e",
+   "file": "common/paths/pathparser.go",
+   "lines": [
+    191
+   ],
+   "language": "go"
+  },
+  {
+   "id": "gohugoio/hugo@e569dd59a02e:resources/images/codec.go",
+   "case": "gohugoio/hugo@e569dd59a02e",
+   "file": "resources/images/codec.go",
+   "lines": [
+    132
+   ],
+   "language": "go"
+  },
+  {
+   "id": "gohugoio/hugo@7c19c196c3c1:tpl/templates/templates.go",
+   "case": "gohugoio/hugo@7c19c196c3c1",
+   "file": "tpl/templates/templates.go",
+   "lines": [
+    103
+   ],
+   "language": "go"
+  },
+  {
+   "id": "gohugoio/hugo@264022a75a8e:hugofs/component_fs.go",
+   "case": "gohugoio/hugo@264022a75a8e",
+   "file": "hugofs/component_fs.go",
+   "lines": [
+    210,
+    212,
+    214,
+    215
+   ],
+   "language": "go"
+  },
+  {
+   "id": "clap-rs/clap@ecbc775d3b4d:clap_complete_nushell/src/lib.rs",
+   "case": "clap-rs/clap@ecbc775d3b4d",
+   "file": "clap_complete_nushell/src/lib.rs",
+   "lines": [
+    74
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "clap-rs/clap@2e13847533d4:clap_complete/src/engine/complete.rs",
+   "case": "clap-rs/clap@2e13847533d4",
+   "file": "clap_complete/src/engine/complete.rs",
+   "lines": [
+    168,
+    169,
+    170
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "clap-rs/clap@3604b13117cb:clap_builder/src/parser/parser.rs",
+   "case": "clap-rs/clap@3604b13117cb",
+   "file": "clap_builder/src/parser/parser.rs",
+   "lines": [
+    135,
+    136,
+    137
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "clap-rs/clap@e5eb6c9d84ef:clap_builder/src/output/help_template.rs",
+   "case": "clap-rs/clap@e5eb6c9d84ef",
+   "file": "clap_builder/src/output/help_template.rs",
+   "lines": [
+    714
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "spring-projects/spring-framework@297c74d29c07:spring-web/src/main/java/org/springframework/web/filter/ServerHttpObservationFilter.java",
+   "case": "spring-projects/spring-framework@297c74d29c07",
+   "file": "spring-web/src/main/java/org/springframework/web/filter/ServerHttpObservationFilter.java",
+   "lines": [
+    236
+   ],
+   "language": "java"
+  },
+  {
+   "id": "spring-projects/spring-framework@8473ec3e25e5:spring-expression/src/main/java/org/springframework/expression/spel/SpelParserConfiguration.java",
+   "case": "spring-projects/spring-framework@8473ec3e25e5",
+   "file": "spring-expression/src/main/java/org/springframework/expression/spel/SpelParserConfiguration.java",
+   "lines": [
+    84
+   ],
+   "language": "java"
+  },
+  {
+   "id": "spring-projects/spring-framework@cd110ad14ee4:spring-context/src/main/java/org/springframework/validation/DataBinder.java",
+   "case": "spring-projects/spring-framework@cd110ad14ee4",
+   "file": "spring-context/src/main/java/org/springframework/validation/DataBinder.java",
+   "lines": [
+    1316,
+    1317,
+    1318,
+    1319
+   ],
+   "language": "java"
+  },
+  {
+   "id": "spring-projects/spring-framework@d510b738f458:spring-core/src/main/java/org/springframework/util/ExceptionTypeFilter.java",
+   "case": "spring-projects/spring-framework@d510b738f458",
+   "file": "spring-core/src/main/java/org/springframework/util/ExceptionTypeFilter.java",
+   "lines": [
+    44,
+    45
+   ],
+   "language": "java"
+  },
+  {
+   "id": "spring-projects/spring-framework@0eba6f0da3fb:spring-beans/src/main/java/org/springframework/beans/factory/support/AbstractBeanFactory.java",
+   "case": "spring-projects/spring-framework@0eba6f0da3fb",
+   "file": "spring-beans/src/main/java/org/springframework/beans/factory/support/AbstractBeanFactory.java",
+   "lines": [
+    211
+   ],
+   "language": "java"
+  },
+  {
+   "id": "spring-projects/spring-framework@7484b9c49173:spring-core/src/main/java/org/springframework/core/retry/RetryTemplate.java",
+   "case": "spring-projects/spring-framework@7484b9c49173",
+   "file": "spring-core/src/main/java/org/springframework/core/retry/RetryTemplate.java",
+   "lines": [
+    167
+   ],
+   "language": "java"
+  }
+ ]
+}

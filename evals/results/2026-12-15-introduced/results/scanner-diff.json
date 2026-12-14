@@ -1,0 +1,37 @@
+{
+ "tool": "anti-slop scanner on pull requests",
+ "findings": [
+  {
+   "case": "Automattic/mongoose@663c6b53f304",
+   "file": "lib/helpers/clone.js",
+   "line": 183,
+   "kind": "finding",
+   "message": "unicorn(no-new-array)"
+  },
+  {
+   "case": "Automattic/mongoose@663c6b53f304",
+   "file": "lib/helpers/clone.js",
+   "line": 186,
+   "kind": "finding",
+   "message": "unicorn(no-new-array)"
+  },
+  {
+   "case": "TanStack/query@bf902df59dcc",
+   "file": "packages/angular-query-experimental/src/devtools/with-devtools.ts",
+   "line": 146,
+   "kind": "finding",
+   "message": "eslint(no-unused-expressions)"
+  },
+  {
+   "case": "react-hook-form/react-hook-form@6067c3f85b17",
+   "file": "src/logic/createFormControl.ts",
+   "line": 600,
+   "kind": "finding",
+   "message": "eslint(no-unused-expressions)"
+  }
+ ],
+ "stats": {
+  "files": 50,
+  "incomplete": 0
+ }
+}
