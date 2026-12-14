@@ -293,6 +293,35 @@ class Files(unittest.TestCase):
         data = json.loads((self.folder / "d.json").read_text())
         self.assertEqual((data["tool"], [f["line"] for f in data["findings"]]), ("anti-slop scanner on pull requests", [2]))
 
+    def test_samples_vote_and_recall_prompt(self):
+        place(self.folder, self.row)
+        good = {"id": 1, "line": 2, "severity": "bug", "claim": "Reads past the end.",
+                "evidence": "items[items.length]", "test": "last([1]) is 1."}
+        other = dict(good, line=1, claim="Other.", evidence="export function last(items)")
+        answers = [json.dumps({"findings": [good, other]}), json.dumps({"findings": [good]}), "bad"]
+        bodies = []
+
+        def request(url, body, key, protocol, on_usage):
+            bodies.append(json.loads(body))
+            return answers.pop(0)
+
+        args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "m", "shard": "1/1",
+                                 "max_tokens": 1024, "json_mode": False, "no_think": False, "mode": "diff",
+                                 "prompt": "recall", "samples": 3, "vote": 2, "temperature": 0.7,
+                                 "context": 4, "batch": 1})
+        with redirect_stderr(io.StringIO()):
+            RUN["model"](self.folder, self.folder / "v.json", args, request=request)
+        data = json.loads((self.folder / "v.json").read_text())
+        self.assertEqual([f["line"] for f in data["findings"]], [2])
+        self.assertEqual(data["stats"]["invalid_answers"], 1)
+        self.assertEqual(data["tool"], "m via ollama on pull requests (recall, 2 of 3 samples, 4 lines of context)")
+        self.assertEqual(len(bodies), 3)
+        self.assertEqual(bodies[0]["temperature"], 0.7)
+        self.assertIn("off-by-one", bodies[0]["messages"][0]["content"])
+        kept = {"file": "a.js", "line": 2, "claim": "first"}
+        self.assertEqual(RUN["_vote"]([[kept], [dict(kept, claim="second")]], 1), [kept])
+        self.assertEqual(RUN["_vote"]([[kept], []], 2), [])
+
     def test_scanner_refuses_to_run_without_its_parser(self):
         with mock.patch.dict("os.environ", {"ANTI_SLOP_AST": "1"}), \
                 mock.patch("importlib.util.find_spec", return_value=None), \

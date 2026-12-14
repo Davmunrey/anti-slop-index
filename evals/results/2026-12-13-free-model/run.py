@@ -85,7 +85,7 @@ def read(folder, row, side="files"):
     return data
 
 
-def revert(folder, row):
+def revert(folder, row, context=CONTEXT):
     """Return the pull request that undoes the fix: from the fixed file back to the original.
 
     A reviewer of this patch sees what a reviewer of the original change saw near the defect.
@@ -94,7 +94,7 @@ def revert(folder, row):
     fixed = advise._git_lines(read(folder, row, "after").decode("utf-8", errors="replace"))
     original = advise._git_lines(read(folder, row).decode("utf-8", errors="replace"))
     path = row["path"]
-    rows = list(difflib.unified_diff(fixed, original, "a/" + path, "b/" + path, n=CONTEXT, lineterm=""))
+    rows = list(difflib.unified_diff(fixed, original, "a/" + path, "b/" + path, n=context, lineterm=""))
     return "\n".join(rows) + "\n" if rows else ""
 
 
@@ -184,12 +184,12 @@ def scanner(folder, out, mode="file"):
                                      "stats": {"files": len(rows()), "incomplete": skipped}}, indent=1))
 
 
-def requests(folder, row, mode):
+def requests(folder, row, mode, context=CONTEXT, size=BATCH):
     """Yield a label and the items for each model request about one fix."""
     if mode == "diff":
-        parts = hunks(revert(folder, row))
-        for start in range(0, len(parts), BATCH):
-            batch = parts[start:start + BATCH]
+        parts = hunks(revert(folder, row, context))
+        for start in range(0, len(parts), size):
+            batch = parts[start:start + size]
             yield f"hunks {start + 1}-{start + len(batch)}", [
                 {"id": n, "file": row["path"], "patch": part} for n, part in enumerate(batch, 1)]
         return
@@ -198,9 +198,34 @@ def requests(folder, row, mode):
         yield first, [{"id": 1, "file": row["path"], "source": source, "first_line": first}]
 
 
+# An experimental prompt that trades precision for recall. Measure it before it reaches a product.
+RECALL = advise._FINDINGS.replace(
+    "If you are not confident, leave it out. An empty list is a good answer.",
+    "Check each change against common defects: an off-by-one or boundary error; a null, undefined or empty value; "
+    "a removed or weakened guard; the wrong variable, field, operator or unit; a missing case in a branch or "
+    "lookup; state that is not reset or is shared; an ordering or timing problem; a result that no longer matches "
+    "the code around it or its callers. Report the most likely defect in each item when you find one. "
+    "Leave out style and guesses you cannot tie to a line.")
+
+
+def _vote(samples, minimum):
+    """Keep a finding when at least `minimum` samples report the same line. Keep the first wording."""
+    counts, first = {}, {}
+    for kept in samples:
+        for key in {(f["file"], f["line"]) for f in kept}:
+            counts[key] = counts.get(key, 0) + 1
+        for finding in kept:
+            first.setdefault((finding["file"], finding["line"]), finding)
+    return [finding for key, finding in first.items() if counts[key] >= minimum]
+
+
 def model(folder, out, args, request=ai_transport.request):
     route = ai_providers.resolve(args.provider, args.model, args.endpoint)
-    system = advise._FINDINGS + " Write the values in English. Keep the JSON field names unchanged."
+    prompt = RECALL if getattr(args, "prompt", "precise") == "recall" else advise._FINDINGS
+    system = prompt + " Write the values in English. Keep the JSON field names unchanged."
+    samples = getattr(args, "samples", 1)
+    vote = getattr(args, "vote", 1)
+    temperature = getattr(args, "temperature", None)
     index, count = (int(n) for n in args.shard.split("/"))
     selected = shard(rows(), folder, index, count)
     findings, seen = [], set()
@@ -208,25 +233,34 @@ def model(folder, out, args, request=ai_transport.request):
              "seconds": 0.0,
              "prompt_tokens": 0, "completion_tokens": 0}
     for row in selected:
-        for first, items in requests(folder, row, args.mode):
+        for first, items in requests(folder, row, args.mode, getattr(args, "context", CONTEXT),
+                                     getattr(args, "batch", BATCH)):
             data = ai_providers.payload(route, args.model, system, advise._json({"items": items}), args.max_tokens)
             if args.json_mode:
                 data["response_format"] = {"type": "json_object"}
             if args.no_think:
                 data["reasoning_effort"] = "none"
+            if temperature is not None:
+                data["temperature"] = temperature
             usage = []
             began = time.monotonic()
-            kept, rejected = [], []
-            try:
-                answer = request(route.url, advise._json(data).encode(), "", route.protocol, on_usage=usage.append)
-            except ValueError:
-                # The server failed or the answer was cut off. The report treats the run as incomplete.
-                stats["request_errors"] += 1
-            else:
+            runs, rejected = [], []
+            for _ in range(samples):
                 try:
-                    kept, rejected = advise._findings(answer, items, "", row["case"])
+                    answer = request(route.url, advise._json(data).encode(), "", route.protocol,
+                                     on_usage=usage.append)
+                except ValueError:
+                    # The server failed or the answer was cut off. The report treats the run as incomplete.
+                    stats["request_errors"] += 1
+                    continue
+                try:
+                    found, dropped = advise._findings(answer, items, "", row["case"])
                 except ValueError:
                     stats["invalid_answers"] += 1  # A malformed answer finds nothing, like a silent reviewer.
+                    continue
+                runs.append(found)
+                rejected += dropped
+            kept = _vote(runs, vote)
             stats["seconds"] += time.monotonic() - began
             stats["chunks"] += 1
             stats["rejected"] += len(rejected)
@@ -245,7 +279,13 @@ def model(folder, out, args, request=ai_transport.request):
                   f'{time.monotonic() - began:.0f}s', file=sys.stderr, flush=True)
     stats["seconds"] = round(stats["seconds"], 1)
     where = "pull requests" if args.mode == "diff" else "whole files"
-    Path(out).write_text(json.dumps({"tool": f"{args.model} via {args.provider} on {where}", "findings": findings,
+    setup = [getattr(args, "prompt", "precise")]
+    if samples > 1:
+        setup.append(f"{vote} of {samples} samples")
+    if getattr(args, "context", CONTEXT) != CONTEXT and args.mode == "diff":
+        setup.append(f"{args.context} lines of context")
+    tool = f"{args.model} via {args.provider} on {where}" + ("" if setup == ["precise"] else f" ({', '.join(setup)})")
+    Path(out).write_text(json.dumps({"tool": tool, "findings": findings,
                                      "stats": stats}, indent=1))
 
 
@@ -295,6 +335,14 @@ def main(argv=None):
     command.add_argument("--max-tokens", type=int, default=2048)
     command.add_argument("--json-mode", action="store_true", help="Ask the server for a JSON object.")
     command.add_argument("--no-think", action="store_true", help="Ask a reasoning model to answer directly.")
+    command.add_argument("--prompt", choices=["precise", "recall"], default="precise",
+                         help="The product prompt, or an experimental one that asks about common defects.")
+    command.add_argument("--samples", type=int, default=1, choices=range(1, 6), metavar="1-5")
+    command.add_argument("--vote", type=int, default=1, choices=range(1, 6), metavar="1-5",
+                         help="Keep a line reported by at least this many samples.")
+    command.add_argument("--temperature", type=float)
+    command.add_argument("--context", type=int, default=CONTEXT, choices=range(201), metavar="0-200")
+    command.add_argument("--batch", type=int, default=BATCH, choices=range(1, 17), metavar="1-16")
     command = commands.add_parser("check")
     command.add_argument("path")
     command.add_argument("--shards", type=int, required=True)
