@@ -33,7 +33,9 @@ jobs:
       github.event.comment.body == '/anti-slop model' &&
       (github.event.comment.user.login == github.event.issue.user.login ||
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
-    runs-on: ubuntu-latest
+    # A free GitHub runner by default. A team can name its own runner, for example one with a GPU, in the
+    # repository variable ANTI_SLOP_MODEL_RUNNER. Restrict that runner's group to this workflow.
+    runs-on: ${{ vars.ANTI_SLOP_MODEL_RUNNER || 'ubuntu-latest' }}
     # Three samples may each take up to 15 minutes on a CPU, after the model download.
     timeout-minutes: 90
     # One model run per pull request. A new request replaces a running one, so repeats cannot queue up.
@@ -53,7 +55,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Install the pinned Ollama release for CPU
+      - name: Install the pinned Ollama release
+        env:
+          GPU: ${{ vars.ANTI_SLOP_MODEL_GPU }}
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
@@ -61,12 +65,14 @@ jobs:
             -o ollama.tar.zst "https://github.com/ollama/ollama/releases/download/$OLLAMA_VERSION/ollama-linux-amd64.tar.zst"
           echo "$OLLAMA_SHA256  ollama.tar.zst" | sha256sum --check --strict
           mkdir ollama
-          tar --zstd -xf ollama.tar.zst -C ollama --exclude='lib/ollama/cuda*' --exclude='lib/ollama/rocm*' \
-            --exclude='lib/ollama/vulkan*'
+          # Keep the GPU libraries only for a runner that has a GPU. They are large and unused on a CPU.
+          skip=(--exclude='lib/ollama/cuda*' --exclude='lib/ollama/rocm*' --exclude='lib/ollama/vulkan*')
+          if [ "$GPU" = true ]; then skip=(); fi
+          tar --zstd -xf ollama.tar.zst -C ollama "${skip[@]}"
           rm ollama.tar.zst
       - name: Serve the model on the loopback interface
         env:
-          MODEL: ${{ inputs.model || 'qwen3:14b' }}
+          MODEL: ${{ inputs.model || vars.ANTI_SLOP_MODEL || 'qwen3:14b' }}
         run: |
           set -euo pipefail
           python3 -I -c 'import os, re, sys; sys.exit(not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}(:[a-z0-9._-]{1,63})?", os.environ["MODEL"]))'
@@ -78,7 +84,7 @@ jobs:
         id: review
         env:
           GH_TOKEN: ${{ github.token }}
-          MODEL: ${{ inputs.model || 'qwen3:14b' }}
+          MODEL: ${{ inputs.model || vars.ANTI_SLOP_MODEL || 'qwen3:14b' }}
           PR_NUMBER: ${{ github.event.issue.number || inputs.pull_number }}
           # The best free setup measured on 59 historical fixes: three samples of the recall prompt.
           MODEL_PROMPT: recall

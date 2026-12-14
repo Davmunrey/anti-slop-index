@@ -19,13 +19,23 @@ Targets for the next 90 days, with a free open-weight model: 50% holdout recall 
 
 Where it stands on 14 December 2026: on the 59 development pull requests that undo a real fix, `qwen3:14b` on a free runner, asked three times with the recall prompt and keeping findings on changed lines only, named the right cause for 38 (27 under strict labels), with 38 of 87 findings correct. The scanner found 3. Read [the study](evals/results/2026-12-13-free-model/#the-best-free-setup-so-far) before quoting any of it. The [free model review](examples/pr-review/model-review.md) uses the same model, prompt, samples and filter, but it sends GitHub's patches with 3 lines of context and up to 16 hunks in a request. Run the benchmark with `product` ticked to measure exactly that. A 16B model that looked best on 11 Day.js fixes scored 7 of 59, so decide on all cases, never on a small sample. A `qwen3:8b` judge agreed with hand labels on 7 of 12 Day.js claims ([verdicts](evals/results/2026-12-13-free-model/dayjs/)), so hand labels remain the reference.
 
+The same review sent exactly as the pull request workflow sends it, 3 lines of context and up to 16 hunks in a request, named the right cause for 43 of 59 (34 strict). Lines that two or more of three samples report were right 59% of the time, against 41% for all findings, so the review lists them first ([study](evals/results/2026-12-13-free-model/#the-pull-request-review-exactly-as-it-runs)).
+
+Decisions the owner made on 14 December 2026:
+
+- The review check will block only findings that a pull request introduces. Older findings stay in the comment but do not block. The change is in its own pull request with tests.
+- Holdout scores are published as they come out, in the README, the landing page, a release and a public leaderboard.
+- Rule pull requests such as 243 and 245 are measured on the bench before review. A rule that does not raise holdout recall without lowering strict precision is closed with the numbers.
+- The free review stays free by default. Teams may run it on their own runner, for example one with a GPU, to use a larger model.
+
 Next tasks, in order:
 
-1. Score the [frozen holdout](evals/results/2026-12-14-holdout/) of 58 fixes from nine new projects, committed between September 2025 and November 2026. Run the [benchmark](.github/workflows/free-model-bench.yml) once with `set: holdout`, the default setup and `product` ticked, and label every matched claim by hand. This is the number to quote. Whoever tunes the reviewer should not read the holdout cases.
-2. Add cases that do not undo a fix: find the pull request that introduced each defect and review that change. Undoing a fix shows the removed guard, which may be easier.
-3. Raise precision toward 60%. Measure keeping lines that two of three samples report, a stronger open model as judge, and deterministic filters from the traces. Report recall and precision together.
-4. The scanner's `react(no-this-in-sfc)` warnings on non-React files are scoped in pull request 247. Its `S603` on `scorer/verify_js.py` predates that change and needs the owner's decision, since the scanner ignores `noqa`.
-
+1. The frozen [holdout](evals/results/2026-12-14-holdout/) of 58 fixes from nine new projects is being scored once by the session that froze it. Do not start a second run on it, and do not read its cases if you tune the reviewer.
+2. Build a second frozen set from the pull requests that introduced each defect, not from undoing the fix. Use projects not in `evals/results`, find the introducing commit from the history of the fixed lines, freeze the manifest and its digest first, and let someone who does not tune the reviewer collect it. Do not run code from those projects.
+3. Add Go, Rust and Java fixes to that second set, with the same rules, so scores can be reported by language.
+4. Prepare the public sets from [Qodo](https://qodo.ai/ai-code-review-benchmark/) and [Augment](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results). Read their licenses before copying anything, then convert them to the `slop-code bench` truth format.
+5. Aim for at most five comments on a pull request. On the development pairs, measure the precision of the five findings with the most votes, and report recall and precision together.
+6. Add a heuristic rule only when it raises holdout recall without lowering strict precision.
 
 ## Check what changed
 

@@ -115,7 +115,8 @@ jobs:
 
   model:
     needs: prepare
-    runs-on: ubuntu-latest
+    # A free runner by default, or the team runner named in ANTI_SLOP_MODEL_RUNNER for larger models.
+    runs-on: ${{ vars.ANTI_SLOP_MODEL_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 340
     # One job for each mode and shard, so a runner lost during a long whole file job keeps the other results.
     strategy:
@@ -134,7 +135,9 @@ jobs:
         with:
           name: bench-inputs
           path: ${{ runner.temp }}/bench
-      - name: Install the pinned Ollama release for CPU
+      - name: Install the pinned Ollama release
+        env:
+          GPU: ${{ vars.ANTI_SLOP_MODEL_GPU }}
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
@@ -142,8 +145,9 @@ jobs:
             -o ollama.tar.zst "https://github.com/ollama/ollama/releases/download/$OLLAMA_VERSION/ollama-linux-amd64.tar.zst"
           echo "$OLLAMA_SHA256  ollama.tar.zst" | sha256sum --check --strict
           mkdir ollama
-          tar --zstd -xf ollama.tar.zst -C ollama --exclude='lib/ollama/cuda*' --exclude='lib/ollama/rocm*' \
-            --exclude='lib/ollama/vulkan*'
+          skip=(--exclude='lib/ollama/cuda*' --exclude='lib/ollama/rocm*' --exclude='lib/ollama/vulkan*')
+          if [ "$GPU" = true ]; then skip=(); fi
+          tar --zstd -xf ollama.tar.zst -C ollama "${skip[@]}"
           rm ollama.tar.zst
       - name: Serve the model on the loopback interface
         env:

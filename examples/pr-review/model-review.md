@@ -13,6 +13,18 @@ The [Free model review](../../.github/workflows/model-review.yml) workflow runs 
 
 The scan job reads the pull request through the API with a read-only token and never checks out its code. It installs a pinned Ollama release after a SHA-256 check and sends at most 16 hunks, or 32 KiB, to the model on the loopback interface, three times. Each answer keeps only findings on changed lines, and a line reported in any of the three answers is kept once. A review takes several minutes on a free runner. It skips removed files, binary files and any patch that looks like it holds a credential. A separate job, with permission to comment and no model, writes or updates one comment.
 
+## Use your own runner and a larger model
+
+The free runner has four CPU cores and 16 GB of memory, so a review takes several minutes and the model is limited to about 14 billion parameters. A team with its own machine can do more at no cost to this project. Set these repository variables under Settings, Secrets and variables, Actions, Variables:
+
+| Variable | Example | Effect |
+| --- | --- | --- |
+| `ANTI_SLOP_MODEL_RUNNER` | `gpu-review` | The runner label for the scan job. The job that writes the comment stays on a GitHub runner. |
+| `ANTI_SLOP_MODEL_GPU` | `true` | Keeps the GPU libraries of the pinned Ollama release. |
+| `ANTI_SLOP_MODEL` | `qwen3:32b` | The default model tag. A tag given when you start the workflow still wins. |
+
+Put the runner in a runner group that only this workflow can use. On a public repository, any workflow that names the label could otherwise reach the machine. The scan job never checks out the pull request, but other workflows might. Only `qwen3:8b`, `qwen3:14b` and `deepseek-coder-v2:16b` have [scores](../../evals/results/2026-12-13-free-model/). Run the [benchmark](../../.github/workflows/free-model-bench.yml) before you trust another model.
+
 ## Read the comment
 
 Each finding gives the file and line, a severity, the claim, the quoted code and one check to try. Findings that two or three samples reported come first and say so. On 59 historical fixes, 67% of those sat at a known defect, against 39% of the findings from one sample. The comment shows only findings on lines the pull request changes. It counts the answers dropped because their quote does not occur in the change or they exceed a limit, the findings on unchanged lines, the hunks the model never saw, and the samples that gave no usable answer. Text from the model cannot mention people, link issues, add web links or use HTML in the comment. Its quotes appear as code.
