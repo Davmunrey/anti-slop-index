@@ -64,6 +64,22 @@ Before the filter there were 113 findings. We also labelled the matches that the
 
 Two cautions apply. Each case undoes a real fix, so the model sees a guard or a condition being removed, and many correct claims read like "no longer checks X". That can be easier than finding a defect written from scratch. The setup was also chosen on these cases. The free model review uses the same model, prompt, samples, temperature and filter, but it sends GitHub's patches: 3 lines of context instead of 12, up to 16 hunks in a request instead of 8, and up to 4096 output tokens instead of 2048. The `product` option measures that exact setup. A holdout of fresh fixes is the next measurement.
 
+### Keeping lines that two of three samples report
+
+[Run 49200689417](https://github.com/Davmunrey/anti-slop-index/actions/runs/49200689417) asked `qwen3:8b` three times with the recall prompt and kept a line only when two answers reported it. We read the 22 claims that matched a labelled line next to the known cause, judged them as we judged the earlier runs, and kept findings on changed lines.
+
+| `qwen3:8b`, recall prompt, three samples | With the right cause | Strict | Findings | Precision | Strict precision |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A line from any sample | 23 of 59 | 21 of 59 | 57 | 40% | 37% |
+| A line from two samples | 19 of 59 | 12 of 59 | 31 | 61% | 39% |
+
+```sh
+d=evals/results/2026-12-13-free-model/all59
+slop-code bench $d/truth.json $d/qwen3-8b-diff-recall-3-samples-changed.json $d/qwen3-8b-diff-recall-vote-2-changed.json --labels $d/labels.json --markdown
+```
+
+The vote removed most wrong findings, but it also removed correct ones, and the claims that survived were often too vague for the strict labels. This is a separate run with its own samples, so some of the difference is chance. A vote needs no extra requests. From now on each finding records how many samples reported its line, and the workflow scores two and three votes from the same run.
+
 ### All 59 fixes, on free GitHub runners
 
 [Run 49192373686](https://github.com/Davmunrey/anti-slop-index/actions/runs/49192373686) reviewed the 59 pull requests with `qwen3:8b`, the recall prompt and three samples at temperature 0.7, joined by line, in eight parallel jobs. It cost nothing. The [outputs and labels](all59/) are in this folder. As before, we read each of the 32 claims that matched a labelled line next to the known cause and marked 9 as invalid: 6 named another problem or the opposite condition, and 3 were too vague to point at the cause. Four more were plausible but not certain, and the strict labels reject those too.
