@@ -120,6 +120,9 @@ class Scan(unittest.TestCase):
                 notice = next(n for n, row in enumerate(rows) if "shortened to fit" in row)
                 if opened:
                     self.assertLess(rows.index("</details>"), notice)
+        # Without a fold there is nothing to explain.
+        alone = pr_model.render(dict(report, findings=report["findings"][:1]), "o/r")
+        self.assertNotIn("folded below", alone)
         one = pr_model.render(dict(report, samples=1, findings=[dict(f, votes=1) for f in report["findings"]]), "o/r")
         self.assertIn("\nThe first finding in each file is shown, and the rest are folded below.", one)
         self.assertNotIn("sorted by how many samples", one)
@@ -282,9 +285,10 @@ class Render(unittest.TestCase):
 
     def test_autolinks_entities_and_issue_shortcuts_are_broken(self):
         claim = ("See www.evil.example/login, GH-12, &commat;octocat, &num;12, https://evil.example/a, "
-                 "HTTP://evil.example/b and ftp://evil.example/c.")
+                 "HTTP://evil.example/b, ftp://evil.example/c, _https://evil.example/d, 1https://evil.example/e, "
+                 "\u00e9https://evil.example/f and _www.evil.example/g.")
         body = pr_model.render(self.report(findings=[dict(self.report()["findings"][0], claim=claim)]), "o/r")
-        for text in ("www.evil", "GH-12", "&commat;", "&num;", "https://evil", "HTTP://evil", "ftp://evil"):
+        for text in ("www.evil", "GH-12", "&commat;", "&num;", "://evil", "WWW.evil"):
             self.assertNotIn(text, body)
         self.assertIn("https:\u200b//evil.example/a", body)
 

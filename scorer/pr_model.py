@@ -150,8 +150,8 @@ def _plain(text):
     text = " ".join(text.split()).replace("&", "&amp;")
     text = re.sub(r"[`*_<>\[\]|\\]", lambda m: "\\" + m.group(0), text)
     text = text.replace("@", "@\u200b").replace("#", "#\u200b")
-    text = re.sub(r"(?i)\b(www)\.", "\\1\u200b.", text)
-    text = re.sub(r"(?i)\b([a-z][a-z0-9+.-]*):(?=//)", "\\1:\u200b", text)
+    # No word boundary: GitHub also links "_www." and "1https://".
+    text = re.sub(r"(?i)(www)\.", "\\1\u200b.", text).replace("://", ":\u200b//")
     return re.sub(r"(?i)\b(gh)-(?=\d)", "\\1\u200b-", text)
 
 
