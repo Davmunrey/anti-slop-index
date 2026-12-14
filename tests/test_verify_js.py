@@ -30,6 +30,28 @@ class VerifyJS(unittest.TestCase):
         self.run.return_value = subprocess.CompletedProcess(["oxlint"], status, output)
         return verify_js.check_js("const example = 1", ".tsx")
 
+    def test_react_rules_only_for_jsx_files_and_modules_that_load_react(self):
+        commands = []
+
+        def capture(command, **kwargs):
+            commands.append(command)
+            return subprocess.CompletedProcess(command, 0, self.report())
+
+        self.run.side_effect = capture
+        cases = (("class A { m() { return this.x } }", ".js", False), ("import React from 'react'", ".js", True),
+                 ("const dom = require('react-dom/client')", ".cjs", True), ("import { h } from 'preact'", ".mjs", True),
+                 ("/** @jsx h */ const x = 1", ".js", True), ("const text = 'from react'", ".js", False),
+                 ("const x = 1", ".jsx", True), ("const x = 1", ".tsx", True), ("const x = 1", ".ts", False))
+        for source, suffix, react in cases:
+            with self.subTest(source=source, suffix=suffix):
+                self.assertEqual(verify_js.uses_react(source, suffix), react)
+                verify_js.check_js(source, suffix)
+                command = commands[-1]
+                self.assertEqual("--react-plugin" in command, react)
+                self.assertEqual("react/no-danger" in command, react)
+                self.assertEqual(command[-1], "input" + suffix)
+                self.assertIn("no-eval", command)
+
     def test_isolated_config_and_fixed_arguments_for_every_supported_extension(self):
         source = "const café = 1;\r\n"
         for suffix in (".js", ".jsx", ".cjs", ".mjs", ".ts", ".tsx", ".cts", ".mts"):
@@ -40,11 +62,12 @@ class VerifyJS(unittest.TestCase):
                     self.assertEqual({p.name for p in folder.iterdir()}, {expected, "config.json"})
                     self.assertEqual((folder / expected).read_bytes(), source.encode("utf-8"))
                     self.assertEqual((folder / "config.json").read_bytes(), b"{}")
+                    react = ["--react-plugin", "-D", "react/no-danger", "-D", "react/jsx-no-target-blank",
+                             "-D", "react/jsx-no-script-url"] if suffix in (".jsx", ".tsx") else []
                     self.assertEqual(command, [
                         "oxlint", "-c", "config.json", "--disable-nested-config", "--no-ignore", "-f", "json",
-                        "-D", "correctness", "--react-plugin", "-D", "no-eval", "-D", "no-new-func",
-                        "-D", "no-script-url", "-D", "react/no-danger", "-D", "react/jsx-no-target-blank",
-                        "-D", "react/jsx-no-script-url", expected,
+                        "-D", "correctness", "-D", "no-eval", "-D", "no-new-func", "-D", "no-script-url",
+                        *react, expected,
                     ])
                     self.assertNotIn("NODE_OPTIONS", kwargs["env"])
                     self.assertEqual(kwargs["env"]["HOME"], str(folder))
