@@ -139,9 +139,9 @@ def _baseline_gap(report):
     parts = [f"{gaps[key]} {_UNPROVEN[key]}" if key == "limit" else f"{gaps[key]} because {_UNPROVEN[key]}"
              for key in _UNPROVEN if key in gaps]
     total = sum(gaps.values())
-    noun = "file" if total == 1 else "files"
+    noun, pronoun = ("file", "its") if total == 1 else ("files", "their")
     return [f"{total} {noun} could not be compared with the base version ({'; '.join(parts)}), "
-            "so their findings outside the edited lines still block."]
+            f"so {pronoun} findings outside the edited lines still block."]
 
 
 def _why_result(report):

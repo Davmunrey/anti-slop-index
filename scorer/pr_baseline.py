@@ -65,24 +65,31 @@ def _rest(get, sha):
 
 
 def _read(get, read_many, sizes, deadline):
-    """Accept only exact text blobs. Each missing batch entry gets one individual request."""
-    found = {}
+    """Accept only exact text blobs. Each missing batch entry gets one individual request.
+
+    Return the blobs found and the ids that were not read because the deadline had passed.
+    """
+    found, late = {}, set()
     ids = sorted(sizes)
     for start in range(0, len(ids), BATCH_SIZE):
-        if _expired(deadline):
-            break
         group = ids[start:start + BATCH_SIZE]
+        if _expired(deadline):
+            late.update(ids[start:])
+            break
         try:
             batch = read_many(group) if read_many else {}
         except _ERRORS:
             batch = {}
         for sha in group:
             data = batch.get(sha) if isinstance(batch, dict) else None
-            if not pr_tree._matches(data, sha, sizes[sha]) and not _expired(deadline):
+            if not pr_tree._matches(data, sha, sizes[sha]):
+                if _expired(deadline):
+                    late.add(sha)
+                    continue
                 data = _rest(get, sha)
             if pr_tree._matches(data, sha, sizes[sha]):
                 found[sha] = data
-    return found
+    return found, late
 
 
 def _base_findings(name, data):
@@ -142,11 +149,12 @@ def compare(get, read_many, commit, pending, deadline=None, tree=None):
             selected.append((name, pair, claims))
         else:
             unproven["limit"] += 1
-    blobs = _read(get, read_many, dict(pair for _, pair, _ in selected), deadline)
+    blobs, late = _read(get, read_many, dict(pair for _, pair, _ in selected), deadline)
     marked = 0
     for name, (sha, _), claims in selected:
         if sha not in blobs:
-            unproven["time" if _expired(deadline) else "read"] += 1
+            # Judge by when the read stopped, not by the clock now: a later base check can take a while.
+            unproven["time" if sha in late else "read"] += 1
             continue
         found = _base_findings(name, blobs[sha])
         if found is None:

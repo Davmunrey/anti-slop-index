@@ -180,7 +180,7 @@ class BaseFindings(unittest.TestCase):
                 comment = pr_comment.render(report, 7)
                 self.assertIn("1 file could not be compared with the base version (1 because the base "
                               + ("version could not be read" if reason == "read" else "check did not finish")
-                              + "), so their findings outside the edited lines still block.", comment)
+                              + "), so its findings outside the edited lines still block.", comment)
                 self.assertNotIn("private failure", comment)
 
     def test_lines_that_linters_could_number_differently_are_never_matched(self):
@@ -277,6 +277,27 @@ class MarkDirectly(unittest.TestCase):
                 self.assertEqual(pr_baseline.compare(*args), (0, Counter(expected)))
         with patch.object(pr_baseline, "MAX_FILES", 0):
             self.assertEqual(pr_baseline.compare(Mock(), None, BASE, pending, None, tree), (0, Counter(limit=1)))
+        # A read that failed in time stays a read failure, even when a slow base check of another file
+        # passes the deadline before this file's turn comes.
+        clock = [0.0]
+        first = dict(issue)
+        other = ("a.py", "a.py", [(first, b"k")])
+        both = {**tree, "a.py": (oid(SHELL_NEW), len(SHELL_NEW))}
+
+        def slow(name, data):
+            clock[0] += 10
+            return Counter()
+
+        many = Mock(return_value={oid(SHELL_NEW): SHELL_NEW})
+        with patch.object(time, "monotonic", lambda: clock[0]), patch.object(pr_baseline, "_base_findings", slow):
+            self.assertEqual(pr_baseline.compare(failing, many, BASE, [other] + pending, 5, both),
+                             (0, Counter(read=1)))
+        # Blobs the deadline kept from being read count as time, in a later group or as a single request.
+        clock[0] = 0.0
+        ticking = Mock(side_effect=lambda ids: clock.__setitem__(0, 10) or {})
+        with patch.object(time, "monotonic", lambda: clock[0]), patch.object(pr_baseline, "BATCH_SIZE", 1):
+            self.assertEqual(pr_baseline.compare(failing, ticking, BASE, [other] + pending, 5, both),
+                             (0, Counter(time=2)))
         repo = Repository({"tool.py": SHELL}, {})
         with patch.object(pr_baseline, "_base_findings", return_value=None):
             self.assertEqual(pr_baseline.compare(repo.get, repo.many, BASE, pending), (0, Counter(check=1)))
