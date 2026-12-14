@@ -93,13 +93,13 @@ class Scan(unittest.TestCase):
         report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=lambda *a: answers.pop(0), samples=3)
         self.assertEqual([(f["line"], f["votes"]) for f in report["findings"]], [(10, 3), (2, 1)])
         body = pr_model.render(report, "o/r")
-        self.assertIn("Findings are sorted by how many samples reported them. The first finding in each file is "
-                      "shown, and the rest are folded below.", body)
+        self.assertIn("Open below: findings reported by two or more samples, with a concrete check, outside test "
+                      "files, at most 5. The rest are folded.", body)
         self.assertIn("1. [` src/last.py:10 `]", body)
         self.assertIn("bug · 3 of 3 samples · Skips the first item.", body)
         self.assertNotIn("1 of 3 samples", body)
-        # The rest of the file's findings stay one click away, after the first one.
-        self.assertIn("<details>\n<summary>1 more finding in the same files</summary>", body)
+        # A line that one sample reported stays one click away, after the open findings.
+        self.assertIn("<details>\n<summary>1 less certain finding</summary>", body)
         self.assertLess(body.index("Skips the first item."), body.index("<details>"), body.index("src/last.py:2 "))
         rows = body.split("\n")
         self.assertEqual(rows.count("<details>"), rows.count("</details>"))
@@ -108,13 +108,12 @@ class Scan(unittest.TestCase):
         self.assertEqual((rows.count("<details>"), rows.count("</details>")), (1, 1))
         self.assertIn("shortened to fit", cut)
         # A quoted tag cannot fool the cut into leaving the fold open or closing one that never opened.
-        tags = lambda n, quote: dict(report["findings"][0], line=n, evidence=quote, votes=1)
-        for quoted, opened in (("</details>", 1), ("<details>", 0)):
+        tags = lambda n, quote: dict(report["findings"][0], line=n, evidence=quote, votes=3)
+        for quoted, opened, where in (("</details>", 1, "#L40"), ("<details>", 0, "#L4")):
             findings = [tags(n, quoted) for n in range(1, 60)]
-            if not opened:
-                findings = [dict(f, file=f"src/{n}.py") for n, f in enumerate(findings)]
             full = pr_model.render(dict(report, findings=findings), "o/r", limit=None)
-            rows = pr_model.render(dict(report, findings=findings), "o/r", limit=full.index("#L40")).split("\n")
+            # Cut inside the fold, or inside the open findings before any fold starts.
+            rows = pr_model.render(dict(report, findings=findings), "o/r", limit=full.index(where)).split("\n")
             with self.subTest(quoted=quoted):
                 self.assertEqual((rows.count("<details>"), rows.count("</details>")), (opened, opened))
                 notice = next(n for n, row in enumerate(rows) if "shortened to fit" in row)
@@ -122,10 +121,63 @@ class Scan(unittest.TestCase):
                     self.assertLess(rows.index("</details>"), notice)
         # Without a fold there is nothing to explain.
         alone = pr_model.render(dict(report, findings=report["findings"][:1]), "o/r")
-        self.assertNotIn("folded below", alone)
+        self.assertNotIn("folded", alone)
+        # With one sample there is no vote to count, so both findings stay open.
         one = pr_model.render(dict(report, samples=1, findings=[dict(f, votes=1) for f in report["findings"]]), "o/r")
-        self.assertIn("\nThe first finding in each file is shown, and the rest are folded below.", one)
-        self.assertNotIn("sorted by how many samples", one)
+        self.assertNotIn("folded", one)
+        self.assertNotIn("<details>", one)
+
+    def test_only_confident_findings_stay_open_and_at_most_five(self):
+        base = dict(FINDING, file="src/last.py", votes=3)
+        cases = [
+            (dict(base, votes=1), False),
+            (dict(base, votes=2), True),
+            (dict(base, test="Verify that the index is right."), False),
+            (dict(base, test="  check the loop bound"), False),
+            (dict(base, test="Make sure it works."), False),
+            (dict(base, test="Checksum of [1] is 1."), True),
+            (dict(base, file="tests/test_last.py"), False),
+            (dict(base, file="src/last.test.ts"), False),
+            (dict(base, file="pkg/last_test.go"), False),
+            (dict(base, file="src/__tests__/last.js"), False),
+            (dict(base, file="pkg/test_last.py"), False),
+            (dict(base, file="src/test/java/LastTest.java"), False),
+            (dict(base, file="src/contest_last.py"), True),
+            (dict(base, file="app/tests.py"), False),
+            (dict(base, file="conftest.py"), False),
+            (dict(base, file="src/foo/tests.rs"), False),
+            (dict(base, file="app/src/androidTest/java/LastTest.java"), False),
+            (dict(base, file="App/Tests/LastTests.swift"), False),
+            (dict(base, file="src/last.TEST.js"), False),
+            (dict(base, file="src/attest.py"), True),
+            (dict(base, file="src/contests.py"), True),
+            (dict(base, file="src/protests.rs"), True),
+            (dict(base, file="src/myconftest.py"), True),
+            (dict(base, file="src/TestUtils.java"), True),
+            (dict(base, file="src/latest.py"), True),
+            (dict(base, severity="risk"), True),
+        ]
+        for finding, expected in cases:
+            with self.subTest(finding={k: finding[k] for k in ("file", "votes", "test")}):
+                self.assertEqual(pr_model.confident(finding, 3), expected)
+        self.assertTrue(pr_model.confident(dict(base, votes=1), 1))
+        report = {"sha": SHA, "model": "m", "samples": 3, "items": 1, "rejected": 0, "omitted": 0,
+                  "truncated": False, "error": None,
+                  "findings": [dict(base, line=n, claim=f"Claim {n}.") for n in range(1, 8)]}
+        body = pr_model.render(report, "o/r")
+        self.assertLess(body.index("Claim 5."), body.index("<details>"), body.index("Claim 6."))
+        self.assertIn("<summary>2 less certain findings</summary>", body)
+        report["findings"] = [dict(base, votes=1, claim="Lonely.")]
+        body = pr_model.render(report, "o/r")
+        self.assertIn("No finding was reported by two or more samples, with a concrete check, outside test files. "
+                      "The less certain ones are folded below.", body)
+        self.assertLess(body.index("<details>"), body.index("Lonely."))
+        # The same finding twice keeps both places, even when the cap falls between them.
+        same = dict(base, claim="Twice.")
+        report["findings"] = [dict(base, line=n, claim=f"Claim {n}.") for n in range(1, 5)] + [same, same]
+        body = pr_model.render(report, "o/r")
+        self.assertEqual(body.count("Twice."), 2)
+        self.assertLess(body.index("Twice."), body.index("<details>"), body.rindex("Twice."))
 
     def test_large_changes_go_in_batches_with_their_own_ids_and_a_time_budget(self):
         hunk = "@@ -{n},1 +{n},1 @@\n-a{n} = 1\n+a{n} = " + "1" * 3000 + "\n"
