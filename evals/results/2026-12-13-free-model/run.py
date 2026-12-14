@@ -13,6 +13,8 @@ kept only when their Git blob ID matches the frozen manifest.
     python3 -I run.py check OUT/model.json --shards 8
     slop-code bench OUT/truth.json OUT/scanner.json OUT/model.json --markdown
 
+Put --set holdout before a command to use the frozen holdout instead of the development fixes.
+
 Upstream code is data. Nothing here runs it.
 """
 import argparse
@@ -37,6 +39,10 @@ MANIFESTS = {
     "dayjs.json": "ddc313681fa6ce45cf3ef3287f9816a53fde783071394b9452b6dfe33e882f9e",
     "dayjs-followup.json": "8a8c792c38d01e148a904553db4dc4c581e4d6dc48bdc2520595eae2bdc5f4e8",
 }
+# The holdout was frozen before any reviewer saw it. Score each setup on it once, and never tune on what it shows.
+HOLDOUT = ROOT / "evals/results/2026-12-14-holdout"
+HOLDOUT_MANIFESTS = {"holdout.json": "HOLDOUT_DIGEST"}
+SET = "dev"  # Chosen with --set before the command.
 MAX_FILE = 2 * 1024 * 1024
 CHUNK_BYTES = 20 * 1024
 OVERLAP = 20
@@ -50,11 +56,17 @@ def _digest(raw):
     return hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
 
 
+def sources():
+    """Return the folder and frozen manifests of the selected set."""
+    return (HOLDOUT, HOLDOUT_MANIFESTS) if SET == "holdout" else (STUDY, MANIFESTS)
+
+
 def rows():
     """Return every labelled fix with its case key, in a stable order."""
     result = []
-    for name, expected in MANIFESTS.items():
-        raw = (STUDY / name).read_bytes()
+    folder, manifests = sources()
+    for name, expected in manifests.items():
+        raw = (folder / name).read_bytes()
         if _digest(raw) != expected:
             raise ValueError(f"{name} changed. Freeze a new benchmark instead of editing this one.")
         data = json.loads(raw)
@@ -126,8 +138,9 @@ def fetch(folder, opener=urllib.request.urlopen):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
     truth = []
-    for name in MANIFESTS:
-        truth.extend(review_bench.load_truth(json.loads((STUDY / name).read_bytes())))
+    study, manifests = sources()
+    for name in manifests:
+        truth.extend(review_bench.load_truth(json.loads((study / name).read_bytes())))
     (Path(folder) / "truth.json").write_text(json.dumps({"defects": truth}, indent=1))
 
 
@@ -364,6 +377,8 @@ def merge(out, paths):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--set", choices=["dev", "holdout"], default="dev",
+                        help="The development fixes, or the frozen holdout. Put it before the command.")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("fetch").add_argument("folder")
     command = commands.add_parser("scanner")
@@ -405,6 +420,8 @@ def main(argv=None):
     command.add_argument("out")
     command.add_argument("paths", nargs="+")
     args = parser.parse_args(argv)
+    global SET
+    SET = args.set
     if args.command == "model" and not re.fullmatch(r"([1-9]\d?)/([1-9]\d?)", args.shard):
         parser.error("Use --shard INDEX/COUNT, such as 2/8.")
     if args.command == "model" and args.vote > args.samples:

@@ -75,6 +75,25 @@ class Inputs(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid row"):
                 RUN["rows"]()
 
+    def test_holdout_is_a_separate_frozen_set(self):
+        module = RUN["rows"].__globals__
+        self.addCleanup(module.__setitem__, "SET", module["SET"])
+        with tempfile.TemporaryDirectory() as folder:
+            raw = json.dumps(json.loads((RUN["STUDY"] / "pairs.json").read_bytes())[:2]).encode()
+            Path(folder, "holdout.json").write_bytes(raw)
+            calls = []
+            with mock.patch.dict(module, {"HOLDOUT": Path(folder),
+                                          "HOLDOUT_MANIFESTS": {"holdout.json": RUN["_digest"](raw)},
+                                          "fetch": lambda folder: calls.append(len(module["rows"]()))}):
+                module["main"](["--set", "holdout", "fetch", "f"])
+                self.assertEqual(calls, [2])
+                self.assertEqual(module["sources"]()[0], Path(folder))
+                module["main"](["fetch", "f"])
+                self.assertEqual(calls, [2, 59])
+            with mock.patch.dict(module, {"HOLDOUT": Path(folder), "SET": "holdout"}), \
+                    self.assertRaisesRegex(ValueError, "changed"):
+                module["rows"]()
+
     def test_empty_text_has_no_chunks(self):
         self.assertEqual(list(RUN["chunks"]("")), [])
 

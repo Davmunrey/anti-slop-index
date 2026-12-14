@@ -1,10 +1,16 @@
 name: Free model benchmark
 
-# Score the scanner and a free open-weight model on the same 59 historical fixes.
+# Score the scanner and a free open-weight model on the 59 development fixes or on the frozen holdout.
 # Public repositories run these jobs at no cost. Nothing here needs a secret or calls a paid API.
 on:
   workflow_dispatch:
     inputs:
+      set:
+        description: The development fixes, or the frozen holdout (score each setup on it once)
+        required: true
+        default: dev
+        type: choice
+        options: [dev, holdout]
       model:
         description: Ollama model tag, for example qwen3:8b
         required: true
@@ -74,12 +80,16 @@ jobs:
           python3 -m pip install --only-binary=:all: --no-deps ruff==0.17.7 ast-grep-py==0.51.4
           npm install --prefix "$RUNNER_TEMP/lint" --ignore-scripts --no-audit --no-fund oxlint@1.97.0
       - name: Read the original files as data and check their Git identity
-        run: python3 -I evals/results/2026-12-13-free-model/run.py fetch "$RUNNER_TEMP/bench"
+        env:
+          SET: ${{ inputs.set }}
+        run: python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" fetch "$RUNNER_TEMP/bench"
       - name: Score the scanner on whole files
+        env:
+          SET: ${{ inputs.set }}
         run: |
           export PATH="$RUNNER_TEMP/lint/node_modules/.bin:$PATH" ANTI_SLOP_AST=1
           for mode in file diff; do
-            python3 -I evals/results/2026-12-13-free-model/run.py scanner "$RUNNER_TEMP/bench" \
+            python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" scanner "$RUNNER_TEMP/bench" \
               "$RUNNER_TEMP/bench/scanner-$mode.json" --mode "$mode"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -145,11 +155,12 @@ jobs:
           SAMPLES: ${{ inputs.samples }}
           TEMPERATURE: ${{ inputs.temperature }}
           VOTE: ${{ inputs.vote }}
+          SET: ${{ inputs.set }}
         run: |
           set -euo pipefail
           extra=()
           if [ -n "$TEMPERATURE" ]; then extra+=(--temperature "$TEMPERATURE"); fi
-          python3 -I evals/results/2026-12-13-free-model/run.py model "$RUNNER_TEMP/bench" \
+          python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" model "$RUNNER_TEMP/bench" \
             "$RUNNER_TEMP/model-$MODE-$SHARD.json" --model "$MODEL" --shard "$SHARD/8" --mode "$MODE" \
             --prompt "$PROMPT" --samples "$SAMPLES" --vote "$VOTE" --json-mode --no-think "${extra[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -178,8 +189,10 @@ jobs:
       - name: Score every reviewer with the same rules
         env:
           MODES: ${{ inputs.modes }}
+          SET: ${{ inputs.set }}
         run: |
           set -euo pipefail
+          echo "Set: $SET" | tee -a "$GITHUB_STEP_SUMMARY"
           results="$RUNNER_TEMP/results"
           run=evals/results/2026-12-13-free-model/run.py
           complete=0
@@ -193,9 +206,9 @@ jobs:
               continue
             fi
             python3 -I "$run" merge "$results/model-$mode.json" $shards
-            echo "Model on $mode: $(python3 -I "$run" check "$results/model-$mode.json" --shards "$count" || true)" \
+            echo "Model on $mode: $(python3 -I "$run" --set "$SET" check "$results/model-$mode.json" --shards "$count" || true)" \
               | tee -a "$GITHUB_STEP_SUMMARY"
-            python3 -I "$run" check "$results/model-$mode.json" --shards "$count" > /dev/null || complete=1
+            python3 -I "$run" --set "$SET" check "$results/model-$mode.json" --shards "$count" > /dev/null || complete=1
             tools+=("$results/model-$mode.json")
             python3 -I -c 'import json, sys; print("\nModel on", sys.argv[2] + ":", json.load(open(sys.argv[1]))["stats"])' \
               "$results/model-$mode.json" "$mode" | tee -a "$GITHUB_STEP_SUMMARY"
