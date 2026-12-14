@@ -56,14 +56,14 @@ class VerifyJS(unittest.TestCase):
         source = "const café = 1;\r\n"
         for suffix in (".js", ".jsx", ".cjs", ".mjs", ".ts", ".tsx", ".cts", ".mts"):
             with self.subTest(suffix=suffix), patch.dict(os.environ, {"NODE_OPTIONS": "private setting"}):
-                def inspect(command, expected="input" + suffix, **kwargs):
+                def inspect(command, expected="input" + suffix, jsx=suffix in (".jsx", ".tsx"), **kwargs):
                     folder = Path(kwargs["cwd"])
                     self.assertNotEqual(folder, Path.cwd())
                     self.assertEqual({p.name for p in folder.iterdir()}, {expected, "config.json"})
                     self.assertEqual((folder / expected).read_bytes(), source.encode("utf-8"))
                     self.assertEqual((folder / "config.json").read_bytes(), b"{}")
                     react = ["--react-plugin", "-D", "react/no-danger", "-D", "react/jsx-no-target-blank",
-                             "-D", "react/jsx-no-script-url"] if suffix in (".jsx", ".tsx") else []
+                             "-D", "react/jsx-no-script-url"] if jsx else []
                     self.assertEqual(command, [
                         "oxlint", "-c", "config.json", "--disable-nested-config", "--no-ignore", "-f", "json",
                         "-D", "correctness", "-D", "no-eval", "-D", "no-new-func", "-D", "no-script-url",
