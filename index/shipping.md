@@ -6,13 +6,13 @@ Apps an agent calls finished before they are: routes that never check who is ask
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-shipping`](../skills/anti-slop-shipping/SKILL.md), [`shipping.json`](../scorer/rules/shipping.json)
 
-18 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
+18 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-21.
 
 ## Worth knowing
 
 ### [addyosmani/agent-skills: shipping-and-launch](https://github.com/addyosmani/agent-skills/tree/HEAD/skills/shipping-and-launch)
 
-skill · evidence: tests · license: MIT · 124.8k stars
+skill · evidence: tests · license: MIT · 126.0k stars
 
 From a general engineering pack: a launch checklist, a staged rollout with thresholds for rolling back, and a rollback plan written before the deploy.
 
@@ -20,7 +20,7 @@ Our verdict: Written for teams with dashboards and feature flags, so heavy for a
 
 ### [microsoft/playwright](https://github.com/microsoft/playwright)
 
-tool · evidence: tests · license: Apache-2.0 · 102.5k stars
+tool · evidence: tests · license: Apache-2.0 · 103.0k stars
 
 Playwright runs keyboard tests in real browsers and checks which control has focus and how much of it lies inside the viewport.
 
@@ -28,7 +28,7 @@ Our verdict: Tab through a generated form and pair toBeFocused() with toBeInView
 
 ### [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill)
 
-skill · evidence: tests · license: MIT · 87.6k stars
+skill · evidence: tests · license: MIT · 89.3k stars
 
 A six-phase security audit skill: recon with a coverage ledger, isolated hunters, a fresh verifier that tries to disprove each lead, schema-checked findings and a report.
 
@@ -36,7 +36,7 @@ Our verdict: Strong at cutting false findings, with tested validators. It needs 
 
 ### [thedaviddias/Front-End-Checklist](https://github.com/thedaviddias/Front-End-Checklist)
 
-list · license: MIT · 75.0k stars
+list · license: MIT · 75.1k stars
 
 A long-running checklist for web front ends, now 386 rules in 11 areas, with an MCP server and skills so an agent can review code or a live page against it.
 
@@ -60,7 +60,7 @@ Our verdict: Covers the account flows vibe-coded apps miss: login and OTP attemp
 
 ### [trailofbits/skills: insecure-defaults](https://github.com/trailofbits/skills/tree/HEAD/plugins/insecure-defaults)
 
-skill · evidence: tests · license: CC-BY-SA-4.0 · 8.8k stars
+skill · evidence: tests · license: CC-BY-SA-4.0 · 9.1k stars
 
 A Trail of Bits audit plugin for fail-open defaults: fallback secrets, default credentials, auth or debug switches that default on, CORS *, weak crypto and permissive access.
 
@@ -68,7 +68,7 @@ Our verdict: Maps closely to the scorer's shipping rules, and its verifiers star
 
 ### [dequelabs/axe-core](https://github.com/dequelabs/axe-core)
 
-scanner · evidence: tests · license: MPL-2.0 · 8.0k stars
+scanner · evidence: tests · license: MPL-2.0 · 8.1k stars
 
 Checks rendered pages for accessibility problems such as missing form labels and text that is hard to read against its background.
 
@@ -100,7 +100,7 @@ Our verdict: The default aggregation picks the best result per standard assertio
 
 ### [testing-library/dom-testing-library](https://github.com/testing-library/dom-testing-library)
 
-tool · evidence: tests · license: MIT · 3.3k stars
+tool · evidence: tests · license: MIT · 3.4k stars
 
 DOM Testing Library finds controls by role and accessible name, excluding hidden elements by default.
 
@@ -108,7 +108,7 @@ Our verdict: Query the Save button by role and accessible name so the test fails
 
 ### [supabase/agent-skills: supabase](https://github.com/supabase/agent-skills/tree/HEAD/skills/supabase)
 
-skill · license: MIT · 3.2k stars
+skill · license: MIT · 3.3k stars
 
 Supabase's own agent skill, with a security checklist of silent traps: user_metadata in auth checks, service keys in NEXT_PUBLIC_ variables, views and SECURITY DEFINER bypassing RLS.
 
@@ -132,7 +132,7 @@ Our verdict: Recalculate the palette against the actual surface in each theme, s
 
 ### [mercari/production-readiness-checklist](https://github.com/mercari/production-readiness-checklist)
 
-list · license: MIT · 948 stars
+list · license: MIT · 950 stars
 
 The production readiness checklist Mercari used for its Go microservices on Kubernetes, with the checks each service level must pass.
 

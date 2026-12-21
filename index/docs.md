@@ -6,7 +6,7 @@ READMEs and guides that read as generated: a wall of badges, emoji on every head
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-docs`](../skills/anti-slop-docs/SKILL.md)
 
-10 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
+10 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-21.
 
 ## Read first
 
@@ -22,7 +22,7 @@ Our verdict: The root source for docs built around the reader's task. It warns a
 
 ### [anthropics/skills: doc-coauthoring](https://github.com/anthropics/skills/tree/HEAD/skills/doc-coauthoring)
 
-skill · license: none · 208.1k stars
+skill · license: none · 210.4k stars
 
 Anthropic's skill for co-writing specs, proposals and decision docs in three stages: gather context, draft section by section, then test with a fresh reader.
 
@@ -30,7 +30,7 @@ Our verdict: The reader test is the part worth copying: a sub-agent with no cont
 
 ### [google/styleguide: docguide](https://github.com/google/styleguide/tree/HEAD/docguide)
 
-field-guide · license: CC-BY-3.0 · 39.9k stars
+field-guide · license: CC-BY-3.0 · 40.0k stars
 
 Google's public documentation guide: README rules, documentation best practices, a short philosophy and a Markdown style guide, in five files.
 
@@ -46,7 +46,7 @@ Our verdict: A reference for the generic shape, not a guide. BLANK_README.md shi
 
 ### [vale-cli/vale](https://github.com/vale-cli/vale)
 
-linter · evidence: tests · license: MIT · 6.5k stars
+linter · evidence: tests · license: MIT · 6.6k stars
 
 A command-line prose linter that turns a style guide into YAML rules and runs them in editors and CI, offline.
 
@@ -80,7 +80,7 @@ Our verdict: A clear record of the generated README, not a guide. Its prompts as
 
 ### [matiassingers/awesome-readme](https://github.com/matiassingers/awesome-readme)
 
-list · license: CC0-1.0 · 21.8k stars
+list · license: CC0-1.0 · 21.9k stars
 
 A curated list of 111 READMEs judged good, plus articles, README tools and GIF recorders.
 

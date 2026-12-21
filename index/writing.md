@@ -6,13 +6,13 @@ Prose that reads as machine-written: stock vocabulary, formula sentences, inflat
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md), [`writing.json`](../scorer/rules/writing.json)
 
-21 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
+21 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-21.
 
 ## Read first
 
 ### [blader/humanizer](https://github.com/blader/humanizer)
 
-skill · evidence: examples · license: MIT · 80.7k stars
+skill · evidence: examples · license: MIT · 83.1k stars
 
 The most used de-AI writing skill: 26 patterns ranked strongest first, with notes on which mean little alone and when to leave text as it is.
 
@@ -20,7 +20,7 @@ Our verdict: The reference list, at about 5,400 words. No evals of its own, and 
 
 ### [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop)
 
-skill · evidence: examples · license: MIT · 14.2k stars
+skill · evidence: examples · license: MIT · 14.4k stars
 
 Compact editing skill built on minimum effective edits: keep the writer's voice, protect specific facts, and name each pattern with a quote.
 
@@ -28,7 +28,7 @@ Our verdict: The best short skill we read. Balanced where others are absolute, a
 
 ### [conorbronsdon/avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing)
 
-skill · evidence: benchmark · license: MIT · 6.7k stars
+skill · evidence: benchmark · license: MIT · 6.9k stars
 
 Audit and rewrite skill with a detector, published with a per-rule test on 903 human and 775 machine paragraphs.
 
@@ -38,7 +38,7 @@ Our verdict: The only project we found that tests each rule against human text a
 
 ### [coreyhaines31/marketingskills: copywriting](https://github.com/coreyhaines31/marketingskills/tree/HEAD/skills/copywriting)
 
-skill · evidence: evals · license: MIT · 66.3k stars
+skill · evidence: evals · license: MIT · 67.5k stars
 
 From a pack of about 40 marketing skills: a 3,400-word file on AI tells that separates bans from caps and lists the tells that appear after a clean-up.
 
@@ -46,7 +46,7 @@ Our verdict: Among the most careful tell lists we read. Evals are defined, one r
 
 ### [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop)
 
-skill · license: MIT · 19.7k stars
+skill · license: MIT · 19.8k stars
 
 A 360-word skill with reference lists: cut filler, drop adverbs, avoid passive voice, no em dashes, no lists of three.
 
@@ -54,7 +54,7 @@ Our verdict: Short and easy to remember, but absolute. Several of its bans go ag
 
 ### [AIScientists-Dev/academic-humanizer](https://github.com/AIScientists-Dev/academic-humanizer)
 
-skill · evidence: examples · license: MIT, modified · 7.6k stars
+skill · evidence: examples · license: MIT, modified · 7.9k stars
 
 Academic layer on the humanizer list: over-claiming verbs, novelty padding, citation dumping, and a list of what to keep, such as real hedges and the passive.
 
@@ -96,7 +96,7 @@ Our verdict: The contribution is the method: measure your own model's habits in 
 
 ### [wshobson/agents: avoid-ai-writing](https://github.com/wshobson/agents/tree/HEAD/plugins/avoid-ai-writing)
 
-skill · license: MIT · 43.6k stars
+skill · license: MIT · 44.0k stars
 
 From a marketplace of 91 plugins: a 1,205-word edition of avoid-ai-writing, submitted by that skill's own maintainer.
 
@@ -104,7 +104,7 @@ Our verdict: A lighter load than the original, which remains the source. We foun
 
 ### [sergebulaev/linkedin-skills: linkedin-humanizer](https://github.com/sergebulaev/linkedin-skills/tree/HEAD/skills/linkedin-humanizer)
 
-skill · evidence: evals · license: MIT · 6.6k stars
+skill · evidence: evals · license: MIT · 6.7k stars
 
 From a pack of 12 LinkedIn skills: tiered rules against tells, with a guard against overcorrection.
 
@@ -120,7 +120,7 @@ Our verdict: The numbered, reversible change list is worth copying. States that 
 
 ### [Kiterlin/anti-defensive-writing](https://github.com/Kiterlin/anti-defensive-writing)
 
-skill · evidence: examples · license: MIT · 2.6k stars
+skill · evidence: examples · license: MIT · 2.7k stars
 
 Removes stacked hedges and reflex disclaimers from academic prose.
 
@@ -130,7 +130,7 @@ Our verdict: Keeps unfavourable results and real limitations by rule. Some of it
 
 ### [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh)
 
-skill · zh · evidence: examples · license: MIT · 25.0k stars
+skill · zh · evidence: examples · license: MIT · 25.3k stars
 
 Chinese port of the humanizer skill, rewritten to stop editing ordinary parallelism, dashes and connectives by default.
 
@@ -138,7 +138,7 @@ Our verdict: The reference entry for Simplified Chinese. States that it proves n
 
 ### [epoko77-ai/im-not-ai](https://github.com/epoko77-ai/im-not-ai)
 
-skill · ko · evidence: evals · license: MIT · 7.1k stars
+skill · ko · evidence: evals · license: MIT · 7.2k stars
 
 Korean taxonomy of 10 categories and 86 patterns, strong on translationese, with a vocabulary layer chosen by blind rating against older human text.
 
@@ -146,7 +146,7 @@ Our verdict: The most rigorous language-specific source we found. It added false
 
 ### [KKKKhazix/human-writing](https://github.com/KKKKhazix/human-writing)
 
-skill · zh · evidence: tests · license: MIT · 5.0k stars
+skill · zh · evidence: tests · license: MIT · 5.1k stars
 
 Chinese drafting and revision skill for non-fiction and fiction, with a regex prose checker.
 
@@ -154,7 +154,7 @@ Our verdict: Will not draft long non-fiction without five sourced materials. Its
 
 ### [Fenng/Tech-Doc-Style-Chinese](https://github.com/Fenng/Tech-Doc-Style-Chinese)
 
-skill · zh · evidence: tests · license: MIT · 1.8k stars
+skill · zh · evidence: tests · license: MIT · 1.9k stars
 
 House style for Chinese technical documents and interface copy, with a small linter.
 
@@ -168,6 +168,14 @@ About 38 patterns for Traditional Chinese as used in Taiwan, plus localisation r
 
 Our verdict: The only notable Taiwan entry. One of its own after examples contains details that are not in the before text.
 
+### [LifelongLazyLearner/qu-ai-wei](https://github.com/LifelongLazyLearner/qu-ai-wei)
+
+skill · zh · evidence: examples · license: MIT · 1.2k stars
+
+Eight pattern families for Chinese, each with a column for when to change and one for when to keep.
+
+Our verdict: The clearest presentation format we saw. Stops when no edit was requested. Other-language READMEs exist, but the rules are for Chinese.
+
 ### [orange2ai/renwei-writing](https://github.com/orange2ai/renwei-writing)
 
 skill · zh · evidence: examples · license: Custom · 1.1k stars
@@ -175,14 +183,6 @@ skill · zh · evidence: examples · license: Custom · 1.1k stars
 Chinese skill that edits a person's own draft with as few changes as possible.
 
 Our verdict: Runs its tell checklist only on sentences the agent itself changed. A two-day repository with one case study, and its licence restricts commercial use.
-
-### [LifelongLazyLearner/qu-ai-wei](https://github.com/LifelongLazyLearner/qu-ai-wei)
-
-skill · zh · evidence: examples · license: MIT · 1.1k stars
-
-Eight pattern families for Chinese, each with a column for when to change and one for when to keep.
-
-Our verdict: The clearest presentation format we saw. Stops when no edit was requested. Other-language READMEs exist, but the rules are for Chinese.
 
 ## Web references
 
