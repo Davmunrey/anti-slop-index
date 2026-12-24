@@ -67,7 +67,10 @@ def review(row, get, model, request=None):
 
 
 def merge(paths):
-    """Join the reviews in the order of cases.json and refuse a missing, repeated or failed one."""
+    """Join the reviews in the order of cases.json and refuse a missing or repeated one.
+
+    A review whose model gave no usable answer stays, with its error and no findings: that is what a user gets.
+    """
     found = {}
     for path in paths:
         report = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -75,9 +78,9 @@ def merge(paths):
             raise ValueError(f'{report["case"]} appears twice.')
         found[report["case"]] = report
     names = [row["case"] for row in cases()]
-    missing = [name for name in names if name not in found or found[name]["error"]]
+    missing = [name for name in names if name not in found]
     if missing or len(found) != len(names):
-        raise ValueError(f"Incomplete run. Missing or failed: {', '.join(missing) or 'unknown cases'}")
+        raise ValueError(f"Incomplete run. Missing: {', '.join(missing) or 'unknown cases'}")
     return [found[name] for name in names]
 
 

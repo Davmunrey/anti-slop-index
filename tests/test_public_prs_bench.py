@@ -61,6 +61,9 @@ class PublicPullRequests(unittest.TestCase):
                 paths.append(Path(folder) / f"{n}.json")
                 paths[-1].write_text(json.dumps({"case": row["case"], "error": None, "findings": []}))
             self.assertEqual([row["case"] for row in run.cases()], [r["case"] for r in run.merge(paths)])
+            silent = json.loads(paths[0].read_text())
+            paths[0].write_text(json.dumps(dict(silent, error="The model did not answer.")))
+            self.assertEqual("The model did not answer.", run.merge(paths)[0]["error"])
             with self.assertRaisesRegex(ValueError, "Incomplete"):
                 run.merge(paths[1:])
             with self.assertRaisesRegex(ValueError, "twice"):

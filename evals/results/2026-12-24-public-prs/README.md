@@ -4,7 +4,7 @@
 
 ## What runs
 
-[cases.json](cases.json) names each pull request and the commit it pointed at on 24 December 2026. The [workflow](../../../.github/workflows/public-prs-bench.yml) reviews each one with `scorer/pr_model.py` and the settings of the [free model review](../../../examples/pr-review/model-review.md): `qwen3:14b`, the recall prompt, three samples, temperature 0.7 and the same size limits. It stops if a pull request moved. It costs nothing on a public repository.
+[cases.json](cases.json) names each pull request and the commit it pointed at on 24 December 2026. The [workflow](../../../.github/workflows/public-prs-bench.yml) reviews each one with `scorer/pr_model.py` and the settings of the [free model review](../../../examples/pr-review/model-review.md): `qwen3:14b`, the recall prompt, three samples, temperature 0.7 and the same size limits. It stops if a pull request moved. When the model gives no usable answer, the review counts as one with no findings, because that is what a user would see. It costs nothing on a public repository.
 
 ```sh
 python3 -I evals/results/2026-12-24-public-prs/run.py candidates reviews.json candidates.json
