@@ -3,7 +3,8 @@
   "domain": "chat-style",
   "kind": "prompt",
   "tier": "niche",
-  "license": "MIT",
+  "license": "LicenseRef-MITNC-1.0",
+  "github_license": "custom",
   "languages": [
     "en"
   ],
