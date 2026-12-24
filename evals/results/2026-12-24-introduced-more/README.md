@@ -10,6 +10,7 @@ A released file never changes. New cases go into a new file.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [dev-1.json](dev-1.json) | 19 | 9 | 11 | 12 | 13 | 8 | 72 |
 | [dev-2.json](dev-2.json) | 0 | 13 | 14 | 7 | 0 | 9 | 43 |
+| [dev-3.json](dev-3.json) | 14 | 10 | 5 | 5 | 11 | 8 | 53 |
 
 ## How the cases were chosen
 
