@@ -89,7 +89,9 @@ class Review(unittest.TestCase):
 
     def test_the_workflow_can_repeat_one_review_but_not_all(self):
         bench = workflow("qodo-bench")
-        self.assertIn('test "$ATTEMPT" = 1', job(bench, "ready"))
+        self.assertIn('        run: test "$ATTEMPT" = 1\n', job(bench, "ready"))
+        self.assertIn("ATTEMPT: ${{ github.run_attempt }}", job(bench, "ready"))
+        self.assertIn('echo "MODEL_DIGEST=$(awk', job(bench, "review"))
         self.assertIn("needs: ready", job(bench, "review"))
         self.assertIn("fail-fast: false", job(bench, "review"))
         self.assertIn("timeout-minutes: 100", job(bench, "review"))
@@ -264,6 +266,14 @@ class Commands(unittest.TestCase):
                 RUN["merge"](paths[1:])
             with self.assertRaisesRegex(ValueError, "twice"):
                 RUN["merge"](paths + paths[:1])
+
+    def test_a_review_stores_the_setup_that_merge_compares(self):
+        run = {"GITHUB_SHA": "a", "GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "2", "OLLAMA_VERSION": "v1",
+               "MODEL_DIGEST": "d"}
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, run):
+            path = Path(folder, "out.json")
+            self.run_main("review", 1, path, get=github(RUN["cases"]()[0]), request=clean)
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["run"], run)
 
     def test_ready_reads_every_pull_request(self):
         rows = {row["number"]: row for row in RUN["cases"]()}
