@@ -26,6 +26,8 @@ SETS = {  # Development sets only, with the number of cases. The frozen sets are
     "dev": 59,
     "introduced-dev": 42,
     "introduced-more-1": 71,
+    "introduced-more-2": 43,
+    "introduced-more-3": 50,
 }
 STUDIES = ("2026-12-13-free-model", "2026-12-13-projects", "2026-12-24-introduced-dev", "2026-12-24-introduced-more")
 SHARDS = 8  # The runner refuses to present fewer as a complete score.
@@ -162,13 +164,13 @@ def review(model, chosen, shard, context, extra):
             "gpu_bytes": _state["gpu_bytes"], "digest": _state["digest"]}
 
 
-def flags(think):
+def flags(think, samples=3):
     """Return the settings of the free review on a pull request, as free-model-bench.yml passes them.
 
     salvage repairs a badly copied quote. Without it, a model that copies better would look like one that reviews
     better.
     """
-    shared = ["--mode", "diff", "--prompt", "recall", "--samples", "3", "--vote", "1", "--temperature", "0.7",
+    shared = ["--mode", "diff", "--prompt", "recall", "--samples", str(samples), "--vote", "1", "--temperature", "0.7",
               "--json-mode", "--context", "3", "--batch", "16", "--changed-only", "--salvage"]
     # Reasoning needs room for the hidden text. On a CPU it takes too long, so the free review turns it off.
     return shared + (["--max-tokens", "12288"] if think else ["--max-tokens", "4096", "--no-think"])
@@ -211,7 +213,7 @@ def trial(args, ledger):
     before = ledger.spent
     building = BUILD * budget.rate()
     ledger.book(building)
-    summary = {"model": args.model, "set": args.set, "think": args.think, "runs": []}
+    summary = {"model": args.model, "set": args.set, "think": args.think, "samples": args.samples, "runs": []}
     began = time.time()
     signal.signal(signal.SIGALRM, _late)
     signal.alarm(BUILD)
@@ -220,14 +222,14 @@ def trial(args, ledger):
         summary["build"] = round(time.time() - began)
         ledger.settle(building, summary["build"] * budget.rate())
         for number, shard in enumerate(shards, 1):
-            answer, sent, took = metered(ledger, review, (args.model, args.set, shard, context, flags(args.think)),
+            answer, sent, took = metered(ledger, review, (args.model, args.set, shard, context, flags(args.think, args.samples)),
                                          STARTUP + LIMIT + QUEUE, price)
             times, stats = answer["times"], answer["result"]["stats"]
             row = {"shard": shard, "cold": times["cold"], "wall": round(took, 1),
                    # The two clocks can differ by a fraction of a second.
                    "container": round(max(0.0, times["began"] - sent), 1), "server": times.get("server"),
                    "load": times.get("load"), "review": times["review"], "files": stats["files"],
-                   "requests": stats["chunks"] * 3, "failed": stats["request_errors"],
+                   "requests": stats["chunks"] * args.samples, "failed": stats["request_errors"],
                    "invalid": stats["invalid_answers"], "prompt_tokens": stats["prompt_tokens"],
                    "completion_tokens": stats["completion_tokens"], "dollars": round(took * price, 4)}
             summary["runs"].append(row)
@@ -282,6 +284,7 @@ def main(argv=None):
     parser.add_argument("--gpu", default="A10")
     parser.add_argument("--set", choices=list(SETS), default="introduced-dev")
     parser.add_argument("--think", action="store_true", help="Let the model reason before it answers.")
+    parser.add_argument("--samples", type=int, choices=(1, 3), default=3, help="Answers for each request.")
     parser.add_argument("--starts", type=int, default=3, choices=range(1, 6), help="Cold starts in a smoke run.")
     parser.add_argument("--bench", help="The folder that run.py fetch filled.")
     parser.add_argument("--code", help="A checkout with scorer and the benchmark runner.")
