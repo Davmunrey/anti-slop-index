@@ -568,15 +568,6 @@
  },
  {
   "kind": "control",
-  "repo": "micronaut-projects/micronaut-core",
-  "commit": "556b9ef0bb0b04f1edcaa51934c1b91945ee68f2",
-  "parent": "4194d81b05e14dff336ec50d9258d6a5049c5d52",
-  "path": "inject/src/main/java/io/micronaut/context/i18n/ResourceBundleMessageSource.java",
-  "before": "554568f0e16b8992bd78e90b7f53cc7b9e4202a3",
-  "after": "eb4b75df2426478296eafb92fbf3e98413fa4f97"
- },
- {
-  "kind": "control",
   "repo": "nestjs/nest",
   "commit": "18ecc9e7ccf004fcf6f913bdad8e2bf4c1285417",
   "parent": "104190f371b1cb579370d79418003034a68713bb",
@@ -937,15 +928,6 @@
  },
  {
   "kind": "control",
-  "repo": "restic/restic",
-  "commit": "8b567a9270b97b854c75955f3f2332408da4ddcb",
-  "parent": "27c560b3715f698b0c0fc5de0f748ccab5a8c5f3",
-  "path": "cmd/restic/cmd_find.go",
-  "before": "0ae7e315dd69f8e790b760794254d0c1663edb17",
-  "after": "c4107222d3381f06de77f6917ce9ee9f3bf59b96"
- },
- {
-  "kind": "control",
   "repo": "scipy/scipy",
   "commit": "ad6f33bbede0af867381db9370743758b4d7de3b",
   "parent": "7bd9fc95d6a032b525bd366ed211bd7eb358ee46",
@@ -1006,15 +988,6 @@
   "path": "crates/swc_ecma_minifier/src/compress/optimize/if_return.rs",
   "before": "7bb740c6187c2e9363c91161a47c87987c057187",
   "after": "1fdffbded8a17a23232704944e8624b61a5d6770"
- },
- {
-  "kind": "control",
-  "repo": "terser/terser",
-  "commit": "b5bb95e5fc9869a3bca22ed1604a988e7479e981",
-  "parent": "e186a011f53f2403edbf4461cc501a36ac9eaf5e",
-  "path": "lib/equivalent-to.js",
-  "before": "1a858c416a1346ffdd2d3ba465f6a5368b2ac715",
-  "after": "cedfce9841a7410b765f111aee30a80a2d70b411"
  },
  {
   "kind": "control",
@@ -1087,14 +1060,5 @@
   "path": "go/stats/prometheusbackend/prometheusbackend.go",
   "before": "8eae29d7b2842aa9a4912969a25c37f83553d31a",
   "after": "1c3c4cd22d7e0c89d9708854f29c8aef76374b21"
- },
- {
-  "kind": "control",
-  "repo": "zellij-org/zellij",
-  "commit": "0d8ebaa234885ad298962a7b702cbc00bba16521",
-  "parent": "a8372a09cd7ac14af0016b38fd9561f975ec17f3",
-  "path": "zellij-utils/src/input/mod.rs",
-  "before": "c8ac1e9116414e89f54ebc242c48ae8cd25e0bf3",
-  "after": "74091850994d06989366230f45540c92d0e16142"
  }
 ]
