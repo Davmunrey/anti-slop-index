@@ -13,8 +13,9 @@ kept only when their Git blob ID matches the frozen manifest.
     python3 -I run.py check OUT/model.json --shards 8
     slop-code bench OUT/truth.json OUT/scanner.json OUT/model.json --markdown
 
-Put --set holdout or --set introduced before a command to use a frozen set instead of the 59 development
-fixes. In the introduced set, the pull request is the commit that brought the defect in.
+Put --set before a command to leave the 59 development fixes. The choices holdout and introduced are frozen:
+score each setup on them once. In introduced and introduced-dev, the pull request is the commit that brought
+the defect in, and introduced-dev is for tuning.
 
 Upstream code is data. Nothing here runs it.
 """
@@ -46,7 +47,10 @@ HOLDOUT_MANIFESTS = {"holdout.json": "191c36615c6e0c9a653208c4eb46d8268072e007b2
 # Cases where the pull request under review is the commit that introduced the defect, not the undo of a fix.
 INTRODUCED = ROOT / "evals/results/2026-12-15-introduced"
 INTRODUCED_MANIFESTS = {"introduced.json": "568c1ee415e05b1a518830e3e6aa916cb4c974297d02f16d50e7593c877176c1"}
-SETS = ("dev", "holdout", "introduced")
+# More introducing commits, from other projects, to read and tune on. A score here is never a claim about new code.
+INTRODUCED_DEV = ROOT / "evals/results/2026-12-24-introduced-dev"
+INTRODUCED_DEV_MANIFESTS = {"introduced-dev.json": "2260203fa798a193a1232e02b79471dd91f74bbf214046c6fdeb551a6e1d80d6"}
+SETS = ("dev", "introduced-dev", "holdout", "introduced")
 SET = "dev"  # Chosen with --set before the command.
 MAX_FILE = 2 * 1024 * 1024
 CHUNK_BYTES = 20 * 1024
@@ -69,6 +73,8 @@ def sources():
         if not INTRODUCED_MANIFESTS:
             raise ValueError("The introduced set is not frozen yet.")
         return INTRODUCED, INTRODUCED_MANIFESTS
+    if SET == "introduced-dev":
+        return INTRODUCED_DEV, INTRODUCED_DEV_MANIFESTS
     return STUDY, MANIFESTS
 
 
@@ -455,7 +461,7 @@ def merge(out, paths, votes=1):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--set", choices=SETS, default="dev",
-                        help="The development fixes, the frozen holdout, or the introducing commits. "
+                        help="The development fixes or introducing commits, or one of the two frozen sets. "
                              "Put it before the command.")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("fetch").add_argument("folder")
