@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -49,6 +50,12 @@ class SetupPage(unittest.TestCase):
                 self.assertEqual(small.count(added), 1)
                 self.assertEqual(small.replace(added, ""), self.files[key])
                 self.assertRegex(small, r"/model-review\.yml@\S+\n    with:\n")
+
+    def test_a_template_that_never_calls_the_model_review_is_refused(self):
+        read = setup_page._template
+        broken = lambda name: read(name).replace("/model-review.yml@", "/other.yml@")  # noqa: E731
+        with patch.object(setup_page, "_template", broken), self.assertRaisesRegex(ValueError, "once"):
+            setup_page.workflows()
 
     def test_no_workflow_runs_code_or_reads_a_secret(self):
         for key, text in self.files.items():
