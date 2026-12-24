@@ -10,7 +10,7 @@ on:
         required: true
         default: dev
         type: choice
-        options: [dev, introduced-dev, introduced-more-1, introduced-more-2, introduced-more-3, holdout, introduced]
+        options: [dev, introduced-dev, introduced-more-1, introduced-more-2, introduced-more-3, controls-1, holdout, introduced]
       model:
         description: Ollama model tag, for example qwen3:8b
         required: true
@@ -333,6 +333,13 @@ jobs:
             python3 -I -c 'import json, sys; print("\nModel on", sys.argv[2] + ":", json.load(open(sys.argv[1]))["stats"])' \
               "$results/model-$mode.json" "$mode" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+          if [[ "$SET" == controls-* ]]; then
+            # Nothing is there to find, so count false alarms and score nothing.
+            for tool in "${tools[@]}"; do
+              python3 -I "$run" --set "$SET" noise "$results/bench-inputs" "$tool" | tee -a "$GITHUB_STEP_SUMMARY"
+            done
+            exit "$complete"
+          fi
           for tolerance in 0 3; do
             {
               echo

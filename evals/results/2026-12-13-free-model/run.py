@@ -59,6 +59,9 @@ INTRODUCED_MORE_MANIFESTS = {
     "introduced-more-2": {"dev-2.json": "cf10f6082f16663fb6701f79de3f2931453698cbbccd7861b32e8fee43fdef46"},
     "introduced-more-3": {"dev-3.json": "f072833d47a648269feb53ee4b8c793e3007964cfcbcd4417a9d6477eda0f543"},
 }
+# Changes with no known defect. Every finding on one counts as a false alarm until a person reads it.
+INTRODUCED_MORE_MANIFESTS["controls-1"] = {
+    "controls-1.json": "9f414ab63c843e91249db7c0452ea75e1efb79c13a877d38a862f13699ffc85e"}
 TUNING = ("dev", "introduced-dev", *INTRODUCED_MORE_MANIFESTS)
 SETS = (*TUNING, "holdout", "introduced")
 SET = "dev"  # Chosen with --set before the command.
@@ -103,7 +106,7 @@ def rows():
             path = PurePosixPath(row["path"])
             if (not _REPO.fullmatch(row["repo"])
                     or not all(_OID.fullmatch(row[k]) for k in ("commit", "parent", "before", "after"))
-                    or row.get("kind", "revert") not in ("revert", "introduce")
+                    or row.get("kind", "revert") not in ("revert", "introduce", "control")
                     or ("fix" in row and not _OID.fullmatch(str(row["fix"])))
                     or path.is_absolute() or ".." in path.parts):
                 raise ValueError(f"{name} has an invalid row.")
@@ -150,7 +153,7 @@ def forward(folder, row, context=3):
 
 
 def introduced(row):
-    return row.get("kind") == "introduce"
+    return row.get("kind") in ("introduce", "control")  # The change under review is the commit itself.
 
 
 def defect_side(row):
@@ -211,7 +214,10 @@ def fetch(folder, opener=urllib.request.urlopen):
     truth = []
     study, manifests = sources()
     for name in manifests:
-        truth.extend(review_bench.load_truth(json.loads((study / name).read_bytes())))
+        data = json.loads((study / name).read_bytes())
+        # A change with no known defect has nothing to find. See noise.
+        if any(row.get("kind") != "control" for row in (data["rows"] if isinstance(data, dict) else data)):
+            truth.extend(review_bench.load_truth(data))
     (Path(folder) / "truth.json").write_text(json.dumps({"defects": truth}, indent=1))
 
 
@@ -666,6 +672,18 @@ def replay(folder, path, out, args):
         raise ValueError(f"{left} recorded answers belong to other requests. Use the settings of that run.")
 
 
+def noise(folder, path):
+    """Count the findings on changes with no known defect. The controls are shorter, so count by added line too."""
+    data = json.loads(Path(path).read_text())
+    if any(row.get("kind") != "control" for row in rows()):
+        raise ValueError("Use this on a set of changes with no known defect.")
+    added = sum(len(advise._new_side({"patch": hunk})[1]) for row in rows() for hunk in hunks(change(folder, row, 3)))
+    hit = {(f["case"], f["file"]) for f in data["findings"]}
+    total = len(data["findings"])
+    return {"tool": data["tool"], "changes": len(rows()), "with_findings": len(hit), "findings": total,
+            "added_lines": added, "findings_per_100_added_lines": round(100 * total / added, 2)}
+
+
 def show(path):
     """Print a run as JSON lines, for a reader who can open the job log but cannot download artifacts."""
     if SET not in TUNING:
@@ -832,6 +850,9 @@ def main(argv=None):
     command.add_argument("--any-per-hunk", action="store_true", help="Do not limit a hunk to one finding.")
     command = commands.add_parser("show", help="Print a run on a development set as JSON lines.")
     command.add_argument("path")
+    command = commands.add_parser("noise", help="Count the findings of a run on changes with no known defect.")
+    command.add_argument("folder")
+    command.add_argument("path")
     command = commands.add_parser("sheet", help="Pool the claims near a defect from several runs for blind labels.")
     command.add_argument("folder")
     command.add_argument("out")
@@ -879,6 +900,8 @@ def main(argv=None):
         guard(args.folder, args.findings, args.out, args.rules, not args.any_per_hunk)
     elif args.command == "show":
         show(args.path)
+    elif args.command == "noise":
+        print(json.dumps(noise(args.folder, args.path), indent=1))
     elif args.command == "sheet":
         print(f"{sheet(args.folder, args.out, args.paths)} claims to label.")
     elif args.command == "compare":

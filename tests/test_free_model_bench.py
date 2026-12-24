@@ -102,6 +102,8 @@ class Inputs(unittest.TestCase):
                 batches = module["INTRODUCED_MORE_MANIFESTS"] if name.startswith("introduced-more") else (name,)
                 others = {r["repo"].lower() for other, found in rows.items() if other not in batches for r in found}
                 self.assertFalse(others & {r["repo"].lower() for r in cases})
+        self.assertEqual({r["kind"] for r in rows["controls-1"]}, {"control"})
+        self.assertFalse(any("lines" in r for r in rows["controls-1"]))
         batches = [r["case"] + r["path"] for name in module["INTRODUCED_MORE_MANIFESTS"] for r in rows[name]]
         self.assertEqual(len(batches), len(set(batches)))
 
@@ -558,6 +560,20 @@ class Files(unittest.TestCase):
         first.write_text(json.dumps({"tool": "m", "stats": {}, "findings": []}))
         with self.assertRaisesRegex(ValueError, "did not record"):
             RUN["replay"](self.folder, first, again, args)
+
+    def test_noise_counts_findings_on_changes_without_a_known_defect(self):
+        control = dict(self.row, kind="control")
+        place(self.folder, control)
+        path = self.folder / "run.json"
+        path.write_text(json.dumps({"tool": "m", "findings": [
+            {"case": control["case"], "file": control["path"], "line": n} for n in (1, 2)]}))
+        with mock.patch.dict(RUN["rows"].__globals__, {"rows": lambda: [control]}):
+            report = RUN["noise"](self.folder, path)
+            self.assertEqual((report["changes"], report["with_findings"], report["findings"]), (1, 1, 2))
+            self.assertEqual(report["findings_per_100_added_lines"], round(200 / report["added_lines"], 2))
+        with mock.patch.dict(RUN["rows"].__globals__, {"rows": lambda: [self.row]}), \
+                self.assertRaisesRegex(ValueError, "no known defect"):
+            RUN["noise"](self.folder, path)
 
     def test_show_prints_only_development_findings(self):
         path = self.folder / "run.json"

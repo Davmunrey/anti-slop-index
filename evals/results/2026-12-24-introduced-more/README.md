@@ -33,6 +33,18 @@ python3 -I evals/results/2026-12-24-introduced-more/check.py CLONES evals/result
 
 It covers the blob IDs, the parents, the ancestry, the dates, the size limits, the labelled lines and the wording of each cause. It cannot tell whether a cause is right.
 
+## Changes with no known bug
+
+[controls-1.json](controls-1.json) holds 142 changes from 43 of the same projects. A warning on one of them is probably a false alarm. The rows have no `lines` and no `cause`.
+
+A script picks them, and no one has read them. Each one changed one production file between January 2025 and May 2026. Every line of code it added was still there on 30 November 2026, and no later fix wrote a line within three lines of them. The script leaves out a change that a later fix cites by number. It takes up to one for each case, as close in size as it can find.
+
+```sh
+python3 -I evals/results/2026-12-24-introduced-more/check_controls.py CLONES evals/results/2026-12-24-introduced-more/controls-1.json evals/results/2026-12-24-introduced-more/dev-[123].json
+```
+
+A change that lasts six months can still hold a bug that nobody has found. Large changes seldom survive whole, so these are smaller: the median is 18 changed lines, against 37 for the cases. Compare warnings for each 100 lines, and read a sample of them.
+
 ## Limits
 
 - One agent wrote every cause from the two changes, the messages and the start of the test. Nobody has checked them a second time.
