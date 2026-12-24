@@ -231,13 +231,23 @@ async function run(width) {
 
   const bench = await visit('bench/', width);
   check(bench('.bench .table table tbody tr'), 'Reviewer scores table missing');
+
+  const setup = await visit('setup/', width);
+  const repo = setup('#repo');
+  repo.value = 'https://github.com/example/shop/pull/7';
+  repo.dispatchEvent(new Event('input', {bubbles:true}));
+  const link = new URL(setup('#open').href);
+  check(link.pathname === '/example/shop/new/main', 'Setup link names the wrong repository');
+  check(link.searchParams.get('value') === setup('#file').textContent, 'Setup link carries another file');
+  setup('#model').click();
+  check(setup('#copy').disabled, 'An empty workflow can still be copied');
 }
 
 (async () => {
   let result;
   try {
     for (const width of [390, 1280]) await run(width);
-    result = {ok:true, message:'All six pages passed at 390 and 1280 pixels.'};
+    result = {ok:true, message:'All seven pages passed at 390 and 1280 pixels.'};
   } catch (error) {
     result = {ok:false, message:step + ' — ' + error.message};
   }

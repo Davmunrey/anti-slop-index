@@ -18,7 +18,7 @@ Anti-Slop reviews each pull request with an open-weight model on a free GitHub r
 | 58 pull requests that undo a fix | [31](evals/results/2026-12-14-holdout/#results) (53%, 95% interval 41% to 66%) | 44% of findings correct | $0 on a public repository |
 | 50 commits that brought a bug in | [8](evals/results/2026-12-15-introduced/#results) (16%, 95% interval 8% to 29%) | 6% of findings correct | $0 on a public repository |
 
-[**Try the booking demo**](https://davmunrey.github.io/anti-slop-index/#playground) · [Add it to your repository](#add-it-to-your-repository) · [Reviewer scores](https://davmunrey.github.io/anti-slop-index/bench/) · [Where we stand](#where-we-stand) · [Wiki](https://github.com/Davmunrey/anti-slop-index/wiki)
+[**Try the booking demo**](https://davmunrey.github.io/anti-slop-index/#playground) · [Add it to your repository](https://davmunrey.github.io/anti-slop-index/setup/) · [Reviewer scores](https://davmunrey.github.io/anti-slop-index/bench/) · [Where we stand](#where-we-stand) · [Wiki](https://github.com/Davmunrey/anti-slop-index/wiki)
 
 Translations: [Español](i18n/README.es.md) · [Português](i18n/README.pt-BR.md) · [Français](i18n/README.fr.md) · [Deutsch](i18n/README.de.md) · [日本語](i18n/README.ja.md) · [简体中文](i18n/README.zh-CN.md) · [한국어](i18n/README.ko.md) · [Русский](i18n/README.ru.md) · [all 51 languages](i18n/README.md)
 
@@ -50,7 +50,9 @@ Next, [review a change in your own project](examples/pr-review/first-review.md).
 
 ## Add it to your repository
 
-Both reviews run in your own GitHub Actions, and each takes one workflow file. Neither checks out the pull request's code.
+**[Open the setup page](https://davmunrey.github.io/anti-slop-index/setup/)** and name your repository. GitHub opens with the workflow filled in, and you commit it. There is no account to create with us and no API key.
+
+Both reviews run in your own GitHub Actions, from one workflow file. Neither checks out the pull request's code.
 
 | Review | What it does | Set it up |
 | --- | --- | --- |

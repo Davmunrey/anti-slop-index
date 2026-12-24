@@ -125,7 +125,7 @@ async function home(p) {
   assert.equal(await risks(), 0);
   assert.equal(await text('save-title'), 'All four checks pass.');
   assert.equal(await p.isVisible(setup), true);
-  assert.equal(await p.getAttribute(setup, 'href'), 'https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review');
+  assert.equal(await p.getAttribute(setup, 'href'), 'setup/');
   assert.equal(await p.getAttribute('.star', 'href'), 'https://github.com/Davmunrey/anti-slop-index');
   await p.click('#apply-rule');
   assert.equal(await p.isVisible('.save h2 .before-fix'), true);

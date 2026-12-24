@@ -6,7 +6,7 @@ from html import escape as esc
 from common import REPO_URL, ROOT
 
 SITE_URL = "https://davmunrey.github.io/anti-slop-index/"
-NAVIGATION = (("skills", "Skills"), ("directory", "Directory"), ("review", "Editor"),
+NAVIGATION = (("setup", "Set up"), ("skills", "Skills"), ("directory", "Directory"), ("review", "Editor"),
               ("compare", "Compare replies"), ("bench", "Reviewer scores"))
 
 MARK = ('<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">'
@@ -79,6 +79,10 @@ def start(title, description, area="", css="", *, base_css=BASE_CSS, mark=MARK):
     policy = ""
     if area == "compare":
         policy = '<meta name="robots" content="noindex">'
+    if area == "setup":
+        # The page only builds a link. Block requests, so a repository name cannot leave the browser from here.
+        policy = """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">"""
     if area == "review":
         icon = "data:,"
         policy = """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">

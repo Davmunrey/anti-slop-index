@@ -112,7 +112,7 @@ class ProofTests(unittest.TestCase):
         from examples import SHIPPING, checkout
         markup = checkout()
         home = Directory(build_site.build())
-        self.assertIn(f"{build_site.REPO_URL}/tree/main/examples/pr-review", home.anchors)
+        self.assertIn("setup/", home.anchors)
         self.assertIn(f"{build_site.REPO_URL}/tree/main/examples/project-guides", home.anchors)
         compare = f"{build_site.REPO_URL}/tree/main/examples/pr-review/#compare-by-pr-number-in-github-actions"
         self.assertIn(compare, home.anchors)

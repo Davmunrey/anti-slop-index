@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
-"""Build the homepage, skill picker, directory, editor and comparison pages in docs/ for GitHub Pages.
+"""Build the homepage, setup page, skill picker, directory, editor and comparison pages in docs/ for GitHub Pages.
 
     python3 scripts/build_site.py          # rewrite docs/
     python3 scripts/build_site.py --check  # exit 1 if docs/ is out of date
@@ -38,6 +38,7 @@ import bench_page  # noqa: E402
 import compare_page  # noqa: E402
 import review_page  # noqa: E402
 import examples  # noqa: E402
+import setup_page  # noqa: E402
 import skill_picker  # noqa: E402
 import trends_page  # noqa: E402
 
@@ -565,7 +566,7 @@ def build() -> str:
 <button id="try-review" type="button" class="primary action" hidden>
 <svg aria-hidden="true" width="15" height="16" viewBox="0 0 15 16" fill="currentColor"><path d="M2 1v14l12-7Z"/></svg>
 30-second demo</button>
-<a class="text-action" href="{review}">Set up PR reviews {arrow}</a>
+<a class="text-action" href="setup/">Set up PR reviews {arrow}</a>
 </div>
 </header>
 <noscript><p>JavaScript powers the booking demo. Try <a href="#shipping-title">the shipping example</a> or <a href="{REPO_URL}/tree/main/examples/booking/">run the booking check locally</a>.</p></noscript>
@@ -573,7 +574,7 @@ def build() -> str:
 <section class="save" aria-labelledby="save-title">
 <div aria-live="polite" aria-atomic="true">
 <h2 id="save-title"><span class="before-fix" id="proposal-risk"></span><span class="after-fix">All four checks pass.</span></h2>
-<p><span class="before-fix">Choose <strong>Apply fix</strong> to block reservations for both sold and held seats.</span><span class="after-fix">Only free seats can be booked. <a href="{review}">Set up PR reviews {arrow}</a></span></p>
+<p><span class="before-fix">Choose <strong>Apply fix</strong> to block reservations for both sold and held seats.</span><span class="after-fix">Only free seats can be booked. <a href="setup/">Set up PR reviews {arrow}</a></span></p>
 </div>
 <a class="action star" href="{REPO_URL}">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 3.1 6.6 7.1.9-5.2 5.1 1.3 7.1-6.3-3.4-6.3 3.4L7 14.6 1.8 9.5l7.1-.9Z"/></svg>
@@ -584,7 +585,7 @@ Star on GitHub</a>
 <p>{esc(proof)}</p>
 <div class="paths">
 <a class="action" href="bench/">See reviewer scores {arrow}</a>
-<a class="text-action" href="{guide}/model-review.md">Add the free review</a>
+<a class="text-action" href="setup/">Add the free review</a>
 </div>
 </section>
 <div class="opening">
@@ -822,7 +823,8 @@ def stale_files() -> dict:
               DOCS / "skills" / "index.html": skills().encode("utf-8"),
               DOCS / "review" / "index.html": review_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8"),
               DOCS / "compare" / "index.html": compare_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8"),
-              DOCS / "bench" / "index.html": bench_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8")}
+              DOCS / "bench" / "index.html": bench_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8"),
+              DOCS / "setup" / "index.html": setup_page.build(BASE_CSS, MARK, CREDIT).encode("utf-8")}
     for name in ("index.html", "app.css", "app.js"):
         wanted[DOCS / "reports" / name] = (CONSOLE_ROOT / "examples/amplify/app" / name).read_bytes()
     for name in COPIED:

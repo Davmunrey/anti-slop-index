@@ -4,6 +4,7 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+- [Set up a review from the browser](https://davmunrey.github.io/anti-slop-index/setup/). Name the repository, and GitHub opens with the workflow filled in, for the free model review, the static review or both.
 - [Score the free model review once](evals/results/2026-12-15-introduced/#results) on 50 commits that introduced a bug. It named the right cause for 8, against 31 of 58 on the holdout of undone fixes. The README, the landing page and the scores page now show both.
 
 ## 0.16.0 (2026-12-14)
