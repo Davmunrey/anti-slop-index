@@ -1,0 +1,148 @@
+name: GPU trial
+
+# One paid trial, approved by the owner with a cap of 20 US dollars: time the review on a rented GPU and try
+# larger open models on the development cases. The study folder explains the limits.
+# The two Modal secrets reach one step of one job. That job runs only by hand and only from the default branch,
+# so no pull request and no fork can read them.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Smoke reviews one case in new containers. Full reviews the whole set. Report prints the spending
+        required: true
+        default: smoke
+        type: choice
+        options: [smoke, full, report]
+      model:
+        description: Open model to run. Each one is published under Apache 2.0
+        required: true
+        default: qwen3:14b
+        type: choice
+        options: ['qwen3:14b', 'qwen3.8:27b', 'qwen4:35b-a3b', 'qwen3-coder-next:q4_K_M']
+      gpu:
+        description: GPU with 24, 48 or 80 GB
+        required: true
+        default: A10
+        type: choice
+        options: [A10, L40S, A100-80GB]
+      set:
+        description: Development cases. The frozen sets are never sent
+        required: true
+        default: introduced-dev
+        type: choice
+        options: [introduced-dev, introduced-more-1, dev]
+      think:
+        description: Let the model reason before it answers
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+# One run at a time, so two runs cannot both book the last of the money.
+concurrency:
+  group: gpu-trial
+  cancel-in-progress: false
+
+env:
+  # The reviewed commit whose runner, prompts and development cases the trial uses.
+  BENCH_COMMIT: 21363bceb5767c5cd9ff5aa46b926e5aebf49b33
+  STUDY: evals/results/2026-12-24-gpu-trial
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && inputs.action != 'report'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BENCH_COMMIT }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Read the original files as data and check their Git identity
+        env:
+          SET: ${{ inputs.set }}
+        run: python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" fetch "$RUNNER_TEMP/bench"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bench-inputs
+          path: ${{ runner.temp }}/bench
+          retention-days: 30
+          if-no-files-found: error
+
+  gpu:
+    needs: prepare
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.prepare.result == 'success' || inputs.action == 'report') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BENCH_COMMIT }}
+          path: code
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: inputs.action != 'report'
+        with:
+          name: bench-inputs
+          path: ${{ runner.temp }}/bench
+      - name: Install the Modal client from pinned digests
+        run: python3 -m pip install --quiet --only-binary=:all: --require-hashes -r "$STUDY/requirements.txt"
+      - name: Run the trial within its budget
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          TRIAL_ACTION: ${{ inputs.action }}
+          TRIAL_MODEL: ${{ inputs.model }}
+          TRIAL_GPU: ${{ inputs.gpu }}
+          TRIAL_CODE: ${{ github.workspace }}/code
+          TRIAL_BENCH: ${{ runner.temp }}/bench
+          SET: ${{ inputs.set }}
+          THINK: ${{ inputs.think }}
+        run: |
+          set -euo pipefail
+          if [ -z "$MODAL_TOKEN_ID" ] || [ -z "$MODAL_TOKEN_SECRET" ]; then
+            echo "::error::Add MODAL_TOKEN_ID and MODAL_TOKEN_SECRET to the repository secrets."
+            exit 1
+          fi
+          if [ "$TRIAL_ACTION" = report ]; then exec python3 "$STUDY/gpu.py" report; fi
+          extra=()
+          if [ "$THINK" = true ]; then extra+=(--think); fi
+          python3 "$STUDY/gpu.py" "$TRIAL_ACTION" --model "$TRIAL_MODEL" --gpu "$TRIAL_GPU" --set "$SET" \
+            --bench "$TRIAL_BENCH" --code "$TRIAL_CODE" --out "$RUNNER_TEMP/results" ${extra[@]+"${extra[@]}"}
+      - name: Score the full run and print its findings as data
+        if: inputs.action == 'full'
+        env:
+          SET: ${{ inputs.set }}
+        run: |
+          set -euo pipefail
+          run=code/evals/results/2026-12-13-free-model/run.py
+          results="$RUNNER_TEMP/results"
+          python3 -I "$run" merge "$results/all.json" "$results"/model-diff-*.json
+          python3 -I "$run" merge "$results/votes-2.json" "$results"/model-diff-*.json --votes 2
+          python3 -I "$run" --set "$SET" guard "$RUNNER_TEMP/bench" "$results/all.json" "$results/guarded.json"
+          python3 -I "$run" --set "$SET" show "$results/all.json"
+          {
+            echo "### Lines within 3 of a labelled line, before anyone reads the claims"
+            echo
+            python3 -I code/scorer/review_bench.py "$RUNNER_TEMP/bench/truth.json" "$results/all.json" \
+              "$results/votes-2.json" "$results/guarded.json" --markdown --tolerance 3
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -I "$run" --set "$SET" check "$results/all.json" --shards 8
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && inputs.action != 'report' }}
+        with:
+          name: gpu-trial-results
+          path: ${{ runner.temp }}/results
+          retention-days: 90
+          if-no-files-found: warn
