@@ -47,7 +47,7 @@ concurrency:
 
 env:
   # The commit of pull request 271 whose runner, prompts and development cases the trial uses.
-  BENCH_COMMIT: 21363bceb5767c5cd9ff5aa46b926e5aebf49b33
+  BENCH_COMMIT: 0e68193bc0566fcfea9f4e3669c788b6b6082ace
   STUDY: evals/results/2026-12-24-gpu-trial
 
 jobs:
@@ -66,7 +66,13 @@ jobs:
       - name: Read the original files as data and check their Git identity
         env:
           SET: ${{ inputs.set }}
-        run: python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" fetch "$RUNNER_TEMP/bench"
+        run: |
+          # The file host sometimes answers 503. A new try keeps the files that are already here.
+          for wait in 20 60 120 0; do
+            if python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" fetch "$RUNNER_TEMP/bench"; then exit 0; fi
+            sleep "$wait"
+          done
+          exit 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bench-inputs
