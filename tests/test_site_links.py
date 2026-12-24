@@ -11,7 +11,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 BASE = "https://davmunrey.github.io/anti-slop-index/"
 ORIGIN = urlsplit(BASE)
-ROUTES = ("", "directory/", "skills/", "review/", "compare/", "bench/", "console/", "trends/", "reports/")
+ROUTES = ("", "directory/", "skills/", "review/", "compare/", "bench/", "console/", "trends/", "reports/", "setup/")
 
 
 class Page(HTMLParser):

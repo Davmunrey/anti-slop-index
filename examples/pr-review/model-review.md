@@ -16,7 +16,7 @@ The scan job reads the pull request through the API with a read-only token and n
 
 ## Add it to your repository
 
-Copy [model-review.yml](model-review.yml) into `.github/workflows/model-review.yml` on your default branch.
+The [setup page](https://davmunrey.github.io/anti-slop-index/setup/) opens GitHub with this workflow filled in for your repository. To add it by hand, copy [model-review.yml](model-review.yml) into `.github/workflows/model-review.yml` on your default branch.
 
 ```yaml
 name: Free model review

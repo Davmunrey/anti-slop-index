@@ -573,7 +573,7 @@ white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;font-size:.83rem;li
 <header class="mast">
 <a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect class="mark-ink" x="3" y="36" width="38" height="18" rx="1.5"/><path class="mark-cut" d="M1 45H36C48 45 56 36 56 25C56 15 44 13 43 23C42 32 50 37 60 33"/></svg>Anti-Slop Index</a>
 <nav aria-label="Main">
-<a href="skills/">Skills</a><a href="directory/">Directory</a><a href="review/">Editor</a><a href="compare/">Compare replies</a><a href="bench/">Reviewer scores</a>
+<a href="setup/">Set up</a><a href="skills/">Skills</a><a href="directory/">Directory</a><a href="review/">Editor</a><a href="compare/">Compare replies</a><a href="bench/">Reviewer scores</a>
 <a href="https://github.com/Davmunrey/anti-slop-index">GitHub <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
 <path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
 </nav>
@@ -591,7 +591,7 @@ white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;font-size:.83rem;li
 <button id="try-review" type="button" class="primary action" hidden>
 <svg aria-hidden="true" width="15" height="16" viewBox="0 0 15 16" fill="currentColor"><path d="M2 1v14l12-7Z"/></svg>
 30-second demo</button>
-<a class="text-action" href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review">Set up PR reviews <svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
+<a class="text-action" href="setup/">Set up PR reviews <svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
 </div>
 </header>
 <noscript><p>JavaScript powers the booking demo. Try <a href="#shipping-title">the shipping example</a> or <a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/booking/">run the booking check locally</a>.</p></noscript>
@@ -664,7 +664,7 @@ white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0;font-size:.83rem;li
 <section class="save" aria-labelledby="save-title">
 <div aria-live="polite" aria-atomic="true">
 <h2 id="save-title"><span class="before-fix" id="proposal-risk"></span><span class="after-fix">All four checks pass.</span></h2>
-<p><span class="before-fix">Choose <strong>Apply fix</strong> to block reservations for both sold and held seats.</span><span class="after-fix">Only free seats can be booked. <a href="https://github.com/Davmunrey/anti-slop-index/tree/main/examples/pr-review">Set up PR reviews <svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a></span></p>
+<p><span class="before-fix">Choose <strong>Apply fix</strong> to block reservations for both sold and held seats.</span><span class="after-fix">Only free seats can be booked. <a href="setup/">Set up PR reviews <svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a></span></p>
 </div>
 <a class="action star" href="https://github.com/Davmunrey/anti-slop-index">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 3.1 6.6 7.1.9-5.2 5.1 1.3 7.1-6.3-3.4-6.3 3.4L7 14.6 1.8 9.5l7.1-.9Z"/></svg>
@@ -675,7 +675,7 @@ Star on GitHub</a>
 <p>On a frozen holdout of 58 real bug fixes it never saw, the free model review named the right cause for 31 (53%, interval 41% to 66%) on a free GitHub runner. 44% of its findings were correct. On 50 commits that brought a bug in, a task that looks harder, it named the right cause for 8 (16%, interval 8% to 29%), and 6% of its findings were correct. Every output, label and miss is public.</p>
 <div class="paths">
 <a class="action" href="bench/">See reviewer scores <svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
-<a class="text-action" href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/model-review.md">Add the free review</a>
+<a class="text-action" href="setup/">Add the free review</a>
 </div>
 </section>
 <div class="opening">
@@ -769,7 +769,7 @@ Star on GitHub</a>
 <li><a href="https://github.com/Davmunrey/anti-slop-index/tree/main/evals/results/2026-12-13-projects#dayjs-after-tuning">11 Day.js fixes</a>: a matching suggestion on 1, from a rule written after reading that case.</li>
 <li><a href="https://github.com/Davmunrey/anti-slop-index/tree/main/evals/results/2026-12-13-projects#can-the-tool-retrieve-a-test-for-a-reversal">48 restored files</a>: it found the test that guarded the fix in 46 and flagged none of 48 controls.</li>
 </ul>
-<p class="report-note"><a href="https://github.com/Davmunrey/anti-slop-index#where-we-stand">Published results</a> for commercial reviewers are higher, and each comes from its own data, so they cannot be compared with ours. <a href="https://github.com/Davmunrey/anti-slop-index/pull/246">Pull request #246</a> adds <code>slop-code bench</code>, which scores any reviewer’s JSON or SARIF output on the same known defects. It is still in review, and you can try it from that branch on the reviewer you use now.</p>
+<p class="report-note"><a href="https://github.com/Davmunrey/anti-slop-index#where-we-stand">Published results</a> for commercial reviewers are higher, and each comes from its own data, so they cannot be compared with ours. To compare the reviewer you use now, <a href="https://github.com/Davmunrey/anti-slop-index/blob/main/examples/pr-review/models.md#score-a-reviewer-on-known-defects"><code>slop-code bench</code></a> scores its JSON or SARIF output on the same known defects.</p>
 </div>
 </section>
 <nav class="more" aria-label="Project resources">

@@ -18,7 +18,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = {f"/docs/{area}": ROOT / "docs" / area / "index.html"
-         for area in ("", "directory/", "skills/", "review/", "compare/", "bench/")}
+         for area in ("", "directory/", "skills/", "review/", "compare/", "bench/", "setup/")}
 PAGES["/tests/browser.html"] = ROOT / "tests" / "browser.html"
 
 
