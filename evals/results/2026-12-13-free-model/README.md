@@ -40,7 +40,7 @@ The review named the right cause for 8 of 50 [introducing commits](../2026-12-15
 - `consequence` asks what each change does to an input or caller that worked before, and assumes the author meant the change.
 - `effects` asks the same, and makes the model write the old and new behaviour before its findings. The runner drops those notes, and the findings pass the same checks as before.
 
-Neither has a score yet. These rules were fixed before any run.
+These rules were fixed before any run.
 
 1. Run `recall`, `consequence` and `effects` on the 42 [development cases](../2026-12-24-introduced-dev/), with `product` ticked, `qwen3:14b`, three samples and temperature 0.7. The two frozen sets stay closed. The [164 cases of the three `introduced-more` sets](../2026-12-24-introduced-more/) arrived after the prompts, questions and guardrails were written, so their first run also shows what holds on code that nobody tuned on.
 2. Pool the claims near each defect with `sheet`. It hides which run wrote each claim. Label each one `valid` or `invalid` against the cause. Keep a second set of strict labels.
@@ -53,6 +53,20 @@ run=evals/results/2026-12-13-free-model/run.py
 python3 -I $run --set introduced-dev sheet bench claims.json recall.json consequence.json effects.json
 python3 -I $run --set introduced-dev compare bench claims.json recall.json consequence.json
 ```
+
+#### Result on the 42 development cases
+
+`impact`, a prompt from pull request 270, ran in place of `effects` because the two ask almost the same. One reader labelled the 79 claims within three lines of a defect without seeing which run wrote them. The [runs and labels](introduced-dev/) are in this folder.
+
+| `qwen3:14b`, three samples | Near the defect | Right cause | Strict | Findings | Precision | Failed requests | Unusable answers |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [`recall`](https://github.com/Davmunrey/anti-slop-index/actions/runs/51575969585) | 23 of 42 | 4 of 42 | 2 of 42 | 130 | 3% | 2 | 22 |
+| [`consequence`](https://github.com/Davmunrey/anti-slop-index/actions/runs/51576239753) | 21 of 42 | 5 of 42 | 1 of 42 | 129 | 4% | 1 | 17 |
+| [`impact`](https://github.com/Davmunrey/anti-slop-index/actions/runs/51576155028) | 12 of 42 | 0 of 42 | 0 of 42 | 75 | 0% | 4 | 7 |
+
+No prompt passes the rule. `consequence` finds three defects that `recall` misses and loses two (p = 1.0). A finding away from the known defect counts as wrong, although nobody read those claims, so precision here is a lower bound.
+
+The model finds the place and misses the reason. Filters can't repair that, and here they remove right causes. With the first two guardrails, as the comment applies them, `recall` keeps 1 of its 4. With all of them it keeps none, and `consequence` keeps 2 of 5.
 
 ### Check each finding before showing it
 
@@ -70,7 +84,7 @@ Put the ID of an earlier run in `check_run` to check its findings without review
 - `empty-value`: the claim is about a null or undefined value, and the hunk removed no condition.
 - `same-hunk`: another finding in the hunk has at least as many votes.
 
-The rules were written after reading the 59 development fixes, so these figures show how they fit and not how they generalize. The 42 introducing commits are their first real test.
+The rules were written after reading the 59 development fixes, so these figures show how they fit and not how they generalize. On the 42 introducing commits [they removed right causes](#result-on-the-42-development-cases), so the review does not use them.
 
 | 59 development fixes | Open today, right cause | Precision | With guardrails, right cause | Precision |
 | --- | ---: | ---: | ---: | ---: |
