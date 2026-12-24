@@ -283,6 +283,31 @@ def requests(folder, row, mode, context=CONTEXT, size=BATCH):
 
 # The recall prompt now lives in the product, where the free model review uses it.
 RECALL = advise._FINDINGS_RECALL
+# Experimental. The model writes down what the change does before it judges it, in fields the product never sees.
+_HINTS = RECALL[RECALL.index("Check each change against"):RECALL.index("For each defect give the id")]
+_SHAPE = '{"findings":['
+IMPACT = RECALL.replace(_HINTS, """First work out what each item changes. Give it one entry in "changes" with its id and three short sentences:
+before, what the old code did; after, what the new code does differently; breaks, one realistic case in which
+the new behaviour is wrong, or an empty string when you find none. Look for that case in the values that can
+reach the line: absent, empty, zero, negative, repeated or of another kind. Look for it in when the line runs:
+a second call, a retry, a nested call, an early return, or before or after something it depends on. Look for it
+in what else uses a value whose meaning, type, length or position changed, and in a case the old code covered
+and the new code does not. New code can look intended and still be wrong in one of these cases.
+Then report a finding for each entry whose breaks names a concrete case. Its claim says what the changed line
+does and why that is wrong in this case. Put the finding on the changed line that causes the problem.
+""").replace(_SHAPE, '{"changes":[{"id":1,"before":"...","after":"...","breaks":"..."}],"findings":[')
+PROMPTS = {"precise": advise._FINDINGS, "recall": RECALL, "impact": IMPACT}
+
+
+def _without_changes(answer):
+    """Drop the working notes of the impact prompt. Leave any other answer for the product's parser to judge."""
+    try:
+        data = json.loads(answer)
+    except (ValueError, RecursionError):
+        return answer
+    if not isinstance(data, dict) or set(data) != {"changes", "findings"}:
+        return answer
+    return json.dumps({"findings": data["findings"]})
 
 
 def _vote(samples, minimum):
@@ -301,7 +326,7 @@ def _vote(samples, minimum):
 
 def model(folder, out, args, request=ai_transport.request):
     route = ai_providers.resolve(args.provider, args.model, args.endpoint)
-    prompt = RECALL if getattr(args, "prompt", "precise") == "recall" else advise._FINDINGS
+    prompt = PROMPTS[getattr(args, "prompt", "precise")]
     system = prompt + " Write the values in English. Keep the JSON field names unchanged."
     samples = getattr(args, "samples", 1)
     vote = getattr(args, "vote", 1)
@@ -334,7 +359,7 @@ def model(folder, out, args, request=ai_transport.request):
                     stats["request_errors"] += 1
                     continue
                 try:
-                    found, dropped = advise._findings(answer, items, "", row["case"])
+                    found, dropped = advise._findings(_without_changes(answer), items, "", row["case"])
                 except ValueError:
                     stats["invalid_answers"] += 1  # A malformed answer finds nothing, like a silent reviewer.
                     continue
@@ -481,7 +506,7 @@ def main(argv=None):
     command.add_argument("--max-tokens", type=int, default=2048)
     command.add_argument("--json-mode", action="store_true", help="Ask the server for a JSON object.")
     command.add_argument("--no-think", action="store_true", help="Ask a reasoning model to answer directly.")
-    command.add_argument("--prompt", choices=["precise", "recall"], default="precise",
+    command.add_argument("--prompt", choices=list(PROMPTS), default="precise",
                          help="The product prompt, or an experimental one that asks about common defects.")
     command.add_argument("--samples", type=int, default=1, choices=range(1, 6), metavar="1-5")
     command.add_argument("--vote", type=int, default=1, choices=range(1, 6), metavar="1-5",
