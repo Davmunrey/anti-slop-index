@@ -13,7 +13,7 @@ This file describes the design. Never add an unfixed weakness here. [Report it p
 | Team console | One server or laptop, on loopback by default | Team members with a key |
 | GitHub App | A private Linux service for one repository | GitHub webhooks and pull request content |
 | Skills and briefs | Inside other people's coding agents | Us. Their agent obeys the text |
-| Agent instructions here: `AGENTS.md`, `CLAUDE.md` and `.claude/` | Inside agents that work on this repository | Us. These files may hold commands, and CI does not check their wording. Read each change as code |
+| Agent instructions here: `AGENTS.md`, `CLAUDE.md` and `.claude/` | Inside agents that work on this repository | Us. These files may hold commands, and CI does not check what they tell an agent to do. Read each change as code |
 | Site and draft editor | GitHub Pages and the reader's browser | Us, and the text a reader pastes |
 
 ## What would hurt most
@@ -30,7 +30,7 @@ This file describes the design. Never add an unfixed weakness here. [Report it p
 | Author of a hostile pull request | Get the reviewer to run their code | Changes are read through the API as data. No job checks out the proposed branch to review it. |
 | The same author | Instruct the model from a comment, a string or a file name | The model has no tools or secrets. A finding must quote code in the change. Mentions, web links and HTML in its text are neutralized. |
 | The same author | Reach the token that comments | Scanning and commenting are separate jobs. The scan token is read-only. |
-| The same author | Hide a defect in a huge or malformed change | The static review does not pass while a changed file is unread or only partly checked. Other gaps, such as sampled context or hunks the model never saw, are listed for manual review. |
+| The same author | Hide a defect in a huge or malformed change | The static review does not pass while a changed file is unread or its check is incomplete. Limited checks and other gaps, such as sampled context or hunks the model never saw, are listed for manual review. |
 | Contributor | Slip a command, link or override into a skill | CI rejects known patterns. A maintainer reads the meaning. |
 | Owner of a listed repository | Plant instructions for the agent that reads it | Repository text is data. Never run its code. |
 | Compromised dependency or Action | Change what CI or users run | Actions are pinned to a commit and the review tools to a version. The Python package has no runtime dependencies. |

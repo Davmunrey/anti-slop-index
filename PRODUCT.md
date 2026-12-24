@@ -23,7 +23,7 @@ The project aims to be the best open-source code reviewer. Everything else suppo
 
 1. It finds a real defect or removes a false alarm. Precision comes first: people stop reading a reviewer that is often wrong.
 2. It shows its evidence. A finding names its line, and one from the model also quotes code that exists in the change. A score links to its cases, outputs and labels, misses included.
-3. It says what it did not check. A changed file that was skipped or cut short never counts as passed in the static review, and other gaps are listed.
+3. It says what it did not check. A changed file that could not be read never counts as passed in the static review, and other gaps are listed.
 4. It stays quick enough to wait for. A slow review is a reason not to install it.
 5. It stays free to run by default. Open-weight models come first. A paid provider is an option the user turns on.
 

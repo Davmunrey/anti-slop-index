@@ -80,7 +80,7 @@ Changes to `scorer/console*` or `scorer/console/`.
 
 ```sh
 export ANTI_SLOP_DB="$work/db/console.sqlite3"
-python3 -m scorer.console start --port 8799 > "$work/key" 2> "$work/log" & console=$!
+python3 -m scorer.console start --port 8799 > "$work/key" 2> "$work/log" & console=$!; sleep 1
 for i in $(seq 20); do
   kill -0 "$console" 2>/dev/null || { cat "$work/log"; break; }
   curl -fsS --noproxy '*' http://127.0.0.1:8799/health 2>/dev/null && break; sleep 0.5
