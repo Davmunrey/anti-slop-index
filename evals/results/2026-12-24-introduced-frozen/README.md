@@ -10,7 +10,11 @@ No model had run on these cases when this file was committed. Each case is the c
 
 SHA-256: `077e883d9562c94dffabb1e4703e6e70e56abaf75fae1ba7d462ea0368ed90aa`
 
-The file never changes. New frozen cases go into a new file with its own hash.
+The files never change. New frozen cases go into a new file with its own hash.
+
+[controls-1.json](controls-1.json) holds 128 changes with no known bug from 44 of these projects, to measure false alarms. The [rules](../2026-12-24-introduced-more/#changes-with-no-known-bug) are those of the development controls. The median is 22 changed lines, against 39 for the cases.
+
+SHA-256: `5432afddbdda8c9ad4207c14a8aade96bf97cc57afea888e224bc966e09c906e`
 
 ## How to use it
 
@@ -33,5 +37,5 @@ The check found no problem in the 150 rows. It cannot tell whether a cause is ri
 
 - One agent wrote every cause from the two changes, the messages and the start of the test. Nobody has checked them a second time.
 - The projects are public, so a model may have seen their later fixes in training.
-- The set holds only commits that have a known defect. It cannot measure how often the review warns about correct code.
+- No one has read the controls. Some may hold a bug that nobody has found.
 - Fixes that only add code are missing, so forgotten cases are rarer here than in real reviews.

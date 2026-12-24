@@ -1,0 +1,1154 @@
+[
+ {
+  "kind": "control",
+  "repo": "11ty/eleventy",
+  "commit": "838467dadb236e0f61f3f789dc0f121967bbda95",
+  "parent": "82307ef6f2fefa3d747d427d720a9a2abfae51ea",
+  "path": "src/Engines/JavaScript.js",
+  "before": "29b3b7c54758667edf407e8de805bfe74b9f2432",
+  "after": "a8192d4b6053690d70e9a8ec9cc242be6172921d"
+ },
+ {
+  "kind": "control",
+  "repo": "11ty/eleventy",
+  "commit": "6d6937467de0e56abfce6fbc370d85e0343b4d48",
+  "parent": "19fb4da59d164c61b904db98d0ba21653055f54d",
+  "path": "src/Template.js",
+  "before": "79646b2fb742ba252b9ab2869bc14d1e83e4c82b",
+  "after": "83898f5a9116ad97fa0c37cc2048e431ebbc5158"
+ },
+ {
+  "kind": "control",
+  "repo": "Dash-Industry-Forum/dash.js",
+  "commit": "b951284230ecc92606303b0ca8c5453db121247b",
+  "parent": "1672694512f6fbccfeb7207bb549663301357308",
+  "path": "src/dash/controllers/ContentSteeringController.js",
+  "before": "432860a182f3c897ce42c0c45cc25a6672280bf5",
+  "after": "b0057daf4686fc408a87908f90f67dd3128e5e26"
+ },
+ {
+  "kind": "control",
+  "repo": "Dash-Industry-Forum/dash.js",
+  "commit": "61df27a15ec4e96af9c3f82675da9cddce7643ae",
+  "parent": "4dc0e25b7286ceb1f54e7816b27c47d396a5bf22",
+  "path": "src/streaming/Stream.js",
+  "before": "cfe7fe86ba267e81d7902b83b0829d928a533b09",
+  "after": "6807c54ff7d92bab051866d19c7f2753d580c64f"
+ },
+ {
+  "kind": "control",
+  "repo": "Dash-Industry-Forum/dash.js",
+  "commit": "a53208badf20fffdd66acf78a30f9ef9560f93ed",
+  "parent": "4985f76f3ff64c5b93fe32834c7ff7d6936641f5",
+  "path": "src/streaming/utils/TTMLParser.js",
+  "before": "973a5c404e503a50b2c095551a77fe01ed828a59",
+  "after": "30b96ebb18fe816bce9037bc58249be49ec849e5"
+ },
+ {
+  "kind": "control",
+  "repo": "VictoriaMetrics/VictoriaMetrics",
+  "commit": "0c7928b0ff2f403407a2ca68a8e8b407ed1dcba5",
+  "parent": "76e0bcdf45bfabd1f57f457e9c29fb762736ac81",
+  "path": "app/vmauth/auth_config.go",
+  "before": "59fa7f8dbe52c20ac17abbdd38f1260c3210a7bf",
+  "after": "b046caa9e40518a8d71c26620fbf8607f8021ff1"
+ },
+ {
+  "kind": "control",
+  "repo": "VictoriaMetrics/VictoriaMetrics",
+  "commit": "4a1ceccee48fa0fe67e5726e38199670aaf10a33",
+  "parent": "48a3eb0215480ec68c369787dda4f25a6e977188",
+  "path": "app/vmagent/remotewrite/remotewrite.go",
+  "before": "e287790e1a95512841df208388204cb10ea66904",
+  "after": "f6b6ac8d69be0b44ad0d00c9f4391ae2b2f6397f"
+ },
+ {
+  "kind": "control",
+  "repo": "VictoriaMetrics/VictoriaMetrics",
+  "commit": "88882227f76597d109610caab3e1696604c1c67d",
+  "parent": "64e43e59a7c3a773812cd16a9b5ee2c7d4ac2d69",
+  "path": "app/vmalert/templates/template.go",
+  "before": "b3d6c5632a36e14613345429d6823382016c6ade",
+  "after": "463b1bc9e5754762aa831b52946aecefeb8439e9"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/arrow-rs",
+  "commit": "511ad068ae2b7f511e16215d9d3c96fb0f334f2c",
+  "parent": "9450f1e9cc17061049309e98b0cbccca91e7dfb7",
+  "path": "parquet/benches/bloom_filter.rs",
+  "before": "ca4f900067f81e9f144f071c07c3836a676f6e0b",
+  "after": "cb2bfb6b4a2cfb5cbd43a5c96831c2df1716fa50"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/calcite",
+  "commit": "c1d9f50bf6931ac2b499692e121112c4de4b5b40",
+  "parent": "b056e45696b406565de3a8f183c59493da77a7bf",
+  "path": "core/src/main/java/org/apache/calcite/sql/validate/SqlValidatorImpl.java",
+  "before": "e21d62aecbff85b2e7fb56a22f3b5839e5b5dd79",
+  "after": "1fcbc24c3615efb12701234646447b0b0a6ccc7c"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/calcite",
+  "commit": "0d4c0a2b2122cb6b19ebae4ea32f2236c3191d3e",
+  "parent": "16c2b1c3469f504bc540c9f12438778e2ca7b2d7",
+  "path": "core/src/main/java/org/apache/calcite/rel/rules/MultiJoinOptimizeBushyRule.java",
+  "before": "d636d23fab921545d6ef3812437e219b291b2711",
+  "after": "6336b997e74296d299369c415e253d18a144e49e"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/calcite",
+  "commit": "32ef284f88e5ca57d0ba8719751188b5fdfd596b",
+  "parent": "118edc9e94bb24807b4682875482ffa8acc0fecf",
+  "path": "plus/src/main/java/org/apache/calcite/adapter/os/FilesTableFunction.java",
+  "before": "8c7b3cc81555246e831e644e14b688b19c79d721",
+  "after": "3df9498c35320af8ff4b8eec895fb9b6af7ef197"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/calcite",
+  "commit": "5be90f8cf5be23054805f36f01ff9a3fe474728d",
+  "parent": "95eecd87cb97628cc9ddbc144043b2c3ee12b2e0",
+  "path": "core/src/main/java/org/apache/calcite/jdbc/CalciteMetaImpl.java",
+  "before": "2c5a3d2ce124eb9e8518d39480bbe75d8baca092",
+  "after": "e294643fca2a0f70a91011c4c192b62d8dc2bd4f"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/calcite",
+  "commit": "a27257eb06c51bcf29e479f7798cd6d0baee21b4",
+  "parent": "8adab488e730c0e17a304f216afb25bdde45a04f",
+  "path": "core/src/main/java/org/apache/calcite/sql/validate/MatchRecognizeScope.java",
+  "before": "89df7fbb9517d98b7544b71b0ac342faa3dbbfe3",
+  "after": "df5d8de14db2c61ecb6ff08e20de817f58acf7e1"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/camel",
+  "commit": "f4dfafd61426e03305067e90d3b44da4411ceb5a",
+  "parent": "6b95cabcaf101981b8516602f7320c221c64aa4d",
+  "path": "components/camel-google/camel-google-pubsub/src/main/java/org/apache/camel/component/google/pubsub/GooglePubsubComponent.java",
+  "before": "39dc7326923c54a65a8c9ec1f6a8658c2da5272e",
+  "after": "287d3aecdc385881ead16d46e48aca42d9ae3b17"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/camel",
+  "commit": "d54e1ef72b95e64ae6c4369d0d0ec21c9fb10648",
+  "parent": "a27c3337c96f785bd996261b969ccd372dda7ac7",
+  "path": "components/camel-xj/src/main/java/org/apache/camel/component/xj/JsonXmlStreamReader.java",
+  "before": "48f32b8647bfcd89ca348c269e1f3ec01b4375ce",
+  "after": "02ada3103eec1a18c3db3ed4936b8359b039e434"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/druid",
+  "commit": "06ef24c1e09a8000c91dd0767e09278b34066252",
+  "parent": "215f415e5a20d58074ab1e86ab139d6db09be8a7",
+  "path": "processing/src/main/java/org/apache/druid/query/aggregation/ExpressionLambdaAggregatorFactory.java",
+  "before": "3235d709eee633bafc275ac4394ee7c80ec0af18",
+  "after": "c901b52962fca0d5a7c4fb2bd343de23cd27e1d8"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/druid",
+  "commit": "a207a6857e0a0ba579f60501b1913bb575df812a",
+  "parent": "174b3a7d4cc64b19f563e812104c7bffe59c6b6e",
+  "path": "extensions-core/hdfs-storage/src/main/java/org/apache/druid/inputsource/hdfs/HdfsInputSource.java",
+  "before": "464021736e6126f8f9cb034ef99134496e722ea7",
+  "after": "1ec082fb906b69bce33ea718eef8e4157f3e48e2"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/druid",
+  "commit": "ab12df66fbe63bd892ade1302f11e718508515c8",
+  "parent": "177cada0f3470a1db64ff781fc89bde2764b14b3",
+  "path": "processing/src/main/java/org/apache/druid/query/filter/LikeDimFilter.java",
+  "before": "b5f67595ffa458f8cd39f4dc3bbdb3c7b3867d0d",
+  "after": "96668b3068867f86a946138cac32f8537b5469b3"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/druid",
+  "commit": "12dcedf55073096160d0b91e24b3ce971b8be6fc",
+  "parent": "47b65f55fc0303368f44db76a1c07d4b0c48c69f",
+  "path": "sql/src/main/java/org/apache/druid/sql/calcite/rel/Grouping.java",
+  "before": "8bcf1544fc895cda9cff11605fa8185d0021ada2",
+  "after": "740085b89388ab932bf2fd8c8f8364495da6e3ea"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/pinot",
+  "commit": "a04a748a738be54bd33c5200f32830532bc822b0",
+  "parent": "9f8eb1a4c90eb198b99b40478feea0436e73356d",
+  "path": "pinot-common/src/main/java/org/apache/pinot/common/utils/request/QueryFingerprintVisitor.java",
+  "before": "607829dc868410c199b452ca5dd9808950fc3a7f",
+  "after": "807d1adead97327999cb13ce965cd43c80f8ea9e"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/pinot",
+  "commit": "10f87352f1feb17cd896b979e1996ed761de48e9",
+  "parent": "f231ee02c104c3a5a13ed1f53fe9ba2f43bbb8b0",
+  "path": "pinot-segment-local/src/main/java/org/apache/pinot/segment/local/utils/TableConfigUtils.java",
+  "before": "84d8f7978ff0bf6036f21ac34f12a1c0ea50b17f",
+  "after": "5f87017a084908dd8bd88b5ea561007614bf8060"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/pinot",
+  "commit": "6bff2295ebcb3530ea54fcf56e828e5bcdc5bf7e",
+  "parent": "fdd8762953f8b9ee6db94f5deafe0020f1de3d9f",
+  "path": "pinot-common/src/main/java/org/apache/pinot/common/utils/helix/ZkMultiWriteBuilder.java",
+  "before": "1053ed4148456e27cb75998fad7242a3220b898b",
+  "after": "6ba682284c78c86d53092e3cac79249a1c6ee3e4"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/pinot",
+  "commit": "bd76ff0ee27f5554a4021e3c2a7ec769eb02617d",
+  "parent": "ac1eb38bbafb4d7147450c7173eb55b30ce43ea7",
+  "path": "pinot-core/src/main/java/org/apache/pinot/core/query/executor/SingleTableExecutionInfo.java",
+  "before": "6cdb6c0614ac04926855520a397bb8a402d94cae",
+  "after": "df484ea40d07bda3e50a2d5087d593a1b6bef49e"
+ },
+ {
+  "kind": "control",
+  "repo": "apache/pinot",
+  "commit": "887dd4d118dd19aa9a7e31deb1224dc16e5c9538",
+  "parent": "a68bbcb769eb9020025c77e6e4be5192be3dcee3",
+  "path": "pinot-common/src/main/java/org/apache/pinot/common/function/scalar/ArrayFunctions.java",
+  "before": "3e272171c070103f05c3d4feedffe15230d4d462",
+  "after": "e7eb6baf79853371c0475ec9b0560398f750a847"
+ },
+ {
+  "kind": "control",
+  "repo": "cilium/cilium",
+  "commit": "82bf75c80aa5cb46418cd17fb3f1c1aa9e979ed2",
+  "parent": "c64c1341fdcf30b717f56713300ab945d93f9cc6",
+  "path": "pkg/health/client/modules.go",
+  "before": "64b248249ff5480ddabb70db91b7ba4aa6d2bb22",
+  "after": "82b06cb4aa95cf3ac2bba6abae41b7848bf9ee51"
+ },
+ {
+  "kind": "control",
+  "repo": "denoland/deno",
+  "commit": "2bef58a3312407ea327bd2bb3ba802e9732b3a9b",
+  "parent": "48adf4b7c1c62fc068c68de748628fc31103bcfd",
+  "path": "libs/npm_installer/hoisted.rs",
+  "before": "76aa5d0c412fb4e796771856b5dd72743455ab2a",
+  "after": "d1ead8051eeb6b08bb74be27a972a84e2e3e54d1"
+ },
+ {
+  "kind": "control",
+  "repo": "denoland/deno",
+  "commit": "57cd890c0d835a20a145e86d12c204cfe4503e34",
+  "parent": "2e4bfb2c27ee7637be18835758d63c1dfc00fa6d",
+  "path": "cli/tools/jupyter/install.rs",
+  "before": "4f445c2349d3d590a58835ab119bdae416bb645f",
+  "after": "912ad20764ed8d8bdade9b4a957762fc72216528"
+ },
+ {
+  "kind": "control",
+  "repo": "denoland/deno",
+  "commit": "2ef69524407c8406b331265daee9f5f7661ec429",
+  "parent": "e597079a814c987baf617e9b6c57cd973147bd0c",
+  "path": "cli/cache/cache_db.rs",
+  "before": "2092f3fed851cd9028c66cfe0652cd63e83b0415",
+  "after": "20c9227689fdcdf1560df293fef5ed17a1e84ed6"
+ },
+ {
+  "kind": "control",
+  "repo": "denoland/deno",
+  "commit": "26b6458f79b059df1f171dfbf553e0186271a1ca",
+  "parent": "5c9fb8eaf452dcbaaa1b3a9e36f7bc94f8dfc5e1",
+  "path": "ext/ffi/turbocall.rs",
+  "before": "e694aa1dcc99ec69a9efa60f7c55495a63bc95a9",
+  "after": "0bb635f8576ce14306cd53a5693e6f9f00eb01c6"
+ },
+ {
+  "kind": "control",
+  "repo": "denoland/deno",
+  "commit": "044bed8486dbc64ef486fbee214d9ecf40cac41b",
+  "parent": "12a12f2ed2ec94bc80566caf5fe3243b307acff2",
+  "path": "ext/node/lib.rs",
+  "before": "a3f95dfbb4d2f8a9867cb28994fb23293791ae15",
+  "after": "be4dd1265e0ba44ee06e24daedabbd82fb400f31"
+ },
+ {
+  "kind": "control",
+  "repo": "diesel-rs/diesel",
+  "commit": "085c9a07cb4f24366967cb734ffd2c89a444f395",
+  "parent": "dcdc09e99470c8816228b3033fe7d5cc6b87bdbc",
+  "path": "diesel/src/expression/helper_types.rs",
+  "before": "4d91223e5b673ad59930d673298f33514fd8bfac",
+  "after": "fb3760b0d8fc413424f49933f5182f7ea2db38a8"
+ },
+ {
+  "kind": "control",
+  "repo": "excalidraw/excalidraw",
+  "commit": "c59fb8dcbc8a63b5db2de5e0bfe49551f35ded7d",
+  "parent": "7f56cc0cf3458e9ef6e5071b4594740cae36a0aa",
+  "path": "setupTests.ts",
+  "before": "41bc8e165c1dc2c8f37de5ed0bea39fcd255205b",
+  "after": "4a690f43cb539cc046cddd17aeda6ed86799e1e0"
+ },
+ {
+  "kind": "control",
+  "repo": "facebook/react",
+  "commit": "de8e00548f6b448bcad1a57ffa47e478422a982b",
+  "parent": "ddcb58f0c42b449e77dacc01d240297434e471bc",
+  "path": "packages/react-server/src/ReactFizzServer.js",
+  "before": "5d479f142ab2c614e3668b3a141d789e86eaa4de",
+  "after": "59146a21d92e5b47164ba82762cd69f0df254786"
+ },
+ {
+  "kind": "control",
+  "repo": "facebook/react",
+  "commit": "4b073f4887f48aabf040ac56b980160b801c8099",
+  "parent": "f6fe4275c7ec869e20a4b91f70df88cdc14d5161",
+  "path": "packages/react-server/src/ReactFizzServer.js",
+  "before": "c1fc1531d3d932f56c7bad9196b315ed69601551",
+  "after": "73b3e435d18940a76acc621c9a6169bda0a515e6"
+ },
+ {
+  "kind": "control",
+  "repo": "facebook/react",
+  "commit": "9627b5a1caa64c1488643bffdf04495106fa3247",
+  "parent": "f944b4c5352be02623d2d7415c0806350f875114",
+  "path": "packages/react-reconciler/src/ReactFiberNewContext.js",
+  "before": "193cf74d3bec8f60a84ebc668efdebf2e20fb601",
+  "after": "ac9d766d6ae333b6a3f2cde4a41aaf08e5a5c230"
+ },
+ {
+  "kind": "control",
+  "repo": "facebook/react",
+  "commit": "4f273bd36493cd3e818a15a5da5f82ba6af7f812",
+  "parent": "f4e0d4ed0cb44f5f106579d20824f49ec41247f3",
+  "path": "packages/react-devtools-shared/src/devtools/views/Components/Tree.js",
+  "before": "5623d507a3b71e59759c3a1e24e8805eff47210e",
+  "after": "502056f936c8de40f843365614780f675ecdf625"
+ },
+ {
+  "kind": "control",
+  "repo": "facebook/react",
+  "commit": "c0d218f0f3e02ed581f74096e56baa947213135d",
+  "parent": "ed69815cebae33b0326cc69faa90f813bb924f3b",
+  "path": "packages/react-reconciler/src/ReactFiberWorkLoop.js",
+  "before": "15a260bc660c390c32e307aac97edf60a7d862f5",
+  "after": "6eed36e6d878d4b407c2210a48057f622f8f1bc8"
+ },
+ {
+  "kind": "control",
+  "repo": "gin-gonic/gin",
+  "commit": "db309081bc5c137b2aa15701ef53f7f19788da25",
+  "parent": "ba093d19477b896ac89a7fc3246af23d290b8e26",
+  "path": "logger.go",
+  "before": "6441f7eadb023865b794b81f0536a6bbad9d39b9",
+  "after": "cf92553ac2ba19646681d6314030d488e6b9eb83"
+ },
+ {
+  "kind": "control",
+  "repo": "gofiber/fiber",
+  "commit": "ba9d6191999cdb4a33fd300fe50fa8750e5ea922",
+  "parent": "0c74c30e345e97353e78354b7ce9abaa8f3897ad",
+  "path": "client/request.go",
+  "before": "b65f5ca7315d5899cc048b93cf2d3dd5e7c2dd6f",
+  "after": "00a411e558a04c45a8defce5e1f32915f243539b"
+ },
+ {
+  "kind": "control",
+  "repo": "gofiber/fiber",
+  "commit": "6f81d52554cb2cc1adb26b06d3683381ed5b07e9",
+  "parent": "ff4da56f3f8ec2f1940481f11894c9f8d8e37cdd",
+  "path": "internal/storage/memory/memory.go",
+  "before": "0cf42cd07bf57048a1290cd21689b8bcc975e090",
+  "after": "3649850fc0be056a93112970d13416234359ba97"
+ },
+ {
+  "kind": "control",
+  "repo": "gofiber/fiber",
+  "commit": "8ef317cbaeee16833149eee47a2a90a15f76dec9",
+  "parent": "c877b9d753a0ef4577bcbf5a63a89eb9cbd7c83c",
+  "path": "middleware/envvar/envvar.go",
+  "before": "f6c5a4e20734c278b5e3f10ae60f9c48c67e2adc",
+  "after": "b628dffd51a20f44bb18434caeef352eda3f05f6"
+ },
+ {
+  "kind": "control",
+  "repo": "highlightjs/highlight.js",
+  "commit": "e4cefdd6426ffa978091c0a6d000cedc3cf5e749",
+  "parent": "d86474408778cbb8f0c0a37404512bdb070c181d",
+  "path": "src/languages/diff.js",
+  "before": "ed7161f3be28a467fc71a4818b9a969642f60ae6",
+  "after": "4870556f6be0c6e5638d9c471153cfef888362a9"
+ },
+ {
+  "kind": "control",
+  "repo": "jestjs/jest",
+  "commit": "314df331d2806cee09d38a5ea5001ce23939342d",
+  "parent": "9b1171ff2bad46ed956c51bb4d0a62e24479b05c",
+  "path": "packages/expect-utils/src/utils.ts",
+  "before": "5cb04d72447d137bc9e05f7a7360f574fac360df",
+  "after": "eb234129e2f13d805c2db27135265404f16951c3"
+ },
+ {
+  "kind": "control",
+  "repo": "jestjs/jest",
+  "commit": "404ea042037b8a0929e9bf418c5d21c6c4a096b7",
+  "parent": "4f964516152633333c12a1e0239a358344dccc75",
+  "path": "packages/jest-runtime/src/internals/cjsRequire.ts",
+  "before": "22d5d4fb6583462872e025935ae3fdc9488214f7",
+  "after": "6566073816f40aa5d7defb8b015d44820ce7b990"
+ },
+ {
+  "kind": "control",
+  "repo": "jj-vcs/jj",
+  "commit": "de3ad0f707c1c7f71e51dfbe5378217f201e2997",
+  "parent": "4f2390efd8e503d66839e166de199e03ca6082c9",
+  "path": "cli/src/template_builder.rs",
+  "before": "341f8f2ff74a75ec6b868e78b2f5401fe09211a9",
+  "after": "301745d89c1683a6e4ec6c056e19765141aaef71"
+ },
+ {
+  "kind": "control",
+  "repo": "jj-vcs/jj",
+  "commit": "2029c5ee7bb1590b6deb4076cd34f2fcdf578161",
+  "parent": "9be2a835ed86719c52d4f44daf121f7fc8d2fa08",
+  "path": "cli/src/commands/log.rs",
+  "before": "06f5ce745584e5c69c6a69a55661b6e50105bf02",
+  "after": "3b3a08785e079fc1212b92834b1a0b4feeaca78a"
+ },
+ {
+  "kind": "control",
+  "repo": "jj-vcs/jj",
+  "commit": "a61bf6efb022ce50e4aa334efd9345ee0d5b24ca",
+  "parent": "227a135b918a5a0d70e014d3da15a1b6722541de",
+  "path": "cli/src/commands/bookmark/forget.rs",
+  "before": "8e3179cea021725ddb5ecef1115bff9f5259f01f",
+  "after": "ac997e83ec6d0a1bd81eceabcb43b568ebedc4c5"
+ },
+ {
+  "kind": "control",
+  "repo": "jsdom/jsdom",
+  "commit": "a673621c1dcfb4989ac1ef07f5500b457360b3cf",
+  "parent": "9b9ea7e10b7842cd38c61458a38774cc3b60c24c",
+  "path": "lib/jsdom/level3/xpath.js",
+  "before": "71da751e59f6791a88addffca3a506cd12179432",
+  "after": "c76813ea431abce92f30a946fccb24c2c09bd489"
+ },
+ {
+  "kind": "control",
+  "repo": "jsdom/jsdom",
+  "commit": "336b9ab67136ab346e5285df0bcaf279a47be0ec",
+  "parent": "ce779560c10abf4bbe851c6520053a2cc02e5068",
+  "path": "lib/jsdom/living/nodes/HTMLOrSVGElement-impl.js",
+  "before": "7f96ac6b44d92bf547b501a0780e7eb275eee977",
+  "after": "a0fd169ee75f465942c9888ed3437173c43b0e85"
+ },
+ {
+  "kind": "control",
+  "repo": "jsdom/jsdom",
+  "commit": "8073baecb4a6f288713c953bea3c7776f8c29d01",
+  "parent": "d77ffd040cdf2ac0d0bbaf52edb5e544f225b037",
+  "path": "lib/jsdom/living/nodes/HTMLInputElement-impl.js",
+  "before": "a71a415c14b3757188727a1f4d332e93a65a1215",
+  "after": "7968fefff0d207912b1ce6fcc371cda0faad83e8"
+ },
+ {
+  "kind": "control",
+  "repo": "kysely-org/kysely",
+  "commit": "1e051c880a028eb37552bf241b1bc750f115cbf3",
+  "parent": "d19bcf9e18753cbf9af13374e4d97059d3fa7dba",
+  "path": "src/plugin/parse-json-results/parse-json-results-plugin.ts",
+  "before": "66b8a67f7034fe8035860421eb26760a241997ba",
+  "after": "9c19d7071f021832c519c77b874f332ac6dc4f73"
+ },
+ {
+  "kind": "control",
+  "repo": "langchain4j/langchain4j",
+  "commit": "90d5ffbc14ca4c1af05364c1f6715cfdb5496522",
+  "parent": "473467efd03d5b032ba568340431e66ff3e885c3",
+  "path": "langchain4j-core/src/main/java/dev/langchain4j/internal/JsonSchemaElementUtils.java",
+  "before": "6926802c6a719b0efadd7b8bb7dcfb2f209f8104",
+  "after": "699482bf5f50386da5f68d7f71e04f844d50139e"
+ },
+ {
+  "kind": "control",
+  "repo": "langchain4j/langchain4j",
+  "commit": "81d0a686ab4969764051adf7c505b9abe8705660",
+  "parent": "3c0d21e7daed7ef2793ca9fa1817739f6259357d",
+  "path": "langchain4j-open-ai/src/main/java/dev/langchain4j/model/openai/OpenAiStreamingResponseBuilder.java",
+  "before": "9256efc3794d175b3fac6e74551bfc89fd29c9ce",
+  "after": "14f5c517b7413a01ddc2e5b9756e9040e9c553fa"
+ },
+ {
+  "kind": "control",
+  "repo": "litestar-org/litestar",
+  "commit": "df82790ce896e1d67ee51e1c13eff70f66c5b6d9",
+  "parent": "594fb07bb9e6e88745d3b7d9a639364c1e5e8e1b",
+  "path": "litestar/stores/redis.py",
+  "before": "46a69136d2001c3a90474bfdcb8cedfa72cc41d1",
+  "after": "c35aad46ae81f5a01ce7ebf5d9cf3059262a1664"
+ },
+ {
+  "kind": "control",
+  "repo": "litestar-org/litestar",
+  "commit": "7af2b8f501d9ae2998d8f1ecb15cbb0f8a43d8f1",
+  "parent": "d172c731b51b35dfd35a8511e91fb83e47d2f842",
+  "path": "litestar/connection/request.py",
+  "before": "8404422c6e8c5b0fc023c0db284db76de8c05a37",
+  "after": "f4c4a0f21bf5d0040c159030b8e0cc082dcb21c0"
+ },
+ {
+  "kind": "control",
+  "repo": "litestar-org/litestar",
+  "commit": "d6e5c785700ef1db43f4087836ca9d26a164df97",
+  "parent": "cf36a348f5074d9fc79bb401d73c2ed6befd4b3b",
+  "path": "litestar/plugins/core/_msgspec.py",
+  "before": "da9f74fb65af75cb3119c47938386e852ae2eb28",
+  "after": "abeab8aeda102f58bbbf98dcb2898dc8aa28c467"
+ },
+ {
+  "kind": "control",
+  "repo": "litestar-org/litestar",
+  "commit": "749c33241be3fddd783135fa8007a05988a46971",
+  "parent": "d4782193bfce0fff4b340e19b5af877be211a604",
+  "path": "litestar/utils/typing.py",
+  "before": "0a5079255662bfc79bd2afc12eb089c56e1cf76f",
+  "after": "2417c7bb3fd981a6773400eac799d90da987aba5"
+ },
+ {
+  "kind": "control",
+  "repo": "litestar-org/litestar",
+  "commit": "46e301bfb1399e56934b08e4e3bec5c83329970c",
+  "parent": "577121ca48fd052204c9d37465d326d0d3cbe1f3",
+  "path": "litestar/_openapi/schema_generation/schema.py",
+  "before": "579ce999abb8a52f5bf65ac4cae8e8ba194692c5",
+  "after": "6181c5dbdb84266f7f719238876591508fe9a8ce"
+ },
+ {
+  "kind": "control",
+  "repo": "marimo-team/marimo",
+  "commit": "a50b8466a83583ec5c11bb0e1237fd4c1059a868",
+  "parent": "348d529d9bd40a55823f999539915645a974ecf8",
+  "path": "marimo/_plugins/ui/_impl/table.py",
+  "before": "f7dc0feecbe8fd0a14313f92f44df7cf69c8fb0f",
+  "after": "e5aecb80a18f4fb932b11e29001de18843ebf56b"
+ },
+ {
+  "kind": "control",
+  "repo": "marimo-team/marimo",
+  "commit": "cbe9666f467db2451d45845615d2d6a3f98ec931",
+  "parent": "e753c6ac48732a150dcbb1488f1d13af7b47559e",
+  "path": "marimo/_server/api/endpoints/assets.py",
+  "before": "0243caba27595002ec35e25ab0e19dac4d4c9299",
+  "after": "496b9dc5050a44a4b370ac15209a482d3e6bf93b"
+ },
+ {
+  "kind": "control",
+  "repo": "marimo-team/marimo",
+  "commit": "0381288cc496825b81878a5868e77a88baae8f8e",
+  "parent": "bfa4845fa8cecaff868310e455417aa9a827e0d3",
+  "path": "marimo/_plugins/ui/_impl/tables/default_table.py",
+  "before": "91c957a9017c1f93a37a26065b1fcc5f37319700",
+  "after": "6a90b96df367722f18305c8b329518d01ec39649"
+ },
+ {
+  "kind": "control",
+  "repo": "marimo-team/marimo",
+  "commit": "d0ed8b20df82d6c91118fdf5b73d0002e58ddfac",
+  "parent": "51fcb8b9ef772912416c58aa986929b2780b5893",
+  "path": "marimo/_code_mode/_context.py",
+  "before": "9948a9ff21beb4ce6b61f8737e8bf2ae70f99a82",
+  "after": "e5191a85dd04044f485a3f2aaad866714a115a0e"
+ },
+ {
+  "kind": "control",
+  "repo": "marimo-team/marimo",
+  "commit": "0eecccd369c4f81250b2f3adc1e1647a7e8e23c6",
+  "parent": "af0556cb4d58e72b849674b13dc086e8951261b0",
+  "path": "marimo/_plugins/ui/_impl/tables/narwhals_table.py",
+  "before": "eba2594359f98954d5fdaecac5877517ba739c8c",
+  "after": "a2a82dc5ed8e93512f4ff6d668552cc7619380eb"
+ },
+ {
+  "kind": "control",
+  "repo": "matplotlib/matplotlib",
+  "commit": "85641970d44b4e54a9154d1931bf39b2c5a2c910",
+  "parent": "f4cc437d1bd72ec72cfc2a0e318c867c6969392f",
+  "path": "lib/mpl_toolkits/mplot3d/art3d.py",
+  "before": "6898a8aaf4cfedabba38d5e8d1dc23e08519ff3c",
+  "after": "f664127dcb59ba4a2fdd5159776076ca9e44ec38"
+ },
+ {
+  "kind": "control",
+  "repo": "matplotlib/matplotlib",
+  "commit": "4a1af9c1b70be1755c6cfdb77b1550059a020cc3",
+  "parent": "c0c18c99de90b7b2c17c156892251c2fa9320a85",
+  "path": "lib/matplotlib/collections.py",
+  "before": "b2f8255367e8aa254a9adca997adc2c0a761da37",
+  "after": "c9e04a70b356a247953c70d825a6d875402e5fb4"
+ },
+ {
+  "kind": "control",
+  "repo": "micronaut-projects/micronaut-core",
+  "commit": "556b9ef0bb0b04f1edcaa51934c1b91945ee68f2",
+  "parent": "4194d81b05e14dff336ec50d9258d6a5049c5d52",
+  "path": "inject/src/main/java/io/micronaut/context/i18n/ResourceBundleMessageSource.java",
+  "before": "554568f0e16b8992bd78e90b7f53cc7b9e4202a3",
+  "after": "eb4b75df2426478296eafb92fbf3e98413fa4f97"
+ },
+ {
+  "kind": "control",
+  "repo": "nestjs/nest",
+  "commit": "18ecc9e7ccf004fcf6f913bdad8e2bf4c1285417",
+  "parent": "104190f371b1cb579370d79418003034a68713bb",
+  "path": "tools/gulp/tasks/samples.ts",
+  "before": "4656d31d00163bd4eaa586d6a8673ce35a2a627a",
+  "after": "3ee720878c2bb55a083b50f8acf7efc3e09a421d"
+ },
+ {
+  "kind": "control",
+  "repo": "nestjs/nest",
+  "commit": "44c212efd51bb0a563b64300a56fd336d3e81955",
+  "parent": "02045b78a9388c0feabcb0cbb69823b815db27bf",
+  "path": "packages/core/nest-factory.ts",
+  "before": "933d5d658512bf76d6408b1d2fce145fb0251460",
+  "after": "a2fad51b329be4d6c31e7affce4c1a0f145f014d"
+ },
+ {
+  "kind": "control",
+  "repo": "nestjs/nest",
+  "commit": "d03955dfda9a9807d45edd6b0887abcce69ff759",
+  "parent": "26e70ba6af43fcb63535e29883a7eb137a3833e2",
+  "path": "sample/24-serve-static/src/app.module.ts",
+  "before": "4fbea3cf2a71c8a4c951f708c4690fd9ca363d67",
+  "after": "b068e0b70dca00f445ba5080ab66ed991694b2f1"
+ },
+ {
+  "kind": "control",
+  "repo": "nestjs/nest",
+  "commit": "2d63ebff73e8f0d0a0d8ba0e489ba3925e0dd99d",
+  "parent": "b7ca2bd5a256dd2f6d12031b4da75a434a9aa2ae",
+  "path": "packages/common/decorators/core/dependencies.decorator.ts",
+  "before": "99a60008c887a1a8c1e92929a30e3ceedc95deb3",
+  "after": "c08a33a283b8131986f3018f38b15122ff76635f"
+ },
+ {
+  "kind": "control",
+  "repo": "nestjs/nest",
+  "commit": "0996b7d2a9081922292a4d2cf788270833888237",
+  "parent": "6f04292d971f84d7dd9b8659449c5c03bc43f1c6",
+  "path": "integration/graphql-code-first/src/recipes/recipes.resolver.ts",
+  "before": "068090d50de109343aea68185907aad1609b49e8",
+  "after": "a91459c5d720571c0a28582088f64920f105d746"
+ },
+ {
+  "kind": "control",
+  "repo": "opensearch-project/OpenSearch",
+  "commit": "3a24533559ffab77e57f1263b1e910881bff11d5",
+  "parent": "5411643336490f6e39ccd97790cb28aadc4b48db",
+  "path": "server/src/main/java/org/opensearch/search/internal/ExitableDirectoryReader.java",
+  "before": "243441628518330e813e1012e3b8215032c00abf",
+  "after": "9187c4c07cba08aa53b519ad84302cfe62de5f74"
+ },
+ {
+  "kind": "control",
+  "repo": "opensearch-project/OpenSearch",
+  "commit": "005a2251597c5dcd0eeb12e1f9e445714f6298a0",
+  "parent": "7c89c8dd4343b1518ba5d365798630fb0820bfcf",
+  "path": "sandbox/plugins/analytics-engine/src/main/java/org/opensearch/analytics/exec/RowProducingSink.java",
+  "before": "6c3aa21f15792d5e67451d5dfb9d20d7bbb14f2a",
+  "after": "939e01feae944e6aa559d12a5082ed0fd4810074"
+ },
+ {
+  "kind": "control",
+  "repo": "opensearch-project/OpenSearch",
+  "commit": "4943859ddb6104a6b2f65db10c3dad19cf67a771",
+  "parent": "21d3a8ac2585e5d7bb000624dec04734d0110fab",
+  "path": "server/src/main/java/org/opensearch/index/translog/RemoteFsTimestampAwareTranslog.java",
+  "before": "1832d1e7d035a37a3055e57e93f907060a0500cb",
+  "after": "32d79439b004e80700c3d98611301b754c0eb833"
+ },
+ {
+  "kind": "control",
+  "repo": "opensearch-project/OpenSearch",
+  "commit": "fead3a928236b61f9c759c61e738b541a148ab9f",
+  "parent": "c23afc2f4d9f9b1d3553b062549d668342d52b18",
+  "path": "server/src/main/java/org/opensearch/transport/Transports.java",
+  "before": "e6e9b7e5edb7e395fcc85655c586076fc4d577be",
+  "after": "014544fc2135faf699f5f548bbfc4b07041d3a56"
+ },
+ {
+  "kind": "control",
+  "repo": "opensearch-project/OpenSearch",
+  "commit": "9fb32676152ca151fe81050a47d582ed487f9431",
+  "parent": "05a385344f29cd29f81b3e773a8a547ffed26976",
+  "path": "server/src/main/java/org/opensearch/index/engine/exec/coord/CatalogSnapshotManager.java",
+  "before": "bbc8e7ec0bb25f52d163d801c28487335e0d32a3",
+  "after": "5e56a664847efda8064169681c0d68f78801810b"
+ },
+ {
+  "kind": "control",
+  "repo": "pandas-dev/pandas",
+  "commit": "f0730142c6a4d83c988bb70abd0c8f477ff29a0e",
+  "parent": "e527f1a3fcdf1e44e144581e9a133958deb3d064",
+  "path": "pandas/core/internals/managers.py",
+  "before": "51dc057b0a6741c9be382a8f406443dbea8b79ae",
+  "after": "bbdda76931ae9f476178d2227d57134ec6648c43"
+ },
+ {
+  "kind": "control",
+  "repo": "pandas-dev/pandas",
+  "commit": "7859a510eeef09e269ab0fdd6fe7d5e16df2f443",
+  "parent": "0095d763ca5ddaa09b9d9d8128791f5a1b638288",
+  "path": "pandas/io/common.py",
+  "before": "cd624a9366c0ec02de0d1cebb86c98ed75cf6a9e",
+  "after": "8b3b4ee76c539880e878d2e7b0eec24edcbe5f37"
+ },
+ {
+  "kind": "control",
+  "repo": "pandas-dev/pandas",
+  "commit": "9d9601d37dd2bb7eecebcbd14e3d00e48dbc450f",
+  "parent": "c735c83252fb0bcbdbcf34bd7d6d7c9b25d540c7",
+  "path": "pandas/core/groupby/ops.py",
+  "before": "6f79fc19ee40d0a100fb0b69e22542897bbfe19a",
+  "after": "94c092a96503e5172b25c96bdc0d904c38da3ccd"
+ },
+ {
+  "kind": "control",
+  "repo": "pandas-dev/pandas",
+  "commit": "c70a3b8f00a5f2043870706ef62c16719ffaab0a",
+  "parent": "03dc2ae92138c7d644f4aeb191121beedf99a838",
+  "path": "pandas/plotting/_matplotlib/core.py",
+  "before": "02cfbbbf4e80f9e37ff49cd594a53332b48a6fe0",
+  "after": "96e0c342c9ab7fe57863213ad25662d2128cf03a"
+ },
+ {
+  "kind": "control",
+  "repo": "payloadcms/payload",
+  "commit": "79d1b6bcab1f59c5f87c05f5c1f7c04f3375723a",
+  "parent": "976369dba791b9d8638fd20e762ef840f071b485",
+  "path": "packages/plugin-search/src/utilities/generateReindexHandler.ts",
+  "before": "90a6ba0235fc88f3d3e76d5868fc7e011ac56d12",
+  "after": "e873aee262e63e92998b087352a08269000dcbea"
+ },
+ {
+  "kind": "control",
+  "repo": "payloadcms/payload",
+  "commit": "a307dd5a1fe5f6f25bccb5916dde2a00143482a3",
+  "parent": "069dcb7d574889d206370213791a318b9cee5a31",
+  "path": "packages/ui/src/elements/BulkUpload/FormsManager/index.tsx",
+  "before": "e4d9e75bd5b848553bbbf3b7eae50975d62fdb42",
+  "after": "73295530cdb5a95f04b298e567d01807a4f22571"
+ },
+ {
+  "kind": "control",
+  "repo": "payloadcms/payload",
+  "commit": "cf95cad77d69185130c4e0bb3f87fd5c6d170dec",
+  "parent": "d9b3c07bfac1c8daeb547663c2ce1a9cbcd530a5",
+  "path": "packages/translations/src/utilities/languages.ts",
+  "before": "35ade120e4d8a76e84f4643062e9576afb0ee45e",
+  "after": "77c0bb420078ba6693f72fb098a054133239d1cc"
+ },
+ {
+  "kind": "control",
+  "repo": "payloadcms/payload",
+  "commit": "2a26b5ac6e54ebedcc191425bc08d717028dd95f",
+  "parent": "2b10973fd3390da6b901e66ff59ea6042c9d4188",
+  "path": "packages/payload/src/utilities/parseParams/index.ts",
+  "before": "26938d52ec7081f8bb6866f763661dab3f853630",
+  "after": "a12b13cd14a2a1164d30ebc95a96e64fa4e5087e"
+ },
+ {
+  "kind": "control",
+  "repo": "pdm-project/pdm",
+  "commit": "0765ad9c1c8a7cf9444d16225f0f25e123f3085e",
+  "parent": "3c38f15f52c0596c06469d1b52b2de529617d83d",
+  "path": "src/pdm/core.py",
+  "before": "822f35e4050ae9c1e5d6fb1a40864322b3e72d93",
+  "after": "f6a673255c4197ed07ed142de7a4ba5423db5017"
+ },
+ {
+  "kind": "control",
+  "repo": "pdm-project/pdm",
+  "commit": "41aa5f94a30e51b1a460af27312dd9dc532aad5a",
+  "parent": "904e1dded8f36fc21373db5b731a5801a6a1f2d9",
+  "path": "src/pdm/installers/installers.py",
+  "before": "c6a9806fc19a4d7e76ec4db5ca37c454c3ca9a28",
+  "after": "daf303f22c5962f8c6c53b8003c7cd0b1b715a08"
+ },
+ {
+  "kind": "control",
+  "repo": "pdm-project/pdm",
+  "commit": "fcc8372b9af5565aff8671196e10765d67aec820",
+  "parent": "9901b1b2a063b6fb9981dbd46ff742b7134d94cd",
+  "path": "src/pdm/resolver/providers.py",
+  "before": "15d89afc7f757e45f74d63a77776cd0a892b4899",
+  "after": "f67779c3bda853bedf3ab794a9bd6d60d6a30e7e"
+ },
+ {
+  "kind": "control",
+  "repo": "pdm-project/pdm",
+  "commit": "21d154c1c014c5bc53f785d97334faf01181585c",
+  "parent": "312f2fbd5b89c6f7e4c95c374c44f8096cc1ce53",
+  "path": "src/pdm/resolver/uv.py",
+  "before": "6b8641650cc858a82d092e39b313b93d6ed1ef45",
+  "after": "164d2eac17267f32ff85102c00d7e8c810c515c4"
+ },
+ {
+  "kind": "control",
+  "repo": "pdm-project/pdm",
+  "commit": "fe4406cdcf56f0db626f29a4cc14167dbc35da80",
+  "parent": "eb8a3df6fa5cac8247ed83f9237b772f1857ea97",
+  "path": "src/pdm/cli/commands/init.py",
+  "before": "0ae0c5fdc34d4db851d85d9836e70e4d9acfc3c7",
+  "after": "2d9de68bfbe65dfd047f912de66a5beb646fcf07"
+ },
+ {
+  "kind": "control",
+  "repo": "pola-rs/polars",
+  "commit": "219c78710cfe704e93823862cd68457e6a6fbc70",
+  "parent": "18e3422118ec55c77a0c4a214274a48a8baaad41",
+  "path": "crates/polars-ops/src/chunked_array/list/namespace.rs",
+  "before": "3b7644a40bdd0f71271585f6471df67e5aa96314",
+  "after": "5334a09c85f750a9e1e9fcd833e891735c764a4c"
+ },
+ {
+  "kind": "control",
+  "repo": "pola-rs/polars",
+  "commit": "cfbc444e5ed4ebe3c3f91174c1d92b3df07f92b9",
+  "parent": "81db6a9f0a61de67dc353fdb98eca859c418ef64",
+  "path": "crates/polars-expr/src/dispatch/extension.rs",
+  "before": "8334557f80a80cdb026938350ccfeaa67b622fc2",
+  "after": "fae27681226eba442193fa201fc94d829ea53e95"
+ },
+ {
+  "kind": "control",
+  "repo": "pola-rs/polars",
+  "commit": "83e2b7918e26a70b7c3b61d66000777abe5ebaeb",
+  "parent": "0d00d44b2962c91d375b8a4fdd054ad46f0d87b1",
+  "path": "crates/polars-io/src/cloud/polars_object_store.rs",
+  "before": "a9589178217051a69f2d76e6ba53bc34e3e2f5ed",
+  "after": "5e620d45f37f6666918ee01791c7f1377667dec8"
+ },
+ {
+  "kind": "control",
+  "repo": "pola-rs/polars",
+  "commit": "a2172760b4ad4a069fe74a1554364ddca9ebb180",
+  "parent": "8a239fe85efc2127cc3785e7ea25f5ef7de43209",
+  "path": "crates/polars-arrow/src/array/binview/view.rs",
+  "before": "ca04a1e24433ecadba2ea4475aaf25fb7eee30fa",
+  "after": "e5d09bf23a37a5c5b14e3706e44aeb056a3eb2b8"
+ },
+ {
+  "kind": "control",
+  "repo": "postcss/postcss",
+  "commit": "b2d1a335cea818f8b27e5cfb90147648afe3e582",
+  "parent": "0700dac92283bc259977dff2743ca74a00f58267",
+  "path": "eslint.config.mjs",
+  "before": "cd623151d2d1c3cdb648d19405426ff2916f995a",
+  "after": "2c00ccce79e98a315aa63066acfd53163587c28f"
+ },
+ {
+  "kind": "control",
+  "repo": "postcss/postcss",
+  "commit": "5ca19019495b3fa08205f5fd2eeed57892f9fa3d",
+  "parent": "42b5337dd7e2fa9a03566495cfad2737eb19e712",
+  "path": "lib/tokenize.js",
+  "before": "1d412845cef1b44bef2e217d020331bfb1381678",
+  "after": "229095dcbf887e2f3fbdab7fed570de2bcfaaea3"
+ },
+ {
+  "kind": "control",
+  "repo": "postcss/postcss",
+  "commit": "1329142fc7d4b965bf9819ffa27ac2248f07ab20",
+  "parent": "23beff9a7c1da1639b0c159df869829ff7ae1ab4",
+  "path": "lib/parser.js",
+  "before": "64fb5d89b99272a193150a26b567d6b7702f0475",
+  "after": "b29ff5b2d2d132ca5948ab0668d47b912ff012c8"
+ },
+ {
+  "kind": "control",
+  "repo": "postcss/postcss",
+  "commit": "8232ba02575fca41b14c4e2b377adc68880846fa",
+  "parent": "5082831b842eb40f8d298e5e0ab041755a04a58b",
+  "path": "lib/parser.js",
+  "before": "dbad70ee540883015a74f37b7a58441233f6d91b",
+  "after": "64fb5d89b99272a193150a26b567d6b7702f0475"
+ },
+ {
+  "kind": "control",
+  "repo": "prisma/prisma",
+  "commit": "eb2b105061a07171d65762af1ce54e937d34e75a",
+  "parent": "4fb3698ef1ce32cf8576531b308c9104695680a0",
+  "path": "packages/3-extensions/postgis/src/core/descriptor-meta.ts",
+  "before": "f05d52249f1c08abc79c6013af328a171e45563c",
+  "after": "b2954e624d61b2e16a58d4a3b41b19c2d0863db9"
+ },
+ {
+  "kind": "control",
+  "repo": "prisma/prisma",
+  "commit": "922aa8934deba0c8ace6992a849332605094a1f5",
+  "parent": "b078a64f4a45ab46405689caa54d30db679d3023",
+  "path": "packages/1-framework/3-tooling/migration/src/io.ts",
+  "before": "51b2018c0de075c0c73ba2d05391dd92e1d2b911",
+  "after": "11bfff1503682b7b0d243c07b510b2e1fef55afe"
+ },
+ {
+  "kind": "control",
+  "repo": "prisma/prisma",
+  "commit": "c9dd128c5d2e4bab32d5f7f193db9b3984b64361",
+  "parent": "5440ddeff067d39bfda00bb1c010f54ff7a48014",
+  "path": "apps/telemetry-backend/src/rate-limiter.ts",
+  "before": "a5c4936f5b18109b518bd7773bdffe1308a6ca74",
+  "after": "7080ec8b4272a6165ada5e08fe2585928d1d7513"
+ },
+ {
+  "kind": "control",
+  "repo": "prisma/prisma",
+  "commit": "ad5a4b5d6dce65daba5dfd6255550f2bf751e48c",
+  "parent": "c9dd128c5d2e4bab32d5f7f193db9b3984b64361",
+  "path": "apps/telemetry-backend/src/server-runtime.ts",
+  "before": "6148728a40a1b25e987b8bd1e3d7e990262ad84d",
+  "after": "b3066cebb4eb0a59f58d3f013f32f4af213aa951"
+ },
+ {
+  "kind": "control",
+  "repo": "prisma/prisma",
+  "commit": "00751a00f9f09dacedb2c526853398c8bac77f2b",
+  "parent": "5840b1fbaee68f70c25f25b6948fede2996a31be",
+  "path": "packages/2-mongo-family/4-query/query-ast/src/aggregation-expressions.ts",
+  "before": "455d24a83238d90d30f242bd52f65841b0a719b2",
+  "after": "298863341d0b94ae88e4fd515402728eccac1653"
+ },
+ {
+  "kind": "control",
+  "repo": "pypa/pip",
+  "commit": "f07a4cd7e3a65e584494ec181cdac356b5de1c55",
+  "parent": "b817b2bdab4732709e8ead9bcf1717b4b87f0087",
+  "path": "src/pip/_internal/cli/spinners.py",
+  "before": "1d5c351d896dfe34deae4100d6962d062a3b14df",
+  "after": "58aad2853ddcb3ea1fb086d8b811ed2cdab04fb4"
+ },
+ {
+  "kind": "control",
+  "repo": "pypa/pip",
+  "commit": "687742a129d59564d0a7790ec877a7d020fbe629",
+  "parent": "17794fd7cede0aae5ff58b0a5b68bcf2db4cb864",
+  "path": "src/pip/_internal/cli/progress_bars.py",
+  "before": "edc47e12c4e89e9ae46b6e8af8c7ee36b35ab03d",
+  "after": "af1bb6a5e0527abec6773ade764e61656bb323e9"
+ },
+ {
+  "kind": "control",
+  "repo": "pypa/pip",
+  "commit": "fe8851a5e2b095f6ef3fedb66229b2b960100ecb",
+  "parent": "a975006fe00a874d7a68a7a82906c694fd72049d",
+  "path": "src/pip/_internal/commands/completion.py",
+  "before": "6d9597bdea0d8f2074c12b5f6a6f267af3e182e2",
+  "after": "7ba205d726339f38cd758a120e60a4297254f0a7"
+ },
+ {
+  "kind": "control",
+  "repo": "reduxjs/redux-toolkit",
+  "commit": "79af5cfe62e4d6d327f1a8748e6399add8cf1b97",
+  "parent": "af3e75bb9e6a51e13603d2a5684ef3ba1da07e3b",
+  "path": "packages/toolkit/src/query/endpointDefinitions.ts",
+  "before": "3e54bb2f42f76eb17218e1e482e5061f2087e15e",
+  "after": "0358eba2fd08b0e9da42f14070cd9bdad527f05a"
+ },
+ {
+  "kind": "control",
+  "repo": "reduxjs/redux-toolkit",
+  "commit": "819b29c5020062dfa87092a9400a4db7d9132ba6",
+  "parent": "9af97ca717ec4b2e22df232120cea57800e9d79f",
+  "path": "packages/toolkit/src/query/react/buildHooks.ts",
+  "before": "7abf2f9a408d17628418e386bd0f10dc2d079547",
+  "after": "2c99172a7b29d83c8ae9a6c4e2f2d1758084e2ed"
+ },
+ {
+  "kind": "control",
+  "repo": "remix-run/react-router",
+  "commit": "11a1600bbcc7e60adad63ec01091c482dedb719d",
+  "parent": "44991a9fb054958389fc0743413e09df00e48216",
+  "path": "packages/react-router/lib/dom/ssr/components.tsx",
+  "before": "2e0f10151172af4989b41983f51bd8bd7b4a356c",
+  "after": "67d047b86956759a0415ef2e635d1445e1149866"
+ },
+ {
+  "kind": "control",
+  "repo": "restic/restic",
+  "commit": "8b567a9270b97b854c75955f3f2332408da4ddcb",
+  "parent": "27c560b3715f698b0c0fc5de0f748ccab5a8c5f3",
+  "path": "cmd/restic/cmd_find.go",
+  "before": "0ae7e315dd69f8e790b760794254d0c1663edb17",
+  "after": "c4107222d3381f06de77f6917ce9ee9f3bf59b96"
+ },
+ {
+  "kind": "control",
+  "repo": "scipy/scipy",
+  "commit": "ad6f33bbede0af867381db9370743758b4d7de3b",
+  "parent": "7bd9fc95d6a032b525bd366ed211bd7eb358ee46",
+  "path": "scipy/optimize/_linesearch.py",
+  "before": "8466f6f6b9e8a1e78f4a8c9edb81baa8a1b8aa46",
+  "after": "0bad6fa32ce51bde831a6af4681187a234e0d890"
+ },
+ {
+  "kind": "control",
+  "repo": "scipy/scipy",
+  "commit": "901c306e6e80d12bfcf9c4f23fe85965f4d0ab84",
+  "parent": "8e15322b465dfd77b071ee846c4362fedef141b9",
+  "path": "scipy/sparse/linalg/_isolve/minres.py",
+  "before": "1931eedc20d69a9e22eb9dfec983ec51ef2bdc88",
+  "after": "bf6fdd2b333c4bbf38d636243495c1f7559bae5d"
+ },
+ {
+  "kind": "control",
+  "repo": "sindresorhus/eslint-plugin-unicorn",
+  "commit": "67faa7ac569c20aba3f050c8640cfae041b9d1d0",
+  "parent": "6bf75370349f2e9459f295990e3e029f72304fa6",
+  "path": "rules/prefer-top-level-await.js",
+  "before": "250b3d1523679fe81b2a23fd34f3840b8ea4bc55",
+  "after": "8edecbf2aefc91274e78df509013c40460a72ab7"
+ },
+ {
+  "kind": "control",
+  "repo": "sindresorhus/eslint-plugin-unicorn",
+  "commit": "93f33eb2ced49c020015e0de793a7aba9c00a404",
+  "parent": "4523856e5035850702afceacce79fa9e8335c995",
+  "path": "rules/prefer-top-level-await.js",
+  "before": "8edecbf2aefc91274e78df509013c40460a72ab7",
+  "after": "a2006bf579d426751462cb3c04c077cb95d3120b"
+ },
+ {
+  "kind": "control",
+  "repo": "swc-project/swc",
+  "commit": "af1f08f09e749392815f0449ffac2bdd62a5b0e3",
+  "parent": "857c0b66b6027e3367ac2374bfff34439accc893",
+  "path": "crates/swc_ecma_minifier/src/option/terser.rs",
+  "before": "874f4ac69bc08f89add7b872fa814120a668b3e5",
+  "after": "6543a400a461257fe85106f0740d5420350b0c7e"
+ },
+ {
+  "kind": "control",
+  "repo": "swc-project/swc",
+  "commit": "9fe56c88553bb79254a7a5e991bfedc5f6c689e1",
+  "parent": "af1f08f09e749392815f0449ffac2bdd62a5b0e3",
+  "path": "crates/swc_ecma_transforms_react/src/jsx/mod.rs",
+  "before": "5d69d312ffc47c80356646e02a0108eac11e01b1",
+  "after": "bbc7b3dc90d982c2df2be92db8488d8b821109d3"
+ },
+ {
+  "kind": "control",
+  "repo": "swc-project/swc",
+  "commit": "a92fa3e8e27f604186a2393284d3deb67a9146f1",
+  "parent": "cd94a3141621cec617dac7e84c50070cd598ec46",
+  "path": "crates/swc_ecma_minifier/src/compress/optimize/if_return.rs",
+  "before": "7bb740c6187c2e9363c91161a47c87987c057187",
+  "after": "1fdffbded8a17a23232704944e8624b61a5d6770"
+ },
+ {
+  "kind": "control",
+  "repo": "terser/terser",
+  "commit": "b5bb95e5fc9869a3bca22ed1604a988e7479e981",
+  "parent": "e186a011f53f2403edbf4461cc501a36ac9eaf5e",
+  "path": "lib/equivalent-to.js",
+  "before": "1a858c416a1346ffdd2d3ba465f6a5368b2ac715",
+  "after": "cedfce9841a7410b765f111aee30a80a2d70b411"
+ },
+ {
+  "kind": "control",
+  "repo": "typst/typst",
+  "commit": "753083fb62fbbf3fe90b9543691a31d88ce1da49",
+  "parent": "07f5f1afca0a037e03911c8b56e8a14742ac2e8d",
+  "path": "crates/typst-html/src/document.rs",
+  "before": "68341e00e36c8a153a8afcab04c8f46478a22f37",
+  "after": "dfa9a4a1cbdb578d273732a09b7a02a17f9f3cb1"
+ },
+ {
+  "kind": "control",
+  "repo": "typst/typst",
+  "commit": "86a5b26dfbeeb2bee29175d6c6c3cb173d74ddf5",
+  "parent": "23a3130c5157247d5f484af379652dca7b42b985",
+  "path": "crates/typst-library/src/foundations/array.rs",
+  "before": "a9bad98116f826008a788fd54c64ce2bcacfb28d",
+  "after": "ea535394985a50e402249e237448158d2d46d97c"
+ },
+ {
+  "kind": "control",
+  "repo": "typst/typst",
+  "commit": "5da8fc1402691a3f22cd521e0d51b6302a8abbb1",
+  "parent": "0e18331dbaca90cbd23fab467ae58b7ac4881e11",
+  "path": "crates/typst-ide/src/definition.rs",
+  "before": "f85f0115524b85b2b2eb6be827f960ee77e7d538",
+  "after": "b25f22f9ce3276e6e44232b13c6da9d373f807a1"
+ },
+ {
+  "kind": "control",
+  "repo": "typst/typst",
+  "commit": "9ba24a7896993f8d3421d1dedfffbe90bccd2181",
+  "parent": "87b9a538bcdfd8f1b9615f01f39d1726e2f3bff8",
+  "path": "crates/typst-html/src/encode.rs",
+  "before": "122d219df6bc42b6a6705ce07cc141418ef070e7",
+  "after": "f54d13ff8c85220f89f46f2349fa5691c17de181"
+ },
+ {
+  "kind": "control",
+  "repo": "vitessio/vitess",
+  "commit": "e396da45c6edd3f887bee517f31e1c97e2282bf3",
+  "parent": "cff349224c85de68dc3e936cb0680bab2ba2565d",
+  "path": "go/pools/smartconnpool/pool.go",
+  "before": "ff06fe89993d9a0719d9426e8321afa77ea840b2",
+  "after": "8fc2343cd6e20ab483e0fb567358b9f37a1fe25b"
+ },
+ {
+  "kind": "control",
+  "repo": "vitessio/vitess",
+  "commit": "8167cd8da5b2c8b9178062edebfc12620b7a24cc",
+  "parent": "43ef52b0ef4e367eab53ff1c11ab0b50e1249a91",
+  "path": "go/vt/vttablet/tabletmanager/rpc_replication.go",
+  "before": "52c8041f4347abac32c338932ba61247d6aa7aa3",
+  "after": "7ebc9eabb2549df2e2efa4f22cc3f197423fcbc5"
+ },
+ {
+  "kind": "control",
+  "repo": "vitessio/vitess",
+  "commit": "3d48e0e1b6bc7a87f5b6f34450a342c9fbbf9aab",
+  "parent": "5370f92731f7c4c3cc8453c7f44daafed78797f7",
+  "path": "go/vt/vttablet/tabletmanager/vreplication/vreplicator.go",
+  "before": "6139ab41d6dbbdab1c1c895f4d0b0cbc4c4450c5",
+  "after": "47686336fb230ee3fb540f989a534838a0d00405"
+ },
+ {
+  "kind": "control",
+  "repo": "vitessio/vitess",
+  "commit": "50e632b1fcc6283c78d095ad48e7725e5130f328",
+  "parent": "fe26c0dc2168557278b914bcab2061005bf6a268",
+  "path": "go/testfiles/ports.go",
+  "before": "b6e0800d23fd2258a6e49b29345b300338b4abcf",
+  "after": "554c1ff73c733e3bedfe8c2cfda9082e225dfb79"
+ },
+ {
+  "kind": "control",
+  "repo": "vitessio/vitess",
+  "commit": "381262ce8db963555dc3afb17c7b51c50e81a87e",
+  "parent": "c9dd230fde53d3f54663822d6806f7094ed980ec",
+  "path": "go/stats/prometheusbackend/prometheusbackend.go",
+  "before": "8eae29d7b2842aa9a4912969a25c37f83553d31a",
+  "after": "1c3c4cd22d7e0c89d9708854f29c8aef76374b21"
+ },
+ {
+  "kind": "control",
+  "repo": "zellij-org/zellij",
+  "commit": "0d8ebaa234885ad298962a7b702cbc00bba16521",
+  "parent": "a8372a09cd7ac14af0016b38fd9561f975ec17f3",
+  "path": "zellij-utils/src/input/mod.rs",
+  "before": "c8ac1e9116414e89f54ebc242c48ae8cd25e0bf3",
+  "after": "74091850994d06989366230f45540c92d0e16142"
+ }
+]
