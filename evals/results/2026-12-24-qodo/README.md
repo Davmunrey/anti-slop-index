@@ -51,4 +51,4 @@ python3 $d/convert.py DATASET.jsonl $d/truth.json
 slop-code bench $d/truth-bugs.json FINDINGS.json --markdown
 ```
 
-In the findings file, `case` is the pull request, such as `agentic-review-benchmarks/Ghost#1`. To repeat the comparison with the code, run `python3 $d/check.py DATASET.jsonl MIRRORS`. It fetches the 100 pull requests with Git and reads the files as data. It never runs them.
+In the findings file, `case` is the pull request, such as `agentic-review-benchmarks/Ghost#1`. To compare the labels with the code again, run `python3 $d/check.py DATASET.jsonl`. It downloads the labelled files at the commits in `pins.json` and reads them as data. It never runs them.

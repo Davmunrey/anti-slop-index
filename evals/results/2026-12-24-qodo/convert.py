@@ -7,8 +7,8 @@ https://huggingface.co/datasets/Qodo/PR-Review-Bench
 
 The output holds only the pull request, file and line range of each issue. Titles,
 descriptions and code snippets stay out, because the snippets quote projects with
-their own licenses. pins.json, written by check.py, names the commit each pull request
-pointed at and the labels that do not fit it.
+their own licenses. pins.json names the commit each pull request pointed at and the
+labels that do not fit it. check.py verifies those labels.
 """
 import argparse
 import hashlib
@@ -100,7 +100,7 @@ def main(argv=None):
         pins = json.loads((HERE / "pins.json").read_text(encoding="utf-8"))
         digest = hashlib.sha256(raw).hexdigest()
         if digest != pins["sha256"]:
-            raise ValueError("the dataset is not the file that pins.json describes; run check.py first")
+            raise ValueError("the dataset is not the file that pins.json describes")
         defects, counts = convert(raw.decode("utf-8"), args.kind, pins["excluded"])
         source = {"dataset": "Qodo/PR-Review-Bench", "license": "MIT", "kind": args.kind, "sha256": digest}
         Path(args.output).write_text(render(defects, source), encoding="utf-8")

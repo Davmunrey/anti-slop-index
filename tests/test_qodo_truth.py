@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Check the Qodo conversion without a network or the dataset."""
+import hashlib
 import json
 import runpy
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
-from io import StringIO
+import urllib.error
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
+from io import BytesIO, StringIO
 from pathlib import Path
 from unittest import mock
 
@@ -28,6 +30,19 @@ def issue(path="a.py", start=3, end=4, rule="", code="total = price"):
 
 def line(*issues, url="https://github.com/example/shop/pull/7"):
     return json.dumps({"repo": "shop", "pr_url_to_review": url, "issues": issues, "num_of_issues": len(issues)})
+
+
+@contextmanager
+def pinned(text, excluded=("example/shop#7:2",)):
+    """A folder with a dataset and the pins that describe it."""
+    with tempfile.TemporaryDirectory() as name:
+        folder = Path(name)
+        source = folder / "in.jsonl"
+        source.write_bytes(text.encode())
+        (folder / "pins.json").write_text(json.dumps({
+            "sha256": hashlib.sha256(text.encode()).hexdigest(), "heads": {"example/shop#7": "a" * 40},
+            "excluded": {k: "file not in the pull request head" for k in excluded}}), encoding="utf-8")
+        yield folder, source
 
 
 class Convert(unittest.TestCase):
@@ -52,6 +67,28 @@ class Convert(unittest.TestCase):
             with self.assertRaises(ValueError):
                 convert(text)
 
+    def test_writes_the_pinned_dataset_without_its_text(self):
+        with pinned(line(issue(), issue())) as (folder, source), redirect_stdout(StringIO()):
+            target = folder / "out.json"
+            with mock.patch.dict(CONVERT["main"].__globals__, HERE=folder):
+                self.assertEqual(CONVERT["main"]([str(source), str(target)]), 0)
+            text = target.read_text(encoding="utf-8")
+        self.assertEqual([d["id"] for d in json.loads(text)["defects"]], ["example/shop#7:1"])
+        for private in ("a title", "a description", "price"):
+            self.assertNotIn(private, text)
+
+    def test_refuses_an_oversized_dataset(self):
+        with pinned(line(issue())) as (folder, source), redirect_stderr(StringIO()) as shown, \
+                mock.patch.dict(CONVERT["main"].__globals__, HERE=folder, MAX_BYTES=5):
+            self.assertEqual(CONVERT["main"]([str(source), str(folder / "out.json")]), 2)
+        self.assertIn("larger", shown.getvalue())
+
+    def test_refuses_malformed_issues_and_counts(self):
+        self.assertEqual(convert(line("text"))[1]["skipped"], {"malformed": 1})
+        row = json.loads(line(issue()))
+        with self.assertRaises(ValueError):
+            convert(json.dumps(dict(row, num_of_issues=9)) + "\n\n")
+
     def test_refuses_another_dataset(self):
         with tempfile.TemporaryDirectory() as folder, redirect_stderr(StringIO()) as shown:
             source, target = Path(folder, "in.jsonl"), Path(folder, "out.json")
@@ -73,6 +110,50 @@ class Misfit(unittest.TestCase):
         self.assertIn("not in the pull request", misfit(None, issue()))
         self.assertIn("past the end", misfit(self.SOURCE, issue(end=99)))
         self.assertIn("not at the labelled", misfit(self.SOURCE, issue(start=7, end=7)))
+
+
+class Check(unittest.TestCase):
+    TEXT = line(issue(), issue(path="gone file.py"), issue(path=""))
+
+    def setUp(self):
+        self.urls = []
+
+    def opener(self, url, timeout):
+        self.urls.append(url)
+        if "gone" in url:
+            raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
+        return BytesIO(Misfit.SOURCE.encode())
+
+    def run_check(self, text=TEXT, opener=None, **pins):
+        with pinned(text, **pins) as (folder, source), redirect_stdout(StringIO()) as shown, \
+                mock.patch.dict(CHECK["main"].__globals__, HERE=folder):
+            return CHECK["main"]([str(source)], opener or self.opener), shown.getvalue()
+
+    def test_reads_pinned_commits_and_agrees_with_the_pins(self):
+        status, shown = self.run_check()
+        self.assertEqual((status, shown), (0, "1 labels do not fit, 0 differ from pins.json\n"))
+        base = "https://raw.githubusercontent.com/example/shop/" + "a" * 40
+        self.assertEqual(sorted(self.urls), [base + "/a.py", base + "/gone%20file.py"])
+
+    def test_reports_a_label_the_pins_do_not_name(self):
+        status, shown = self.run_check(excluded=())
+        self.assertEqual(status, 1)
+        self.assertIn("example/shop#7:2: file not in the pull request head, but pins.json says it fits", shown)
+
+    def test_a_failed_or_oversized_download_is_never_a_verdict(self):
+        def broken(url, timeout):
+            raise urllib.error.HTTPError(url, 500, "Error", None, None)
+        with self.assertRaises(urllib.error.HTTPError):
+            self.run_check(opener=broken)
+        with mock.patch.dict(CHECK["main"].__globals__, MAX_FILE=3), self.assertRaises(ValueError):
+            self.run_check()
+
+    def test_refuses_another_dataset(self):
+        with pinned(self.TEXT) as (folder, source), redirect_stderr(StringIO()):
+            source.write_text(line(issue()), encoding="utf-8")
+            with mock.patch.dict(CHECK["main"].__globals__, HERE=folder):
+                self.assertEqual(CHECK["main"]([str(source)], self.opener), 2)
+        self.assertEqual(self.urls, [])
 
 
 class Published(unittest.TestCase):
