@@ -82,6 +82,8 @@ The rules were written after reading the 59 development fixes, so these figures 
 
 `--nearby` changes what the model reads instead. It sends unchanged code of the same file with each hunk: the lines around it and other uses of the names it changes. It has no score yet.
 
+`--questions` sends up to four questions with each hunk and 12 with each request. Rules in `scorer/guardrails.py` write them from the change itself: a search that can find nothing, a loop that may not end, an index from another list, a condition that was changed or dropped, a call that is gone. The model answers them before it reports anything. The rules were written after reading the 42 development causes, so a gain there still needs the third frozen set. It has no score yet.
+
 ## How to read the result
 
 A finding counts when it names the right file near a labelled line. The benchmark does not read the claim. On a synthetic sample the model reported a division by zero three lines below an off-by-one loop. The location matched with a tolerance of three, but the explanation was wrong. Report both tolerances, and read the matched claims before you quote a recall figure. A later version can compare each claim with the `cause` field of the manifest.

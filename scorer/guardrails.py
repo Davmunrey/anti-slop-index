@@ -86,3 +86,81 @@ def context(source, patch, limit=CONTEXT_BYTES):
             near = set(sorted(near)[:len(near) // 2])
         else:
             return ""
+
+
+QUESTIONS = 4  # A long list makes a small model answer none of them well.
+_SEARCH = re.compile(r"\.(?:find|rfind|indexOf|lastIndexOf|search|Index|IndexByte|LastIndex|LastIndexByte)\(")
+_ASSIGNED = re.compile(r"([A-Za-z_$][\w$.]*)\s*(?::[^=]+)?:?=(?!=)")
+_LOOKUP = re.compile(r"([A-Za-z_$][\w$.]*)\.get\(")
+_CAST = re.compile(r"\(\([A-Z][\w<>, ?]*\)\s*\w|=\s*\([A-Z][\w<>, ?]*\)\s*\w|\.\([*\w.]+\)|\.unwrap\(\)|\bas [A-Z]\w+")
+_LOOP = re.compile(r"^\s*(?:while\b|loop\s*\{|for\s*\{|for\s*\(\s*;\s*;|do\s*\{)")
+_INDEX = re.compile(r"([A-Za-z_$][\w$.]*)\[(i|j|k|n|idx|index|pos|offset)\]")
+_CONDITION = re.compile(r"^[\s})]*(?:else\s+)?(?:if|elif|unless|while)\b|&&|\|\||\.filter\(| \? .+ : | if .+ else ")
+_MATCH = re.compile(r"\.(?:includes|contains|startsWith|endsWith|startswith|endswith|test|match|replace|HasPrefix|"
+                    r"HasSuffix|Contains|TrimSuffix|TrimPrefix)\(")
+_CALL = re.compile(r"([A-Za-z_$][\w$]*)\s*\(")
+_STATEMENT = re.compile(r"^\s*(?:await\s+)?([A-Za-z_$][\w$.]*)\(.*\);?\s*$")
+_REMARK = re.compile(r"^\s*(?://|#|\*|/\*|\"\"\"|(?:\w+\.)*(?:log|logger|console|slog)\.)")
+_KEYWORDS = _COMMON | {"if", "for", "elif", "switch", "catch", "match", "and", "or", "not", "in", "range", "len",
+                       "def", "fn", "new", "print", "assert"}
+
+
+def _quote(row):
+    row = " ".join(row.split())
+    return "`" + (row if len(row) <= 100 else row[:97] + "...").replace("`", "'") + "`"
+
+
+def questions(patch, limit=QUESTIONS):
+    """Return questions about what this hunk changes, for the model to answer before it reports anything.
+
+    Each one comes from the text of the change and names the code it asks about. A question is no evidence of a
+    defect. It points a small model at the case that a review most often misses in that kind of change.
+    """
+    before = [row for row in _side(patch, "-") if row.strip() and not _REMARK.match(row)]
+    after = [row for row in _side(patch, "+") if row.strip() and not _REMARK.match(row)]
+    asked = []
+
+    def ask(text):
+        if text not in asked:
+            asked.append(text)
+
+    def conditions(rows):
+        # A condition that opens a bracket at the end of its line goes on in the next ones.
+        return [row if not row.rstrip().endswith("(") else " ".join(rows[n:n + 3])
+                for n, row in enumerate(rows) if _CONDITION.search(row)]
+
+    old, new = conditions(before), conditions(after)
+    if old and new:
+        ask(f"The condition {_quote(old[0])} became {_quote(new[0])}. Which value passes one and not the other, "
+            "and is the new result right for it?")
+    elif old:
+        ask(f"The change drops the condition {_quote(old[0])}. Which value did it handle, and what happens to that "
+            "value now?")
+    for row in after:
+        if _LOOP.match(row):
+            ask(f"Which input makes {_quote(row)} repeat without moving forward, or never stop?")
+        name = _ASSIGNED.search(row)
+        if _SEARCH.search(row):
+            ask(f"What happens after {_quote(row)} when nothing is found?"
+                + (f" Follow {_quote(name[1])} to each use." if name else ""))
+        elif _LOOKUP.search(row) or _CAST.search(row):
+            ask(f"What happens at {_quote(row)} when the value is missing or of another type?")
+        index = _INDEX.search(row)
+        if index:
+            ask(f"Can {_quote(index[2])} pass the end of {_quote(index[1])}, for example when it is shorter than the "
+                "list the loop walks?")
+        if _MATCH.search(row):
+            ask(f"Which text that the author did not mean also matches at {_quote(row)}?")
+    called = set(_CALL.findall("\n".join(after)))
+    gone = [n for n in dict.fromkeys(_CALL.findall("\n".join(before))) if n not in called and n not in _KEYWORDS]
+    if gone:
+        ask(f"The change no longer calls {', '.join(_quote(n) for n in gone[:3])}. What did that do for a case that "
+            "the new code leaves out?")
+    if not old and new:
+        ask(f"Which case does {_quote(new[0])} send the wrong way: empty, missing, zero, or already handled?")
+    calls = [row for row in after if _CALL.search(row) and _CALL.search(row)[1] not in _KEYWORDS]
+    alone = [row for row in calls if _STATEMENT.match(row)]
+    if alone or (calls and not asked):
+        ask(f"{_quote((alone or calls)[0])} now runs at this point. What must have happened before it, and what if "
+            "that has not happened yet or it runs twice?")
+    return asked[:limit]

@@ -36,6 +36,37 @@ class Reasons(unittest.TestCase):
         self.assertEqual([r["n"] for r in guardrails.one_per_hunk(rows, lambda r: r["hunk"])], [2, 3])
 
 
+def hunk(*rows):
+    return "@@ -1,9 +1,9 @@\n" + "\n".join(rows) + "\n"
+
+
+class Questions(unittest.TestCase):
+    def test_each_kind_of_change_and_a_near_miss(self):
+        cases = [
+            (hunk("+pos = text.find(';', pos) + 1"), "when nothing is found? Follow `pos`"),
+            (hunk("+while (node.parent) {"), "never stop"),
+            (hunk("+  use(weights[i])"), "Can `i` pass the end of `weights`"),
+            (hunk("-if a in b:", "+if any(x in a for x in b):"), "Which value passes one and not the other"),
+            (hunk('-  x === "" ? "<>" : url(x),', "+  url(x),"), "The change drops the condition"),
+            (hunk("-  release(x)", "+  y = 1"), "no longer calls `release`"),
+            (hunk("+  const keys = capture(context)"), "now runs at this point"),
+            (hunk("+  Group group = (Group) groups.lookup(id);"), "missing or of another type"),
+            (hunk('+  if (name.endsWith("_total")) return;'), "also matches"),
+        ]
+        for patch, expected in cases:
+            with self.subTest(expected=expected):
+                self.assertIn(expected, " ".join(guardrails.questions(patch)))
+        for quiet in (hunk("+# if a while loop calls find() here"), hunk("-a = 1", "+a = 2"), hunk('+log.debug("gone")')):
+            with self.subTest(quiet=quiet):
+                self.assertEqual(guardrails.questions(quiet), [])
+
+    def test_the_limit_and_no_repeats(self):
+        rows = [f"+a{n} = text.find('{n}')" for n in range(9)]
+        self.assertEqual(len(guardrails.questions(hunk(*rows))), guardrails.QUESTIONS)
+        self.assertEqual(len(guardrails.questions(hunk(*rows), 1)), 1)
+        self.assertEqual(len(guardrails.questions(hunk(rows[0], rows[0]))), 1)
+
+
 class Context(unittest.TestCase):
     def test_nearby_lines_and_other_uses_without_the_hunk(self):
         source = "\n".join(["import x", "def total(items):", "    return cost(items)", "    # end"]

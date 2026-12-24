@@ -305,8 +305,8 @@ EFFECTS = CONSEQUENCE.replace(
 PROMPTS = {"precise": advise._FINDINGS, "recall": RECALL, "consequence": CONSEQUENCE, "effects": EFFECTS}
 
 
-def _without_effects(text):
-    """Drop the notes that the effects prompt asks for, so the product parser checks the findings as usual."""
+def _without_notes(text, name):
+    """Drop the notes that the model writes before its findings, so the product parser checks the findings as usual."""
     body = text.strip()
     if body.startswith("```json\n") and body.endswith("\n```"):
         body = body[8:-4]
@@ -315,7 +315,7 @@ def _without_effects(text):
                           parse_constant=ai_transport.invalid_number)
     except (ValueError, RecursionError):
         return text  # The product parser rejects it and the run counts it.
-    if isinstance(data, dict) and set(data) == {"effects", "findings"}:
+    if isinstance(data, dict) and set(data) == {name, "findings"}:
         return json.dumps({"findings": data["findings"]})
     return text
 
@@ -339,6 +339,21 @@ NEARBY = (" Some items have nearby, which is unchanged code of the same file wit
           "expects. Never report a defect in nearby, and never quote it as evidence.")
 
 
+ASKED = 12  # Questions in one request, so the answers leave room for the findings.
+ANSWERS = (" Some items have questions about what the hunk changes. Before the findings, answer each one in answers "
+           "from the code you see, in one plain sentence up to 200 characters that names the input and the result. "
+           "Then report a finding for each answer that shows a wrong result. A question is not evidence: most have "
+           "a harmless answer. Return only a JSON object of this shape:\n"
+           '{"answers":[{"id":1,"answer":"..."}],\n"findings":[...]} with findings in the shape given above.')
+
+
+def with_questions(items):
+    """Add questions about the change in each hunk, written by rules and not by a model."""
+    limit = max(1, ASKED // len(items))
+    asked = [guardrails.questions(item["patch"], limit) for item in items]
+    return [dict(item, questions=q) if q else item for item, q in zip(items, asked)]
+
+
 def with_context(folder, row, items):
     """Add unchanged code of the same file to each hunk, chosen without a model."""
     text = read(folder, row, defect_side(row)).decode("utf-8", errors="replace")
@@ -353,6 +368,11 @@ def model(folder, out, args, request=ai_transport.request):
     nearby = getattr(args, "nearby", False) and args.mode == "diff"
     if nearby:
         system += NEARBY
+    asking = getattr(args, "questions", False) and args.mode == "diff"
+    if asking and prompt == "effects":
+        raise ValueError("Use questions with another prompt. Both ask for notes before the findings.")
+    if asking:
+        system += ANSWERS
     samples = getattr(args, "samples", 1)
     vote = getattr(args, "vote", 1)
     temperature = getattr(args, "temperature", None)
@@ -366,6 +386,8 @@ def model(folder, out, args, request=ai_transport.request):
         for first, items in requests(folder, row, args.mode, getattr(args, "context", CONTEXT),
                                      getattr(args, "batch", BATCH)):
             sent = with_context(folder, row, items) if nearby else items
+            if asking:
+                sent = with_questions(sent)
             data = ai_providers.payload(route, args.model, system, advise._json({"items": sent}), args.max_tokens)
             if args.json_mode:
                 data["response_format"] = {"type": "json_object"}
@@ -385,7 +407,9 @@ def model(folder, out, args, request=ai_transport.request):
                     stats["request_errors"] += 1
                     continue
                 if prompt == "effects":
-                    answer = _without_effects(answer)
+                    answer = _without_notes(answer, "effects")
+                elif asking:
+                    answer = _without_notes(answer, "answers")
                 try:
                     found, dropped = advise._findings(answer, items, "", row["case"])
                 except ValueError:
@@ -430,6 +454,8 @@ def model(folder, out, args, request=ai_transport.request):
         setup.append("changed lines only")
     if nearby:
         setup.append("nearby code")
+    if asking:
+        setup.append("questions")
     tool = f"{args.model} via {args.provider} on {where}" + ("" if setup == ["precise"] else f" ({', '.join(setup)})")
     Path(out).write_text(json.dumps({"tool": tool, "findings": findings,
                                      "stats": stats}, indent=1))
@@ -713,6 +739,8 @@ def main(argv=None):
                          help="Hunks per request. 16 groups hunks as the free model review does, at any context.")
     command.add_argument("--changed-only", action="store_true",
                          help="Keep findings on lines the pull request changes, as the free model review does.")
+    command.add_argument("--questions", action="store_true",
+                         help="ask about what each hunk changes, with questions written by rules")
     command.add_argument("--nearby", action="store_true",
                          help="Send unchanged code of the same file with each hunk of a pull request.")
     command = commands.add_parser("judge", help="Label location matches whose claim names another cause.")

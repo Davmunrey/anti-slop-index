@@ -491,6 +491,34 @@ class Files(unittest.TestCase):
         self.assertIn("nearby, which is unchanged code", bodies[0]["messages"][0]["content"])
         self.assertIn("nearby code", json.loads((self.folder / "n.json").read_text())["tool"])
 
+    def test_questions_go_with_each_hunk_and_their_answers_are_dropped(self):
+        place(self.folder, self.row)
+        bodies = []
+
+        def request(url, body, key, protocol, on_usage):
+            bodies.append(json.loads(body))
+            return json.dumps({"answers": [{"id": 1, "answer": "It reads past the end."}], "findings": [
+                {"id": 1, "line": 2, "severity": "bug", "evidence": "return items[items.length]",
+                 "claim": "Reads past the end.", "test": "last([1]) is 1."}]})
+
+        args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "m", "shard": "1/1", "prompt": "recall",
+                                 "max_tokens": 4096, "json_mode": True, "no_think": True, "mode": "diff",
+                                 "context": 3, "batch": 16, "questions": True})
+        asked = mock.patch.object(RUN["guardrails"], "questions", return_value=["What if it is empty?"])
+        with redirect_stderr(io.StringIO()), asked, \
+                mock.patch.dict(RUN["rows"].__globals__, {"rows": lambda: [self.row]}):
+            RUN["model"](self.folder, self.folder / "q.json", args, request=request)
+            args.prompt = "effects"
+            with self.assertRaisesRegex(ValueError, "another prompt"):
+                RUN["model"](self.folder, self.folder / "q.json", args, request=request)
+        item = json.loads(bodies[0]["messages"][1]["content"])["items"][0]
+        self.assertEqual(item["questions"], ["What if it is empty?"])
+        self.assertIn("answer each one in answers", bodies[0]["messages"][0]["content"])
+        data = json.loads((self.folder / "q.json").read_text())
+        self.assertEqual([f["line"] for f in data["findings"]], [2])
+        self.assertEqual(data["stats"]["invalid_answers"], 0)
+        self.assertIn("questions", data["tool"])
+
     def test_blind_sheet_and_paired_comparison(self):
         truth = [{"id": f"d{n}", "case": f"c{n}", "file": "a.js", "lines": [10]} for n in range(7)]
         (self.folder / "truth.json").write_text(json.dumps({"defects": truth}))

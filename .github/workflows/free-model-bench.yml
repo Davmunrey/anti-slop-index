@@ -55,6 +55,11 @@ on:
         required: true
         default: false
         type: boolean
+      questions:
+        description: Ask the model about what each hunk changes, with questions written by rules
+        required: true
+        default: false
+        type: boolean
       check_run:
         description: ID of an earlier run of this workflow on the same set. Checks its findings instead of reviewing again
         required: false
@@ -212,10 +217,12 @@ jobs:
           SET: ${{ inputs.set }}
           PRODUCT: ${{ inputs.product }}
           NEARBY: ${{ inputs.nearby }}
+          QUESTIONS: ${{ inputs.questions }}
         run: |
           set -euo pipefail
           extra=()
           if [ "$NEARBY" = true ]; then extra+=(--nearby); fi
+          if [ "$QUESTIONS" = true ]; then extra+=(--questions); fi
           if [ -n "$TEMPERATURE" ]; then extra+=(--temperature "$TEMPERATURE"); fi
           # Match scorer/pr_model.py: GitHub patches carry 3 lines of context. With --batch 16 the runner keeps
           # at most 16 hunks and 32 KiB and sends them in requests of up to 12 KiB, as the review does.
