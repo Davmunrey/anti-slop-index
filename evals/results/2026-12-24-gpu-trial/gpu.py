@@ -208,7 +208,7 @@ def trial(args, ledger):
     began = time.time()
     signal.signal(signal.SIGALRM, _late)
     signal.alarm(BUILD)
-    with modal.enable_output(show_progress=False), app.run():  # Builds the image first. A later run of the same model finds it ready.
+    with modal.enable_output(), app.run():  # Builds the image first. A later run of the same model finds it ready.
         signal.alarm(0)
         summary["build"] = round(time.time() - began)
         ledger.settle(building, summary["build"] * budget.rate())

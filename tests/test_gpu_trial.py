@@ -43,6 +43,10 @@ class Budget(unittest.TestCase):
             BUDGET["Ledger"]({}, now=lambda: BUDGET["END"]).book(0.01)
         BUDGET["Ledger"]({}, now=lambda: approved).book(0.01)
 
+    def test_the_client_output_call_takes_no_arguments(self):
+        # CI has no Modal client. In the pinned version an argument here stops the run after money is booked.
+        self.assertIn("modal.enable_output()", (STUDY / "gpu.py").read_text(encoding="utf-8"))
+
     def test_the_limit_stays_under_the_approved_amount(self):
         self.assertLess(BUDGET["LIMIT"], 20)
         # The dearest call the script can book must fit, or the largest model could never run.
