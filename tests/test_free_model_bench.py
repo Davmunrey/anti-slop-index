@@ -92,11 +92,13 @@ class Inputs(unittest.TestCase):
         for name in module["SETS"]:
             module["SET"] = name
             rows[name] = module["rows"]()
-        cases = rows.pop("introduced-dev")
-        self.assertEqual(len({(r["case"], r["path"]) for r in cases}), 42)
-        self.assertEqual({r["kind"] for r in cases}, {"introduce"})
-        others = {r["repo"].lower() for found in rows.values() for r in found}
-        self.assertFalse(others & {r["repo"].lower() for r in cases})
+        for name, count in (("introduced-dev", 42), ("introduced-more-1", 72)):
+            with self.subTest(set=name):
+                cases = rows[name]
+                self.assertEqual(len({(r["case"], r["path"]) for r in cases}), count)
+                self.assertEqual({r["kind"] for r in cases}, {"introduce"})
+                others = {r["repo"].lower() for other, found in rows.items() if other != name for r in found}
+                self.assertFalse(others & {r["repo"].lower() for r in cases})
 
     def test_introduced_set_must_be_frozen_before_it_runs(self):
         module = RUN["rows"].__globals__

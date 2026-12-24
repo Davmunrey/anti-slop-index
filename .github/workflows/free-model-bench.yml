@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       set:
-        description: Tune on dev or introduced-dev. Score each setup once on holdout or introduced, which are frozen
+        description: Tune on dev, introduced-dev or an introduced-more set. Score each setup once on holdout or introduced, which are frozen
         required: true
         default: dev
         type: choice
-        options: [dev, introduced-dev, holdout, introduced]
+        options: [dev, introduced-dev, introduced-more-1, holdout, introduced]
       model:
         description: Ollama model tag, for example qwen3:8b
         required: true

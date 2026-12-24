@@ -15,7 +15,7 @@ kept only when their Git blob ID matches the frozen manifest.
 
 Put --set before a command to leave the 59 development fixes. The choices holdout and introduced are frozen:
 score each setup on them once. In introduced and introduced-dev, the pull request is the commit that brought
-the defect in, and introduced-dev is for tuning.
+the defect in, and introduced-dev and the introduced-more sets are for tuning.
 
 Upstream code is data. Nothing here runs it.
 """
@@ -51,7 +51,14 @@ INTRODUCED_MANIFESTS = {"introduced.json": "568c1ee415e05b1a518830e3e6aa916cb4c9
 # More introducing commits, from other projects, to read and tune on. A score here is never a claim about new code.
 INTRODUCED_DEV = ROOT / "evals/results/2026-12-24-introduced-dev"
 INTRODUCED_DEV_MANIFESTS = {"introduced-dev.json": "2260203fa798a193a1232e02b79471dd91f74bbf214046c6fdeb551a6e1d80d6"}
-SETS = ("dev", "introduced-dev", "holdout", "introduced")
+# Each later batch of development cases is its own set. Nobody had read these causes when the questions and
+# guardrails were written, so the first run on a batch also shows whether they hold on new code.
+INTRODUCED_MORE = ROOT / "evals/results/2026-12-24-introduced-more"
+INTRODUCED_MORE_MANIFESTS = {
+    "introduced-more-1": {"dev-1.json": "30ff05ad49067e3dfe3092b8c25411e597eb45fdbec1a22746d16382c128974b"},
+}
+TUNING = ("dev", "introduced-dev", *INTRODUCED_MORE_MANIFESTS)
+SETS = (*TUNING, "holdout", "introduced")
 SET = "dev"  # Chosen with --set before the command.
 MAX_FILE = 2 * 1024 * 1024
 CHUNK_BYTES = 20 * 1024
@@ -76,6 +83,8 @@ def sources():
         return INTRODUCED, INTRODUCED_MANIFESTS
     if SET == "introduced-dev":
         return INTRODUCED_DEV, INTRODUCED_DEV_MANIFESTS
+    if SET in INTRODUCED_MORE_MANIFESTS:
+        return INTRODUCED_MORE, INTRODUCED_MORE_MANIFESTS[SET]
     return STUDY, MANIFESTS
 
 
@@ -629,7 +638,7 @@ def _near(defects, findings, tolerance):
 
 def show(path):
     """Print a run as JSON lines, for a reader who can open the job log but cannot download artifacts."""
-    if SET not in ("dev", "introduced-dev"):
+    if SET not in TUNING:
         raise ValueError("Findings on a frozen set stay out of the log.")
     data = json.loads(Path(path).read_text())
     known = {row["case"] for row in rows()}
