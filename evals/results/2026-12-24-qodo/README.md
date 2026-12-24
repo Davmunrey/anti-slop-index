@@ -62,7 +62,8 @@ These rules were fixed before the run:
 
 - Score each setup once, on `truth-bugs.json`, with the default tolerance of three lines. Each finding scores its first line only.
 - Report two figures: every finding, and the findings the comment shows open.
-- Give two rates: a finding within three lines of the defect, and a finding there that names the right cause. The second needs someone to read each match next to Qodo's description. Quote it as the score.
-- A request that fails counts as no findings. A pull request where no request gave a usable answer has no result, and its job fails. "Re-run failed jobs" repeats only those jobs, at most twice, and that is still the same score. After the third attempt it counts as no findings, and the report names it. A run with a missing pull request has no score.
+- Give two rates: a finding within three lines of the defect, and a finding there that names the right cause. For the second, someone reads every finding within three lines of a defect next to Qodo's description, not only the one the bench matched. Quote the second as the score.
+- A request that fails counts as no findings. A pull request where no request gave a usable answer fails its job. "Re-run failed jobs" may ask the model again for those pull requests at most twice. After that they count as no findings, and the report names them.
+- A job that failed before it asked the model may run again freely. A missing pull request means there is no score. "Re-run all jobs" is refused, because it would sample every pull request again.
 - Report how many of the 273 defects are on a changed line that the model was sent, and how many are within three lines of one. The review reads at most 16 hunks and 32 KiB, so it can hardly find the others.
 - Publish the findings without the code they quote.

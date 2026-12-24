@@ -56,7 +56,7 @@ def reader(repo, token, opener=urllib.request.urlopen, sleep=time.sleep):
                     data = reply.read(MAX_REPLY + 1)
                 break
             except (OSError, http.client.HTTPException) as error:
-                lasting = isinstance(error, urllib.error.HTTPError) and error.code < 500 and error.code != 429
+                lasting = isinstance(error, urllib.error.HTTPError) and error.code < 500 and error.code not in (403, 429)
                 if lasting or attempt == ATTEMPTS:
                     raise
                 sleep(10 * attempt)
@@ -79,12 +79,8 @@ def ready(open_reader):
     return len(rows)
 
 
-def review(row, get, model, request=None, last=False, **limits):
-    """Review one pull request as the workflow does, and refuse a head other than the pinned one.
-
-    A review with no usable answer at all is a failed job, to run again. On the last attempt it is
-    recorded with no findings instead.
-    """
+def review(row, get, model, request=None, **limits):
+    """Review one pull request as the workflow does, and refuse a head other than the pinned one."""
     files = []
 
     def record(path):
@@ -97,8 +93,6 @@ def review(row, get, model, request=None, last=False, **limits):
 
     report = pr_model.scan(record, row["number"], "ollama", model, request=request, samples=SAMPLES,
                            prompt="recall", temperature=TEMPERATURE, **limits)
-    if report["error"] and not last:
-        raise ValueError(f'{row["case"]} has no result: {report["error"]} Run the job again.')
     # The comment opens at most SHOWN confident findings and folds the rest. Record which are open.
     shown = 0
     for finding in report["findings"]:
@@ -114,7 +108,7 @@ def review(row, get, model, request=None, last=False, **limits):
 
 
 def merge(paths):
-    """Join the reviews in the order of pins.json and refuse a missing or repeated one."""
+    """Join the reviews in the order of pins.json. Refuse a missing or repeated one, or a mix of setups."""
     found = {}
     for path in paths:
         report = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -125,6 +119,10 @@ def merge(paths):
     missing = [name for name in names if name not in found]
     if missing or len(found) != len(names):
         raise ValueError(f"Incomplete run. Missing: {', '.join(missing) or 'unknown cases'}")
+    setups = {json.dumps([report["model"], {k: v for k, v in report["run"].items() if k != "GITHUB_RUN_ATTEMPT"}],
+                         sort_keys=True) for report in found.values()}
+    if len(setups) != 1:
+        raise ValueError(f"The reviews come from different setups: {'; '.join(sorted(setups))}")
     return [found[name] for name in names]
 
 
@@ -144,7 +142,9 @@ def summary(reports, defects):
     def reached(slack):
         return sum(any(n + k in sent.get((d["case"], d["file"]), ()) for n in d["lines"]
                        for k in range(-slack, slack + 1)) for d in defects)
-    return {"pull_requests": len(reports), "defects": len(defects), "defects_on_sent_lines": reached(0),
+    return {"model": reports[0]["model"], "run": {k: v for k, v in reports[0]["run"].items() if k != "GITHUB_RUN_ATTEMPT"},
+            "reviewed_again": [r["case"] for r in reports if r["run"]["GITHUB_RUN_ATTEMPT"] not in ("", "1")],
+            "pull_requests": len(reports), "defects": len(defects), "defects_on_sent_lines": reached(0),
             "defects_within_three_lines": reached(3), "hunks_sent": sum(r["items"] - r["late"] for r in reports), "hunks_left_out": sum(r["omitted"] for r in reports),
             "hunks_without_an_answer": sum(r["unanswered"] for r in reports),
             "file_list_cut_at_100": [r["case"] for r in reports if r["truncated"]],
@@ -160,7 +160,6 @@ def main(argv=None, get=None, request=None):
     one.add_argument("number", type=int, help="position in pins.json, from 1")
     one.add_argument("output")
     one.add_argument("--model", default="qwen3:14b")
-    one.add_argument("--last", action="store_true", help="record a review with no usable answer as no findings")
     join = commands.add_parser("merge")
     join.add_argument("output")
     join.add_argument("inputs", nargs="+")
@@ -181,10 +180,10 @@ def main(argv=None, get=None, request=None):
         # As in the product, the budget counts from the start of the job, before the model download.
         deadline = int(os.environ.get("MODEL_DEADLINE") or 0)
         budget = min(pr_model.BUDGET_SECONDS, max(0, deadline - time.time())) if deadline else pr_model.BUDGET_SECONDS
-        result = review(row, get or reader(row["repo"], token), args.model, request, args.last, budget=budget)
+        result = review(row, get or reader(row["repo"], token), args.model, request, budget=budget)
         result["run"] = {name: os.environ.get(name, "") for name in
                          ("GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "OLLAMA_VERSION", "MODEL_DIGEST")}
-        print(f'{result["case"]}: {len(result["findings"])} findings, {result["items"]} hunks sent, '
+        print(f'{result["case"]}: {len(result["findings"])} findings, {result["items"] - result["late"]} hunks sent, '
               f'{result["omitted"]} left out, {result["failed"]} of {result["requests"]} requests failed')
     elif args.command == "merge":
         result = merge(args.inputs)
@@ -193,6 +192,10 @@ def main(argv=None, get=None, request=None):
     else:
         result = findings(json.loads(Path(args.input).read_text(encoding="utf-8")), args.open)
     Path(args.output).write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+    if args.command == "review" and result["error"]:
+        # Recorded, so it can count as no findings, but a failed job, so it can be run again.
+        print(f'{result["case"]} has no usable answer: {result["error"]}', file=sys.stderr)
+        return 3
     return 0
 
 

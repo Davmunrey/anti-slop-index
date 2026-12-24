@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Check the review of Qodo's pull requests without a network or a model."""
+import http.client
 import json
+import os
 import runpy
 import tempfile
 import unittest
@@ -10,6 +12,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from io import BytesIO, StringIO
 from pathlib import Path
 from unittest import mock
+
+from test_workflows import job, workflow
 
 from scorer import review_bench
 
@@ -61,11 +65,46 @@ class Review(unittest.TestCase):
         self.assertEqual(RUN["ready"](lambda repo: lambda path: {
             "head": {"sha": heads[repo, int(path.split("/")[1])]}}), 100)
 
-    def test_no_usable_answer_is_a_failed_job_until_the_last_attempt(self):
-        with self.assertRaisesRegex(ValueError, "no result"):
-            RUN["review"](self.row, github(self.row), "qwen3:14b", request=failure)
-        report = RUN["review"](self.row, github(self.row), "qwen3:14b", request=failure, last=True)
-        self.assertEqual((report["findings"], bool(report["error"])), ([], True))
+    def test_the_model_is_asked_as_the_product_asks_it(self):
+        product = (ROOT / ".github/workflows/model-review.yml").read_text(encoding="utf-8")
+        bench = (ROOT / ".github/workflows/qodo-bench.yml").read_text(encoding="utf-8")
+        sent = []
+        RUN["review"](self.row, github(self.row), "qwen3:14b", request=lambda url, data, *a: sent.append(
+            json.loads(data)) or answer())
+        self.assertEqual(len(sent), 3)
+        for setting in ("MODEL_PROMPT: recall", "MODEL_SAMPLES: '3'", "MODEL_TEMPERATURE: '0.7'"):
+            self.assertIn(setting, product)
+        self.assertEqual({call["temperature"] for call in sent}, {0.7})
+        self.assertTrue(all(RUN["advise"]._FINDINGS_RECALL in json.dumps(call, ensure_ascii=False)
+                            or json.dumps(RUN["advise"]._FINDINGS_RECALL)[1:-1] in json.dumps(call) for call in sent))
+        for shared in ("OLLAMA_CONTEXT_LENGTH=16384", "+ 70 * 60 ))", "OLLAMA_VERSION: v", "OLLAMA_SHA256: "):
+            lines = [[row.strip().removeprefix("run: ") for row in text.splitlines() if shared in row]
+                     for text in (product, bench)]
+            self.assertEqual(len(lines[0]), 1)
+            self.assertEqual(*lines)
+
+    def test_the_workflow_can_repeat_one_review_but_not_all(self):
+        bench = workflow("qodo-bench")
+        self.assertIn('test "$ATTEMPT" = 1', job(bench, "ready"))
+        self.assertIn("needs: ready", job(bench, "review"))
+        self.assertIn("fail-fast: false", job(bench, "review"))
+        self.assertIn("if: ${{ !cancelled() }}", job(bench, "review"))
+        self.assertIn("overwrite: true", job(bench, "review"))
+        self.assertNotIn("run_attempt", job(bench, "review"))
+
+    def test_only_five_confident_findings_are_open(self):
+        lines = [f"value_{n} = compute({n})" for n in range(1, 13)]
+        patch = "@@ -0,0 +1,12 @@\n" + "".join(f"+{row}\n" for row in lines)
+        files = [{"filename": f"{name}.py", "status": "added", "patch": patch} for name in ("a", "b")]
+
+        def many(_url, data, *_args):
+            items = json.loads(json.loads(data)["messages"][-1]["content"])["items"]
+            return json.dumps({"findings": [
+                {"id": item["id"], "line": n, "severity": "bug", "evidence": lines[n - 1], "claim": "Wrong.",
+                 "test": "Call it."} for item in items for n in (1, 5, 9)]})
+        report = RUN["review"](self.row, github(self.row, files=files), "qwen3:14b", request=many)
+        self.assertEqual([f["open"] for f in report["findings"]], [True] * 5 + [False])
+        self.assertEqual([len(RUN["findings"]([report], flag)["findings"]) for flag in (False, True)], [6, 5])
 
     def test_hunks_left_out_by_the_time_budget_are_not_counted_as_sent(self):
         large = [{"filename": name, "status": "modified", "patch": PATCH + " " + "x" * 9000 + "\n"}
@@ -75,6 +114,7 @@ class Review(unittest.TestCase):
             report = RUN["review"](self.row, github(self.row, files=large), "qwen3:14b", request=answer,
                                    budget=1000, clock=lambda: next(ticks))
         self.assertEqual((report["items"], report["late"], list(report["sent"])), (3, 1, ["a.py", "b.py"]))
+        report["run"] = {"GITHUB_RUN_ATTEMPT": "1"}
         self.assertEqual(RUN["summary"]([report], [])["hunks_sent"], 2)
 
     def test_an_invalid_pin_is_refused(self):
@@ -85,7 +125,10 @@ class Review(unittest.TestCase):
 
     def test_the_summary_tells_a_miss_from_a_line_never_sent(self):
         good = RUN["review"](self.row, github(self.row), "qwen3:14b", request=answer)
-        bad = RUN["review"](self.row, github(self.row), "qwen3:14b", request=failure, last=True)
+        bad = RUN["review"](self.row, github(self.row), "qwen3:14b", request=failure)
+        for report in (good, bad):
+            report["run"] = {"GITHUB_RUN_ATTEMPT": "1"}
+        bad["run"] = {"GITHUB_RUN_ATTEMPT": "2"}
         case = self.row["case"]
         counts = RUN["summary"]([good], [{"case": case, "file": "a.py", "lines": [2, 3]},
                                          {"case": case, "file": "a.py", "lines": [5]},
@@ -94,7 +137,7 @@ class Review(unittest.TestCase):
         self.assertEqual((counts["defects"], counts["defects_on_sent_lines"], counts["defects_within_three_lines"],
                           counts["without_an_answer"]), (4, 1, 2, []))
         self.assertEqual(RUN["summary"]([bad], [])["without_an_answer"], [case])
-        self.assertEqual(bad["findings"], [])
+        self.assertEqual((bad["findings"], RUN["summary"]([good, bad], [])["reviewed_again"]), ([], [case]))
 
     def test_reads_only_the_named_repository_with_a_size_limit(self):
         calls = []
@@ -120,10 +163,17 @@ class Review(unittest.TestCase):
                     raise urllib.error.HTTPError(call.full_url, code, "No", None, None)
                 return BytesIO(b"{}")
             return calls, opener
-        for code, times, expected in ((502, 2, 3), (429, 1, 2)):
+        for code, times, expected in ((502, 2, 3), (429, 1, 2), (403, 1, 2)):
             calls, opener = failing(code, times)
             self.assertEqual(RUN["reader"]("a/b", "", opener, lambda seconds: None)("pulls/1"), {})
             self.assertEqual(len(calls), expected)
+        cut = iter([http.client.IncompleteRead(b""), TimeoutError()])
+
+        def lost(call, timeout):
+            for error in cut:
+                raise error
+            return BytesIO(b"{}")
+        self.assertEqual(RUN["reader"]("a/b", "", lost, lambda seconds: None)("pulls/1"), {})
         for code, expected in ((404, 1), (503, 3)):
             calls, opener = failing(code, 9)
             with self.assertRaises(urllib.error.HTTPError):
@@ -132,10 +182,27 @@ class Review(unittest.TestCase):
 
 
 class Commands(unittest.TestCase):
-    def run_main(self, *args, **kwargs):
-        with redirect_stdout(StringIO()) as shown:
-            self.assertEqual(RUN["main"]([str(a) for a in args], **kwargs), 0)
+    def run_main(self, *args, status=0, **kwargs):
+        with redirect_stdout(StringIO()) as shown, redirect_stderr(StringIO()):
+            self.assertEqual(RUN["main"]([str(a) for a in args], **kwargs), status)
         return shown.getvalue()
+
+    def test_the_budget_counts_from_the_start_of_the_job(self):
+        row, budgets = RUN["cases"]()[0], []
+        clock = mock.Mock(time=lambda: 1000.0)
+
+        def spy(*args, **limits):
+            budgets.append(limits["budget"])
+            return RUN["review"](*args, **limits)
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(
+                RUN["main"].__globals__, review=spy, time=clock):
+            for deadline in ("", "1600", "900", "999999"):
+                late = deadline == "900"
+                with mock.patch.dict(os.environ, MODEL_DEADLINE=deadline):
+                    shown = self.run_main("review", 1, Path(folder, "out.json"), get=github(row), request=answer,
+                                          status=3 if late else 0)
+                self.assertIn("0 hunks sent" if late else "1 hunks sent", shown)
+        self.assertEqual(budgets, [4200, 600, 0, 4200])
 
     def test_from_reviews_to_a_score_without_the_quoted_code(self):
         rows = RUN["cases"]()
@@ -143,7 +210,7 @@ class Commands(unittest.TestCase):
             folder, paths = Path(name), []
             for number, row in enumerate(rows, 1):
                 paths.append(folder / f"review-{number}.json")
-                self.run_main("review", number, paths[-1], "--last", get=github(row),
+                self.run_main("review", number, paths[-1], get=github(row), status=0 if number == 1 else 3,
                               request=answer if number == 1 else failure)
             whole = folder / "all.json"
             self.assertEqual(json.loads(self.run_main("merge", whole, *reversed(paths)))["pull_requests"], 100)
@@ -153,6 +220,10 @@ class Commands(unittest.TestCase):
                 text = (folder / "out.json").read_text(encoding="utf-8")
                 self.assertNotIn("return sum", text)
                 self.assertEqual(len(review_bench.load_findings(json.loads(text))[1]), 1)
+            other = dict(json.loads(paths[5].read_text(encoding="utf-8")), model="another:1b")
+            (folder / "other.json").write_text(json.dumps(other), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "different setups"):
+                RUN["merge"]([*paths[:5], folder / "other.json", *paths[6:]])
             with self.assertRaisesRegex(ValueError, "Incomplete"):
                 RUN["merge"](paths[1:])
             with self.assertRaisesRegex(ValueError, "twice"):
