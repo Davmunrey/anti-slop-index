@@ -62,8 +62,10 @@ These rules were fixed before the run:
 
 - Score each setup once, on `truth-bugs.json`, with the default tolerance of three lines. Each finding scores its first line only.
 - Report two figures: every finding, and the findings the comment shows open.
-- Give two rates: a finding within three lines of the defect, and a finding there that names the right cause. For the second, someone reads every finding within three lines of a defect next to Qodo's description, not only the one the bench matched. Quote the second as the score.
-- A request that fails counts as no findings. A pull request where no request gave a usable answer fails its job. "Re-run failed jobs" may ask the model again for those pull requests at most twice. After that they count as no findings, and the report names them.
-- A job that failed before it asked the model may run again freely. A missing pull request means there is no score. "Re-run all jobs" is refused, because it would sample every pull request again.
+- Give two rates: a finding within three lines of the defect, and a finding there that names the right cause. Quote the second as the score.
+- For the second rate, someone reads every finding within three lines of a defect next to Qodo's description, not only the one the bench matched. They write down which defect each finding names. A defect counts only when a finding names that defect, so two findings about one defect never count as two.
+- The model answers once for each pull request. A request that fails, or a pull request with no usable answer, counts as no findings, and the report names those pull requests.
+- "Re-run failed jobs" is only for a review that stored no result, such as a lost runner or a failed download. There is no score until all 100 results exist, so nobody can choose a rerun after seeing one. The report lists each result from a later attempt. Never rerun a single review that has a result. "Re-run all jobs" is refused.
+- If more than 10 pull requests have no usable answer, the setup failed. The report refuses to score it, and a new run needs a fix first.
 - Report how many of the 273 defects are on a changed line that the model was sent, and how many are within three lines of one. The review reads at most 16 hunks and 32 KiB, so it can hardly find the others.
-- Publish the findings without the code they quote.
+- Store the findings without the code they quote. The model's own explanation stays, and it can name parts of that code.

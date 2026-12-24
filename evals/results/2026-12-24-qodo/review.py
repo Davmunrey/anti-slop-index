@@ -30,6 +30,7 @@ from scorer import advise, pr_model
 MAX_REPLY = 32 * 1024 * 1024
 SAMPLES = 3
 TEMPERATURE = 0.7
+MOST_SILENT = 10  # With more pull requests than this without an answer, the setup failed. That is not a score.
 ATTEMPTS = 3  # For a GitHub read. A lost connection must not cost an hour of model time.
 
 
@@ -108,7 +109,7 @@ def review(row, get, model, request=None, **limits):
 
 
 def merge(paths):
-    """Join the reviews in the order of pins.json. Refuse a missing or repeated one, or a mix of setups."""
+    """Join the reviews in the order of pins.json. Refuse a partial run, a mix of setups and a broken setup."""
     found = {}
     for path in paths:
         report = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -123,6 +124,9 @@ def merge(paths):
                          sort_keys=True) for report in found.values()}
     if len(setups) != 1:
         raise ValueError(f"The reviews come from different setups: {'; '.join(sorted(setups))}")
+    silent = [name for name in names if found[name]["error"]]
+    if len(silent) > MOST_SILENT:
+        raise ValueError(f"The setup failed: {len(silent)} pull requests have no usable answer.")
     return [found[name] for name in names]
 
 
@@ -143,7 +147,8 @@ def summary(reports, defects):
         return sum(any(n + k in sent.get((d["case"], d["file"]), ()) for n in d["lines"]
                        for k in range(-slack, slack + 1)) for d in defects)
     return {"model": reports[0]["model"], "run": {k: v for k, v in reports[0]["run"].items() if k != "GITHUB_RUN_ATTEMPT"},
-            "reviewed_again": [r["case"] for r in reports if r["run"]["GITHUB_RUN_ATTEMPT"] not in ("", "1")],
+            "later_attempts": {r["case"]: r["run"]["GITHUB_RUN_ATTEMPT"] for r in reports
+                               if r["run"]["GITHUB_RUN_ATTEMPT"] not in ("", "1")},
             "pull_requests": len(reports), "defects": len(defects), "defects_on_sent_lines": reached(0),
             "defects_within_three_lines": reached(3), "hunks_sent": sum(r["items"] - r["late"] for r in reports), "hunks_left_out": sum(r["omitted"] for r in reports),
             "hunks_without_an_answer": sum(r["unanswered"] for r in reports),
@@ -192,10 +197,6 @@ def main(argv=None, get=None, request=None):
     else:
         result = findings(json.loads(Path(args.input).read_text(encoding="utf-8")), args.open)
     Path(args.output).write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
-    if args.command == "review" and result["error"]:
-        # Recorded, so it can count as no findings, but a failed job, so it can be run again.
-        print(f'{result["case"]} has no usable answer: {result["error"]}', file=sys.stderr)
-        return 3
     return 0
 
 

@@ -35,6 +35,10 @@ def answer(*_args, **_kwargs):
                                      "claim": "Every call divides by zero.", "test": "Call total([1])."}]})
 
 
+def clean(*_args, **_kwargs):
+    return '{"findings": []}'
+
+
 def failure(*_args, **_kwargs):
     raise ValueError("The server failed.")
 
@@ -74,7 +78,7 @@ class Review(unittest.TestCase):
         self.assertEqual(len(sent), 3)
         for setting in ("MODEL_PROMPT: recall", "MODEL_SAMPLES: '3'", "MODEL_TEMPERATURE: '0.7'"):
             self.assertIn(setting, product)
-        self.assertEqual({call["temperature"] for call in sent}, {0.7})
+        self.assertEqual({(call["model"], call["temperature"]) for call in sent}, {("qwen3:14b", 0.7)})
         self.assertTrue(all(RUN["advise"]._FINDINGS_RECALL in json.dumps(call, ensure_ascii=False)
                             or json.dumps(RUN["advise"]._FINDINGS_RECALL)[1:-1] in json.dumps(call) for call in sent))
         for shared in ("OLLAMA_CONTEXT_LENGTH=16384", "+ 70 * 60 ))", "OLLAMA_VERSION: v", "OLLAMA_SHA256: "):
@@ -88,9 +92,43 @@ class Review(unittest.TestCase):
         self.assertIn('test "$ATTEMPT" = 1', job(bench, "ready"))
         self.assertIn("needs: ready", job(bench, "review"))
         self.assertIn("fail-fast: false", job(bench, "review"))
-        self.assertIn("if: ${{ !cancelled() }}", job(bench, "review"))
-        self.assertIn("overwrite: true", job(bench, "review"))
+        self.assertIn("timeout-minutes: 100", job(bench, "review"))
+        self.assertNotIn("overwrite", job(bench, "review"))
         self.assertNotIn("run_attempt", job(bench, "review"))
+
+    def test_the_report_scores_the_bugs_with_the_fixed_rules(self):
+        bench = workflow("qodo-bench")
+        report = " ".join(job(bench, "report").replace("\\\n", " ").split())
+        self.assertIn("if: ${{ !cancelled() }}", report)
+        self.assertIn("set -euo pipefail", report)
+        for command in ('review.py" merge "$RUNNER_TEMP/score/reviews.json" "$RUNNER_TEMP"/results/review-*.json',
+                        'findings "$RUNNER_TEMP/score/reviews.json" "$RUNNER_TEMP/score/every.json" python3',
+                        'findings "$RUNNER_TEMP/score/reviews.json" "$RUNNER_TEMP/score/open.json" --open',
+                        '"$study/truth-bugs.json" "$RUNNER_TEMP/score/every.json" "$RUNNER_TEMP/score/open.json" --markdown'):
+            self.assertIn(command, report)
+        self.assertNotIn("--tolerance", report)
+        self.assertIn("default: qwen3:14b", bench)
+        self.assertEqual(bench.count("inputs.model || 'qwen3:14b'"), 2)
+
+    def test_merge_accepts_a_later_attempt_and_refuses_any_other_difference(self):
+        run = {"GITHUB_SHA": "a", "GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "1", "OLLAMA_VERSION": "v1",
+               "MODEL_DIGEST": "d"}
+        rows = [{"case": row["case"], "model": "m:1", "error": None, "run": run} for row in RUN["cases"]()]
+        with tempfile.TemporaryDirectory() as folder:
+            def merged(*changed):
+                paths = []
+                for n, report in enumerate([*changed, *rows[len(changed):]]):
+                    paths.append(Path(folder, f"{n}.json"))
+                    paths[-1].write_text(json.dumps(report), encoding="utf-8")
+                return RUN["merge"](paths)
+            self.assertEqual(len(merged(dict(rows[0], run=dict(run, GITHUB_RUN_ATTEMPT="2")))), 100)
+            for name in run.keys() - {"GITHUB_RUN_ATTEMPT"}:
+                with self.subTest(name), self.assertRaisesRegex(ValueError, "different setups"):
+                    merged(dict(rows[0], run=dict(run, **{name: "other"})))
+            silent = [dict(row, error="No answer.") for row in rows]
+            self.assertEqual(len(merged(*silent[:10])), 100)
+            with self.assertRaisesRegex(ValueError, "The setup failed: 11"):
+                merged(*silent[:11])
 
     def test_only_five_confident_findings_are_open(self):
         lines = [f"value_{n} = compute({n})" for n in range(1, 13)]
@@ -137,7 +175,7 @@ class Review(unittest.TestCase):
         self.assertEqual((counts["defects"], counts["defects_on_sent_lines"], counts["defects_within_three_lines"],
                           counts["without_an_answer"]), (4, 1, 2, []))
         self.assertEqual(RUN["summary"]([bad], [])["without_an_answer"], [case])
-        self.assertEqual((bad["findings"], RUN["summary"]([good, bad], [])["reviewed_again"]), ([], [case]))
+        self.assertEqual((bad["findings"], RUN["summary"]([good, bad], [])["later_attempts"]), ([], {case: "2"}))
 
     def test_reads_only_the_named_repository_with_a_size_limit(self):
         calls = []
@@ -182,9 +220,9 @@ class Review(unittest.TestCase):
 
 
 class Commands(unittest.TestCase):
-    def run_main(self, *args, status=0, **kwargs):
-        with redirect_stdout(StringIO()) as shown, redirect_stderr(StringIO()):
-            self.assertEqual(RUN["main"]([str(a) for a in args], **kwargs), status)
+    def run_main(self, *args, **kwargs):
+        with redirect_stdout(StringIO()) as shown:
+            self.assertEqual(RUN["main"]([str(a) for a in args], **kwargs), 0)
         return shown.getvalue()
 
     def test_the_budget_counts_from_the_start_of_the_job(self):
@@ -199,8 +237,7 @@ class Commands(unittest.TestCase):
             for deadline in ("", "1600", "900", "999999"):
                 late = deadline == "900"
                 with mock.patch.dict(os.environ, MODEL_DEADLINE=deadline):
-                    shown = self.run_main("review", 1, Path(folder, "out.json"), get=github(row), request=answer,
-                                          status=3 if late else 0)
+                    shown = self.run_main("review", 1, Path(folder, "out.json"), get=github(row), request=answer)
                 self.assertIn("0 hunks sent" if late else "1 hunks sent", shown)
         self.assertEqual(budgets, [4200, 600, 0, 4200])
 
@@ -210,8 +247,7 @@ class Commands(unittest.TestCase):
             folder, paths = Path(name), []
             for number, row in enumerate(rows, 1):
                 paths.append(folder / f"review-{number}.json")
-                self.run_main("review", number, paths[-1], get=github(row), status=0 if number == 1 else 3,
-                              request=answer if number == 1 else failure)
+                self.run_main("review", number, paths[-1], get=github(row), request=answer if number == 1 else clean)
             whole = folder / "all.json"
             self.assertEqual(json.loads(self.run_main("merge", whole, *reversed(paths)))["pull_requests"], 100)
             self.assertNotIn("return sum", whole.read_text(encoding="utf-8"))

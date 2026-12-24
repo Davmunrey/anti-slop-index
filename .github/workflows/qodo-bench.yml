@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Refuse a second sample of every pull request
-        # "Re-run failed jobs" repeats single reviews. Anything that starts from here again needs a new run.
+        # "Re-run failed jobs" repeats only reviews with no stored result. All of them again needs a new run.
         env:
           ATTEMPT: ${{ github.run_attempt }}
         run: test "$ATTEMPT" = 1
@@ -95,14 +95,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MODEL: ${{ inputs.model || 'qwen3:14b' }}
           CASE: ${{ matrix.case }}
-        # With no usable answer, it writes an empty result and fails, so "Re-run failed jobs" can repeat it.
+        # No usable answer is a result too. It is stored, counts as no findings and is not asked again.
         run: |
           python3 -I evals/results/2026-12-24-qodo/review.py review "$CASE" "$RUNNER_TEMP/review-$CASE.json" --model "$MODEL"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
         with:
           name: review-${{ matrix.case }}
-          overwrite: true
           path: ${{ runner.temp }}/review-${{ matrix.case }}.json
           retention-days: 30
           if-no-files-found: error
