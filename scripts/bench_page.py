@@ -179,8 +179,11 @@ def build(base_css, mark, credit=None):
         "<ol>",
         f'<li>Export your reviewer\'s comments on these pull requests as JSON or SARIF 2.1.0, with the file '
         f'and line of each finding. The <a href="{guide}">guide</a> shows the format.</li>',
-        "<li>Score them with <code>slop-code bench</code> on the truth file of the set. It prints the same "
-        "table, with 95% intervals, and uploads nothing.</li>",
+        "<li>Score them with <code>slop-code bench</code> on the truth file of the set. Add "
+        "<code>--markdown</code> for a table with 95% intervals. The command uploads nothing.</li>",
+        "<li>Read each match before you compare it with <strong>Right cause</strong>. Without "
+        "<code>--labels</code>, the command counts any finding close to the bug, even one that gives the wrong "
+        "cause, so its scores can be higher than the ones on this page.</li>",
         "</ol>",
         "</section>",
         site_frame.footer(),

@@ -102,6 +102,14 @@ class BenchPage(unittest.TestCase):
         self.assertIn("lists only our own reviews", page)
         self.assertNotIn("Add your reviewer", page)
         self.assertNotIn("/discussions", page.split('<section class="bench paper"')[1].split("</section>")[0])
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("lists only our own reviews", readme)
+        self.assertNotIn("Add your reviewer", readme)
+
+    def test_page_says_that_unlabelled_scores_do_not_compare_with_right_cause(self):
+        page = bench_page.build(build_site.BASE_CSS, build_site.MARK)
+        self.assertIn("Without <code>--labels</code>", page)
+        self.assertNotIn("prints the same table", page)
 
     def test_tables_scroll_inside_their_region_and_rows_name_their_run(self):
         page = bench_page.build(build_site.BASE_CSS, build_site.MARK)
