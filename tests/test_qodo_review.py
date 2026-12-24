@@ -127,6 +127,8 @@ class Review(unittest.TestCase):
             for name in run.keys() - {"GITHUB_RUN_ATTEMPT"}:
                 with self.subTest(name), self.assertRaisesRegex(ValueError, "different setups"):
                     merged(dict(rows[0], run=dict(run, **{name: "other"})))
+            with self.assertRaisesRegex(ValueError, "no model digest"):
+                merged(*[dict(row, run=dict(run, MODEL_DIGEST="")) for row in rows])
             silent = [dict(row, error="No answer.") for row in rows]
             self.assertEqual(len(merged(*silent[:10])), 100)
             with self.assertRaisesRegex(ValueError, "The setup failed: 11"):
@@ -245,7 +247,7 @@ class Commands(unittest.TestCase):
 
     def test_from_reviews_to_a_score_without_the_quoted_code(self):
         rows = RUN["cases"]()
-        with tempfile.TemporaryDirectory() as name:
+        with tempfile.TemporaryDirectory() as name, mock.patch.dict(os.environ, MODEL_DIGEST="d"):
             folder, paths = Path(name), []
             for number, row in enumerate(rows, 1):
                 paths.append(folder / f"review-{number}.json")

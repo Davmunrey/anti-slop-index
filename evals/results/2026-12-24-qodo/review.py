@@ -122,6 +122,8 @@ def merge(paths):
         raise ValueError(f"Incomplete run. Missing: {', '.join(missing) or 'unknown cases'}")
     setups = {json.dumps([report["model"], {k: v for k, v in report["run"].items() if k != "GITHUB_RUN_ATTEMPT"}],
                          sort_keys=True) for report in found.values()}
+    if not all(report["run"]["MODEL_DIGEST"] for report in found.values()):
+        raise ValueError("A review has no model digest, so a moved model tag would go unnoticed.")
     if len(setups) != 1:
         raise ValueError(f"The reviews come from different setups: {'; '.join(sorted(setups))}")
     silent = [name for name in names if found[name]["error"]]
