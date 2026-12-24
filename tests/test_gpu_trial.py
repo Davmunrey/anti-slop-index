@@ -47,6 +47,13 @@ class Budget(unittest.TestCase):
         # CI has no Modal client. In the pinned version an argument here stops the run after money is booked.
         self.assertIn("modal.enable_output()", (STUDY / "gpu.py").read_text(encoding="utf-8"))
 
+    def test_a_long_answer_does_not_need_the_network_of_the_container(self):
+        # Modal sends the answer of a spawned call through a file store when it passes 8 KiB. The container has no
+        # network, so that answer was lost after the money was spent.
+        source = (STUDY / "gpu.py").read_text(encoding="utf-8")
+        self.assertIn("block_network=True", source)
+        self.assertNotIn(".spawn(", source)
+
     def test_the_limit_stays_under_the_approved_amount(self):
         self.assertLess(BUDGET["LIMIT"], 20)
         # The dearest call the script can book must fit, or the largest model could never run.
