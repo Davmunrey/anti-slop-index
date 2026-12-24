@@ -289,15 +289,6 @@
  },
  {
   "kind": "control",
-  "repo": "babel/babel",
-  "commit": "ba84d0aedec8099644410487dcd7d976291171c5",
-  "parent": "a5b9e2dfc98adf31b0d96a0b1aca5e35d76f0954",
-  "path": "Gulpfile.ts",
-  "before": "45f5342b389aaf5223d85370f68b7ba48e2b311f",
-  "after": "d5d932a5cff9eaa45fcd67995bcdc6965338a2b8"
- },
- {
-  "kind": "control",
   "repo": "bytecodealliance/wasmtime",
   "commit": "c634c9b535e81e2efa5f9c97133301ee665162ef",
   "parent": "689eae7508e937eea2f5b7a1d2af768b262a3b0a",
@@ -313,15 +304,6 @@
   "path": "cranelift/codegen/src/isa/riscv64/inst/emit.rs",
   "before": "fa922a6b6ef4cf1885d7dc550398743c8bf0eb94",
   "after": "483d93c8ad163eab48d9b1b7d52e43abb0b9388d"
- },
- {
-  "kind": "control",
-  "repo": "bytecodealliance/wasmtime",
-  "commit": "15517502a1a7c721737ea5780e08f6dfc213cf36",
-  "parent": "f48ee88ddb8aba4ea3ac642b4a2a60ddc9a14ecf",
-  "path": "cranelift/codegen/src/souper_harvest.rs",
-  "before": "02958ed56a712f175c57f64f29bbb00b1d791f1e",
-  "after": "f31abd1f3b60f0c5289e8a51b4ca42b7d38a6deb"
  },
  {
   "kind": "control",
@@ -367,24 +349,6 @@
   "path": "dask/dataframe/dask_expr/_collection.py",
   "before": "cdccdc93b737cad4f566ac325a629309a724f162",
   "after": "54de52ce4d64853282fd306f9253e13a755f49f5"
- },
- {
-  "kind": "control",
-  "repo": "drizzle-team/drizzle-orm",
-  "commit": "ad28dcd494d043fc39fa15a1622bb7a51deb6090",
-  "parent": "2263c3c67cdba6eb59c74c3d6965ffaaf0cee12e",
-  "path": "drizzle-orm/src/pg-core/schema.ts",
-  "before": "1b3f40aafd20b9db91e6b70e29813a04f53276c0",
-  "after": "828cef1ca09df748b19fea16de636941e68456e4"
- },
- {
-  "kind": "control",
-  "repo": "drizzle-team/drizzle-orm",
-  "commit": "3f4a6aafbe61dd38548b011c7a014be249412359",
-  "parent": "8e9e8ed4d80cf657bcfeab056f273e8ee0327a1a",
-  "path": "drizzle-zod/src/schema.types.internal.ts",
-  "before": "9e790a33b5a2d482d2aaeaf894374721b06c0fcf",
-  "after": "1acee0803c66869fa61752adb30aecf5441d9ffb"
  },
  {
   "kind": "control",
@@ -583,15 +547,6 @@
   "path": "src/terminal.go",
   "before": "7f9a51d963df51957bcdbe504261d70ed6ce0869",
   "after": "e2bdc8bb85bcf9386a527aac30a62cd7aa8d4818"
- },
- {
-  "kind": "control",
-  "repo": "junegunn/fzf",
-  "commit": "56be41218c0bd457e3411f5d1f83892fd85d6f00",
-  "parent": "7782da6c00ebc8f9df77da9816165323cc6d218c",
-  "path": "src/terminal.go",
-  "before": "b7d835779f7b3a22bdd619e7758c46d6475ff710",
-  "after": "3ff4cf723de936f02ecae17b9a6fc3368ab11cad"
  },
  {
   "kind": "control",
@@ -884,24 +839,6 @@
  {
   "kind": "control",
   "repo": "preactjs/preact",
-  "commit": "ee6598dbc08484e4278b1bd3a7034643c31cdc3b",
-  "parent": "28b79428d309850e335931b9fc65215908cd7378",
-  "path": "vitest.config.mjs",
-  "before": "8545ea05f5cae936dc9679149b3cece67c50973b",
-  "after": "1e6fa674de79b010179264ccb628835feb3e0cda"
- },
- {
-  "kind": "control",
-  "repo": "preactjs/preact",
-  "commit": "0a3c7b499dad19344eefa2805e5bc0808ab45056",
-  "parent": "319d304cdeda6b04d7b13b5eca9b04c64f6661ff",
-  "path": "vitest.setup.js",
-  "before": "d9991d62a068f85c65a294672f7fd1b0c15c5c4e",
-  "after": "cf87cfe8f8eb6f948f2762daf1a51b46d24f3e11"
- },
- {
-  "kind": "control",
-  "repo": "preactjs/preact",
   "commit": "a2032a34d41760347b64525734bbe3be713ff0ab",
   "parent": "162d60b805cd8829ff88ccf939aa26483aff6f81",
   "path": "hooks/src/index.js",
@@ -943,15 +880,6 @@
   "path": "xarray/core/dataset.py",
   "before": "c05aca05d9ee8663c3b3b9b8c3feab55b4a655ae",
   "after": "6a7de15175ba3e91c6f8cc94dd66fef4c65bc9a8"
- },
- {
-  "kind": "control",
-  "repo": "pydata/xarray",
-  "commit": "e095d9fbf19e28bf5f06cea857c144c7dab22e54",
-  "parent": "519e5d13c3c5dea89a6e5e1ae1eaf3d5821cbb5f",
-  "path": "xarray/backends/zarr.py",
-  "before": "425c40011ec00a757308c4f27305e03e68fc6587",
-  "after": "a52447493c1b53cf3d796f3bb7a6084c645b2041"
  },
  {
   "kind": "control",

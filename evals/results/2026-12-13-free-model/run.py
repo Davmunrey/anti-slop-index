@@ -55,13 +55,13 @@ INTRODUCED_DEV_MANIFESTS = {"introduced-dev.json": "2260203fa798a193a1232e02b794
 # guardrails were written, so the first run on a batch also shows whether they hold on new code.
 INTRODUCED_MORE = ROOT / "evals/results/2026-12-24-introduced-more"
 INTRODUCED_MORE_MANIFESTS = {
-    "introduced-more-1": {"dev-1.json": "30ff05ad49067e3dfe3092b8c25411e597eb45fdbec1a22746d16382c128974b"},
+    "introduced-more-1": {"dev-1.json": "45bfff9de12c39d73a75700a0d03ee4e93b7a10de5ac9abbc578d41aba13e15a"},
     "introduced-more-2": {"dev-2.json": "cf10f6082f16663fb6701f79de3f2931453698cbbccd7861b32e8fee43fdef46"},
-    "introduced-more-3": {"dev-3.json": "f072833d47a648269feb53ee4b8c793e3007964cfcbcd4417a9d6477eda0f543"},
+    "introduced-more-3": {"dev-3.json": "35829ee068a113f0e1bca21b5c98db55cbea12cc512297aaca04f5c56999d89b"},
 }
 # Changes with no known defect. Every finding on one counts as a false alarm until a person reads it.
 INTRODUCED_MORE_MANIFESTS["controls-1"] = {
-    "controls-1.json": "9f414ab63c843e91249db7c0452ea75e1efb79c13a877d38a862f13699ffc85e"}
+    "controls-1.json": "7d2bb273dc5a069af9d6b51797eac8ba94010fec83db56918f3d4b8d165a4fd7"}
 TUNING = ("dev", "introduced-dev", *INTRODUCED_MORE_MANIFESTS)
 SETS = (*TUNING, "holdout", "introduced")
 SET = "dev"  # Chosen with --set before the command.

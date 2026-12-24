@@ -42,7 +42,7 @@ The review named the right cause for 8 of 50 [introducing commits](../2026-12-15
 
 Neither has a score yet. These rules were fixed before any run.
 
-1. Run `recall`, `consequence` and `effects` on the 42 [development cases](../2026-12-24-introduced-dev/), with `product` ticked, `qwen3:14b`, three samples and temperature 0.7. The two frozen sets stay closed. The [168 cases of the three `introduced-more` sets](../2026-12-24-introduced-more/) arrived after the prompts, questions and guardrails were written, so their first run also shows what holds on code that nobody tuned on.
+1. Run `recall`, `consequence` and `effects` on the 42 [development cases](../2026-12-24-introduced-dev/), with `product` ticked, `qwen3:14b`, three samples and temperature 0.7. The two frozen sets stay closed. The [164 cases of the three `introduced-more` sets](../2026-12-24-introduced-more/) arrived after the prompts, questions and guardrails were written, so their first run also shows what holds on code that nobody tuned on.
 2. Pool the claims near each defect with `sheet`. It hides which run wrote each claim. Label each one `valid` or `invalid` against the cause. Keep a second set of strict labels.
 3. Compare each new prompt with `recall` using `compare`. It counts the defects that only one of the two runs found and gives an exact McNemar test.
 4. A prompt goes forward when it names more right causes than `recall` with p at most 0.05, and its strict precision is no lower. If both do, take the one with more right causes, or `consequence` on a tie.

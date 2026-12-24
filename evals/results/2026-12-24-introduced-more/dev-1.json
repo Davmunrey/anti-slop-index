@@ -183,21 +183,6 @@
  {
   "kind": "introduce",
   "repo": "python-poetry/poetry",
-  "commit": "b8a5fb6e226b25aaa81d43be1679bee13ef9046c",
-  "parent": "bf85a129831f108b3265eae76243fa5efdc81b79",
-  "path": "src/poetry/puzzle/provider.py",
-  "before": "9bae818bc562f7135e7d86fe506717e366894e0d",
-  "after": "b3b29e5f6c693a68c2ea772332279d6f6ccb2c56",
-  "lines": [
-   588
-  ],
-  "cause": "The extras come from the dependency alone, so a package that pulls in its own extras has markers judged without the extras discovered on the way and some requirements are lost.",
-  "test": "tests/conftest.py",
-  "fix": "2d12833298a7f7cc6f93942304aa7ad9398a5da1"
- },
- {
-  "kind": "introduce",
-  "repo": "python-poetry/poetry",
   "commit": "2a5126e356469e4138a4496236ad17398a7f3018",
   "parent": "992f64b36c3c266ead1de69280a5c87b401d20f9",
   "path": "src/poetry/console/commands/install.py",

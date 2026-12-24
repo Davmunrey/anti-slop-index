@@ -130,21 +130,6 @@
  {
   "kind": "introduce",
   "repo": "sympy/sympy",
-  "commit": "461886808ee979799c4c78397b7fae0e1eeea196",
-  "parent": "9350380769d772f6fb320052214afc2d488a41a3",
-  "path": "sympy/discrete/convolutions.py",
-  "before": "fa3f101a0165b6dff6d90821363d3658607898da",
-  "after": "cdfa92e2d07f9681de48efc21b7c4f3e743a456a",
-  "lines": [
-   114
-  ],
-  "cause": "The padding assumes that both inputs have elements, so when one is empty the result is filled with zeros instead of staying empty.",
-  "test": "sympy/discrete/tests/test_convolutions.py",
-  "fix": "de06b948bd78245559aa355081c1b85feec67f03"
- },
- {
-  "kind": "introduce",
-  "repo": "sympy/sympy",
   "commit": "145d9b2b689f4595c139a4a88be440351b2626b1",
   "parent": "61b0a0a1fa332982c7eff7aed6f6ecc4b3746560",
   "path": "sympy/calculus/singularities.py",
@@ -493,22 +478,6 @@
  {
   "kind": "introduce",
   "repo": "junegunn/fzf",
-  "commit": "d34675d3c9c0f11e42d29c705e261eb4df794f25",
-  "parent": "ce95adc66c27d97b8f1bb56f139b7efd3f53e5c4",
-  "path": "src/terminal.go",
-  "before": "9c627e1266b4a5127079881a8c10ac5592d66374",
-  "after": "7f688d87c7a70379300654e7dd289044ae1afbc2",
-  "lines": [
-   1631,
-   5697
-  ],
-  "cause": "The function no longer reports that the number of footer lines changed, so the layout is not computed again and the extra lines are cut off.",
-  "test": "test/test_layout.rb",
-  "fix": "56be41218c0bd457e3411f5d1f83892fd85d6f00"
- },
- {
-  "kind": "introduce",
-  "repo": "junegunn/fzf",
   "commit": "b9804f58730df540e76bb77027b4760576916fb2",
   "parent": "98a3b1fff8c2a6c0efc7b979c95b624925e62c17",
   "path": "src/terminal.go",
@@ -678,21 +647,6 @@
   "cause": "Angular interpolations are now reformatted without looking for character references that decode to a quote, so changing the quote style around one yields code that no longer parses.",
   "test": "apps/oxfmt/conformance/fixtures/js-in-angular/character-reference-in-interpolation-as-written.component.html",
   "fix": "b54b83c555a9ef8ffdb5ec80a708e03b93afd5e2"
- },
- {
-  "kind": "introduce",
-  "repo": "bytecodealliance/wasmtime",
-  "commit": "04adffd8e8c0dbb241cb5b1dc6818cb8996da73f",
-  "parent": "6d3735a1c5455b87969f974164c0a173073efe69",
-  "path": "crates/wasmtime/src/instance.rs",
-  "before": "af070727af1b7a67a48f732315026573866e3f49",
-  "after": "e23f79d708ddf8d8512daaf553eacd8ab4df0dda",
-  "lines": [
-   468
-  ],
-  "cause": "The check reads the module of the instance with a helper that panics when the caller is the host itself, whose instance has no module, instead of returning nothing.",
-  "test": "tests/all/module.rs",
-  "fix": "104e989a1553c60882af3816c5fa6f50d5865f26"
  },
  {
   "kind": "introduce",

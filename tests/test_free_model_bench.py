@@ -92,8 +92,8 @@ class Inputs(unittest.TestCase):
         for name in module["SETS"]:
             module["SET"] = name
             rows[name] = module["rows"]()
-        for name, count in (("introduced-dev", 42), ("introduced-more-1", 72), ("introduced-more-2", 43),
-                            ("introduced-more-3", 53)):
+        for name, count in (("introduced-dev", 42), ("introduced-more-1", 71), ("introduced-more-2", 43),
+                            ("introduced-more-3", 50)):
             with self.subTest(set=name):
                 cases = rows[name]
                 self.assertEqual(len({(r["case"], r["path"]) for r in cases}), count)
