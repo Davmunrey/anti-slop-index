@@ -32,7 +32,7 @@ jobs:
       - name: Install local linters
         working-directory: ${{ runner.temp }}
         run: |
-          python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/tools" --no-deps ruff==0.17.7 ast-grep-py==0.51.4
+          python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/tools" --no-deps ruff==0.17.8 ast-grep-py==0.51.4
           npm install --prefix "$RUNNER_TEMP/lint" --ignore-scripts --no-audit --no-fund oxlint@1.97.0
       - name: Compare both proposals and write the job summary
         env:

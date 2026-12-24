@@ -31,7 +31,7 @@ jobs:
           python-version: "3.12"
       - name: Install the pinned linter
         run: |
-          python3 -m pip install --only-binary=:all: --no-deps ruff==0.17.7
+          python3 -m pip install --only-binary=:all: --no-deps ruff==0.17.8
       - name: Read public histories without a working tree
         timeout-minutes: 4
         env:

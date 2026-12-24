@@ -14,7 +14,9 @@ INSTALLS = {
     "review": LINTERS,
     "compare-prs": LINTERS,
     "cloud-tests": ("playwright-core",),
+    "free-model-bench": LINTERS,
     "historical-review": ("ruff",),
+    "review-evidence": LINTERS,
     "visual": ("playwright-core",),
 }
 VERSION = r"[0-9]+\.[0-9]+\.[0-9]+"
