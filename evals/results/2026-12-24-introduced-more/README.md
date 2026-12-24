@@ -9,6 +9,7 @@ A released file never changes. New cases go into a new file.
 | File | Python | JavaScript | TypeScript | Go | Rust | Java | Cases |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [dev-1.json](dev-1.json) | 19 | 9 | 11 | 12 | 13 | 8 | 72 |
+| [dev-2.json](dev-2.json) | 0 | 13 | 14 | 7 | 0 | 9 | 43 |
 
 ## How the cases were chosen
 

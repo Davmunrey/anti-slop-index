@@ -92,13 +92,17 @@ class Inputs(unittest.TestCase):
         for name in module["SETS"]:
             module["SET"] = name
             rows[name] = module["rows"]()
-        for name, count in (("introduced-dev", 42), ("introduced-more-1", 72)):
+        for name, count in (("introduced-dev", 42), ("introduced-more-1", 72), ("introduced-more-2", 43)):
             with self.subTest(set=name):
                 cases = rows[name]
                 self.assertEqual(len({(r["case"], r["path"]) for r in cases}), count)
                 self.assertEqual({r["kind"] for r in cases}, {"introduce"})
-                others = {r["repo"].lower() for other, found in rows.items() if other != name for r in found}
+                # Two batches for tuning may share a project, but never a case. A frozen set shares neither.
+                batches = module["INTRODUCED_MORE_MANIFESTS"] if name.startswith("introduced-more") else (name,)
+                others = {r["repo"].lower() for other, found in rows.items() if other not in batches for r in found}
                 self.assertFalse(others & {r["repo"].lower() for r in cases})
+        batches = [r["case"] + r["path"] for name in module["INTRODUCED_MORE_MANIFESTS"] for r in rows[name]]
+        self.assertEqual(len(batches), len(set(batches)))
 
     def test_introduced_set_must_be_frozen_before_it_runs(self):
         module = RUN["rows"].__globals__

@@ -10,7 +10,7 @@ on:
         required: true
         default: dev
         type: choice
-        options: [dev, introduced-dev, introduced-more-1, holdout, introduced]
+        options: [dev, introduced-dev, introduced-more-1, introduced-more-2, holdout, introduced]
       model:
         description: Ollama model tag, for example qwen3:8b
         required: true

@@ -67,6 +67,11 @@ def runs(text):
     return {tuple(found[start:start + WORDS]) for start in range(len(found) - WORDS + 1)}
 
 
+def module_name(path):
+    """Return the file name, with .cjs and .mjs read as .js, and .cts and .mts as .ts."""
+    return re.sub(r"\.[cm](?=[jt]s$)", ".", Path(path).name)
+
+
 def used_before(studies):
     """Yield the text of every file in the older studies, to look for project names.
 
@@ -104,10 +109,10 @@ def check(row, clone):
 
     changed = clone.text("diff-tree", "-r", "--no-renames", "--name-only", fix + "^1", fix).splitlines()
     want(row["test"] in changed and clone.blob(fix, row["test"]), "the fix does not add or change the test")
-    # The file may have moved since. Blame says which of its lines the introducing commit wrote.
+    # The file may have moved since, or changed from .js to .cjs. Blame says which of its lines the introducing commit wrote.
     owned = False
     for candidate in changed:
-        if Path(candidate).suffix != Path(path).suffix or Path(candidate).name != Path(path).name:
+        if module_name(candidate) != module_name(path):
             continue
         if candidate == row["test"] or not clone.blob(fix + "^1", candidate):
             continue
