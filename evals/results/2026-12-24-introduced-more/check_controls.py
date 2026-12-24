@@ -86,7 +86,8 @@ def main(argv):
             return [str(error)]
 
     with ThreadPoolExecutor(4) as pool:
-        for row, problems in zip(rows, pool.map(examine, rows)):
+        for index, problems in enumerate(pool.map(examine, rows)):
+            row = rows[index]
             failures += [f'{row["repo"]}@{row["commit"][:12]} {row["path"]}: {problem}' for problem in problems]
     print("\n".join(failures))
     print(f"{len(rows)} controls from {len({row['repo'] for row in rows})} projects, {len(failures)} problems")
