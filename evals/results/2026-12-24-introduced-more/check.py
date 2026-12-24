@@ -177,7 +177,8 @@ def main(argv):
             return [str(error)]
 
     with ThreadPoolExecutor(4) as pool:
-        for row, problems in zip(rows, pool.map(examine, rows)):
+        for index, problems in enumerate(pool.map(examine, rows)):
+            row = rows[index]
             label = f'{row["repo"]}@{row["commit"][:12]} {row["path"]}'
             failures += [f"{label}: {problem}" for problem in problems]
             print(("FAIL " if problems else "ok   ") + label)
