@@ -5,13 +5,13 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reviewer scores · Anti-Slop Index</title>
-<meta name="description" content="Recall and precision of code reviewers on known defects, with every output and label published.">
+<meta name="description" content="Recall and precision of our code reviews on known defects, with every output and label published.">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://davmunrey.github.io/anti-slop-index/bench/">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Reviewer scores · Anti-Slop Index">
-<meta property="og:description" content="Recall and precision of code reviewers on known defects, with every output and label published.">
+<meta property="og:description" content="Recall and precision of our code reviews on known defects, with every output and label published.">
 <meta property="og:url" content="https://davmunrey.github.io/anti-slop-index/bench/">
 <meta property="og:image" content="https://davmunrey.github.io/anti-slop-index/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -204,11 +204,12 @@ preserveAspectRatio="none" fill="none">
 </tbody></table></div>
 <h2>How to read it</h2>
 <p><strong>Right cause</strong> counts the bugs a reviewer found with a correct explanation. <strong>Strict</strong> also rejects claims that point at the right place with a vague or partly wrong account. <strong>Correct findings</strong> is the share of all findings that named a known bug with the right cause, so a finding about another real problem counts against it.</p>
-<h2>Add your reviewer</h2>
+<h2>Score your own reviewer in private</h2>
+<p>This page lists only our own reviews. You can run the same cases on your machine.</p>
 <ol>
 <li>Export your reviewer's comments on these pull requests as JSON or SARIF 2.1.0, with the file and line of each finding. The <a href="https://github.com/Davmunrey/anti-slop-index/blob/HEAD/examples/pr-review/models.md#score-a-reviewer-on-known-defects">guide</a> shows the format.</li>
-<li>Score them with <code>slop-code bench</code> on the truth file of the set. It prints the same table, with 95% intervals.</li>
-<li>Share the output file, the tool and its version, and the run in a <a href="https://github.com/Davmunrey/anti-slop-index/discussions">discussion</a>. We read every matched claim next to the known cause and add the row with its labels.</li>
+<li>Score them with <code>slop-code bench</code> on the truth file of the set. Add <code>--markdown</code> for a table with 95% intervals. The command uploads nothing.</li>
+<li>Read each match before you compare it with <strong>Right cause</strong>. Without <code>--labels</code>, the command counts any finding close to the bug, even one that gives the wrong cause, so its scores can be higher than the ones on this page.</li>
 </ol>
 </section>
 </main>
