@@ -391,7 +391,7 @@ def model(folder, out, args, request=ai_transport.request):
     temperature = getattr(args, "temperature", None)
     index, count = (int(n) for n in args.shard.split("/"))
     selected = shard(rows(), folder, index, count)
-    findings, seen = [], set()
+    findings, seen, answers = [], set(), []
     stats = {"files": len(selected), "chunks": 0, "request_errors": 0, "invalid_answers": 0, "rejected": 0,
              "seconds": 0.0,
              "prompt_tokens": 0, "completion_tokens": 0}
@@ -411,14 +411,18 @@ def model(folder, out, args, request=ai_transport.request):
             usage = []
             began = time.monotonic()
             runs, rejected = [], []
+            body = advise._json(data).encode()
             for _ in range(samples):
+                sent_at = time.monotonic()
                 try:
-                    answer = request(route.url, advise._json(data).encode(), "", route.protocol,
-                                     on_usage=usage.append)
+                    answer = request(route.url, body, "", route.protocol, on_usage=usage.append)
                 except ValueError:
                     # The server failed or the answer was cut off. The report treats the run as incomplete.
                     stats["request_errors"] += 1
                     continue
+                # Keep what the model wrote, so a change to the parser or a guardrail needs no new run.
+                answers.append({"request": hashlib.sha256(body).hexdigest(), "case": row["case"], "text": answer,
+                                "seconds": round(time.monotonic() - sent_at, 1)})
                 if prompt == "effects":
                     answer = _without_notes(answer, "effects")
                 elif asking:
@@ -471,7 +475,7 @@ def model(folder, out, args, request=ai_transport.request):
         setup.append("questions")
     tool = f"{args.model} via {args.provider} on {where}" + ("" if setup == ["precise"] else f" ({', '.join(setup)})")
     Path(out).write_text(json.dumps({"tool": tool, "findings": findings,
-                                     "stats": stats}, indent=1))
+                                     "stats": stats, "answers": answers}, indent=1))
 
 
 def check(path, shards, files):
@@ -637,6 +641,27 @@ def _near(defects, findings, tolerance):
                 yield finding, defect
 
 
+def replay(folder, path, out, args):
+    """Read the recorded answers of a run again with the current parser. The prompt and settings must match."""
+    recorded = {}
+    for answer in json.loads(Path(path).read_text()).get("answers", []):
+        recorded.setdefault(answer["request"], []).append(answer["text"])
+    if not recorded:
+        raise ValueError("This run did not record its answers.")
+
+    def request(url, body, key, protocol, on_usage):
+        texts = recorded.get(hashlib.sha256(body).hexdigest())
+        if not texts:
+            raise ValueError("The run has no answer to this request.")
+        return texts.pop(0)
+
+    model(folder, out, args, request=request)
+    left = sum(map(len, recorded.values()))
+    if left:
+        Path(out).unlink()  # It holds findings from other settings.
+        raise ValueError(f"{left} recorded answers belong to other requests. Use the settings of that run.")
+
+
 def show(path):
     """Print a run as JSON lines, for a reader who can open the job log but cannot download artifacts."""
     if SET not in TUNING:
@@ -649,6 +674,8 @@ def show(path):
     print(json.dumps({"tool": data["tool"], "stats": data["stats"]}))
     for finding in data["findings"]:
         print(json.dumps(finding))
+    for answer in data.get("answers", []):
+        print(json.dumps({"answer": answer}))
 
 
 def sheet(folder, out, paths, tolerance=3):
@@ -704,11 +731,12 @@ def recause(findings):
 
 
 def merge(out, paths, votes=1, upheld=0, causes=False):
-    tools, findings, stats = set(), [], {}
+    tools, findings, stats, answers = set(), [], {}, []
     for path in paths:
         data = json.loads(Path(path).read_text())
         tools.add(data["tool"])
         findings.extend(data["findings"])
+        answers.extend(data.get("answers", []))
         for key, value in data.get("stats", {}).items():
             stats[key] = round(stats.get(key, 0) + value, 1)
     if len(tools) != 1:
@@ -728,7 +756,8 @@ def merge(out, paths, votes=1, upheld=0, causes=False):
         if causes:
             findings = recause(findings)
             tool += ", with the cause from the check"
-    Path(out).write_text(json.dumps({"tool": tool, "findings": findings, "stats": stats}, indent=1))
+    result = {"tool": tool, "findings": findings, "stats": stats}
+    Path(out).write_text(json.dumps(dict(result, answers=answers) if answers else result, indent=1))
 
 
 def main(argv=None):
@@ -770,6 +799,8 @@ def main(argv=None):
                          help="ask about what each hunk changes, with questions written by rules")
     command.add_argument("--nearby", action="store_true",
                          help="Send unchanged code of the same file with each hunk of a pull request.")
+    command.add_argument("--replay", metavar="RUN",
+                         help="Read the answers that this earlier run recorded instead of asking the model.")
     command = commands.add_parser("judge", help="Label location matches whose claim names another cause.")
     command.add_argument("folder")
     command.add_argument("findings")
@@ -828,7 +859,10 @@ def main(argv=None):
     elif args.command == "scanner":
         scanner(args.folder, args.out, args.mode)
     elif args.command == "model":
-        model(args.folder, args.out, args)
+        if args.replay:
+            replay(args.folder, args.replay, args.out, args)
+        else:
+            model(args.folder, args.out, args)
     elif args.command == "judge":
         if judge(args.folder, args.findings, args.out, args):
             print("Some claims got no verdict. Label them by hand.", file=sys.stderr)

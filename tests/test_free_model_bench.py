@@ -525,6 +525,39 @@ class Files(unittest.TestCase):
         self.assertEqual(data["stats"]["invalid_answers"], 0)
         self.assertIn("questions", data["tool"])
 
+    def test_replay_reads_recorded_answers_with_the_current_parser(self):
+        place(self.folder, self.row)
+        texts = ["not json", json.dumps({"findings": [
+            {"id": 1, "line": 2, "severity": "bug", "evidence": "return items[items.length]",
+             "claim": "Reads past the end.", "test": "last([1]) is 1."}]})]
+        pending = list(texts)
+
+        def request(url, body, key, protocol, on_usage):
+            return pending.pop(0)
+
+        args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "m", "shard": "1/1", "prompt": "recall",
+                                 "max_tokens": 4096, "json_mode": True, "no_think": True, "mode": "diff",
+                                 "context": 3, "batch": 16, "samples": 2})
+        first, again, merged = (self.folder / name for name in ("first.json", "again.json", "merged.json"))
+        with redirect_stderr(io.StringIO()), mock.patch.dict(RUN["rows"].__globals__, {"rows": lambda: [self.row]}):
+            RUN["model"](self.folder, first, args, request=request)
+            RUN["merge"](merged, [first])
+            RUN["replay"](self.folder, merged, again, args)
+            args.prompt = "precise"
+            with self.assertRaisesRegex(ValueError, "2 recorded answers belong to other requests"):
+                RUN["replay"](self.folder, merged, self.folder / "other.json", args)
+            self.assertFalse((self.folder / "other.json").exists())
+            args.prompt = "recall"
+        data = json.loads(merged.read_text())
+        self.assertEqual([a["text"] for a in data["answers"]], texts)
+        self.assertEqual(data["stats"]["invalid_answers"], 1)
+        replayed = json.loads(again.read_text())
+        self.assertEqual(replayed["findings"], data["findings"])
+        self.assertEqual(len(replayed["findings"]), 1)
+        first.write_text(json.dumps({"tool": "m", "stats": {}, "findings": []}))
+        with self.assertRaisesRegex(ValueError, "did not record"):
+            RUN["replay"](self.folder, first, again, args)
+
     def test_show_prints_only_development_findings(self):
         path = self.folder / "run.json"
         finding = {"case": self.row["case"], "file": "a.js", "line": 1, "claim": "::error::x\n::warning::y"}

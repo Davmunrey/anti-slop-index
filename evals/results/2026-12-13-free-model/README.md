@@ -82,6 +82,8 @@ The rules were written after reading the 59 development fixes, so these figures 
 
 `--nearby` changes what the model reads instead. It sends unchanged code of the same file with each hunk: the lines around it and other uses of the names it changes. It has no score yet.
 
+Each run also records what the model wrote. `model --replay RUN` with the settings of that run reads those answers again, so a change to the parser or a guardrail needs no new run.
+
 `--questions` sends up to four questions with each hunk and 12 with each request. Rules in `scorer/guardrails.py` write them from the change itself: a search that can find nothing, a loop that may not end, an index from another list, a condition that was changed or dropped, a call that is gone. The model answers them before it reports anything. The rules were written after reading the 42 development causes, so a gain there still needs the third frozen set. It has no score yet.
 
 ## How to read the result
