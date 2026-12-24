@@ -519,6 +519,24 @@ class Files(unittest.TestCase):
         self.assertEqual(data["stats"]["invalid_answers"], 0)
         self.assertIn("questions", data["tool"])
 
+    def test_show_prints_only_development_findings(self):
+        path = self.folder / "run.json"
+        finding = {"case": self.row["case"], "file": "a.js", "line": 1, "claim": "::error::x\n::warning::y"}
+        path.write_text(json.dumps({"tool": "m", "stats": {}, "findings": [finding]}))
+        out = io.StringIO()
+        with mock.patch.dict(RUN["rows"].__globals__, {"rows": lambda: [self.row]}):
+            with redirect_stdout(out):
+                RUN["show"](path)
+            with mock.patch.dict(RUN["rows"].__globals__, {"SET": "introduced"}), \
+                    self.assertRaisesRegex(ValueError, "frozen"):
+                RUN["show"](path)
+        lines = out.getvalue().splitlines()
+        self.assertEqual(json.loads(lines[1]), finding)
+        self.assertTrue(all(line.startswith("{") for line in lines))
+        with mock.patch.dict(RUN["rows"].__globals__, {"rows": lambda: []}), \
+                self.assertRaisesRegex(ValueError, "another set"):
+            RUN["show"](path)
+
     def test_blind_sheet_and_paired_comparison(self):
         truth = [{"id": f"d{n}", "case": f"c{n}", "file": "a.js", "lines": [10]} for n in range(7)]
         (self.folder / "truth.json").write_text(json.dumps({"defects": truth}))

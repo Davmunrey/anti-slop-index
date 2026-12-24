@@ -627,6 +627,20 @@ def _near(defects, findings, tolerance):
                 yield finding, defect
 
 
+def show(path):
+    """Print a run as JSON lines, for a reader who can open the job log but cannot download artifacts."""
+    if SET not in ("dev", "introduced-dev"):
+        raise ValueError("Findings on a frozen set stay out of the log.")
+    data = json.loads(Path(path).read_text())
+    known = {row["case"] for row in rows()}
+    if not {f["case"] for f in data["findings"]} <= known:
+        raise ValueError("The run belongs to another set.")
+    # Each line starts with a brace, so text from the model cannot act as a workflow command.
+    print(json.dumps({"tool": data["tool"], "stats": data["stats"]}))
+    for finding in data["findings"]:
+        print(json.dumps(finding))
+
+
 def sheet(folder, out, paths, tolerance=3):
     """Pool the claims near a defect from several runs, without saying which run wrote each one.
 
@@ -769,6 +783,8 @@ def main(argv=None):
     command.add_argument("out")
     command.add_argument("--rules", nargs="+", help="Apply only these rules, to score each one alone.")
     command.add_argument("--any-per-hunk", action="store_true", help="Do not limit a hunk to one finding.")
+    command = commands.add_parser("show", help="Print a run on a development set as JSON lines.")
+    command.add_argument("path")
     command = commands.add_parser("sheet", help="Pool the claims near a defect from several runs for blind labels.")
     command.add_argument("folder")
     command.add_argument("out")
@@ -811,6 +827,8 @@ def main(argv=None):
         verify(args.folder, args.findings, args.out, args)
     elif args.command == "guard":
         guard(args.folder, args.findings, args.out, args.rules, not args.any_per_hunk)
+    elif args.command == "show":
+        show(args.path)
     elif args.command == "sheet":
         print(f"{sheet(args.folder, args.out, args.paths)} claims to label.")
     elif args.command == "compare":

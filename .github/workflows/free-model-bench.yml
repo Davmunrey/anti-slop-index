@@ -65,12 +65,17 @@ on:
         required: false
         default: ''
         type: string
+      show_run:
+        description: ID of an earlier run on the same development set. Prints its findings in the log and runs no model
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: free-model-bench-${{ github.ref }}
+  group: free-model-bench-${{ github.ref }}${{ inputs.show_run && '-show' }}
   cancel-in-progress: false
 
 env:
@@ -78,7 +83,39 @@ env:
   OLLAMA_SHA256: 6145ff43ff5238ad5ff4ddec271f45ab87e6f068dd6be8c288b95417e78c4bc2
 
 jobs:
+  show:
+    if: inputs.show_run != ''
+    permissions:
+      contents: read
+      actions: read # Read the results of the run that show_run names.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: model-*
+          path: ${{ runner.temp }}/earlier
+          run-id: ${{ inputs.show_run }}
+          github-token: ${{ github.token }}
+      - name: Print the findings as data
+        env:
+          SET: ${{ inputs.set }}
+        run: |
+          set -euo pipefail
+          run=evals/results/2026-12-13-free-model/run.py
+          for mode in diff file; do
+            shards=$(find "$RUNNER_TEMP/earlier" -name "model-$mode-*.json" -type f | sort)
+            if [ -z "$shards" ]; then continue; fi
+            echo "$mode: $(echo "$shards" | wc -l) of 8 shards"
+            python3 -I "$run" merge "$RUNNER_TEMP/$mode.json" $shards
+            python3 -I "$run" --set "$SET" show "$RUNNER_TEMP/$mode.json"
+          done
+
   prepare:
+    if: inputs.show_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
