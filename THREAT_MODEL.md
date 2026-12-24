@@ -46,7 +46,7 @@ This file describes the design. Never add an unfixed weakness here. [Report it p
 
 ## Accepted risks
 
-**(Inferred from the documents. The owner has not confirmed this list.)**
+The owner accepted this list on 24 December 2026. Ask again before adding a row or widening one.
 
 | Risk | Why it is accepted today |
 | --- | --- |
