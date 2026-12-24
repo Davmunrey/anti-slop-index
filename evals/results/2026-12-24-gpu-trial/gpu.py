@@ -336,6 +336,8 @@ def main(argv=None):
         parser.error("TRIAL_MODEL, TRIAL_GPU, TRIAL_ACTION and TRIAL_THINK must match the arguments.")
     if not (args.bench and args.code and args.out):
         parser.error("smoke, full and sample need --bench, --code and --out.")
+    if args.action == "sample" and args.samples != 1:
+        parser.error("sample needs --samples 1. Three long answers can pass the time limit of one case.")
     summary = trial(args, ledger)
     print(table(summary))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
