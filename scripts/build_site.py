@@ -651,7 +651,7 @@ Star on GitHub</a>
 <li><a href="{results}#dayjs-after-tuning">11 Day.js fixes</a>: a matching suggestion on 1, from a rule written after reading that case.</li>
 <li><a href="{results}#can-the-tool-retrieve-a-test-for-a-reversal">48 restored files</a>: it found the test that guarded the fix in 46 and flagged none of 48 controls.</li>
 </ul>
-<p class="report-note"><a href="{REPO_URL}#where-we-stand">Published results</a> for commercial reviewers are higher, and each comes from its own data, so they cannot be compared with ours. <a href="{REPO_URL}/pull/246">Pull request #246</a> adds <code>slop-code bench</code>, which scores any reviewer’s JSON or SARIF output on the same known defects. It is still in review, and you can try it from that branch on the reviewer you use now.</p>
+<p class="report-note">To score the reviewer you use now, <a href="{guide}/models.md#score-a-reviewer-on-known-defects"><code>slop-code bench</code></a> reads its JSON or SARIF output on the same known defects.</p>
 </div>
 </section>
 <nav class="more" aria-label="Project resources">

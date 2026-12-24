@@ -4,7 +4,7 @@ Read [AGENTS.md](AGENTS.md) first. Help the reviewer identify a regression, expl
 
 ## Direction from 13 December 2026
 
-The owner wants the best open-source code reviewer, judged against Greptile, CodeRabbit and similar products. Read the checkpoint below with that goal in mind. On 48 historical fixes the scanner matched 2. On 11 Day.js fixes it matched 1, and that suggestion was written after reading the case. Published benchmarks on real pull requests report recall from about 40% to 57% for commercial reviewers ([Augment](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results), [CR-Bench](https://www.nutanix.com/blog/the-state-of-ai-report)). Those sets differ from ours, so the numbers are not comparable, but the gap is large. Rules written one case at a time will not close it.
+The owner wants the best open-source code reviewer, judged against Greptile, CodeRabbit and similar products. Read the checkpoint below with that goal in mind. On 48 historical fixes the scanner matched 2. On 11 Day.js fixes it matched 1, and that suggestion was written after reading the case. The owner decided on 24 December 2026 not to publish performance figures of other reviewers, so quote only our own. Rules written one case at a time will not close it.
 
 Work in this order.
 

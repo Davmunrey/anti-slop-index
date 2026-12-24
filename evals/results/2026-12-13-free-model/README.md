@@ -173,4 +173,4 @@ The recall prompt lists common defect types such as a boundary error, an empty v
 
 With a 95% interval of 28% to 79%, 6 of 11 does not establish that this setup beats anything. On all 59 fixes it named the right cause for 7, as the results above show.
 
-Commercial reviewers publish 40% to 57% recall on their own pull request sets ([Augment](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results), [CR-Bench](https://www.nutanix.com/blog/the-state-of-ai-report)). Those sets differ from ours, so the figures do not compare directly. The next step is a frozen holdout.
+The next step is a frozen holdout.
