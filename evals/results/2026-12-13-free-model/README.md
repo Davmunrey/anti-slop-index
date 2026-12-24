@@ -124,7 +124,16 @@ The rules were written after reading the 59 development fixes, so these figures 
 
 Each run also records what the model wrote. `model --replay RUN` with the settings of that run reads those answers again, so a change to the parser or a guardrail needs no new run.
 
-`--questions` sends up to four questions with each hunk and 12 with each request. Rules in `scorer/guardrails.py` write them from the change itself: a search that can find nothing, a loop that may not end, an index from another list, a condition that was changed or dropped, a call that is gone. The model answers them before it reports anything. The rules were written after reading the 42 development causes, so a gain there still needs the third frozen set. It has no score yet.
+`--questions` sends up to four questions with each hunk and 12 with each request. Rules in `scorer/guardrails.py` write them from the change itself: a search that can find nothing, a loop that may not end, an index from another list, a condition that was changed or dropped, a call that is gone. The model answers them before it reports anything. The rules were written after reading the 42 development causes, so a gain there still needs the third frozen set.
+
+| 42 development cases, `qwen3:14b` | Near the defect | Right cause | Strict | Findings | Precision |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `recall` with `--salvage`, on a GPU | 30 | 5 | 1 | 203 | 2.5% |
+| [with `--questions`](https://github.com/Davmunrey/anti-slop-index/actions/runs/51620820687), on free runners | 25 | 5 | 5 | 152 | 3.3% |
+| `recall` with `--salvage`, three votes | 6 | 0 | 0 | 31 | 0% |
+| with `--questions`, three votes | 19 | 4 | 4 | 67 | 6.0% |
+
+Each finds four defects that the other misses, so the right-cause count does not move (p = 1.0). The questions make the explanations better, five strict against one (p = 0.22), and more stable between samples. Six of the 129 requests with questions passed the 15-minute limit, which the benchmark has now doubled. One reader labelled both runs in one sheet without their origin.
 
 ## How to read the result
 

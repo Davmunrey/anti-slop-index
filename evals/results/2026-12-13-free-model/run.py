@@ -883,6 +883,9 @@ def main(argv=None):
     command.add_argument("--causes", action="store_true",
                          help="With --upheld, use the cause that the check gave as the claim.")
     args = parser.parse_args(argv)
+    # A slow free runner reads a full request for up to 15 minutes before it writes. Losing that answer measures the
+    # runner and not the reviewer.
+    ai_transport.LOCAL_TIMEOUT = 1800
     global SET
     SET = args.set
     if args.command == "model" and not re.fullmatch(r"([1-9]\d?)/([1-9]\d?)", args.shard):
