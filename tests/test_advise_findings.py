@@ -109,6 +109,18 @@ class Findings(unittest.TestCase):
             digest = self.cli(LOCAL)["preview_id"]
             self.assertIn("No automatic retry", self.cli(LOCAL + ["--send", digest], 2)["error"])
 
+    def test_salvage_drops_only_the_malformed_finding(self):
+        items = [{"id": 1, "file": "cost.py", "source": SOURCE}]
+        for bad in (dict(GOOD, line=0), dict(GOOD, claim="see https://example.org"), dict(GOOD, extra=1), "text", None,
+                    dict(GOOD, claim="x\n::error::escape"), dict(GOOD, severity=[])):
+            with self.subTest(bad=bad):
+                kept, rejected = advise._findings(answer(bad, GOOD), items, VALUE, salvage=True)
+                self.assertEqual(([f["claim"] for f in kept], [(r["claim"], r["reason"]) for r in rejected]),
+                                 ([GOOD["claim"]], [("", "malformed finding")]))
+        for text in (answer(dict(GOOD, test=VALUE), GOOD), "bad", "[]", answer(*[GOOD] * 101)):
+            with self.subTest(text=text[:40]), self.assertRaisesRegex(ValueError, "findings list"):
+                advise._findings(text, items, VALUE, salvage=True)
+
     def test_nearest_quote_wins_and_fenced_answers_are_read(self):
         source = "a = load(1)\nb = 2\nc = 3\nd = 4\na = load(1)\n"
         items = [{"id": 1, "file": "x.py", "source": source}]

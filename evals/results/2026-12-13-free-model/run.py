@@ -428,7 +428,8 @@ def model(folder, out, args, request=ai_transport.request):
                 elif asking:
                     answer = _without_notes(answer, "answers")
                 try:
-                    found, dropped = advise._findings(answer, items, "", row["case"])
+                    found, dropped = advise._findings(answer, items, "", row["case"],
+                                                      getattr(args, "salvage", False))
                 except ValueError:
                     stats["invalid_answers"] += 1  # A malformed answer finds nothing, like a silent reviewer.
                     continue
@@ -473,6 +474,8 @@ def model(folder, out, args, request=ai_transport.request):
         setup.append("nearby code")
     if asking:
         setup.append("questions")
+    if getattr(args, "salvage", False):
+        setup.append("malformed findings dropped alone")
     tool = f"{args.model} via {args.provider} on {where}" + ("" if setup == ["precise"] else f" ({', '.join(setup)})")
     Path(out).write_text(json.dumps({"tool": tool, "findings": findings,
                                      "stats": stats, "answers": answers}, indent=1))
@@ -799,6 +802,8 @@ def main(argv=None):
                          help="ask about what each hunk changes, with questions written by rules")
     command.add_argument("--nearby", action="store_true",
                          help="Send unchanged code of the same file with each hunk of a pull request.")
+    command.add_argument("--salvage", action="store_true",
+                         help="Drop a malformed finding alone instead of the whole answer.")
     command.add_argument("--replay", metavar="RUN",
                          help="Read the answers that this earlier run recorded instead of asking the model.")
     command = commands.add_parser("judge", help="Label location matches whose claim names another cause.")

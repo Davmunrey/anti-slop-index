@@ -172,8 +172,22 @@ def _text(value, limit, key, code=False):
             and (code or "://" not in value) and not ai_inputs.sensitive(value) and not (key and key in value))
 
 
-def _findings(text, items, key, case=None):
+_FIELDS = {"id", "line", "severity", "claim", "evidence", "test"}
+
+
+def _well_formed(row, key):
+    return (isinstance(row, dict) and set(row) == _FIELDS
+            and type(row["id"]) is int and row["id"] >= 1
+            and type(row["line"]) is int and row["line"] >= 1 and row["severity"] in ("bug", "risk")
+            and _text(row["claim"], 600, key) and _text(row["test"], 600, key)
+            and _text(row["evidence"], 300, key, code=True))
+
+
+def _findings(text, items, key, case=None, salvage=False):
     """Keep well-formed findings whose evidence occurs in the selection. Reject malformed answers.
+
+    With salvage, one malformed finding is dropped alone and the rest of its answer is still read, since a small
+    model often breaks one field. An answer that repeats something like a credential is rejected whole either way.
 
     A finding that names an unknown item or goes past a limit is dropped on its own. With one item,
     any item number means that item, since small models often count findings in the id field.
@@ -189,13 +203,9 @@ def _findings(text, items, key, case=None):
         rows = data["findings"]
         if len(rows) > 100:
             raise ValueError
-        for row in rows:
-            if (not isinstance(row, dict) or set(row) != {"id", "line", "severity", "claim", "evidence", "test"}
-                    or type(row["id"]) is not int or row["id"] < 1
-                    or type(row["line"]) is not int or row["line"] < 1 or row["severity"] not in ("bug", "risk")
-                    or not _text(row["claim"], 600, key) or not _text(row["test"], 600, key)
-                    or not _text(row["evidence"], 300, key, code=True)):
-                raise ValueError
+        malformed = [row for row in rows if not _well_formed(row, key)]
+        if malformed and (not salvage or ai_inputs.sensitive(text) or key and key in text):
+            raise ValueError
     except (ValueError, RecursionError):
         raise ValueError(_INVALID_FINDINGS) from None
     kept, rejected, per_item = [], [], {}
@@ -204,7 +214,10 @@ def _findings(text, items, key, case=None):
         rejected.append({"file": file, "model_line": row["line"], "severity": row["severity"],
                          "claim": row["claim"], "reason": reason})
 
-    for row in rows:
+    # The text of a malformed finding was not checked, so say only that there was one.
+    rejected += [{"file": None, "model_line": None, "severity": None, "claim": "", "reason": "malformed finding"}
+                 for _ in malformed]
+    for row in (row for row in rows if _well_formed(row, key)):
         number = 1 if len(items) == 1 else row["id"]
         if number > len(items):
             drop(row, None, "unknown item")
