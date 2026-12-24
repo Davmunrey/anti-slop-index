@@ -219,7 +219,7 @@ jobs:
           slop-code check --root "$RUNNER_TEMP"
       - name: Smoke test local verification with real linters
         run: |
-          python3 -m pip install --only-binary=:all: ruff==0.17.7
+          python3 -m pip install --only-binary=:all: ruff==0.17.8
           npm install --prefix "$RUNNER_TEMP/lint" --ignore-scripts --no-audit --no-fund oxlint@1.97.0
           export PATH="$RUNNER_TEMP/lint/node_modules/.bin:$PATH"
           python3 -m pip install --only-binary=:all: --no-deps --target "$RUNNER_TEMP/parsers" ast-grep-py==0.51.4

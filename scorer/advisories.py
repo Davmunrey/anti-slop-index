@@ -13,7 +13,7 @@ from .ai_transport import invalid_number, unique_fields
 
 # Public versions only. Never infer packages or endpoints from the caller's project.
 PINS = (
-    ("PyPI", "ruff", "0.17.7"),
+    ("PyPI", "ruff", "0.17.8"),
     ("PyPI", "ast-grep-py", "0.51.4"),
     ("npm", "oxlint", "1.97.0"),
     ("npm", "playwright-core", "1.62.1"),
