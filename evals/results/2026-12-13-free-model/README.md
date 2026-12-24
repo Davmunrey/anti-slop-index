@@ -2,7 +2,7 @@
 
 This study asks whether an open-weight model running on a free GitHub runner finds more of the 59 known regressions than the scanner, and at what precision. Each reviewer works in two modes.
 
-In pull request mode, the reviewer sees the change that undoes each fix, with 12 lines of context. That change brings the defect back, so the reviewer sees what a reviewer of the original change saw near the defect. Commercial reviewers are measured on pull requests in the same way. The scanner reports only on the lines this change adds.
+In pull request mode, the reviewer sees the change that undoes each fix, with 12 lines of context. That change brings the defect back, so the reviewer sees what a reviewer of the original change saw near the defect. The scanner reports only on the lines this change adds.
 
 In whole file mode, each reviewer reads the original file of each fix. The scanner reads it whole. The model reads a file longer than 20 KiB in chunks, which applies to 23 of the 59 files. Neither sees the labelled lines, the cause or the test.
 
@@ -173,4 +173,4 @@ The recall prompt lists common defect types such as a boundary error, an empty v
 
 With a 95% interval of 28% to 79%, 6 of 11 does not establish that this setup beats anything. On all 59 fixes it named the right cause for 7, as the results above show.
 
-The next step is a frozen holdout.
+The next step was a [frozen holdout](../2026-12-14-holdout/#results), scored on 14 December 2026.
