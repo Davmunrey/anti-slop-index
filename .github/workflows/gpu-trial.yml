@@ -138,19 +138,24 @@ jobs:
         if: inputs.action == 'full'
         env:
           SET: ${{ inputs.set }}
+          SAMPLES: ${{ inputs.samples }}
         run: |
           set -euo pipefail
           run=code/evals/results/2026-12-13-free-model/run.py
           results="$RUNNER_TEMP/results"
           python3 -I "$run" merge "$results/all.json" "$results"/model-diff-*.json
-          python3 -I "$run" merge "$results/votes-2.json" "$results"/model-diff-*.json --votes 2
-          python3 -I "$run" --set "$SET" guard "$RUNNER_TEMP/bench" "$results/all.json" "$results/guarded.json"
+          scored=("$results/all.json")
+          if [ "$SAMPLES" = 3 ]; then  # The vote and the guardrails drop a finding that one of three samples made.
+            python3 -I "$run" merge "$results/votes-2.json" "$results"/model-diff-*.json --votes 2
+            python3 -I "$run" --set "$SET" guard "$RUNNER_TEMP/bench" "$results/all.json" "$results/guarded.json"
+            scored+=("$results/votes-2.json" "$results/guarded.json")
+          fi
           python3 -I "$run" --set "$SET" show "$results/all.json"
           {
             echo "### Lines within 3 of a labelled line, before anyone reads the claims"
             echo
-            python3 -I code/scorer/review_bench.py "$RUNNER_TEMP/bench/truth.json" "$results/all.json" \
-              "$results/votes-2.json" "$results/guarded.json" --markdown --tolerance 3
+            python3 -I code/scorer/review_bench.py "$RUNNER_TEMP/bench/truth.json" "${scored[@]}" \
+              --markdown --tolerance 3
           } | tee -a "$GITHUB_STEP_SUMMARY"
           python3 -I "$run" --set "$SET" check "$results/all.json" --shards 8
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
