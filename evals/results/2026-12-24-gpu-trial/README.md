@@ -5,9 +5,48 @@ The [free model review](../../../examples/pr-review/model-review.md) runs on a C
 1. How many seconds and how much money does one review take on a GPU, with the cold start included?
 2. Does a larger open model name the right cause more often, with the same prompt, samples and guardrails?
 
-**The trial is still running.** Its accuracy results go here when it ends. The first timing comes from [one run](https://github.com/Davmunrey/anti-slop-index/actions/runs/51605160733) that reviewed the same change of five hunks three times with `qwen3:14b` on an A10, each time in a new container. A review took 134 to 136 seconds: 37 to 42 to start the server and load the model, and 91 to 93 to answer with three samples. The upper bound of its cost was about 0.07 dollars. One case says nothing about accuracy.
+**The trial ended on 24 December 2026.** `qwen3.8:27b` with reasoning on was right far more often when it reported something. It also named the cause of more bugs, but by a margin that chance could explain. A larger model without reasoning did not help.
 
-The first full run stopped at the fifth of eight shards. Its answer was longer than Modal returns directly from a spawned call, and the container has no network to send it another way. That run is not scored.
+## Results
+
+A run scores a bug when a claim within three lines of it names the right cause. "Strict" also asks for the right mechanism and consequence. Agents that were not told which model wrote a claim labelled each one next to the known cause and the code. A second blind reading of 50 claims from the first set agreed on 49, and separate labels for 55 claims of the second set agreed on all 55, or 53 under the strict rule.
+
+First set, 42 bugs, three samples:
+
+| Model | Right cause | Strict | Findings | Correct findings | Seconds per file | Booked |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `qwen3:14b`, the model in use, A10 | 5 | 1 | 203 | 2.5% | 25 | $0.65 |
+| `qwen3.8:27b`, L40S | 4 | 2 | 81 | 4.9% | 8 | $0.46 |
+| `qwen3:14b` with reasoning, A10 | 8 | 1 | 155 | 5.2% | 170 | $3.84 |
+| `qwen3.8:27b` with reasoning, L40S | 9 | 7 | 54 | 16.7% | 219 | $7.52 |
+
+Second set, 49 newer bugs. The money left did not cover all 164, so `sample` took 49 of the 71 in the first batch, eight or nine from each of six languages:
+
+| Model | Right cause | Strict | Findings | Correct findings |
+| --- | ---: | ---: | ---: | ---: |
+| `qwen3:14b`, three samples, on a free runner | 8 | 3 | 200 | 4.0% |
+| `qwen3:14b`, the first of those samples | 5 | 1 | 106 | 4.7% |
+| `qwen3.8:27b` with reasoning, one sample, L40S | 10 | 7 | 36 | 27.8% |
+
+Over both sets, against three samples of the model in use, `qwen3.8:27b` with reasoning named 19 causes of 91 and not 13. It found 14 that the other missed and missed 8 that the other found (exact McNemar p = 0.29). Under the strict rule it was 14 against 4 (13 gained, 3 lost, p = 0.02). It wrote 90 findings and not 403, and 21% were correct and not 3%.
+
+**Time and cost.** With reasoning and one sample, a file took 63 seconds on an L40S and booked about 5 cents. A cold start adds about 45 seconds for the server and the weights. With `qwen3:14b` without reasoning, [three cold reviews](https://github.com/Davmunrey/anti-slop-index/actions/runs/51605160733) of one change of five hunks took 134 to 136 seconds each on an A10, for about 7 cents at most. The whole trial booked 17.38 dollars. Modal gave no billing report to compare it with.
+
+**Limits.**
+
+- A long answer can run out of tokens and return nothing: 22 of 129 requests in the first set and 7 of 50 in the second. Those files count as misses.
+- The second set is one batch, balanced by language, and its larger model had one sample against three. It is not a score for unseen code.
+- Nobody read these 71 commits twice before the run. The labeller found that `apache/datafusion@8cf70ec76c6f` had the bug before the commit, and could not settle `astral-sh/uv@9b635cfe8d7c`. Both stay in the count.
+- The trial did not run `qwen4:35b-a3b` or `qwen3-coder-next`.
+- The first full run stopped at the fifth of eight shards, because its answer was longer than Modal returns from a spawned call. It is not scored.
+
+The runs come from GitHub Actions: [1](https://github.com/Davmunrey/anti-slop-index/actions/runs/51619478946), [2](https://github.com/Davmunrey/anti-slop-index/actions/runs/51625095084), [3](https://github.com/Davmunrey/anti-slop-index/actions/runs/51625173823), [4](https://github.com/Davmunrey/anti-slop-index/actions/runs/51632677289) for the first table and [this one](https://github.com/Davmunrey/anti-slop-index/actions/runs/51677704675) for the sample. The findings and labels are in [first-42](first-42/) and [sample-49](sample-49/):
+
+```sh
+d=evals/results/2026-12-24-gpu-trial/sample-49
+slop-code bench $d/truth.json $d/qwen3-14b-3-samples.json $d/qwen3.8-27b-think-1-sample.json \
+  --labels $d/labels.json --tolerance 3 --markdown
+```
 
 ## What it runs
 
