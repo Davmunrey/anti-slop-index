@@ -1,0 +1,1708 @@
+[
+ {
+  "kind": "introduce",
+  "repo": "pandas-dev/pandas",
+  "commit": "04424b0382ab4c03bf0243995e6b62b0d7d1cea8",
+  "parent": "8f737b331f18aa35f34b61644d3e86615b6d0c61",
+  "path": "pandas/core/indexes/category.py",
+  "before": "3b04d95cb7cbd8eae1b454210886bfbfb83655f1",
+  "after": "312219eb7b91ac9747f3471069690116eeced91d",
+  "lines": [
+   381,
+   382
+  ],
+  "cause": "The helper looks for the position code of a key, but it is given the range of category values, so a range that does not start at zero answers wrongly.",
+  "test": "pandas/tests/indexes/categorical/test_category.py",
+  "fix": "176746ab7693e3e4eb5ee53fbc0ddc47ebe09f00"
+ },
+ {
+  "kind": "introduce",
+  "repo": "pypa/pip",
+  "commit": "7ff8bdd81ec5edca2bebf78ad8506dda710d6af5",
+  "parent": "8eb178480bd1a2b223f509fc430796b265158dfb",
+  "path": "src/pip/_internal/utils/unpacking.py",
+  "before": "879b40c37ec7144a9d5bcd75e94b32870d09e9a6",
+  "after": "ba7cb52579e2ff8dd5db429c73a284798a68b361",
+  "lines": [
+   86
+  ],
+  "cause": "A root directory already ends with the separator, so adding another gives a prefix that no path has and everything under the root is judged to be outside.",
+  "test": "tests/unit/test_utils_unpacking.py",
+  "fix": "13ae467a54692bd0c16f8aa5029b5c5cccf4e331"
+ },
+ {
+  "kind": "introduce",
+  "repo": "pypa/pip",
+  "commit": "41c807c5938d269703c6ff2644fb3b7dc88eda4e",
+  "parent": "3b0215f71514315cb3927d8b9a3a6d484f9df562",
+  "path": "src/pip/_internal/commands/show.py",
+  "before": "c54d548f5fb4c0fa9fa64c15861ba2fa7eda4bdc",
+  "after": "b47500cf8b47598a001fd9a20eb2e5e1f3788cda",
+  "lines": [
+   185
+  ],
+  "cause": "When a package does not state its metadata version, the field holds an empty string, and turning that into a number raises an error, so nothing is shown for the package.",
+  "test": "tests/unit/test_command_show.py",
+  "fix": "4ab145f7b7e3c4e4617cbff3743fde7dff802ebd"
+ },
+ {
+  "kind": "introduce",
+  "repo": "pdm-project/pdm",
+  "commit": "a7e9d0015b4d5ca5d1b0c558582f9bf41b2fdf54",
+  "parent": "394fe28c69cbe07c4c216e350fa56a0ac7f73d48",
+  "path": "src/pdm/formats/requirements.py",
+  "before": "4d743a8aa26afebd4eb65f2c578561b4019a11ab",
+  "after": "128cf46fa088cbddd10cfabf18bea549ab2d194a",
+  "lines": [
+   246,
+   247,
+   248
+  ],
+  "cause": "Only the address is swapped for the relative path and the name fragment after it stays, which the installer does not accept on a local path.",
+  "test": "tests/test_requirements_export_relative.py",
+  "fix": "7825ffa8a7b51ed56a0bcecd5248b5f90c080e22"
+ },
+ {
+  "kind": "introduce",
+  "repo": "pandas-dev/pandas",
+  "commit": "123187a55c08cc44e8ed02163fdf6f533f01b680",
+  "parent": "fca423f64cbdde8aa81f8fa683519cf5b78c2e06",
+  "path": "pandas/core/arrays/datetimelike.py",
+  "before": "c3710d63c308b47780690ac850b65a554761de9f",
+  "after": "58770e4507ba6de5b6fed50181dc09fb349b5e88",
+  "lines": [
+   763,
+   764
+  ],
+  "cause": "Data without gaps returns early, before the replacement value is checked, so a value of the wrong type is accepted in silence.",
+  "test": "pandas/tests/arrays/test_datetimelike.py",
+  "fix": "2dfd09679c3a2cfb1c5a70e8561f20abb6912895"
+ },
+ {
+  "kind": "introduce",
+  "repo": "pdm-project/pdm",
+  "commit": "b728ef778f4d693a67bd9d11eaab00ad30c6802f",
+  "parent": "a0d3f23cb3d44f80b66192334e7b3d55013ee897",
+  "path": "src/pdm/_types.py",
+  "before": "3e6287cc77265a57342492a02c61dad335088a69",
+  "after": "d3fb1cd94fed77149f86f5a262f315b0f8a1d12e",
+  "lines": [
+   87
+  ],
+  "cause": "The user name and password go into the address without encoding, so a character such as a hash or a slash cuts the address short.",
+  "test": "tests/test_utils.py",
+  "fix": "dc1f476a53043ec36c83df104a73a6e86a4d4e64"
+ },
+ {
+  "kind": "introduce",
+  "repo": "litestar-org/litestar",
+  "commit": "aefa474d1da66c578a0af739bb7401f1d589cf42",
+  "parent": "24abd200e9ec065ae11004a9426eb88f77d0de55",
+  "path": "litestar/app.py",
+  "before": "7962b2a9804a4cc28337c8c70e9b26ac6cac2bc2",
+  "after": "39096c68165c0ff71aa86e9ad9b5cb94380a0ef2",
+  "lines": [
+   1033
+  ],
+  "cause": "The full path is given to the new handler and merging adds the parent's prefix a second time, so the route is registered at a doubled address.",
+  "test": "tests/unit/test_handlers/test_http_handlers/test_options.py",
+  "fix": "6aa278b5b5e9229ceba742a46d69b1a0b5426336"
+ },
+ {
+  "kind": "introduce",
+  "repo": "pandas-dev/pandas",
+  "commit": "b3d18057e8b0ae6483031ed86099bf34e1288a5e",
+  "parent": "4fe9face52353d698b76ac9f108a8c4f5be553f8",
+  "path": "pandas/core/arrays/arrow/array.py",
+  "before": "e403ecfdef4bc0f37908509604911467697aa94a",
+  "after": "3d55513ab914c7cfb222526044c9f78f4102786c",
+  "lines": [
+   1055
+  ],
+  "cause": "Without gaps it gives back the same object and not a new one, so changing the result also changes the source.",
+  "test": "pandas/tests/copy_view/test_interp_fillna.py",
+  "fix": "100d72263b40e945262c8c8ce0096e1d8a5d56f3"
+ },
+ {
+  "kind": "introduce",
+  "repo": "pdm-project/pdm",
+  "commit": "14b5b9dd9ca1d1bef1e058731cdce5b704de8261",
+  "parent": "c881530e01932a7c7cd8dce702ced5f4f2ca74d0",
+  "path": "src/pdm/models/repositories/lock.py",
+  "before": "b2e50cca3e1b591e2f0e41c2ea7b95bfd2a12afe",
+  "after": "486cba9d1ae2e30f2470220fc308c191f006e7e9",
+  "lines": [
+   341
+  ],
+  "cause": "Two targets can share system and architecture, so shutting out the new one also removes packages from an earlier target that needs them.",
+  "test": "tests/models/test_locked_repository.py",
+  "fix": "13ce941ef29af70adb85fe657d2679a842a7a9d4"
+ },
+ {
+  "kind": "introduce",
+  "repo": "litestar-org/litestar",
+  "commit": "53c1473b5ff7502816a9a339ffc90731bb0c2138",
+  "parent": "7e56814e3284b233435250d87a96c983f17008c6",
+  "path": "litestar/connection/request.py",
+  "before": "23c60f0b3c8daffbe849077816e93204cf6e847f",
+  "after": "e76054b04212265dacf93216f938bfc776699cc6",
+  "lines": [
+   216,
+   217,
+   218,
+   223
+  ],
+  "cause": "The announced size is that of the compressed body, so once it is unpacked by a middleware a valid request is refused.",
+  "test": "tests/unit/test_connection/test_request.py",
+  "fix": "7af2b8f501d9ae2998d8f1ecb15cbb0f8a43d8f1"
+ },
+ {
+  "kind": "introduce",
+  "repo": "marimo-team/marimo",
+  "commit": "4927cc781232e7a9960cb86e2c7e62f5c5ef228f",
+  "parent": "432046fdea3bc6b9948a8845030e72d6313e2354",
+  "path": "marimo/_ast/app.py",
+  "before": "f524597833131760001f271d80a17c7ab3fead92",
+  "after": "d28f4e327bc5b40cd2db013bd985108128edbce0",
+  "lines": [
+   144,
+   145,
+   148
+  ],
+  "cause": "Creating the runner can trigger a cleanup that removes this thread's entry, so the new runner is saved in a table nobody reads any more.",
+  "test": "tests/_ast/test_app.py",
+  "fix": "a605b72f0e2b96064f9056342535396d03741fa5"
+ },
+ {
+  "kind": "introduce",
+  "repo": "marimo-team/marimo",
+  "commit": "a2c8020f5ef2677a178d9bacba4c715b9608b52c",
+  "parent": "e7990a3631ebfb5cd07419252de5e12693105804",
+  "path": "marimo/_server/host/record.py",
+  "before": "72b155b30947138efedc738ca4d8939b34086e26",
+  "after": "ccb072820a2be89478c1f676c1a78e6c85642d22",
+  "lines": [
+   73,
+   214,
+   215,
+   216,
+   217
+  ],
+  "cause": "The cleanup opens its own fresh record before skipping it, and on Windows an open file cannot be deleted by the other thread.",
+  "test": "tests/_server/host/test_host_record.py",
+  "fix": "caf59018727b32cbc012dc7577fe14851bd85d24"
+ },
+ {
+  "kind": "introduce",
+  "repo": "litestar-org/litestar",
+  "commit": "3f1f6b49841fbb1b0d5bb07209b56db500a576a0",
+  "parent": "7a635036c5f7949b5491291d0598f1369f14ba9c",
+  "path": "litestar/dto/_backend.py",
+  "before": "e25f40f0fb650d27620d8f639c3776935b8cb951",
+  "after": "710899544ee54797f31b44e30138966c0dbac7ba",
+  "lines": [
+   211
+  ],
+  "cause": "Every nested model takes the custom name too, so references to a child end up at the schema of its parent.",
+  "test": "tests/unit/test_dto/test_factory/test_backends/test_base_dto.py",
+  "fix": "e68dd0b58b078fa83d5ad23a542ce4d7116a83ed"
+ },
+ {
+  "kind": "introduce",
+  "repo": "litestar-org/litestar",
+  "commit": "ce25bff4bb5956af8731ab51024bcdbe5ba5a3c3",
+  "parent": "7dc6b46236b69d277d296240c7297577b54108b6",
+  "path": "litestar/di.py",
+  "before": "142e126f1663154560bff4692fa8077abb320151",
+  "after": "32d4d34bdf1e880397531bf68b2dfd821db67067",
+  "lines": [
+   62
+  ],
+  "cause": "A bound method is not seen as a function here, so its call wrapper is examined and it is not recognised as a generator.",
+  "test": "tests/unit/test_di.py",
+  "fix": "7670d49924379867b9a3e8ce721518a53bc210c7"
+ },
+ {
+  "kind": "introduce",
+  "repo": "marimo-team/marimo",
+  "commit": "870e602ebac448675aa6dfc07b89b52d506e8dae",
+  "parent": "fbe84f385ab79a3b12defb993fd1015600337006",
+  "path": "marimo/_config/secrets.py",
+  "before": "508f0f07cc8b9129b304f1bfc30821beb861251c",
+  "after": "2c748c753fd5ae1869f474e38c540ac37c48557d",
+  "lines": [
+   101
+  ],
+  "cause": "The paths come from the known settings only, so the keys of providers that are not known are shown in clear.",
+  "test": "tests/_cli/test_cli_config.py",
+  "fix": "d960d43e86d432e42b934ecf8c7e48e647136068"
+ },
+ {
+  "kind": "introduce",
+  "repo": "scipy/scipy",
+  "commit": "faaff154b05dac9da22ffaa9039202a32137b9ad",
+  "parent": "4ffe88d6f83295b7b84bcb76eaab9217fc94898d",
+  "path": "scipy/ndimage/_filters.py",
+  "before": "26868e17eaf0d797b8fc03b9c0fe7e43315d1856",
+  "after": "0ec5db5f8a609f25ae1632c516a31bb72ebd9c65",
+  "lines": [
+   1559,
+   1561,
+   1577
+  ],
+  "cause": "The long long type compares equal to the 64 bit one but is another type for the compiled code, so the input is refused.",
+  "test": "scipy/ndimage/tests/test_filters.py",
+  "fix": "64ff50153ae9d3c6e5f23cdfad6163bce77a2dea"
+ },
+ {
+  "kind": "introduce",
+  "repo": "scipy/scipy",
+  "commit": "81fda2b27a65a2e28d79869dc12c98bfebe5e056",
+  "parent": "c71fcecc1bdd07423de43da2588a5af83d95b5f7",
+  "path": "scipy/interpolate/_bsplines.py",
+  "before": "22de575f852a6cef5475942da1fdd0be2e3f16b9",
+  "after": "7107f49d1bbc4acc08b6b8990c2f9e436c6fd435",
+  "lines": [
+   3042
+  ],
+  "cause": "When the fit follows the data exactly the trace equals the number of points, so this divides by zero.",
+  "test": "scipy/interpolate/tests/test_bsplines.py",
+  "fix": "23f8e4595da512e67fb186fa7121315c45ef2aeb"
+ },
+ {
+  "kind": "introduce",
+  "repo": "tornadoweb/tornado",
+  "commit": "68e81b4a3385161877408a7a49c7ed12b45a614d",
+  "parent": "00dd0802eb60e2c01a40b1b5308596364709abc6",
+  "path": "tornado/httputil.py",
+  "before": "a418b9fce5bf2d11f8e3cc229bb4ee4ea420ba98",
+  "after": "e13231e24644a1e45a43c48a777979e711bedfe1",
+  "lines": [
+   358
+  ],
+  "cause": "Adding a second line for a header clears its cached joined value, so removing that header before anyone reads it fails on the missing cache entry.",
+  "test": "tornado/test/httputil_test.py",
+  "fix": "2766940e3d1aeae4d4ace26d1acf99281a5e4ddc"
+ },
+ {
+  "kind": "introduce",
+  "repo": "matplotlib/matplotlib",
+  "commit": "ced4c64efd2b05bccd949940eab3091d1d0d07ce",
+  "parent": "730113449976c6a5914d69cf6563734ea0b597de",
+  "path": "lib/matplotlib/backends/backend_cairo.py",
+  "before": "bb0d14477f783b3ade86be72f12368ef6d3fc7a5",
+  "after": "c034949c6a075500b28b425c62fc223a43cce694",
+  "lines": [
+   381,
+   382,
+   384
+  ],
+  "cause": "With some blend modes the empty pixels of the group are painted as well and wipe out what was behind them.",
+  "test": "lib/matplotlib/tests/baseline_images/test_backends_rendering/blend_groups_agg.png",
+  "fix": "69632be743e66a2f1f3eabaefdfb1d68acec557f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "facebook/react",
+  "commit": "c3555f0ca2648380ccd3d6af23479610e72f6bf1",
+  "parent": "2c8b73515961f005904a52dce943160991a0df13",
+  "path": "packages/react-reconciler/src/ReactFiberWorkLoop.js",
+  "before": "2e2bbf6eebbd0ae791355cf749ee57b16c1323f4",
+  "after": "f0ca7d71b605fb1255219edfa5e2d580c05d3b9c",
+  "lines": [
+   1349
+  ],
+  "cause": "The new exception also skips the step that turns recovery off, so a render that suspends after an error can retry without end.",
+  "test": "packages/react-reconciler/src/__tests__/ReactDeferredValue-test.js",
+  "fix": "278794d7dee9cd2a3a2aaf9f0b2a4b8b747d74ee"
+ },
+ {
+  "kind": "introduce",
+  "repo": "11ty/eleventy",
+  "commit": "510c336416ccf9ffb8359a32c64782cc290c579d",
+  "parent": "a9fe85234443e7c1afee7c6e9dcc0ab2065355cc",
+  "path": "src/Util/ProjectDirectories.js",
+  "before": "3e80f5bc77f26a1862b7048b98dcb69b43914a91",
+  "after": "4af81d8183834184835cf140eb45e52176025c63",
+  "lines": [
+   253,
+   254
+  ],
+  "cause": "With an empty folder setting every path starts with that prefix, so all templates are taken for includes.",
+  "test": "test/Issue3797Test.js",
+  "fix": "afec18f7c81b5dbc55e1e629c87930a48ec3c4d0"
+ },
+ {
+  "kind": "introduce",
+  "repo": "facebook/react",
+  "commit": "8a8df5dbdd57bf63d5156c1a9cba21ac6106b83d",
+  "parent": "946da518eb2d64d808f9204a72e05892d3005f3f",
+  "path": "packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js",
+  "before": "1eabf7a19a90b277417db6d2d4658fde4d476f34",
+  "after": "373f33ba030217059e6faed8a969b3608c682a89",
+  "lines": [
+   2714
+  ],
+  "cause": "A document cannot hold a text node, so appending this temporary node throws when the root is the document.",
+  "test": "packages/react-dom/src/__tests__/ReactDOMFragmentRefsDocument-test.js",
+  "fix": "305feb9058f38363e25c61d69985b9393b16cc2a"
+ },
+ {
+  "kind": "introduce",
+  "repo": "facebook/react",
+  "commit": "a7b829524b295bb114b112c7fc2375bbcd4c65e3",
+  "parent": "56ae4b8d22f773c961c6f57946e648de0879c7f1",
+  "path": "packages/react-devtools-shared/src/backend/views/utils.js",
+  "before": "009bb60ffa5dab73dfb9a259f5cfd49607579b74",
+  "after": "595b87c48187424e8f052a94a802a0c66e8b9aa6",
+  "lines": [
+   148
+  ],
+  "cause": "The global flag keeps the last position between calls while the text gets shorter, so inner wrappers are missed.",
+  "test": "packages/react-devtools-shared/src/__tests__/extractHOCNames-test.js",
+  "fix": "ec61f187fe39b0aa8ec6b508f2553b2047dc30cc"
+ },
+ {
+  "kind": "introduce",
+  "repo": "CesiumGS/cesium",
+  "commit": "8fd820d3632e6a95f1e7bf128162577e274a92dc",
+  "parent": "93fe825d361509d31d456ce54354c13a790dc97d",
+  "path": "packages/engine/Source/Scene/BillboardCollection.js",
+  "before": "54da7f40943dce3cc0711b8922acf50a28d33535",
+  "after": "6a8f1826c5169e9c259a9c439494eaa0de5a1ccc",
+  "lines": [
+   1088
+  ],
+  "cause": "The width is no longer rounded before it is packed with another value, so its fraction spills into the transparency.",
+  "test": "packages/engine/Specs/Scene/BillboardCollectionSpec.js",
+  "fix": "39be24e50aa2561a99d6a156f305cc07647f4ea4"
+ },
+ {
+  "kind": "introduce",
+  "repo": "jsdom/jsdom",
+  "commit": "bd7c013e9a74348f6509e26e0ccae348f89620ce",
+  "parent": "7b2f60abb4cc5953919cb5fe8759fae6697534e0",
+  "path": "lib/jsdom/living/nodes/SVGElement-impl.js",
+  "before": "82e6a3141d5dd073479ffa07102485214116e346",
+  "after": "44135a377232c24a15d32e0f5cea3da164eb189c",
+  "lines": [
+   49
+  ],
+  "cause": "A symbol sets up a viewport only when it is instantiated, so elements inside a plain symbol now get the wrong ancestor.",
+  "test": "test/web-platform-tests/to-upstream/svg/struct/scripted/element-symbol.html",
+  "fix": "0e0dfb5a2e3649d9dd3985ee2123d6c6f6e599ea"
+ },
+ {
+  "kind": "introduce",
+  "repo": "jsdom/jsdom",
+  "commit": "4097d66ba188805a408b5186b4b8036bf582b40f",
+  "parent": "cf5523ff92978fc08f7e40c0f44053946101d064",
+  "path": "lib/jsdom/living/css/CSSStyleDeclaration-impl.js",
+  "before": "dc0650bf74bc2e7a28809c262d20a9a1ebdb0daa",
+  "after": "e315c3c77efc09b801d008eec1e03bc61a13388c",
+  "lines": [
+   395,
+   396
+  ],
+  "cause": "Every property whose name begins with border goes this way, also the corner radius ones, which the helper does not know, so their value is lost.",
+  "test": "test/web-platform-tests/to-upstream-expectations.yaml",
+  "fix": "ad8af77ecc76a572ccd139770df0f27c7c06217a"
+ },
+ {
+  "kind": "introduce",
+  "repo": "jsdom/jsdom",
+  "commit": "d6c0ab258a84a0ce01ee1d0ae78195ddeadaa3aa",
+  "parent": "60978b617ee7de944071d59424697fb918ce5d3e",
+  "path": "lib/jsdom/living/custom-elements/ElementInternals-impl.js",
+  "before": "6769d7bc93148343b46cfc73e9b8b74b4c274cd7",
+  "after": "cb02145d0eda94b5448f5e2f7e3a98b984ab086c",
+  "lines": [
+   24,
+   32
+  ],
+  "cause": "The map does not exist until something creates it, so reading or removing a value first throws.",
+  "test": "test/web-platform-tests/to-upstream-expectations.yaml",
+  "fix": "9239537e79f2e50d3a5639a85787578072d7f302"
+ },
+ {
+  "kind": "introduce",
+  "repo": "highlightjs/highlight.js",
+  "commit": "c7d99732227d6228aae13728a531f8e71849c76e",
+  "parent": "4d386f8ae885cc823596c30964568c07d1cf495b",
+  "path": "src/languages/lib/css-shared.js",
+  "before": "3193ae3d26a7f4a1ff2e471c0fa16c31b05cc44a",
+  "after": "381d984d1e5251e32e36ef02266559315dae99c8",
+  "lines": [
+   14
+  ],
+  "cause": "The pattern takes five hexadecimal digits at most, but code points may have six, so the longest ones are not matched whole.",
+  "test": "test/markup/css/css_consistency.expect.txt",
+  "fix": "3a8314f11042e80e0c2775e97c65cc2b8c0be646"
+ },
+ {
+  "kind": "introduce",
+  "repo": "Dash-Industry-Forum/dash.js",
+  "commit": "7d0d1d0117682e0cb3548e77bd75a60565a7de87",
+  "parent": "87e1a26859c7acd471aae2ea2e64dacd2625080f",
+  "path": "src/dash/models/DashManifestModel.js",
+  "before": "d49b35c9c437693c16fa7a54320fa7eafcc4c1ac",
+  "after": "9bc362c08724772dfec0c143586d48bff6725ac3",
+  "lines": [
+   606
+  ],
+  "cause": "With a single entry the original array is handed out, so a caller that adds items to it changes the manifest data.",
+  "test": "test/unit/test/dash/dash.models.DashManifestModel.js",
+  "fix": "cb2640d0a77608f9f438044668947222bc6c2fef"
+ },
+ {
+  "kind": "introduce",
+  "repo": "postcss/postcss",
+  "commit": "7f5c417f1d2dfd3280bb552191dac64a7ffd93d8",
+  "parent": "7ba9051fb22d5b5ab160d71c3f2b749557c8ac6f",
+  "path": "lib/stringify.js",
+  "before": "77bd0178bbc95d57719117bec456a086b5a142a0",
+  "after": "83949e6ed5753f4e56c42a2a427932c648020592",
+  "lines": [
+   43
+  ],
+  "cause": "The whole escaped text is passed without saying it is the start of a node, so the end is mapped to a position that is wrong when a line break comes last.",
+  "test": "test/map.test.ts",
+  "fix": "6c9bc73d9d2ad2c9c8e998ace707ebe067bc8425"
+ },
+ {
+  "kind": "introduce",
+  "repo": "postcss/postcss",
+  "commit": "8f3784702ecb4c5fdbdccf82d9c033a450aa08d5",
+  "parent": "07b25773f38f77919f2af02ae3e8896b0deb5988",
+  "path": "lib/stringifier.js",
+  "before": "9d8c6b27b574c4b95a85c880049be1306af4e6f0",
+  "after": "dd8eaf9f02b8dba942716e0348ef2e7566a33a14",
+  "lines": [
+   57
+  ],
+  "cause": "A spare semicolon in front of the name also counts as a sign that this is not a custom property, so it is left without its closing semicolon.",
+  "test": "test/stringifier.test.js",
+  "fix": "a295dd0867a6687dab6a74d850f89214b9ca89f3"
+ },
+ {
+  "kind": "introduce",
+  "repo": "postcss/postcss",
+  "commit": "ba587e32fd51004d334421013f311017f00e5420",
+  "parent": "7b02c75e5f093b3fdf8d46eeb17c21a52434d827",
+  "path": "lib/parser.js",
+  "before": "8a04411746192a7d98bb81fc3e6769a815a63008",
+  "after": "001d7a9a247fe6cdcc4f6bb95b30351edd501340",
+  "lines": [
+   351
+  ],
+  "cause": "The position is already that of the semicolon and the full length of the spaces is added on top, so the end falls too far.",
+  "test": "test/location.test.ts",
+  "fix": "55a4edfc3f839611e1e02366073b82b2f1a6c886"
+ },
+ {
+  "kind": "introduce",
+  "repo": "postcss/postcss",
+  "commit": "10edf0b0606f97b1510e040c27bfd078c48d6ea7",
+  "parent": "0ebe8ad591621ab4e48311da47a76974617571f9",
+  "path": "lib/list.js",
+  "before": "1b31f9809f2cc41616cc9527e7f601d256e669f8",
+  "after": "f1f46ee67c9ada737716b2413a75c4b54f327989",
+  "lines": [
+   14
+  ],
+  "cause": "An empty text now gives no items where it gave one empty item before, so a rule with an empty selector loses it.",
+  "test": "test/list.test.ts",
+  "fix": "1493a83db7830912316512f55ab6064e7b7dd68e"
+ },
+ {
+  "kind": "introduce",
+  "repo": "sindresorhus/eslint-plugin-unicorn",
+  "commit": "4f724e1f0e594c1f08a7c964b94e09e004d0bdcf",
+  "parent": "b665c827b518ba15d31b70af3355728a8e642093",
+  "path": "rules/utils/scope.js",
+  "before": "1ecd5ceda10d8ee997e2280abdd8023083eaf072",
+  "after": "ff3ba81c7bd1982393af674b553441b88d651c1f",
+  "lines": [
+   8
+  ],
+  "cause": "Nodes from other parsers may define a parameter and have no list of them, so this throws.",
+  "test": "test/no-useless-coercion.js",
+  "fix": "ad7216014f4c2b10ca2ac3499f94f2f932f78edc"
+ },
+ {
+  "kind": "introduce",
+  "repo": "sindresorhus/eslint-plugin-unicorn",
+  "commit": "7c99989dc0278ea8d00674eeb4c15412ccee6b41",
+  "parent": "635c9544da68ae1f82b94d2c4ba6bb983c7b01e7",
+  "path": "rules/prefer-string-slice.js",
+  "before": "0b6b65b04c38528b5210cb81d2599fa1ae5004f5",
+  "after": "e40c7b5ab4ce6683baa5295247a124428d104382",
+  "lines": [
+   20
+  ],
+  "cause": "The helper does not count tagged templates or spreads as side effects, so the rewritten code can call them twice.",
+  "test": "test/prefer-string-slice.js",
+  "fix": "51a3addeb0cf54a32849ffe652c6e0fd55b504c7"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nestjs/nest",
+  "commit": "96ebd347ebbcfaf458a7aa3f1f7b22ba0582f64e",
+  "parent": "bee9379f3b65a61418a7742ba4469c92ddf16194",
+  "path": "packages/microservices/server/server-mqtt.ts",
+  "before": "3ca644b1d033e082e4b0a3971e5b7c0a4ae5aa5d",
+  "after": "49585ea1f23dba85f20d7a5df45f532ae92b19cc",
+  "lines": [
+   143
+  ],
+  "cause": "Closing waits for pending packets to be acknowledged, which cannot happen once the broker is gone, so shutdown never finishes.",
+  "test": "packages/microservices/test/server/server-mqtt.spec.ts",
+  "fix": "514e3eb6eca6bc9b12ed5eee4a335a7b0b6e806c"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nestjs/nest",
+  "commit": "7ef0a0b66fe1766bc37c867667cb648e63814fff",
+  "parent": "c0e503b34966432eba684235f28ec2dd78d8ccdc",
+  "path": "packages/core/injector/injector.ts",
+  "before": "e060cfdf4325a2c941688595d10433dc7a59abea",
+  "after": "2301515169316dc4d66da2f426e85ea4acabea38",
+  "lines": [
+   546
+  ],
+  "cause": "This lookup also finds data inherited from the parent, so a subclass with a constructor of its own and no data is never reported.",
+  "test": "packages/core/test/injector/injector.spec.ts",
+  "fix": "b476410ad9618a05dedecb4c945b9ed51be8216f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nestjs/nest",
+  "commit": "02ee6d444cfe2a9b214228b940b7bc3d65f9b035",
+  "parent": "1c4d9c42dd0815a4c0b30c149b1f88d440fda237",
+  "path": "packages/common/pipes/parse-enum.pipe.ts",
+  "before": "5be73ba62654a111acedd0874a70da00cd675490",
+  "after": "0bcc6a9949d7ce782c8da880cf3ae9b02e0aca85",
+  "lines": [
+   93,
+   94,
+   95,
+   96,
+   97,
+   98
+  ],
+  "cause": "The search stops at the first member that matches in either way, so a number listed earlier wins over the member that is exactly the given text.",
+  "test": "packages/common/test/pipes/parse-enum.pipe.spec.ts",
+  "fix": "301e9199bcc12c560d59f9c6de927ddfdab9a1eb"
+ },
+ {
+  "kind": "introduce",
+  "repo": "remix-run/react-router",
+  "commit": "787e6ce87ff63007432674a1065c01a2576fad0f",
+  "parent": "f248c51ddf5c95f826a3538cfdd1df373792ca89",
+  "path": "packages/react-router/lib/router/router.ts",
+  "before": "81cf0deffb3e12c171b2f2810d0f4f370b80110a",
+  "after": "5c2af4e6db155b32f5eb2fb39b039a2018eb8d5a",
+  "lines": [
+   1192
+  ],
+  "cause": "The placeholder route used for a not found page is not in the manifest, so the lookup gives undefined and the next line throws.",
+  "test": "packages/react-router/__tests__/dom/data-browser-router-test.tsx",
+  "fix": "28febe07661be62b5b4e5fc47f848baf03bf0d18"
+ },
+ {
+  "kind": "introduce",
+  "repo": "remix-run/react-router",
+  "commit": "d86f6b49a1b53e056880363d25e79cd68890e9c4",
+  "parent": "19f75c04f89a67c39f1e0411291d9cdff85c0170",
+  "path": "packages/react-router/lib/components.tsx",
+  "before": "e542d49929f9e2210b3bd007b302f96e40a53895",
+  "after": "6555a41fd446c1109308ed27d3d76215569af6ae",
+  "lines": [
+   797,
+   798
+  ],
+  "cause": "Reading the context inside the memoized component subscribes it to every change of that context, so the old page renders again on each navigation.",
+  "test": "packages/react-router/__tests__/dom/ssr/hydrated-router-rerender-test.tsx",
+  "fix": "e870f9ee49086a2a6f15e7e4c474a0a334726852"
+ },
+ {
+  "kind": "introduce",
+  "repo": "remix-run/react-router",
+  "commit": "5b57f5f371595ad97ac91cca389c5adc08ddcc3a",
+  "parent": "ce596e823f0d7b883a433af1d5a839a8b9fe0242",
+  "path": "packages/react-router-architect/server.ts",
+  "before": "b31ae20d128e9f108b7072f4e4cb3bfc24b1e232",
+  "after": "b7140b372f499103bbfb1f0cf73cf6beadb3adbc",
+  "lines": [
+   70
+  ],
+  "cause": "An IPv6 host has colons inside its brackets, so cutting at the first one leaves a broken name and loses the port.",
+  "test": "packages/react-router-architect/__tests__/server-test.ts",
+  "fix": "988aab9efa8fbd8fa0a0142b434424f376080f94"
+ },
+ {
+  "kind": "introduce",
+  "repo": "remix-run/react-router",
+  "commit": "05da793a3b7fd9d48a291a1af1f7853c72452c04",
+  "parent": "3abae20e76cb544eb4b0bfcccef923c7cda453df",
+  "path": "packages/react-router/lib/rsc/server.rsc.ts",
+  "before": "6df28ac897c2ceaf85138cddd3ce4dd217954a4c",
+  "after": "c8c7ee7882c2eea000f849548f3df18fb38a166c",
+  "lines": [
+   740,
+   838
+  ],
+  "cause": "When the redirect was thrown, both sets of headers are the same object, so each header is added twice.",
+  "test": "packages/react-router/__tests__/rsc/server-function-redirect-test.ts",
+  "fix": "a9a9dbf733bea2e85e299f5f7a6cf09728a539b8"
+ },
+ {
+  "kind": "introduce",
+  "repo": "prisma/prisma",
+  "commit": "cf0ab1ceb083a9887eb71e829ede159cb0738cb6",
+  "parent": "40f0460fd2b9782f7873a9366fea8cdb40a1fc2b",
+  "path": "packages/2-sql/1-core/contract/src/foreign-key-materialization.ts",
+  "before": "2c147a61ac02a2cd7ed4608235cd22ded7afb955",
+  "after": "a91ae52518ba753f0c1777f2c1bbed1143c0a84c",
+  "lines": [
+   100
+  ],
+  "cause": "Without a name the default one is used at full length, so a long table or column name goes over the limit for index names.",
+  "test": "packages/2-sql/2-authoring/contract-ts/test/contract-builder.index-naming.test.ts",
+  "fix": "5ae9a2e1619f03694bc599cf0f2a42bc1dc18b51"
+ },
+ {
+  "kind": "introduce",
+  "repo": "prisma/prisma",
+  "commit": "71c2f9444eaf0e307d5ea396fd5e04e598076e46",
+  "parent": "63f18d01018c98cf8652e716fe10fa353d1782e4",
+  "path": "packages/3-targets/7-drivers/postgres/src/postgres-driver.ts",
+  "before": "a5bbdde485942440fd7fdc0967f1aa2bb2846791",
+  "after": "2708391a3fab9f6ca4e0a35e7dddc676357c7af7",
+  "lines": [
+   402,
+   407,
+   409
+  ],
+  "cause": "The open state is private to the connection while the driver uses the same socket, so a driver query can commit the caller's transaction.",
+  "test": "packages/3-extensions/supabase/test/supabase-runtime.test.ts",
+  "fix": "82b5aaf9d085e64ee1124314ee5d6bd11c88019b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "reduxjs/redux-toolkit",
+  "commit": "c86d948bd8d6a000b5cf192278213abab85682ce",
+  "parent": "02630d2b486d5a4bd74da4b08393401046af0735",
+  "path": "packages/toolkit/src/query/retry.ts",
+  "before": "cfee5b1e1e0c1c02bfceba6bda64f275de45395d",
+  "after": "47264e621dbdeb392e28e46e8ae526e41cc6d15b",
+  "lines": [
+   40
+  ],
+  "cause": "The listener is not removed when the wait ends normally, so each retry leaves one more on the signal.",
+  "test": "packages/toolkit/src/query/tests/retry.node.test.ts",
+  "fix": "87f9aa7d4aaa3b2ef76822a0f42234ca6b2f2427"
+ },
+ {
+  "kind": "introduce",
+  "repo": "payloadcms/payload",
+  "commit": "13c24afa636338d9ec62ed878886188bd368f9ec",
+  "parent": "03a00ca37daa1bd410e5103304fd63335c446b6d",
+  "path": "packages/payload/src/index.ts",
+  "before": "d23a502f4056d1de84c64803f88c63b4e8323903",
+  "after": "38e62b0efb799915aa413cd7d5b5e0493776a878",
+  "lines": [
+   1048,
+   1057
+  ],
+  "cause": "The entry is saved before start-up succeeds and stays after a failure, so the next try is taken as already started and skips the start hook.",
+  "test": "packages/payload/src/index.spec.ts",
+  "fix": "c468a73e1f6b67f6081eba1d158ffa2b137469f8"
+ },
+ {
+  "kind": "introduce",
+  "repo": "payloadcms/payload",
+  "commit": "5a25d949bb83095c80d3e6f4150c44217887ad53",
+  "parent": "fe6525d4cca402b6a88692a11fe773a547098ea5",
+  "path": "packages/drizzle/src/updateOne.ts",
+  "before": "c03d341d9fcb4c305b38b5bb1fb9fc19a76ab428",
+  "after": "39c59cc09e22fafcad365eb0b74fbf41a79bcb6b",
+  "lines": [
+   68,
+   70
+  ],
+  "cause": "The update has no limit, so every row that matches is changed although the function is meant for one.",
+  "test": "test/database/conditional-update.int.spec.ts",
+  "fix": "a5c71f3f658a1b2891cff8c90bebe0afa642b488"
+ },
+ {
+  "kind": "introduce",
+  "repo": "reduxjs/redux-toolkit",
+  "commit": "53d02cc83ab47ac953471676040ccf6749400aa8",
+  "parent": "96ca56fc2a458086dc4faf7afe1d82dbd00cd916",
+  "path": "packages/rtk-query-codegen-openapi/src/generate.ts",
+  "before": "789457e9ef8bdd69b7d60a3ae192e708732efb93",
+  "after": "d6f125964a6b7bdae8ba274186b3fb2f8a8aba76",
+  "lines": [
+   116
+  ],
+  "cause": "Slashes that already carry a backslash get another one, so the first backslash is escaped and the expression ends too soon.",
+  "test": "packages/rtk-query-codegen-openapi/test/fixtures/petstore.yaml",
+  "fix": "69ede60f91428784d49a96aedf44ac600128bc45"
+ },
+ {
+  "kind": "introduce",
+  "repo": "payloadcms/payload",
+  "commit": "e29d1d98d476bf8a823408b5e9ff8b5c02d344eb",
+  "parent": "4ac428d250d261486972e561ed62a8b741b1faf4",
+  "path": "packages/plugin-multi-tenant/src/components/GlobalViewRedirect/index.ts",
+  "before": "9f99f41f2d1627348af52a5dad8208fbd9dd4abe",
+  "after": "702b43a97124a3f1a25e12fc44e8b24d2ffb377e",
+  "lines": [
+   15,
+   16,
+   35,
+   36
+  ],
+  "cause": "The names of these two props are not those the plugin passes, so both arrive undefined and the redirect fails.",
+  "test": "test/plugin-multi-tenant/e2e.spec.ts",
+  "fix": "b7286387ccaf149ebad76641e8c2e6c61eac6b2e"
+ },
+ {
+  "kind": "introduce",
+  "repo": "payloadcms/payload",
+  "commit": "c96fa613bce77ab5fa7bbacc3bab257ecc9dc841",
+  "parent": "3e954f45c7f39d7f50717eacb7969dbd0d31fcca",
+  "path": "packages/ui/src/elements/DocumentDrawer/index.tsx",
+  "before": "7412cbaef4ac7907831474a26d3010cdc0d7809b",
+  "after": "366dd52b4feaf304772b91b7e16f631799912f68",
+  "lines": [
+   38,
+   44
+  ],
+  "cause": "The label is used without translating it, so when it is an object with one text per language the name read aloud is wrong.",
+  "test": "test/fields-relationship/collections/Relation1/index.ts",
+  "fix": "96bc50e4fc91608cc04649c72de420f358cb49f7"
+ },
+ {
+  "kind": "introduce",
+  "repo": "jestjs/jest",
+  "commit": "30ce9da65e53a033fe6ee649ba1507418f758b3f",
+  "parent": "236689c8639640caaac898d98e612c216fa86551",
+  "path": "packages/jest-runtime/src/internals/EsmLoader.ts",
+  "before": "df1cb7ef26c5a692a21b0364276081e245e194db",
+  "after": "9d6c56eb2d59d1694a842c075474d2812cac33dd",
+  "lines": [
+   400,
+   403
+  ],
+  "cause": "A name from the package's own imports begins with this sign, so it is all cut off as a fragment and nothing is left to resolve.",
+  "test": "packages/jest-runtime/src/__tests__/runtime_esm_sync_graph.test.ts",
+  "fix": "cda97a3980b00900bbce3432785826127b5046a4"
+ },
+ {
+  "kind": "introduce",
+  "repo": "jestjs/jest",
+  "commit": "63db50f37410fd8483d9be52825c3e4b878b5d41",
+  "parent": "9914dc4a1b082110a06c61e1e40204f5805f9d38",
+  "path": "packages/jest-mock/src/index.ts",
+  "before": "fb6d10d7e2c17379a45addf47d01148d9b68471f",
+  "after": "f941532fc4a1ed0ebff67936d28c6bba6086b570",
+  "lines": [
+   803,
+   804
+  ],
+  "cause": "This is the symbol of the outer process, and code under test has its own, so the method is not found there.",
+  "test": "packages/jest-mock/src/__tests__/index.test.ts",
+  "fix": "ad565c54e7e03f5c10fdfaaa25f3dc418a67fed5"
+ },
+ {
+  "kind": "introduce",
+  "repo": "kysely-org/kysely",
+  "commit": "d7a4fc89af5f624793fc22e7de19e12795b9b3e8",
+  "parent": "4ffa18578e1b1fb5e391bf8dddb01459f5a3b475",
+  "path": "src/dialect/postgres/postgres-driver.ts",
+  "before": "7b3d21dc104ed345989c5ba7bd386ae754b1e5eb",
+  "after": "f694138653cc89f31908e8ce6acf898998d80c29",
+  "lines": [
+   337
+  ],
+  "cause": "The query may have ended while the second client was connecting, so the current id is undefined and reading from it throws.",
+  "test": "test/node/src/cancellation.test.ts",
+  "fix": "efdfdf88780d7f35b9f0c6e059373c7b3ba67c9b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "prisma/prisma",
+  "commit": "524b162a02d388d41e627abe78a32f876cc0bc58",
+  "parent": "7a9426e2870af901375d68d9dc6dbe05627753de",
+  "path": "packages/1-framework/3-tooling/emitter/src/generate-contract-dts.ts",
+  "before": "626aef09e7e9b0f80e474c83d5021f4c458c799a",
+  "after": "aaf1225ae200cb2442a3b12c5c078f41e9a90d33",
+  "lines": [
+   99,
+   100,
+   105,
+   109,
+   110,
+   111,
+   112
+  ],
+  "cause": "The text built for each namespace has only the models, so the value objects are left out of the types.",
+  "test": "packages/1-framework/3-tooling/emitter/test/assert-single-domain-namespace-for-emission.test.ts",
+  "fix": "43957c6efac25a9501d861c88a2dce311b478cba"
+ },
+ {
+  "kind": "introduce",
+  "repo": "containerd/containerd",
+  "commit": "257a5900b054c157ef87e85f889cd33887b342f9",
+  "parent": "1e001e6dfe711e3d81582e94e30162bbd889ba48",
+  "path": "core/unpack/unpacker.go",
+  "before": "4a3541068d06f95ddbde719d6855625b55c793d3",
+  "after": "d0313e80c821ebd46a5285ce1a99a4e66d3a914b",
+  "lines": [
+   811,
+   812,
+   814
+  ],
+  "cause": "The last entry can be a read-only mount on a subdirectory, so a writable root is taken for a layer that is already staged.",
+  "test": "core/unpack/unpacker_test.go",
+  "fix": "aedad2c0e107617379e78aba938ca5d0733e65d4"
+ },
+ {
+  "kind": "introduce",
+  "repo": "containerd/containerd",
+  "commit": "9a7500a974388525a46a51ac7edc994e0334bc5a",
+  "parent": "fcf99b1273202b2965ac8949c6ab14faa6974669",
+  "path": "plugins/snapshots/erofs/erofs.go",
+  "before": "292f1df63a787a5f66489a691b09a12744d5829b",
+  "after": "01ac743b9ce18d6a7ed7da196e2add2d6b51b912",
+  "lines": [
+   357
+  ],
+  "cause": "The start of the range jumps to the merged layer, so plain layers stacked above it are left out of the final mount.",
+  "test": "plugins/snapshots/erofs/erofs_linux_test.go",
+  "fix": "9013f8cbaecf998bd7d3c9452b272cc7a45df43e"
+ },
+ {
+  "kind": "introduce",
+  "repo": "containerd/containerd",
+  "commit": "bc056a5c60a8add5fb98c59d9e88f9b89025f658",
+  "parent": "a256f326cabd29b4a78334ac981409f005ea9c3f",
+  "path": "internal/cri/nri/nri_api_linux.go",
+  "before": "0adcd9d116e31203e3a15b409c0de8e8939cfaf0",
+  "after": "598e656b2a243842a85e729ce05169e7d0b1c38c",
+  "lines": [
+   637
+  ],
+  "cause": "The address is read through an embedded pointer that can be nil, so asking for the addresses of an empty sandbox panics.",
+  "test": "internal/cri/nri/nri_api_linux_test.go",
+  "fix": "0c226d2adb63840c91e1621b039bda11dc68dedc"
+ },
+ {
+  "kind": "introduce",
+  "repo": "vitessio/vitess",
+  "commit": "56c39b2145dbc6d9ac0c2189c102c8398cfd3af4",
+  "parent": "d054447bc17bd7168570b8e149299f2373f01472",
+  "path": "go/vt/vttablet/tabletmanager/rpc_vreplication.go",
+  "before": "30dc792b1c10ff19749756f2b925fc7ab5653e90",
+  "after": "3dec2c810712ccf009eb330197d4c2a23b08fb6d",
+  "lines": [
+   547
+  ],
+  "cause": "The statement always writes an empty object at the configuration path first, so every setting that was not passed this time is erased.",
+  "test": "go/vt/vttablet/tabletmanager/rpc_vreplication_test.go",
+  "fix": "461f000b8199b29204be3697ebd47e5f7dcdbb86"
+ },
+ {
+  "kind": "introduce",
+  "repo": "vitessio/vitess",
+  "commit": "2b25639f250d929321416ae4824889f3f9d81c51",
+  "parent": "a60297b5b7883a8a3b85d6976b89cd227807e91c",
+  "path": "go/vt/vttablet/tabletserver/txthrottler/tx_throttler.go",
+  "before": "78392a4b078ea20e716c38e378faa4c98d3716d9",
+  "after": "4a682ffd2980e7cc281ead08ec0eca1a72fa853f",
+  "lines": [
+   378
+  ],
+  "cause": "Whole number division turns a target of one second into zero, and a ticker with no interval panics.",
+  "test": "go/vt/vttablet/tabletserver/txthrottler/tx_throttler_test.go",
+  "fix": "607b3f4603f9d784fa9fe88a026aca38d4adb662"
+ },
+ {
+  "kind": "introduce",
+  "repo": "vitessio/vitess",
+  "commit": "2c2b8a48ee4ce83bc75592e04ddd7e9a88b1d3ae",
+  "parent": "63dfb9e7114e36e83754bacf1675c69c01bf24f1",
+  "path": "go/vt/vtgate/engine/plan_description.go",
+  "before": "dfcad4e5e6b7fc7dafe26256bdac3d5c6d331511",
+  "after": "e8e763c1ee153b95fd97f850f696fe9dd54bd8ef",
+  "lines": [
+   164,
+   165
+  ],
+  "cause": "The average per call is stored as if it were the total, and its decimals are dropped, so the row counts are wrong after a plan is read back.",
+  "test": "go/vt/vtgate/engine/plan_description_test.go",
+  "fix": "a4ec4b69bb29cfcfa66fb1becd797883b80c72d6"
+ },
+ {
+  "kind": "introduce",
+  "repo": "jesseduffield/lazygit",
+  "commit": "85523402d698d0cc0242c688f194f237eae256bc",
+  "parent": "f473d23d6596a4379d4acc87a318c4b59e24a2bf",
+  "path": "pkg/gui/controllers/helpers/cherry_pick_helper.go",
+  "before": "e5488556e833cfe5b087c8b2e29da34e31ba9330",
+  "after": "c21e7037a5d0e82ef183cc5e9ba95ccb054d24cf",
+  "lines": [
+   60
+  ],
+  "cause": "After a paste, the marker that hides the copied commits stays on until the next copy has finished. While it is on, the current selection is reported as empty, so every commit added from the range replaces the one before it and only the last remains.",
+  "test": "pkg/integration/tests/cherry_pick/cherry_pick_range_after_paste.go",
+  "fix": "88c540db12095546b7818874a6a7acb80345dac8"
+ },
+ {
+  "kind": "introduce",
+  "repo": "jesseduffield/lazygit",
+  "commit": "dc795b5db7f3849a224c23adbed490fce669ccb7",
+  "parent": "0fc107c8c11e90a77d8dbdb247fd35475aa9328d",
+  "path": "pkg/gui/controllers/local_commits_controller.go",
+  "before": "4a1209642a7bfdd95eb1f4f05e93d0dbea0307cc",
+  "after": "42059796ca4872b8d328c889d56f6925634caec8",
+  "lines": [
+   881
+  ],
+  "cause": "Without the refresh that used to follow, moving the focus to another line does not draw the main panel again, so it still shows a different commit.",
+  "test": "pkg/integration/tests/commit/revert.go",
+  "fix": "74b1255b4b693c820fc0db68a705a75f5fbd4c79"
+ },
+ {
+  "kind": "introduce",
+  "repo": "jesseduffield/lazygit",
+  "commit": "3a03aebd89f05a26284d882cee8e7c0d13b383d2",
+  "parent": "cd2286276c7154bd125b64ee0df4c8a83aca82cc",
+  "path": "pkg/gui/controllers/stash_controller.go",
+  "before": "002c68b3d54a45de9e9100e0c04260a95828033e",
+  "after": "6b88e6849377d374f7e831a08991bc5bc9a912db",
+  "lines": [
+   170,
+   171,
+   172
+  ],
+  "cause": "It deletes the same position again and again, which only works when the entries are consecutive; under a filter they may not be, so other entries are lost.",
+  "test": "pkg/integration/tests/stash/drop_multiple.go",
+  "fix": "5a6de1248f7f3d162aa79a19cba58df1d62571c0"
+ },
+ {
+  "kind": "introduce",
+  "repo": "jesseduffield/lazygit",
+  "commit": "eaaa937315c37fe64dab2f1327f2f35ae4613bc9",
+  "parent": "2174762315ac52f497337d19421c10f979f07eb7",
+  "path": "pkg/gui/controllers/helpers/branches_helper.go",
+  "before": "30c5dbee7f1be2d6930a0f803163cfd666221693",
+  "after": "115c6070ac7fd07101556e17a8e2750953b5b3b0",
+  "lines": [
+   278
+  ],
+  "cause": "Nothing checks if the branch is in use by another working tree, so its reference moves while the files there stay behind.",
+  "test": "pkg/integration/tests/sync/fetch_and_auto_forward_branches_all_branches_checked_out_in_other_worktree.go",
+  "fix": "1d65196136c6dfe321a1173482dd41ed19477dea"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gofiber/fiber",
+  "commit": "d36f70d7f9824d1f0d3139524a9ca4f19fed28f0",
+  "parent": "4852e7fb00ebd17367f64301e7d3ee64b69eb5e9",
+  "path": "middleware/timeout/timeout.go",
+  "before": "d7865c4fe350715b7db5df6d1686b73f70db88df",
+  "after": "dc960be0ed8f399f7af45bfcb789c8dbb8227415",
+  "lines": [
+   116
+  ],
+  "cause": "When the custom callback returns no error the function returns that at once, so a timed out request goes out as an empty success.",
+  "test": "middleware/timeout/timeout_test.go",
+  "fix": "05140b427dc780987074ef8c5c08b3a87c3415d4"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gofiber/fiber",
+  "commit": "953914023f38df7fedc3702439b4a63e869a72f2",
+  "parent": "69666f2f36792356326080c041271caba0e64d06",
+  "path": "middleware/hostauthorization/hostauthorization.go",
+  "before": "54e69a097719e9cae193f0b25892ad2b86d0a392",
+  "after": "b5774c05c79ce616d1fe71e7b2ab6927a0367806",
+  "lines": [
+   181,
+   186,
+   187,
+   190
+  ],
+  "cause": "The limit counts leading zeros as digits, so a valid port padded with zeros is refused.",
+  "test": "middleware/hostauthorization/hostauthorization_test.go",
+  "fix": "f6b465f535492d10683e53ca91172b72df45a69b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gofiber/fiber",
+  "commit": "9f4952605a5c573ecce6ceee40cce9d3ad8779ba",
+  "parent": "ef013fa52a2435224f99b78fddc68f50bdfb71b5",
+  "path": "middleware/proxy/proxy.go",
+  "before": "3b416fb254c151cd622d6316add0710bfb4a4aa2",
+  "after": "c78d25b9f643b2f4113d7de48f659c5ddc3140b6",
+  "lines": [
+   581
+  ],
+  "cause": "Splitting removes the brackets of an IPv6 address and joining by hand does not put them back, so the host never matches.",
+  "test": "middleware/proxy/proxy_test.go",
+  "fix": "9f1eda6b315f195ca100f848f10d3edf70c1eec2"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gofiber/fiber",
+  "commit": "fbebc8b54619a363ffe4cc9b8292a45af5c6a338",
+  "parent": "07487ee70479f34d54bd41e5dcd4dfab6a726920",
+  "path": "client/hooks.go",
+  "before": "819933682bf0414e32f9ae5d36b5ae6aaee10989",
+  "after": "73926ca6990f17b4aabaaf4a0f95956f1c5733cc",
+  "lines": [
+   594,
+   606,
+   607,
+   608
+  ],
+  "cause": "For each attribute it copies and parses all that was kept before, so a header with many attributes takes quadratic time.",
+  "test": "client/hooks_test.go",
+  "fix": "5be18454639e010445a8f4f7a0259125ec3827cd"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gofiber/fiber",
+  "commit": "b6a4198bcbf77e807305733048514842e061ac2f",
+  "parent": "d616152898b8bf6bc26cb4c4bebf83e887ce1e09",
+  "path": "bind.go",
+  "before": "cb73ccee256eeffc2f3cb44c0823d0c297a9e173",
+  "after": "2a0e7c0f94467f0b5d60a68b775fdf42f3f43d09",
+  "lines": [
+   515,
+   523,
+   539
+  ],
+  "cause": "The body is read up front even when the caller did not ask for that source.",
+  "test": "bind_test.go",
+  "fix": "8bbea6f2da72fb7f2e25ecff5b779b1fb8a4bcde"
+ },
+ {
+  "kind": "introduce",
+  "repo": "gin-gonic/gin",
+  "commit": "32065bbd4298d566d060d234e452bbf44e92161d",
+  "parent": "b987b6206f13a4c244739e4f4e6c6a2b7dfff9d3",
+  "path": "response_writer.go",
+  "before": "753a0b09abf633ee45eb3d2c0e0b8c7385e371b6",
+  "after": "ab2f5fec687a456ecdcd8eda859b781e83793585",
+  "lines": [
+   20,
+   112
+  ],
+  "cause": "The check also refuses when only the headers were sent, which is what websocket libraries do before taking over the connection.",
+  "test": "response_writer_test.go",
+  "fix": "234a6d4c00cb77af9852aca0b8289745d5529b4b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "VictoriaMetrics/VictoriaMetrics",
+  "commit": "35b3b95cbc623a58642f50151bf533d2fd4f7bca",
+  "parent": "c1c2286e09ed944509f9d11439ae9c1d99d7126d",
+  "path": "lib/promscrape/discovery/vultr/api.go",
+  "before": "86e82df3abb8b9d17bb45f6c2e06df5c3958d4b3",
+  "after": "fd32e54ceb06891360e6889ac311b8121e45d655",
+  "lines": [
+   57
+  ],
+  "cause": "The map is declared and never created, so setting any filter in it panics.",
+  "test": "lib/promscrape/discovery/vultr/api_test.go",
+  "fix": "b238d6062ad17418f323093b49b8bcc7e331e15e"
+ },
+ {
+  "kind": "introduce",
+  "repo": "VictoriaMetrics/VictoriaMetrics",
+  "commit": "e8975e560dfc975232de0c0b0298207a3046ca7a",
+  "parent": "3b5822398c7e513bfbe841fdd040d5b5480964a3",
+  "path": "lib/promscrape/config.go",
+  "before": "738cce43a21f14be7cca7f350a49588fcfbee64a",
+  "after": "0edecf4f4d81109db2cfd614003ea54b7fc082a2",
+  "lines": [
+   836,
+   842
+  ],
+  "cause": "A job that no longer has any discovery section also ends with no success, so its old targets come back and are scraped for ever.",
+  "test": "lib/promscrape/config_test.go",
+  "fix": "e1b8a5835648c460f51ffd121fe1abdd79dee5ff"
+ },
+ {
+  "kind": "introduce",
+  "repo": "VictoriaMetrics/VictoriaMetrics",
+  "commit": "4ba488f806c565b6ae53b281d8444c02357ee23a",
+  "parent": "1e046d35a88af0b808edde092701010fd8a6ccc9",
+  "path": "lib/jwt/jwt.go",
+  "before": "c05f075f55d4fe1dfb18180df0488d6e70609264",
+  "after": "e6c0ad9f37f4de1c5e93221f69c155cb5388558e",
+  "lines": [
+   764
+  ],
+  "cause": "The expression is not tied to the start and end of the value, so a claim that only contains a match is accepted.",
+  "test": "lib/jwt/jwt_test.go",
+  "fix": "f233c9603d1e8e8b5254e9b18252953c1d427593"
+ },
+ {
+  "kind": "introduce",
+  "repo": "cilium/cilium",
+  "commit": "953e0a7a0ba343e007626e60950c3c68bd373ffc",
+  "parent": "82c6208e65e463fbc433df882337c12501107b06",
+  "path": "pkg/loadbalancer/reflectors/k8s.go",
+  "before": "6c9435f83d5fc9866c500bcae61dcf2243d47249",
+  "after": "4b0a5275c5033a3428f7add7ca2d77efba253033",
+  "lines": [
+   294
+  ],
+  "cause": "The check of where the service comes from was lost, so services from any other source are removed on each sync.",
+  "test": "pkg/loadbalancer/reflectors/k8s_test.go",
+  "fix": "e3fe7db4a39e2763155a4d6ab5e5f658661d3175"
+ },
+ {
+  "kind": "introduce",
+  "repo": "pola-rs/polars",
+  "commit": "3def0ce97303a737bd8a2aedd01043c1aef13fca",
+  "parent": "f9452aa4fb28e834a092169787acabead8a9a6de",
+  "path": "crates/polars-sql/src/functions.rs",
+  "before": "1489068548aa0385e286d07785781e6628a2f3e0",
+  "after": "03a3cf885a0cfc4265cdc6633e066f132ef58e53",
+  "lines": [
+   2740
+  ],
+  "cause": "The row count has no sign and an integer constant adopts its type, so a negative constant cannot be represented in the product.",
+  "test": "py-polars/tests/unit/sql/test_agg_semantics.py",
+  "fix": "66d9bc6f8383316d3292572ca57aaaad5caf7b1f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "denoland/deno",
+  "commit": "89a21c5b86cbec51c4a6c5421dbedf13bedd82b3",
+  "parent": "b5475665d34067c1e03e1ecd04fb45e5067d4c0c",
+  "path": "cli/type_checker.rs",
+  "before": "1ca43bb37c6f0d03064de1b15329fd4947ca4bda",
+  "after": "48a948ee23c53c2e1832dc8ba2fc1720f8ac7b07",
+  "lines": [
+   227
+  ],
+  "cause": "All diagnostics are passed on, with those of the declarations shipped inside the program too, so users get errors in files they cannot edit.",
+  "test": "tests/specs/transpile_declaration_custom_lib/__test__.jsonc",
+  "fix": "8dbb56a5e6341b75a4945f5d992d6f1e83bc1ae4"
+ },
+ {
+  "kind": "introduce",
+  "repo": "denoland/deno",
+  "commit": "8a3ed27eb1fea2629b67cb2a7a7ef15bd58e3710",
+  "parent": "ddbdb6d294eab9f30d6a64b12f2df77b046a2b9b",
+  "path": "ext/net/ops.rs",
+  "before": "bf50060ed8f2296006299cc73efdb14e457268b1",
+  "after": "c0a22198d5b99ab0b8ddd84f3ff6f7619905b9c1",
+  "lines": [
+   1047
+  ],
+  "cause": "The host's name server settings are returned with no permission check, so a sandboxed program can read them.",
+  "test": "tests/specs/permission/node_dns_getservers_no_perms/__test__.jsonc",
+  "fix": "ecaa2607d8a6df04bc7b59d65c7fa71f6e8cec29"
+ },
+ {
+  "kind": "introduce",
+  "repo": "denoland/deno",
+  "commit": "d590fb60f6e1f1069c392bf69ec55faaf9da160e",
+  "parent": "476f0d9e93f0abea761c95e92eda908abb85d802",
+  "path": "ext/node/ops/process.rs",
+  "before": "ebd5c673a927fb8b4116765a6869beab79a69d4d",
+  "after": "164282a873126e5efcc8acf09e357e3c0c88b643",
+  "lines": [
+   267,
+   271,
+   275,
+   280
+  ],
+  "cause": "The memory limit is read from system files without asking for the system information permission.",
+  "test": "tests/unit_node/process_test.ts",
+  "fix": "327565398c79e8ce72ae91c4daee270a0f3cb1be"
+ },
+ {
+  "kind": "introduce",
+  "repo": "pola-rs/polars",
+  "commit": "afdbf3056d1228cf493901e45f536b0905cec8ea",
+  "parent": "eb56dbef5271820d51e170e8ec0990af7e8a2a10",
+  "path": "crates/polars-expr/src/expressions/eval.rs",
+  "before": "100bdf55d7c526eebcaaa7cb139e03cc4f260126",
+  "after": "93a15e74fc759b16781b27d52750d9af44e4fca6",
+  "lines": [
+   342
+  ],
+  "cause": "The range stops one short, so the last window is missing from the result.",
+  "test": "py-polars/tests/unit/functions/test_cumulative_eval.py",
+  "fix": "619115743422cdecfb01dd6c36c6de413e6ba9e7"
+ },
+ {
+  "kind": "introduce",
+  "repo": "denoland/deno",
+  "commit": "9602e13d53c9c4ccaae0d5827d22104b6c40dd92",
+  "parent": "dd91908fabb91fa3c454c579a3c842cd514d9b89",
+  "path": "ext/process/lib.rs",
+  "before": "82bdd592632053de6684c9b823bb882cf643c9cd",
+  "after": "65ecfc2cd2ee56940bfc1ea0f3979dbcb55ff033",
+  "lines": [
+   573
+  ],
+  "cause": "The command takes over this handle and closes it too, so it is closed twice and may hit another one that reused the number.",
+  "test": "tests/unit_node/child_process_test.ts",
+  "fix": "f3e2e37ad1d3d6d319f9a3e2f10a94a562746478"
+ },
+ {
+  "kind": "introduce",
+  "repo": "typst/typst",
+  "commit": "bf8ef2a4a5ffa9c30fce9fc254ffcf982634e4c6",
+  "parent": "c2e2fd99f69665e2361a1129dd04121a5b2c61a2",
+  "path": "crates/typst-html/src/encode.rs",
+  "before": "758bf0b91ea3388779f0965529a303a8cd5cd1ad",
+  "after": "adcb6e032d246429afea3a624f85bcd3afb73929",
+  "lines": [
+   228,
+   229
+  ],
+  "cause": "The text is cut at a byte count that can fall inside a character of several bytes, which panics.",
+  "test": "tests/ref/html/hashes.txt",
+  "fix": "508d5f79456bc8469a95b94eeee3dda5bc905c6d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "typst/typst",
+  "commit": "915125994c8ec499e3186c0ffbb84d0e7573a123",
+  "parent": "4c816868f7d1a31c29b56f531dc6fe4d5f42d126",
+  "path": "crates/typst-bundle/src/lib.rs",
+  "before": "42a8683bbd7057a0e279af6e4bab28b96775e938",
+  "after": "164d192bfc4aba88d345d930c7233382bfca7937",
+  "lines": [
+   304
+  ],
+  "cause": "It stops at once, but in an early layout pass the page count may not be final yet, so a valid document fails.",
+  "test": "tests/ref/bundle/issue-8616-document-delayed-pages.txt",
+  "fix": "031a592c6f125a1be075318d5be6617f3563a670"
+ },
+ {
+  "kind": "introduce",
+  "repo": "typst/typst",
+  "commit": "4001bb6b289f90bb5b454ff73c427a3cffde0303",
+  "parent": "d6bb317993ce0826f7ea83b7e580262a48590f3c",
+  "path": "crates/typst-realize/src/lib.rs",
+  "before": "234de401aa96e506ec07d3a3712770dd99c72566",
+  "after": "8d05eb1065b7384e55811aac5e1f3950574b0e57",
+  "lines": [
+   866,
+   867,
+   868
+  ],
+  "cause": "A slice may begin with, or only have, elements that cannot open a group, and the finishing step expects one that can.",
+  "test": "tests/ref/html/hashes.txt",
+  "fix": "43b207d6ee1ca186f64d3300c306f7fb971ebc09"
+ },
+ {
+  "kind": "introduce",
+  "repo": "diesel-rs/diesel",
+  "commit": "433a2ddb8b185d0310c6276eb293d4a8b7f6c473",
+  "parent": "729bd05dec934d480c4356ee8f80f196304bd0aa",
+  "path": "diesel_derives/src/as_changeset.rs",
+  "before": "6bb36a571dd531c1d794bf2dfb346c0c359d5001",
+  "after": "7cc95781dc0d2772b1bc0063b71c851f22e8ea76",
+  "lines": [
+   173,
+   176,
+   206,
+   207,
+   208,
+   209,
+   210,
+   212,
+   217
+  ],
+  "cause": "Only the lifetimes of the struct are declared in the helper, so its type and const parameters are unknown and the code does not compile.",
+  "test": "diesel_derives/tests/as_changeset.rs",
+  "fix": "9581a10b1ddeae4c3363b02a488676dc69067aac"
+ },
+ {
+  "kind": "introduce",
+  "repo": "jj-vcs/jj",
+  "commit": "04a91217f5c3677e4afc217fb569a9d1d7cdcdf2",
+  "parent": "242e2f8ccbd37204c70abf2ca6b1845c425a5eec",
+  "path": "lib/src/commit.rs",
+  "before": "482a90b19525d8bee36c229b3dc249244e5b69a2",
+  "after": "313f16edc88da9f1aed7918d7098a211c4bf2df2",
+  "lines": [
+   220
+  ],
+  "cause": "This escaping turns every letter outside plain English text into a code, so the label cannot be read.",
+  "test": "lib/tests/test_git_backend.rs",
+  "fix": "37e645023625ae3ed234f9d905df247f332ee6c6"
+ },
+ {
+  "kind": "introduce",
+  "repo": "typst/typst",
+  "commit": "73253d465192454f0dfe3fe9eef46d495b343aef",
+  "parent": "54cee16c3128695089d7472451f02646c6d81521",
+  "path": "crates/typst-library/src/text/mod.rs",
+  "before": "91927b57294d5fc2e81006e84e0d555283aaa0a2",
+  "after": "ee81e3f2ae2435fbb532d8975144a0e667a4d2db",
+  "lines": [
+   832,
+   915
+  ],
+  "cause": "Only the name is given back, so the set of characters chosen for the font is lost when the value is read.",
+  "test": "tests/suite/text/font.typ",
+  "fix": "0da0165954e027ba48f7ba4a03e3b7b5b35ea8f6"
+ },
+ {
+  "kind": "introduce",
+  "repo": "swc-project/swc",
+  "commit": "7344a638b55d483571ab4b35edf56f7088de792b",
+  "parent": "2bbd1e8485ca7c152d408cc34cd51460467171a7",
+  "path": "crates/swc_ecma_utils/src/lib.rs",
+  "before": "3e5f07b0444d08969b56032a132fa9dc9d6e87e0",
+  "after": "63e77865d300a00646ff1d505868e5fc8cbf3b86",
+  "lines": [
+   514
+  ],
+  "cause": "Declarations with let or const always count as harmless, even when their starting value calls a function, so that call can be dropped.",
+  "test": "crates/swc_ecma_minifier/tests/fixture/issues/12492/input.js",
+  "fix": "6841927dd3b72b51b7deaa238d88df9ce0f3fb9f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/arrow-rs",
+  "commit": "a49af1de8543b844430d799dff89d125a6f87221",
+  "parent": "d0ed4078953d8921d9c7967cf0e6b5c0ba13311c",
+  "path": "arrow-data/src/equal/run.rs",
+  "before": "6c9393ecd8d30bcede4c1709e1c6999665841a79",
+  "after": "0032b56d1aca38221d65e2f408e54f82fb68464b",
+  "lines": [
+   66,
+   67
+  ],
+  "cause": "The offset of the child is counted in runs and that of the array in rows, so adding them points to the wrong place in a slice.",
+  "test": "arrow/tests/array_equal.rs",
+  "fix": "bfdcd26caebd331b928d3530097a97315af1442b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "opensearch-project/OpenSearch",
+  "commit": "2ba7ad8509aa9babdbf6c150a99416dceecab169",
+  "parent": "c6781e0f98ddad539143d1065153baf6e9f68fed",
+  "path": "server/src/main/java/org/opensearch/action/search/TransportSearchAction.java",
+  "before": "304e4d5a5f3f5c179beca0d7c570cee35ad5f3e8",
+  "after": "9efdb2c4cd1d91270e66278d6acfb3f8c73e2d10",
+  "lines": [
+   529,
+   530,
+   531,
+   532,
+   534
+  ],
+  "cause": "Only the number of the parent task is used, and numbers repeat between nodes, so a parent on another machine can match an unrelated local task.",
+  "test": "server/src/test/java/org/opensearch/action/search/TransportSearchActionTests.java",
+  "fix": "3c1e676700024c5e49071613dd035e5c71502b5d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "opensearch-project/OpenSearch",
+  "commit": "6f6c070179ef7e2f322b5d112cc60af60920438c",
+  "parent": "ff7617f3c7b95b2eed4a6f6b8971ff6e5117a642",
+  "path": "sandbox/plugins/analytics-engine/src/main/java/org/opensearch/analytics/exec/profile/QueryProfileBuilder.java",
+  "before": "7bbed540564b809dd1cdabddd78721bb5e0b6bc5",
+  "after": "744f034e1317cdfb83f120c0e01ffd89f3b177f7",
+  "lines": [
+   128
+  ],
+  "cause": "The plan text names the files it reads, so returning it unchanged shows storage locations to anyone who may run a query.",
+  "test": "sandbox/plugins/analytics-engine/src/test/java/org/opensearch/analytics/exec/profile/QueryProfileBuilderRedactionTests.java",
+  "fix": "1b1b62479128c25d47bee393f09d08e95d5018c2"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/calcite",
+  "commit": "20cc78e5f2424aed6a364afe4fb76e30cb96fef1",
+  "parent": "49488178183cb8c0089b02afde07b6cc6eb8348d",
+  "path": "core/src/main/java/org/apache/calcite/sql2rel/RelFieldTrimmer.java",
+  "before": "46a2b085a18a55fb41e99e1acab0895ceea9dd92",
+  "after": "69e9ae90bb402938db79fafebe1ff3e2abf90c98",
+  "lines": [
+   1383
+  ],
+  "cause": "Joins that return only the left side still get a mapping built from both inputs, so the output refers to fields that do not exist.",
+  "test": "core/src/test/java/org/apache/calcite/sql2rel/RelFieldTrimmerTest.java",
+  "fix": "ccf1bd971abc212044bdd6a3335147dff049f40d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/calcite",
+  "commit": "9723741c3d747e0393700c7e3dbc266668fbf4d6",
+  "parent": "15f4ef98618e66e7e5cc70128dc0f7a7e6cb135c",
+  "path": "core/src/main/java/org/apache/calcite/runtime/SqlFunctions.java",
+  "before": "b23fc6ede016586109f47328a69718b792b3b3e9",
+  "after": "6be894b9d1f9dad995fc4ce347c17b5a25f534c4",
+  "lines": [
+   5936,
+   5937,
+   5938,
+   5940,
+   5942
+  ],
+  "cause": "The search accepts any match at or after the current position, so it returns the starting point and not the place where the delimiter is.",
+  "test": "core/src/test/java/org/apache/calcite/rex/RexExecutorTest.java",
+  "fix": "ad6485e1eda621c3fc5d1ee58a03555f4fbd0e4c"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/calcite",
+  "commit": "f6e7618998c034d63f49ae3851513b8b39104798",
+  "parent": "99c4493260dba7b96aa4da75c53fe0965f508d28",
+  "path": "core/src/main/java/org/apache/calcite/sql2rel/RelDecorrelator.java",
+  "before": "0f0eb0cdc37a6526fce1cc0a888ab5d6f71814ce",
+  "after": "e2808718a6834cbff5b46e320c70a286ab4155c9",
+  "lines": [
+   3240
+  ],
+  "cause": "The bound comes from the capacity of the bit set and not from how many keys it holds, so a larger index passes the check and the lookup fails.",
+  "test": "core/src/test/java/org/apache/calcite/sql2rel/RelDecorrelatorTest.java",
+  "fix": "41d88b41b756e49dd7e5b1fc07e61ce98be96a2d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "opensearch-project/OpenSearch",
+  "commit": "46a0045a2301b3bc51e2da9c5e853f69ac6342c2",
+  "parent": "36c2d5930ab3c036f19760942f95ea4bdb126137",
+  "path": "server/src/main/java/org/opensearch/indices/replication/SegmentReplicationTargetService.java",
+  "before": "1be0224a77b6067be28b544510b9bf8b96ab6e75",
+  "after": "d39b5b62781b8c614dd6057bda6a8937856c6d03",
+  "lines": [
+   352
+  ],
+  "cause": "It compares with the checkpoint that was requested and not with the one reached, so a replica that finished behind is not brought up to date.",
+  "test": "server/src/test/java/org/opensearch/indices/replication/SegmentReplicationTargetServiceTests.java",
+  "fix": "01244fd8c0faa8e5d07d74361fcaa0db5fed3a94"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/calcite",
+  "commit": "a83f2f81f9275d670e7df86a525aef613af72366",
+  "parent": "4906ef2c6176c68eb7a090ecf8ebc43466457837",
+  "path": "core/src/main/java/org/apache/calcite/runtime/SqlFunctions.java",
+  "before": "09e3a41d65ea19c539d4b58ad27f9d5594768e8d",
+  "after": "c9e7eb7c76f182fd17d1ac893652f7fbf23f34c5",
+  "lines": [
+   920,
+   924
+  ],
+  "cause": "The delimiter is used as a regular expression, so a dot or a bar splits in the wrong places.",
+  "test": "babel/src/test/resources/sql/postgresql.iq",
+  "fix": "dc77792feffd5028bf2e77f0ae8539f7f0f24c1b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/calcite",
+  "commit": "3eac1f7d567217e7fce13857712c7e0b6a1ab1e3",
+  "parent": "5c6456d1f783d057f9027f32aa6c37d664a2a598",
+  "path": "core/src/main/java/org/apache/calcite/sql2rel/RelDecorrelator.java",
+  "before": "db647da89cbab9dabfdfbcd4b8d3f2cd9285858b",
+  "after": "c5986208d22d49866d45eb236cea4a301f2f41ac",
+  "lines": [
+   933,
+   934,
+   935,
+   1227,
+   1228,
+   1229
+  ],
+  "cause": "Variables that belong to a correlation inside the subtree are collected as well, so the inner table is cross joined into the list of outer values and rows are repeated.",
+  "test": "core/src/test/java/org/apache/calcite/sql2rel/RelDecorrelatorTest.java",
+  "fix": "47fdf61a0243e4efcfa4a318550844e21d51a996"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/druid",
+  "commit": "1ad1514c2f495e7e2e61bd6527daa650642cf00e",
+  "parent": "76fc8fb2243a703d5adc6a18672a969cebf85647",
+  "path": "sql/src/main/java/org/apache/druid/sql/calcite/external/BaseUserDefinedTableMacro.java",
+  "before": "2e534f968d1f88cbc6b9e4133ae575f7831cc232",
+  "after": "7de28b0c8afb6bde90faf406e4be0ab804ebb94a",
+  "lines": [
+   172
+  ],
+  "cause": "Conversions added inside an array get a position at line zero that differs from their operand, so they are taken for ones the user wrote.",
+  "test": "sql/src/test/java/org/apache/druid/sql/calcite/IngestTableFunctionTest.java",
+  "fix": "50729b3ca6309817c9cd1425598c3f20372ed1b8"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/druid",
+  "commit": "4adac582ac01b9ef1a5449a11732410550e8f7fc",
+  "parent": "ec6038f4ec6af96220a54105ad3f5ea9575cf76a",
+  "path": "extensions-core/druid-pac4j/src/main/java/org/apache/druid/security/pac4j/Pac4jFilter.java",
+  "before": "05a4ce78b44286bff58e39bd2e8217da0d243063",
+  "after": "4bc1ccf6f92014c63734b111774c9d31f6ba255d",
+  "lines": [
+   102,
+   112,
+   114
+  ],
+  "cause": "The result is built with an empty context, so later authorization no longer sees the attributes of the user profile.",
+  "test": "extensions-core/druid-pac4j/src/test/java/org/apache/druid/security/pac4j/Pac4jFilterTest.java",
+  "fix": "b8e89b6f5479723200b3737eacd47a35036e6b59"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/pinot",
+  "commit": "7f4d28e98e88c1008fc6aeadd9195889547cac35",
+  "parent": "5f4ad42594f31038306f63fc79fc0b594cfea1c2",
+  "path": "pinot-segment-local/src/main/java/org/apache/pinot/segment/local/realtime/impl/invertedindex/RealtimeLuceneTextIndex.java",
+  "before": "2010689fc77602e30d7ceaf2b6380f72fcec373e",
+  "after": "aa09fdd2d507f6cfc50f5f52b29f7c8f86d57cc5",
+  "lines": [
+   347
+  ],
+  "cause": "The count noted at refresh time can miss documents added while it ran, so searchable rows are left out.",
+  "test": "pinot-query-runtime/src/test/java/org/apache/pinot/query/testutils/MockInstanceDataManagerFactory.java",
+  "fix": "0b053a1f3c24551f232f41149f6797bcfc8b25c3"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/pinot",
+  "commit": "df39617239f2ab14172f4f66bdd99d9d27bcd035",
+  "parent": "5e5accbda52bebb319c992ae8dec25fc6bfd83a2",
+  "path": "pinot-segment-local/src/main/java/org/apache/pinot/segment/local/segment/index/loader/invertedindex/RangeIndexHandler.java",
+  "before": "1af29b8706722cd2c7d3c7b7216b299e7bf7fcf8",
+  "after": "30069a601d28cc6f6bb220525ec8a3cf9af3d0a4",
+  "lines": [
+   112,
+   116
+  ],
+  "cause": "Columns with several values are always built with the first version, so the versions never agree and every reload builds the index again.",
+  "test": "pinot-segment-local/src/test/java/org/apache/pinot/segment/local/segment/index/loader/invertedindex/RangeIndexHandlerMultiValueTest.java",
+  "fix": "607576c7a8b6ea19dd7eda2e5614701738d1db1c"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/pinot",
+  "commit": "3349df12a82e489ba18dace7e20fd209417c9da4",
+  "parent": "f7f054f35063950fb7d3f0c6f81e83bb9914a068",
+  "path": "pinot-core/src/main/java/org/apache/pinot/core/query/utils/OrderByComparatorFactory.java",
+  "before": "65ddad8a78fb4d14fcc2a575e907a15092063590",
+  "after": "a28eaf81ed0720dc6d0bd895a53e5f8cdf8aab4c",
+  "lines": [
+   77,
+   78,
+   81,
+   104,
+   107,
+   108,
+   109
+  ],
+  "cause": "Any expression other than a simple column has no identifier, so they all share one empty key and sort by the same column.",
+  "test": "pinot-core/src/test/java/org/apache/pinot/core/operator/combine/SortedGroupByCombineOperatorsTest.java",
+  "fix": "4f495df35c83f4446418cd45da79f10812c91799"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/druid",
+  "commit": "d5eb94d0e0d9fcfba9321c42aab75f99d6a258e7",
+  "parent": "9ff11731c8f0d6861bb0a6e9171c4809ec559ade",
+  "path": "server/src/main/java/org/apache/druid/segment/realtime/appenderator/SinkQuerySegmentWalker.java",
+  "before": "10c775aa0a30e61173ea94771d0c33f771e6fa5a",
+  "after": "c256e82c6d2d2257847aec34a839d1307a4e1b7b",
+  "lines": [
+   109,
+   110,
+   111,
+   112,
+   113,
+   536,
+   537,
+   538,
+   539,
+   540,
+   541,
+   542,
+   543,
+   544
+  ],
+  "cause": "The cases have no break, so each metric is sent again with the values of the next ones and all end up equal.",
+  "test": "server/src/test/java/org/apache/druid/segment/realtime/appenderator/StreamAppenderatorTest.java",
+  "fix": "f357a4b86af4cbb2632be49120a80da3a6cfa7c4"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/pinot",
+  "commit": "7de143f4a9d88f3346abdf0efea8db87b656f15f",
+  "parent": "648d285840da4e3b9922477e67227f0d8944e2e4",
+  "path": "pinot-common/src/main/java/org/apache/pinot/common/function/scalar/DateTimeConvert.java",
+  "before": "be7e8de54db0a2babf5d685b0290451e42e996a6",
+  "after": "11192bb95eed938007d09858b52206883af9e7cd",
+  "lines": [
+   93
+  ],
+  "cause": "Text values of an epoch now go through a strict whole number conversion, so those with decimals or an exponent are refused.",
+  "test": "pinot-core/src/test/java/org/apache/pinot/core/data/function/DateTimeFunctionsTest.java",
+  "fix": "eba4f6971bf11a738a375e87aa7556281f62c558"
+ },
+ {
+  "kind": "introduce",
+  "repo": "langchain4j/langchain4j",
+  "commit": "bbd5a780b7cd844f69d27c9860f0ddee236b76f8",
+  "parent": "aadb62fc75a3af63ffd90245d0d72b9bc2719220",
+  "path": "langchain4j-agentic/src/main/java/dev/langchain4j/agentic/internal/AgentExecutor.java",
+  "before": "9b5a344ec494aa1062dfc082dc8b25a630733518",
+  "after": "cd581d5d2ad1bf582f3ee881e29d416166176ff9",
+  "lines": [
+   58
+  ],
+  "cause": "An agent may have no output key, and the lookup does not accept a null one, so skipping it fails.",
+  "test": "langchain4j-agentic/src/test/java/dev/langchain4j/agentic/OptionalAgentWithoutOutputKeyTest.java",
+  "fix": "27cc95a0240fb26b05a50e51e0168ec6d26ae875"
+ },
+ {
+  "kind": "introduce",
+  "repo": "langchain4j/langchain4j",
+  "commit": "a530dcd07d7f8a83f21131192db418d88eaed3b2",
+  "parent": "99c895f122e912e4558ad58cea4054b4d081111e",
+  "path": "langchain4j-mcp/src/main/java/dev/langchain4j/mcp/client/transport/http/StreamableHttpMcpTransport.java",
+  "before": "d87d810489d7eb14c1463326046138b3cd2c5bcd",
+  "after": "4df8d05751e5e68b900dd8b661f3435ae023501b",
+  "lines": [
+   130,
+   144,
+   170
+  ],
+  "cause": "A message that expects no answer now takes its own number as well, so it is stored as pending and can push out a real request with the same number.",
+  "test": "langchain4j-mcp/src/test/java/dev/langchain4j/mcp/client/transport/StreamableHttpMcpTransportSendMessageTest.java",
+  "fix": "c367fc51db7df2be0bf98704db62581b690d9bf3"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/camel",
+  "commit": "5a1a83630622deca4b5e25586ea865aa2c647262",
+  "parent": "5810a742bc70d559c77bf37a5e532b8d3aa2f3f9",
+  "path": "dsl/camel-jbang/camel-jbang-core/src/main/java/org/apache/camel/dsl/jbang/core/commands/process/ListProperties.java",
+  "before": "c2130dd622a6902ca0e0cde80abd9669403faff4",
+  "after": "d22c4067f0fc2181d79fe4e9be7e394c6c36432d",
+  "lines": [
+   155,
+   156,
+   157,
+   158,
+   160
+  ],
+  "cause": "The width comes from the space of the terminal and not from the content, so at the usual width longer names are cut.",
+  "test": "dsl/camel-jbang/camel-jbang-core/src/test/java/org/apache/camel/dsl/jbang/core/commands/process/ListPropertiesTest.java",
+  "fix": "819d62997fb9bf30a127fbaf545cc7d5a85acf72"
+ }
+]
