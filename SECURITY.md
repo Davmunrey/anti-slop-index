@@ -4,7 +4,11 @@
 
 A skill is a set of instructions that an agent follows on someone's machine. A harmful line in a skill is closer to harmful code than to a typo. We review skills the way we review code.
 
+The [threat model](THREAT_MODEL.md) says who might attack each part and which defenses a change must keep.
+
 ## What we enforce
+
+Here a skill means one we publish in `skills/`. The internal ones in `.claude/skills/` hold commands for agents working on this repository.
 
 - Skills contain no shell commands, no install steps and no links outside this repository. CI rejects them.
 - Skills never tell an agent to fetch remote content, read files outside the task, or override its other instructions.
