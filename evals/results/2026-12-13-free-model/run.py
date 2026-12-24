@@ -500,7 +500,11 @@ line by line, and write down what it really does. Then do the same for the old c
 Answer real true only when that trace ends in a wrong result, a crash or a broken caller that this change causes.
 Answer false when the claim misreads the code, when the old code did the same, when the new behaviour is plainly
 the purpose of the change, or when the claim needs code that you cannot see.
-Return only a JSON object, with the trace first: {"trace":"up to four short sentences","real":true or false}"""
+Reviewers often point at the right line for the wrong reason. If your trace shows that the line is wrong in another
+way, answer true and give that reason. cause is one sentence that names the input or state, what happens now and
+what should happen, or an empty string when real is false.
+Return only a JSON object, with the trace first:
+{"trace":"up to four short sentences","cause":"one sentence","real":true or false}"""
 AROUND = 60  # Lines of the new file before and after the finding that the check also reads.
 AROUND_BYTES = 12 * 1024
 
@@ -543,13 +547,14 @@ def verify(folder, findings_path, out, args, request=ai_transport.request):
             try:
                 verdict = json.loads(request(route.url, advise._json(body).encode(), "", route.protocol))
                 real, trace = verdict["real"], str(verdict.get("trace", ""))[:600]
+                cause = str(verdict.get("cause", ""))[:600]
                 if type(real) is not bool:
                     raise ValueError
             except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
                 stats["check_errors"] += 1
                 continue
             finding["upheld"] += real
-            finding["traces"].append({"real": real, "trace": trace})
+            finding["traces"].append({"real": real, "trace": trace, "cause": cause})
         print(f'{finding["case"]} {finding["file"]}:{finding["line"]} upheld {finding["upheld"]} of {args.samples}',
               file=sys.stderr, flush=True)
     stats["check_seconds"] = round(time.monotonic() - began, 1)
@@ -636,7 +641,16 @@ def compare(folder, labels_path, base, other, tolerance=3):
             "gained": gained, "lost": lost, "p": round(chance, 4)}
 
 
-def merge(out, paths, votes=1, upheld=0):
+def recause(findings):
+    """Replace each claim with the cause that the first upholding check gave, and keep the first claim aside."""
+    result = []
+    for finding in findings:
+        cause = next((t["cause"] for t in finding["traces"] if t["real"] and t["cause"].strip()), None)
+        result.append(dict(finding, claim=cause, first_claim=finding["claim"]) if cause else finding)
+    return result
+
+
+def merge(out, paths, votes=1, upheld=0, causes=False):
     tools, findings, stats = set(), [], {}
     for path in paths:
         data = json.loads(Path(path).read_text())
@@ -658,6 +672,9 @@ def merge(out, paths, votes=1, upheld=0):
             raise ValueError("These findings were not checked. Run verify on them first.")
         findings = [f for f in findings if f["upheld"] >= upheld]
         tool += f", upheld by {upheld} or more checks"
+        if causes:
+            findings = recause(findings)
+            tool += ", with the cause from the check"
     Path(out).write_text(json.dumps({"tool": tool, "findings": findings, "stats": stats}, indent=1))
 
 
@@ -740,6 +757,8 @@ def main(argv=None):
                          help="Keep findings that at least this many samples reported.")
     command.add_argument("--upheld", type=int, default=0, choices=range(6), metavar="0-5",
                          help="Keep findings that at least this many checks of verify upheld.")
+    command.add_argument("--causes", action="store_true",
+                         help="With --upheld, use the cause that the check gave as the claim.")
     args = parser.parse_args(argv)
     global SET
     SET = args.set
@@ -770,7 +789,7 @@ def main(argv=None):
         print("INCOMPLETE: " + ", ".join(problems) if problems else "Complete run.")
         return 1 if problems else 0
     else:
-        merge(args.out, args.paths, args.votes, args.upheld)
+        merge(args.out, args.paths, args.votes, args.upheld, args.causes)
     return 0
 
 

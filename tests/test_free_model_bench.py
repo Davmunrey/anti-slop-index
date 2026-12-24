@@ -420,7 +420,8 @@ class Files(unittest.TestCase):
         found.write_text(json.dumps({"tool": "m", "stats": {"files": 1}, "findings": [
             {"case": self.row["case"], "file": self.row["path"], "line": 2, "claim": "Reads past the end.", "test": "t"},
             {"case": self.row["case"], "file": self.row["path"], "line": 1, "claim": "Wrong.", "test": "t"}]}))
-        answers = ['{"trace": "Index is past the end.", "real": true}', "bad", '{"trace": "x", "real": "yes"}',
+        answers = ['{"trace": "Index is past the end.", "cause": "last([1]) is undefined.", "real": true}', "bad",
+                   '{"trace": "x", "real": "yes"}',
                    '{"trace": "Same.", "real": false}', '[1]', '{"trace": "Same."}']
         bodies = []
 
@@ -441,6 +442,12 @@ class Files(unittest.TestCase):
         merged = self.folder / "merged.json"
         self.assertEqual(RUN["main"](["merge", str(merged), str(out), "--upheld", "1"]), 0)
         self.assertEqual([f["line"] for f in json.loads(merged.read_text())["findings"]], [2])
+        RUN["main"](["merge", str(merged), str(out), "--upheld", "1", "--causes"])
+        found_cause, = json.loads(merged.read_text())["findings"]
+        self.assertEqual((found_cause["claim"], found_cause["first_claim"]),
+                         ("last([1]) is undefined.", "Reads past the end."))
+        silent = {"claim": "c", "traces": [{"real": True, "trace": "", "cause": " "}]}
+        self.assertEqual(RUN["recause"]([silent]), [silent])
         with self.assertRaisesRegex(ValueError, "not checked"):
             RUN["merge"](merged, [found], 1, 1)
         self.assertEqual(RUN["around"]("a\nb\nc\nd\n", 3, reach=1), (2, "b\nc\nd"))
