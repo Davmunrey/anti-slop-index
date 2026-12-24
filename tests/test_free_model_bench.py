@@ -92,7 +92,7 @@ class Inputs(unittest.TestCase):
         for name in module["SETS"]:
             module["SET"] = name
             rows[name] = module["rows"]()
-        for name, count in (("introduced-dev", 42), ("introduced-more-1", 71), ("introduced-more-2", 43),
+        for name, count in (("introduced-dev", 42), ("introduced-more-1", 69), ("introduced-more-2", 43),
                             ("introduced-more-3", 50)):
             with self.subTest(set=name):
                 cases = rows[name]

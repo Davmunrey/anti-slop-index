@@ -55,7 +55,7 @@ INTRODUCED_DEV_MANIFESTS = {"introduced-dev.json": "2260203fa798a193a1232e02b794
 # guardrails were written, so the first run on a batch also shows whether they hold on new code.
 INTRODUCED_MORE = ROOT / "evals/results/2026-12-24-introduced-more"
 INTRODUCED_MORE_MANIFESTS = {
-    "introduced-more-1": {"dev-1.json": "45bfff9de12c39d73a75700a0d03ee4e93b7a10de5ac9abbc578d41aba13e15a"},
+    "introduced-more-1": {"dev-1.json": "fa058ccc6f951d40540040ad99bece544bb79aecc02768a751a53cc3dcd01426"},
     "introduced-more-2": {"dev-2.json": "cf10f6082f16663fb6701f79de3f2931453698cbbccd7861b32e8fee43fdef46"},
     "introduced-more-3": {"dev-3.json": "35829ee068a113f0e1bca21b5c98db55cbea12cc512297aaca04f5c56999d89b"},
 }

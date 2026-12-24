@@ -42,7 +42,7 @@ The review named the right cause for 8 of 50 [introducing commits](../2026-12-15
 
 These rules were fixed before any run.
 
-1. Run `recall`, `consequence` and `effects` on the 42 [development cases](../2026-12-24-introduced-dev/), with `product` ticked, `qwen3:14b`, three samples and temperature 0.7. The two frozen sets stay closed. The [164 cases of the three `introduced-more` sets](../2026-12-24-introduced-more/) arrived after the prompts, questions and guardrails were written, so their first run also shows what holds on code that nobody tuned on.
+1. Run `recall`, `consequence` and `effects` on the 42 [development cases](../2026-12-24-introduced-dev/), with `product` ticked, `qwen3:14b`, three samples and temperature 0.7. The two frozen sets stay closed. The [162 cases of the three `introduced-more` sets](../2026-12-24-introduced-more/) arrived after the prompts, questions and guardrails were written, so their first run also shows what holds on code that nobody tuned on.
 2. Pool the claims near each defect with `sheet`. It hides which run wrote each claim. Label each one `valid` or `invalid` against the cause. Keep a second set of strict labels.
 3. Compare each new prompt with `recall` using `compare`. It counts the defects that only one of the two runs found and gives an exact McNemar test.
 4. A prompt goes forward when it names more right causes than `recall` with p at most 0.05, and its strict precision is no lower. If both do, take the one with more right causes, or `consequence` on a tie.
@@ -70,7 +70,7 @@ The model finds the place and misses the reason. Filters can't repair that, and 
 
 #### Findings lost to a badly copied quote
 
-[Run 51597054861](https://github.com/Davmunrey/anti-slop-index/actions/runs/51597054861) repeated `recall` on 61 of the 71 cases of `introduced-more-1` and recorded each answer. The parser threw away a third of the findings. In 21 of 189 answers one quote was longer than 300 characters, which discarded the whole answer. It rejected another 108 findings, and most of them carried a `+` from the diff, a written-out `\n`, an extra line or the number of the wrong hunk in their quote.
+[Run 51597054861](https://github.com/Davmunrey/anti-slop-index/actions/runs/51597054861) repeated `recall` on 61 cases of `introduced-more-1` and recorded each answer. The parser threw away a third of the findings. In 21 of 189 answers one quote was longer than 300 characters, which discarded the whole answer. It rejected another 108 findings, and most of them carried a `+` from the diff, a written-out `\n`, an extra line or the number of the wrong hunk in their quote.
 
 `--salvage` repairs those quotes. One whole line of the quote must still occur in the new version, or the finding is dropped. Both rows below read the same answers, and one reader labelled the pooled claims.
 
