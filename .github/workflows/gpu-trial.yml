@@ -47,7 +47,7 @@ concurrency:
 
 env:
   # The commit of pull request 271 whose runner, prompts and development cases the trial uses.
-  BENCH_COMMIT: 21363bceb5767c5cd9ff5aa46b926e5aebf49b33
+  BENCH_COMMIT: 0e68193bc0566fcfea9f4e3669c788b6b6082ace
   STUDY: evals/results/2026-12-24-gpu-trial
 
 jobs:

@@ -25,7 +25,7 @@ APP = "anti-slop-gpu-trial"
 SETS = {  # Development sets only, with the number of cases. The frozen sets are never sent.
     "dev": 59,
     "introduced-dev": 42,
-    "introduced-more-1": 72,
+    "introduced-more-1": 71,
 }
 STUDIES = ("2026-12-13-free-model", "2026-12-13-projects", "2026-12-24-introduced-dev", "2026-12-24-introduced-more")
 SHARDS = 8  # The runner refuses to present fewer as a complete score.
@@ -163,9 +163,13 @@ def review(model, chosen, shard, context, extra):
 
 
 def flags(think):
-    """Return the settings of the free review on a pull request, as free-model-bench.yml passes them."""
+    """Return the settings of the free review on a pull request, as free-model-bench.yml passes them.
+
+    salvage repairs a badly copied quote. Without it, a model that copies better would look like one that reviews
+    better.
+    """
     shared = ["--mode", "diff", "--prompt", "recall", "--samples", "3", "--vote", "1", "--temperature", "0.7",
-              "--json-mode", "--context", "3", "--batch", "16", "--changed-only"]
+              "--json-mode", "--context", "3", "--batch", "16", "--changed-only", "--salvage"]
     # Reasoning needs room for the hidden text. On a CPU it takes too long, so the free review turns it off.
     return shared + (["--max-tokens", "12288"] if think else ["--max-tokens", "4096", "--no-think"])
 
@@ -182,7 +186,7 @@ def metered(ledger, function, arguments, seconds, price):
     except RuntimeError:  # The function itself failed, so its container is done.
         ledger.settle(booked, (time.time() - began + IDLE) * price)
         raise
-    # On any other error, such as the time limit, the app stops and takes its container with it. The full amount
+    # On any other error, such as the time limit, the app stops and asks Modal to stop its container. The full amount
     # stays booked, because nobody saw the container stop.
     took = time.time() - began
     # The container may stay up for the idle time after the last shard.
@@ -235,7 +239,7 @@ def trial(args, ledger):
             (out / "summary.json").write_text(json.dumps(summary, indent=1))
             print(json.dumps(row), flush=True)
             for line in answer["served"].splitlines():
-                if any(word in line for word in ("runner started", "offloaded", "starting runner", "/v1/chat")):
+                if any(word in line for word in ("llama-server started", "offloaded", "/v1/chat")):
                     print("server:", line[:300], flush=True)
     return summary
 

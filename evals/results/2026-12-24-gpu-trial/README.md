@@ -5,13 +5,13 @@ The [free model review](../../../examples/pr-review/model-review.md) runs on a C
 1. How many seconds and how much money does one review take on a GPU, with the cold start included?
 2. Does a larger open model name the right cause more often, with the same prompt, samples and guardrails?
 
-**The larger models have not run yet.** So far there is one timing, from [one run](https://github.com/Davmunrey/anti-slop-index/actions/runs/51605160733) that reviewed the same 8.5 KB change three times with `qwen3:14b` on an A10, each time in a new container. A review took 134 to 136 seconds: about 42 to start the server and load the model, and 91 to 93 to answer with three samples. It cost at most 0.07 dollars. One case says nothing about accuracy.
+**The larger models have not run yet.** So far there is one timing, from [one run](https://github.com/Davmunrey/anti-slop-index/actions/runs/51605160733) that reviewed the same change of five hunks three times with `qwen3:14b` on an A10, each time in a new container. A review took 134 to 136 seconds: 37 to 42 to start the server and load the model, and 91 to 93 to answer with three samples. The upper bound of its cost was about 0.07 dollars. One case says nothing about accuracy.
 
 The first full run stopped at the fifth of eight shards. Its answer was longer than Modal returns directly from a spawned call, and the container has no network to send it another way. That run is not scored.
 
 ## What it runs
 
-The [workflow](../../../.github/workflows/gpu-trial.yml) checks out the benchmark at one pinned commit of [pull request 271](https://github.com/Davmunrey/anti-slop-index/pull/271) and uses its runner unchanged. The settings are those of the free review: the recall prompt, three samples at temperature 0.7, three lines of context and up to 16 hunks in a request. The server is the same Ollama release. All the code under review is public, and only the [development cases](../2026-12-13-free-model/) are used. The frozen sets never leave the repository.
+The [workflow](../../../.github/workflows/gpu-trial.yml) checks out the benchmark at one pinned commit of [pull request 271](https://github.com/Davmunrey/anti-slop-index/pull/271) and uses its runner unchanged. The settings are those of the free review: the recall prompt, three samples at temperature 0.7, three lines of context and up to 16 hunks in a request. One setting is newer: a badly copied quote is repaired instead of losing the finding, for every model. Without it, a model that copies better would look like one that reviews better. The server is the same Ollama release. All the code under review is public, and only the [development cases](../2026-12-13-free-model/) are used. The frozen sets never leave the repository.
 
 | Model | Size | License | GPU |
 | --- | ---: | --- | --- |
