@@ -37,7 +37,7 @@ Over both sets, against three samples of the model in use, `qwen3.8:27b` with re
 - A finding counts as correct only when it names the known bug. A finding about another real bug counts as wrong, for every model, because nobody read those.
 - A long answer can run out of tokens and return nothing: 22 of 129 requests in the first set and 7 of 50 in the second. In the second set those files count as misses. In the first set, 12 files lost at least one of three answers, 4 of them lost all three, and the rest were scored on what was left.
 - The second set is one batch, balanced by language, and its larger model had one sample against three. It is not a score for unseen code.
-- Nobody read these 71 commits twice before the run. The labeller compared the parent commit for the 37 bugs with a claim nearby, found that `apache/datafusion@8cf70ec76c6f` had the bug before the commit, and could not settle `astral-sh/uv@9b635cfe8d7c`. The other 12 were not compared. Both stay in the count.
+- Nobody read these 71 commits twice before the run. The labeller compared the parent commit for the 37 bugs with a claim nearby, found that `apache/datafusion@8cf70ec76c6f` had the bug before the commit, and could not settle `astral-sh/uv@9b635cfe8d7c`. Both stay in the count. The other 12 bugs were not compared.
 - The trial did not run `qwen4:35b-a3b` or `qwen3-coder-next`.
 - The first full run stopped at the fifth of eight shards, because its answer was longer than Modal returns from a spawned call. It is not scored.
 
