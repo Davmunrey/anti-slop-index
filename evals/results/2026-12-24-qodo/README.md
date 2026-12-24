@@ -1,6 +1,6 @@
 # Qodo's public benchmark in the bench format
 
-[PR-Review-Bench](https://huggingface.co/datasets/Qodo/PR-Review-Bench) from Qodo has 100 pull requests with 580 issues that Qodo added to real changes from eight projects. This folder turns its labels into truth files for `slop-code bench`. No reviewer has been scored on it yet.
+[PR-Review-Bench](https://huggingface.co/datasets/Qodo/PR-Review-Bench) from Qodo has 100 pull requests with 580 issues that Qodo added to real changes from eight projects. This folder turns its labels into truth files for `slop-code bench`. No reviewer has been scored on it yet. The [plan for the first score](#score-the-free-review-once) is fixed below.
 
 ## Licenses
 
@@ -34,9 +34,9 @@ These 35 are all rule issues. Of the 37 without a file, 36 have no `rule_name`, 
 
 ## Limits
 
-- `slop-code bench` matches by file and line. Qodo judges the meaning of each comment, so the two recalls are not comparable. Read each match next to the original issue and pass `--labels` before quoting a right-cause figure.
+- `slop-code bench` matches by file and line. Qodo judges the meaning of each comment, so the two recalls are not comparable. For a right-cause figure, follow the rules for the score below. `--labels` alone can count two findings about one defect as two defects.
 - The bugs were injected on purpose. Our [set of introduced bugs](../2026-12-15-introduced/) comes from history.
-- A correct finding on one of the 36 bugs without a file counts as wrong in strict precision, unless a label marks it valid.
+- With `truth-bugs.json`, a correct finding on a rule issue or on an issue we left out counts as wrong in strict precision, unless a label marks it valid. Findings placed on all 508 labels get 53.7% there.
 - The dataset is public, so a model may have seen it. It is a second score, never a replacement for a frozen holdout.
 - Seven pairs of issues in `truth.json` share their exact lines, and four issues span more than 50 lines. Each finding can match only one issue.
 - A few issues were read while writing the converter. Do not tune a reviewer on this set.
@@ -53,3 +53,20 @@ slop-code bench $d/truth-bugs.json FINDINGS.json --markdown
 ```
 
 In the findings file, `case` is the pull request, such as `agentic-review-benchmarks/Ghost#1`. To compare the labels with the code again, run `python3 $d/check.py DATASET.jsonl`. It downloads the labelled files at the commits in `pins.json` and reads them as data. It never runs them.
+
+## Score the free review once
+
+The [workflow](../../../.github/workflows/qodo-bench.yml) runs [review.py](review.py) on each pull request. It calls `scorer/pr_model.py` with the settings of the [free model review](../../../examples/pr-review/model-review.md): `qwen3:14b`, the recall prompt, three samples, temperature 0.7 and the same size limits. The model never sees the labels, and the run stops before any model work if a pull request moved from its commit in `pins.json`.
+
+These rules were fixed before the run:
+
+- Score each setup once, on `truth-bugs.json`, with the default tolerance of three lines. Each finding scores its first line only.
+- Report two figures: every finding, and the findings the comment shows open.
+- Give two rates: a finding within three lines of the defect, and a finding there that names the right cause. Quote the second as the score.
+- For the second rate, someone reads every finding within three lines of a defect next to Qodo's description, not only the one the bench matched. They write down which defect each finding names. A defect counts only when a finding names that defect, so two findings about one defect never count as two. One finding counts for one defect at most. Publish the list of findings and defects.
+- The model answers once for each pull request. A request that fails, or a pull request with no usable answer, counts as no findings, and the report names those pull requests.
+- "Re-run failed jobs" is only for a review that stored no result, such as a lost runner or a failed download, or for a report job that failed before it printed a score. That job reads the same stored results. The report shows no score until all 100 results exist. The first complete report is the score, and any later one is void. The report lists each result from a later attempt. Never rerun a review that has a result: the workflow does not prevent it. "Re-run all jobs" is refused.
+- If more than 10 pull requests have no usable answer, the setup failed. The report refuses to score it, and a new run needs a fix first.
+- For the same setup, start a new run only when the old one can no longer produce a report. Do not read the findings of an unfinished run. Next to the score, publish the link of every run that was started and why each one without a score ended.
+- Report how many of the 273 defects are on a changed line that the model was sent, and how many are within three lines of one. The review reads at most 16 hunks and 32 KiB, so it can hardly find the others.
+- Store the findings without the code they quote. The model's own explanation stays, and it can name parts of that code.

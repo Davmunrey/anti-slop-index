@@ -8,6 +8,7 @@ when the comparison could not finish.
 """
 import argparse
 import hashlib
+import http.client
 import json
 import re
 import sys
@@ -51,12 +52,17 @@ def read(case, commit, path, opener=urllib.request.urlopen):
     try:
         with opener(url, timeout=60) as reply:
             data = reply.read(MAX_FILE + 1)
+            size = reply.headers.get("Content-Length")
     except urllib.error.HTTPError as error:
         if error.code == 404:
             return None
         raise
+    except http.client.HTTPException:
+        raise ValueError(f"{case} {path} was cut off") from None
     if len(data) > MAX_FILE:
         raise ValueError(f"{case} {path} is larger than expected")
+    if size is not None and len(data) != int(size):
+        raise ValueError(f"{case} {path} was cut off")
     return data.decode("utf-8", "replace")
 
 
