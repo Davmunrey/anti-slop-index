@@ -8,6 +8,8 @@ The [threat model](THREAT_MODEL.md) says who might attack each part and which de
 
 ## What we enforce
 
+Here a skill means one we publish in `skills/`. The internal ones in `.claude/skills/` hold commands for agents working on this repository.
+
 - Skills contain no shell commands, no install steps and no links outside this repository. CI rejects them.
 - Skills never tell an agent to fetch remote content, read files outside the task, or override its other instructions.
 - Every change under `skills/` and `.github/` needs a maintainer's review.

@@ -60,11 +60,12 @@ Proof red is one colour on both grounds so the mark never changes. Where the str
 ## Layout and motion
 
 - The index is a dense list: name, dot leader, star count, and the notes in a hanging indent below.
-- Use the same masthead, footer, type and controls on every page of the site. They live in `scripts/site_frame.py` and `scripts/navigation.css`. The console has its own denser sheet, `scorer/console/console.css`, with corners of 4 to 8 px and no shadow. Set the main task on a sheet with rounded corners and a soft shadow. Separate entries with hairlines.
+- Use the same masthead, footer, type and controls on every page of the site. They live in `scripts/site_frame.py` and `scripts/navigation.css`. Set the main task on a sheet with rounded corners and a soft shadow. Separate entries with hairlines.
+- Two tools have a denser sheet of their own: the console in `scorer/console/console.css`, and the report viewer in `examples/amplify/app/app.css`. The rules below describe the rest of the site.
 - The homepage proof wraps with the page. A red stroke crosses out a complete sentence or comment. Include the punctuation and surrounding space in the cut. In the editor, underline just the text that triggered a rule. Rule IDs under the draft open the matching rule in the editor. The suggested edit takes the place of the draft without moving the controls. Show one example at a time. Keep the directory and skill reader on separate pages. In the editable draft, an underline keeps the words legible.
 - The headline carries the red pencil stroke. Scrolling marks one complete cut at a time and brings the retained words together. Show Edit works by touch and keyboard. Reduced motion keeps the marks and switches versions without animation.
 - Buttons and segmented controls on the site are pills, except on the homepage, where buttons have 0.5rem corners. A shadow only lifts the main sheet and the selected segment. A blurred backdrop appears only behind an open dialog.
-- Controls in the site's navigation and forms are at least 44 px tall. Focus is a 2 px blue outline.
+- Make new controls at least 44 px tall. The booking demo and, with a mouse on a wide screen, the segmented controls are smaller today. Focus is a 2 px blue outline.
 - Transitions last about 0.2 s and a dialog about 0.3 s. Put every animation inside `prefers-reduced-motion:no-preference`.
 - Announce a changed result with `role="status"` or `aria-live`, so a screen reader hears it.
 

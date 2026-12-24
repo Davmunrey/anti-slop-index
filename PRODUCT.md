@@ -6,7 +6,7 @@ Statements marked **(inferred)** come from reading the repository. The owner has
 
 ## The job
 
-Someone has a pull request, often written with an AI agent, and has to decide whether to merge it. Anti-Slop points at the line that breaks a behavior, quotes it and suggests a check to run. It costs nothing on a public repository and needs no model key.
+Someone has a pull request, often written with an AI agent, and has to decide whether to merge it. Anti-Slop points at the line that breaks a behavior and suggests a check to run. It costs nothing on a public repository and needs no model key.
 
 The project aims to be the best open-source code reviewer. Everything else supports that or came before it.
 
@@ -22,8 +22,8 @@ The project aims to be the best open-source code reviewer. Everything else suppo
 ## What a good change does
 
 1. It finds a real defect or removes a false alarm. Precision comes first: people stop reading a reviewer that is often wrong.
-2. It shows its evidence. A finding quotes code that exists in the change. A score links to its cases, outputs and labels, misses included.
-3. It says what it did not check. A file that was skipped or cut short never counts as passed.
+2. It shows its evidence. A finding names its line, and one from the model also quotes code that exists in the change. A score links to its cases, outputs and labels, misses included.
+3. It says what it did not check. A changed file that was skipped or cut short never counts as passed in the static review, and other gaps are listed.
 4. It stays quick enough to wait for. A slow review is a reason not to install it.
 5. It stays free to run by default. Open-weight models come first. A paid provider is an option the user turns on.
 
@@ -31,7 +31,7 @@ When two of these conflict, the lower number wins **(inferred)**.
 
 ## What it will not do
 
-- Merge, approve or block a pull request on a model's opinion. The model review is advice. Only the static review can fail a check, for a finding the pull request introduces or a review it could not complete.
+- Merge, approve or block a pull request on a model's opinion. The model review is advice, and its findings never fail a check. The static review fails on a finding the pull request introduces, or when it could not finish.
 - Run the code of a pull request it reviews, or give a model tools or secrets.
 - Say who or what wrote a text. Scores count surface patterns.
 - Help anyone get past an AI detector, a plagiarism checker or a watermark.

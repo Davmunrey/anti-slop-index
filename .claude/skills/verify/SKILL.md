@@ -81,7 +81,10 @@ Changes to `scorer/console*` or `scorer/console/`.
 ```sh
 export ANTI_SLOP_DB="$work/db/console.sqlite3"
 python3 -m scorer.console start --port 8799 > "$work/key" 2> "$work/log" & console=$!
-until curl -fsS --noproxy '*' http://127.0.0.1:8799/health; do sleep 0.5; done
+for i in $(seq 20); do
+  kill -0 "$console" 2>/dev/null || { cat "$work/log"; break; }
+  curl -fsS --noproxy '*' http://127.0.0.1:8799/health 2>/dev/null && break; sleep 0.5
+done
 ANTI_SLOP_CONSOLE_KEY="$(cat "$work/key")" ANTI_SLOP_URL=http://127.0.0.1:8799 \
   python3 -m scorer.console push --repo example/checkout --label Shipping examples/console/shipping.json
 curl -s --noproxy '*' -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:8799/api/state
@@ -89,7 +92,7 @@ kill "$console"
 node tests/console_browser.cjs
 ```
 
-Expect `{"ok":true}`, `Imported review 1.`, then `401` for the request without a key. The browser test starts its own server and signs in, imports, decides, changes roles and checks a phone width. It ends with `Console browser checks passed.` To see the screens, create a folder, set `CONSOLE_SCREENSHOTS` to it and open the images.
+If it stops with `Check the database path, permissions and listen address`, the port is probably taken: pick another one. Expect `{"ok":true}`, `Imported review 1.`, then `401` for the request without a key. The browser test starts its own server and signs in, imports, decides, changes roles and checks a phone width. It ends with `Console browser checks passed.` To see the screens, create a folder, set `CONSOLE_SCREENSHOTS` to it and open the images.
 
 ### C. The site and the scorer
 
@@ -108,7 +111,7 @@ Expect `All six pages passed`, every page above 90%, and `W006` with score 10.0.
 
 Pick those near your change.
 
-- Reviewer: one below, at and one above a limit; a renamed, deleted, binary or empty file; a syntax error, which must read as incomplete and never as passed.
+- Reviewer: one below, at and one above a limit; a renamed, deleted, binary or empty file; a syntax error, which must read as a finding or as incomplete, never as passed.
 - Console: a wrong key, a malformed body, the same report twice (it returns the existing review), a `viewer` trying to decide, two teams that must not see each other.
 - Scorer: an empty file, another language, a human-written near miss.
 - Untrusted text: a file name or comment with Markdown, HTML or an instruction in it. It must stay data.
