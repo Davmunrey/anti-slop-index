@@ -351,7 +351,7 @@ def with_questions(items):
     """Add questions about the change in each hunk, written by rules and not by a model."""
     limit = max(1, ASKED // len(items))
     asked = [guardrails.questions(item["patch"], limit) for item in items]
-    return [dict(item, questions=q) if q else item for item, q in zip(items, asked)]
+    return [dict(item, questions=q) if q else item for item, q in zip(items, asked, strict=True)]
 
 
 def with_context(folder, row, items):
