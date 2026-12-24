@@ -23,11 +23,11 @@ on:
         type: choice
         options: [diff file, diff, file]
       prompt:
-        description: The product prompt or the experimental recall prompt
+        description: The precise prompt, the recall prompt the product uses, or the experimental impact prompt
         required: true
         default: precise
         type: choice
-        options: [precise, recall]
+        options: [precise, recall, impact]
       samples:
         description: Samples per request, joined by line
         required: true
@@ -47,6 +47,12 @@ on:
         options: ['1', '2', '3']
       product:
         description: Send hunks as the pull request review does (3 lines of context, 16 hunks, changed lines only)
+        required: true
+        default: false
+        type: boolean
+
+      think:
+        description: Let a reasoning model think before it answers, which takes much longer
         required: true
         default: false
         type: boolean
@@ -177,16 +183,18 @@ jobs:
           VOTE: ${{ inputs.vote }}
           SET: ${{ inputs.set }}
           PRODUCT: ${{ inputs.product }}
+          THINK: ${{ inputs.think }}
         run: |
           set -euo pipefail
           extra=()
+          if [ "$THINK" != true ]; then extra+=(--no-think); fi
           if [ -n "$TEMPERATURE" ]; then extra+=(--temperature "$TEMPERATURE"); fi
           # Match scorer/pr_model.py: GitHub patches carry 3 lines of context. With --batch 16 the runner keeps
           # at most 16 hunks and 32 KiB and sends them in requests of up to 12 KiB, as the review does.
           if [ "$PRODUCT" = true ]; then extra+=(--context 3 --batch 16 --max-tokens 4096 --changed-only); fi
           python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" model "$RUNNER_TEMP/bench" \
             "$RUNNER_TEMP/model-$MODE-$SHARD.json" --model "$MODEL" --shard "$SHARD/8" --mode "$MODE" \
-            --prompt "$PROMPT" --samples "$SAMPLES" --vote "$VOTE" --json-mode --no-think ${extra[@]+"${extra[@]}"}
+            --prompt "$PROMPT" --samples "$SAMPLES" --vote "$VOTE" --json-mode ${extra[@]+"${extra[@]}"}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && !cancelled()
         with:

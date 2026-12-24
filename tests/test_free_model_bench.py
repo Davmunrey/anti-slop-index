@@ -403,6 +403,19 @@ class Files(unittest.TestCase):
         place(self.folder, same, FIXED, FIXED)
         self.assertEqual(RUN["change"](self.folder, same, 3), "")
 
+    def test_impact_prompt_asks_for_the_change_first_and_drops_the_notes(self):
+        self.assertIn('{"changes":[{"id":1', RUN["IMPACT"])
+        self.assertIn('"findings":[{"id":1', RUN["IMPACT"])
+        self.assertNotIn("off-by-one", RUN["IMPACT"])
+        self.assertIn("evidence copied exactly", RUN["IMPACT"])
+        finding = {"id": 1, "line": 1, "severity": "bug", "claim": "c", "evidence": "e", "test": "t"}
+        notes = [{"id": 1, "before": "a", "after": "b", "breaks": "c"}]
+        strip = RUN["_without_changes"]
+        self.assertEqual(json.loads(strip(json.dumps({"changes": notes, "findings": [finding]}))),
+                         {"findings": [finding]})
+        for other in ("not json", "[1]", '{"findings": []}', '{"changes": [], "findings": [], "extra": 1}'):
+            self.assertEqual(strip(other), other)
+
     def test_changed_only_filters_each_sample_before_joining(self):
         # Sample 1 quotes an unchanged line. Sample 2 quotes the same first line plus the changed one.
         place(self.folder, self.row)
