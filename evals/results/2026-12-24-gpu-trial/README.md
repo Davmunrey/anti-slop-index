@@ -9,7 +9,7 @@ The [free model review](../../../examples/pr-review/model-review.md) runs on a C
 
 ## Results
 
-A run scores a bug when a claim within three lines of it names the right cause. "Strict" also asks for the right mechanism and consequence. Agents that were not told which model wrote a claim labelled each one next to the known cause and the code. A second blind reading of 50 claims from the first set agreed on 49, and separate labels for 55 claims of the second set agreed on all 55, or 53 under the strict rule.
+A run scores a bug when a claim within three lines of it names the right cause. "Strict" also asks for the right mechanism and consequence. Agents that were not told which model wrote a claim labelled each one next to the known cause and the code. A second blind reading of 20 claims from the first set agreed on 19, and separate labels for 55 claims of the second set agreed on all 55, or 53 under the strict rule.
 
 First set, 42 bugs, three samples:
 
@@ -28,20 +28,20 @@ Second set, 49 newer bugs. The money left did not cover all 164, so `sample` too
 | `qwen3:14b`, the first of those samples | 5 | 1 | 106 | 4.7% |
 | `qwen3.8:27b` with reasoning, one sample, L40S | 10 | 7 | 36 | 27.8% |
 
-Over both sets, against three samples of the model in use, `qwen3.8:27b` with reasoning named 19 causes of 91 and not 13. It found 14 that the other missed and missed 8 that the other found (exact McNemar p = 0.29). Under the strict rule it was 14 against 4 (13 gained, 3 lost, p = 0.02). It wrote 90 findings and not 403, and 21% were correct and not 3%.
+Over both sets, against three samples of the model in use, `qwen3.8:27b` with reasoning named 19 causes of 91 and not 13. It found 14 that the other missed and missed 8 that the other found (exact McNemar p = 0.29). Under the strict rule it was 14 against 4 (13 gained, 3 lost, p = 0.02). That last margin is fragile. The two labels in dispute both belong to `qwen3:14b`, and with the other reading it is 14 against 6 (p = 0.08). It wrote 90 findings and not 403, and 21% were correct and not 3%.
 
 **Time and cost.** With reasoning and one sample, a file took 63 seconds on an L40S and booked about 5 cents. A cold start adds about 45 seconds for the server and the weights. With `qwen3:14b` without reasoning, [three cold reviews](https://github.com/Davmunrey/anti-slop-index/actions/runs/51605160733) of one change of five hunks took 134 to 136 seconds each on an A10, for about 7 cents at most. The whole trial booked 17.38 dollars. Modal gave no billing report to compare it with.
 
 **Limits.**
 
 - A finding counts as correct only when it names the known bug. A finding about another real bug counts as wrong, for every model, because nobody read those.
-- A long answer can run out of tokens and return nothing: 22 of 129 requests in the first set and 7 of 50 in the second. Those files count as misses.
+- A long answer can run out of tokens and return nothing: 22 of 129 requests in the first set and 7 of 50 in the second. In the second set those files count as misses. In the first set, 12 files lost at least one of three answers, 4 of them lost all three, and the rest were scored on what was left.
 - The second set is one batch, balanced by language, and its larger model had one sample against three. It is not a score for unseen code.
-- Nobody read these 71 commits twice before the run. The labeller found that `apache/datafusion@8cf70ec76c6f` had the bug before the commit, and could not settle `astral-sh/uv@9b635cfe8d7c`. Both stay in the count.
+- Nobody read these 71 commits twice before the run. The labeller compared the parent commit for the 37 bugs with a claim nearby, found that `apache/datafusion@8cf70ec76c6f` had the bug before the commit, and could not settle `astral-sh/uv@9b635cfe8d7c`. The other 12 were not compared. Both stay in the count.
 - The trial did not run `qwen4:35b-a3b` or `qwen3-coder-next`.
 - The first full run stopped at the fifth of eight shards, because its answer was longer than Modal returns from a spawned call. It is not scored.
 
-The runs come from GitHub Actions: [1](https://github.com/Davmunrey/anti-slop-index/actions/runs/51619478946), [2](https://github.com/Davmunrey/anti-slop-index/actions/runs/51625095084), [3](https://github.com/Davmunrey/anti-slop-index/actions/runs/51625173823), [4](https://github.com/Davmunrey/anti-slop-index/actions/runs/51632677289) for the first table and [this one](https://github.com/Davmunrey/anti-slop-index/actions/runs/51677704675) for the sample. The findings and labels are in [first-42](first-42/) and [sample-49](sample-49/):
+The runs come from GitHub Actions: [1](https://github.com/Davmunrey/anti-slop-index/actions/runs/51619478946), [2](https://github.com/Davmunrey/anti-slop-index/actions/runs/51625095084), [3](https://github.com/Davmunrey/anti-slop-index/actions/runs/51625173823), [4](https://github.com/Davmunrey/anti-slop-index/actions/runs/51632677289) for the first table and [this one](https://github.com/Davmunrey/anti-slop-index/actions/runs/51677704675) for the sample. The fourth ends as failed because the workflow rejects a run with failed requests; all its shards finished. The findings, labels and known causes are in [first-42](first-42/) and [sample-49](sample-49/):
 
 ```sh
 d=evals/results/2026-12-24-gpu-trial/sample-49
