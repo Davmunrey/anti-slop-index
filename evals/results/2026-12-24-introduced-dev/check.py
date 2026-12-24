@@ -10,11 +10,13 @@ Upstream code is data. Nothing here runs it.
 """
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[2]))
+from scorer import slop_score
+
 FIELDS = {"kind": str, "repo": str, "commit": str, "parent": str, "path": str, "before": str, "after": str,
           "lines": list, "cause": str, "test": str, "fix": str}
 OID = re.compile(r"[0-9a-f]{40}")
@@ -27,14 +29,13 @@ class Clone:
     def __init__(self, folder):
         self.folder = folder
 
-    def run(self, *args):
-        return subprocess.run(["git", "-C", str(self.folder), *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-
     def text(self, *args):
-        reply = self.run(*args)
-        if reply.returncode:
-            raise ValueError(f"git {' '.join(args)[:120]} failed: {reply.stderr.decode('utf-8', 'replace').strip()[-200:]}")
-        return reply.stdout.decode("utf-8", "replace")
+        """Run one Git query, without a pager, a file monitor or replaced objects."""
+        return slop_score._git(["--no-pager", "--no-replace-objects", "--no-optional-locks", "--literal-pathspecs",
+                                "-c", "core.fsmonitor=false", "-C", str(self.folder), *args], Path.cwd())
+
+    def is_ancestor(self, old, new):
+        return self.text("merge-base", old, new).strip() == old
 
     def blob(self, commit, path):
         """Return the blob ID at a path, or None when the commit does not have it."""
@@ -87,12 +88,12 @@ def check(row, clone):
     want(clone.text("rev-parse", commit + "^1").strip() == parent, "parent is not the first parent")
     want(clone.blob(parent, path) == row["before"], "before is not the blob at the parent")
     want(clone.blob(commit, path) == row["after"], "after is not the blob at the commit")
-    want(clone.run("merge-base", "--is-ancestor", commit, fix + "^1").returncode == 0, "commit is not an ancestor of the fix")
+    want(clone.is_ancestor(commit, fix + "^1"), "commit is not an ancestor of the fix")
     want(fix in clone.text("rev-list", "--first-parent", "HEAD").split(), "fix is not on the first-parent history")
     want(FIRST <= clone.date(fix) <= LAST, "fix is outside the window")
     want(clone.date(commit) >= INTRODUCED_FROM, "commit is too old")
 
-    introducing = clone.text("diff", "--no-ext-diff", "--no-renames", "-U0", parent, commit, "--", path)
+    introducing = clone.text("diff", "--no-ext-diff", "--no-textconv", "--no-renames", "-U0", parent, commit, "--", path)
     added, removed = sides(introducing)
     want(len(added) + len(removed) <= INTRODUCING_LINES, "introducing change is too large")
     want(row["lines"] and set(row["lines"]) <= added, "a labelled line is not on the added side")
@@ -108,7 +109,7 @@ def check(row, clone):
         if candidate == row["test"] or not clone.blob(fix + "^1", candidate):
             continue
         fixed_added, fixed_removed = sides(
-            clone.text("diff", "--no-ext-diff", "--no-renames", "-U0", fix + "^1", fix, "--", candidate))
+            clone.text("diff", "--no-ext-diff", "--no-textconv", "--no-renames", "-U0", fix + "^1", fix, "--", candidate))
         want(len(fixed_added) + len(fixed_removed) <= FIX_LINES, "the fix is too large")
         for number in sorted(fixed_removed):
             line = clone.text("blame", "-w", "-M", "-s", "-l", "--since=2023-12-31", "-L", f"{number},{number}",
@@ -118,8 +119,8 @@ def check(row, clone):
 
     copied = runs(row["cause"]) & runs("\n".join([
         clone.text("log", "-1", "--format=%B", commit), clone.text("log", "-1", "--format=%B", fix), introducing,
-        clone.text("diff", "--no-ext-diff", "--no-renames", "-U3", parent, commit),
-        clone.text("diff", "--no-ext-diff", "--no-renames", "-U3", fix + "^1", fix)]))
+        clone.text("diff", "--no-ext-diff", "--no-textconv", "--no-renames", "-U3", parent, commit),
+        clone.text("diff", "--no-ext-diff", "--no-textconv", "--no-renames", "-U3", fix + "^1", fix)]))
     want(not copied, "the cause repeats six words: " + "; ".join(" ".join(run) for run in sorted(copied)[:2]))
     return problems
 
@@ -165,7 +166,7 @@ def main(argv):
         label = f'{row["repo"]}@{row["commit"][:12]} {row["path"]}'
         try:
             problems = check(row, clone)
-        except ValueError as error:
+        except slop_score.GitError as error:
             problems = [str(error)]
         failures += [f"{label}: {problem}" for problem in problems]
         print(("FAIL " if problems else "ok   ") + label)
