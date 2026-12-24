@@ -50,6 +50,11 @@ on:
         required: true
         default: false
         type: boolean
+      check_run:
+        description: ID of an earlier run of this workflow on the same set. Checks its findings instead of reviewing again
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -115,6 +120,9 @@ jobs:
 
   model:
     needs: prepare
+    permissions:
+      contents: read
+      actions: read # Read the findings of an earlier run when check_run names one.
     # A free runner by default, or the team runner named in ANTI_SLOP_MODEL_RUNNER for larger models.
     runs-on: ${{ vars.ANTI_SLOP_MODEL_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 340
@@ -135,6 +143,14 @@ jobs:
         with:
           name: bench-inputs
           path: ${{ runner.temp }}/bench
+      - name: Read the findings of the earlier run
+        if: inputs.check_run != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: model-${{ matrix.mode }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/earlier
+          run-id: ${{ inputs.check_run }}
+          github-token: ${{ github.token }}
       - name: Install the pinned Ollama release
         env:
           GPU: ${{ vars.ANTI_SLOP_MODEL_GPU }}
@@ -166,7 +182,20 @@ jobs:
           for _ in $(seq 30); do curl --silent --fail http://127.0.0.1:11434/api/version && break; sleep 1; done
           "$RUNNER_TEMP/ollama/bin/ollama" pull "$MODEL"
           "$RUNNER_TEMP/ollama/bin/ollama" list | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Check the earlier findings of shard ${{ matrix.shard }} of 8 in ${{ matrix.mode }} mode
+        if: inputs.check_run != ''
+        env:
+          MODEL: ${{ inputs.model }}
+          MODE: ${{ matrix.mode }}
+          SHARD: ${{ matrix.shard }}
+          SAMPLES: ${{ inputs.samples }}
+          SET: ${{ inputs.set }}
+        run: |
+          python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" verify "$RUNNER_TEMP/bench" \
+            "$RUNNER_TEMP/earlier/model-$MODE-$SHARD.json" "$RUNNER_TEMP/model-$MODE-$SHARD.json" \
+            --model "$MODEL" --samples "$SAMPLES"
       - name: Review shard ${{ matrix.shard }} of 8 in ${{ matrix.mode }} mode with the free model
+        if: inputs.check_run == ''
         env:
           MODEL: ${{ inputs.model }}
           MODE: ${{ matrix.mode }}
@@ -216,6 +245,7 @@ jobs:
           SET: ${{ inputs.set }}
           SAMPLES: ${{ inputs.samples }}
           VOTE: ${{ inputs.vote }}
+          CHECK_RUN: ${{ inputs.check_run }}
         run: |
           set -euo pipefail
           echo "Set: $SET" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -236,8 +266,14 @@ jobs:
               | tee -a "$GITHUB_STEP_SUMMARY"
             python3 -I "$run" --set "$SET" check "$results/model-$mode.json" --shards "$count" > /dev/null || complete=1
             tools+=("$results/model-$mode.json")
+            # The same holds for the checks that upheld each finding.
+            if [ -n "$CHECK_RUN" ]; then
+              for upheld in $(seq 1 "$SAMPLES"); do
+                python3 -I "$run" merge "$results/model-$mode-upheld-$upheld.json" $shards --upheld "$upheld"
+                tools+=("$results/model-$mode-upheld-$upheld.json")
+              done
             # Each finding records how many samples reported its line, so one run also scores stricter votes.
-            if [ "$VOTE" = 1 ] && [ "$SAMPLES" -gt 1 ]; then
+            elif [ "$VOTE" = 1 ] && [ "$SAMPLES" -gt 1 ]; then
               for votes in $(seq 2 "$SAMPLES"); do
                 python3 -I "$run" merge "$results/model-$mode-votes-$votes.json" $shards --votes "$votes"
                 tools+=("$results/model-$mode-votes-$votes.json")

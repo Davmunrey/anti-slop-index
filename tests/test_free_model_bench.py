@@ -414,6 +414,38 @@ class Files(unittest.TestCase):
         self.assertEqual(data["stats"]["invalid_answers"], 2)
         self.assertIn("(effects, ", data["tool"])
 
+    def test_verify_records_upheld_checks_and_merge_filters_them(self):
+        place(self.folder, self.row)
+        found = self.folder / "found.json"
+        found.write_text(json.dumps({"tool": "m", "stats": {"files": 1}, "findings": [
+            {"case": self.row["case"], "file": self.row["path"], "line": 2, "claim": "Reads past the end.", "test": "t"},
+            {"case": self.row["case"], "file": self.row["path"], "line": 1, "claim": "Wrong.", "test": "t"}]}))
+        answers = ['{"trace": "Index is past the end.", "real": true}', "bad", '{"trace": "x", "real": "yes"}',
+                   '{"trace": "Same.", "real": false}', '[1]', '{"trace": "Same."}']
+        bodies = []
+
+        def request(url, body, key, protocol):
+            bodies.append(json.loads(json.loads(body)["messages"][1]["content"]))
+            return answers.pop(0)
+
+        args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "m", "samples": 3, "temperature": 0.7})
+        out = self.folder / "checked.json"
+        with redirect_stderr(io.StringIO()), mock.patch.dict(RUN["rows"].__globals__, {"rows": lambda: [self.row]}):
+            RUN["verify"](self.folder, found, out, args, request=request)
+        data = json.loads(out.read_text())
+        self.assertEqual([f["upheld"] for f in data["findings"]], [1, 0])
+        self.assertEqual((data["stats"]["checks"], data["stats"]["check_errors"]), (6, 4))
+        self.assertIn("+  return items[items.length]", bodies[0]["patch"])
+        self.assertEqual((bodies[0]["first_line"], bodies[0]["line"]), (1, 2))
+        self.assertNotIn("lines", bodies[0])  # The labels stay hidden.
+        merged = self.folder / "merged.json"
+        self.assertEqual(RUN["main"](["merge", str(merged), str(out), "--upheld", "1"]), 0)
+        self.assertEqual([f["line"] for f in json.loads(merged.read_text())["findings"]], [2])
+        with self.assertRaisesRegex(ValueError, "not checked"):
+            RUN["merge"](merged, [found], 1, 1)
+        self.assertEqual(RUN["around"]("a\nb\nc\nd\n", 3, reach=1), (2, "b\nc\nd"))
+        self.assertEqual(RUN["around"]("aaaa\nbbbb\ncccc", 2, reach=1, limit=5), (2, "bbbb"))
+
     def test_blind_sheet_and_paired_comparison(self):
         truth = [{"id": f"d{n}", "case": f"c{n}", "file": "a.js", "lines": [10]} for n in range(7)]
         (self.folder / "truth.json").write_text(json.dumps({"defects": truth}))

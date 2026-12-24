@@ -54,6 +54,12 @@ python3 -I $run --set introduced-dev sheet bench claims.json recall.json consequ
 python3 -I $run --set introduced-dev compare bench claims.json recall.json consequence.json
 ```
 
+### Check each finding before showing it
+
+Most findings on introducing commits are wrong, so a second pass tries to refute each one. `verify` sends the model the patch, the new code up to 60 lines either side, and the claim. The model must trace the named input through the new and the old code before it answers. Each finding records how many of the checks upheld it, and `merge --upheld 2` keeps those with two or more. Nothing is dropped before that, so the pass is scored on the same findings with and without it.
+
+Put the ID of an earlier run in `check_run` to check its findings without reviewing again. The threshold is chosen on the development cases: the one with the highest F1 by right cause, provided it keeps at least 80% of the right causes. No check has run yet.
+
 ## How to read the result
 
 A finding counts when it names the right file near a labelled line. The benchmark does not read the claim. On a synthetic sample the model reported a division by zero three lines below an off-by-one loop. The location matched with a tolerance of three, but the explanation was wrong. Report both tolerances, and read the matched claims before you quote a recall figure. A later version can compare each claim with the `cause` field of the manifest.
