@@ -87,7 +87,18 @@ It gains three right causes and loses none (p = 0.25, so not proven on its own).
 
 Most findings on introducing commits are wrong, so a second pass tries to refute each one. `verify` sends the model the patch, the new code up to 60 lines either side, and the claim. The model must trace the named input through the new and the old code before it answers. The check also writes the cause it found, because the review often marks the right line for the wrong reason. `merge --upheld 2 --causes` scores that cause in place of the first claim. Each finding records how many of the checks upheld it, and `merge --upheld 2` keeps those with two or more. Nothing is dropped before that, so the pass is scored on the same findings with and without it.
 
-Put the ID of an earlier run in `check_run` to check its findings without reviewing again. The threshold is chosen on the development cases: the one with the highest F1 by right cause, provided it keeps at least 80% of the right causes. No check has run yet.
+Put the ID of an earlier run in `check_run` to check its findings without reviewing again. The threshold is chosen on the development cases: the one with the highest F1 by right cause, provided it keeps at least 80% of the right causes. 
+
+[Run 51606336177](https://github.com/Davmunrey/anti-slop-index/actions/runs/51606336177) checked the `recall` findings with `qwen3:14b`, three checks each. Seven of its eight shards had finished when this was read, with 36 of the 42 files.
+
+| Findings kept | Right cause | Findings |
+| --- | ---: | ---: |
+| All | 3 | 110 |
+| Upheld once or more | 1 | 53 |
+| Upheld twice or more | 1 | 29 |
+| Upheld three times | 1 | 17 |
+
+The check does not go forward. It loses two of three right causes, and it upheld wrong claims all three times. It refuted "freeing the buffer without checking if it is nil will cause a panic", the clearest right finding, in all three checks. The causes it rewrote named one more defect at most. A check took about 75 seconds on a free runner.
 
 ### Guardrails without a model
 
