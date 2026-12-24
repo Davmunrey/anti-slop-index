@@ -34,7 +34,7 @@ Decisions the owner made on 14 December 2026:
 
 Next tasks, in order:
 
-1. Raise right-cause recall on pull requests that bring a bug in. The free review reached 16% there, against 53% on undone fixes, and it already looks near the defect in 33 of 50 cases. Build development cases of this kind from projects not in `evals/results`, tune on them alone, then freeze a third set and score the new setup once. Ideas worth measuring: ask for the consequence of each change rather than a list of defect types, and send the callers and tests that the static review already finds.
+1. Raise right-cause recall on pull requests that bring a bug in. The free review reached 16% there, against 53% on undone fixes, and it already looks near the defect in 33 of 50 cases. Tune only on the [42 development cases of this kind](evals/results/2026-12-24-introduced-dev/) with `set: introduced-dev`, then freeze a third set and score the new setup once. Ideas worth measuring: ask for the consequence of each change rather than a list of defect types, and send the callers and tests that the static review already finds.
 2. Raise strict precision without losing recall: 34% on the holdout and 1% on the introduced set, against a target of 65%.
 3. Prepare the public sets from [Qodo](https://qodo.ai/ai-code-review-benchmark/) and [Augment](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results). Read their licenses before copying anything, then convert them to the `slop-code bench` truth format.
 4. Add Rust and Java cases. The introduced set has 4 and 6, so those languages give only a rough figure.
