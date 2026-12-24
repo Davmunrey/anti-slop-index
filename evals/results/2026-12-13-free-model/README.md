@@ -33,6 +33,27 @@ slop-code bench bench/truth.json bench/scanner-diff.json bench/model-diff.json -
 
 Put `--set holdout` before each command to use the frozen holdout. Score each setup on it once, and never tune on what it shows.
 
+## Compare prompts on commits that introduce a bug
+
+The review named the right cause for 8 of 50 [introducing commits](../2026-12-15-introduced/#results). It often looked near the defect and named another problem. Two experimental prompts ask a different question from the recall prompt, which lists defect types.
+
+- `consequence` asks what each change does to an input or caller that worked before, and assumes the author meant the change.
+- `effects` asks the same, and makes the model write the old and new behaviour before its findings. The runner drops those notes, and the findings pass the same checks as before.
+
+Neither has a score yet. These rules were fixed before any run.
+
+1. Run `recall`, `consequence` and `effects` on the 42 [development cases](../2026-12-24-introduced-dev/), with `product` ticked, `qwen3:14b`, three samples and temperature 0.7. The two frozen sets stay closed.
+2. Pool the claims near each defect with `sheet`. It hides which run wrote each claim. Label each one `valid` or `invalid` against the cause. Keep a second set of strict labels.
+3. Compare each new prompt with `recall` using `compare`. It counts the defects that only one of the two runs found and gives an exact McNemar test.
+4. A prompt goes forward when it names more right causes than `recall` with p at most 0.05, and its strict precision is no lower. If both do, take the one with more right causes, or `consequence` on a tie.
+5. Freeze a third set before the winner runs on it, and score the winner there once.
+
+```sh
+run=evals/results/2026-12-13-free-model/run.py
+python3 -I $run --set introduced-dev sheet bench claims.json recall.json consequence.json effects.json
+python3 -I $run --set introduced-dev compare bench claims.json recall.json consequence.json
+```
+
 ## How to read the result
 
 A finding counts when it names the right file near a labelled line. The benchmark does not read the claim. On a synthetic sample the model reported a division by zero three lines below an off-by-one loop. The location matched with a tolerance of three, but the explanation was wrong. Report both tolerances, and read the matched claims before you quote a recall figure. A later version can compare each claim with the `cause` field of the manifest.

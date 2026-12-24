@@ -13,8 +13,9 @@ kept only when their Git blob ID matches the frozen manifest.
     python3 -I run.py check OUT/model.json --shards 8
     slop-code bench OUT/truth.json OUT/scanner.json OUT/model.json --markdown
 
-Put --set holdout or --set introduced before a command to use a frozen set instead of the 59 development
-fixes. In the introduced set, the pull request is the commit that brought the defect in.
+Put --set before a command to leave the 59 development fixes. introduced-dev holds 42 more development cases.
+holdout and introduced are frozen. In both introduced sets, the pull request is the commit that brought the
+defect in.
 
 Upstream code is data. Nothing here runs it.
 """
@@ -22,6 +23,7 @@ import argparse
 import difflib
 import hashlib
 import json
+import math
 import re
 import sys
 import time
@@ -46,7 +48,10 @@ HOLDOUT_MANIFESTS = {"holdout.json": "191c36615c6e0c9a653208c4eb46d8268072e007b2
 # Cases where the pull request under review is the commit that introduced the defect, not the undo of a fix.
 INTRODUCED = ROOT / "evals/results/2026-12-15-introduced"
 INTRODUCED_MANIFESTS = {"introduced.json": "568c1ee415e05b1a518830e3e6aa916cb4c974297d02f16d50e7593c877176c1"}
-SETS = ("dev", "holdout", "introduced")
+# Development cases of the same kind. Tune on these, never on the frozen sets.
+INTRODUCED_DEV = ROOT / "evals/results/2026-12-24-introduced-dev"
+INTRODUCED_DEV_MANIFESTS = {"introduced-dev.json": "2260203fa798a193a1232e02b79471dd91f74bbf214046c6fdeb551a6e1d80d6"}
+SETS = ("dev", "introduced-dev", "holdout", "introduced")
 SET = "dev"  # Chosen with --set before the command.
 MAX_FILE = 2 * 1024 * 1024
 CHUNK_BYTES = 20 * 1024
@@ -69,6 +74,8 @@ def sources():
         if not INTRODUCED_MANIFESTS:
             raise ValueError("The introduced set is not frozen yet.")
         return INTRODUCED, INTRODUCED_MANIFESTS
+    if SET == "introduced-dev":
+        return INTRODUCED_DEV, INTRODUCED_DEV_MANIFESTS
     return STUDY, MANIFESTS
 
 
@@ -277,6 +284,40 @@ def requests(folder, row, mode, context=CONTEXT, size=BATCH):
 
 # The recall prompt now lives in the product, where the free model review uses it.
 RECALL = advise._FINDINGS_RECALL
+# Experimental prompts stay here until one beats the recall prompt on development cases that introduce a bug.
+# They ask what each change does to code that worked before, instead of listing defect types.
+CONSEQUENCE = advise._FINDINGS.replace(
+    "If you are not confident, leave it out. An empty list is a good answer.",
+    "For each change, work out from the removed and added lines what the code did before and what it does now. "
+    "Then follow the consequence: which input, caller or sequence of calls that worked before gets a different "
+    "result now, and is that result wrong? Assume the author meant the change, so look for the effect they did "
+    "not notice. Report the most likely unintended effect in each item when you find one. In claim, name the "
+    "input or state, what happens now and what should happen. "
+    "Leave out style and guesses you cannot tie to a line.")
+# The same question, but the model writes the before and after of each change first. It answers without a chain
+# of thought, so this is the only place where it can reason before it commits to a claim.
+EFFECTS = CONSEQUENCE.replace(
+    'Return only a JSON object of this shape:\n{"findings":',
+    "Write effects first, with one entry for each item, then take the findings from them. before, after and "
+    "breaks are plain single-line text up to 300 characters. breaks names what stops working, or is empty.\n"
+    "Return only a JSON object of this shape:\n"
+    '{"effects":[{"id":1,"before":"...","after":"...","breaks":"..."}],\n"findings":')
+PROMPTS = {"precise": advise._FINDINGS, "recall": RECALL, "consequence": CONSEQUENCE, "effects": EFFECTS}
+
+
+def _without_effects(text):
+    """Drop the notes that the effects prompt asks for, so the product parser checks the findings as usual."""
+    body = text.strip()
+    if body.startswith("```json\n") and body.endswith("\n```"):
+        body = body[8:-4]
+    try:
+        data = json.loads(body, object_pairs_hook=ai_transport.unique_fields,
+                          parse_constant=ai_transport.invalid_number)
+    except (ValueError, RecursionError):
+        return text  # The product parser rejects it and the run counts it.
+    if isinstance(data, dict) and set(data) == {"effects", "findings"}:
+        return json.dumps({"findings": data["findings"]})
+    return text
 
 
 def _vote(samples, minimum):
@@ -295,8 +336,8 @@ def _vote(samples, minimum):
 
 def model(folder, out, args, request=ai_transport.request):
     route = ai_providers.resolve(args.provider, args.model, args.endpoint)
-    prompt = RECALL if getattr(args, "prompt", "precise") == "recall" else advise._FINDINGS
-    system = prompt + " Write the values in English. Keep the JSON field names unchanged."
+    prompt = getattr(args, "prompt", "precise")
+    system = PROMPTS[prompt] + " Write the values in English. Keep the JSON field names unchanged."
     samples = getattr(args, "samples", 1)
     vote = getattr(args, "vote", 1)
     temperature = getattr(args, "temperature", None)
@@ -327,6 +368,8 @@ def model(folder, out, args, request=ai_transport.request):
                     # The server failed or the answer was cut off. The report treats the run as incomplete.
                     stats["request_errors"] += 1
                     continue
+                if prompt == "effects":
+                    answer = _without_effects(answer)
                 try:
                     found, dropped = advise._findings(answer, items, "", row["case"])
                 except ValueError:
@@ -432,6 +475,58 @@ def judge(folder, findings_path, out, args, request=ai_transport.request):
     return failed
 
 
+def _near(defects, findings, tolerance):
+    """Yield each finding within the tolerance of a labelled line, with that defect."""
+    for finding in findings:
+        for defect in defects:
+            if (finding["file"] == defect["file"] and finding["line"] is not None
+                    and review_bench._hits(finding, defect, tolerance)):
+                yield finding, defect
+
+
+def sheet(folder, out, paths, tolerance=3):
+    """Pool the claims near a defect from several runs, without saying which run wrote each one.
+
+    Whoever labels the claims cannot favour a prompt, and a claim that two runs share gets one label.
+    """
+    defects = review_bench.load_truth(json.loads((Path(folder) / "truth.json").read_text()))
+    causes = {(row["case"], row["path"]): row.get("cause", "") for row in rows()}
+    pooled = {}
+    for path in paths:
+        findings = review_bench.load_findings(json.loads(Path(path).read_text()))[1]
+        for finding, defect in _near(defects, findings, tolerance):
+            pooled[finding["key"]] = {"key": finding["key"], "defect": defect["id"], "line": finding["line"],
+                                      "cause": causes.get((defect["case"], defect["file"]), ""),
+                                      "claim": finding["message"], "label": ""}
+    # The key is a hash, so its order says nothing about the run.
+    claims = sorted(pooled.values(), key=lambda c: (c["defect"], c["key"]))
+    Path(out).write_text(json.dumps({"claims": claims}, indent=1))
+    return len(claims)
+
+
+def compare(folder, labels_path, base, other, tolerance=3):
+    """Compare two runs on the same defects, by right cause. Refuse to score a claim that nobody labelled."""
+    defects = review_bench.load_truth(json.loads((Path(folder) / "truth.json").read_text()))
+    data = json.loads(Path(labels_path).read_text())
+    labels = data["labels"] if "labels" in data else {c["key"]: c["label"] for c in data["claims"]}
+    reports = []
+    for path in (base, other):
+        tool, findings = review_bench.load_findings(json.loads(Path(path).read_text()))
+        missing = {f["key"] for f, _ in _near(defects, findings, tolerance)
+                   if labels.get(f["key"]) not in ("valid", "invalid")}
+        if missing:
+            raise ValueError(f"{len(missing)} claims near a defect in {Path(path).name} have no label.")
+        reports.append(review_bench.score(defects, findings, labels, tolerance, tool))
+    found = [{d["id"] for d in defects} - set(r["missed"]) for r in reports]
+    lost, gained = len(found[0] - found[1]), len(found[1] - found[0])
+    # Exact McNemar test: only the defects that one run found and the other missed say which is better.
+    changed = lost + gained
+    chance = min(1.0, 2 * sum(math.comb(changed, k) for k in range(min(lost, gained) + 1)) / 2 ** changed)
+    return {"runs": [{k: r[k] for k in ("tool", "detected", "defects", "recall", "recall_ci", "findings",
+                                       "matched", "precision")} for r in reports],
+            "gained": gained, "lost": lost, "p": round(chance, 4)}
+
+
 def merge(out, paths, votes=1):
     tools, findings, stats = set(), [], {}
     for path in paths:
@@ -455,7 +550,7 @@ def merge(out, paths, votes=1):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--set", choices=SETS, default="dev",
-                        help="The development fixes, the frozen holdout, or the introducing commits. "
+                        help="The development fixes, the development commits that introduced a bug, or a frozen set. "
                              "Put it before the command.")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("fetch").add_argument("folder")
@@ -475,8 +570,9 @@ def main(argv=None):
     command.add_argument("--max-tokens", type=int, default=2048)
     command.add_argument("--json-mode", action="store_true", help="Ask the server for a JSON object.")
     command.add_argument("--no-think", action="store_true", help="Ask a reasoning model to answer directly.")
-    command.add_argument("--prompt", choices=["precise", "recall"], default="precise",
-                         help="The product prompt, or an experimental one that asks about common defects.")
+    command.add_argument("--prompt", choices=list(PROMPTS), default="precise",
+                         help="The product prompt, the recall prompt, or an experimental one that asks for "
+                              "the consequence of each change.")
     command.add_argument("--samples", type=int, default=1, choices=range(1, 6), metavar="1-5")
     command.add_argument("--vote", type=int, default=1, choices=range(1, 6), metavar="1-5",
                          help="Keep a line reported by at least this many samples.")
@@ -494,6 +590,15 @@ def main(argv=None):
     command.add_argument("--endpoint")
     command.add_argument("--model", required=True)
     command.add_argument("--tolerance", type=int, default=3, choices=range(51), metavar="0-50")
+    command = commands.add_parser("sheet", help="Pool the claims near a defect from several runs for blind labels.")
+    command.add_argument("folder")
+    command.add_argument("out")
+    command.add_argument("paths", nargs="+")
+    command = commands.add_parser("compare", help="Compare two runs on the same defects, from the labelled sheet.")
+    command.add_argument("folder")
+    command.add_argument("labels")
+    command.add_argument("base")
+    command.add_argument("other")
     command = commands.add_parser("check")
     command.add_argument("path")
     command.add_argument("--shards", type=int, required=True)
@@ -519,6 +624,10 @@ def main(argv=None):
         if judge(args.folder, args.findings, args.out, args):
             print("Some claims got no verdict. Label them by hand.", file=sys.stderr)
             return 1
+    elif args.command == "sheet":
+        print(f"{sheet(args.folder, args.out, args.paths)} claims to label.")
+    elif args.command == "compare":
+        print(json.dumps(compare(args.folder, args.labels, args.base, args.other), indent=1))
     elif args.command == "check":
         problems = check(args.path, args.shards, len(rows()))
         print("INCOMPLETE: " + ", ".join(problems) if problems else "Complete run.")

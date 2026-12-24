@@ -85,6 +85,18 @@ class Inputs(unittest.TestCase):
         self.assertEqual(len({(r["case"], r["path"]) for r in rows}), 58)
         self.assertFalse(dev & {r["repo"] for r in rows})
 
+    def test_introduced_development_cases_are_separate_from_every_other_set(self):
+        module = RUN["rows"].__globals__
+        repos = {}
+        for name in RUN["SETS"]:
+            with mock.patch.dict(module, {"SET": name}):
+                repos[name] = {row["repo"] for row in RUN["rows"]()}
+                if name == "introduced-dev":
+                    self.assertEqual(len(RUN["rows"]()), 42)
+                    self.assertTrue(all(RUN["introduced"](row) for row in RUN["rows"]()))
+        for name in set(RUN["SETS"]) - {"introduced-dev"}:
+            self.assertFalse(repos["introduced-dev"] & repos[name])
+
     def test_introduced_set_must_be_frozen_before_it_runs(self):
         module = RUN["rows"].__globals__
         with mock.patch.dict(module, {"SET": "introduced", "INTRODUCED_MANIFESTS": {}}), \
@@ -371,6 +383,67 @@ class Files(unittest.TestCase):
         kept = {"file": "a.js", "line": 2, "claim": "first"}
         self.assertEqual(RUN["_vote"]([[kept], [dict(kept, claim="second")]], 1), [dict(kept, votes=2)])
         self.assertEqual(RUN["_vote"]([[kept], []], 2), [])
+
+    def test_consequence_prompts_replace_the_checklist_and_keep_the_contract(self):
+        for name in ("consequence", "effects"):
+            text = RUN["PROMPTS"][name]
+            self.assertIn("worked before", text)
+            self.assertNotIn("off-by-one", text)
+            self.assertNotIn("An empty list is a good answer", text)
+            self.assertIn('"findings":[{"id":1,"line":12', text)
+        self.assertNotIn('"effects"', RUN["PROMPTS"]["consequence"])
+        self.assertLess(RUN["PROMPTS"]["effects"].index('"effects"'), RUN["PROMPTS"]["effects"].index('"findings"'))
+
+    def test_effects_are_dropped_before_the_product_parser(self):
+        place(self.folder, self.row)
+        good = {"id": 1, "line": 2, "severity": "bug", "claim": "Reads past the end.",
+                "evidence": "items[items.length]", "test": "last([1]) is 1."}
+        notes = {"effects": [{"id": 1, "before": "a", "after": "b", "breaks": "c"}], "findings": [good]}
+        answers = [json.dumps(notes), "```json\n" + json.dumps(notes) + "\n```", json.dumps({"findings": [good]}),
+                   json.dumps(dict(notes, extra=1)), '{"effects": [']
+        args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "m", "shard": "1/1",
+                                 "max_tokens": 4096, "json_mode": True, "no_think": True, "mode": "diff",
+                                 "prompt": "effects", "samples": 5, "vote": 1, "temperature": None,
+                                 "context": 3, "batch": 16, "changed_only": True})
+        with redirect_stderr(io.StringIO()):
+            RUN["model"](self.folder, self.folder / "e.json", args,
+                         request=lambda url, body, key, protocol, on_usage: answers.pop(0))
+        data = json.loads((self.folder / "e.json").read_text())
+        self.assertEqual([(f["line"], f["votes"]) for f in data["findings"]], [(2, 3)])
+        self.assertEqual(data["stats"]["invalid_answers"], 2)
+        self.assertIn("(effects, ", data["tool"])
+
+    def test_blind_sheet_and_paired_comparison(self):
+        truth = [{"id": f"d{n}", "case": f"c{n}", "file": "a.js", "lines": [10]} for n in range(7)]
+        (self.folder / "truth.json").write_text(json.dumps({"defects": truth}))
+
+        def run(name, claims):
+            path = self.folder / f"{name}.json"
+            path.write_text(json.dumps({"tool": name, "findings": [
+                {"case": f"c{n}", "file": "a.js", "line": line, "claim": claim} for n, line, claim in claims]}))
+            return path
+
+        base = run("base", [(0, 10, "right"), (1, 10, "wrong"), (2, 90, "far")])
+        other = run("other", [(0, 10, "right")] + [(n, 11, "right") for n in range(1, 7)])
+        out = self.folder / "sheet.json"
+        with redirect_stdout(io.StringIO()) as text:
+            RUN["main"](["sheet", str(self.folder), str(out), str(base), str(other)])
+        self.assertEqual(text.getvalue(), "8 claims to label.\n")  # The shared claim appears once.
+        data = json.loads(out.read_text())
+        self.assertNotIn("other", out.read_text())
+        with self.assertRaisesRegex(ValueError, "no label"):
+            RUN["compare"](self.folder, out, base, other)
+        for claim in data["claims"]:
+            claim["label"] = "valid" if claim["claim"] == "right" else "invalid"
+        out.write_text(json.dumps(data))
+        with redirect_stdout(io.StringIO()) as text:
+            RUN["main"](["compare", str(self.folder), str(out), str(base), str(other)])
+        result = json.loads(text.getvalue())
+        self.assertEqual([r["detected"] for r in result["runs"]], [1, 7])
+        self.assertEqual((result["gained"], result["lost"], result["p"]), (6, 0, 0.0312))
+        labels = self.folder / "labels.json"
+        labels.write_text(json.dumps({"labels": {c["key"]: c["label"] for c in data["claims"]}}))
+        self.assertEqual(RUN["compare"](self.folder, labels, base, base)["p"], 1.0)
 
     def test_an_introducing_commit_is_reviewed_as_it_was_written(self):
         # The defect lives in the commit's version, so the pull request runs from the parent to the commit.

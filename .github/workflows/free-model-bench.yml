@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       set:
-        description: The development fixes, the frozen holdout, or the introducing commits (score each setup once)
+        description: Development fixes (dev), development commits that introduced a bug (introduced-dev), or a frozen set (score each setup once)
         required: true
         default: dev
         type: choice
-        options: [dev, holdout, introduced]
+        options: [dev, introduced-dev, holdout, introduced]
       model:
         description: Ollama model tag, for example qwen3:8b
         required: true
@@ -23,11 +23,11 @@ on:
         type: choice
         options: [diff file, diff, file]
       prompt:
-        description: The product prompt or the experimental recall prompt
+        description: The product prompt, the recall prompt, or an experiment that asks for the consequence of each change
         required: true
         default: precise
         type: choice
-        options: [precise, recall]
+        options: [precise, recall, consequence, effects]
       samples:
         description: Samples per request, joined by line
         required: true
