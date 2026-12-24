@@ -34,6 +34,7 @@ Over both sets, against three samples of the model in use, `qwen3.8:27b` with re
 
 **Limits.**
 
+- A finding counts as correct only when it names the known bug. A finding about another real bug counts as wrong, for every model, because nobody read those.
 - A long answer can run out of tokens and return nothing: 22 of 129 requests in the first set and 7 of 50 in the second. Those files count as misses.
 - The second set is one batch, balanced by language, and its larger model had one sample against three. It is not a score for unseen code.
 - Nobody read these 71 commits twice before the run. The labeller found that `apache/datafusion@8cf70ec76c6f` had the bug before the commit, and could not settle `astral-sh/uv@9b635cfe8d7c`. Both stay in the count.
