@@ -8,7 +8,7 @@ A file never changes once it is on the main branch. New cases go into a new file
 
 | File | Python | JavaScript | TypeScript | Go | Rust | Java | Cases |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [dev-1.json](dev-1.json) | 18 | 9 | 11 | 12 | 13 | 8 | 71 |
+| [dev-1.json](dev-1.json) | 18 | 9 | 11 | 12 | 11 | 8 | 69 |
 | [dev-2.json](dev-2.json) | 0 | 13 | 14 | 7 | 0 | 9 | 43 |
 | [dev-3.json](dev-3.json) | 13 | 10 | 5 | 4 | 10 | 8 | 50 |
 
@@ -48,6 +48,6 @@ A change that lasts six months can still hold a bug that nobody has found. Large
 ## Limits
 
 - One agent wrote every cause from the two changes, the messages and the start of the test.
-- Some cases still blame the wrong commit. A second agent read 24 of the 168 cases, drawn at random, with the full history at hand. In 4 of them the defect was older than the commit or came later. Those 4 are gone. Nobody has read the other 144 again, so expect about one in four of them to be wrong. That is the share that a full second reading removed from the [frozen cases](../2026-12-24-introduced-frozen/).
+- Some cases still blame the wrong commit. A second agent read 24 of the 168 cases, drawn at random, with the full history at hand. In 4 of them the defect was older than the commit or came later. Those 4 are gone. So are 2 that failed before the commit too, found while the first results were read. Nobody has read most of the other 142 again, so expect about one in four of them to be wrong. That is the share that a full second reading removed from the [frozen cases](../2026-12-24-introduced-frozen/).
 - Fixes that only add code are missing, so forgotten cases are rarer here than in real reviews.
 - The first version of the search missed messages that begin with a capital "Fix". It was corrected after dev-1 was read, so dev-1 does not hold the newest five fixes of each project.

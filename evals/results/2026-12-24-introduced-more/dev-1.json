@@ -831,25 +831,6 @@
  },
  {
   "kind": "introduce",
-  "repo": "astral-sh/uv",
-  "commit": "9b635cfe8d7ca7063032a7e762e1ac12e4a7d816",
-  "parent": "408d1f3e841fe94aa9e9a83c3f37046af043c311",
-  "path": "crates/uv/src/commands/build_frontend.rs",
-  "before": "f0f7c9c7585353fab3a23f1e918a950dc7df4a1f",
-  "after": "eb3ee9d38b62bf32d9579e0a76e8422770344fda",
-  "lines": [
-   137,
-   138,
-   139,
-   150,
-   160
-  ],
-  "cause": "The link target is held to the same rule as the entry inside the environment, yet a base interpreter can live in any directory, so the helpful hint disappears for those layouts.",
-  "test": "crates/uv/tests/build/build.rs",
-  "fix": "984805dfe3a22d416cc3484f39e237f78c666800"
- },
- {
-  "kind": "introduce",
   "repo": "nushell/nushell",
   "commit": "2562e306b65e6d373417040671dc16ba4334431e",
   "parent": "c82dfce24643ccd57707f343a9e251ea5f91efd9",
@@ -990,21 +971,6 @@
   "cause": "Room is reserved for the count the user asks for, not for the data that arrives, so a very large count overflows or fails to allocate.",
   "test": "crates/nu-command/tests/commands/last.rs",
   "fix": "e03b706d72403ee0fa6c0522039da62617602f7f"
- },
- {
-  "kind": "introduce",
-  "repo": "apache/datafusion",
-  "commit": "8cf70ec76c6f9de52709577f43559a0c93dd26d7",
-  "parent": "cc9f8699fd06ad68de29546125f0f10c60a00f75",
-  "path": "datafusion/expr/src/logical_plan/builder.rs",
-  "before": "5381313e2ee9bf4941e5afb49da80be058c6b700",
-  "after": "188daa724c38703aae11a435ea6b1213ff9d8066",
-  "lines": [
-   2019
-  ],
-  "cause": "Expressions that already carry an alias are left out of the renaming, so two equal aliases on the right side of a set operation still raise a duplicate name error.",
-  "test": "datafusion/sqllogictest/test_files/union.slt",
-  "fix": "e2dc8b048b542e7abdc296254aa54e26eb89d76d"
  },
  {
   "kind": "introduce",
