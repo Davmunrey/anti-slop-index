@@ -701,12 +701,11 @@ def show(path):
     left_out = sum(len(data.get(name, [])) - len(listed[name]) for name in listed)
     if left_out and not any(listed.values()):
         raise ValueError("The run belongs to another set.")
-    # Each line starts with a brace, so text from the model cannot act as a workflow command.
-    print(json.dumps({"tool": data["tool"], "stats": data["stats"], "left_out": left_out}))
-    for finding in listed["findings"]:
-        print(json.dumps(finding))
-    for answer in listed["answers"]:
-        print(json.dumps({"answer": answer}))
+    # Text from the model must not act as a workflow command. Each line starts with a brace, which stops ::name::,
+    # and the older ##[name] form works anywhere in a line, so its bracket is escaped. The JSON reads the same.
+    for value in [{"tool": data["tool"], "stats": data["stats"], "left_out": left_out}, *listed["findings"],
+                  *({"answer": answer} for answer in listed["answers"])]:
+        print(json.dumps(value).replace("##[", "##\\u005b"))
 
 
 def sheet(folder, out, paths, tolerance=3):
