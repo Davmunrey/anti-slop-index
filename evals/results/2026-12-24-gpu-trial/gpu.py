@@ -11,6 +11,7 @@ There is no public endpoint. The GPU container has no network, no secret and no 
 it could run: the files under review are data. budget.py holds the prices and the spending limit.
 """
 import argparse
+import asyncio
 import json
 import os
 import signal
@@ -24,7 +25,7 @@ APP = "anti-slop-gpu-trial"
 SETS = {  # Development sets only, with the number of cases. The frozen sets are never sent.
     "dev": 59,
     "introduced-dev": 42,
-    "introduced-more-1": 72,
+    "introduced-more-1": 71,
 }
 STUDIES = ("2026-12-13-free-model", "2026-12-13-projects", "2026-12-24-introduced-dev", "2026-12-24-introduced-more")
 SHARDS = 8  # The runner refuses to present fewer as a complete score.
@@ -155,14 +156,20 @@ def review(model, chosen, shard, context, extra):
             "--set", chosen, "model", BENCH, str(out), "--model", model, "--shard", shard, *extra])
     ended = time.time()
     times.update(review=round(ended - ready, 2), ended=ended)
-    return {"result": json.loads(out.read_text()), "log": log.getvalue(), "times": times,
+    # The server log says when it loaded the model and how long each request took. It holds no reviewed code.
+    served = (_state["folder"] / "serve.log").read_text(errors="replace") if times["cold"] else ""
+    return {"result": json.loads(out.read_text()), "log": log.getvalue(), "times": times, "served": served[-60000:],
             "gpu_bytes": _state["gpu_bytes"], "digest": _state["digest"]}
 
 
 def flags(think):
-    """Return the settings of the free review on a pull request, as free-model-bench.yml passes them."""
+    """Return the settings of the free review on a pull request, as free-model-bench.yml passes them.
+
+    salvage repairs a badly copied quote. Without it, a model that copies better would look like one that reviews
+    better.
+    """
     shared = ["--mode", "diff", "--prompt", "recall", "--samples", "3", "--vote", "1", "--temperature", "0.7",
-              "--json-mode", "--context", "3", "--batch", "16", "--changed-only"]
+              "--json-mode", "--context", "3", "--batch", "16", "--changed-only", "--salvage"]
     # Reasoning needs room for the hidden text. On a CPU it takes too long, so the free review turns it off.
     return shared + (["--max-tokens", "12288"] if think else ["--max-tokens", "4096", "--no-think"])
 
@@ -172,15 +179,15 @@ def metered(ledger, function, arguments, seconds, price):
     booked = seconds * price
     ledger.book(booked)
     began = time.time()
-    call = function.spawn(*arguments)
     try:
-        answer = call.get(timeout=seconds - IDLE)
+        # A waiting call may return 2 MiB in the answer itself. A spawned one may return 8 KiB, and Modal sends the
+        # rest through a file store that this container cannot reach, because it has no network.
+        answer = asyncio.run(asyncio.wait_for(function.remote.aio(*arguments), seconds - IDLE))
     except RuntimeError:  # The function itself failed, so its container is done.
         ledger.settle(booked, (time.time() - began + IDLE) * price)
         raise
-    except BaseException:
-        call.cancel(terminate_containers=True)
-        raise  # The full amount stays booked, because nobody saw the container stop.
+    # On any other error, such as the time limit, the app stops and asks Modal to stop its container. The full amount
+    # stays booked, because nobody saw the container stop.
     took = time.time() - began
     # The container may stay up for the idle time after the last shard.
     ledger.settle(booked, (took + IDLE) * price)
@@ -231,6 +238,9 @@ def trial(args, ledger):
             (out / name).write_text(json.dumps(answer["result"], indent=1))
             (out / "summary.json").write_text(json.dumps(summary, indent=1))
             print(json.dumps(row), flush=True)
+            for line in answer["served"].splitlines():
+                if any(word in line for word in ("llama-server started", "offloaded", "/v1/chat")):
+                    print("server:", line[:300], flush=True)
     return summary
 
 
