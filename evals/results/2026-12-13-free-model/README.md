@@ -70,7 +70,7 @@ The model finds the place and misses the reason. Filters can't repair that, and 
 
 #### Findings lost to a badly copied quote
 
-[Run 51597054861](https://github.com/Davmunrey/anti-slop-index/actions/runs/51597054861) repeated `recall` on 61 of the 71 cases of `introduced-more-1` and recorded each answer. The parser threw away a third of the findings. In 21 of 189 answers one quote was longer than 300 characters, which discarded the whole answer. It rejected another 108 findings, and most of them carried a `+` from the diff, a written-out `\\n`, an extra line or the number of the wrong hunk in their quote.
+[Run 51597054861](https://github.com/Davmunrey/anti-slop-index/actions/runs/51597054861) repeated `recall` on 61 of the 71 cases of `introduced-more-1` and recorded each answer. The parser threw away a third of the findings. In 21 of 189 answers one quote was longer than 300 characters, which discarded the whole answer. It rejected another 108 findings, and most of them carried a `+` from the diff, a written-out `\n`, an extra line or the number of the wrong hunk in their quote.
 
 `--salvage` repairs those quotes. One whole line of the quote must still occur in the new version, or the finding is dropped. Both rows below read the same answers, and one reader labelled the pooled claims.
 
