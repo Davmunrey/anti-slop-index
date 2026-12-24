@@ -6,13 +6,13 @@ Generated video and motion graphics, and skills that give them direction.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-video`](../skills/anti-slop-video/SKILL.md), [`video.json`](../scorer/rules/video.json)
 
-9 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
+9 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-21.
 
 ## Read first
 
 ### [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing)
 
-skill · evidence: tests · license: Apache-2.0 · 2.2k stars
+skill · evidence: tests · license: Apache-2.0 · 2.3k stars
 
 Skill for brand and launch films with render, look and lint scripts, gates computed from the render, and a long catalogue of tells.
 
@@ -22,7 +22,7 @@ Our verdict: The top source for film-style motion and for overcorrection: each t
 
 ### [heygen-com/hyperframes: hyperframes](https://github.com/heygen-com/hyperframes/tree/HEAD/skills/hyperframes)
 
-skill · evidence: tests · license: Apache-2.0 · 104.0k stars
+skill · evidence: tests · license: Apache-2.0 · 111.4k stars
 
 From an HTML-to-video tool: short look and review rules against default looks, backed by a check command that reports measurable faults.
 
@@ -30,7 +30,7 @@ Our verdict: A generator first. Sharp on two points others miss: a ban only move
 
 ### [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar)
 
-skill-pack · evidence: examples · license: CC-BY-NC-4.0 AND MIT AND CC-BY-4.0 · 29.7k stars
+skill-pack · evidence: examples · license: CC-BY-NC-4.0 AND MIT AND CC-BY-4.0 · 31.5k stars
 
 Film-making skill pack with 99 styles that makes the agent pick a reference work, write three structures and a treatment, and differ from the style's demo on four of six features.
 
@@ -38,7 +38,7 @@ Our verdict: Its rule against remaking the demo, checked on a contact sheet, tar
 
 ### [feitangyuan/onetake](https://github.com/feitangyuan/onetake)
 
-skill · evidence: evals · license: PolyForm-Noncommercial-1.0.0 · 5.2k stars
+skill · evidence: evals · license: PolyForm-Noncommercial-1.0.0 · 5.3k stars
 
 Promo-film skill whose hard rules ban template stories, carried-over looks, metronome cutting, confetti and stock motion icons, with a scoring oracle for continuity.
 
@@ -46,7 +46,7 @@ Our verdict: The sharpest video rules we found, each concrete enough to check, a
 
 ### [zhuyansen/awesome-claude-video-skills](https://github.com/zhuyansen/awesome-claude-video-skills)
 
-list · evidence: evals · license: CC0-1.0 · 3.9k stars
+list · evidence: evals · license: CC0-1.0 · 4.1k stars
 
 A list of 641 video and motion skill repositories, with a head-to-head test of 16 skills and a no-skill baseline making the same 15-second promo.
 
@@ -64,7 +64,7 @@ Our verdict: Splitting builder from critic and setting a measurable bar make it 
 
 ### [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill)
 
-skill · license: MIT · 4.5k stars
+skill · license: MIT · 4.9k stars
 
 Motion fundamentals for agents: timing, easing and choreography, with a severity checklist.
 
@@ -72,7 +72,7 @@ Our verdict: Sound basics with no anti-slop aim. Some of its advice, such as alw
 
 ### [OSideMedia/higgsfield-ai-prompt-skill](https://github.com/OSideMedia/higgsfield-ai-prompt-skill) (archived)
 
-skill-pack · evidence: evals · license: MIT · 972 stars
+skill-pack · evidence: evals · license: MIT · 974 stars
 
 Archived prompt skill pack for Higgsfield and Seedance video, with an anti-bombast rule, a linter that flags hype words in English and Chinese, and golden-case evals.
 
@@ -82,7 +82,7 @@ Our verdict: Its linter and evals make the word bans checkable, but word bans ar
 
 ### [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)
 
-skill · zh · license: Apache-2.0 · 27.1k stars
+skill · zh · license: Apache-2.0 · 28.2k stars
 
 Chinese skill that generates product promos, with a long rule file on rhythm, camera, sound and on-screen copy.
 

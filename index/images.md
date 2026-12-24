@@ -6,13 +6,13 @@ Generated images with the familiar sheen, and field guides for spotting them.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-images`](../skills/anti-slop-images/SKILL.md), [`images.json`](../scorer/rules/images.json)
 
-3 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
+3 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-21.
 
 ## Worth knowing
 
 ### [yanliudesign/mono-color-skill](https://github.com/yanliudesign/mono-color-skill)
 
-skill · evidence: evals · license: MIT · 3.8k stars
+skill · evidence: evals · license: MIT · 3.9k stars
 
 Art-direction skill for one- or two-ink editorial print images, with hard avoids, an originality firewall and a final gate on empty paper, type scale and a single focal point.
 
@@ -20,7 +20,7 @@ Our verdict: Strong on concrete bans and on checking the image at thumbnail size
 
 ### [alexgreensh/anidoodle](https://github.com/alexgreensh/anidoodle)
 
-skill · evidence: tests · license: Apache-2.0 · 3.2k stars
+skill · evidence: tests · license: Apache-2.0 · 3.3k stars
 
 Skill for code-drawn illustration and animation in 32 styles, with a craft bar that lists the tells of mechanical shape-assembly and what passes instead.
 

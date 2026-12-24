@@ -6,13 +6,13 @@ Sites and apps with the default generated look: the same gradients, fonts, card 
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-design`](../skills/anti-slop-design/SKILL.md), [`design.json`](../scorer/rules/design.json)
 
-29 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
+29 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-21.
 
 ## Read first
 
 ### [anthropics/skills: frontend-design](https://github.com/anthropics/skills/tree/HEAD/skills/frontend-design)
 
-skill · license: Apache-2.0 · 208.1k stars
+skill · license: Apache-2.0 · 210.4k stars
 
 Anthropic's frontend skill in one 1,500-word file: plan, review the plan against generic defaults, build, then screenshot and critique.
 
@@ -20,7 +20,7 @@ Our verdict: The leanest baseline. Names five default looks to avoid, its own ve
 
 ### [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill)
 
-skill · evidence: tests · license: MIT · 129.3k stars
+skill · evidence: tests · license: MIT · 131.9k stars
 
 Skill, starter kit and headless-browser checks. A script deals the visual direction against a log of past builds, so pages differ.
 
@@ -28,7 +28,7 @@ Our verdict: Best mechanism for variety and the best file on copy tells. Also th
 
 ### [pbakaus/impeccable](https://github.com/pbakaus/impeccable)
 
-skill · evidence: tests · license: Apache-2.0 · 126.5k stars
+skill · evidence: tests · license: Apache-2.0 · 129.1k stars
 
 One skill with 24 sub-commands and a deterministic detector of 62 rules that runs as a command line tool, an edit hook and a browser extension.
 
@@ -36,7 +36,7 @@ Our verdict: The most engineered source, and the only one that enforces a size b
 
 ### [Nutlope/hallmark](https://github.com/Nutlope/hallmark)
 
-skill · evidence: evals · license: MIT · 70.3k stars
+skill · evidence: evals · license: MIT · 71.8k stars
 
 Skill with 50 themes, a linter that checks both source and rendered pages, and an eval harness with published findings.
 
@@ -44,7 +44,7 @@ Our verdict: The best-evidenced design skill. Its own eval shows a ban list alon
 
 ### [emilkowalski/skills](https://github.com/emilkowalski/skills)
 
-skill-pack · license: MIT · 65.4k stars
+skill-pack · license: MIT · 67.1k stars
 
 Pack of 20 skills for interface motion and polish, each loaded on its own, with concrete curves and durations.
 
@@ -62,7 +62,7 @@ Our verdict: Best signal per word. It also covers the looks models adopt when to
 
 ### [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
 
-skill · evidence: tests · license: MIT · 163.8k stars
+skill · evidence: tests · license: MIT · 166.3k stars
 
 The most starred design skill: a searchable database that maps a product category to a page pattern, style, palette and font pair.
 
@@ -70,7 +70,7 @@ Our verdict: Good accessibility checklist. As an anti-slop source it works again
 
 ### [heydamir/unslop](https://github.com/heydamir/unslop)
 
-skill · evidence: tests · license: CC-BY-4.0 · 30.2k stars
+skill · evidence: tests · license: CC-BY-4.0 · 32.5k stars
 
 Redline pass for existing screens: audit, decide between heavy, light or no change, then nine passes in a fixed order.
 
@@ -78,7 +78,7 @@ Our verdict: Best discipline on how much to change, and the only source with rig
 
 ### [ConardLi/garden-skills: web-design-engineer](https://github.com/ConardLi/garden-skills/tree/HEAD/skills/web-design-engineer)
 
-skill · license: MIT · 16.7k stars
+skill · license: MIT · 17.0k stars
 
 From a pack of six production skills: a 5,300-word design skill that gives each rule against a cliché a reason and an exception.
 
@@ -86,7 +86,7 @@ Our verdict: Forbids fabricated statistics and logos. It also bans a font list a
 
 ### [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop)
 
-skill-pack · evidence: examples · license: MIT · 11.4k stars
+skill-pack · evidence: examples · license: MIT · 11.7k stars
 
 Rule packs for interface, copy, code and mobile work, with each tell written as tell, why and fix.
 
@@ -94,7 +94,7 @@ Our verdict: Clearest statement that a filter without a direction gives a steril
 
 ### [dickwu/apple-design-skill](https://github.com/dickwu/apple-design-skill)
 
-skill · evidence: tests · license: MIT · 8.3k stars
+skill · evidence: tests · license: MIT · 9.2k stars
 
 Reviews interfaces against Apple's guidelines and builds HTML prototypes with system fonts and light and dark themes.
 
@@ -102,7 +102,7 @@ Our verdict: The contrast checker tests text colors in the stylesheet. A second 
 
 ### [erkamyaman/unslop-anything](https://github.com/erkamyaman/unslop-anything)
 
-skill · evidence: tests · license: MIT · 3.9k stars
+skill · evidence: tests · license: MIT · 4.9k stars
 
 Skill and detector that put user friction and truthfulness ahead of looks, backed by a study of 5 million app store reviews.
 
@@ -118,7 +118,7 @@ Our verdict: The gates are its strength, and its eval log says plainly that tast
 
 ### [kylezantos/design-motion-principles](https://github.com/kylezantos/design-motion-principles)
 
-skill · license: MIT · 1.7k stars
+skill · license: MIT · 1.8k stars
 
 Skill with create and audit modes for interface motion, with count thresholds for motion that has become a habit.
 
@@ -126,7 +126,7 @@ Our verdict: A compact list of motion tells, second to emilkowalski/skills. Its 
 
 ### [felipebasurto/unslop-ui](https://github.com/felipebasurto/unslop-ui)
 
-skill · evidence: evals · license: MIT · 1.2k stars
+skill · evidence: evals · license: MIT · 1.3k stars
 
 Single skill for interface copy, decorative chrome and charts, with fixture evals that require a clean screen to come back unchanged.
 
@@ -134,7 +134,7 @@ Our verdict: Narrow and careful, and the only interface source with real chart r
 
 ### [AThevon/genjutsu](https://github.com/AThevon/genjutsu)
 
-skill-pack · evidence: evals · license: MIT · 994 stars
+skill-pack · evidence: evals · license: MIT · 1.0k stars
 
 Skill pack for interface motion with evals, graders and published results that include its failures.
 
@@ -142,7 +142,7 @@ Our verdict: Best statement of why a list should name no replacements: the repla
 
 ### [codeswithroh/tastemaker](https://github.com/codeswithroh/tastemaker)
 
-skill · evidence: tests · license: MIT · 658 stars
+skill · evidence: tests · license: MIT · 671 stars
 
 Generates a palette per project against a computed contrast matrix, and keeps a style lock and a log of past layouts.
 
@@ -150,7 +150,7 @@ Our verdict: Frank that only contrast is verified. The rules file runs to about 
 
 ### [educlopez/ui-craft](https://github.com/educlopez/ui-craft)
 
-skill · evidence: evals · license: MIT · 522 stars
+skill · evidence: evals · license: MIT · 532 stars
 
 Design skill with a detector hook, a local MCP server and build evals that include a no-skill arm and known-bad fixtures.
 
@@ -160,7 +160,7 @@ Our verdict: The most carefully measured design skill we read. Four wordings of 
 
 ### [nexu-io/open-design: craft](https://github.com/nexu-io/open-design/tree/HEAD/craft)
 
-rules-file · license: Apache-2.0 · 112.2k stars
+rules-file · license: Apache-2.0 · 113.0k stars
 
 From a design workspace app: a 570-word list of checkable bans that an in-app linter enforces.
 
@@ -168,7 +168,7 @@ Our verdict: A product first. This one file is relevant, and it is adapted from 
 
 ### [hesreallyhim/awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code)
 
-list · license: CC-BY-NC-ND-4.0 · 60.0k stars
+list · license: CC-BY-NC-ND-4.0 · 60.5k stars
 
 Annotated list of about 280 Claude Code resources, with sections on design and on prose quality.
 
@@ -176,7 +176,7 @@ Our verdict: The most selective of the general lists we checked, with 19 entries
 
 ### [alirezarezvani/claude-skills: design-qa](https://github.com/alirezarezvani/claude-skills/tree/HEAD/product-team/design-qa)
 
-skill · license: MIT · 31.3k stars
+skill · license: MIT · 31.5k stars
 
 From a collection of several hundred skills: a design check that blocks unfinished work and only warns on template defaults.
 
@@ -184,7 +184,7 @@ Our verdict: Link this folder only. The same collection has a content humanizer 
 
 ### [google-labs-code/stitch-skills: taste-design](https://github.com/google-labs-code/stitch-skills/tree/HEAD/plugins/stitch-utilities/skills/taste-design)
 
-skill · evidence: tests · license: Apache-2.0 · 18.1k stars
+skill · evidence: tests · license: Apache-2.0 · 18.6k stars
 
 From a skill pack for Google's Stitch design service: a skill that writes a design file meant to steer output away from the generic.
 
@@ -192,7 +192,7 @@ Our verdict: Needs an API key. It bans Inter, prescribes four replacement fonts 
 
 ### [elayadesign/ai-design-skills](https://github.com/elayadesign/ai-design-skills)
 
-skill-pack · license: MIT · 17.6k stars
+skill-pack · license: MIT · 17.8k stars
 
 Two skills from one designer: a fixed landing-page skeleton with its own visual system, and a Figma workflow.
 
@@ -200,7 +200,7 @@ Our verdict: Replaces the model's default with another template: prescribed font
 
 ### [ibelick/ui-skills](https://github.com/ibelick/ui-skills)
 
-list · license: MIT · 12.2k stars
+list · license: MIT · 12.5k stars
 
 Source of a directory site that indexes several hundred interface skills from other publishers, with a CLI and a remote MCP server.
 
@@ -208,7 +208,7 @@ Our verdict: A directory more than a rule set, and its tools fetch skill text at
 
 ### [kaankiziltug/logo-design-skill](https://github.com/kaankiziltug/logo-design-skill)
 
-skill · evidence: tests · license: MIT · 9.3k stars
+skill · evidence: tests · license: MIT · 9.8k stars
 
 Logo skill with a pass for where marks drawn by a model fall short, and a script that audits the SVG.
 
@@ -234,7 +234,7 @@ Our verdict: Heavy for most uses. Listed for its reported finding that rules alo
 
 ### [alchaincyf/huashu-design](https://github.com/alchaincyf/huashu-design)
 
-skill · zh · evidence: tests · license: MIT · 32.3k stars
+skill · zh · evidence: tests · license: MIT · 32.6k stars
 
 Chinese design skill with a lint script and a ledger of past looks that manages repetition without bans.
 
@@ -242,7 +242,7 @@ Our verdict: Names the model's own cream, serif and terracotta look as a tell, a
 
 ### [oil-oil/oil-ui](https://github.com/oil-oil/oil-ui)
 
-skill · zh · license: MIT · 4.6k stars
+skill · zh · license: MIT · 4.8k stars
 
 Mostly Chinese design skill centred on review: an isolated reviewer, a thumbnail test and score caps that force a redo.
 

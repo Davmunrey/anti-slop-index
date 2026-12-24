@@ -6,13 +6,13 @@ Agent-written code that is larger than the task: speculative abstractions, swall
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-code`](../skills/anti-slop-code/SKILL.md), [`code.json`](../scorer/rules/code.json)
 
-13 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
+13 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-21.
 
 ## Read first
 
 ### [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)
 
-rules-file · license: none · 241.2k stars
+rules-file · license: none · 242.3k stars
 
 A 358-word CLAUDE.md with four principles: think before coding, keep it simple, change only what the task needs, verify against a goal.
 
@@ -20,7 +20,7 @@ Our verdict: The most copied text in this area. Unmeasured, has no license file,
 
 ### [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)
 
-rules-file · evidence: benchmark · license: MIT · 213.2k stars
+rules-file · evidence: benchmark · license: MIT · 217.5k stars
 
 Rules file built on a six-step ladder for the smallest complete change, with a list of things an agent must never cut.
 
@@ -30,7 +30,7 @@ Our verdict: Short, and the only rules file here with an A/B benchmark: about ha
 
 ### [garrytan/gstack: review](https://github.com/garrytan/gstack/tree/HEAD/review)
 
-skill · evidence: tests · license: MIT · 144.0k stars
+skill · evidence: tests · license: MIT · 145.2k stars
 
 From a very large skill pack: a tagged catalogue of the ways a change can fake progress, from disabled tests to relaxed thresholds.
 
@@ -38,7 +38,7 @@ Our verdict: Huge and opinionated as a whole. The gate-integrity file is the bes
 
 ### [addyosmani/agent-skills: constraint-driven-development](https://github.com/addyosmani/agent-skills/tree/HEAD/skills/constraint-driven-development)
 
-skill · evidence: tests · license: MIT · 124.8k stars
+skill · evidence: tests · license: MIT · 126.0k stars
 
 From a general engineering pack of about 26 skills: a fixed floor for every change, and five moves an agent makes to reach green cheaply.
 
@@ -46,7 +46,7 @@ Our verdict: Listed for this file and two siblings that target agent shortcuts d
 
 ### [alibaba/open-code-review](https://github.com/alibaba/open-code-review)
 
-tool · evidence: benchmark · license: Apache-2.0 · 59.4k stars
+tool · evidence: benchmark · license: Apache-2.0 · 59.7k stars
 
 A code review command from Alibaba that runs an agent over each changed file, then drops the comments that the diff proves wrong.
 
@@ -54,7 +54,7 @@ Our verdict: A general reviewer, not aimed at AI-written code. Its prompts make 
 
 ### [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official)
 
-skill-pack · license: Apache-2.0 · 49.9k stars
+skill-pack · license: Apache-2.0 · 50.3k stars
 
 Anthropic's plugin collection, including a code simplifier and review agents for comments, silent failures, tests and type design.
 
@@ -62,7 +62,7 @@ Our verdict: Useful as checklists. Two of the agents assume one project's style 
 
 ### [dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop)
 
-linter · evidence: tests · license: MIT · 6.7k stars
+linter · evidence: tests · license: MIT · 6.8k stars
 
 Eighteen Oxlint rules for TypeScript and JavaScript that reject escape hatches such as double casts, module mocks and loose signatures.
 
@@ -78,7 +78,7 @@ Our verdict: The most complete cleanup loop, but three quarters of the score is 
 
 ### [lennney/stop-that-shit](https://github.com/lennney/stop-that-shit)
 
-skill · evidence: tests · license: MIT · 4.2k stars
+skill · evidence: tests · license: MIT · 4.3k stars
 
 Skill plus enforcing hooks against unrequested hardening, scope creep and editing during a read-only review.
 
@@ -86,7 +86,7 @@ Our verdict: The only source with task modes (review, answer, change) that hooks
 
 ### [deterministic-machines/deslop-please](https://github.com/deterministic-machines/deslop-please)
 
-linter · evidence: tests · license: MIT · 1.9k stars
+linter · evidence: tests · license: MIT · 2.0k stars
 
 Rust linter with seven structural checks based on deep modules and narrow interfaces, covering six languages.
 
@@ -102,7 +102,7 @@ Our verdict: Catches the one tell a rules file cannot: a helper that already exi
 
 ### [scanaislop/aislop](https://github.com/scanaislop/aislop)
 
-scanner · evidence: tests · license: MIT · 822 stars
+scanner · evidence: tests · license: MIT · 833 stars
 
 Scanner that wraps existing formatters and linters and adds its own rules for AI-specific patterns across eleven languages.
 
@@ -112,7 +112,7 @@ Our verdict: The broadest list of checkable patterns. Its own rules are mostly r
 
 ### [obra/superpowers](https://github.com/obra/superpowers)
 
-skill-pack · license: MIT · 337.9k stars
+skill-pack · license: MIT · 341.6k stars
 
 General agent workflow library. Its verification skill forbids any claim of completion without fresh output from a command.
 

@@ -3,7 +3,8 @@
   "domain": "video",
   "kind": "skill",
   "tier": "niche",
-  "license": "MIT",
+  "license": "LicenseRef-MITNC-1.0",
+  "github_license": "custom",
   "languages": [
     "en"
   ],
@@ -13,8 +14,8 @@
   "added": "2026-12-12",
   "stats": {
     "stars": 0,
-    "pushed": "2026-11-22",
+    "pushed": "2026-12-20",
     "archived": false,
-    "checked": "2026-12-14"
+    "checked": "2026-12-21"
   }
 }

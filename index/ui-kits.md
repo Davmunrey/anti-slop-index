@@ -6,7 +6,7 @@ The component libraries, CSS frameworks, design systems, icon sets and typefaces
 
 [All areas](README.md)
 
-63 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
+63 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-21.
 
 ## Read first
 
@@ -22,7 +22,7 @@ To make it yours: Override $primary, $font-family-sans-serif and $headings-font-
 
 ### [shadcn-ui/ui](https://github.com/shadcn-ui/ui)
 
-ui-library · license: MIT · 130.6k stars
+ui-library · license: MIT · 131.2k stars
 
 Copy-in React components on Tailwind, with Radix, Base UI or React Aria underneath. A CLI writes the theme as CSS variables into your globals.css.
 
@@ -32,7 +32,7 @@ To make it yours: In globals.css, replace --primary and the grey ramp in :root a
 
 ### [ant-design/ant-design](https://github.com/ant-design/ant-design)
 
-ui-library · license: MIT · 100.6k stars
+ui-library · license: MIT · 100.7k stars
 
 An enterprise design language and React component library, themed through CSS-in-JS seed tokens from which the rest of the token set is derived.
 
@@ -62,7 +62,7 @@ To make it yours: In your own @theme block, set --font-sans to a chosen face, ad
 
 ### [motiondivision/motion](https://github.com/motiondivision/motion)
 
-ui-library · license: MIT · 36.5k stars
+ui-library · license: MIT · 37.1k stars
 
 Animation library for React, plain JavaScript and Vue (formerly Framer Motion): springs, gestures, layout and scroll-linked animation. Magic UI, Cult UI and Animate UI build on it.
 
@@ -72,7 +72,7 @@ To make it yours: Wrap the app in MotionConfig with reducedMotion="user" and a t
 
 ### [lucide-icons/lucide](https://github.com/lucide-icons/lucide)
 
-icon-set · license: ISC; icons from Feather MIT · 26.5k stars
+icon-set · license: ISC; icons from Feather MIT · 26.7k stars
 
 Community icon set forked from Feather: 2,181 SVGs in icons/ on a 24px grid with 2px round strokes, packaged for React, Vue, Svelte, Angular, Solid, Astro and more.
 
@@ -92,7 +92,7 @@ To make it yours: Turn on a few alternates in CSS (font-feature-settings 'cv11',
 
 ### [adobe/react-spectrum](https://github.com/adobe/react-spectrum)
 
-ui-library · license: Apache-2.0 · 16.1k stars
+ui-library · license: Apache-2.0 · 16.2k stars
 
 Adobe's monorepo for React Spectrum (its Spectrum 2 design system), React Aria (unstyled accessible components and hooks), React Stately and i18n packages.
 
@@ -124,7 +124,7 @@ To make it yours: Outside UK government, set $govuk-font-family away from GDS Tr
 
 ### [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits)
 
-ui-library · license: MIT with Commons Clause · 54.3k stars
+ui-library · license: MIT with Commons Clause · 54.7k stars
 
 Animated React components in four flavours (JS or TS, CSS or Tailwind): 223 in src/ts-tailwind across text animations, animations, components, micro-interactions and 68 backgrounds.
 
@@ -214,7 +214,7 @@ To make it yours: In the theme object for MantineProvider, set primaryColor to y
 
 ### [heroui-inc/heroui](https://github.com/heroui-inc/heroui)
 
-ui-library · license: Apache-2.0 · 31.4k stars
+ui-library · license: Apache-2.0 · 31.5k stars
 
 React components, formerly NextUI, built on React Aria and Tailwind CSS v4 and themed with CSS variables. v3 is the default branch.
 
@@ -244,7 +244,7 @@ To make it yours: Override --el-color-primary (or the 'primary' entry of $colors
 
 ### [magicuidesign/magicui](https://github.com/magicuidesign/magicui)
 
-ui-library · license: MIT · 24.2k stars
+ui-library · license: MIT · 24.4k stars
 
 Copy-paste React effect components built on Tailwind and Motion: 80 files of animated text, glowing borders, shimmer buttons, pattern backgrounds, marquees and device mockups.
 
@@ -254,7 +254,7 @@ To make it yours: Pass your own colours to every colour prop (colorFrom and colo
 
 ### [tailwindlabs/heroicons](https://github.com/tailwindlabs/heroicons)
 
-icon-set · license: MIT · 23.9k stars
+icon-set · license: MIT · 24.0k stars
 
 Tailwind Labs icon set: 324 icons each in 24px outline, 24px solid and 20px solid, and 316 in 16px solid, with React and Vue packages.
 
@@ -264,7 +264,7 @@ To make it yours: Use the 20px and 16px solid sets at their native sizes for but
 
 ### [tabler/tabler-icons](https://github.com/tabler/tabler-icons)
 
-icon-set · license: MIT · 23.0k stars
+icon-set · license: MIT · 23.1k stars
 
 6,916 MIT icons, 5,543 outline and 1,373 filled, on a 24px grid with a 2px stroke, with packages for React, Vue, Svelte, Solid, Astro, a sprite and a webfont.
 
@@ -284,7 +284,7 @@ To make it yours: Build the theme with createLightTheme and createDarkTheme from
 
 ### [radix-ui/primitives](https://github.com/radix-ui/primitives)
 
-ui-library · license: MIT · 19.8k stars
+ui-library · license: MIT · 19.9k stars
 
 Unstyled, accessible React primitives in 59 packages, such as Dialog, Checkbox and Dropdown Menu. One of the bases that shadcn/ui can install on.
 
@@ -294,7 +294,7 @@ To make it yours: Style the parts from your own tokens, using data-state for ope
 
 ### [tusen-ai/naive-ui](https://github.com/tusen-ai/naive-ui)
 
-ui-library · license: MIT · 18.6k stars
+ui-library · license: MIT · 18.7k stars
 
 Vue 3 component library with 90+ components and a typed theme system: you pass a theme-overrides object in JavaScript, no CSS build step.
 
@@ -314,7 +314,7 @@ To make it yours: Override @global-primary-background, @global-link-color and @g
 
 ### [mui/base-ui](https://github.com/mui/base-ui)
 
-ui-library · license: MIT · 11.6k stars
+ui-library · license: MIT · 11.7k stars
 
 Unstyled, accessible React components by people behind Radix, Floating UI and Material UI. You supply all CSS through className, render props and data attributes.
 
@@ -324,7 +324,7 @@ To make it yours: Style it from your own tokens through className, which also ac
 
 ### [cosscom/ui](https://github.com/cosscom/ui)
 
-ui-library · license: MIT · 11.3k stars
+ui-library · license: MIT · 11.4k stars
 
 coss ui, Cal.com's component library on Base UI and Tailwind v4 (the repository was origin-space/originui), with the older Radix-based Origin UI kept as a legacy snapshot in apps/origin.
 
@@ -414,7 +414,7 @@ To make it yours: Change $theme-color-primary-family and $theme-color-primary, a
 
 ### [nuxt/ui](https://github.com/nuxt/ui)
 
-ui-library · license: MIT · 7.1k stars
+ui-library · license: MIT · 7.2k stars
 
 Vue and Nuxt component library built on Reka UI, Tailwind CSS and Tailwind Variants, themed through app.config colours and --ui- CSS variables.
 
@@ -464,7 +464,7 @@ To make it yours: Use the props without extra/normalize. Pick a non-system stack
 
 ### [imskyleen/animate-ui](https://github.com/imskyleen/animate-ui)
 
-ui-library · license: MIT with Commons Clause · 5.4k stars
+ui-library · license: MIT with Commons Clause · 5.5k stars
 
 Motion-powered drop-in versions of Radix UI, Base UI and React Aria primitives, plus text and entrance effects, nine backgrounds and about 770 animated Lucide and Hugeicons icons.
 
@@ -576,7 +576,7 @@ To make it yours: Use it for one playful surface rather than a whole product, an
 
 ### [nolly-studio/cult-ui](https://github.com/nolly-studio/cult-ui)
 
-ui-library · license: MIT · 8.0k stars
+ui-library · license: MIT · 8.1k stars
 
 shadcn registry of about 140 animated React components (Tailwind v4, Motion): halo-rimmed inputs and cards, beam borders, device mockups, shader heroes, textured and neumorphic buttons.
 

@@ -6,13 +6,13 @@ Prompts and output styles that make an agent's replies short and direct.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-chat-style`](../skills/anti-slop-chat-style/SKILL.md), [`chat-style.json`](../scorer/rules/chat-style.json)
 
-8 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
+8 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-21.
 
 ## Read first
 
 ### [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman)
 
-skill · evidence: benchmark · license: Apache-2.0 · 126.8k stars
+skill · evidence: benchmark · license: Apache-2.0 · 128.0k stars
 
 Terse-reply skill inside a larger token-saving toolset, with a list of the cases where full prose is required.
 
@@ -20,7 +20,7 @@ Our verdict: Good core rules and candid numbers: 3% less output than a plain req
 
 ### [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd)
 
-skill · evidence: evals · license: MIT · 66.5k stars
+skill · evidence: evals · license: MIT · 67.3k stars
 
 Ten rules for replies that lead with the answer, each with a bad and a good example, and a check to run before sending.
 
@@ -72,7 +72,7 @@ Our verdict: Distinctive reply rules: disclose only what changes the reader's ne
 
 ### [openai/model_spec](https://github.com/openai/model_spec)
 
-policy · evidence: examples · license: CC0-1.0 · 851 stars
+policy · evidence: examples · license: CC0-1.0 · 853 stars
 
 OpenAI's published Model Spec, the behaviour rules for its models, with a section against sycophancy that keeps factual answers stable however a question is phrased.
 

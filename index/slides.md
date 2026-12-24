@@ -6,13 +6,13 @@ Decks made of bullet walls, topic titles and stock layouts.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md), [`slides.json`](../scorer/rules/slides.json)
 
-7 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-14.
+7 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-21.
 
 ## Read first
 
 ### [anthropics/skills: pptx](https://github.com/anthropics/skills/tree/HEAD/skills/pptx)
 
-skill · evidence: tests · license: Apache-2.0 · 208.1k stars
+skill · evidence: tests · license: Apache-2.0 · 210.4k stars
 
 Anthropic's PowerPoint skill, with scripts that render thumbnails and search for placeholder text.
 
@@ -20,7 +20,7 @@ Our verdict: The clearest list of generated-slide tells in English: accent lines
 
 ### [zarazhangrui/frontend-slides](https://github.com/zarazhangrui/frontend-slides)
 
-skill · license: MIT · 34.5k stars
+skill · license: MIT · 34.9k stars
 
 Skill for HTML decks with style presets, density modes, a rule to split a slide before shrinking its text, and screenshot checks.
 
@@ -30,7 +30,7 @@ Our verdict: The most used slide skill, with an explicit paragraph on avoiding g
 
 ### [tw93/Kami: kami](https://github.com/tw93/Kami/tree/HEAD/plugins/kami/skills/kami)
 
-skill · evidence: evals · license: MIT · 12.8k stars
+skill · evidence: evals · license: MIT · 12.9k stars
 
 Skill for documents, decks and landing pages. Its anti-patterns file numbers 57 patterns, among them empty content, invented metrics and decorative charts.
 
@@ -56,7 +56,7 @@ Our verdict: Useful as an outline and review layer on top of a renderer, and it 
 
 ### [op7418/guizang-ppt-skill](https://github.com/op7418/guizang-ppt-skill)
 
-skill · zh · evidence: tests · license: AGPL-3.0 · 31.3k stars
+skill · zh · evidence: tests · license: AGPL-3.0 · 31.6k stars
 
 Chinese slide skill with a long checklist and a validator that measures overflow and whitespace after rendering.
 
