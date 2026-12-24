@@ -1,6 +1,6 @@
 # Qodo's public benchmark in the bench format
 
-[PR-Review-Bench](https://huggingface.co/datasets/Qodo/PR-Review-Bench) from Qodo has 100 pull requests with 580 issues that Qodo added to real changes from eight projects. This folder turns its labels into truth files for `slop-code bench`. No reviewer has been scored on it yet.
+[PR-Review-Bench](https://huggingface.co/datasets/Qodo/PR-Review-Bench) from Qodo has 100 pull requests with 580 issues that Qodo added to real changes from eight projects. This folder turns its labels into truth files for `slop-code bench`. No reviewer has been scored on it yet. The [plan for the first score](#score-the-free-review-once) is fixed below.
 
 ## Licenses
 
@@ -36,7 +36,7 @@ These 35 are all rule issues. Of the 37 without a file, 36 have no `rule_name`, 
 
 - `slop-code bench` matches by file and line. Qodo judges the meaning of each comment, so the two recalls are not comparable. Read each match next to the original issue and pass `--labels` before quoting a right-cause figure.
 - The bugs were injected on purpose. Our [set of introduced bugs](../2026-12-15-introduced/) comes from history.
-- A correct finding on one of the 36 bugs without a file counts as wrong in strict precision, unless a label marks it valid.
+- With `truth-bugs.json`, a correct finding on a rule issue or on an issue we left out counts as wrong in strict precision, unless a label marks it valid. Findings placed on all 508 labels get 53.7% there.
 - The dataset is public, so a model may have seen it. It is a second score, never a replacement for a frozen holdout.
 - Seven pairs of issues in `truth.json` share their exact lines, and four issues span more than 50 lines. Each finding can match only one issue.
 - A few issues were read while writing the converter. Do not tune a reviewer on this set.
@@ -53,3 +53,16 @@ slop-code bench $d/truth-bugs.json FINDINGS.json --markdown
 ```
 
 In the findings file, `case` is the pull request, such as `agentic-review-benchmarks/Ghost#1`. To compare the labels with the code again, run `python3 $d/check.py DATASET.jsonl`. It downloads the labelled files at the commits in `pins.json` and reads them as data. It never runs them.
+
+## Score the free review once
+
+The [workflow](../../../.github/workflows/qodo-bench.yml) runs [review.py](review.py) on each pull request. It calls `scorer/pr_model.py` with the settings of the [free model review](../../../examples/pr-review/model-review.md): `qwen3:14b`, the recall prompt, three samples, temperature 0.7 and the same size limits. The model never sees the labels, and the run stops before any model work if a pull request moved from its commit in `pins.json`.
+
+These rules were fixed before the run:
+
+- Score each setup once, on `truth-bugs.json`, with the default tolerance of three lines. Each finding scores its first line only.
+- Report two figures: every finding, and the findings the comment shows open.
+- Give two rates: a finding within three lines of the defect, and a finding there that names the right cause. The second needs someone to read each match next to Qodo's description. Quote it as the score.
+- A request that fails counts as no findings. A pull request where no request gave a usable answer has no result, and its job fails. "Re-run failed jobs" repeats only those jobs, at most twice, and that is still the same score. After the third attempt it counts as no findings, and the report names it. A run with a missing pull request has no score.
+- Report how many of the 273 defects are on a changed line that the model was sent, and how many are within three lines of one. The review reads at most 16 hunks and 32 KiB, so it can hardly find the others.
+- Publish the findings without the code they quote.

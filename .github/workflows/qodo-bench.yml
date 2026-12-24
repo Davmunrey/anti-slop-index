@@ -1,0 +1,142 @@
+name: Qodo benchmark
+
+# Run the free model review on the 100 pull requests of evals/results/2026-12-24-qodo, as the review runs it.
+# Score each setup once.
+# Public repositories run these jobs at no cost. Nothing here needs a secret or calls a paid API.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Ollama model tag
+        required: true
+        default: qwen3:14b
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qodo-bench-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  OLLAMA_VERSION: v0.40.22
+  OLLAMA_SHA256: 6145ff43ff5238ad5ff4ddec271f45ab87e6f068dd6be8c288b95417e78c4bc2
+
+jobs:
+  ready:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check that every pull request is readable and still at its pinned commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I evals/results/2026-12-24-qodo/review.py ready
+
+  review:
+    needs: ready
+    runs-on: ubuntu-latest
+    # Requests start in the first 70 minutes and the last one may take 15, as in the product.
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      # Leave free runners for the other benchmarks and for CI.
+      max-parallel: 8
+      matrix:
+        case: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+               21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+               41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60,
+               61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80,
+               81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100]
+    steps:
+      - name: Start the clock
+        run: echo "MODEL_DEADLINE=$(( $(date +%s) + 70 * 60 ))" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install the pinned Ollama release
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --proto '=https' --max-time 600 \
+            -o ollama.tar.zst "https://github.com/ollama/ollama/releases/download/$OLLAMA_VERSION/ollama-linux-amd64.tar.zst"
+          echo "$OLLAMA_SHA256  ollama.tar.zst" | sha256sum --check --strict
+          mkdir ollama
+          tar --zstd -xf ollama.tar.zst -C ollama --exclude='lib/ollama/cuda*' --exclude='lib/ollama/rocm*' --exclude='lib/ollama/vulkan*'
+          rm ollama.tar.zst
+      - name: Serve the model on the loopback interface
+        env:
+          MODEL: ${{ inputs.model || 'qwen3:14b' }}
+        run: |
+          set -euo pipefail
+          python3 -I -c 'import os, re, sys; sys.exit(not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}(:[a-z0-9._-]{1,63})?", os.environ["MODEL"]))'
+          export OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_MODELS="$RUNNER_TEMP/models"
+          nohup "$RUNNER_TEMP/ollama/bin/ollama" serve > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for _ in $(seq 30); do curl --silent --fail http://127.0.0.1:11434/api/version && break; sleep 1; done
+          "$RUNNER_TEMP/ollama/bin/ollama" pull "$MODEL"
+          "$RUNNER_TEMP/ollama/bin/ollama" list | tee "$RUNNER_TEMP/models.txt"
+          echo "MODEL_DIGEST=$(awk 'NR == 2 { print $2 }' "$RUNNER_TEMP/models.txt")" >> "$GITHUB_ENV"
+      - name: Read the pull request as data and ask the model
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODEL: ${{ inputs.model || 'qwen3:14b' }}
+          CASE: ${{ matrix.case }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          # A job with no usable answer fails, so that "Re-run failed jobs" repeats it. The third attempt is final.
+          last=()
+          if [ "$ATTEMPT" -ge 3 ]; then last=(--last); fi
+          python3 -I evals/results/2026-12-24-qodo/review.py review "$CASE" "$RUNNER_TEMP/review-$CASE.json" \
+            --model "$MODEL" ${last[@]+"${last[@]}"}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: review-${{ matrix.case }}
+          path: ${{ runner.temp }}/review-${{ matrix.case }}.json
+          retention-days: 30
+          if-no-files-found: error
+
+  report:
+    needs: review
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ${{ runner.temp }}/results
+          merge-multiple: true
+      - name: Join the reviews, refuse a partial run and score it
+        run: |
+          set -euo pipefail
+          study=evals/results/2026-12-24-qodo
+          mkdir "$RUNNER_TEMP/score"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          python3 -I "$study/review.py" merge "$RUNNER_TEMP/score/reviews.json" "$RUNNER_TEMP"/results/review-*.json \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          python3 -I "$study/review.py" findings "$RUNNER_TEMP/score/reviews.json" "$RUNNER_TEMP/score/every.json"
+          python3 -I "$study/review.py" findings "$RUNNER_TEMP/score/reviews.json" "$RUNNER_TEMP/score/open.json" --open
+          python3 -I scorer/review_bench.py "$study/truth-bugs.json" "$RUNNER_TEMP/score/every.json" \
+            "$RUNNER_TEMP/score/open.json" --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: score
+          path: ${{ runner.temp }}/score
+          retention-days: 90
+          if-no-files-found: error

@@ -2,6 +2,7 @@
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
 """Check the Qodo conversion without a network or the dataset."""
 import hashlib
+import http.client
 import json
 import runpy
 import sys
@@ -120,6 +121,12 @@ class Misfit(unittest.TestCase):
         self.assertIn("not at the labelled", misfit(self.SOURCE, issue(start=7, end=7)))
 
 
+class Reply(BytesIO):
+    def __init__(self, data, size=None):
+        super().__init__(data)
+        self.headers = {} if size is None else {"Content-Length": str(size)}
+
+
 class Check(unittest.TestCase):
     TEXT = line(issue(), issue(path="gone file.py"), issue(path=""))
 
@@ -130,7 +137,7 @@ class Check(unittest.TestCase):
         self.urls.append(url)
         if "gone" in url:
             raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
-        return BytesIO(Misfit.SOURCE.encode())
+        return Reply(Misfit.SOURCE.encode(), len(Misfit.SOURCE.encode()))
 
     def run_check(self, text=TEXT, opener=None, **pins):
         with pinned(text, **pins) as (folder, source), redirect_stdout(StringIO()) as shown, \
@@ -158,6 +165,14 @@ class Check(unittest.TestCase):
             self.assertEqual(CHECK["main"](["missing.jsonl"], self.opener), 2)
         self.assertIn("HTTP Error 500", shown.getvalue())
         self.assertIn("larger than expected", shown.getvalue())
+
+    def test_a_download_that_was_cut_off_is_never_a_verdict(self):
+        def cut(url, timeout):
+            raise http.client.IncompleteRead(b"")
+        for opener in (cut, lambda url, timeout: Reply(b"short", 1000)):
+            with redirect_stderr(StringIO()) as shown:
+                self.assertEqual(self.run_check(opener=opener), (2, ""))
+            self.assertIn("was cut off", shown.getvalue())
 
     def test_refuses_another_dataset(self):
         with pinned(self.TEXT) as (folder, source), redirect_stderr(StringIO()):
