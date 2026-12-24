@@ -578,7 +578,8 @@ class Files(unittest.TestCase):
     def test_show_prints_only_development_findings(self):
         path = self.folder / "run.json"
         finding = {"case": self.row["case"], "file": "a.js", "line": 1, "claim": "::error::x\n::warning::y"}
-        path.write_text(json.dumps({"tool": "m", "stats": {}, "findings": [finding]}))
+        gone = {"case": "gone", "file": "secret.js", "line": 1}
+        path.write_text(json.dumps({"tool": "m", "stats": {}, "findings": [finding, gone], "answers": [gone]}))
         out = io.StringIO()
         with mock.patch.dict(RUN["rows"].__globals__, {"rows": lambda: [self.row]}):
             with redirect_stdout(out):
@@ -587,7 +588,7 @@ class Files(unittest.TestCase):
                     self.assertRaisesRegex(ValueError, "frozen"):
                 RUN["show"](path)
         lines = out.getvalue().splitlines()
-        self.assertEqual(json.loads(lines[1]), finding)
+        self.assertEqual((json.loads(lines[0])["left_out"], json.loads(lines[1]), len(lines)), (2, finding, 2))
         self.assertTrue(all(line.startswith("{") for line in lines))
         with mock.patch.dict(RUN["rows"].__globals__, {"rows": lambda: []}), \
                 self.assertRaisesRegex(ValueError, "another set"):

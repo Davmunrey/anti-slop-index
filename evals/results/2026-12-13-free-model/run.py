@@ -423,9 +423,12 @@ def model(folder, out, args, request=ai_transport.request):
                 sent_at = time.monotonic()
                 try:
                     answer = request(route.url, body, "", route.protocol, on_usage=usage.append)
-                except ValueError:
+                except ValueError as error:
                     # The server failed or the answer was cut off. The report treats the run as incomplete.
                     stats["request_errors"] += 1
+                    # The time tells a limit reached from an answer refused at once.
+                    answers.append({"request": hashlib.sha256(body).hexdigest(), "case": row["case"],
+                                    "error": str(error), "seconds": round(time.monotonic() - sent_at, 1)})
                     continue
                 # Keep what the model wrote, so a change to the parser or a guardrail needs no new run.
                 answers.append({"request": hashlib.sha256(body).hexdigest(), "case": row["case"], "text": answer,
@@ -655,7 +658,8 @@ def replay(folder, path, out, args):
     """Read the recorded answers of a run again with the current parser. The prompt and settings must match."""
     recorded = {}
     for answer in json.loads(Path(path).read_text()).get("answers", []):
-        recorded.setdefault(answer["request"], []).append(answer["text"])
+        if "text" in answer:
+            recorded.setdefault(answer["request"], []).append(answer["text"])
     if not recorded:
         raise ValueError("This run did not record its answers.")
 
@@ -685,18 +689,23 @@ def noise(folder, path):
 
 
 def show(path):
-    """Print a run as JSON lines, for a reader who can open the job log but cannot download artifacts."""
+    """Print a run as JSON lines, for a reader who can open the job log but cannot download artifacts.
+
+    A case that has left the set since the run is counted and not printed.
+    """
     if SET not in TUNING:
         raise ValueError("Findings on a frozen set stay out of the log.")
     data = json.loads(Path(path).read_text())
     known = {row["case"] for row in rows()}
-    if not {f["case"] for f in data["findings"]} <= known:
+    listed = {name: [row for row in data.get(name, []) if row["case"] in known] for name in ("findings", "answers")}
+    left_out = sum(len(data.get(name, [])) - len(listed[name]) for name in listed)
+    if left_out and not any(listed.values()):
         raise ValueError("The run belongs to another set.")
     # Each line starts with a brace, so text from the model cannot act as a workflow command.
-    print(json.dumps({"tool": data["tool"], "stats": data["stats"]}))
-    for finding in data["findings"]:
+    print(json.dumps({"tool": data["tool"], "stats": data["stats"], "left_out": left_out}))
+    for finding in listed["findings"]:
         print(json.dumps(finding))
-    for answer in data.get("answers", []):
+    for answer in listed["answers"]:
         print(json.dumps({"answer": answer}))
 
 
