@@ -4,6 +4,7 @@ Changes a reader of the index or a user of the skills would notice. Dates are ye
 
 ## Unreleased
 
+- [Score a reviewer on Qodo's public benchmark](evals/results/2026-12-24-qodo/) with `slop-code bench`: 273 injected bugs in 100 pull requests, or 508 issues with the project rules. No reviewer has been scored on it yet.
 - [Score the free model review once](evals/results/2026-12-15-introduced/#results) on 50 commits that introduced a bug. It named the right cause for 8, against 31 of 58 on the holdout of undone fixes. The README, the landing page and the scores page now show both.
 
 ## 0.16.0 (2026-12-14)
