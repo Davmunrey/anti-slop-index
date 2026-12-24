@@ -8,11 +8,11 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: Smoke reviews one case in new containers. Full reviews the whole set. Report prints the spending
+        description: Smoke reviews one case in new containers. Full reviews the set. Sample reviews random cases until the money ends. Report prints the spending
         required: true
         default: smoke
         type: choice
-        options: [smoke, full, report]
+        options: [smoke, full, sample, report]
       model:
         description: Open model to run. Each one is published under Apache 2.0
         required: true
@@ -134,9 +134,11 @@ jobs:
           if [ "$TRIAL_THINK" = true ]; then extra+=(--think); fi
           python3 "$STUDY/gpu.py" "$TRIAL_ACTION" --model "$TRIAL_MODEL" --gpu "$TRIAL_GPU" --set "$SET" --samples "$SAMPLES" \
             --bench "$TRIAL_BENCH" --code "$TRIAL_CODE" --out "$RUNNER_TEMP/results" ${extra[@]+"${extra[@]}"}
-      - name: Score the full run and print its findings as data
-        if: inputs.action == 'full'
+      - name: Print the findings as data and score a full run
+        # A run that stops early still prints what it paid for.
+        if: ${{ !cancelled() && (inputs.action == 'full' || inputs.action == 'sample') }}
         env:
+          ACTION: ${{ inputs.action }}
           SET: ${{ inputs.set }}
           SAMPLES: ${{ inputs.samples }}
         run: |
@@ -144,20 +146,22 @@ jobs:
           run=code/evals/results/2026-12-13-free-model/run.py
           results="$RUNNER_TEMP/results"
           python3 -I "$run" merge "$results/all.json" "$results"/model-diff-*.json
+          python3 -I "$run" --set "$SET" show "$results/all.json"
+          # The truth file lists every case of the set, so a table would count the cases that a sample never read.
+          if [ "$ACTION" = sample ]; then exit 0; fi
+          python3 -I "$run" --set "$SET" check "$results/all.json" --shards 8  # An incomplete run gets no table.
           scored=("$results/all.json")
           if [ "$SAMPLES" = 3 ]; then  # The vote and the guardrails drop a finding that one of three samples made.
             python3 -I "$run" merge "$results/votes-2.json" "$results"/model-diff-*.json --votes 2
             python3 -I "$run" --set "$SET" guard "$RUNNER_TEMP/bench" "$results/all.json" "$results/guarded.json"
             scored+=("$results/votes-2.json" "$results/guarded.json")
           fi
-          python3 -I "$run" --set "$SET" show "$results/all.json"
           {
             echo "### Lines within 3 of a labelled line, before anyone reads the claims"
             echo
             python3 -I code/scorer/review_bench.py "$RUNNER_TEMP/bench/truth.json" "${scored[@]}" \
               --markdown --tolerance 3
           } | tee -a "$GITHUB_STEP_SUMMARY"
-          python3 -I "$run" --set "$SET" check "$results/all.json" --shards 8
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() && inputs.action != 'report' }}
         with:

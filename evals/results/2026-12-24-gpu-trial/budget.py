@@ -5,6 +5,7 @@
 Before each call the ledger books the most that the call can cost. When the call ends, it replaces that amount with
 the time the call took. A run that dies halfway leaves the whole amount booked, so the ledger can only overstate.
 """
+import hashlib
 from datetime import datetime, timezone
 
 # Modal drops a stored entry after seven days without use, and an empty ledger would allow the money again.
@@ -32,6 +33,21 @@ MODELS = {
     "qwen4:35b-a3b": 48,  # 37 GB, a mixture of experts with 3B active parameters.
     "qwen3-coder-next:q4_K_M": 80,  # 52 GB, a mixture of experts with 3B active parameters.
 }
+
+
+def draw(groups, seed="gpu-trial-2026-12-24"):
+    """Shuffle each group by a hash, which gives the same order every time, and take one from each group in turn.
+
+    A run that stops when the money ends has then read about as many cases of each language, and nobody picked them.
+    """
+    def place(member):
+        return hashlib.sha256(f"{seed}:{member}".encode()).hexdigest()
+
+    left = [sorted(groups[name], key=place) for name in sorted(groups)]
+    order = []
+    while any(left):
+        order += [members.pop() for members in left if members]
+    return order
 
 
 class OverBudget(Exception):

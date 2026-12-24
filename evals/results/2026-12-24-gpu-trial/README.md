@@ -20,7 +20,7 @@ The [workflow](../../../.github/workflows/gpu-trial.yml) checks out the benchmar
 | [`qwen4:35b-a3b`](https://ollama.com/library/qwen4:35b-a3b) | 37 GB | Apache 2.0 | L40S, 48 GB |
 | [`qwen3-coder-next`](https://ollama.com/library/qwen3-coder-next) | 52 GB | Apache 2.0 | A100, 80 GB |
 
-The order is fixed before the first run. `smoke` reviews one case three times, each in a new container, and gives the cold start. `full` reviews the whole set. Then someone labels the claims without knowing which model wrote them, as in the [earlier study](../2026-12-13-free-model/). A score by location alone does not count, because a model often points at the right line for the wrong reason.
+The order is fixed before the first run. `smoke` reviews one case three times, each in a new container, and gives the cold start. `full` reviews the whole set. `sample` spends most of what is left on one answer for each of some cases of a set. [budget.py](budget.py) shuffles the cases by a hash that was fixed before the first sample ran, and takes the languages in turn. Rare languages therefore weigh more than in the set, so compare models on the same sampled cases only. A second sample would start with the same cases. Then someone labels the claims without knowing which model wrote them, as in the [earlier study](../2026-12-13-free-model/). A score by location alone does not count, because a model often points at the right line for the wrong reason.
 
 ## How it stays under 20 dollars
 
