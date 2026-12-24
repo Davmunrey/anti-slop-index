@@ -4,6 +4,7 @@
 import re
 import runpy
 import unittest
+from datetime import datetime, timedelta, timezone
 
 from test_workflows import WORKFLOWS, job, workflow
 
@@ -11,10 +12,14 @@ STUDY = WORKFLOWS.parents[1] / "evals/results/2026-12-24-gpu-trial"
 BUDGET = runpy.run_path(str(STUDY / "budget.py"))
 
 
+def during():
+    return datetime(2026, 12, 24, 13, tzinfo=timezone.utc)
+
+
 class Budget(unittest.TestCase):
     def test_a_call_that_could_pass_the_limit_never_starts(self):
         store = {}
-        ledger = BUDGET["Ledger"](store, limit=2.0)
+        ledger = BUDGET["Ledger"](store, limit=2.0, now=during)
         ledger.book(1.5)
         with self.assertRaises(BUDGET["OverBudget"]):
             ledger.book(0.6)
@@ -25,16 +30,24 @@ class Budget(unittest.TestCase):
 
     def test_a_lost_run_stays_booked_for_the_next_one(self):
         store = {}
-        BUDGET["Ledger"](store).book(5)
-        self.assertEqual(BUDGET["Ledger"](store).spent, 5)
+        BUDGET["Ledger"](store, now=during).book(5)
+        self.assertEqual(BUDGET["Ledger"](store, now=during).spent, 5)
         with self.assertRaises(ValueError):
-            BUDGET["Ledger"](store).book(-1)
+            BUDGET["Ledger"](store, now=during).book(-1)
+
+    def test_the_trial_closes_before_the_stored_ledger_can_expire(self):
+        # Modal drops an idle entry after seven days. The first one cannot be older than the approval.
+        approved = datetime(2026, 12, 24, tzinfo=timezone.utc)
+        self.assertLess(BUDGET["END"] - approved, timedelta(days=7))
+        with self.assertRaises(BUDGET["OverBudget"]):
+            BUDGET["Ledger"]({}, now=lambda: BUDGET["END"]).book(0.01)
+        BUDGET["Ledger"]({}, now=lambda: approved).book(0.01)
 
     def test_the_limit_stays_under_the_approved_amount(self):
         self.assertLess(BUDGET["LIMIT"], 20)
         # The dearest call the script can book must fit, or the largest model could never run.
         source = (STUDY / "gpu.py").read_text(encoding="utf-8")
-        seconds = sum(int(n) * 60 for n in re.findall(r"^(?:STARTUP|CALL|QUEUE) = (\d+) \* 60", source, re.MULTILINE))
+        seconds = sum(int(n) * 60 for n in re.findall(r"^(?:STARTUP|THINK_CALL|QUEUE) = (\d+) \* 60", source, re.MULTILINE))
         self.assertLess(seconds * max(BUDGET["rate"](gpu) for gpu in BUDGET["GPUS"]), BUDGET["LIMIT"] / 4)
 
     def test_a_model_must_be_listed_and_fit_the_gpu(self):

@@ -9,7 +9,7 @@ The [free model review](../../../examples/pr-review/model-review.md) runs on a C
 
 ## What it runs
 
-The [workflow](../../../.github/workflows/gpu-trial.yml) checks out the benchmark at one reviewed commit and uses its runner unchanged. The settings are those of the free review: the recall prompt, three samples at temperature 0.7, three lines of context and up to 16 hunks in a request. The server is the same Ollama release. All the code under review is public, and only the [development cases](../2026-12-13-free-model/) are used. The frozen sets never leave the repository.
+The [workflow](../../../.github/workflows/gpu-trial.yml) checks out the benchmark at one pinned commit of [pull request 271](https://github.com/Davmunrey/anti-slop-index/pull/271) and uses its runner unchanged. The settings are those of the free review: the recall prompt, three samples at temperature 0.7, three lines of context and up to 16 hunks in a request. The server is the same Ollama release. All the code under review is public, and only the [development cases](../2026-12-13-free-model/) are used. The frozen sets never leave the repository.
 
 | Model | Size | License | GPU |
 | --- | ---: | --- | --- |
@@ -26,10 +26,11 @@ The order is fixed before the first run. `smoke` reviews one case three times, e
 - Each call has a time limit, there are no retries, and one container runs at a time. An idle container stops after 20 seconds.
 - A call that hangs is cancelled, and its full amount stays booked.
 - The weights live in the container image. The trial creates no storage volume, which would be billed outside the account's spend limit.
+- The trial closes on 30 December 2026. Modal drops an idle ledger after seven days, and an empty one would allow the money again.
 - The account has its own limits as a second barrier.
 
 The ledger counts waiting time and the highest CPU and memory use, so it overstates the bill. The `report` action prints it next to what Modal billed.
 
 ## How the secrets stay safe
 
-`MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` reach one step of one job. The workflow only starts by hand and only runs on the default branch, so a pull request or a fork cannot read them. The Modal client is installed from pinned digests. The GPU container has no secret, no network and no public address: the model server listens on the loopback interface, next to the runner.
+`MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` reach one step of one job. The workflow only starts by hand and only runs on the default branch, so a fork or its pull requests cannot read them. They are repository secrets, so someone with write access could still reach them. The owner deletes them and revokes the token when the trial ends. The Modal client is installed from pinned digests. The GPU container has no secret, no network and no public address: the model server listens on the loopback interface, next to the runner.

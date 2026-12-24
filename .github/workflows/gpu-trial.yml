@@ -46,7 +46,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # The reviewed commit whose runner, prompts and development cases the trial uses.
+  # The commit of pull request 271 whose runner, prompts and development cases the trial uses.
   BENCH_COMMIT: 21363bceb5767c5cd9ff5aa46b926e5aebf49b33
   STUDY: evals/results/2026-12-24-gpu-trial
 
@@ -78,7 +78,7 @@ jobs:
     needs: prepare
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.prepare.result == 'success' || inputs.action == 'report') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -108,7 +108,7 @@ jobs:
           TRIAL_CODE: ${{ github.workspace }}/code
           TRIAL_BENCH: ${{ runner.temp }}/bench
           SET: ${{ inputs.set }}
-          THINK: ${{ inputs.think }}
+          TRIAL_THINK: ${{ inputs.think }}
         run: |
           set -euo pipefail
           if [ -z "$MODAL_TOKEN_ID" ] || [ -z "$MODAL_TOKEN_SECRET" ]; then
@@ -117,7 +117,7 @@ jobs:
           fi
           if [ "$TRIAL_ACTION" = report ]; then exec python3 "$STUDY/gpu.py" report; fi
           extra=()
-          if [ "$THINK" = true ]; then extra+=(--think); fi
+          if [ "$TRIAL_THINK" = true ]; then extra+=(--think); fi
           python3 "$STUDY/gpu.py" "$TRIAL_ACTION" --model "$TRIAL_MODEL" --gpu "$TRIAL_GPU" --set "$SET" \
             --bench "$TRIAL_BENCH" --code "$TRIAL_CODE" --out "$RUNNER_TEMP/results" ${extra[@]+"${extra[@]}"}
       - name: Score the full run and print its findings as data
@@ -140,7 +140,7 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY"
           python3 -I "$run" --set "$SET" check "$results/all.json" --shards 8
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() && inputs.action != 'report' }}
+        if: ${{ always() && inputs.action != 'report' }}
         with:
           name: gpu-trial-results
           path: ${{ runner.temp }}/results

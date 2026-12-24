@@ -14,7 +14,6 @@ import argparse
 import json
 import os
 import signal
-import sys
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -31,6 +30,7 @@ STUDIES = ("2026-12-13-free-model", "2026-12-13-projects", "2026-12-24-introduce
 SHARDS = 8  # The runner refuses to present fewer as a complete score.
 STARTUP = 10 * 60  # Seconds. A container that is not ready by then is stopped.
 CALL = 25 * 60  # Seconds for one shard.
+THINK_CALL = 55 * 60  # The same with reasoning on, which writes several times more text.
 BUILD = 45 * 60  # Seconds to build the image, which holds the server and the weights of one model.
 QUEUE = 5 * 60  # Seconds to wait for a free GPU on top of the two limits above. Waiting is not billed, but it is booked.
 IDLE = 20  # Seconds that an idle container stays up between two shards.
@@ -39,6 +39,9 @@ OLLAMA_SHA256 = "6145ff43ff5238ad5ff4ddec271f45ab87e6f068dd6be8c288b95417e78c4bc
 WEIGHTS, CODE, BENCH = "/weights", "/code", "/bench"  # Folders in the container.
 RUNNER = "evals/results/2026-12-13-free-model/run.py"
 PORT = 11434
+
+THINK = os.environ.get("TRIAL_THINK") == "true"
+LIMIT = THINK_CALL if THINK else CALL
 
 app = modal.App(APP)
 base = (
@@ -65,7 +68,8 @@ if modal.is_local() and MODEL:
     image = base.run_commands(
         f"export OLLAMA_HOST=127.0.0.1:11434 OLLAMA_MODELS={WEIGHTS}; /opt/ollama/bin/ollama serve > /tmp/pull.log 2>&1 & "
         "for _ in $(seq 60); do curl --silent --fail http://127.0.0.1:11434/api/version && break; sleep 1; done; "
-        f"OLLAMA_HOST=127.0.0.1:11434 /opt/ollama/bin/ollama pull {MODEL} > /dev/null 2>&1 && "
+        f"OLLAMA_HOST=127.0.0.1:11434 /opt/ollama/bin/ollama pull {MODEL} > /tmp/get.log 2>&1 "
+        "|| { tail -c 1500 /tmp/get.log /tmp/pull.log; exit 1; }; "
         f"OLLAMA_HOST=127.0.0.1:11434 /opt/ollama/bin/ollama list | grep -F '{MODEL}'")
 if modal.is_local():
     import budget
@@ -120,7 +124,7 @@ def _serve(models, context, folder):
 _state = {}  # One entry per container, so the second shard finds the model loaded.
 
 
-@app.function(image=image, gpu=os.environ.get("TRIAL_GPU") or None, timeout=CALL,
+@app.function(image=image, gpu=os.environ.get("TRIAL_GPU") or None, timeout=LIMIT,
               startup_timeout=STARTUP, max_containers=1, retries=0, scaledown_window=IDLE, block_network=True,
               single_use_containers=os.environ.get("TRIAL_ACTION") == "smoke", **options)
 def review(model, chosen, shard, context, extra):
@@ -204,13 +208,13 @@ def trial(args, ledger):
     began = time.time()
     signal.signal(signal.SIGALRM, _late)
     signal.alarm(BUILD)
-    with app.run():  # Builds the image first. A later run of the same model finds it ready.
+    with modal.enable_output(show_progress=False), app.run():  # Builds the image first. A later run of the same model finds it ready.
         signal.alarm(0)
         summary["build"] = round(time.time() - began)
         ledger.settle(building, summary["build"] * budget.rate())
         for number, shard in enumerate(shards, 1):
             answer, sent, took = metered(ledger, review, (args.model, args.set, shard, context, flags(args.think)),
-                                         STARTUP + CALL + QUEUE, price)
+                                         STARTUP + LIMIT + QUEUE, price)
             times, stats = answer["times"], answer["result"]["stats"]
             row = {"shard": shard, "cold": times["cold"], "wall": round(took, 1),
                    # The two clocks can differ by a fraction of a second.
@@ -223,6 +227,7 @@ def trial(args, ledger):
             summary.update(gpu=args.gpu, digest=answer["digest"], gpu_bytes=answer["gpu_bytes"],
                            booked=round(ledger.spent - before, 2))
             name = f"model-diff-{number}.json"
+            (out / f"log-{number}.txt").write_text(answer["log"])
             (out / name).write_text(json.dumps(answer["result"], indent=1))
             (out / "summary.json").write_text(json.dumps(summary, indent=1))
             print(json.dumps(row), flush=True)
@@ -251,10 +256,10 @@ def report(ledger):
     print(f"Booked by the trial so far: ${ledger.spent:.2f} of ${ledger.limit:.2f}.")
     now = datetime.now(timezone.utc)
     try:
-        items = modal.billing.workspace_billing_report(start=now - timedelta(days=14), end=now, resolution="h")
+        items = modal.Workspace.from_context().billing.report(start=now - timedelta(days=14), end=now, resolution="h")
         billed = sum(float(i.cost) for i in items if i.description == APP)
         print(f"Billed by Modal in the last 14 days for {APP}: ${billed:.2f}. The current hour is not in this figure.")
-    except Exception as error:  # The report may need another plan. The ledger does not depend on it.
+    except modal.exception.Error as error:  # The report may need another plan. The ledger does not depend on it.
         print(f"Modal gave no billing report ({type(error).__name__}).")
 
 
@@ -276,8 +281,9 @@ def main(argv=None):
     if args.action == "report":
         return report(ledger)
     budget.pick(args.model, args.gpu)
-    if (MODEL, os.environ.get("TRIAL_GPU"), os.environ.get("TRIAL_ACTION")) != (args.model, args.gpu, args.action):
-        parser.error("TRIAL_MODEL, TRIAL_GPU and TRIAL_ACTION must match the arguments.")
+    chosen = (MODEL, os.environ.get("TRIAL_GPU"), os.environ.get("TRIAL_ACTION"), THINK)
+    if chosen != (args.model, args.gpu, args.action, args.think):
+        parser.error("TRIAL_MODEL, TRIAL_GPU, TRIAL_ACTION and TRIAL_THINK must match the arguments.")
     if not (args.bench and args.code and args.out):
         parser.error("smoke and full need --bench, --code and --out.")
     summary = trial(args, ledger)

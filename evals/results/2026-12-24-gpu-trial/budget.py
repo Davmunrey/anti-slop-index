@@ -5,6 +5,11 @@
 Before each call the ledger books the most that the call can cost. When the call ends, it replaces that amount with
 the time the call took. A run that dies halfway leaves the whole amount booked, so the ledger can only overstate.
 """
+from datetime import datetime, timezone
+
+# Modal drops a stored entry after seven days without use, and an empty ledger would allow the money again.
+# Nothing can be booked before 24 December 2026, so the trial closes before the first entry can expire.
+END = datetime(2026, 12, 30, tzinfo=timezone.utc)
 LIMIT = 18.0  # US dollars over every run of the trial. The owner approved 20, and the rest covers what we do not meter.
 
 # List prices per second from https://modal.com/pricing, read on 24 December 2026.
@@ -51,8 +56,9 @@ def pick(model, gpu):
 class Ledger:
     """Record spending in a mapping that outlives the run, such as a modal.Dict."""
 
-    def __init__(self, store, limit=LIMIT):
+    def __init__(self, store, limit=LIMIT, now=None):
         self.store, self.limit = store, limit
+        self.now = now or (lambda: datetime.now(timezone.utc))
 
     @property
     def spent(self):
@@ -62,6 +68,8 @@ class Ledger:
         """Book an amount before spending it, or refuse."""
         if amount < 0:
             raise ValueError("Book a positive amount.")
+        if self.now() >= END:
+            raise OverBudget("The trial is over. Its ledger can expire now, so nothing more may be spent.")
         total = self.spent + amount
         if total > self.limit:
             raise OverBudget(f"Stopped before spending. ${self.spent:.2f} is booked and this step could cost "
