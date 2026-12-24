@@ -32,8 +32,8 @@ DESCRIPTION_LIMIT = 1024     # Agent Skills limit for the description field
 TEXT_LIMITS = (30, 220)      # characters allowed in an entry's summary and verdict
 DOC_MAX_SCORE = 6.0          # our docs must stay under this on the writing rules
 DOGFOOD_DOCS = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "AGENTS.md",
-                "REVIEW.md", "CHANGELOG.md", "BRAND.md", "index/README.md", "scorer/README.md",
-                "evals/README.md"]
+                "REVIEW.md", "CHANGELOG.md", "BRAND.md", "PRODUCT.md", "THREAT_MODEL.md",
+                "index/README.md", "scorer/README.md", "evals/README.md"]
 
 I18N_DIR = ROOT / "i18n"
 TRANSLATION_RE = re.compile(r"^README\.[a-z]{2,3}(?:-[A-Z]{2})?\.md$")

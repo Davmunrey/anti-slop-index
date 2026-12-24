@@ -4,6 +4,8 @@
 
 A skill is a set of instructions that an agent follows on someone's machine. A harmful line in a skill is closer to harmful code than to a typo. We review skills the way we review code.
 
+The [threat model](THREAT_MODEL.md) says who might attack each part and which defenses a change must keep.
+
 ## What we enforce
 
 - Skills contain no shell commands, no install steps and no links outside this repository. CI rejects them.

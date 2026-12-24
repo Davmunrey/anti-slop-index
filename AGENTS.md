@@ -4,6 +4,8 @@ This file is for an AI agent working in this repository. People should read [CON
 
 When resuming work, read [HANDOFF.md](HANDOFF.md) after these instructions. Check the latest commits and open pull requests before picking up a task.
 
+Three files hold the principles behind a change: [PRODUCT.md](PRODUCT.md) for what belongs here, [BRAND.md](BRAND.md) for how it looks and behaves, and [THREAT_MODEL.md](THREAT_MODEL.md) for the defenses to keep.
+
 ## What the project is
 
 A curated index of anti-slop repositories (`index/`), short skills distilled from them (`skills/`), a scorer that counts detectable tells (`scorer/`), and an eval runner that compares output with and without a skill (`evals/`). The README tables, the area pages `index/<area>.md` and the site in `docs/` are generated.
@@ -38,7 +40,7 @@ Python 3.9 or newer, standard library only. Do not add a dependency.
 
 ## Before you report that you are done
 
-Run `python3 scripts/validate.py` and the unit tests, and read the output. Report what you ran and what you did not. If you changed a skill, say whether you ran the evals, and paste the table if you did.
+Follow [the verify skill](.claude/skills/verify/SKILL.md): it sets up the tools, drives the part you changed and says what to report. At the least, run `python3 scripts/validate.py` and the unit tests, and read the output. Report what you ran and what you did not. If you changed a skill, say whether you ran the evals, and paste the table if you did.
 
 ## Style of this repository
 

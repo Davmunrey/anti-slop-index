@@ -51,7 +51,7 @@ Proof red is one colour on both grounds so the mark never changes. Where the str
 
 ## Type
 
-- **Text** is the reader's system face: `system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif`. The homepage uses the local serif face for the marked word in the headline and for the editing example. The page requests no font, so it renders at once and matches the platform. The marks carry the identity, which lets the face stay quiet.
+- **Text** is the reader's system face: `system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif`. The local serif face marks the inked word in a page headline, and carries the editing example and the draft in the editor. The page requests no font, so it renders at once and matches the platform. The marks carry the identity, which lets the face stay quiet.
 - **Mono** is `ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace`, used for code and rule IDs because those are things a reader types or searches for.
 - **Figures** are tabular wherever numbers stack: star counts, word counts, entry counts.
 - **Italic** marks our verdict on an index entry, to separate our opinion from the description above it.
@@ -60,9 +60,13 @@ Proof red is one colour on both grounds so the mark never changes. Where the str
 ## Layout and motion
 
 - The index is a dense list: name, dot leader, star count, and the notes in a hanging indent below.
-- Use the same masthead, footer, type and controls on every page. Set the main task on a sheet with rounded corners and a soft shadow. Separate entries with hairlines.
+- Use the same masthead, footer, type and controls on every page of the site. They live in `scripts/site_frame.py` and `scripts/navigation.css`. The console has its own denser sheet, `scorer/console/console.css`, with corners of 4 to 8 px and no shadow. Set the main task on a sheet with rounded corners and a soft shadow. Separate entries with hairlines.
 - The homepage proof wraps with the page. A red stroke crosses out a complete sentence or comment. Include the punctuation and surrounding space in the cut. In the editor, underline just the text that triggered a rule. Rule IDs under the draft open the matching rule in the editor. The suggested edit takes the place of the draft without moving the controls. Show one example at a time. Keep the directory and skill reader on separate pages. In the editable draft, an underline keeps the words legible.
 - The headline carries the red pencil stroke. Scrolling marks one complete cut at a time and brings the retained words together. Show Edit works by touch and keyboard. Reduced motion keeps the marks and switches versions without animation.
+- Buttons and segmented controls on the site are pills, except on the homepage, where buttons have 0.5rem corners. A shadow only lifts the main sheet and the selected segment. A blurred backdrop appears only behind an open dialog.
+- Controls in the site's navigation and forms are at least 44 px tall. Focus is a 2 px blue outline.
+- Transitions last about 0.2 s and a dialog about 0.3 s. Put every animation inside `prefers-reduced-motion:no-preference`.
+- Announce a changed result with `role="status"` or `aria-live`, so a screen reader hears it.
 
 ## Badges
 
@@ -72,7 +76,7 @@ The README badges are flat-square, so their corners stay within 2 px. The label 
 
 - Dark editor surfaces and syntax colours outside code examples.
 - The reaction to it: cream paper, a serif display face, a terracotta accent.
-- Gradients, glows, blur, shadows, large radii, pills, cards, hover lift and scroll reveals.
+- Gradients, glows, hover lift, scroll reveals and grids of cards. Shadows, blur and pills outside the uses listed above.
 - Tracked uppercase labels, numbered section markers, stat strips, emoji and fake window chrome.
 - Red or blue as decoration.
 - Lettering inside the images. The review screenshot, social preview and downloadable score card are exceptions.
