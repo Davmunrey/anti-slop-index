@@ -1,0 +1,835 @@
+[
+ {
+  "kind": "introduce",
+  "repo": "Textualize/textual",
+  "commit": "83daf3bf8cb6a6206ee649d84683d523f511bede",
+  "parent": "ceceda702a75805f3fc839976e82d423628ca9d5",
+  "path": "src/textual/content.py",
+  "before": "4a332d0ff620460925b0a8f527cba0deb576209e",
+  "after": "9bb1dc705469fd6963f2fb66d36d4189e3bc3ef3",
+  "lines": [
+   491,
+   492,
+   494
+  ],
+  "cause": "The reflected addition computes self plus other instead of other plus self, so adding a plain string on the left puts its text at the end.",
+  "test": "tests/test_content.py",
+  "fix": "f1c6becbc2f80486800ad68a27967b82f8ff1d64"
+ },
+ {
+  "kind": "introduce",
+  "repo": "networkx/networkx",
+  "commit": "400983fdf1e5613e5d104f24d31c05e00144cdfe",
+  "parent": "64575062b10d3eb1f4dead31ada3513209f5e62e",
+  "path": "networkx/algorithms/graph_hashing.py",
+  "before": "91f72b10f771314cd49f37d7b222b5ff10562e23",
+  "after": "611530638b6751e81a0fa5ecea62b3c740d0eb7f",
+  "lines": [
+   57,
+   62,
+   86,
+   188,
+   252,
+   387
+  ],
+  "cause": "The conditional binds looser than the string concatenation, so when an edge attribute is given the prefix is only the attribute and the mark that tells successors from predecessors is lost.",
+  "test": "networkx/algorithms/tests/test_graph_hashing.py",
+  "fix": "6855cd586982cc2e4710b8eb87251ccf56674bf1"
+ },
+ {
+  "kind": "introduce",
+  "repo": "dask/dask",
+  "commit": "9531ebe9e8481333f6ae35091b85fd4912fa37e0",
+  "parent": "0fac4782129d77ce108ecdd6a98aa5dcedb437ae",
+  "path": "dask/dataframe/shuffle.py",
+  "before": "66c4954ff64d9e99c9fac9ea63fbd8a90da01436",
+  "after": "cecbf8df283b324c744126fb39a0c6242b09af28",
+  "lines": [
+   841
+  ],
+  "cause": "The integer type is picked from the negated partition count minus one, so with 128 or 129 partitions it chooses 8 bits, which cannot hold every index that is needed, and rows are lost in the shuffle.",
+  "test": "dask/dataframe/tests/test_shuffle.py",
+  "fix": "f8e1de3ec8666747eabf66e34d1c6842cffad155"
+ },
+ {
+  "kind": "introduce",
+  "repo": "dask/dask",
+  "commit": "d79d4538d7fc4c57ec090ffef5449663b3d5600f",
+  "parent": "860685b866baf8b09b686036081b99cbe6662394",
+  "path": "dask/array/reductions.py",
+  "before": "fc927df87df2a83446369367bab965b9b524e345",
+  "after": "14ca1dd0c44fe1c9fb966a6c4eb0e55f167ee00d",
+  "lines": [
+   1220
+  ],
+  "cause": "The code asks for the signature of any function it receives, but accumulate methods of NumPy ufuncs have none, so the inspection raises ValueError for calls that used to work.",
+  "test": "dask/array/tests/test_reductions.py",
+  "fix": "3ae90c35f582ba8cdaf1f0c66aca1b012dbde7e0"
+ },
+ {
+  "kind": "introduce",
+  "repo": "scikit-learn/scikit-learn",
+  "commit": "01dddb912c30e136464bb0d07718e51fc1b20fb0",
+  "parent": "39d0ad03934e24196899c01c8c5ac465cf15401a",
+  "path": "sklearn/utils/validation.py",
+  "before": "911f397fc4efe036b4eb96e46ee340a6f78fd6d2",
+  "after": "83fbfb2f40428da059e881673f792ea1ef03702a",
+  "lines": [
+   908
+  ],
+  "cause": "Only the new variable holds the unwrapped pandas frame while the original name still points to the narwhals wrapper, so later code that expects pandas attributes raises AttributeError.",
+  "test": "sklearn/utils/tests/test_validation.py",
+  "fix": "645d9c93bd867789f9125d187aa556ee0983e30a"
+ },
+ {
+  "kind": "introduce",
+  "repo": "celery/celery",
+  "commit": "674656e8232eef12b0b7f02cfcb03e47244ffca7",
+  "parent": "89ff576eb9ae4efceeb169b6e956fdb57794f331",
+  "path": "celery/backends/database/__init__.py",
+  "before": "91080adc46a5927161038e81c9f57c2ce31cc341",
+  "after": "df03db56d3840fc025315ae44eefdcf4b6650c9f",
+  "lines": [
+   105
+  ],
+  "cause": "Tables are now created while the backend is being built with no error handling, so a database that is briefly unreachable stops clients from sending tasks and workers from starting.",
+  "test": "t/unit/backends/test_database.py",
+  "fix": "5c67264064e141411af2ed10ae7aa63d967a8d05"
+ },
+ {
+  "kind": "introduce",
+  "repo": "Textualize/textual",
+  "commit": "c6aeb1ee01c73cc2aea1d02be990a15ffa54a2b9",
+  "parent": "3446f424987a53f749e4e25f2fe592dd515172f6",
+  "path": "src/textual/dom.py",
+  "before": "bc42f0b6ce59164f09a8674b4be2791f3e905476",
+  "after": "06bd9f226537fce5ea748bda9fd747db07bbee1b",
+  "lines": [
+   1508
+  ],
+  "cause": "The refresh of the bindings runs at once and no longer as a deferred call, so calling it before the app is mounted asks for a screen that does not exist and raises.",
+  "test": "tests/test_keymap.py",
+  "fix": "8415e07f71cd4ff0caecb87bf574f094eb435347"
+ },
+ {
+  "kind": "introduce",
+  "repo": "sympy/sympy",
+  "commit": "30f359ca8c5d1dcb96297d98a697f8b88344942f",
+  "parent": "b382c9ddae745d6fd9846c4e0f58e6804ea53372",
+  "path": "sympy/printing/pycode.py",
+  "before": "f07785d61250fc211275dc4abb72ffbea92dba32",
+  "after": "b8def908a280f16d948950eb2759235a9c66a0cc",
+  "lines": [
+   678,
+   679
+  ],
+  "cause": "Printing a float asks the printer to print that same float again, which recurses without end, and it names an mpf function that the cmath module does not have.",
+  "test": "sympy/printing/tests/test_pycode.py",
+  "fix": "4377fdc51779fb667ed5cc7d6f2645f31445821f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "sympy/sympy",
+  "commit": "461886808ee979799c4c78397b7fae0e1eeea196",
+  "parent": "9350380769d772f6fb320052214afc2d488a41a3",
+  "path": "sympy/discrete/convolutions.py",
+  "before": "fa3f101a0165b6dff6d90821363d3658607898da",
+  "after": "cdfa92e2d07f9681de48efc21b7c4f3e743a456a",
+  "lines": [
+   114
+  ],
+  "cause": "The padding assumes that both inputs have elements, so when one is empty the result is filled with zeros instead of staying empty.",
+  "test": "sympy/discrete/tests/test_convolutions.py",
+  "fix": "de06b948bd78245559aa355081c1b85feec67f03"
+ },
+ {
+  "kind": "introduce",
+  "repo": "sympy/sympy",
+  "commit": "145d9b2b689f4595c139a4a88be440351b2626b1",
+  "parent": "61b0a0a1fa332982c7eff7aed6f6ecc4b3746560",
+  "path": "sympy/calculus/singularities.py",
+  "before": "5adafc59efaf0bff44707f6b5e3f074be6bc1f32",
+  "after": "392d940c9d768561e1cbf37e69d4bfcac591b402",
+  "lines": [
+   103,
+   107,
+   108
+  ],
+  "cause": "The set where the exponent is negative is reduced to one open interval from its lowest to its highest point, so separate pieces are joined and values between them are wrongly reported as singular.",
+  "test": "sympy/calculus/tests/test_singularities.py",
+  "fix": "f8ea58b03ec08777ed7832bf85606c1fae9f935a"
+ },
+ {
+  "kind": "introduce",
+  "repo": "networkx/networkx",
+  "commit": "7ccc55971dace7a50248b3de68d73632bf623e33",
+  "parent": "3f8b616fe744bbf5aeaeb2e6d953f12df4f4d401",
+  "path": "networkx/algorithms/structuralholes.py",
+  "before": "3301b93f0827752a999f5e33220ac16cd8f749df",
+  "after": "f43c58c5fd91f13ec10c5adba9c20decb26b708b",
+  "lines": [
+   177
+  ],
+  "cause": "The row maxima come out as a flat array, which broadcasts along the columns, so each weight is divided by the maximum of another row.",
+  "test": "networkx/algorithms/tests/test_structuralholes.py",
+  "fix": "9f6079c0120416599ea5d4018bbaba229ea2e456"
+ },
+ {
+  "kind": "introduce",
+  "repo": "networkx/networkx",
+  "commit": "7ac7125167bdd1e3b39ce0f6778cf11ef64d01fc",
+  "parent": "17e0eaea449a18305e76d7a5227b4eb49f9cb11f",
+  "path": "networkx/drawing/layout.py",
+  "before": "20d34a189ad80a7c4ff12d36289a7eec0737976e",
+  "after": "374ef8923f14903b38e66eb13d2c0adfa89d9a0f",
+  "lines": [
+   1333
+  ],
+  "cause": "Every given position must have a copy method, so positions passed as tuples, which the function accepts elsewhere, raise AttributeError.",
+  "test": "networkx/drawing/tests/test_layout.py",
+  "fix": "f50c0c101368c77d371fc05aaa31fa88e4dcff76"
+ },
+ {
+  "kind": "introduce",
+  "repo": "dask/dask",
+  "commit": "8f730a3a395ee6b7889647b0a8f626a90dfdcd2f",
+  "parent": "c2a73036ca687dc8e19104f3c83e9777e5405cad",
+  "path": "dask/array/slicing.py",
+  "before": "46d8ca673e54bbd130a2eac408dfab40839cf6e6",
+  "after": "76419dc1701513efb21c33eb39ed05c43d9304bf",
+  "lines": [
+   593
+  ],
+  "cause": "When one axis needs no change the code now raises an exception that the outer call reads as nothing to do at all, so an integer index already applied to another axis is thrown away.",
+  "test": "dask/array/tests/test_slicing.py",
+  "fix": "c8ef947bd38e2b739ad3eccdbcce42e08d8c3f4a"
+ },
+ {
+  "kind": "introduce",
+  "repo": "scikit-learn/scikit-learn",
+  "commit": "c8f2a908ab60e988102b59429c2b52deb01f00ee",
+  "parent": "52c25253354317081be2dc2212f9fb2141c7ae01",
+  "path": "sklearn/ensemble/_hist_gradient_boosting/binning.py",
+  "before": "444249eda041ce616496a287fc2f58dc76566344",
+  "after": "9a84e50f8982ae0fb7b3eb37720e34ae179d6379",
+  "lines": [
+   80,
+   84
+  ],
+  "cause": "The first element of the mask is set without checking that there is one, so a feature whose values are all missing raises IndexError, where it used to be handled.",
+  "test": "sklearn/ensemble/_hist_gradient_boosting/tests/test_binning.py",
+  "fix": "b8de23fabf7eb3b9c8a8e74c6a2b40697864200b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "expressjs/multer",
+  "commit": "81cbee82db11461b31e06a6df5a71d80773bdff8",
+  "parent": "6b43484af49921fa3526c8d6bb18d3422890945a",
+  "path": "index.js",
+  "before": "937b521ef8528cb18815c60f983e5d685a70062d",
+  "after": "678ba29c4be88ecaecc25c52754ff45dfad057a0",
+  "lines": [
+   53
+  ],
+  "cause": "The slot is only taken once the asynchronous filter answers, so several files that arrive together all see the old count and more of them get in than the limit allows.",
+  "test": "test/maxcount-async-filefilter.js",
+  "fix": "74b4ac06f03dad45f412d804312d9151f18c928c"
+ },
+ {
+  "kind": "introduce",
+  "repo": "Leaflet/Leaflet",
+  "commit": "aee4d5c907ae57ea83c3b2e9d6ed9f170c6fe174",
+  "parent": "de0be695f714e3c0cef3097b27761a16283c3de7",
+  "path": "src/map/handler/KeyboardHandler.js",
+  "before": "ebe41acaa37d16665f4280fa268818d5d6ec9bec",
+  "after": "8318d470d04371b3ad2a54b4e2759ef50eb020eb",
+  "lines": [
+   87
+  ],
+  "cause": "The map keeps a reference to the last popup after it closes, and nothing here asks if it is still open, so the key press is consumed with nothing to close.",
+  "test": "spec/suites/map/handler/KeyboardHandlerSpec.js",
+  "fix": "ee23ede2df59ac0d70007f4eea0e52d896ce817f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "Leaflet/Leaflet",
+  "commit": "2ef0aed66700e74484b445403186609a3ce21bb7",
+  "parent": "22ff28b75be873e0406365f77c0653c884b51768",
+  "path": "src/geo/LatLng.js",
+  "before": "f0179895b536ae0efe5799158c9fd0b7895835d8",
+  "after": "3235eaa329938051bd1a12a49591afe78ea50672",
+  "lines": [
+   163
+  ],
+  "cause": "Copying now goes through the constructor's checks, so an object that already holds values the constructor refuses makes the copy throw.",
+  "test": "spec/suites/geo/LatLngSpec.js",
+  "fix": "2cfa8f8d896f02862bd24d5a48ae549e513a7397"
+ },
+ {
+  "kind": "introduce",
+  "repo": "Leaflet/Leaflet",
+  "commit": "43907c8f1de7c8c293bdcd3a044d47843d4058c1",
+  "parent": "7f4863e51e1686fc9ffdf4612cf32a7016e751f1",
+  "path": "src/geo/LatLng.js",
+  "before": "7c60b946f7b1a09ea2834b7c6a1bf16fc02f1abf",
+  "after": "c47a9f5222de9d0e025b12daf69cecd7b62bc7f7",
+  "lines": [
+   165,
+   166,
+   167,
+   168,
+   169
+  ],
+  "cause": "The altitude is assigned even when the original has none, so the copy gains an own property that is undefined.",
+  "test": "spec/suites/geo/LatLngSpec.js",
+  "fix": "2ef0aed66700e74484b445403186609a3ce21bb7"
+ },
+ {
+  "kind": "introduce",
+  "repo": "Leaflet/Leaflet",
+  "commit": "45c795a5151eedb511bc1832bd3fc0bc4f098802",
+  "parent": "7d6bb49a4350642e0d856730927b20c5a04f1bcc",
+  "path": "src/layer/Popup.js",
+  "before": "c32d70ba67db0b5075a55025e13cc6c433c71d46",
+  "after": "ea0c12e700b4f8945b232f80889165936bbb30cf",
+  "lines": [
+   231,
+   233,
+   234,
+   258
+  ],
+  "cause": "The remembered content height, from the observer, replaces the real measurement and goes stale once a limit is applied, so tall content is not made scrollable and later changes are missed.",
+  "test": "spec/suites/layer/PopupSpec.js",
+  "fix": "07c1715ec8f6cc93a22a8f67e8f9a58ec2061f4b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "google/shaka-player",
+  "commit": "afd24224ced92e385042ad60b0964b2ea30b4500",
+  "parent": "674e71d06423e2cfbb41c82a314314f8b31cedcb",
+  "path": "lib/text/srt_text_parser.js",
+  "before": "e5f5afa7617ce1dd9ac7d3b9b9da204093f8e820",
+  "after": "aaf0b5c3b98a44b5dc074c260d1367d765f89ae8",
+  "lines": [
+   118,
+   182
+  ],
+  "cause": "The time pattern no longer admits a dot before the milliseconds, so cues written that way are dropped, although the old code passed them through.",
+  "test": "test/text/srt_text_parser_unit.js",
+  "fix": "159c673d4bdd375e8d1adc4c9e19a49ffb916315"
+ },
+ {
+  "kind": "introduce",
+  "repo": "google/shaka-player",
+  "commit": "6c47f8be65d19f4539dd1807f62822ab7258aab4",
+  "parent": "f337e06bdab676048eb9d0aa5faf172a09d06a1c",
+  "path": "lib/dash/segment_template.js",
+  "before": "e97c2d81a8f456d8356fcc32fced001e82e99544",
+  "after": "a6de284d46f0f7cbf14e296a8f52177101f87b85",
+  "lines": [
+   402,
+   403
+  ],
+  "cause": "The end of the available range already counts the low-latency offset, so adding one more position lists a segment before it exists.",
+  "test": "test/dash/dash_parser_live_unit.js",
+  "fix": "f7232501c70cc76be80a581011887fb7a2fac572"
+ },
+ {
+  "kind": "introduce",
+  "repo": "Leaflet/Leaflet",
+  "commit": "93509f310da0e3e15a6ca5b4b85da4c8095d339c",
+  "parent": "c76ec7918a80442c4a5231ee2a85d5f573f743ce",
+  "path": "src/layer/VideoOverlay.js",
+  "before": "4dd42b62bb65648b4c9d3b3d13d930b8a19d2587",
+  "after": "48eca0390996f78d6666f0a7145c4ba49ea1ffb7",
+  "lines": [
+   68
+  ],
+  "cause": "The element list returned by this lookup is not an array and has no map method, so building the overlay from an existing video throws.",
+  "test": "spec/suites/layer/VideoOverlaySpec.js",
+  "fix": "8ec8903bb8f11365e743518353b8709e3e480db4"
+ },
+ {
+  "kind": "introduce",
+  "repo": "google/shaka-player",
+  "commit": "3bd032c9d67fc8f7ddf4fbc4cc68760491a07d15",
+  "parent": "dcc60f9ea99689b855120a75aad52315e33cd71c",
+  "path": "lib/media/segment_utils.js",
+  "before": "56354fb938c3adfe5b898de432f291463b012f97",
+  "after": "2868988e04b84bece008fa411448135a8eff5a32",
+  "lines": [
+   562,
+   563
+  ],
+  "cause": "Bitwise operators work on signed numbers of 32 bits, so a large sequence number is cut and the derived vector no longer decrypts the segment.",
+  "test": "test/media/segment_utils_unit.js",
+  "fix": "64d477d9a733cd068fc2fb699ee2a9d245a6fb3f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "google/shaka-player",
+  "commit": "5ee6a4d2f54141af4f71e38d5e0d14a3949c6ebc",
+  "parent": "20ab35afb3dd7a80b171199ac3f2910cc5c068ec",
+  "path": "lib/ads/interstitial_ad_manager.js",
+  "before": "f352f6f8ba6545d03023bd89c2a00c26e145bc4c",
+  "after": "2e65c520625b00af2a62c78eb7f3919ec9a21ded",
+  "lines": [
+   96,
+   97
+  ],
+  "cause": "After the first time is known this handler does nothing and leaves the work to frame callbacks, which never come for hidden pages or for sound without video, so breaks in the middle are skipped.",
+  "test": "test/ads/interstitial_ad_manager_unit.js",
+  "fix": "ba42802d580676386620aef1e5ee56a3f6c5d6f7"
+ },
+ {
+  "kind": "introduce",
+  "repo": "mantinedev/mantine",
+  "commit": "4b4964dc4195bf2e4aae6cbb935fa6b268af94a4",
+  "parent": "27b3b9bf4d58a2846f223ae9185f1c68bc251888",
+  "path": "packages/@mantine/hooks/src/use-hover/use-hover.ts",
+  "before": "f03f13c4ce2e806ead712d116a73ae3a4b5006d3",
+  "after": "02c180ec6e2a7acd4f45d27d3e74c57b6b36af17",
+  "lines": [
+   35
+  ],
+  "cause": "The cleanup only forgets the element and leaves its two listeners attached, and the later detach step can no longer find it to remove them.",
+  "test": "packages/@mantine/hooks/src/use-hover/use-hover.test.tsx",
+  "fix": "feb91e2e5211af6f2b7cc939cda8795e688278d9"
+ },
+ {
+  "kind": "introduce",
+  "repo": "microsoft/fluentui",
+  "commit": "23c05d1de3c0bcb9e84e77d534cbc6df33a974a5",
+  "parent": "fdf755ce26d41c57452b79fb23fc4a590630a1b5",
+  "path": "packages/react-components/priority-overflow/src/overflowManager.ts",
+  "before": "ceaa2d3bc78dd2097aabe49666f6530725af31d6",
+  "after": "d26a3af1f3959a3d6e3037640cfd86822e66a129",
+  "lines": [
+   356
+  ],
+  "cause": "Taking the menu away always forces a new measurement and notification, even with nothing hidden, so mounting and removing the menu can keep triggering each other.",
+  "test": "packages/react-components/priority-overflow/src/overflowManager.test.ts",
+  "fix": "b5ec47fc035849b21b35d6f6054d60c0a64ff3db"
+ },
+ {
+  "kind": "introduce",
+  "repo": "microsoft/fluentui",
+  "commit": "8db58cbadb1a5d54f56d21674cd49e0c449a0bed",
+  "parent": "2fa748f31bf941ddf1be8328c375b84e5e9dda28",
+  "path": "packages/react-components/priority-overflow/src/overflowManager.ts",
+  "before": "c41f43617cb099a8f96fd1c7672150439706aa00",
+  "after": "ceaa2d3bc78dd2097aabe49666f6530725af31d6",
+  "lines": [
+   305
+  ],
+  "cause": "Resetting through the notifying function sends a last update while the interface is being taken apart, so listeners of components that are already gone still run.",
+  "test": "packages/react-components/priority-overflow/src/overflowManager.test.ts",
+  "fix": "cbee28ba42d268404e9b9663a6a3a33e205c66d1"
+ },
+ {
+  "kind": "introduce",
+  "repo": "babel/babel",
+  "commit": "2391ce602cc28cec1c352ba51d41e693c013b4fb",
+  "parent": "cd22e3a8faac6e83ca99389f78046d0e2947bce5",
+  "path": "packages/babel-parser/src/parser/expression.ts",
+  "before": "12d571bdd84f86b5a1b3263fea2018aee013d1eb",
+  "after": "756f5d28dc8149c562369862650e87e3250e1ba2",
+  "lines": [
+   419
+  ],
+  "cause": "The flag is cleared only after the first operand, so a later operand that contains an arrow function leaves it set and invalid code is accepted.",
+  "test": "packages/babel-parser/test/fixtures/es2015/arrow-functions/binary-argument-after-parenthesized-arrow/input.js",
+  "fix": "5a38c3473b0d7a6d739ef0763073b899ea8690da"
+ },
+ {
+  "kind": "introduce",
+  "repo": "babel/babel",
+  "commit": "777ded79cd97e872ff607e1a4897036f30939188",
+  "parent": "10833e08a35ee57cbaf9ba80389934c026fe7213",
+  "path": "packages/babel-plugin-transform-regenerator/src/regenerator/hoist.ts",
+  "before": "3b1a82c85d22a12f3a01747c5c56743ab2531e39",
+  "after": "fab6b5c8a2fa7f9f399afc5654a42a3088249e95",
+  "lines": [
+   51
+  ],
+  "cause": "The loop goes over every variable gathered so far and not just those of this declaration, so it can remove an unrelated outer binding with the same name.",
+  "test": "packages/babel-plugin-transform-regenerator/test/fixtures/regression/18429/input.js",
+  "fix": "894b22211419bafb0c218dfc132b37d34c58bab2"
+ },
+ {
+  "kind": "introduce",
+  "repo": "rclone/rclone",
+  "commit": "9c96c13a35633cb032a04ccea57f1a256b6e86cd",
+  "parent": "f7f465182832fe4448b1b638088bb8e96a8af029",
+  "path": "cmd/bisync/listing.go",
+  "before": "f94883d97cc2f02f595b13eed1d8df6c8f32542f",
+  "after": "70a2aaf5f81a472667c188dbc30d9bf3103b645d",
+  "lines": [
+   122,
+   123,
+   124
+  ],
+  "cause": "A modification time that is really up to a second older is taken for a less precise copy of the stored one, so the listing keeps the outdated time.",
+  "test": "cmd/bisync/listing_internal_test.go",
+  "fix": "17df19341a9b73011c28f5f3bf0c4531eae3797e"
+ },
+ {
+  "kind": "introduce",
+  "repo": "junegunn/fzf",
+  "commit": "243a76002c93b474cf8401b37670a43803a0a2d2",
+  "parent": "c71e4ddee41d3381fb9ec25cc7078bdb25ac4b27",
+  "path": "src/result.go",
+  "before": "10e0c6d64461016bc0e9164ce193f208d36307c2",
+  "after": "28d42e7d06b35eb2fa9597da51681864b19de1e5",
+  "lines": [
+   76,
+   77,
+   78
+  ],
+  "cause": "The position of the last separator is counted in bytes while the match position is counted in characters, so names with accents or other scripts are ranked wrongly.",
+  "test": "src/result_test.go",
+  "fix": "b395cfbd91a9e24cbcfca6ecbc8d7e39bbe54101"
+ },
+ {
+  "kind": "introduce",
+  "repo": "junegunn/fzf",
+  "commit": "d34675d3c9c0f11e42d29c705e261eb4df794f25",
+  "parent": "ce95adc66c27d97b8f1bb56f139b7efd3f53e5c4",
+  "path": "src/terminal.go",
+  "before": "9c627e1266b4a5127079881a8c10ac5592d66374",
+  "after": "7f688d87c7a70379300654e7dd289044ae1afbc2",
+  "lines": [
+   1631,
+   5697
+  ],
+  "cause": "The function no longer reports that the number of footer lines changed, so the layout is not computed again and the extra lines are cut off.",
+  "test": "test/test_layout.rb",
+  "fix": "56be41218c0bd457e3411f5d1f83892fd85d6f00"
+ },
+ {
+  "kind": "introduce",
+  "repo": "junegunn/fzf",
+  "commit": "b9804f58730df540e76bb77027b4760576916fb2",
+  "parent": "98a3b1fff8c2a6c0efc7b979c95b624925e62c17",
+  "path": "src/terminal.go",
+  "before": "d761dd77f41c2d0a27e1644b09ae583781604d23",
+  "after": "5187fa04da60f6448d01e3e3b325ddc5111d4317",
+  "lines": [
+   1375
+  ],
+  "cause": "The count already leaves out the header lines, so taking them away again gives a total that is too low.",
+  "test": "test/test_core.rb",
+  "fix": "55193ee4dc379d643e91a21b34b75745b90e6aa0"
+ },
+ {
+  "kind": "introduce",
+  "repo": "golang/tools",
+  "commit": "81940297f59a63e0414dc83e41ac228b9002fee2",
+  "parent": "851152fe41fa5dd41b1a8031a5d87ccefa5ba2e1",
+  "path": "gopls/internal/golang/hover.go",
+  "before": "5c55d3c2762abbb858577e036e81530bbfc416a6",
+  "after": "4df7e7ad303b26911cc80b2ed3659b74c0df7a70",
+  "lines": [
+   961,
+   962
+  ],
+  "cause": "A single entry of the result list can declare several names, so looping over entries prints one type where the function returns two.",
+  "test": "gopls/internal/test/marker/testdata/hover/return.txt",
+  "fix": "d878b739a251f4d4ea125697852a2647722c7abb"
+ },
+ {
+  "kind": "introduce",
+  "repo": "oxc-project/oxc",
+  "commit": "682dca2ea797013fec20cd06c9bee557e066ebae",
+  "parent": "9d568eb13ac9af8a4b3c12604d830f3a76a2bc9a",
+  "path": "crates/oxc_parser/src/diagnostics.rs",
+  "before": "a8bc5a3657a6cea6f73706d91e800299c87aff5b",
+  "after": "ee9f42e57a29778ab87e1355f0257eabe0f5ccd2",
+  "lines": [
+   135,
+   136,
+   137
+  ],
+  "cause": "The new help text tells users to initialise a destructuring declaration with undefined, but destructuring undefined throws a TypeError at run time, so the advice swaps a syntax error for a crash.",
+  "test": "tasks/coverage/snapshots/parser_babel.snap",
+  "fix": "8e74231f9cad98ccc68f63cfb89a6ec026e456e1"
+ },
+ {
+  "kind": "introduce",
+  "repo": "oxc-project/oxc",
+  "commit": "4bc2650c484b020a6a7ee96576dd1e11341c29a5",
+  "parent": "9eef4ddfc8412ee1105969b7551949df711ae0a4",
+  "path": "crates/oxc_linter/src/rules/eslint/no_void.rs",
+  "before": "870f2a641fb5b446e8f5055bfdd4d70f8d63d09a",
+  "after": "eae9b51c6636c8ad6438e752229cb12653fa8c76",
+  "lines": [
+   81,
+   82
+  ],
+  "cause": "The suggested fix swaps the whole void expression for the word undefined whatever its operand is, so calls inside it, with their side effects and exceptions, silently disappear.",
+  "test": "crates/oxc_linter/src/snapshots/eslint_no_void.snap",
+  "fix": "c94ac0b24ec476733a5d7e0bd7d3f088d6dbf104"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/datafusion",
+  "commit": "6f1040bac3e549c2fd4bb69e17c50987ca6c5fbf",
+  "parent": "aab4263cc55a5b988acc25b84012699316474e6f",
+  "path": "datafusion/physical-optimizer/src/pushdown_sort.rs",
+  "before": "9da8ce60e1ba5eeba41983903569b833196822b3",
+  "after": "40a6fe2c205c76dcf329fb402eb488410afc266c",
+  "lines": [
+   164
+  ],
+  "cause": "When the source cannot take the limit, the fallback always builds a global limit, even if the removed sort kept its partitions and its limit applied to each one, which leaves a node that needs one partition over many.",
+  "test": "datafusion/sqllogictest/src/test_context.rs",
+  "fix": "8ad8490c8bdaabaa54a9e561c6c09abed0b20369"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/datafusion",
+  "commit": "2e785088018b66ad2c01b3a04fdfcd35bd9d5df0",
+  "parent": "a19a1781d0d671bffa10a9bf0fd2b6660fcac051",
+  "path": "datafusion/functions/src/unicode/common.rs",
+  "before": "5b7262e29d92be869c009ad925424c8b4cc49c38",
+  "after": "9f91e4f1b0a2bfbde6a0b1cd679196ddaabc3e48",
+  "lines": [
+   60
+  ],
+  "cause": "Lengths are cast from signed to unsigned before being summed, so a negative length turns into an enormous number and the buffer reservation panics.",
+  "test": "datafusion/sqllogictest/test_files/string/string_literal.slt",
+  "fix": "b5bcea88a4362298b9f7a0982001a6884d0eb939"
+ },
+ {
+  "kind": "introduce",
+  "repo": "bytecodealliance/wasmtime",
+  "commit": "7d316a1b621dbde346de3a165a1cfbad7aed176c",
+  "parent": "c2dd0690c30b2125af2faaef2f7e3744b25760a3",
+  "path": "crates/wasmtime/src/runtime/component/concurrent.rs",
+  "before": "0c7d88afb7b7888d127cf37dc5164cda15c2764c",
+  "after": "16612bdbf0137bf943bfa639a20ebd63994dc975",
+  "lines": [
+   1774,
+   1776,
+   1779
+  ],
+  "cause": "A call that has to queue behind others is always left in the pending set, even if its own check already lets it run, and nothing looks at that set again for it, so the call can hang.",
+  "test": "tests/misc_testsuite/component-model/async/stackful-queued-behind-waiting-to-enter.wast",
+  "fix": "3474eccc2454c0dcb48a169f3372d320e678302e"
+ },
+ {
+  "kind": "introduce",
+  "repo": "bytecodealliance/wasmtime",
+  "commit": "b1c0b5dc485d2d812229762cbac1a93abad52044",
+  "parent": "09cb178cc585bdf9714ea19bdbabeaba65c850a7",
+  "path": "crates/wasmtime/src/runtime/component/types.rs",
+  "before": "dfc3038b16760c1d8cc4eaa9943a528e6cc1736f",
+  "after": "b175a7d9a3e599189ae9ab7702b90e54bb718380",
+  "lines": [
+   192
+  ],
+  "cause": "The resource tables became optional but the comparison still unwraps both, so comparing types of a component that was never instantiated panics.",
+  "test": "tests/all/component_model/dynamic.rs",
+  "fix": "97a2a394fb89a634d9c4c51b1bb3e0e439e08f25"
+ },
+ {
+  "kind": "introduce",
+  "repo": "bytecodealliance/wasmtime",
+  "commit": "22b2684ad338f5d85c3052db015aed490fce1eb7",
+  "parent": "c26d8c7aa62291f7bbc1b1b6fb49d5a032a47ea8",
+  "path": "crates/c-api/src/component/linker.rs",
+  "before": "9af8c82c9ce789eb02ed36766ede14cde07085c3",
+  "after": "3823b8b693247343b51e753167a64476cb8a7ec2",
+  "lines": [
+   216
+  ],
+  "cause": "The function type is passed to the C callback as a pointer to a temporary that is freed right after the callback returns, while the asynchronous continuation may still use it.",
+  "test": "crates/c-api/tests/component/async.cc",
+  "fix": "5eca83bbe5400c944db1d7db3da979bc096fb492"
+ },
+ {
+  "kind": "introduce",
+  "repo": "oxc-project/oxc",
+  "commit": "d6d80f7c9c6326ef4eb8c5f22ccd556f502ea7d9",
+  "parent": "e3e9999edd7d0967d0f325750c18bc6e2c88e2af",
+  "path": "crates/oxc_linter/src/rules/eslint/no_iterator.rs",
+  "before": "50678c0314c50670dbc0b5a06e9b5b2e12c9859d",
+  "after": "53e233b1b04bffacd265a5d14ad934dc610befe9",
+  "lines": [
+   73
+  ],
+  "cause": "The suggested replacement always writes a plain bracket access, so an access that used optional chaining loses it and throws when the object is null or undefined.",
+  "test": "crates/oxc_linter/src/snapshots/eslint_no_iterator.snap",
+  "fix": "2ef8daf6a7a9ad577e8cab5e91c00d35e2f42e44"
+ },
+ {
+  "kind": "introduce",
+  "repo": "oxc-project/oxc",
+  "commit": "0fe3d0cd2cc52065570c7d6458aa8f602619b0c8",
+  "parent": "ad3bc47d7774284b1fa77c8a8de08111ff855aaf",
+  "path": "crates/oxc_formatter_htmlish/src/print/mod.rs",
+  "before": "10aefe0c1547fa5661d51c0eed06727cb45bb16d",
+  "after": "428aa46c34c6b5dcee03fd6f18f0f9c425c2a503",
+  "lines": [
+   125,
+   129,
+   134
+  ],
+  "cause": "Angular interpolations are now reformatted without looking for character references that decode to a quote, so changing the quote style around one yields code that no longer parses.",
+  "test": "apps/oxfmt/conformance/fixtures/js-in-angular/character-reference-in-interpolation-as-written.component.html",
+  "fix": "b54b83c555a9ef8ffdb5ec80a708e03b93afd5e2"
+ },
+ {
+  "kind": "introduce",
+  "repo": "bytecodealliance/wasmtime",
+  "commit": "04adffd8e8c0dbb241cb5b1dc6818cb8996da73f",
+  "parent": "6d3735a1c5455b87969f974164c0a173073efe69",
+  "path": "crates/wasmtime/src/instance.rs",
+  "before": "af070727af1b7a67a48f732315026573866e3f49",
+  "after": "e23f79d708ddf8d8512daaf553eacd8ab4df0dda",
+  "lines": [
+   468
+  ],
+  "cause": "The check reads the module of the instance with a helper that panics when the caller is the host itself, whose instance has no module, instead of returning nothing.",
+  "test": "tests/all/module.rs",
+  "fix": "104e989a1553c60882af3816c5fa6f50d5865f26"
+ },
+ {
+  "kind": "introduce",
+  "repo": "rust-lang/rust-clippy",
+  "commit": "e8fdfcc086ca51330b35ce8f8124884c2755ce13",
+  "parent": "a55b8533bef24d86e43ac873c8b26573b9864864",
+  "path": "clippy_lints/src/unused_async.rs",
+  "before": "f5e903426d57821b6a458b3a7d87a8d807854248",
+  "after": "456b98e6459d4e3c9b3305508ff73101e683c3c1",
+  "lines": [
+   287,
+   292
+  ],
+  "cause": "The suggestion replaces the span of the return type, but a function without a written one has an empty span, so the new type is inserted with no arrow and an invalid placeholder and does not compile.",
+  "test": "tests/ui/unused_async_trait_impl.fixed",
+  "fix": "ddecc8599b65b25351726777db63c727903c9ba8"
+ },
+ {
+  "kind": "introduce",
+  "repo": "FasterXML/jackson-databind",
+  "commit": "dc10783ee70df95e774d1f8a8a84cc9fa2522ed6",
+  "parent": "d3c0ed9f61975ef48dbbfb76ca41c60c69bdf594",
+  "path": "src/main/java/tools/jackson/databind/introspect/AnnotatedMethod.java",
+  "before": "26ca34c220e2aee5fea5bd36471ae351aa102381",
+  "after": "4997a1cf4a6a75c1c2835d646e3f05f41bd9eb16",
+  "lines": [
+   110,
+   111
+  ],
+  "cause": "A null result is replaced with the input argument, so a factory that returns null on purpose hands back the raw input, possibly of another type.",
+  "test": "src/test/java/tools/jackson/databind/deser/creators/JsonCreatorReturningNull4938Test.java",
+  "fix": "21cb5370429368279a8c6b050a369326a7bf7c48"
+ },
+ {
+  "kind": "introduce",
+  "repo": "FasterXML/jackson-databind",
+  "commit": "dc10783ee70df95e774d1f8a8a84cc9fa2522ed6",
+  "parent": "d3c0ed9f61975ef48dbbfb76ca41c60c69bdf594",
+  "path": "src/main/java/tools/jackson/databind/deser/impl/MethodProperty.java",
+  "before": "26439b4e492c127ed42715aa4aedb7983860782c",
+  "after": "a4849ef9180f9cbc4433599d3d7472de22c6ca82",
+  "lines": [
+   212
+  ],
+  "cause": "The handle for a method with variable arguments collects its last parameter again, so an array value is wrapped inside another array when the setter runs.",
+  "test": "src/test/java/tools/jackson/databind/deser/jdk/JDKLocaleWithVargarg5231Test.java",
+  "fix": "2af4ce396dc433744770495ae8e5773a2b010216"
+ },
+ {
+  "kind": "introduce",
+  "repo": "jhy/jsoup",
+  "commit": "85a4fa2fb8e979b7bc3197aa7c9b822ab2052e38",
+  "parent": "005da925db2ff5fe592b79c1a4d77cb91882fcf0",
+  "path": "src/main/java/org/jsoup/helper/W3CDom.java",
+  "before": "e472e0f3d6ec91e041d74336448d65be5edf829c",
+  "after": "ffe8d062f103f0febce393ff8142c7fb259b1681",
+  "lines": [
+   363
+  ],
+  "cause": "Elements of plain XML are given the reserved namespace that belongs only to the xml prefix, where the converted document should show none.",
+  "test": "src/test/java/org/jsoup/helper/W3CDomTest.java",
+  "fix": "066b01d7dec87786ff0f1b73c09ef092d77dcd2c"
+ },
+ {
+  "kind": "introduce",
+  "repo": "jhy/jsoup",
+  "commit": "4b733b16a8ac0dd417c1c57db78743a2b13ea1a1",
+  "parent": "d89d75794a3daffb5806eaf683d2ad07b66b9647",
+  "path": "src/main/java/org/jsoup/parser/HtmlTreeBuilder.java",
+  "before": "1b6c36ab334fb65b44a3e4ac63418e15b289813d",
+  "after": "af58d3c1923168798588ef6925f3ec51a88e925d",
+  "lines": [
+   39
+  ],
+  "cause": "Names are compared in lower case during the scope search, so the entry written with a capital letter can never match.",
+  "test": "src/test/java/org/jsoup/parser/HtmlParserTest.java",
+  "fix": "6bef9383f7d09023675c31acab433c58bc025084"
+ },
+ {
+  "kind": "introduce",
+  "repo": "jhy/jsoup",
+  "commit": "a62c7f37d4132f3180bfef3e0d872d8e3cf87b5e",
+  "parent": "6aa1b7125d0716f0c31016d4cb062770f6c73990",
+  "path": "src/main/java11/org/jsoup/helper/HttpClientExecutor.java",
+  "before": "0b29c594ada270e9afaad192b9f7030adb184572",
+  "after": "b7ed2955de8eea12efdacc4af86feb4ba92dcbac",
+  "lines": [
+   34,
+   148
+  ],
+  "cause": "With no proxy set for the request, the selector always answers with an empty list, so the proxy configured for the whole system is ignored.",
+  "test": "src/test/java11/org/jsoup/helper/HttpClientExecutorTest.java",
+  "fix": "3941022e5c710392c6bd9f0fe8cce69f9caa08ef"
+ },
+ {
+  "kind": "introduce",
+  "repo": "quarkusio/quarkus",
+  "commit": "cf190355af5fd02dde005e8018032be807e28ef0",
+  "parent": "a721231f466d8601a1d3bf316a26e15f65b423ce",
+  "path": "extensions/oidc/runtime/src/main/java/io/quarkus/oidc/runtime/OidcIdentityProvider.java",
+  "before": "765aa90ac9f1fe5e6b57d0506f15623f004e09a2",
+  "after": "1e30210ae1018b0207a0be20d0857600a40dbf19",
+  "lines": [
+   110
+  ],
+  "cause": "The replacement request starts with no attributes, so later steps that look up the routing context there find nothing.",
+  "test": "extensions/oidc/deployment/src/test/java/io/quarkus/oidc/test/StepUpDecryptAccessTokenTest.java",
+  "fix": "f5e8e44ebe062835076bef7d6d36cae331a86fa0"
+ },
+ {
+  "kind": "introduce",
+  "repo": "quarkusio/quarkus",
+  "commit": "b2367a349d248ec7f8a6cd371030ff8066729548",
+  "parent": "fac098693e66871be6393ee327f3f0aad915e7ef",
+  "path": "extensions/micrometer/runtime/src/main/java/io/quarkus/micrometer/runtime/binder/vertx/VertxHttpServerMetrics.java",
+  "before": "536ca2d222b0c64efcc397d453bfd19efaee8289",
+  "after": "99ed9f7e7f29280b51bdb32263607ba78573debe",
+  "lines": [
+   211
+  ],
+  "cause": "The request object can be null for streams of the newer protocols, as the check a few lines below shows, so reading its method here raises a null pointer error.",
+  "test": "extensions/micrometer/runtime/src/test/java/io/quarkus/micrometer/runtime/binder/vertx/VertxHttpServerMetricsTest.java",
+  "fix": "2d2b09988acfd573c873430bce0824b865a4e832"
+ },
+ {
+  "kind": "introduce",
+  "repo": "quarkusio/quarkus",
+  "commit": "6fdb412bee0da5533862f32cc5ba801cc6484766",
+  "parent": "7796592bb539bc7ee0c0d2db81e2266acefd48ab",
+  "path": "extensions/http3/runtime/src/main/java/io/quarkus/http3/runtime/Http3AltSvcHandler.java",
+  "before": "f210862c197b406e84343dae9d1ef50a810d4529",
+  "after": "a7fc45c034df86d487f4a2211588fc10ed44fda1",
+  "lines": [
+   33
+  ],
+  "cause": "The condition is inverted for the second version of the protocol, which can always send its own frame, so those clients never learn about the newer one.",
+  "test": "extensions/http3/deployment/src/test/java/io/quarkus/http3/deployment/Http3AltSvcEnabledTest.java",
+  "fix": "09565bc61371db7a4b8c749375d31c56a422be44"
+ }
+]

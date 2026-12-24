@@ -57,6 +57,7 @@ INTRODUCED_MORE = ROOT / "evals/results/2026-12-24-introduced-more"
 INTRODUCED_MORE_MANIFESTS = {
     "introduced-more-1": {"dev-1.json": "30ff05ad49067e3dfe3092b8c25411e597eb45fdbec1a22746d16382c128974b"},
     "introduced-more-2": {"dev-2.json": "cf10f6082f16663fb6701f79de3f2931453698cbbccd7861b32e8fee43fdef46"},
+    "introduced-more-3": {"dev-3.json": "f072833d47a648269feb53ee4b8c793e3007964cfcbcd4417a9d6477eda0f543"},
 }
 TUNING = ("dev", "introduced-dev", *INTRODUCED_MORE_MANIFESTS)
 SETS = (*TUNING, "holdout", "introduced")
