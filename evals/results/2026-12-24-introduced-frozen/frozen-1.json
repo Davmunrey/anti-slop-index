@@ -567,21 +567,6 @@
  {
   "kind": "introduce",
   "repo": "CesiumGS/cesium",
-  "commit": "6c71ebc0c2b19977b7e9fc20e3ab369f4af37465",
-  "parent": "0a49108a5025feb5e2f6a420ccd58919e39061f3",
-  "path": "packages/engine/Source/Scene/Model/MaterialPipelineStage.js",
-  "before": "ed2f9e2f1f945ec7516e8b5b7b60c2292a96caf3",
-  "after": "58136200d6aad37c2bb5d2182e0af78064fd4059",
-  "lines": [
-   175
-  ],
-  "cause": "The define is added only to the vertex shader, so the fragment shader cannot tell that a point size was set and rounds every point.",
-  "test": "packages/engine/Specs/Scene/Model/MaterialPipelineStageSpec.js",
-  "fix": "54c2c241a533828338dd8dc6ec2d34343b73a1e1"
- },
- {
-  "kind": "introduce",
-  "repo": "CesiumGS/cesium",
   "commit": "8fd820d3632e6a95f1e7bf128162577e274a92dc",
   "parent": "93fe825d361509d31d456ce54354c13a790dc97d",
   "path": "packages/engine/Source/Scene/BillboardCollection.js",
@@ -870,21 +855,6 @@
   "cause": "The search stops at the first member that matches in either way, so a number listed earlier wins over the member that is exactly the given text.",
   "test": "packages/common/test/pipes/parse-enum.pipe.spec.ts",
   "fix": "301e9199bcc12c560d59f9c6de927ddfdab9a1eb"
- },
- {
-  "kind": "introduce",
-  "repo": "prisma/prisma",
-  "commit": "50de232d35fd8f5f95847dd790c235f4bc2382c1",
-  "parent": "45d16d3d25ab9d04cf271fbdfd6b134a34b3ef04",
-  "path": "packages/3-targets/3-targets/postgres/src/core/default-normalizer.ts",
-  "before": "75cea0c167aa36898737c4878d1aa62373554014",
-  "after": "c4dcb9209c0a4b84b607a869734c10adef59ce84",
-  "lines": [
-   226
-  ],
-  "cause": "That helper keeps the text when the column type is not a numeric one, so numbers inside a JSON array come back as strings.",
-  "test": "packages/3-targets/3-targets/postgres/test/default-normalizer.test.ts",
-  "fix": "a3f1acdd3206c7d08f395418ec8690089c240117"
  },
  {
   "kind": "introduce",
@@ -1250,21 +1220,6 @@
   "cause": "The address is read through an embedded pointer that can be nil, so asking for the addresses of an empty sandbox panics.",
   "test": "internal/cri/nri/nri_api_linux_test.go",
   "fix": "0c226d2adb63840c91e1621b039bda11dc68dedc"
- },
- {
-  "kind": "introduce",
-  "repo": "containerd/containerd",
-  "commit": "01e5fa616f8ea26c387346675359de2568e4d061",
-  "parent": "1e98ebaf0e97e4beb3133e5f8f3df4acd67a291a",
-  "path": "pkg/shim/shim_windows.go",
-  "before": "ce799a0215750a5c16c184cda33ef224390dd984",
-  "after": "b0b03c5f072981539a04217b0e324c584faa296e",
-  "lines": [
-   90
-  ],
-  "cause": "The pipe library reports its own timeout error and not the one from the context package, so a slow pipe ends the wait at the first try.",
-  "test": "pkg/shim/shim_windows_test.go",
-  "fix": "b6aca07dd50288a598baadab38dcc8656c5e5327"
  },
  {
   "kind": "introduce",
@@ -2010,21 +1965,6 @@
   "cause": "Only the number of the parent task is used, and numbers repeat between nodes, so a parent on another machine can match an unrelated local task.",
   "test": "server/src/test/java/org/opensearch/action/search/TransportSearchActionTests.java",
   "fix": "3c1e676700024c5e49071613dd035e5c71502b5d"
- },
- {
-  "kind": "introduce",
-  "repo": "opensearch-project/OpenSearch",
-  "commit": "82762d4b1a8700eb05708d223ba6b50c0c2fbc3c",
-  "parent": "0f53bf9762f758505a814543ac93c5aaa7bf8e74",
-  "path": "server/src/main/java/org/opensearch/cluster/routing/IndexShardRoutingTable.java",
-  "before": "f782cfc1b060a607005b1916d8120e506c944b12",
-  "after": "4cc3300676986c66b818f561898dce3fd4b38db2",
-  "lines": [
-   1192
-  ],
-  "cause": "A shard can be left with no primary, and this line reads a property of it without a check, so the checksum fails with a null pointer error.",
-  "test": "server/src/test/java/org/opensearch/cluster/routing/IndexShardRoutingTableTests.java",
-  "fix": "f5aedf330f43712fe08f5e5b5b49b78feccb1a71"
  },
  {
   "kind": "introduce",

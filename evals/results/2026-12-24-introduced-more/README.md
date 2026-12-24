@@ -4,13 +4,13 @@ Read these cases while you tune the model review. They add to the [first 42](htt
 
 No model has run on these cases yet. Each case is the commit that brought a defect in, and a later commit fixed it and changed a test. The fields are those of the [frozen set of the same kind](../2026-12-15-introduced/#how-the-cases-were-chosen). The projects appear in no older study here, and their licenses are MIT, BSD or Apache.
 
-A released file never changes. New cases go into a new file.
+A file never changes once it is on the main branch. New cases go into a new file.
 
 | File | Python | JavaScript | TypeScript | Go | Rust | Java | Cases |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [dev-1.json](dev-1.json) | 19 | 9 | 11 | 12 | 13 | 8 | 72 |
+| [dev-1.json](dev-1.json) | 18 | 9 | 11 | 12 | 13 | 8 | 71 |
 | [dev-2.json](dev-2.json) | 0 | 13 | 14 | 7 | 0 | 9 | 43 |
-| [dev-3.json](dev-3.json) | 14 | 10 | 5 | 5 | 11 | 8 | 53 |
+| [dev-3.json](dev-3.json) | 13 | 10 | 5 | 4 | 10 | 8 | 50 |
 
 ## How the cases were chosen
 
@@ -28,16 +28,16 @@ An agent then reads each candidate from the newest to the oldest, and takes up t
 [check.py](check.py) reads Git objects from bare clones and never runs a project's code. Without the clones it prints the commands that make them.
 
 ```sh
-python3 -I evals/results/2026-12-24-introduced-more/check.py CLONES evals/results/2026-12-24-introduced-more/dev-1.json
+python3 -I evals/results/2026-12-24-introduced-more/check.py CLONES evals/results/2026-12-24-introduced-more/dev-[123].json
 ```
 
-It covers the blob IDs, the parents, the ancestry, the dates, the size limits, the labelled lines and the wording of each cause. It cannot tell whether a cause is right.
+It covers the blob IDs, the parents, the ancestry, the dates, the size limits, the labelled lines and the wording of each cause. The script that chose the cases applied the rest, and the check does not repeat it: that the message names a defect, that the fix changes one production file, that one commit wrote every replaced line, and that its words were new. The check cannot tell whether a cause is right.
 
 ## Changes with no known bug
 
-[controls-1.json](controls-1.json) holds 142 changes from 43 of the same projects. A warning on one of them is probably a false alarm. The rows have no `lines` and no `cause`.
+[controls-1.json](controls-1.json) holds 134 changes from 42 of the same projects. A warning on one of them is probably a false alarm. The rows have no `lines` and no `cause`.
 
-A script picks them, and no one has read them. Each one changed one production file between January 2025 and May 2026. Every line of code it added was still there on 30 November 2026, and no later fix wrote a line within three lines of them. The script leaves out a change that a later fix cites by number. It takes up to one for each case, as close in size as it can find.
+A script picks them, and no one has read them. Each one changed one production file between January 2025 and May 2026. Every line of code it added was still there on 30 November 2026, and no later fix wrote a line within three lines of them. The script leaves out a change that a later fix cites by number, a fix of one of the cases, and files for tests, benchmarks and configuration. `check_controls.py` does not repeat those three rules. It takes up to one for each case, as close in size as it can find.
 
 ```sh
 python3 -I evals/results/2026-12-24-introduced-more/check_controls.py CLONES evals/results/2026-12-24-introduced-more/controls-1.json evals/results/2026-12-24-introduced-more/dev-[123].json
@@ -47,6 +47,7 @@ A change that lasts six months can still hold a bug that nobody has found. Large
 
 ## Limits
 
-- One agent wrote every cause from the two changes, the messages and the start of the test. Nobody has checked them a second time.
+- One agent wrote every cause from the two changes, the messages and the start of the test.
+- Some cases still blame the wrong commit. A second agent read 24 of the 168 cases, drawn at random, with the full history at hand. In 4 of them the defect was older than the commit or came later. Those 4 are gone. Nobody has read the other 144 again, so expect about one in six of them to be wrong.
 - Fixes that only add code are missing, so forgotten cases are rarer here than in real reviews.
 - The first version of the search missed messages that begin with a capital "Fix". It was corrected after dev-1 was read, so dev-1 does not hold the newest five fixes of each project.

@@ -73,15 +73,6 @@
  },
  {
   "kind": "control",
-  "repo": "apache/arrow-rs",
-  "commit": "511ad068ae2b7f511e16215d9d3c96fb0f334f2c",
-  "parent": "9450f1e9cc17061049309e98b0cbccca91e7dfb7",
-  "path": "parquet/benches/bloom_filter.rs",
-  "before": "ca4f900067f81e9f144f071c07c3836a676f6e0b",
-  "after": "cb2bfb6b4a2cfb5cbd43a5c96831c2df1716fa50"
- },
- {
-  "kind": "control",
   "repo": "apache/calcite",
   "commit": "c1d9f50bf6931ac2b499692e121112c4de4b5b40",
   "parent": "b056e45696b406565de3a8f183c59493da77a7bf",
@@ -289,15 +280,6 @@
  },
  {
   "kind": "control",
-  "repo": "excalidraw/excalidraw",
-  "commit": "c59fb8dcbc8a63b5db2de5e0bfe49551f35ded7d",
-  "parent": "7f56cc0cf3458e9ef6e5071b4594740cae36a0aa",
-  "path": "setupTests.ts",
-  "before": "41bc8e165c1dc2c8f37de5ed0bea39fcd255205b",
-  "after": "4a690f43cb539cc046cddd17aeda6ed86799e1e0"
- },
- {
-  "kind": "control",
   "repo": "facebook/react",
   "commit": "de8e00548f6b448bcad1a57ffa47e478422a982b",
   "parent": "ddcb58f0c42b449e77dacc01d240297434e471bc",
@@ -497,15 +479,6 @@
  {
   "kind": "control",
   "repo": "litestar-org/litestar",
-  "commit": "7af2b8f501d9ae2998d8f1ecb15cbb0f8a43d8f1",
-  "parent": "d172c731b51b35dfd35a8511e91fb83e47d2f842",
-  "path": "litestar/connection/request.py",
-  "before": "8404422c6e8c5b0fc023c0db284db76de8c05a37",
-  "after": "f4c4a0f21bf5d0040c159030b8e0cc082dcb21c0"
- },
- {
-  "kind": "control",
-  "repo": "litestar-org/litestar",
   "commit": "d6e5c785700ef1db43f4087836ca9d26a164df97",
   "parent": "cf36a348f5074d9fc79bb401d73c2ed6befd4b3b",
   "path": "litestar/plugins/core/_msgspec.py",
@@ -637,15 +610,6 @@
   "path": "packages/common/decorators/core/dependencies.decorator.ts",
   "before": "99a60008c887a1a8c1e92929a30e3ceedc95deb3",
   "after": "c08a33a283b8131986f3018f38b15122ff76635f"
- },
- {
-  "kind": "control",
-  "repo": "nestjs/nest",
-  "commit": "0996b7d2a9081922292a4d2cf788270833888237",
-  "parent": "6f04292d971f84d7dd9b8659449c5c03bc43f1c6",
-  "path": "integration/graphql-code-first/src/recipes/recipes.resolver.ts",
-  "before": "068090d50de109343aea68185907aad1609b49e8",
-  "after": "a91459c5d720571c0a28582088f64920f105d746"
  },
  {
   "kind": "control",
@@ -844,15 +808,6 @@
   "path": "crates/polars-arrow/src/array/binview/view.rs",
   "before": "ca04a1e24433ecadba2ea4475aaf25fb7eee30fa",
   "after": "e5d09bf23a37a5c5b14e3706e44aeb056a3eb2b8"
- },
- {
-  "kind": "control",
-  "repo": "postcss/postcss",
-  "commit": "b2d1a335cea818f8b27e5cfb90147648afe3e582",
-  "parent": "0700dac92283bc259977dff2743ca74a00f58267",
-  "path": "eslint.config.mjs",
-  "before": "cd623151d2d1c3cdb648d19405426ff2916f995a",
-  "after": "2c00ccce79e98a315aa63066acfd53163587c28f"
  },
  {
   "kind": "control",
@@ -1123,15 +1078,6 @@
   "path": "go/vt/vttablet/tabletmanager/vreplication/vreplicator.go",
   "before": "6139ab41d6dbbdab1c1c895f4d0b0cbc4c4450c5",
   "after": "47686336fb230ee3fb540f989a534838a0d00405"
- },
- {
-  "kind": "control",
-  "repo": "vitessio/vitess",
-  "commit": "50e632b1fcc6283c78d095ad48e7725e5130f328",
-  "parent": "fe26c0dc2168557278b914bcab2061005bf6a268",
-  "path": "go/testfiles/ports.go",
-  "before": "b6e0800d23fd2258a6e49b29345b300338b4abcf",
-  "after": "554c1ff73c733e3bedfe8c2cfda9082e225dfb79"
  },
  {
   "kind": "control",
