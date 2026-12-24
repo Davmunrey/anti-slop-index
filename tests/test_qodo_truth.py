@@ -22,6 +22,13 @@ with mock.patch.object(sys, "path", [str(FOLDER), *sys.path]):
 sys.modules.pop("convert", None)
 convert, misfit = CONVERT["convert"], CHECK["misfit"]
 
+# Freeze the published labels and commits. A changed file is a different benchmark.
+DIGESTS = {
+    "truth.json": "8dac780d70c0465da6be112b323a784bdec3da66d4da93cc3b1b1c0dc3990852",
+    "truth-bugs.json": "f49742a713b21737c64ed8d26e94e3424b76e3d9bf95def576bfd2192248cbf6",
+    "pins.json": "aad8065593f4b2eab4cab1bf5ece47f223756a3bfb9fb6e9c78e455ff8af4920",
+}
+
 
 def issue(path="a.py", start=3, end=4, rule="", code="total = price"):
     return {"title": "a title", "description": "a description", "problematic_code_snippet": code,
@@ -104,7 +111,8 @@ class Misfit(unittest.TestCase):
     def test_accepts_code_at_or_near_the_label(self):
         self.assertIsNone(misfit(self.SOURCE, issue()))
         self.assertIsNone(misfit(self.SOURCE, issue(start=6, end=6)))
-        self.assertIsNone(misfit(self.SOURCE, issue(code="+  total  =  price")))
+        for quoted in ("+  total  =  price", "3: total = price", "3| total = price"):
+            self.assertIsNone(misfit(self.SOURCE, issue(code=quoted)))
 
     def test_reports_each_reason(self):
         self.assertIn("not in the pull request", misfit(None, issue()))
@@ -143,10 +151,13 @@ class Check(unittest.TestCase):
     def test_a_failed_or_oversized_download_is_never_a_verdict(self):
         def broken(url, timeout):
             raise urllib.error.HTTPError(url, 500, "Error", None, None)
-        with self.assertRaises(urllib.error.HTTPError):
-            self.run_check(opener=broken)
-        with mock.patch.dict(CHECK["main"].__globals__, MAX_FILE=3), self.assertRaises(ValueError):
-            self.run_check()
+        with redirect_stderr(StringIO()) as shown:
+            self.assertEqual(self.run_check(opener=broken), (2, ""))
+            with mock.patch.dict(CHECK["main"].__globals__, MAX_FILE=3):
+                self.assertEqual(self.run_check(), (2, ""))
+            self.assertEqual(CHECK["main"](["missing.jsonl"], self.opener), 2)
+        self.assertIn("HTTP Error 500", shown.getvalue())
+        self.assertIn("larger than expected", shown.getvalue())
 
     def test_refuses_another_dataset(self):
         with pinned(self.TEXT) as (folder, source), redirect_stderr(StringIO()):
@@ -157,6 +168,14 @@ class Check(unittest.TestCase):
 
 
 class Published(unittest.TestCase):
+    def test_the_labels_are_frozen_and_bugs_are_a_subset(self):
+        defects = {}
+        for name, digest in DIGESTS.items():
+            raw = (FOLDER / name).read_bytes().replace(b"\r\n", b"\n")
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), digest, name)
+            defects[name] = json.loads(raw).get("defects")
+        self.assertTrue(all(d in defects["truth.json"] for d in defects["truth-bugs.json"]))
+
     def test_the_bench_scores_both_files(self):
         pins = json.loads((FOLDER / "pins.json").read_text(encoding="utf-8"))
         for name, total in (("truth.json", 508), ("truth-bugs.json", 273)):

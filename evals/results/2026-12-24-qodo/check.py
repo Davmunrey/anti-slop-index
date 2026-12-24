@@ -3,7 +3,8 @@
 """Compare every Qodo label with its pull request at the commit in pins.json.
 
 Downloads the labelled files from GitHub and reads them as data. Nothing is saved or
-run. The exit status is 1 when the labels that do not fit differ from pins.json.
+run. The exit status is 1 when the labels that do not fit differ from pins.json, and 2
+when the comparison could not finish.
 """
 import argparse
 import hashlib
@@ -74,12 +75,15 @@ def main(argv=None, opener=urllib.request.urlopen):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], allow_abbrev=False)
     parser.add_argument("dataset")
     args = parser.parse_args(argv)
-    raw = Path(args.dataset).read_bytes()
-    pins = json.loads((HERE / "pins.json").read_text(encoding="utf-8"))
-    if hashlib.sha256(raw).hexdigest() != pins["sha256"]:
-        print("check: the dataset is not the file that pins.json describes", file=sys.stderr)
+    try:
+        raw = Path(args.dataset).read_bytes()
+        pins = json.loads((HERE / "pins.json").read_text(encoding="utf-8"))
+        if hashlib.sha256(raw).hexdigest() != pins["sha256"]:
+            raise ValueError("the dataset is not the file that pins.json describes")
+        found = misfits(raw.decode("utf-8"), pins["heads"], opener)
+    except (OSError, ValueError) as error:  # A failed download is an OSError.
+        print(f"check: {error}", file=sys.stderr)
         return 2
-    found = misfits(raw.decode("utf-8"), pins["heads"], opener)
     changed = sorted(k for k in found.keys() | pins["excluded"].keys() if found.get(k) != pins["excluded"].get(k))
     for ident in changed:
         print(f"{ident}: {found.get(ident, 'fits')}, but pins.json says {pins['excluded'].get(ident, 'it fits')}")

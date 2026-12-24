@@ -30,14 +30,15 @@ The other 72 of the 580 issues are out, and [pins.json](pins.json) names the 35 
 - Five name a file that is not in the pull request.
 - One ends past the last line of its file.
 
-All 35 are rule issues. We did not move any label to where it seemed to belong. `pins.json` also records the commit of each pull request, so a later push to Qodo's copies cannot shift the lines unnoticed.
+These 35 are all rule issues. Of the 37 without a file, 36 have no `rule_name`, so `truth-bugs.json` holds 273 of 309 such issues. We did not move any label to where it seemed to belong. `pins.json` also records the commit of each pull request, so a later push to Qodo's copies cannot shift the lines unnoticed.
 
 ## Limits
 
 - `slop-code bench` matches by file and line. Qodo judges the meaning of each comment, so the two recalls are not comparable. Read each match next to the original issue and pass `--labels` before quoting a right-cause figure.
 - The bugs were injected on purpose. Our [set of introduced bugs](../2026-12-15-introduced/) comes from history.
+- A correct finding on one of the 36 bugs without a file counts as wrong in strict precision, unless a label marks it valid.
 - The dataset is public, so a model may have seen it. It is a second score, never a replacement for a frozen holdout.
-- Seven issues in `truth.json` share their exact lines with another issue, and four span more than 50 lines. Each finding can match only one issue.
+- Seven pairs of issues in `truth.json` share their exact lines, and four issues span more than 50 lines. Each finding can match only one issue.
 - A few issues were read while writing the converter. Do not tune a reviewer on this set.
 
 ## Repeat the conversion
