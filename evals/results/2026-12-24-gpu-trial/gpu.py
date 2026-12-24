@@ -36,9 +36,9 @@ QUEUE = 5 * 60  # Seconds to wait for a free GPU on top of the two limits above.
 IDLE = 20  # Seconds that an idle container stays up between two shards.
 OLLAMA = "v0.40.22"  # The release and digest that the free review uses.
 OLLAMA_SHA256 = "6145ff43ff5238ad5ff4ddec271f45ab87e6f068dd6be8c288b95417e78c4bc2"
-WEIGHTS = "/weights"
+WEIGHTS, CODE, BENCH = "/weights", "/code", "/bench"  # Folders in the container.
 RUNNER = "evals/results/2026-12-13-free-model/run.py"
-HOST = "http://127.0.0.1:11434"
+PORT = 11434
 
 app = modal.App(APP)
 base = (
@@ -74,41 +74,47 @@ if modal.is_local():
     options = {"cpu": tuple(float(n) for n in budget.CPU), "memory": tuple(n * 1024 for n in budget.MEMORY)}
     code, bench = os.environ.get("TRIAL_CODE"), os.environ.get("TRIAL_BENCH")
     if code and bench:
-        image = image.add_local_dir(Path(code) / "scorer", "/code/scorer", ignore=["**/__pycache__"])
+        image = image.add_local_dir(Path(code) / "scorer", f"{CODE}/scorer", ignore=["**/__pycache__"])
         for study in STUDIES:
-            image = image.add_local_dir(Path(code) / "evals/results" / study, f"/code/evals/results/{study}",
+            image = image.add_local_dir(Path(code) / "evals/results" / study, f"{CODE}/evals/results/{study}",
                                         ignore=["**/__pycache__"])
-        image = image.add_local_dir(bench, "/bench")
+        image = image.add_local_dir(bench, BENCH)
 
 
-def _serve(models, context):
+def _ask(path, body=None, timeout=600):
+    """Send one request to the model server on the loopback interface."""
+    from contextlib import closing
+    from http.client import HTTPConnection
+
+    data = None if body is None else json.dumps(body)
+    with closing(HTTPConnection("127.0.0.1", PORT, timeout=timeout)) as conn:
+        conn.request("GET" if data is None else "POST", path, data, {"Content-Type": "application/json"})
+        reply = conn.getresponse()
+        raw = reply.read()
+    if reply.status != 200:
+        raise RuntimeError(f"Ollama answered {reply.status}: {raw[:300].decode(errors='replace')}")
+    return json.loads(raw)
+
+
+def _serve(models, context, folder):
     """Start Ollama on the loopback interface and wait until it answers."""
     import subprocess
-    import urllib.request
 
-    env = dict(os.environ, OLLAMA_HOST="127.0.0.1:11434", OLLAMA_MODELS=models, OLLAMA_NOPRUNE="1",
+    env = dict(os.environ, OLLAMA_HOST=f"127.0.0.1:{PORT}", OLLAMA_MODELS=models, OLLAMA_NOPRUNE="1",
                OLLAMA_KEEP_ALIVE="-1", OLLAMA_CONTEXT_LENGTH=str(context))
-    with open("/tmp/serve.log", "ab") as log:
+    path = folder / "serve.log"
+    with path.open("ab") as log:
         server = subprocess.Popen(["/opt/ollama/bin/ollama", "serve"], env=env, stdout=log, stderr=log)
     for _ in range(120):
         if server.poll() is not None:
             break
         try:
-            with urllib.request.urlopen(HOST + "/api/version", timeout=5):
-                return server
+            _ask("/api/version", timeout=5)
+            return server
         except OSError:
             time.sleep(0.5)
     server.kill()
-    raise RuntimeError("Ollama did not start: " + Path("/tmp/serve.log").read_text(errors="replace")[-1500:])
-
-
-def _ask(path, body=None, timeout=600):
-    import urllib.request
-
-    data = None if body is None else json.dumps(body).encode()
-    request = urllib.request.Request(HOST + path, data, {"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=timeout) as reply:
-        return json.loads(reply.read())
+    raise RuntimeError("Ollama did not start: " + path.read_text(errors="replace")[-1500:])
 
 
 _state = {}  # One entry per container, so the second shard finds the model loaded.
@@ -119,12 +125,16 @@ _state = {}  # One entry per container, so the second shard finds the model load
               single_use_containers=os.environ.get("TRIAL_ACTION") == "smoke", **options)
 def review(model, chosen, shard, context, extra):
     """Review one shard with the unchanged benchmark runner and return its results and the times."""
-    import subprocess
+    import io
+    import runpy
+    import tempfile
+    from contextlib import redirect_stderr
 
     began = time.time()
     times = {"cold": not _state, "began": began}
     if not _state:
-        _state["server"] = _serve(WEIGHTS, context)
+        folder = Path(tempfile.mkdtemp())
+        server = _serve(WEIGHTS, context, folder)
         times["server"] = round(time.time() - began, 2)
         load = time.time()
         _ask("/api/generate", {"model": model, "keep_alive": -1})  # An empty prompt loads the weights and nothing else.
@@ -133,21 +143,16 @@ def review(model, chosen, shard, context, extra):
         if loaded["size_vram"] < loaded["size"]:
             raise RuntimeError("Part of the model is on the CPU. Use a GPU with more memory.")
         entry, = [m for m in _ask("/api/tags")["models"] if m["name"] == model]
-        _state["digest"] = entry["digest"]
-        _state["gpu_bytes"] = loaded["size_vram"]
-        smi = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
-                             check=False, capture_output=True, text=True)
-        _state["gpu"] = smi.stdout.strip()
+        _state.update(server=server, folder=folder, digest=entry["digest"], gpu_bytes=loaded["size_vram"])
     ready = time.time()
-    done = subprocess.run([sys.executable, "-I", "/code/" + RUNNER, "--set", chosen, "model", "/bench",
-                           "/tmp/result.json", "--model", model, "--shard", shard, *extra],
-                          check=False, capture_output=True, text=True)
-    if done.returncode:
-        raise RuntimeError("The benchmark runner failed: " + done.stderr[-1500:])
+    out, log = _state["folder"] / "result.json", io.StringIO()
+    with redirect_stderr(log):
+        runpy.run_path(str(Path(CODE) / RUNNER))["main"]([
+            "--set", chosen, "model", BENCH, str(out), "--model", model, "--shard", shard, *extra])
     ended = time.time()
     times.update(review=round(ended - ready, 2), ended=ended)
-    return {"result": json.loads(Path("/tmp/result.json").read_text()), "log": done.stderr, "times": times,
-            "gpu": _state["gpu"], "gpu_bytes": _state["gpu_bytes"], "digest": _state["digest"]}
+    return {"result": json.loads(out.read_text()), "log": log.getvalue(), "times": times,
+            "gpu_bytes": _state["gpu_bytes"], "digest": _state["digest"]}
 
 
 def flags(think):
@@ -215,7 +220,8 @@ def trial(args, ledger):
                    "invalid": stats["invalid_answers"], "prompt_tokens": stats["prompt_tokens"],
                    "completion_tokens": stats["completion_tokens"], "dollars": round(took * price, 4)}
             summary["runs"].append(row)
-            summary.update(gpu=answer["gpu"], digest=answer["digest"], gpu_bytes=answer["gpu_bytes"], booked=round(ledger.spent - before, 2))
+            summary.update(gpu=args.gpu, digest=answer["digest"], gpu_bytes=answer["gpu_bytes"],
+                           booked=round(ledger.spent - before, 2))
             name = f"model-diff-{number}.json"
             (out / name).write_text(json.dumps(answer["result"], indent=1))
             (out / "summary.json").write_text(json.dumps(summary, indent=1))
@@ -226,7 +232,8 @@ def trial(args, ledger):
 def table(summary):
     """Describe a run in Markdown. Dollars are an upper bound: the highest CPU and memory use, waiting included."""
     rows = summary["runs"]
-    lines = [f"### `{summary['model']}` on {summary['gpu']}, {summary['set']}{', reasoning on' if summary['think'] else ''}",
+    note = ", reasoning on" if summary["think"] else ""
+    lines = [f"### `{summary['model']}` on {summary['gpu']}, {summary['set']}{note}",
              "", "| Shard | Container | Server | Load | Review | Total | Files | Failed | At most |",
              "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for row in rows:
