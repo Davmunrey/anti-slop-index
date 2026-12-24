@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Davmunrey and the Anti-Slop Index contributors
-"""Build docs/bench/index.html, the public scores of code reviewers on known defects.
+"""Build docs/bench/index.html, the public scores of our reviews on known defects.
 
 Every number is computed here from the findings and labels that evals/leaderboard.json
 names, with the same rules as `slop-code bench`. Nothing on the page is typed by hand.
@@ -160,10 +160,9 @@ def build(base_css, mark, credit=None):
     sets = rows()
     tables = "\n".join(_table(item) for item in sets)
     guide = f"{REPO_URL}/blob/HEAD/examples/pr-review/models.md#score-a-reviewer-on-known-defects"
-    submit = f"{REPO_URL}/discussions"
     return "\n".join([
         site_frame.start("Reviewer scores · Anti-Slop Index",
-                         "Recall and precision of code reviewers on known defects, with every output and label "
+                         "Recall and precision of our code reviews on known defects, with every output and label "
                          "published.", "bench", CSS, base_css=base_css, mark=mark),
         site_frame.intro("Score any", "reviewer.",
                          "Each set is a list of real bugs that a later fix proved. A finding counts when it "
@@ -175,15 +174,13 @@ def build(base_css, mark, credit=None):
         "<strong>Strict</strong> also rejects claims that point at the right place with a vague or partly "
         "wrong account. <strong>Correct findings</strong> is the share of all findings that named a known "
         "bug with the right cause, so a finding about another real problem counts against it.</p>",
-        "<h2>Add your reviewer</h2>",
+        "<h2>Score your own reviewer in private</h2>",
+        "<p>This page lists only our own reviews. You can run the same cases on your machine.</p>",
         "<ol>",
         f'<li>Export your reviewer\'s comments on these pull requests as JSON or SARIF 2.1.0, with the file '
         f'and line of each finding. The <a href="{guide}">guide</a> shows the format.</li>',
         "<li>Score them with <code>slop-code bench</code> on the truth file of the set. It prints the same "
-        "table, with 95% intervals.</li>",
-        f'<li>Share the output file, the tool and its version, and the run in a <a href="{submit}">'
-        "discussion</a>. We read every matched claim next to the known cause and add the row with its "
-        "labels.</li>",
+        "table, with 95% intervals, and uploads nothing.</li>",
         "</ol>",
         "</section>",
         site_frame.footer(),

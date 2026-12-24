@@ -94,6 +94,15 @@ class BenchPage(unittest.TestCase):
             with self._with_data(dict(data, entries=entries)), self.assertRaisesRegex(ValueError, "introduced"):
                 bench_page.introduced()
 
+    def test_page_lists_only_our_reviews_and_invites_no_other_scores(self):
+        for entry in DATA["entries"]:
+            with self.subTest(reviewer=entry["reviewer"]):
+                self.assertTrue(entry["reviewer"].startswith("Anti-Slop "))
+        page = bench_page.build(build_site.BASE_CSS, build_site.MARK)
+        self.assertIn("lists only our own reviews", page)
+        self.assertNotIn("Add your reviewer", page)
+        self.assertNotIn("/discussions", page.split('<section class="bench paper"')[1].split("</section>")[0])
+
     def test_tables_scroll_inside_their_region_and_rows_name_their_run(self):
         page = bench_page.build(build_site.BASE_CSS, build_site.MARK)
         self.assertEqual(page.count('<div class="table" role="region" tabindex="0"'), len(DATA["sets"]))
