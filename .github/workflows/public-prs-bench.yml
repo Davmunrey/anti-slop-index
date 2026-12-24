@@ -10,6 +10,11 @@ on:
         required: true
         default: qwen3:14b
         type: string
+      run:
+        description: Join the reviews of an earlier run by its number, without asking the model again
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -24,6 +29,7 @@ env:
 
 jobs:
   review:
+    if: ${{ inputs.run == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 100
     strategy:
@@ -80,6 +86,9 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,10 +99,15 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: ${{ runner.temp }}/results
+          pattern: review-*
+          run-id: ${{ inputs.run || github.run_id }}
+          github-token: ${{ github.token }}
           merge-multiple: true
       - name: Join the reviews and refuse a partial run
         run: |
           python3 -I evals/results/2026-12-24-public-prs/run.py merge "$RUNNER_TEMP/reviews.json" "$RUNNER_TEMP"/results/review-*.json
+          # The findings are ours and quote public code. The log lets a reader without artifact access label them.
+          cat "$RUNNER_TEMP/reviews.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reviews
