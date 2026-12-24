@@ -1,12 +1,12 @@
 name: Free model benchmark
 
-# Score the scanner and a free open-weight model on the 59 development fixes or on a frozen set.
+# Score the scanner and a free open-weight model on development cases or on a frozen set.
 # Public repositories run these jobs at no cost. Nothing here needs a secret or calls a paid API.
 on:
   workflow_dispatch:
     inputs:
       set:
-        description: Development fixes (dev), development commits that introduced a bug (introduced-dev), or a frozen set (score each setup once)
+        description: Tune on dev or introduced-dev. Score each setup once on holdout or introduced, which are frozen
         required: true
         default: dev
         type: choice

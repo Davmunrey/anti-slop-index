@@ -2,7 +2,7 @@
 
 Read these cases while you tune the model review. On the [frozen set of the same kind](../2026-12-15-introduced/#results) the review named the right cause for 8 of 50, and nobody who tunes it may read that set. This one exists so that there is something to read. A score on it guides the work and says nothing about new code.
 
-No model has run on these cases yet. Choose `introduced-dev` in the [runner](../2026-12-13-free-model/run.py) or the benchmark workflow to use them. The [rules for comparing prompts](../2026-12-13-free-model/#compare-prompts-on-commits-that-introduce-a-bug) were fixed first.
+No model has run on these cases yet. To run one, start the [benchmark workflow](../../../.github/workflows/free-model-bench.yml) with `set: introduced-dev`, or put `--set introduced-dev` before a command of the [runner](../2026-12-13-free-model/run.py).
 
 Each case is the commit that brought a defect in, and a later commit fixed it with a regression test. [introduced-dev.json](introduced-dev.json) has the fields of the frozen manifest. The labels point at the lines of the introduced version where the defect lives, and the cause is one sentence in our own words. The projects are public and appear in no other study here.
 

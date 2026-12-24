@@ -85,17 +85,18 @@ class Inputs(unittest.TestCase):
         self.assertEqual(len({(r["case"], r["path"]) for r in rows}), 58)
         self.assertFalse(dev & {r["repo"] for r in rows})
 
-    def test_introduced_development_cases_are_separate_from_every_other_set(self):
+    def test_introduced_development_cases_share_no_project_with_any_other_set(self):
         module = RUN["rows"].__globals__
-        repos = {}
-        for name in RUN["SETS"]:
-            with mock.patch.dict(module, {"SET": name}):
-                repos[name] = {row["repo"] for row in RUN["rows"]()}
-                if name == "introduced-dev":
-                    self.assertEqual(len(RUN["rows"]()), 42)
-                    self.assertTrue(all(RUN["introduced"](row) for row in RUN["rows"]()))
-        for name in set(RUN["SETS"]) - {"introduced-dev"}:
-            self.assertFalse(repos["introduced-dev"] & repos[name])
+        self.addCleanup(module.__setitem__, "SET", module["SET"])
+        rows = {}
+        for name in module["SETS"]:
+            module["SET"] = name
+            rows[name] = module["rows"]()
+        cases = rows.pop("introduced-dev")
+        self.assertEqual(len({(r["case"], r["path"]) for r in cases}), 42)
+        self.assertEqual({r["kind"] for r in cases}, {"introduce"})
+        others = {r["repo"].lower() for found in rows.values() for r in found}
+        self.assertFalse(others & {r["repo"].lower() for r in cases})
 
     def test_introduced_set_must_be_frozen_before_it_runs(self):
         module = RUN["rows"].__globals__
