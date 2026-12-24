@@ -60,6 +60,28 @@ Most findings on introducing commits are wrong, so a second pass tries to refute
 
 Put the ID of an earlier run in `check_run` to check its findings without reviewing again. The threshold is chosen on the development cases: the one with the highest F1 by right cause, provided it keeps at least 80% of the right causes. No check has run yet.
 
+### Guardrails without a model
+
+[guardrails.py](../../../scorer/guardrails.py) holds a finding back when one of these plain rules applies.
+
+- `one-sample`: only one of the samples reported the line.
+- `generic-check`: the suggested test starts with words such as "verify that".
+- `vague-gap`: the claim says that the code "may not handle" something and names no failing input.
+- `empty-value`: the claim is about a null or undefined value, and the hunk removed no condition.
+- `same-hunk`: another finding in the hunk has at least as many votes.
+
+The rules were written after reading the 59 development fixes, so these figures show how they fit and not how they generalize. The 42 introducing commits are their first real test.
+
+| 59 development fixes | Open today, right cause | Precision | With guardrails, right cause | Precision |
+| --- | ---: | ---: | ---: | ---: |
+| `qwen3:14b` | 38 of 59 | 60% | 37 of 59 | 71% |
+| `qwen2.5-coder:14b` | 33 of 59 | 43% | 32 of 59 | 52% |
+| `gemma3:12b` | 25 of 59 | 40% | 23 of 59 | 40% |
+
+"Open today" applies the first two rules, as the comment does. For `gemma3:12b` the new rules cost two right causes and gain nothing.
+
+`--nearby` changes what the model reads instead. It sends unchanged code of the same file with each hunk: the lines around it and other uses of the names it changes. It has no score yet.
+
 ## How to read the result
 
 A finding counts when it names the right file near a labelled line. The benchmark does not read the claim. On a synthetic sample the model reported a division by zero three lines below an off-by-one loop. The location matched with a tolerance of three, but the explanation was wrong. Report both tolerances, and read the matched claims before you quote a recall figure. A later version can compare each claim with the `cause` field of the manifest.

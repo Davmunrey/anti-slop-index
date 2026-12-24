@@ -446,6 +446,44 @@ class Files(unittest.TestCase):
         self.assertEqual(RUN["around"]("a\nb\nc\nd\n", 3, reach=1), (2, "b\nc\nd"))
         self.assertEqual(RUN["around"]("aaaa\nbbbb\ncccc", 2, reach=1, limit=5), (2, "bbbb"))
 
+    def test_guard_records_what_each_rule_holds_back(self):
+        place(self.folder, self.row)
+        base = {"case": self.row["case"], "file": self.row["path"], "line": 2, "votes": 3, "test": "last([1]) is 1.",
+                "claim": "Reads past the end."}
+        found, out = self.folder / "found.json", self.folder / "guarded.json"
+        found.write_text(json.dumps({"tool": "m", "stats": {"files": 1}, "findings": [
+            dict(base, votes=2, claim="Same place."), base, dict(base, claim="It may not handle strings.")]}))
+        with mock.patch.dict(RUN["rows"].__globals__, {"rows": lambda: [self.row]}):
+            self.assertEqual(RUN["main"](["guard", str(self.folder), str(found), str(out)]), 0)
+            data = json.loads(out.read_text())
+            self.assertEqual([f["claim"] for f in data["findings"]], ["Reads past the end."])
+            self.assertEqual(data["stats"]["held"], {"vague-gap": 1, "same-hunk": 1})
+            RUN["guard"](self.folder, found, out, ["one-sample"], False)
+        data = json.loads(out.read_text())
+        self.assertEqual((len(data["findings"]), data["tool"]), (3, "m, guardrails one-sample"))
+
+    def test_nearby_code_goes_with_each_hunk(self):
+        source = SOURCE + b"\nexport const tail = last([1])\n"
+        fixed = FIXED + b"\nexport const tail = last([1])\n"
+        entry = row(source, after=fixed)
+        place(self.folder, entry, source, fixed)
+        bodies = []
+
+        def request(url, body, key, protocol, on_usage):
+            bodies.append(json.loads(body))
+            return '{"findings": []}'
+
+        args = type("Args", (), {"provider": "ollama", "endpoint": None, "model": "m", "shard": "1/1", "prompt": "recall",
+                                 "max_tokens": 4096, "json_mode": True, "no_think": True, "mode": "diff",
+                                 "context": 0, "batch": 16, "nearby": True})
+        with redirect_stderr(io.StringIO()), mock.patch.dict(RUN["rows"].__globals__, {"rows": lambda: [entry]}):
+            RUN["model"](self.folder, self.folder / "n.json", args, request=request)
+        item = json.loads(bodies[0]["messages"][1]["content"])["items"][0]
+        self.assertIn("5: export const tail = last([1])", item["nearby"])
+        self.assertNotIn("items[items.length]", item["nearby"])
+        self.assertIn("nearby, which is unchanged code", bodies[0]["messages"][0]["content"])
+        self.assertIn("nearby code", json.loads((self.folder / "n.json").read_text())["tool"])
+
     def test_blind_sheet_and_paired_comparison(self):
         truth = [{"id": f"d{n}", "case": f"c{n}", "file": "a.js", "lines": [10]} for n in range(7)]
         (self.folder / "truth.json").write_text(json.dumps({"defects": truth}))

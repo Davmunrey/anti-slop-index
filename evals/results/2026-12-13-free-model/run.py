@@ -33,7 +33,7 @@ from pathlib import Path, PurePosixPath
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
-from scorer import advise, ai_providers, ai_transport, pr_model, review_bench
+from scorer import advise, ai_providers, ai_transport, guardrails, pr_model, review_bench
 
 STUDY = ROOT / "evals/results/2026-12-13-projects"
 # Freeze the inputs. A changed manifest is a different benchmark.
@@ -334,10 +334,25 @@ def _vote(samples, minimum):
     return [dict(finding, votes=counts[key]) for key, finding in first.items() if counts[key] >= minimum]
 
 
+NEARBY = (" Some items have nearby, which is unchanged code of the same file with line numbers: the lines around the "
+          "hunk and other uses of names it changes. Use it to see what calls the changed code and what that code "
+          "expects. Never report a defect in nearby, and never quote it as evidence.")
+
+
+def with_context(folder, row, items):
+    """Add unchanged code of the same file to each hunk, chosen without a model."""
+    text = read(folder, row, defect_side(row)).decode("utf-8", errors="replace")
+    limit = guardrails.CONTEXT_BYTES * 2 // max(2, len(items))  # Many hunks share the room.
+    return [dict(item, nearby=guardrails.context(text, item["patch"], limit)) for item in items]
+
+
 def model(folder, out, args, request=ai_transport.request):
     route = ai_providers.resolve(args.provider, args.model, args.endpoint)
     prompt = getattr(args, "prompt", "precise")
     system = PROMPTS[prompt] + " Write the values in English. Keep the JSON field names unchanged."
+    nearby = getattr(args, "nearby", False) and args.mode == "diff"
+    if nearby:
+        system += NEARBY
     samples = getattr(args, "samples", 1)
     vote = getattr(args, "vote", 1)
     temperature = getattr(args, "temperature", None)
@@ -350,7 +365,8 @@ def model(folder, out, args, request=ai_transport.request):
     for row in selected:
         for first, items in requests(folder, row, args.mode, getattr(args, "context", CONTEXT),
                                      getattr(args, "batch", BATCH)):
-            data = ai_providers.payload(route, args.model, system, advise._json({"items": items}), args.max_tokens)
+            sent = with_context(folder, row, items) if nearby else items
+            data = ai_providers.payload(route, args.model, system, advise._json({"items": sent}), args.max_tokens)
             if args.json_mode:
                 data["response_format"] = {"type": "json_object"}
             if args.no_think:
@@ -412,6 +428,8 @@ def model(folder, out, args, request=ai_transport.request):
         setup.append(f"{args.max_tokens} tokens")
     if getattr(args, "changed_only", False):
         setup.append("changed lines only")
+    if nearby:
+        setup.append("nearby code")
     tool = f"{args.model} via {args.provider} on {where}" + ("" if setup == ["precise"] else f" ({', '.join(setup)})")
     Path(out).write_text(json.dumps({"tool": tool, "findings": findings,
                                      "stats": stats}, indent=1))
@@ -539,6 +557,33 @@ def verify(folder, findings_path, out, args, request=ai_transport.request):
     Path(out).write_text(json.dumps(data, indent=1))
 
 
+def guard(folder, findings_path, out, rules=None, hunk_limit=True):
+    """Hold back the findings that a guardrail stops, and record how many each one stopped.
+
+    A finding can hit several rules, so the counts can add up to more than the findings held back.
+    """
+    data = json.loads(Path(findings_path).read_text())
+    entries = {(row["case"], row["path"]): row for row in rows()}
+    kept, held, places = [], {}, {}
+    for finding in data["findings"]:
+        entry = entries[finding["case"], finding["file"]]
+        parts = hunks(change(folder, entry, 3))
+        index = next(n for n, h in enumerate(parts) if finding["line"] in advise._new_side({"patch": h})[0])
+        why = [r for r in guardrails.reasons(finding, parts[index]) if rules is None or r in rules]
+        for reason in why:
+            held[reason] = held.get(reason, 0) + 1
+        if not why:
+            places[id(finding)] = (finding["case"], finding["file"], index)
+            kept.append(finding)
+    if hunk_limit:
+        single = guardrails.one_per_hunk(kept, lambda f: places[id(f)])
+        held["same-hunk"] = len(kept) - len(single)
+        kept = single
+    data.update(tool=data["tool"] + ", guardrails" + (f" {'+'.join(rules)}" if rules else ""), findings=kept,
+                stats=dict(data.get("stats", {}), held=held))
+    Path(out).write_text(json.dumps(data, indent=1))
+
+
 def _near(defects, findings, tolerance):
     """Yield each finding within the tolerance of a labelled line, with that defect."""
     for finding in findings:
@@ -651,6 +696,8 @@ def main(argv=None):
                          help="Hunks per request. 16 groups hunks as the free model review does, at any context.")
     command.add_argument("--changed-only", action="store_true",
                          help="Keep findings on lines the pull request changes, as the free model review does.")
+    command.add_argument("--nearby", action="store_true",
+                         help="Send unchanged code of the same file with each hunk of a pull request.")
     command = commands.add_parser("judge", help="Label location matches whose claim names another cause.")
     command.add_argument("folder")
     command.add_argument("findings")
@@ -668,6 +715,12 @@ def main(argv=None):
     command.add_argument("--model", required=True)
     command.add_argument("--samples", type=int, default=3, choices=range(1, 6), metavar="1-5")
     command.add_argument("--temperature", type=float, default=0.7)
+    command = commands.add_parser("guard", help="Hold back the findings of a run that a guardrail stops.")
+    command.add_argument("folder")
+    command.add_argument("findings")
+    command.add_argument("out")
+    command.add_argument("--rules", nargs="+", help="Apply only these rules, to score each one alone.")
+    command.add_argument("--any-per-hunk", action="store_true", help="Do not limit a hunk to one finding.")
     command = commands.add_parser("sheet", help="Pool the claims near a defect from several runs for blind labels.")
     command.add_argument("folder")
     command.add_argument("out")
@@ -706,6 +759,8 @@ def main(argv=None):
             return 1
     elif args.command == "verify":
         verify(args.folder, args.findings, args.out, args)
+    elif args.command == "guard":
+        guard(args.folder, args.findings, args.out, args.rules, not args.any_per_hunk)
     elif args.command == "sheet":
         print(f"{sheet(args.folder, args.out, args.paths)} claims to label.")
     elif args.command == "compare":
