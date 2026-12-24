@@ -61,6 +61,14 @@ class Budget(unittest.TestCase):
         seconds = sum(int(n) * 60 for n in re.findall(r"^(?:STARTUP|THINK_CALL|QUEUE) = (\d+) \* 60", source, re.MULTILINE))
         self.assertLess(seconds * max(BUDGET["rate"](gpu) for gpu in BUDGET["GPUS"]), BUDGET["LIMIT"] / 4)
 
+    def test_a_sample_takes_every_case_once_and_the_languages_in_turn(self):
+        groups = {"py": list(range(1, 19)), "go": [19, 20, 21], "rs": [22, 23, 24, 25]}
+        order = BUDGET["draw"](groups)
+        self.assertEqual(sorted(order), list(range(1, 26)))
+        for start in (0, 3, 6):  # The first nine cases hold three of each.
+            self.assertEqual({name for name in groups for case in order[start:start + 3] if case in groups[name]}, set(groups))
+        self.assertEqual(order, BUDGET["draw"](dict(reversed(groups.items()))))
+
     def test_a_model_must_be_listed_and_fit_the_gpu(self):
         BUDGET["pick"]("qwen3:14b", "A10")
         for model, gpu in (("qwen4:35b-a3b", "A10"), ("other:1b", "A10"), ("qwen3:14b", "H200")):

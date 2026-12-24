@@ -5,6 +5,7 @@
 Before each call the ledger books the most that the call can cost. When the call ends, it replaces that amount with
 the time the call took. A run that dies halfway leaves the whole amount booked, so the ledger can only overstate.
 """
+import random
 from datetime import datetime, timezone
 
 # Modal drops a stored entry after seven days without use, and an empty ledger would allow the money again.
@@ -32,6 +33,19 @@ MODELS = {
     "qwen4:35b-a3b": 48,  # 37 GB, a mixture of experts with 3B active parameters.
     "qwen3-coder-next:q4_K_M": 80,  # 52 GB, a mixture of experts with 3B active parameters.
 }
+
+
+def draw(groups, seed=20261224):
+    """Order the members of each group at random and take one from each group in turn.
+
+    A run that stops when the money ends has then read about as many cases of each language, picked by chance.
+    """
+    chance = random.Random(seed)
+    left = [chance.sample(sorted(groups[name]), len(groups[name])) for name in sorted(groups)]
+    order = []
+    while any(left):
+        order += [members.pop() for members in left if members]
+    return order
 
 
 class OverBudget(Exception):

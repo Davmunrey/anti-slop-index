@@ -4,6 +4,7 @@
 
     python3 gpu.py smoke --model qwen3:14b --gpu A10 --bench BENCH --code CODE --out OUT
     python3 gpu.py full  --model qwen3.8:27b --gpu L40S --bench BENCH --code CODE --out OUT
+    python3 gpu.py sample --model qwen3.8:27b --gpu L40S --think --samples 1 --set introduced-more-1 ...
     python3 gpu.py report
 
 The model server listens on the loopback interface inside the container, and the benchmark runner works next to it.
@@ -35,6 +36,9 @@ STARTUP = 10 * 60  # Seconds. A container that is not ready by then is stopped.
 CALL = 25 * 60  # Seconds for one shard.
 THINK_CALL = 55 * 60  # The same with reasoning on, which writes several times more text.
 BUILD = 45 * 60  # Seconds to build the image, which holds the server and the weights of one model.
+CASE_CALL = 8 * 60  # Seconds for one case in a sample, which books less so that more of the money is used.
+CASE_STARTUP = 3 * 60
+CASE_QUEUE = 2 * 60
 QUEUE = 5 * 60  # Seconds to wait for a free GPU on top of the two limits above. Waiting is not billed, but it is booked.
 IDLE = 20  # Seconds that an idle container stays up between two shards.
 OLLAMA = "v0.40.22"  # The release and digest that the free review uses.
@@ -45,6 +49,8 @@ PORT = 11434
 
 THINK = os.environ.get("TRIAL_THINK") == "true"
 LIMIT = THINK_CALL if THINK else CALL
+if os.environ.get("TRIAL_ACTION") == "sample":
+    LIMIT, STARTUP, QUEUE = CASE_CALL, CASE_STARTUP, CASE_QUEUE
 
 app = modal.App(APP)
 base = (
@@ -176,7 +182,7 @@ def flags(think, samples=3):
     return shared + (["--max-tokens", "12288"] if think else ["--max-tokens", "4096", "--no-think"])
 
 
-def metered(ledger, function, arguments, seconds, price):
+def metered(ledger, function, arguments, seconds, price, idle=IDLE):
     """Call a function with its cost booked first, and stop its container when the time is up."""
     booked = seconds * price
     ledger.book(booked)
@@ -192,8 +198,27 @@ def metered(ledger, function, arguments, seconds, price):
     # stays booked, because nobody saw the container stop.
     took = time.time() - began
     # The container may stay up for the idle time after the last shard.
-    ledger.settle(booked, (took + IDLE) * price)
+    ledger.settle(booked, (took + idle) * price)
     return answer, began, took
+
+
+def cases(args):
+    """Return every shard of one case, in a random order that takes the languages in turn."""
+    import importlib.util
+
+    import budget
+
+    spec = importlib.util.spec_from_file_location("runner", Path(args.code) / RUNNER)
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    runner.SET = args.set
+    rows, count, groups = runner.rows(), SETS[args.set], {}
+    if len(rows) != count:
+        raise SystemExit(f"{args.set} has {len(rows)} cases, not {count}.")
+    for number in range(1, count + 1):
+        row, = runner.shard(rows, args.bench, number, count)
+        groups.setdefault({"tsx": "ts", "jsx": "js"}.get(end := row["path"].rsplit(".", 1)[-1], end), []).append(number)
+    return [f"{number}/{count}" for number in budget.draw(groups)]
 
 
 def _late(*_):
@@ -209,6 +234,8 @@ def trial(args, ledger):
     count = SHARDS if args.action == "full" else SETS[args.set]
     # A smoke run reviews the same single case in new containers, to see how much a cold start varies.
     shards = [f"{n}/{count}" for n in range(1, SHARDS + 1)] if args.action == "full" else [f"1/{count}"] * args.starts
+    if args.action == "sample":
+        shards = cases(args)
     price = budget.rate(args.gpu)
     before = ledger.spent
     building = BUILD * budget.rate()
@@ -222,9 +249,19 @@ def trial(args, ledger):
         summary["build"] = round(time.time() - began)
         ledger.settle(building, summary["build"] * budget.rate())
         for number, shard in enumerate(shards, 1):
-            answer, sent, took = metered(ledger, review, (args.model, args.set, shard, context, flags(args.think, args.samples)),
-                                         STARTUP + LIMIT + QUEUE, price)
+            call = (args.model, args.set, shard, context, flags(args.think, args.samples))
+            try:
+                # In a sample the next case follows at once, so the container is idle for a moment and not for IDLE.
+                answer, sent, took = metered(ledger, review, call, STARTUP + LIMIT + QUEUE, price,
+                                             2 if args.action == "sample" else IDLE)
+            except budget.OverBudget as stop:
+                if args.action != "sample" or not summary["runs"]:
+                    raise
+                print(f"The sample ends after {number - 1} of {len(shards)} cases. {stop}", flush=True)
+                break
             times, stats = answer["times"], answer["result"]["stats"]
+            if args.action == "sample" and times["cold"]:
+                ledger.settle(0, IDLE * price)  # Each container is idle once, after its last case.
             row = {"shard": shard, "cold": times["cold"], "wall": round(took, 1),
                    # The two clocks can differ by a fraction of a second.
                    "container": round(max(0.0, times["began"] - sent), 1), "server": times.get("server"),
@@ -279,7 +316,7 @@ def main(argv=None):
     import budget
 
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("action", choices=["smoke", "full", "report"])
+    parser.add_argument("action", choices=["smoke", "full", "sample", "report"])
     parser.add_argument("--model", default="qwen3:14b")
     parser.add_argument("--gpu", default="A10")
     parser.add_argument("--set", choices=list(SETS), default="introduced-dev")
@@ -298,7 +335,7 @@ def main(argv=None):
     if chosen != (args.model, args.gpu, args.action, args.think):
         parser.error("TRIAL_MODEL, TRIAL_GPU, TRIAL_ACTION and TRIAL_THINK must match the arguments.")
     if not (args.bench and args.code and args.out):
-        parser.error("smoke and full need --bench, --code and --out.")
+        parser.error("smoke, full and sample need --bench, --code and --out.")
     summary = trial(args, ledger)
     print(table(summary))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
