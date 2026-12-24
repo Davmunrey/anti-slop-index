@@ -108,7 +108,7 @@ def scan(get, number, provider, model, request=None, samples=1, prompt="precise"
             began = clock()
             try:
                 answer = send(route.url, advise._json(data).encode(), "", route.protocol)
-                found, dropped = advise._findings(answer, group, "")
+                found, dropped = advise._findings(answer, group, "", salvage=True)
             except ValueError as error:
                 errors.append(str(error))
                 if clock() - began >= slow:

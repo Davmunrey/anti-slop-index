@@ -263,7 +263,7 @@ jobs:
           if [ -n "$TEMPERATURE" ]; then extra+=(--temperature "$TEMPERATURE"); fi
           # Match scorer/pr_model.py: GitHub patches carry 3 lines of context. With --batch 16 the runner keeps
           # at most 16 hunks and 32 KiB and sends them in requests of up to 12 KiB, as the review does.
-          if [ "$PRODUCT" = true ]; then extra+=(--context 3 --batch 16 --max-tokens 4096 --changed-only); fi
+          if [ "$PRODUCT" = true ]; then extra+=(--context 3 --batch 16 --max-tokens 4096 --changed-only --salvage); fi
           python3 -I evals/results/2026-12-13-free-model/run.py --set "$SET" model "$RUNNER_TEMP/bench" \
             "$RUNNER_TEMP/model-$MODE-$SHARD.json" --model "$MODEL" --shard "$SHARD/8" --mode "$MODE" \
             --prompt "$PROMPT" --samples "$SAMPLES" --vote "$VOTE" --json-mode --no-think ${extra[@]+"${extra[@]}"}

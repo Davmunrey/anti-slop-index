@@ -54,6 +54,7 @@ _INVALID_FINDINGS = "Expected a JSON findings list with id, line, severity, clai
 _HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 _SPAN = 6
 _MIN_QUOTE = 4
+_MIN_LINE = 12
 _MAX_ITEMS = 16
 _LANGUAGES = {"en": "English", "es": "Spanish", "fr": "French", "pt": "Portuguese", "de": "German",
               "it": "Italian", "ja": "Japanese", "zh": "Chinese", "ko": "Korean", "hi": "Hindi"}
@@ -175,19 +176,52 @@ def _text(value, limit, key, code=False):
 _FIELDS = {"id", "line", "severity", "claim", "evidence", "test"}
 
 
-def _well_formed(row, key):
+def _well_formed(row, key, quote=300):
     return (isinstance(row, dict) and set(row) == _FIELDS
             and type(row["id"]) is int and row["id"] >= 1
             and type(row["line"]) is int and row["line"] >= 1 and row["severity"] in ("bug", "risk")
             and _text(row["claim"], 600, key) and _text(row["test"], 600, key)
-            and _text(row["evidence"], 300, key, code=True))
+            and _text(row["evidence"], quote, key, code=True))
+
+
+def _place(items, number, row, salvage):
+    """Return the item number, the lines and the quote that ground a finding, or None.
+
+    With salvage, a quote may carry diff markers, escaped line breaks or lines that are not in the change. One whole
+    line of it that occurs in the new version is then enough, and it replaces the quote. If the named item holds none
+    of them, the quote may belong to one other item, but not to several.
+    """
+    def find(at, quotes):
+        lines = _new_side(items[at - 1])[0]
+        for quote in quotes:
+            place = _locate(lines, quote, row["line"])
+            if place:
+                return at, place, quote
+        return None
+
+    found = find(number, [row["evidence"]])
+    if found or not salvage:
+        return found
+    parts = row["evidence"].replace("\\n", "\n").replace("\\t", "\t").split("\n")
+    marked = any(part.startswith("+") for part in parts)
+    if marked:
+        parts = [part[1:] if part.startswith("+") else part for part in parts if not part.startswith("-")]
+    # A short line such as a brace or a bare return occurs in too many places to ground a claim.
+    single = sorted((part for part in parts if len("".join(part.split())) >= _MIN_LINE), key=len, reverse=True)
+    quotes = ["\n".join(parts)] + [part.strip() for part in single]
+    found = find(number, quotes)
+    if found:
+        return found
+    others = [hit for hit in (find(at, quotes) for at in range(1, len(items) + 1) if at != number) if hit]
+    return others[0] if len(others) == 1 else None
 
 
 def _findings(text, items, key, case=None, salvage=False):
     """Keep well-formed findings whose evidence occurs in the selection. Reject malformed answers.
 
     With salvage, one malformed finding is dropped alone and the rest of its answer is still read, since a small
-    model often breaks one field. An answer that repeats something like a credential is rejected whole either way.
+    model often breaks one field, and _place repairs a quote that is too long or badly copied. An answer that repeats
+    something like a credential is rejected whole either way.
 
     A finding that names an unknown item or goes past a limit is dropped on its own. With one item,
     any item number means that item, since small models often count findings in the id field.
@@ -203,7 +237,9 @@ def _findings(text, items, key, case=None, salvage=False):
         rows = data["findings"]
         if len(rows) > 100:
             raise ValueError
-        malformed = [row for row in rows if not _well_formed(row, key)]
+        # The quote is matched against the change, so its length only matters when it is shown.
+        quote = 4000 if salvage else 300
+        malformed = [row for row in rows if not _well_formed(row, key, quote)]
         if malformed and (not salvage or ai_inputs.sensitive(text) or key and key in text):
             raise ValueError
     except (ValueError, RecursionError):
@@ -217,23 +253,27 @@ def _findings(text, items, key, case=None, salvage=False):
     # The text of a malformed finding was not checked, so say only that there was one.
     rejected += [{"file": None, "model_line": None, "severity": None, "claim": "", "reason": "malformed finding"}
                  for _ in malformed]
-    for row in (row for row in rows if _well_formed(row, key)):
+    for row in (row for row in rows if _well_formed(row, key, quote)):
         number = 1 if len(items) == 1 else row["id"]
         if number > len(items):
             drop(row, None, "unknown item")
             continue
+        found = _place(items, number, row, salvage)
+        number = found[0] if found else number
         item = items[number - 1]
         per_item[number] = per_item.get(number, 0) + 1
         if per_item[number] > 3 or len(kept) >= 12:
             drop(row, item["file"], "over the limit of 3 for an item or 12 in total")
             continue
-        lines, added = _new_side(item)
-        place = _locate(lines, row["evidence"], row["line"])
-        if place is None:
+        if found is None:
             drop(row, item["file"], "evidence not found in the new version")
             continue
+        place, evidence = found[1:]
+        added = _new_side(item)[1]
+        if len(evidence) > 300:
+            evidence = _new_side(item)[0][place[0]].strip()[:300]
         finding = {"file": item["file"], "line": place[0], "end_line": place[1], "model_line": row["line"],
-                   "severity": row["severity"], "claim": row["claim"], "evidence": row["evidence"],
+                   "severity": row["severity"], "claim": row["claim"], "evidence": evidence,
                    "test": row["test"]}
         if "patch" in item:
             finding["changed"] = any(n in added for n in range(place[0], place[1] + 1))

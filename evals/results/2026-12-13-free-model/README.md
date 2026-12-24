@@ -68,6 +68,21 @@ No prompt passes the rule. `consequence` finds three defects that `recall` misse
 
 The model finds the place and misses the reason. Filters can't repair that, and here they remove right causes. With the first two guardrails, as the comment applies them, `recall` keeps 1 of its 4. With all of them it keeps none, and `consequence` keeps 2 of 5.
 
+#### Findings lost to a badly copied quote
+
+[Run 51597054861](https://github.com/Davmunrey/anti-slop-index/actions/runs/51597054861) repeated `recall` on 61 of the 71 cases of `introduced-more-1` and recorded each answer. The parser threw away a third of the findings. In 21 of 189 answers one quote was longer than 300 characters, which discarded the whole answer. It rejected another 108 findings, and most of them carried a `+` from the diff, a written-out `\\n`, an extra line or the number of the wrong hunk in their quote.
+
+`--salvage` repairs those quotes. One whole line of the quote must still occur in the new version, or the finding is dropped. Both rows below read the same answers, and one reader labelled the pooled claims.
+
+| 61 cases, same answers | Near the defect | Right cause | Strict | Findings | Precision |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before | 35 of 61 | 7 of 61 | 4 of 61 | 171 | 4.1% |
+| With `--salvage` | 41 of 61 | 10 of 61 | 6 of 61 | 247 | 4.0% |
+| Before, two votes | - | 4 of 61 | 2 of 61 | 72 | 5.6% |
+| With `--salvage`, two votes | - | 7 of 61 | 4 of 61 | 103 | 6.8% |
+
+It gains three right causes and loses none (p = 0.25, so not proven on its own). The review now reads answers this way, because the change adds no request and keeps precision level. Case descriptions of this set were read for the labels, so it is a tuning set from now on.
+
 ### Check each finding before showing it
 
 Most findings on introducing commits are wrong, so a second pass tries to refute each one. `verify` sends the model the patch, the new code up to 60 lines either side, and the claim. The model must trace the named input through the new and the old code before it answers. The check also writes the cause it found, because the review often marks the right line for the wrong reason. `merge --upheld 2 --causes` scores that cause in place of the first claim. Each finding records how many of the checks upheld it, and `merge --upheld 2` keeps those with two or more. Nothing is dropped before that, so the pass is scored on the same findings with and without it.
