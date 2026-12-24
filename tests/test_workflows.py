@@ -33,6 +33,15 @@ class Workflows(unittest.TestCase):
                             values = re.findall(r"^ +persist-credentials: *(.+)$", step, re.M)
                             self.assertEqual(values, ["false"])
 
+    def test_one_line_values_hold_no_mapping(self):
+        # An unquoted colon and space, as in "--only-binary=:all: ruff", makes GitHub reject the whole file.
+        for path in WORKFLOWS.glob("*.y*ml"):
+            source = re.sub(r"^( *)(?:- )?[\w-]+: *[|>][+-]?\n(?:\1 +.*\n|\n)+", "", path.read_text(encoding="utf-8"),
+                            flags=re.M)
+            for number, value in enumerate(re.findall(r"^ *(?:- )?[\w-]+: +([^'\"\[{#|>\s].*)$", source, re.M)):
+                with self.subTest(path=path.name, value=number):
+                    self.assertNotRegex(value.split(" #")[0], r":\s")
+
     def test_only_dispatched_ci_can_publish_statuses(self):
         ci = workflow("ci")
         self.assertIn("\npermissions:\n  contents: read\n\njobs:", ci)

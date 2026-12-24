@@ -97,7 +97,8 @@ jobs:
           name: bench-inputs
           path: ${{ runner.temp }}/bench
       - name: Install the Modal client from pinned digests
-        run: python3 -m pip install --quiet --only-binary=:all: --require-hashes -r "$STUDY/requirements.txt"
+        run: |
+          python3 -m pip install --quiet --only-binary=:all: --require-hashes -r "$STUDY/requirements.txt"
       - name: Run the trial within its budget
         env:
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
