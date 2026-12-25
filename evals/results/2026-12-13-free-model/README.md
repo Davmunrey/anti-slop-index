@@ -135,6 +135,17 @@ Each run also records what the model wrote. `model --replay RUN` with the settin
 
 Each finds four defects that the other misses, so the right-cause count does not move (p = 1.0). The questions make the explanations better, five strict against one (p = 0.22), and more stable between samples. Six of the 129 requests with questions passed the 15-minute limit, which the benchmark has now doubled. One reader labelled both runs in one sheet without their origin.
 
+We then ran the questions on `introduced-more-1`, whose causes played no part in writing them. Two cases were withdrawn during the run because the defect may predate the commit, so 69 remain. Both rows used free runners, and no request failed.
+
+| 69 cases of `introduced-more-1`, `qwen3:14b` | Near the defect | Right cause | Strict | Findings | Precision |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `recall` with `--salvage` | 44 | 12 | 6 | 281 | 4.3% |
+| [with `--questions`](https://github.com/Davmunrey/anti-slop-index/actions/runs/51665522295) | 42 | 14 | 6 | 249 | 5.6% |
+| `recall` with `--salvage`, two votes | 30 | 7 | 4 | 114 | 6.1% |
+| with `--questions`, two votes | 32 | 10 | 4 | 134 | 7.5% |
+
+The questions gain eight right causes and lose six (p = 0.79). The strict gain seen on the 42 cases did not repeat: six against six. By the rule above the questions do not pass, so the review does not use them. One reader, who also built the variants, labelled the pooled claims in a sheet that did not show their origin. The [labels and findings](introduced-more-1/) are in this folder.
+
 ## How to read the result
 
 A finding counts when it names the right file near a labelled line. The benchmark does not read the claim. On a synthetic sample the model reported a division by zero three lines below an off-by-one loop. The location matched with a tolerance of three, but the explanation was wrong. Report both tolerances, and read the matched claims before you quote a recall figure. A later version can compare each claim with the `cause` field of the manifest.
