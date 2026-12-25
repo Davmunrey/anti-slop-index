@@ -1,0 +1,411 @@
+{
+ "defects": [
+  {
+   "id": "psf/black@0f376e0c35bc:src/black/comments.py",
+   "case": "psf/black@0f376e0c35bc",
+   "file": "src/black/comments.py",
+   "lines": [
+    408,
+    419
+   ],
+   "language": "python"
+  },
+  {
+   "id": "psf/black@d2291c387042:src/black/__init__.py",
+   "case": "psf/black@d2291c387042",
+   "file": "src/black/__init__.py",
+   "lines": [
+    1271,
+    1273
+   ],
+   "language": "python"
+  },
+  {
+   "id": "psf/black@f7354342e461:src/black/comments.py",
+   "case": "psf/black@f7354342e461",
+   "file": "src/black/comments.py",
+   "lines": [
+    413
+   ],
+   "language": "python"
+  },
+  {
+   "id": "aio-libs/aiohttp@d4fcb60db36d:aiohttp/http_parser.py",
+   "case": "aio-libs/aiohttp@d4fcb60db36d",
+   "file": "aiohttp/http_parser.py",
+   "lines": [
+    1257,
+    1307
+   ],
+   "language": "python"
+  },
+  {
+   "id": "aio-libs/aiohttp@e8f43710c510:aiohttp/web_request.py",
+   "case": "aio-libs/aiohttp@e8f43710c510",
+   "file": "aiohttp/web_request.py",
+   "lines": [
+    327,
+    329
+   ],
+   "language": "python"
+  },
+  {
+   "id": "sqlalchemy/sqlalchemy@01194229387a:lib/sqlalchemy/orm/session.py",
+   "case": "sqlalchemy/sqlalchemy@01194229387a",
+   "file": "lib/sqlalchemy/orm/session.py",
+   "lines": [
+    1207,
+    1208,
+    1212
+   ],
+   "language": "python"
+  },
+  {
+   "id": "sqlalchemy/sqlalchemy@808fd28297f3:lib/sqlalchemy/orm/strategies.py",
+   "case": "sqlalchemy/sqlalchemy@808fd28297f3",
+   "file": "lib/sqlalchemy/orm/strategies.py",
+   "lines": [
+    3269
+   ],
+   "language": "python"
+  },
+  {
+   "id": "sveltejs/svelte@c4daa490bbbf:packages/svelte/src/compiler/phases/1-parse/state/tag.js",
+   "case": "sveltejs/svelte@c4daa490bbbf",
+   "file": "packages/svelte/src/compiler/phases/1-parse/state/tag.js",
+   "lines": [
+    787
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "sveltejs/svelte@59d3a36f825d:packages/svelte/src/compiler/phases/3-transform/client/utils.js",
+   "case": "sveltejs/svelte@59d3a36f825d",
+   "file": "packages/svelte/src/compiler/phases/3-transform/client/utils.js",
+   "lines": [
+    195
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "sveltejs/svelte@b468978e4dd1:packages/svelte/src/compiler/phases/1-parse/read/context.js",
+   "case": "sveltejs/svelte@b468978e4dd1",
+   "file": "packages/svelte/src/compiler/phases/1-parse/read/context.js",
+   "lines": [
+    127
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "prettier/prettier@592721622741:src/language-markdown/print/whitespace.js",
+   "case": "prettier/prettier@592721622741",
+   "file": "src/language-markdown/print/whitespace.js",
+   "lines": [
+    306,
+    307
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "prettier/prettier@ca09efd42c50:src/language-markdown/print/mdast.js",
+   "case": "prettier/prettier@ca09efd42c50",
+   "file": "src/language-markdown/print/mdast.js",
+   "lines": [
+    227,
+    242
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "webpack/webpack@88696e493033:lib/html/HtmlModulesPlugin.js",
+   "case": "webpack/webpack@88696e493033",
+   "file": "lib/html/HtmlModulesPlugin.js",
+   "lines": [
+    1401,
+    1420
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "webpack/webpack@cd6a20f67ef6:lib/worker/WorkerPool.js",
+   "case": "webpack/webpack@cd6a20f67ef6",
+   "file": "lib/worker/WorkerPool.js",
+   "lines": [
+    1204,
+    1209
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "vitest-dev/vitest@e8ce94cfb552:packages/snapshot/src/port/state.ts",
+   "case": "vitest-dev/vitest@e8ce94cfb552",
+   "file": "packages/snapshot/src/port/state.ts",
+   "lines": [
+    128
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vitest-dev/vitest@b639852cc146:packages/browser/src/client/orchestrator.ts",
+   "case": "vitest-dev/vitest@b639852cc146",
+   "file": "packages/browser/src/client/orchestrator.ts",
+   "lines": [
+    328
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "vitest-dev/vitest@3850323e2123:packages/vitest/src/runtime/workers/vm.ts",
+   "case": "vitest-dev/vitest@3850323e2123",
+   "file": "packages/vitest/src/runtime/workers/vm.ts",
+   "lines": [
+    92
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "typescript-eslint/typescript-eslint@b75d42be049b:packages/eslint-plugin/src/rules/no-deprecated.ts",
+   "case": "typescript-eslint/typescript-eslint@b75d42be049b",
+   "file": "packages/eslint-plugin/src/rules/no-deprecated.ts",
+   "lines": [
+    55
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "typescript-eslint/typescript-eslint@73003bfd143c:packages/eslint-plugin/src/rules/prefer-optional-chain-utils/analyzeChain.ts",
+   "case": "typescript-eslint/typescript-eslint@73003bfd143c",
+   "file": "packages/eslint-plugin/src/rules/prefer-optional-chain-utils/analyzeChain.ts",
+   "lines": [
+    90,
+    91,
+    125,
+    126
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "withastro/astro@882dd98cd9f1:packages/integrations/markdoc/src/load-config.ts",
+   "case": "withastro/astro@882dd98cd9f1",
+   "file": "packages/integrations/markdoc/src/load-config.ts",
+   "lines": [
+    67
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "withastro/astro@8a551c1272a2:packages/astro/src/core/sync/index.ts",
+   "case": "withastro/astro@8a551c1272a2",
+   "file": "packages/astro/src/core/sync/index.ts",
+   "lines": [
+    148
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "prometheus/prometheus@dce8876ba6bc:web/api/v1/search.go",
+   "case": "prometheus/prometheus@dce8876ba6bc",
+   "file": "web/api/v1/search.go",
+   "lines": [
+    432,
+    433
+   ],
+   "language": "go"
+  },
+  {
+   "id": "prometheus/prometheus@a5fa9431d8dd:promql/functions.go",
+   "case": "prometheus/prometheus@a5fa9431d8dd",
+   "file": "promql/functions.go",
+   "lines": [
+    791,
+    796
+   ],
+   "language": "go"
+  },
+  {
+   "id": "prometheus/prometheus@76dce274fa60:promql/functions.go",
+   "case": "prometheus/prometheus@76dce274fa60",
+   "file": "promql/functions.go",
+   "lines": [
+    1774,
+    1775,
+    1776
+   ],
+   "language": "go"
+  },
+  {
+   "id": "grpc/grpc-go@9ab8b62505c8:internal/transport/transport.go",
+   "case": "grpc/grpc-go@9ab8b62505c8",
+   "file": "internal/transport/transport.go",
+   "lines": [
+    85
+   ],
+   "language": "go"
+  },
+  {
+   "id": "grpc/grpc-go@aa4d281834e2:internal/xds/xdsclient/clientimpl.go",
+   "case": "grpc/grpc-go@aa4d281834e2",
+   "file": "internal/xds/xdsclient/clientimpl.go",
+   "lines": [
+    81
+   ],
+   "language": "go"
+  },
+  {
+   "id": "caddyserver/caddy@7bf1b9057b29:modules/caddyhttp/rewrite/rewrite.go",
+   "case": "caddyserver/caddy@7bf1b9057b29",
+   "file": "modules/caddyhttp/rewrite/rewrite.go",
+   "lines": [
+    491
+   ],
+   "language": "go"
+  },
+  {
+   "id": "caddyserver/caddy@825fe48e0654:modules/caddyhttp/reverseproxy/selectionpolicies.go",
+   "case": "caddyserver/caddy@825fe48e0654",
+   "file": "modules/caddyhttp/reverseproxy/selectionpolicies.go",
+   "lines": [
+    157
+   ],
+   "language": "go"
+  },
+  {
+   "id": "rust-lang/cargo@5651d3ce4e2c:src/ops/cargo_clean.rs",
+   "case": "rust-lang/cargo@5651d3ce4e2c",
+   "file": "src/ops/cargo_clean.rs",
+   "lines": [
+    744,
+    745
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "rust-lang/cargo@bc534513dd1c:src/cargo/ops/cargo_compile/mod.rs",
+   "case": "rust-lang/cargo@bc534513dd1c",
+   "file": "src/cargo/ops/cargo_compile/mod.rs",
+   "lines": [
+    665,
+    666,
+    667
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "rust-lang/cargo@86e7c16d7602:src/compiler/mod.rs",
+   "case": "rust-lang/cargo@86e7c16d7602",
+   "file": "src/compiler/mod.rs",
+   "lines": [
+    1850,
+    1859
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "astral-sh/ruff@d444d52e2b9c:crates/ty_python_semantic/src/types/infer/builder.rs",
+   "case": "astral-sh/ruff@d444d52e2b9c",
+   "file": "crates/ty_python_semantic/src/types/infer/builder.rs",
+   "lines": [
+    6770,
+    6771,
+    6772
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "astral-sh/ruff@034fa1835812:crates/ty_python_semantic/src/types/set_theoretic.rs",
+   "case": "astral-sh/ruff@034fa1835812",
+   "file": "crates/ty_python_semantic/src/types/set_theoretic.rs",
+   "lines": [
+    68
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "biomejs/biome@f4580289094a:crates/biome_js_analyze/src/lint/nursery/use_nullish_coalescing.rs",
+   "case": "biomejs/biome@f4580289094a",
+   "file": "crates/biome_js_analyze/src/lint/nursery/use_nullish_coalescing.rs",
+   "lines": [
+    675
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "biomejs/biome@50093fb07ab4:crates/biome_grit_formatter/src/grit/lists/list_pattern_list.rs",
+   "case": "biomejs/biome@50093fb07ab4",
+   "file": "crates/biome_grit_formatter/src/grit/lists/list_pattern_list.rs",
+   "lines": [
+    15
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "apache/kafka@6fe1598e6b58:share-coordinator/src/main/java/org/apache/kafka/coordinator/share/ShareCoordinatorShard.java",
+   "case": "apache/kafka@6fe1598e6b58",
+   "file": "share-coordinator/src/main/java/org/apache/kafka/coordinator/share/ShareCoordinatorShard.java",
+   "lines": [
+    585,
+    586,
+    587,
+    591
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/kafka@d6133f6997e0:connect/runtime/src/main/java/org/apache/kafka/connect/runtime/WorkerTask.java",
+   "case": "apache/kafka@d6133f6997e0",
+   "file": "connect/runtime/src/main/java/org/apache/kafka/connect/runtime/WorkerTask.java",
+   "lines": [
+    468
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/kafka@c7f716977287:clients/src/main/java/org/apache/kafka/clients/consumer/internals/StreamsMembershipManager.java",
+   "case": "apache/kafka@c7f716977287",
+   "file": "clients/src/main/java/org/apache/kafka/clients/consumer/internals/StreamsMembershipManager.java",
+   "lines": [
+    736,
+    737
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/kafka@a9f65a5d7ff8:group-coordinator/src/main/java/org/apache/kafka/coordinator/group/consumer/ConsumerGroup.java",
+   "case": "apache/kafka@a9f65a5d7ff8",
+   "file": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/consumer/ConsumerGroup.java",
+   "lines": [
+    1118
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/kafka@eb88e78373e8:group-coordinator/src/main/java/org/apache/kafka/coordinator/group/GroupMetadataManager.java",
+   "case": "apache/kafka@eb88e78373e8",
+   "file": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/GroupMetadataManager.java",
+   "lines": [
+    4135
+   ],
+   "language": "java"
+  },
+  {
+   "id": "netty/netty@1590b6fd4738:transport/src/main/java/io/netty/channel/SingleThreadIoEventLoop.java",
+   "case": "netty/netty@1590b6fd4738",
+   "file": "transport/src/main/java/io/netty/channel/SingleThreadIoEventLoop.java",
+   "lines": [
+    234,
+    239
+   ],
+   "language": "java"
+  },
+  {
+   "id": "netty/netty@1026c3a48150:codec-compression/src/main/java/io/netty/handler/codec/compression/BrotliDecoder.java",
+   "case": "netty/netty@1026c3a48150",
+   "file": "codec-compression/src/main/java/io/netty/handler/codec/compression/BrotliDecoder.java",
+   "lines": [
+    68,
+    79
+   ],
+   "language": "java"
+  }
+ ]
+}
