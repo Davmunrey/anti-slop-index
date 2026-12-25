@@ -1,0 +1,714 @@
+[
+ {
+  "kind": "introduce",
+  "repo": "mrdoob/three.js",
+  "commit": "963882db975141c84533c24902e8d8469c44b409",
+  "parent": "b9ce407722a91c1a47336a25744846af3cc5c229",
+  "path": "src/math/Line3.js",
+  "before": "dfecee1ac88413f61c9f9b50876d7a3909ce8adb",
+  "after": "982623d467c2937dd759edd6051e28cc4f2ef2fe",
+  "lines": [
+   216,
+   218
+  ],
+  "cause": "When both segments are single points, the subtraction overwrites the first closest-point output, so the caller receives a difference vector where it expects a position.",
+  "test": "test/unit/src/math/Line3.tests.js",
+  "fix": "9b02bfe8671c4dd8c9327c1636edc529b6462812"
+ },
+ {
+  "kind": "introduce",
+  "repo": "preactjs/preact",
+  "commit": "5843ad02a95facb1544dd86f211628e00ebf93e2",
+  "parent": "f3430e0cff27755cff84373e18387aaafdfc7912",
+  "path": "src/diff/index.js",
+  "before": "f8d0e7d36ac4ff845859a6592edb8f7c968592f2",
+  "after": "7cffa6d7ea50d6ee246fb6616222a2ea191c5868",
+  "lines": [
+   583
+  ],
+  "cause": "The new revalidation flag also covers props whose value is undefined, so resuming hydration writes attributes that the component never set.",
+  "test": "compat/test/browser/suspense.test.jsx",
+  "fix": "627da90e849aba7fc43cb98db12aded83478981b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "openlayers/openlayers",
+  "commit": "f196b988ccbee49b7caeb67bb4030e98738f3bd4",
+  "parent": "83c3245cc7872510acb05f7c15404ea7b7c17e11",
+  "path": "src/ol/color.js",
+  "before": "e16cb60f293f9465e1b1690e5043b5f69d0cdb48",
+  "after": "073bba4ae331403dc14d670214be24cead993221",
+  "lines": [
+   38,
+   40,
+   42
+  ],
+  "cause": "The hand-written patterns only take whole numbers for the channels, so valid CSS colours with fractional channels are refused.",
+  "test": "test/node/ol/color.test.js",
+  "fix": "530a74214794b06de0bebf4531bb55542346a760"
+ },
+ {
+  "kind": "introduce",
+  "repo": "openlayers/openlayers",
+  "commit": "916f0a93c6dfa98d763119392af32e7e5be09067",
+  "parent": "140be96d1712cabf4f4e1d1dcc06d68500bfc34b",
+  "path": "src/ol/format/MVT.js",
+  "before": "500347647adec8c155a64b21abe709f3169b3005",
+  "after": "8e8b3ed651968fe49297e8935415933a6bad2444",
+  "lines": [
+   193
+  ],
+  "cause": "Assigning undefined keeps the key in the object, so the identifier still shows up among the properties of each feature.",
+  "test": "test/browser/spec/ol/format/mvt.test.js",
+  "fix": "8d69adb0137881758857c6d9b480f7992c3a0b68"
+ },
+ {
+  "kind": "introduce",
+  "repo": "openlayers/openlayers",
+  "commit": "8bdc281d7a04fe110bbaf9a6c34373b17154ef42",
+  "parent": "ad01114ef7e61c4388d646505dafd6a6418c5d41",
+  "path": "src/ol/interaction/Snap.js",
+  "before": "d37edec62928f3a8674b07488e69b968870974fb",
+  "after": "8213b293678b48e2c4fd50b0af1aab3e12e724d8",
+  "lines": [
+   311
+  ],
+  "cause": "The inner loop can meet a point, stored as a single coordinate, and hands it to a routine that needs two ends, which breaks when a collection mixes points and lines.",
+  "test": "test/browser/spec/ol/interaction/snap.test.js",
+  "fix": "b7d3800c5d582348039b63e3eb004067fafeb9b0"
+ },
+ {
+  "kind": "introduce",
+  "repo": "openlayers/openlayers",
+  "commit": "280b795782dd5a6b8d544cd437f6d4ed83e55b13",
+  "parent": "348ccbc3d584b3386d164087a3f6625d3cb174fe",
+  "path": "src/ol/reproj/DataTile.js",
+  "before": "63e528016d65b4d2ce1813d1854e7e6244a2e6ee",
+  "after": "f75ecaae0aa78b79a993557ac78b2c1d28f7a6e7",
+  "lines": [
+   377,
+   378,
+   510
+  ],
+  "cause": "The scaled width and height can be fractional and are used unrounded to size and index the pixel buffer, while only the final size is rounded, so rows drift and the tile looks garbled.",
+  "test": "test/rendering/cases/cog-modeltransformation-reproj2/expected.png",
+  "fix": "e4bdbc02494e3a9274dc59e161cfb9229b66877b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "mochajs/mocha",
+  "commit": "ebdbc487693254498de62068c59e3e43d078eff1",
+  "parent": "4122c7d13d0941be451365397fbf43e1f3103027",
+  "path": "lib/nodejs/esm-utils.js",
+  "before": "fd266655957dcf55298590a7ec2dbf1b2265dd88",
+  "after": "77541d7f5188ada9d7076b6346d34a40d9e2eb37",
+  "lines": [
+   109
+  ],
+  "cause": "Joining the two checks with \"or\" means any failure in a TypeScript file triggers the branch, so the real import failure is hidden behind an unrelated earlier one.",
+  "test": "test/node-unit/esm-utils.spec.cjs",
+  "fix": "8f525fb5df4dc9127e524edfa48b797388a59585"
+ },
+ {
+  "kind": "introduce",
+  "repo": "openlayers/openlayers",
+  "commit": "60882de1c2b2ba862ea87b96afdf76676a7753ce",
+  "parent": "a238380b2e123cdc60e51e0546188a34b420fc09",
+  "path": "src/ol/Collection.js",
+  "before": "2aa41d95771510b6600ae5ae7f37f8361b5f62df",
+  "after": "0eed15662241f52ed4d399a367b553cfdf417e0b",
+  "lines": [
+   316,
+   318,
+   319
+  ],
+  "cause": "The scan stops at the index being replaced, so a duplicate that sits after that position is no longer noticed.",
+  "test": "test/node/ol/Collection.test.js",
+  "fix": "297eea64b4ed08ed633b0b870f9e80d47c133c3d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "mochajs/mocha",
+  "commit": "0ed524af347b59200e03b972c2450d36f6818a45",
+  "parent": "1972dd76ec66e8e11532bb6aca9157c4f8892d3c",
+  "path": "lib/runner.js",
+  "before": "3ec39c77edf0f3d9be7e9a0786bc58d6ddb1b911",
+  "after": "89220b916cd624e45e06708ad429ca201d6748e2",
+  "lines": [
+   839,
+   840,
+   841,
+   842,
+   843,
+   844,
+   847,
+   848,
+   849,
+   850,
+   851
+  ],
+  "cause": "Only the direct tests of the suite are marked as failed, so tests in nested suites that the broken hook also blocks are missing from the report.",
+  "test": "test/integration/fixtures/hooks/before-each-hook-error-with-fail-affected-nested.fixture.js",
+  "fix": "a75b43b0d69fb0529945bc71aaca9a1a5dc24188"
+ },
+ {
+  "kind": "introduce",
+  "repo": "mochajs/mocha",
+  "commit": "210d658678a2ec3b6f85c59d4b300b4722671099",
+  "parent": "6f10d12c6c6dfa4df7d5221a3ce688f687aaf320",
+  "path": "lib/utils.js",
+  "before": "31b313a6e0a6c5c3ff500204721abe560e306355",
+  "after": "89b21a32d6f062fc923fcd7994fd28eaf125ef18",
+  "lines": [
+   697
+  ],
+  "cause": "Parsing stops at the first character that is not a digit, so a file name that starts with a number is taken for a numeric argument and refused.",
+  "test": "test/node-unit/cli/options.spec.js",
+  "fix": "163377915b2ae96194b721b662e9dee0b6dfd4c5"
+ },
+ {
+  "kind": "introduce",
+  "repo": "less/less.js",
+  "commit": "f086c79e2d49d10522eb981a5baf1bf70645d860",
+  "parent": "67404cd50c0582e2cec87daef6ea2629a319d166",
+  "path": "packages/less/src/less/parser/parser.js",
+  "before": "53f8a583243f7ec9cef8d938394061f9a4b30daf",
+  "after": "3fe7a37f5be984aade275f5038d4f97afc0bf553",
+  "lines": [
+   2238,
+   2240
+  ],
+  "cause": "The pattern needs a space after the channel letter and returns that space as part of the keyword, so a letter followed by a bracket or a comma is not recognised.",
+  "test": "packages/test-data/tests-unit/color-functions/modern.css",
+  "fix": "83bc8d40ac1f018945879dacc9c6ec04b9fc6a59"
+ },
+ {
+  "kind": "introduce",
+  "repo": "less/less.js",
+  "commit": "36626c885376b24c54d4eb740b540048dbbcfb47",
+  "parent": "1a5553d19c7fadffa7eaba2e244c1abda2bfe335",
+  "path": "packages/less/src/less/tree/atrule.js",
+  "before": "5cdac997d0450662c256d1c69cfa8d28e21daad5",
+  "after": "df36a5d876e1ed03fc8bfbb702c542a62bb83231",
+  "lines": [
+   138,
+   139
+  ],
+  "cause": "The keyword list is joined with commas for every at-rule, though only layer lists are written that way, so other rules come out with commas they never had.",
+  "test": "packages/test-data/tests-unit/layer/layer.css",
+  "fix": "f5b7ad83e7045aa7c56c6b3d6530c36d4ba08024"
+ },
+ {
+  "kind": "introduce",
+  "repo": "jquery/jquery-ui",
+  "commit": "af8adca5481d0ac5db0865032b6c4c7e21421be7",
+  "parent": "ebdcd0d866a5d318c5255c2d6404867878d06d47",
+  "path": "ui/widgets/tabs.js",
+  "before": "72b868e4f05a7a776e21fcfe7d4977a9d67d2356",
+  "after": "7b7907c327730aab15e056a8eeb8e767d7f3b704",
+  "lines": [
+   124,
+   129,
+   131,
+   433
+  ],
+  "cause": "The hash is always decoded before it is compared with panel ids, so panels whose id is itself written in encoded form are no longer found.",
+  "test": "tests/unit/tabs/core.js",
+  "fix": "89b0ecaaa3fc1f78e6b9f3d3b95de66f6bd22a2d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "rolldown/rolldown",
+  "commit": "36b0f0d450b95d1d260b95aa75e79c750d47cf0b",
+  "parent": "9e6c51bde77f264987f9c17cdbf6b0cb3b20c71f",
+  "path": "packages/rolldown/src/plugin/bindingify-output-hooks.ts",
+  "before": "04876818325f07aa024c1a77551a029a209bcd8c",
+  "after": "12e51225a742c7373b82911c1736b9fd49d45e74",
+  "lines": [
+   67
+  ],
+  "cause": "The lazy getter is defined on one cached object that all concurrent chunk calls share, so after an await a hook can read the code of a different chunk.",
+  "test": "packages/rolldown/tests/fixtures/plugin/render-chunk/native-magic-string-interleave/_config.ts",
+  "fix": "4f53338ce36a9fface1c2966a0e852265092fdf4"
+ },
+ {
+  "kind": "introduce",
+  "repo": "rolldown/rolldown",
+  "commit": "b0e79cba95669b0f26727ec077adfa8dc3cf7891",
+  "parent": "f19ff60d99c7d9f88bb81285a954362dfd2e19d4",
+  "path": "packages/rolldown/src/plugin/bindingify-build-hooks.ts",
+  "before": "af8b42f99b19a8b22c892581aa91ef00f03f1d65",
+  "after": "559a50006ff6c00d50f549e02f39b021225a8dd0",
+  "lines": [
+   236,
+   252
+  ],
+  "cause": "Each read of the property builds a new editor object, so edits made through one read are lost on the next, and the tree is parsed again every time.",
+  "test": "packages/rolldown/tests/fixtures/plugin/native-magic-string-instance/_config.ts",
+  "fix": "3333aa322759df87e62743113401953ef1f472d0"
+ },
+ {
+  "kind": "introduce",
+  "repo": "rolldown/rolldown",
+  "commit": "cacddc71f6119526f78fc616e932c8f35b97d741",
+  "parent": "bafe5ea2fb9443e54283998c1e28908e7207162f",
+  "path": "packages/rolldown/src/builtin-plugin/replace-plugin.ts",
+  "before": "07000f1f669ec89b08a04b4916ad8e2a2b0d207d",
+  "after": "0dee71ed2291ebedd34a9fc02a6f209d1aa95220",
+  "lines": [
+   33
+  ],
+  "cause": "Calling a method on every value throws when a replacement is null or undefined.",
+  "test": "packages/rolldown/tests/fixtures/builtin-plugin/replace/issue-5817/_config.ts",
+  "fix": "0a4518aaf8f943680f3f59947760c57dac7b859c"
+ },
+ {
+  "kind": "introduce",
+  "repo": "rolldown/rolldown",
+  "commit": "48720977fa6ff5a1a42522141a779edbef025e14",
+  "parent": "9e8c677d1a60ef8a5198f473dcf44a32f03dbf20",
+  "path": "packages/rolldown/src/utils/validator.ts",
+  "before": "2437cd91c75f8dc052fe0ff57b4ed062065cf9c4",
+  "after": "e212528580fb17ea17fac54652949125431b5e80",
+  "lines": [
+   149
+  ],
+  "cause": "The schema only accepts an object here, although the option's type also allows the string that keeps JSX untouched, so a valid configuration is reported as invalid.",
+  "test": "packages/rolldown/tests/cli/__snapshots__/cli-e2e.test.ts.snap",
+  "fix": "2106c85f629ff666866a551066c7b851080ed5c0"
+ },
+ {
+  "kind": "introduce",
+  "repo": "drizzle-team/drizzle-orm",
+  "commit": "6c9e484c3047ea461ec0b9c7b99642e5ecafbb10",
+  "parent": "efb40fee413c2728af7bb2ad154aaecad151ff04",
+  "path": "drizzle-zod/src/schema.types.internal.ts",
+  "before": "ae7b433d5c95195823e173058ac7f3575b84be85",
+  "after": "2669e5130ab08f98b9f9b45349b733c6c29c602a",
+  "lines": [
+   46,
+   47
+  ],
+  "cause": "Generated columns are dropped from the type for every kind of schema, including the one for reading rows, where those columns are present.",
+  "test": "drizzle-zod/tests/mysql.test.ts",
+  "fix": "3f4a6aafbe61dd38548b011c7a014be249412359"
+ },
+ {
+  "kind": "introduce",
+  "repo": "drizzle-team/drizzle-orm",
+  "commit": "df6d5f78c4e72fe91f1f88d7cdf15bcf5be5322c",
+  "parent": "6ab1bbea566f3e2e048c6980038696e03d8e780a",
+  "path": "drizzle-orm/src/pg-core/schema.ts",
+  "before": "9d8985020f9a16b22b3e8515248427660af53249",
+  "after": "1b3f40aafd20b9db91e6b70e29813a04f53276c0",
+  "lines": [
+   26,
+   34
+  ],
+  "cause": "Casting the method to any discards its signature, so enums made from a schema lose their value types.",
+  "test": "drizzle-orm/type-tests/pg/tables.ts",
+  "fix": "ad28dcd494d043fc39fa15a1622bb7a51deb6090"
+ },
+ {
+  "kind": "introduce",
+  "repo": "ionic-team/ionic-framework",
+  "commit": "76f6362410fc98d588373025c992dcdede5a107c",
+  "parent": "e1f98509fa7e5472240a7a09b41029bef2414028",
+  "path": "core/src/components/menu/menu.tsx",
+  "before": "45a03fad9546ab11b5a5719b0d6b1cb2c34fa32f",
+  "after": "a559ce39635e37639e2941109a371b564e8d97fb",
+  "lines": [
+   270,
+   316,
+   318,
+   796,
+   809
+  ],
+  "cause": "Looking for any enclosing split pane also matches menus placed inside its main content, which are then treated as side panes and cannot be opened.",
+  "test": "core/src/components/split-pane/test/nested-menu/split-pane.e2e.ts",
+  "fix": "3eebee37bd13f52fc7d87cb468986d16138acf40"
+ },
+ {
+  "kind": "introduce",
+  "repo": "ionic-team/ionic-framework",
+  "commit": "ee47660745428e04c78cfef0555f3c5788959a8c",
+  "parent": "72a5cdff0db942ba3ee72ba1612a3c0a2a18d3c1",
+  "path": "core/src/components/modal/modal.tsx",
+  "before": "eb56d50e73f966e703a29ad37264bcd3cfb23f56",
+  "after": "6845edcd18ddefbe63cf489aa8329c18612ed21f",
+  "lines": [
+   961
+  ],
+  "cause": "Focus inside the shadow tree is reported as coming from the host, so the check is also true when the dialog itself gets focus and that focus is moved away to the handle.",
+  "test": "core/src/utils/test/overlays/overlays.e2e.ts",
+  "fix": "b4b2603210b313fc2f2ee2c88b9112751e24b338"
+ },
+ {
+  "kind": "introduce",
+  "repo": "ionic-team/ionic-framework",
+  "commit": "1c89cf06ac959f9c9a35a66f811227c244d3198b",
+  "parent": "3129565e4ebee327adb6045478b30fa06501a8e9",
+  "path": "core/src/components/action-sheet/action-sheet.tsx",
+  "before": "dcd7c03847bd06d8f767a984d99906734ae9ddfc",
+  "after": "beda9b01ac0e19eb3ee32cb6889033522bba55e3",
+  "lines": [
+   567
+  ],
+  "cause": "The class is always written with the radio state, so for buttons that are not radios a false value overrides the class set just before.",
+  "test": "core/src/components/action-sheet/test/basic/action-sheet.spec.tsx",
+  "fix": "c18502f3efdec5440a11289235a93c62ce27ab89"
+ },
+ {
+  "kind": "introduce",
+  "repo": "mantinedev/mantine",
+  "commit": "fe51db08f6eafb12ef1ecc3fb573791e849b2db6",
+  "parent": "5990a0dde4977d3669b1ac1ec534d48316030e8a",
+  "path": "packages/@mantine/core/src/components/Popover/Popover.tsx",
+  "before": "e4df18fafc9f3c369374e81d6a872cd125feb030",
+  "after": "cc66a96298582a4d3e676c6e084a933eb188cc62",
+  "lines": [
+   362,
+   363
+  ],
+  "cause": "A duration of zero counts as missing with this operator, so the overlay still fades for a quarter of a second.",
+  "test": "packages/@mantine/core/src/components/Popover/Popover.test.tsx",
+  "fix": "036d895bbcadd487c181b9db3685ade5bb6d0555"
+ },
+ {
+  "kind": "introduce",
+  "repo": "mantinedev/mantine",
+  "commit": "8bdabaf0df23e08d0256c001fe9d1c554195ff3c",
+  "parent": "7f003a5c0284e6af9186cb6cc24019775f4df53d",
+  "path": "packages/@mantine/charts/src/BarChart/BarChart.tsx",
+  "before": "b07f9673ad8903a9209b98cafe6d4d51fe4f144f",
+  "after": "20f3c76bded2fafb5bdff7b52af360d2cadbb1fd",
+  "lines": [
+   136,
+   137,
+   138,
+   139,
+   143,
+   144,
+   145,
+   146,
+   151
+  ],
+  "cause": "The loop writes ranges back into the caller's own rows, so the next render reads ranges where it expects numbers.",
+  "test": "packages/@mantine/charts/src/BarChart/BarChart.test.tsx",
+  "fix": "92220c39a5b00f4c4c1e8a9c00ac3b3334fc4436"
+ },
+ {
+  "kind": "introduce",
+  "repo": "mantinedev/mantine",
+  "commit": "1329270a597db8e80d6bab2bce9a46878b8b9f01",
+  "parent": "50b11d5a2db5ee2603f7914c381439726e5ba8b9",
+  "path": "packages/@mantine/core/src/components/Combobox/ComboboxHiddenInput/ComboboxHiddenInput.tsx",
+  "before": "3c6bbb05340e8d9c164c3d816a24445a71a8cde8",
+  "after": "aa8fb03e4d81ca7a3d1cfb149b93f6dfc73fc602",
+  "lines": [
+   19
+  ],
+  "cause": "Testing for truth rather than for null sends an empty string when the selected value is zero or false.",
+  "test": "packages/@mantine/core/src/components/Combobox/ComboboxHiddenInput/ComboboxHiddenInput.test.tsx",
+  "fix": "93bfc1c238f0d1421f7301ef40426079e5ef9390"
+ },
+ {
+  "kind": "introduce",
+  "repo": "microsoft/fluentui",
+  "commit": "181ade619f4a6c78b767166c4dc7621daa5bb112",
+  "parent": "989dbeb880ea0d5f472d015f6e91b0889774136b",
+  "path": "packages/web-components/src/tablist/tablist.base.ts",
+  "before": "325c99496b19846d10ed38137fe5a7cdaf2869d5",
+  "after": "bb7ee0ad365e6d93626d942cd09def0325665659",
+  "lines": [
+   161,
+   174
+  ],
+  "cause": "The check for a disabled or unrelated target was removed, so focusing or clicking a disabled tab, or something that is not a tab, changes the selection.",
+  "test": "packages/web-components/src/tablist/tablist.spec.ts",
+  "fix": "9d384adf1cd1572d875693e6dfd2a3e870ddd258"
+ },
+ {
+  "kind": "introduce",
+  "repo": "microsoft/fluentui",
+  "commit": "d8701785e817887fbae75a108bec64ebf7905481",
+  "parent": "345029cc372c6c987125b8132ce5ccd68ec2560a",
+  "path": "packages/react-components/react-tag-picker/library/src/components/TagPickerControl/useTagPickerControl.tsx",
+  "before": "0e1ae1048c6fca4497bbf922eb2a3084accf3011",
+  "after": "a1feba2fa2b586b302ebffc786d92eedd1e88043",
+  "lines": [
+   149,
+   150
+  ],
+  "cause": "The pending frame is cancelled when the effect runs on mount and not in its cleanup, so the first measurement can be dropped and nothing is cancelled on unmount.",
+  "test": "packages/react-components/react-tag-picker/library/src/components/TagPickerControl/TagPickerControl.test.tsx",
+  "fix": "df06e284f1da766da7c120b8ceb727b9c64488d1"
+ },
+ {
+  "kind": "introduce",
+  "repo": "traefik/traefik",
+  "commit": "5969d1680d5cbea93fdb8e2e94ec7faf5bdc54ff",
+  "parent": "b19e4a435bd985d8068ce1f45173253726cba87d",
+  "path": "pkg/provider/kubernetes/ingress-nginx/kubernetes.go",
+  "before": "e2e7cebe2cda04826c3a8166992ac16180ef908a",
+  "after": "a59707a19d777f1d560e6af9cd6c664b47dc6659",
+  "lines": [
+   1007,
+   1008,
+   1009
+  ],
+  "cause": "The pattern demands an explicit port, so ordinary addresses without one never match and are not redirected.",
+  "test": "pkg/middlewares/redirect/redirect_regex_test.go",
+  "fix": "fc65ec88396299a7dc16eff508be88763931355a"
+ },
+ {
+  "kind": "introduce",
+  "repo": "traefik/traefik",
+  "commit": "dc6d54532d57315e111093600c5a75ec2a594526",
+  "parent": "93f7cb1082f9df5136b811b4f07166d70a838f0e",
+  "path": "pkg/provider/kubernetes/ingress-nginx/kubernetes.go",
+  "before": "f9360fbbd5984b8ed04868a588cf1ce33badc7c0",
+  "after": "294206796289aff04672fa19a23a209bd9d74b44",
+  "lines": [
+   850,
+   855,
+   856,
+   857,
+   858
+  ],
+  "cause": "The function returns early unless regular expressions are switched on, so a plain rewrite target is silently ignored.",
+  "test": "pkg/provider/kubernetes/ingress-nginx/fixtures/ingresses/ingress-with-rewrite-target-no-regex.yml",
+  "fix": "1ee0c8b4f054a3c442da4bd0572a3fc776622f23"
+ },
+ {
+  "kind": "introduce",
+  "repo": "influxdata/telegraf",
+  "commit": "f7fa048ba35304be48035e7a41c302c3fe45866a",
+  "parent": "c663ea2dfa3fc2864f206b05989383fb3f36fe25",
+  "path": "config/config.go",
+  "before": "9c35cf26626e0f6e524ae723f9b693b898c99482",
+  "after": "b66d0897f6448e8018a151d8150f4fecae4e5711",
+  "lines": [
+   596
+  ],
+  "cause": "With no aggregators configured there is no second pass, so clearing the first list of processors means that none ever runs.",
+  "test": "agent/testcases/skip-processors-before-no-aggregators/expected.out",
+  "fix": "38d2f7db40dad11504c4594e265e6f0e7b8f22b9"
+ },
+ {
+  "kind": "introduce",
+  "repo": "rclone/rclone",
+  "commit": "ed84553dc1ef2b857f8264921c90a21c1ecfda7f",
+  "parent": "c94edbb76b735cd71067b25de458032059fda701",
+  "path": "backend/pikpak/helper.go",
+  "before": "fd1561d7a82d5454946395064e55806d5ab383f1",
+  "after": "ee2815d94245523da9badde5f118e57bc82ce888",
+  "lines": [
+   25,
+   505,
+   524,
+   545,
+   557,
+   578,
+   584,
+   631,
+   633
+  ],
+  "cause": "The token source keeps the context it was built with and uses it for every later refresh, so once that context is cancelled no refresh can succeed again.",
+  "test": "backend/pikpak/pikpak_internal_test.go",
+  "fix": "bc57967ea437d71a9ac27252f5358098a133f17a"
+ },
+ {
+  "kind": "introduce",
+  "repo": "rclone/rclone",
+  "commit": "66ae050a8b53807cd3094a6b64b46ba74c7182c6",
+  "parent": "fd9049c83d9ef181170d18467b16f35fc5f11599",
+  "path": "backend/s3/s3.go",
+  "before": "07f7e6d3ccf9e0e26051ec0bd0efa74e22384a6d",
+  "after": "968b6594462cfdcf650eee4f948eef04c353fa65",
+  "lines": [
+   2994,
+   2997
+  ],
+  "cause": "The step is placed relative to a named stage that does not exist when a link is presigned, so the insertion fails and no link is produced.",
+  "test": "backend/s3/s3_link_test.go",
+  "fix": "2ff2bfee8f2d20de856bfb0a78ada335000fa0e0"
+ },
+ {
+  "kind": "introduce",
+  "repo": "rclone/rclone",
+  "commit": "d392f9fcd8e1403916a741f58278e59281241ab0",
+  "parent": "dedad9f071d81a2b6bf980d5f48d7997cae160af",
+  "path": "fs/accounting/accounting.go",
+  "before": "29681b604dc426c142c39314a57840da6944a712",
+  "after": "41eb71225d90ea995cc066d2d96e902e106498c3",
+  "lines": [
+   303
+  ],
+  "cause": "The bytes are added to the global statistics but not to the transfer itself, so the total counts them once as done and again as pending.",
+  "test": "fs/accounting/accounting_test.go",
+  "fix": "b44c24cfca20f6c360c3b26e29900213441fb9fd"
+ },
+ {
+  "kind": "introduce",
+  "repo": "rclone/rclone",
+  "commit": "a56cd52025d3b8939c349af5fd41ce5222384c7d",
+  "parent": "3ae4534ce66082f13028ff7b1c2c5d4c5ff88658",
+  "path": "vfs/dir.go",
+  "before": "47ffd8aaa5ad3426c374c50e5ef2d636ee237780",
+  "after": "70252559d51492466a5d245d43615cf651640e61",
+  "lines": [
+   409,
+   410
+  ],
+  "cause": "The parent's map of entries is changed while only the child's lock is held, so it can clash with another goroutine that is iterating over it.",
+  "test": "vfs/dir_test.go",
+  "fix": "36ce1a28fe8d0dfa6d9cd988cbd302921eeea23c"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/lucene",
+  "commit": "0d4f93a9ff93ccc396c1323f26416b57d8dc08d9",
+  "parent": "a1fcd50799f4d8f3511a204e928ab4e0c795c82a",
+  "path": "lucene/core/src/java/org/apache/lucene/search/DoubleValuesSource.java",
+  "before": "6a3e638539ee96255e78b44bb63b80d305539c27",
+  "after": "a6750cbd9864d5cee20b3d902efdfe409e20e7d2",
+  "lines": [
+   529,
+   538,
+   541,
+   542,
+   552,
+   555,
+   556
+  ],
+  "cause": "The skipper is moved even when the target is still in the current block, and the bounds only describe the first level, so a range that goes past that block gets a limit that is too tight.",
+  "test": "lucene/core/src/test/org/apache/lucene/search/TestDoubleValuesSource.java",
+  "fix": "d150ba27d1192396a8a67a765bb2f05cf79375b0"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/lucene",
+  "commit": "18c73e008188150b029ccadc34889051256bcba7",
+  "parent": "0421a8de771ed7e38f27957c78e788deb52db0ca",
+  "path": "lucene/core/src/java/org/apache/lucene/search/VectorScorer.java",
+  "before": "c9b8362ae39afe72544cc4fd71aa8d13078015cb",
+  "after": "d80d168cde35ee0359549025f7f3b62c71495097",
+  "lines": [
+   62,
+   63
+  ],
+  "cause": "Building the bulk scorer already moves the shared iterator to its first document, a side effect that callers do not expect before they ask for scores.",
+  "test": "lucene/core/src/test/org/apache/lucene/search/TestVectorScorer.java",
+  "fix": "9d09aa71eefe7409a06294c2d1631df168f1a4aa"
+ },
+ {
+  "kind": "introduce",
+  "repo": "spring-projects/spring-boot",
+  "commit": "72524bcb9eec7c38143296f4d246f48430c3e0bc",
+  "parent": "c398259cb871da425bdbdf792a276c058a253213",
+  "path": "module/spring-boot-micrometer-metrics/src/main/java/org/springframework/boot/micrometer/metrics/autoconfigure/jvm/JvmMetricsAutoConfiguration.java",
+  "before": "10e4e8b6ce136b6c99fe8abc12d884ff7dac7b12",
+  "after": "35f5a69c0232274277d9f41a01352c9391a9f56a",
+  "lines": [
+   114
+  ],
+  "cause": "The message names the memory conventions class in a check about thread conventions, so it points the reader at the wrong bean.",
+  "test": "module/spring-boot-micrometer-metrics/src/test/java/org/springframework/boot/micrometer/metrics/autoconfigure/jvm/JvmMetricsAutoConfigurationTests.java",
+  "fix": "d4c96332e833305874a64f17fde0659c9d5da914"
+ },
+ {
+  "kind": "introduce",
+  "repo": "spring-projects/spring-boot",
+  "commit": "dfd41a6b9ff6b7105e1135d04b61300fadd29aa9",
+  "parent": "0934edf5563f0af75debc0234ef64ada7ee5a1d9",
+  "path": "module/spring-boot-ldap/src/main/java/org/springframework/boot/ldap/autoconfigure/embedded/EmbeddedLdapProperties.java",
+  "before": "3e85ec2ee13ed2b2e412ae9514a7259e1b8a50c4",
+  "after": "c43c72237db9b5265aa183264d87d920ec048885",
+  "lines": [
+   158
+  ],
+  "cause": "Only null is treated as missing, so an empty bundle name turns encryption on with nothing to load.",
+  "test": "module/spring-boot-ldap/src/test/java/org/springframework/boot/ldap/autoconfigure/embedded/EmbeddedLdapAutoConfigurationTests.java",
+  "fix": "e0a9ed9777194d4f4392e615d4976be39a239122"
+ },
+ {
+  "kind": "introduce",
+  "repo": "spring-projects/spring-boot",
+  "commit": "d760b171c3538ebce79402ca3eb1e010b8c2e952",
+  "parent": "5baed706c54fdf66ac3ee8ec0bef57b2e8c30004",
+  "path": "configuration-metadata/spring-boot-configuration-metadata-changelog-generator/src/main/java/org/springframework/boot/configurationmetadata/changelog/Difference.java",
+  "before": "2f8f5e3e45ddf1a6559835a9b385fadf65803bfe",
+  "after": "a3af8e1f1ff9e2760987ba8601848400b74c5df1",
+  "lines": [
+   54
+  ],
+  "cause": "Default values can be arrays, and this comparison looks at their identity, so equal arrays are listed as changed.",
+  "test": "configuration-metadata/spring-boot-configuration-metadata-changelog-generator/src/test/java/org/springframework/boot/configurationmetadata/changelog/DifferenceTests.java",
+  "fix": "c33e7585acec6fb2be02dc9434487e440d6a05f1"
+ },
+ {
+  "kind": "introduce",
+  "repo": "FasterXML/jackson-databind",
+  "commit": "ab3ac40a7d134ae8dde00014f69f483d936e21d0",
+  "parent": "5b0d3f295f88a02d31521896556ae7387b9a8b15",
+  "path": "src/main/java/tools/jackson/databind/deser/bean/BeanDeserializer.java",
+  "before": "6741aa5a1d34a7963f77c308f4511437536a3dde",
+  "after": "5c68e687c239fde8ab567e6e16aa6e885cdf6266",
+  "lines": [
+   453
+  ],
+  "cause": "An unexpected token in the middle of an object now ends the loop and returns a half-filled bean, where an error was raised before.",
+  "test": "src/test/java/tools/jackson/databind/deser/bean/BeanDeserializerVanillaTest.java",
+  "fix": "3167595630e693e6e561636f531c2e353abcedef"
+ },
+ {
+  "kind": "introduce",
+  "repo": "FasterXML/jackson-databind",
+  "commit": "70511f0294f6b334d4214a796c22cc09d8e6520f",
+  "parent": "dd929e2221a4c016cb289c39558bf5a46f739120",
+  "path": "src/main/java/com/fasterxml/jackson/databind/ext/CoreXMLDeserializers.java",
+  "before": "76609a391406812d807835040e2f8b750f74279d",
+  "after": "20aedbf907b3d0f15a81d8b8553a701976139b48",
+  "lines": [
+   104
+  ],
+  "cause": "The object form is recognised only by its opening token, but when type information is stored as a property that token has already been consumed, so the value is not parsed.",
+  "test": "src/test/java/tools/jackson/databind/ext/xml/MiscJavaXMLTypesReadWriteTest.java",
+  "fix": "6a9d24f8a6bad87b7cd1ed856cd1aa4e87e4a205"
+ },
+ {
+  "kind": "introduce",
+  "repo": "FasterXML/jackson-databind",
+  "commit": "8561f507cc6c33114d4f33404bf93dd75bda288a",
+  "parent": "71b78cece96f808025cc1f846a9bd8ea61603288",
+  "path": "src/main/java/tools/jackson/databind/deser/bean/BeanDeserializerBase.java",
+  "before": "0f2aa55ede0a1017c3895e2113a07c237157afbf",
+  "after": "19a621171ffca4c32e9cfb7f020d2f08761bb568",
+  "lines": [
+   870,
+   871,
+   872
+  ],
+  "cause": "Building the creator resolves its properties, which can lead back to this same method for a type that refers to itself through another, and nothing stops the recursion.",
+  "test": "src/test/java/tools/jackson/databind/interop/KotlinIssueGH308JsonIgnoreTest.java",
+  "fix": "ef64038f868a19b67cb07ec8a79a29f365d523fb"
+ },
+ {
+  "kind": "introduce",
+  "repo": "jhy/jsoup",
+  "commit": "eb35cdcbcd22b281e585238842321c3b53052eaf",
+  "parent": "a78bcab52cbdb79dbd5a06ea7385907450c3906c",
+  "path": "src/main/java/org/jsoup/safety/Cleaner.java",
+  "before": "b84608abac6faafcc023d0864d5981e6eb268d22",
+  "after": "63528d0d8c8bdabb61ba31ae6c8c0cef8c16846e",
+  "lines": [
+   200,
+   201,
+   202
+  ],
+  "cause": "Whether a link is internal is decided by a text prefix of the page address, so other pages of the same site can fail the test and a different host that starts with the same letters can pass it.",
+  "test": "src/test/java/org/jsoup/safety/CleanerTest.java",
+  "fix": "fa492001fab9ddd25796adf7997d1dc32d60cb0f"
+ }
+]

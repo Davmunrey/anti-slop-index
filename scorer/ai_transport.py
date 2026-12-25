@@ -12,8 +12,9 @@ from . import ai_native
 DEFAULT_ENDPOINT = "https://api.openai.com/v1/chat/completions"
 MAX_RESPONSE = 256 * 1024
 TIMEOUT = 30
-# A model on the same machine may need minutes on a CPU. Remote providers keep the short limit.
-LOCAL_TIMEOUT = 900
+# A model on the same machine may need minutes on a CPU: reading 8 to 13 KB for the first time took up to 861 seconds
+# on a free runner. The review workflow leaves 20 minutes for its last request. Remote providers keep the short limit.
+LOCAL_TIMEOUT = 1140
 
 # Accept a literal origin and path. URL normalization must never silently
 # remove whitespace, change the destination or turn a path into another URL.
