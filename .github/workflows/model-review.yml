@@ -58,7 +58,7 @@ jobs:
     # request itself, so those runs always stay on a GitHub runner. Comment and manual runs use this file
     # from the default branch.
     runs-on: ${{ github.event_name != 'pull_request' && vars.ANTI_SLOP_MODEL_RUNNER || 'ubuntu-latest' }}
-    # Three samples may each take up to 15 minutes on a CPU, after the model download.
+    # Three samples may each take up to 19 minutes on a CPU, after the model download.
     timeout-minutes: 90
     # One model run per pull request. A new request replaces a running one, so repeats cannot queue up.
     concurrency:

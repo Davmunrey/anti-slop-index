@@ -23,7 +23,7 @@ MAX_FILES = 100
 MAX_NAME = 300
 MAX_BODY = 60000  # GitHub refuses comments over 65,536 characters.
 # A free runner read about 25 prompt tokens a second with qwen3:14b. One request of 32 KiB passed the
-# 15-minute limit, while the measured pull requests averaged about 3 KiB. Larger changes go in batches.
+# 15-minute limit of that run, while the measured pull requests averaged about 3 KiB. Larger changes go in batches.
 BATCH_BYTES = 12 * 1024
 BUDGET_SECONDS = 70 * 60  # Start no request after this, so the 90-minute job can still finish.
 _LOCAL = {"ollama", "llamacpp", "vllm", "lmstudio", "sglang"}

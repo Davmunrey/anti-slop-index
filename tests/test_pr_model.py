@@ -224,7 +224,7 @@ class Scan(unittest.TestCase):
         def request(url, body, key, protocol):
             calls.append(json.loads(json.loads(body)["messages"][1]["content"])["items"][0]["patch"][:12])
             if len(calls) == 1:
-                now[0] += 890  # The first request ran into the local limit.
+                now[0] += pr_model.ai_transport.LOCAL_TIMEOUT - 10  # The first request ran into the local limit.
                 raise ValueError("Could not complete the request. Check the connection and provider.")
             now[0] += 60
             return json.dumps({"findings": [second]})

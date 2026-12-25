@@ -120,7 +120,9 @@ The rules were written after reading the 59 development fixes, so these figures 
 
 "Open today" applies the first two rules, as the comment does. For `gemma3:12b` the new rules cost two right causes and gain nothing.
 
-`--nearby` changes what the model reads instead. It sends unchanged code of the same file with each hunk: the lines around it and other uses of the names it changes. It has no score yet.
+`--nearby` changes what the model reads instead. It sends unchanged code of the same file with each hunk: the lines around it and other uses of the names it changes. It does not help enough to pay for itself.
+
+[Its run](https://github.com/Davmunrey/anti-slop-index/actions/runs/51698116721) on `introduced-more-1` lost four of its eight shards, because their runners shut down or lost contact with GitHub after 97 minutes or more. We scored the three shards that had finished, 17 cases. Before reading them we had decided to stop unless it gained more right causes than it lost. It named the right cause for the same 3 of 17 as `recall` with `--salvage`, with 69 findings against 67, and those shards took about a fifth longer than in the base run, whose shards may not hold exactly the same cases. The base findings are the 17 cases of `qwen3-14b-recall-69.json` that these shards cover. The [labels and findings](introduced-more-1/) are in this folder. Seventeen cases cannot rule out a small gain, so this is a decision to stop and not proof of no effect.
 
 Each run also records what the model wrote. `model --replay RUN` with the settings of that run reads those answers again, so a change to the parser or a guardrail needs no new run.
 
