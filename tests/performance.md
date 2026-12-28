@@ -22,6 +22,8 @@ Five paired runs on Linux with Python 3.12 used three teams. Each run sent 144 r
 
 More requests wait their turn. The median rises and the long waits shrink. All five updated runs recovered every acknowledged review after restart, with 105 distinct reviews each. The combined client and server process peaked at 31–32 MiB with these small reports. Measure your own storage and memory needs with representative report sizes. These results do not set a production capacity limit.
 
+A slow disk can fail this test. An import holds the store lock until its data reaches the disk. When one sync takes longer than 250 ms, all eight workers can wait behind it, and the server answers new connections with 503. The median stays normal and the p99 rises. This is the likely cause of five failed CI runs in December 2026, so CI keeps this database in memory with `TMPDIR=/dev/shm`. A pause of the whole machine can fail the test in the same way. The Ubuntu job in Cloud tests still uses the disk when a change touches the console or the tests.
+
 ## Size a team history
 
 ```sh
