@@ -6,13 +6,13 @@ Prose that reads as machine-written: stock vocabulary, formula sentences, inflat
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-writing`](../skills/anti-slop-writing/SKILL.md), [`writing.json`](../scorer/rules/writing.json)
 
-21 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-21.
+21 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-28.
 
 ## Read first
 
 ### [blader/humanizer](https://github.com/blader/humanizer)
 
-skill · evidence: examples · license: MIT · 83.1k stars
+skill · evidence: examples · license: MIT · 85.3k stars
 
 The most used de-AI writing skill: 26 patterns ranked strongest first, with notes on which mean little alone and when to leave text as it is.
 
@@ -28,7 +28,7 @@ Our verdict: The best short skill we read. Balanced where others are absolute, a
 
 ### [conorbronsdon/avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing)
 
-skill · evidence: benchmark · license: MIT · 6.9k stars
+skill · evidence: benchmark · license: MIT · 7.1k stars
 
 Audit and rewrite skill with a detector, published with a per-rule test on 903 human and 775 machine paragraphs.
 
@@ -38,7 +38,7 @@ Our verdict: The only project we found that tests each rule against human text a
 
 ### [coreyhaines31/marketingskills: copywriting](https://github.com/coreyhaines31/marketingskills/tree/HEAD/skills/copywriting)
 
-skill · evidence: evals · license: MIT · 67.5k stars
+skill · evidence: evals · license: MIT · 69.0k stars
 
 From a pack of about 40 marketing skills: a 3,400-word file on AI tells that separates bans from caps and lists the tells that appear after a clean-up.
 
@@ -46,7 +46,7 @@ Our verdict: Among the most careful tell lists we read. Evals are defined, one r
 
 ### [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop)
 
-skill · license: MIT · 19.8k stars
+skill · license: MIT · 19.9k stars
 
 A 360-word skill with reference lists: cut filler, drop adverbs, avoid passive voice, no em dashes, no lists of three.
 
@@ -54,7 +54,7 @@ Our verdict: Short and easy to remember, but absolute. Several of its bans go ag
 
 ### [AIScientists-Dev/academic-humanizer](https://github.com/AIScientists-Dev/academic-humanizer)
 
-skill · evidence: examples · license: MIT, modified · 7.9k stars
+skill · evidence: examples · license: MIT, modified · 8.2k stars
 
 Academic layer on the humanizer list: over-claiming verbs, novelty padding, citation dumping, and a list of what to keep, such as real hedges and the passive.
 
@@ -62,7 +62,7 @@ Our verdict: The one to use for papers and grant text. Says plainly that it is n
 
 ### [Nanako0129/sepia](https://github.com/Nanako0129/sepia)
 
-skill · evidence: evals · license: MIT · 4.1k stars
+skill · evidence: evals · license: MIT · 4.2k stars
 
 Research-led writing skill covering calibration, what to add back, deletion tests and a list of false positives. Tuned to pass no detector.
 
@@ -70,7 +70,7 @@ Our verdict: The deepest source on overcorrection. Heavy: about 2,700 words plus
 
 ### [ItsssssJack/SlopMonster](https://github.com/ItsssssJack/SlopMonster)
 
-skill · evidence: tests · license: MIT · 1.4k stars
+skill · evidence: tests · license: MIT · 1.5k stars
 
 A 915-word editing skill with a five-point regex score and a second pass by a different model family.
 
@@ -86,7 +86,7 @@ Our verdict: The most self-critical project here: it found its output had become
 
 ### [mshumer/unslop](https://github.com/mshumer/unslop)
 
-tool · license: MIT · 577 stars
+tool · license: MIT · 576 stars
 
 Generates an avoid-list for one model and one domain by sampling about a hundred outputs and finding what repeats.
 
@@ -96,7 +96,7 @@ Our verdict: The contribution is the method: measure your own model's habits in 
 
 ### [wshobson/agents: avoid-ai-writing](https://github.com/wshobson/agents/tree/HEAD/plugins/avoid-ai-writing)
 
-skill · license: MIT · 44.0k stars
+skill · license: MIT · 44.2k stars
 
 From a marketplace of 91 plugins: a 1,205-word edition of avoid-ai-writing, submitted by that skill's own maintainer.
 
@@ -104,7 +104,7 @@ Our verdict: A lighter load than the original, which remains the source. We foun
 
 ### [sergebulaev/linkedin-skills: linkedin-humanizer](https://github.com/sergebulaev/linkedin-skills/tree/HEAD/skills/linkedin-humanizer)
 
-skill · evidence: evals · license: MIT · 6.7k stars
+skill · evidence: evals · license: MIT · 8.6k stars
 
 From a pack of 12 LinkedIn skills: tiered rules against tells, with a guard against overcorrection.
 
@@ -112,7 +112,7 @@ Our verdict: Platform-specific. Says plainly that it does not beat detectors. It
 
 ### [MrGeDiao/shuorenhua](https://github.com/MrGeDiao/shuorenhua)
 
-skill · license: MIT · 3.1k stars
+skill · license: MIT · 3.2k stars
 
 Rewrite rules with a plain mode, an audit-only mode and a numbered change list the user can undo item by item. Chinese first, with English.
 
@@ -120,7 +120,7 @@ Our verdict: The numbered, reversible change list is worth copying. States that 
 
 ### [Kiterlin/anti-defensive-writing](https://github.com/Kiterlin/anti-defensive-writing)
 
-skill · evidence: examples · license: MIT · 2.7k stars
+skill · evidence: examples · license: MIT · 2.8k stars
 
 Removes stacked hedges and reflex disclaimers from academic prose.
 
@@ -130,7 +130,7 @@ Our verdict: Keeps unfavourable results and real limitations by rule. Some of it
 
 ### [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh)
 
-skill · zh · evidence: examples · license: MIT · 25.3k stars
+skill · zh · evidence: examples · license: MIT · 25.8k stars
 
 Chinese port of the humanizer skill, rewritten to stop editing ordinary parallelism, dashes and connectives by default.
 
@@ -178,7 +178,7 @@ Our verdict: The clearest presentation format we saw. Stops when no edit was req
 
 ### [orange2ai/renwei-writing](https://github.com/orange2ai/renwei-writing)
 
-skill · zh · evidence: examples · license: Custom · 1.1k stars
+skill · zh · evidence: examples · license: Custom · 1.2k stars
 
 Chinese skill that edits a person's own draft with as few changes as possible.
 

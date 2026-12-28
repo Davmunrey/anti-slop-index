@@ -6,13 +6,13 @@ Tools that count slop: over-represented phrases, scores, samplers and benchmarks
 
 [All areas](README.md)
 
-6 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-21.
+6 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-28.
 
 ## Worth knowing
 
 ### [NVIDIA/SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator)
 
-harness · evidence: tests · license: Apache-2.0 · 5.1k stars
+harness · evidence: tests · license: Apache-2.0 · 5.2k stars
 
 Runs an agent on the same tasks with and without a skill and flags grading criteria that reward reading the skill file.
 
@@ -20,7 +20,7 @@ Our verdict: For a README rewrite, grade whether the first example runs and chec
 
 ### [CHATS-lab/verbalized-sampling](https://github.com/CHATS-lab/verbalized-sampling)
 
-sampler · evidence: evals · license: Apache-2.0 · 831 stars
+sampler · evidence: evals · license: Apache-2.0 · 833 stars
 
 Asks a model for several answers and a probability for each, then lets you sample them and compare how far the answers differ in meaning.
 
@@ -28,7 +28,7 @@ Our verdict: Try it when repeated calls give you the same story idea. The model 
 
 ### [lechmazur/writing](https://github.com/lechmazur/writing)
 
-benchmark · evidence: benchmark · license: none · 502 stars
+benchmark · evidence: benchmark · license: none · 503 stars
 
 Short-story benchmark: 67 writer models, each story must use ten required elements, judged pairwise by several evaluator models, with reports on recurring habits.
 
@@ -38,7 +38,7 @@ Our verdict: Its pair reports name repeated moves, such as maxim closers and sto
 
 ### [microsoft/SkillOpt](https://github.com/microsoft/SkillOpt)
 
-tool · evidence: benchmark · license: MIT · 20.2k stars
+tool · evidence: benchmark · license: MIT · 20.4k stars
 
 Research code that tunes a skill file through scored runs and accepts an edit only when a held-out score improves.
 
@@ -56,7 +56,7 @@ Our verdict: Says nothing about AI text. Listed for its eval notes: 0.74 against
 
 ### [alchaincyf/darwin-skill](https://github.com/alchaincyf/darwin-skill)
 
-skill · zh · evidence: examples · license: MIT · 7.4k stars
+skill · zh · evidence: examples · license: MIT · 7.5k stars
 
 Chinese skill that keeps an edit to another skill only if blind-judged outputs improve against a bare-model baseline.
 

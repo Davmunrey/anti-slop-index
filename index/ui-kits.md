@@ -6,13 +6,13 @@ The component libraries, CSS frameworks, design systems, icon sets and typefaces
 
 [All areas](README.md)
 
-63 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-21.
+63 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-28.
 
 ## Read first
 
 ### [twbs/bootstrap](https://github.com/twbs/bootstrap)
 
-css-framework · license: MIT · 175.2k stars
+css-framework · license: MIT · 175.7k stars
 
 HTML, CSS and JS framework with a grid, components and Sass variables. v5.3 is the current release; main is the v6 alpha.
 
@@ -22,7 +22,7 @@ To make it yours: Override $primary, $font-family-sans-serif and $headings-font-
 
 ### [shadcn-ui/ui](https://github.com/shadcn-ui/ui)
 
-ui-library · license: MIT · 131.2k stars
+ui-library · license: MIT · 131.8k stars
 
 Copy-in React components on Tailwind, with Radix, Base UI or React Aria underneath. A CLI writes the theme as CSS variables into your globals.css.
 
@@ -32,7 +32,7 @@ To make it yours: In globals.css, replace --primary and the grey ramp in :root a
 
 ### [ant-design/ant-design](https://github.com/ant-design/ant-design)
 
-ui-library · license: MIT · 100.7k stars
+ui-library · license: MIT · 100.8k stars
 
 An enterprise design language and React component library, themed through CSS-in-JS seed tokens from which the rest of the token set is derived.
 
@@ -42,7 +42,7 @@ To make it yours: Pass ConfigProvider a theme.token with your own colorPrimary, 
 
 ### [mui/material-ui](https://github.com/mui/material-ui)
 
-ui-library · license: MIT · 99.5k stars
+ui-library · license: MIT · 99.6k stars
 
 React components that implement Google's Material Design, themed through createTheme with a palette, typography, a shape radius and 25 elevation shadows.
 
@@ -52,7 +52,7 @@ To make it yours: In createTheme, set palette.primary and secondary, typography.
 
 ### [tailwindlabs/tailwindcss](https://github.com/tailwindlabs/tailwindcss)
 
-css-framework · license: MIT · 99.2k stars
+css-framework · license: MIT · 99.3k stars
 
 Utility-first CSS framework. Version 4 defines its whole default theme as CSS variables in one file and generates classes from them.
 
@@ -62,7 +62,7 @@ To make it yours: In your own @theme block, set --font-sans to a chosen face, ad
 
 ### [motiondivision/motion](https://github.com/motiondivision/motion)
 
-ui-library · license: MIT · 37.1k stars
+ui-library · license: MIT · 37.6k stars
 
 Animation library for React, plain JavaScript and Vue (formerly Framer Motion): springs, gestures, layout and scroll-linked animation. Magic UI, Cult UI and Animate UI build on it.
 
@@ -72,7 +72,7 @@ To make it yours: Wrap the app in MotionConfig with reducedMotion="user" and a t
 
 ### [lucide-icons/lucide](https://github.com/lucide-icons/lucide)
 
-icon-set · license: ISC; icons from Feather MIT · 26.7k stars
+icon-set · license: ISC; icons from Feather MIT · 26.8k stars
 
 Community icon set forked from Feather: 2,181 SVGs in icons/ on a 24px grid with 2px round strokes, packaged for React, Vue, Svelte, Angular, Solid, Astro and more.
 
@@ -124,7 +124,7 @@ To make it yours: Outside UK government, set $govuk-font-family away from GDS Tr
 
 ### [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits)
 
-ui-library · license: MIT with Commons Clause · 54.7k stars
+ui-library · license: MIT with Commons Clause · 55.3k stars
 
 Animated React components in four flavours (JS or TS, CSS or Tailwind): 223 in src/ts-tailwind across text animations, animations, components, micro-interactions and 68 backgrounds.
 
@@ -134,7 +134,7 @@ To make it yours: Override the colors prop wherever it defaults to #5227FF or #c
 
 ### [ionic-team/ionic-framework](https://github.com/ionic-team/ionic-framework)
 
-ui-library · license: MIT · 52.8k stars
+ui-library · license: MIT · 52.9k stars
 
 Cross-platform UI toolkit of web components for iOS, Android and web apps, with Angular, React and Vue packages and per-platform styles.
 
@@ -154,7 +154,7 @@ To make it yours: Pass your own $family-sans-serif, $primary and $card-radius wh
 
 ### [saadeghi/daisyui](https://github.com/saadeghi/daisyui)
 
-css-framework · license: MIT · 43.2k stars
+css-framework · license: MIT · 43.3k stars
 
 Tailwind CSS plugin that adds semantic component classes (btn, card, input) and 35 colour themes driven by CSS variables.
 
@@ -194,7 +194,7 @@ To make it yours: Override tokens.fonts.heading and tokens.fonts.body, replace t
 
 ### [floating-ui/floating-ui](https://github.com/floating-ui/floating-ui)
 
-ui-library · evidence: tests · license: MIT · 33.0k stars
+ui-library · evidence: tests · license: MIT · 33.2k stars
 
 Floating UI positions menus and tooltips near their triggers and offers React components to manage keyboard focus.
 
@@ -204,7 +204,7 @@ To make it yours: Set offset() to the gap between your controls and pass the pag
 
 ### [mantinedev/mantine](https://github.com/mantinedev/mantine)
 
-ui-library · license: MIT · 32.1k stars
+ui-library · license: MIT · 32.2k stars
 
 React library with 100+ components and 80+ hooks, themed through a theme object given to MantineProvider and exposed as --mantine-* CSS variables.
 
@@ -244,7 +244,7 @@ To make it yours: Override --el-color-primary (or the 'primary' entry of $colors
 
 ### [magicuidesign/magicui](https://github.com/magicuidesign/magicui)
 
-ui-library · license: MIT · 24.4k stars
+ui-library · license: MIT · 24.6k stars
 
 Copy-paste React effect components built on Tailwind and Motion: 80 files of animated text, glowing borders, shimmer buttons, pattern backgrounds, marquees and device mockups.
 
@@ -314,7 +314,7 @@ To make it yours: Override @global-primary-background, @global-link-color and @g
 
 ### [mui/base-ui](https://github.com/mui/base-ui)
 
-ui-library · license: MIT · 11.7k stars
+ui-library · license: MIT · 11.8k stars
 
 Unstyled, accessible React components by people behind Radix, Floating UI and Material UI. You supply all CSS through className, render props and data attributes.
 
@@ -444,7 +444,7 @@ To make it yours: Pick or generate a theme other than Cerberus and set data-them
 
 ### [knadh/oat](https://github.com/knadh/oat)
 
-ui-library · evidence: examples · license: MIT · 5.7k stars
+ui-library · evidence: examples · license: MIT · 5.8k stars
 
 Oat styles ordinary HTML controls with CSS and adds small web components for tabs, dropdowns and other interactions.
 
@@ -464,7 +464,7 @@ To make it yours: Use the props without extra/normalize. Pick a non-system stack
 
 ### [imskyleen/animate-ui](https://github.com/imskyleen/animate-ui)
 
-ui-library · license: MIT with Commons Clause · 5.5k stars
+ui-library · license: MIT with Commons Clause · 5.6k stars
 
 Motion-powered drop-in versions of Radix UI, Base UI and React Aria primitives, plus text and entrance effects, nine backgrounds and about 770 animated Lucide and Hugeicons icons.
 
@@ -484,7 +484,7 @@ To make it yours: Override the Primer CSS variables, starting with --button-prim
 
 ### [vercel/geist-font](https://github.com/vercel/geist-font)
 
-typeface · license: OFL-1.1 · 3.8k stars
+typeface · license: OFL-1.1 · 3.9k stars
 
 Vercel's Geist family: Geist Sans, Geist Mono, Geist Pixel (five shapes on an ELSH axis) and Geist Serif, as variable fonts with weights 100 to 900 and italics.
 
@@ -576,7 +576,7 @@ To make it yours: Use it for one playful surface rather than a whole product, an
 
 ### [nolly-studio/cult-ui](https://github.com/nolly-studio/cult-ui)
 
-ui-library · license: MIT · 8.1k stars
+ui-library · license: MIT · 8.3k stars
 
 shadcn registry of about 140 animated React components (Tailwind v4, Motion): halo-rimmed inputs and cards, beam borders, device mockups, shader heroes, textured and neumorphic buttons.
 
@@ -586,7 +586,7 @@ To make it yours: Replace RIM_BLOB_GRADIENTS in halo-badge.tsx and its halo sibl
 
 ### [gpbl/react-day-picker](https://github.com/gpbl/react-day-picker)
 
-ui-library · evidence: tests · license: MIT · 6.9k stars
+ui-library · evidence: tests · license: MIT · 7.0k stars
 
 React DayPicker renders a calendar with localized labels and moves keyboard focus past disabled or hidden dates.
 

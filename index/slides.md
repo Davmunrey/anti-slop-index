@@ -6,13 +6,13 @@ Decks made of bullet walls, topic titles and stock layouts.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-slides`](../skills/anti-slop-slides/SKILL.md), [`slides.json`](../scorer/rules/slides.json)
 
-7 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-21.
+7 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-28.
 
 ## Read first
 
 ### [anthropics/skills: pptx](https://github.com/anthropics/skills/tree/HEAD/skills/pptx)
 
-skill · evidence: tests · license: Apache-2.0 · 210.4k stars
+skill · evidence: tests · license: Apache-2.0 · 213.0k stars
 
 Anthropic's PowerPoint skill, with scripts that render thumbnails and search for placeholder text.
 
@@ -20,7 +20,7 @@ Our verdict: The clearest list of generated-slide tells in English: accent lines
 
 ### [zarazhangrui/frontend-slides](https://github.com/zarazhangrui/frontend-slides)
 
-skill · license: MIT · 34.9k stars
+skill · license: MIT · 35.2k stars
 
 Skill for HTML decks with style presets, density modes, a rule to split a slide before shrinking its text, and screenshot checks.
 
@@ -38,7 +38,7 @@ Our verdict: The best document-level list of tells in its batch, with checks a s
 
 ### [Gabberflast/academic-pptx-skill](https://github.com/Gabberflast/academic-pptx-skill)
 
-skill · license: MIT · 1.9k stars
+skill · license: MIT · 2.0k stars
 
 Skill for academic talks: action titles, the ghost-deck test, one exhibit per slide and minimum font sizes.
 
@@ -56,7 +56,7 @@ Our verdict: Useful as an outline and review layer on top of a renderer, and it 
 
 ### [op7418/guizang-ppt-skill](https://github.com/op7418/guizang-ppt-skill)
 
-skill · zh · evidence: tests · license: AGPL-3.0 · 31.6k stars
+skill · zh · evidence: tests · license: AGPL-3.0 · 31.8k stars
 
 Chinese slide skill with a long checklist and a validator that measures overflow and whitespace after rendering.
 
