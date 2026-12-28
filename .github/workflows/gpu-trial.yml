@@ -1,7 +1,8 @@
 name: GPU trial
 
-# One paid trial, approved by the owner with a cap of 28 US dollars: time the review on a rented GPU and try
-# larger open models on the development cases. The study folder explains the limits.
+# One paid trial, approved by the owner with a cap of 28.60 US dollars: time the review on a rented GPU and try
+# larger open models on the development cases, then score the best one once on a frozen set. The study folder explains
+# the limits.
 # The two Modal secrets reach one step of one job. That job runs only by hand and only from the default branch,
 # so no pull request and no fork can read them.
 on:
@@ -26,11 +27,11 @@ on:
         type: choice
         options: [A10, L40S, A100-80GB]
       set:
-        description: Development cases. The frozen sets are never sent
+        description: Development cases, or introduced-frozen for the single final score. The other frozen sets are never sent
         required: true
         default: introduced-dev
         type: choice
-        options: [introduced-dev, introduced-more-1, introduced-more-2, introduced-more-3, dev]
+        options: [introduced-dev, introduced-more-1, introduced-more-2, introduced-more-3, dev, introduced-frozen]
       think:
         description: Let the model reason before it answers
         required: true
@@ -52,8 +53,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # The commit of pull request 271 whose runner, prompts and development cases the trial uses.
-  BENCH_COMMIT: b45bd1b0a41b55a9888254ad2675190f1d8fec50
+  # The commit of pull request 271 whose runner, prompts and cases the trial uses.
+  BENCH_COMMIT: 1e46c2d9a89b0368b0b11b8da31610845791439e
   STUDY: evals/results/2026-12-24-gpu-trial
 
 jobs:

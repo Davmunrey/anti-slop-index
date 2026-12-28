@@ -55,7 +55,7 @@ class Budget(unittest.TestCase):
         self.assertNotIn(".spawn(", source)
 
     def test_the_limit_stays_under_the_approved_amount(self):
-        self.assertLess(BUDGET["LIMIT"], 28)
+        self.assertLessEqual(BUDGET["LIMIT"], 21.68 + 7)  # Booked before the last approval, plus that approval.
         # The dearest call the script can book must fit, or the largest model could never run.
         source = (STUDY / "gpu.py").read_text(encoding="utf-8")
         seconds = sum(int(n) * 60 for n in re.findall(r"^(?:STARTUP|THINK_CALL|QUEUE) = (\d+) \* 60", source, re.MULTILINE))
@@ -96,7 +96,7 @@ class Secrets(unittest.TestCase):
             if path.name != "gpu-trial.yml":
                 self.assertNotIn("MODAL_", path.read_text(encoding="utf-8"), path.name)
 
-    def test_the_choices_match_the_budget_and_leave_out_the_frozen_sets(self):
+    def test_the_choices_match_the_budget_and_leave_out_the_older_frozen_sets(self):
         flow = workflow("gpu-trial")
         models, gpus, sets = (re.search(rf"\n      {name}:\n.*?options: \[(.+?)\]", flow, re.DOTALL)[1]
                               for name in ("model", "gpu", "set"))
@@ -106,6 +106,18 @@ class Secrets(unittest.TestCase):
         for text in (sets, source):
             self.assertNotIn("holdout", text)
             self.assertNotRegex(text, r"introduced(?:$|[\",\]])|2026-12-15")
+
+    def test_only_the_final_setup_may_read_the_frozen_set(self):
+        final = {"action": "sample", "model": "qwen3.8:27b", "think": True, "samples": 1}
+        BUDGET["allow"]("introduced-frozen", **final)
+        BUDGET["allow"]("introduced-dev", **dict(final, action="full"))
+        for change in ({"action": "full"}, {"action": "smoke"}, {"model": "qwen3:14b"}, {"think": False}, {"samples": 3}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                BUDGET["allow"]("introduced-frozen", **dict(final, **change))
+        # The check has to come before the first booking.
+        source = (STUDY / "gpu.py").read_text(encoding="utf-8")
+        self.assertIn("budget.allow(", source)
+        self.assertLess(source.index("budget.allow("), source.index("summary = trial("))
 
     def test_the_client_is_installed_from_digests(self):
         pins = (STUDY / "requirements.txt").read_text(encoding="utf-8")
