@@ -215,7 +215,7 @@ The scorer needs Python 3.9 or newer and nothing else. It sees surface patterns 
 | [Measurement](index/measurement.md) | 6 | [NVIDIA/SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) | none yet |
 | [Defences](index/defences.md) | 14 | [llvm/llvm-project: AIToolPolicy.md](https://github.com/llvm/llvm-project/tree/HEAD/llvm/docs/AIToolPolicy.md) | none yet |
 
-213 entries in 13 areas. Each repository had at least 500 GitHub stars at its last check. Latest check on 2026-12-21. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
+213 entries in 13 areas. Each repository had at least 500 GitHub stars at its last check. Latest check on 2026-12-28. The [index overview](index/README.md) lists the best-known repositories and says how entries are chosen.
 
 <!-- index:end -->
 

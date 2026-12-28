@@ -6,7 +6,7 @@ Generated images with the familiar sheen, and field guides for spotting them.
 
 [All areas](README.md) · Skill and scorer rules: [`anti-slop-images`](../skills/anti-slop-images/SKILL.md), [`images.json`](../scorer/rules/images.json)
 
-3 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-21.
+3 entries from repositories with at least 500 GitHub stars at their last check. Latest check on 2026-12-28.
 
 ## Worth knowing
 
@@ -20,7 +20,7 @@ Our verdict: Strong on concrete bans and on checking the image at thumbnail size
 
 ### [alexgreensh/anidoodle](https://github.com/alexgreensh/anidoodle)
 
-skill · evidence: tests · license: Apache-2.0 · 3.3k stars
+skill · evidence: tests · license: Apache-2.0 · 3.4k stars
 
 Skill for code-drawn illustration and animation in 32 styles, with a craft bar that lists the tells of mechanical shape-assembly and what passes instead.
 
@@ -30,7 +30,7 @@ Our verdict: Its craft bar is the clearest list we found of what makes agent-dra
 
 ### [AgriciDaniel/banana-claude](https://github.com/AgriciDaniel/banana-claude)
 
-tool · license: MIT · 1.3k stars
+tool · license: MIT · 1.4k stars
 
 Claude Code plugin for image generation that includes a read-only critic agent.
 
