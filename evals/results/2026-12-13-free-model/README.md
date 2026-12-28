@@ -81,7 +81,7 @@ The model finds the place and misses the reason. Filters can't repair that, and 
 | Before, two votes | - | 4 of 61 | 2 of 61 | 72 | 5.6% |
 | With `--salvage`, two votes | - | 7 of 61 | 4 of 61 | 103 | 6.8% |
 
-It gains three right causes and loses none (p = 0.25, so not proven on its own). The review now reads answers this way, because the change adds no request and keeps precision level. Case descriptions of this set were read for the labels, so it is a tuning set from now on.
+It gains three right causes and loses none (p = 0.25, so not proven on its own). The [frozen set](#result-on-the-third-frozen-set) later showed lower precision with it, so the free review does not use it. Case descriptions of this set were read for the labels, so it is a tuning set from now on.
 
 ### Check each finding before showing it
 
@@ -167,6 +167,28 @@ A claim has the right cause when it names the changed behaviour that is at fault
 | The replacement request starts with no attributes, so later steps find nothing there | A new request "may not handle the original request's data correctly" | No | No |
 
 The border matters. On the 93 cases, two disputed labels would change 24 against 13 into 24 against 15 (p = 0.08). The strict count, 21 against 4, does not depend on them.
+
+#### Result on the third frozen set
+
+Both runs finished on 28 December 2026. Two blind readers labelled the 187 claims near a defect, and a third settled the eight on which they disagreed. The [GPU trial](https://github.com/Davmunrey/anti-slop-index/tree/main/evals/results/2026-12-24-gpu-trial) holds that run and its labels. This table recomputes the totals from them.
+
+| 106 frozen commits | Right cause | 95% interval | Strict | Findings | Precision |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `qwen3:14b`, three samples, `--salvage` | 17 (16%) | 10% to 24% | 2 | 456 | 3.7% |
+| `qwen3.8:27b` with reasoning, one sample, `--salvage` | 25 (24%) | 17% to 33% | 22 | 86 | 29.1% |
+
+**The main figure does not confirm that the larger model finds more bugs.** It gains 20 commits and loses 12 (p = 0.22). The development result, 24 against 13, was too optimistic. Under the strict rule it gains 21 and loses 1 (p < 0.001), so it explains the defect far better, with about a fifth of the findings. With only the findings marked `bug` it names 19 causes against 15, and 40% of its 48 findings are correct against 3.5%. Of its 112 requests, 13 ended without an answer and count as misses.
+
+**`--salvage` does not pass for the free model.** We read the recorded answers of the baseline again without it. This comparison was not in the rules above. Nine claims had no label yet, and the author of the change labelled them, all as wrong.
+
+| `qwen3:14b`, same answers | Right cause | Strict | Findings | Precision |
+| --- | ---: | ---: | ---: | ---: |
+| Without `--salvage` | 14 | 2 | 327 | 4.3% |
+| With `--salvage` | 17 | 2 | 458 | 3.7% |
+
+It gains three causes and loses none (p = 0.25), but it adds 131 findings and precision falls. The project asks for more recall with no loss of strict precision, so the free review reads answers as before. Only the reasoning setup, which was measured with it, repairs quotes. The second reading keeps two findings in one file that the run had dropped, 458 and not 456. We did not find out why, and both are wrong. The [findings and labels](introduced-frozen/) are in this folder.
+
+This set is spent. A later setup needs a new one.
 
 ## How to read the result
 

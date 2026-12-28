@@ -100,6 +100,12 @@ class Scan(unittest.TestCase):
         limits = [next(v for k, v in body.items() if k.startswith("max_")) for body in bodies]
         self.assertEqual(limits, [4096, pr_model.REASON_TOKENS])
 
+    def test_only_the_reasoning_setup_repairs_a_quote(self):
+        marked = json.dumps({"findings": [dict(FINDING, evidence="+" + FINDING["evidence"])]})
+        for reason, count in ((False, 0), (True, 1)):
+            report = pr_model.scan(getter(), 7, "ollama", "m", request=lambda *a: marked, reason=reason)
+            self.assertEqual((len(report["findings"]), report["rejected"]), (count, 1 - count))
+
     def test_lines_that_samples_agree_on_come_first(self):
         other_patch = PATCH + "@@ -9,2 +9,2 @@\n def first(items):\n-    return items[0]\n+    return items[1]\n"
         files = [{"filename": "src/last.py", "status": "modified", "patch": other_patch}]

@@ -115,7 +115,9 @@ def scan(get, number, provider, model, request=None, samples=1, prompt="precise"
             began = clock()
             try:
                 answer = send(route.url, advise._json(data).encode(), "", route.protocol)
-                found, dropped = advise._findings(answer, group, "", salvage=True)
+                # Repairing a badly copied quote belongs to the measured GPU setup. With qwen3:14b on 106 frozen
+                # commits it found 17 bugs and not 14, and lowered precision from 4.3% to 3.7% with 131 more findings.
+                found, dropped = advise._findings(answer, group, "", salvage=reason)
             except ValueError as error:
                 errors.append(str(error))
                 if clock() - began >= slow:
