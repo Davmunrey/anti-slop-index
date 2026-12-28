@@ -891,7 +891,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     global SET
     SET = args.set
-    if args.command == "model" and not re.fullmatch(r"([1-9]\d?)/([1-9]\d?)", args.shard):
+    if args.command == "model" and not re.fullmatch(r"([1-9]\d{0,2})/([1-9]\d{0,2})", args.shard):
         parser.error("Use --shard INDEX/COUNT, such as 2/8.")
     if args.command == "model" and args.vote > args.samples:
         parser.error("Use --vote no higher than --samples, or every finding is dropped.")

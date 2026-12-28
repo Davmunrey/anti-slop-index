@@ -741,8 +741,12 @@ class Files(unittest.TestCase):
         RUN["main"](["model", "f", "o", "--model", "m", "--shard", "2/8"])
         RUN["main"](["merge", "o", "a", "b"])
         self.assertEqual(calls, ["fetch", "scanner", "model", "merge"])
-        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            RUN["main"](["model", "f", "o", "--model", "m", "--shard", "0/8"])
+        for shard in ("1/106", "106/106"):  # The GPU trial gives each case its own shard.
+            RUN["main"](["model", "f", "o", "--model", "m", "--shard", shard])
+        self.assertEqual(calls[4:], ["model", "model"])
+        for shard in ("0/8", "1/1000"):
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                RUN["main"](["model", "f", "o", "--model", "m", "--shard", shard])
 
     def test_merge_refuses_mixed_reviewers(self):
         first, second, other = (self.folder / name for name in ("a.json", "b.json", "c.json"))
