@@ -1,6 +1,6 @@
 # Qodo's public benchmark in the bench format
 
-[PR-Review-Bench](https://huggingface.co/datasets/Qodo/PR-Review-Bench) from Qodo has 100 pull requests with 580 issues that Qodo added to real changes from eight projects. This folder turns its labels into truth files for `slop-code bench`. No reviewer has been scored on it yet. The [plan for the first score](#score-the-free-review-once) is fixed below.
+[PR-Review-Bench](https://huggingface.co/datasets/Qodo/PR-Review-Bench) from Qodo has 100 pull requests with 580 issues that Qodo added to real changes from eight projects. This folder turns its labels into truth files for `slop-code bench`. The free model review has [one score](#result) on it, under [rules fixed before the run](#score-the-free-review-once).
 
 ## Licenses
 
@@ -56,7 +56,7 @@ In the findings file, `case` is the pull request, such as `agentic-review-benchm
 
 ## Result
 
-[Run 52322688670](https://github.com/Davmunrey/anti-slop-index/actions/runs/52322688670) reviewed the 100 pull requests once on 28 December 2026 with `qwen3:14b` on free runners. It is the only run that was started, and no job was repeated. The rules below were on `main` before it.
+[Run 52322688670](https://github.com/Davmunrey/anti-slop-index/actions/runs/52322688670) reviewed the 100 pull requests once on 28 December 2026 with `qwen3:14b` on free runners. It is the only review run, and no job was repeated. [Run 52370845992](https://github.com/Davmunrey/anti-slop-index/actions/runs/52370845992) printed its stored results and ran no model. The rules below were on `main` before it.
 
 | Findings | Named the right cause | 95% interval | Near a bug | Findings that name a bug | Findings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -65,8 +65,8 @@ In the findings file, `case` is the pull request, such as `agentic-review-benchm
 
 **The score is 42 of 273, or 15.4%.** The review often finds the place and names another problem there. "Near a bug" is what `slop-code bench` counts without reading.
 
-- **Reading.** Two agents read the 102 findings within three lines of a bug, each on its own, and agreed on 100. A third read the 13 that were unclear or in dispute, without seeing the other answers. The table takes the majority. With the third reader's answer on those 13, the score is 48 of 273 (17.6%). No person has checked the labels.
-- **Reach.** The model was sent a line of 194 bugs, and a line within three of 197. It named 42 of those 197 (21%). The size limits left out 1,173 of 2,457 hunks, so 76 bugs had almost no chance.
+- **Reading.** Two agents read the 102 findings within three lines of a bug, each on its own, and agreed on 100. A third read the 13 that were unclear or in dispute, without seeing the other answers. The table takes the majority. With the third reader's answer on those 13, the score is 48 of 273 (17.6%). The rules below did not say how to settle a disagreement. In all six findings behind that gap, the first two readers were undecided and answered no, as they were told to. We quote the lower figure. No person has checked the labels.
+- **Reach.** The model was sent a line of 194 bugs, and a line within three of 197. It named 42 of those 197 (21%). Another 1,173 hunks or files were not sent. The run did not record why for each one: the size limits, a removed file and a file without a patch all count. So 76 bugs had almost no chance.
 - **Failed requests.** 63 of 415 requests failed, which left 157 hunks without an answer. Eight pull requests, with 21 bugs, got no usable answer and count as no findings. They are listed in `score.json`.
 - **Votes.** 19 of the 59 findings that all three samples reported name a bug, 8 of 79 with two samples and 17 of 248 with one.
 - **Precision is a lower bound.** A finding that is right about a problem outside the 273 counts as wrong here.
