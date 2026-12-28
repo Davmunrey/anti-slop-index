@@ -1,0 +1,1074 @@
+{
+ "defects": [
+  {
+   "id": "pandas-dev/pandas@04424b0382ab:pandas/core/indexes/category.py",
+   "case": "pandas-dev/pandas@04424b0382ab",
+   "file": "pandas/core/indexes/category.py",
+   "lines": [
+    381,
+    382
+   ],
+   "language": "python"
+  },
+  {
+   "id": "pypa/pip@7ff8bdd81ec5:src/pip/_internal/utils/unpacking.py",
+   "case": "pypa/pip@7ff8bdd81ec5",
+   "file": "src/pip/_internal/utils/unpacking.py",
+   "lines": [
+    86
+   ],
+   "language": "python"
+  },
+  {
+   "id": "pypa/pip@41c807c5938d:src/pip/_internal/commands/show.py",
+   "case": "pypa/pip@41c807c5938d",
+   "file": "src/pip/_internal/commands/show.py",
+   "lines": [
+    185
+   ],
+   "language": "python"
+  },
+  {
+   "id": "pdm-project/pdm@a7e9d0015b4d:src/pdm/formats/requirements.py",
+   "case": "pdm-project/pdm@a7e9d0015b4d",
+   "file": "src/pdm/formats/requirements.py",
+   "lines": [
+    246,
+    247,
+    248
+   ],
+   "language": "python"
+  },
+  {
+   "id": "pandas-dev/pandas@123187a55c08:pandas/core/arrays/datetimelike.py",
+   "case": "pandas-dev/pandas@123187a55c08",
+   "file": "pandas/core/arrays/datetimelike.py",
+   "lines": [
+    763,
+    764
+   ],
+   "language": "python"
+  },
+  {
+   "id": "pdm-project/pdm@b728ef778f4d:src/pdm/_types.py",
+   "case": "pdm-project/pdm@b728ef778f4d",
+   "file": "src/pdm/_types.py",
+   "lines": [
+    87
+   ],
+   "language": "python"
+  },
+  {
+   "id": "litestar-org/litestar@aefa474d1da6:litestar/app.py",
+   "case": "litestar-org/litestar@aefa474d1da6",
+   "file": "litestar/app.py",
+   "lines": [
+    1033
+   ],
+   "language": "python"
+  },
+  {
+   "id": "pandas-dev/pandas@b3d18057e8b0:pandas/core/arrays/arrow/array.py",
+   "case": "pandas-dev/pandas@b3d18057e8b0",
+   "file": "pandas/core/arrays/arrow/array.py",
+   "lines": [
+    1055
+   ],
+   "language": "python"
+  },
+  {
+   "id": "pdm-project/pdm@14b5b9dd9ca1:src/pdm/models/repositories/lock.py",
+   "case": "pdm-project/pdm@14b5b9dd9ca1",
+   "file": "src/pdm/models/repositories/lock.py",
+   "lines": [
+    341
+   ],
+   "language": "python"
+  },
+  {
+   "id": "litestar-org/litestar@53c1473b5ff7:litestar/connection/request.py",
+   "case": "litestar-org/litestar@53c1473b5ff7",
+   "file": "litestar/connection/request.py",
+   "lines": [
+    216,
+    217,
+    218,
+    223
+   ],
+   "language": "python"
+  },
+  {
+   "id": "marimo-team/marimo@4927cc781232:marimo/_ast/app.py",
+   "case": "marimo-team/marimo@4927cc781232",
+   "file": "marimo/_ast/app.py",
+   "lines": [
+    144,
+    145,
+    148
+   ],
+   "language": "python"
+  },
+  {
+   "id": "marimo-team/marimo@a2c8020f5ef2:marimo/_server/host/record.py",
+   "case": "marimo-team/marimo@a2c8020f5ef2",
+   "file": "marimo/_server/host/record.py",
+   "lines": [
+    73,
+    214,
+    215,
+    216,
+    217
+   ],
+   "language": "python"
+  },
+  {
+   "id": "litestar-org/litestar@3f1f6b49841f:litestar/dto/_backend.py",
+   "case": "litestar-org/litestar@3f1f6b49841f",
+   "file": "litestar/dto/_backend.py",
+   "lines": [
+    211
+   ],
+   "language": "python"
+  },
+  {
+   "id": "litestar-org/litestar@ce25bff4bb59:litestar/di.py",
+   "case": "litestar-org/litestar@ce25bff4bb59",
+   "file": "litestar/di.py",
+   "lines": [
+    62
+   ],
+   "language": "python"
+  },
+  {
+   "id": "marimo-team/marimo@870e602ebac4:marimo/_config/secrets.py",
+   "case": "marimo-team/marimo@870e602ebac4",
+   "file": "marimo/_config/secrets.py",
+   "lines": [
+    101
+   ],
+   "language": "python"
+  },
+  {
+   "id": "scipy/scipy@faaff154b05d:scipy/ndimage/_filters.py",
+   "case": "scipy/scipy@faaff154b05d",
+   "file": "scipy/ndimage/_filters.py",
+   "lines": [
+    1559,
+    1561,
+    1577
+   ],
+   "language": "python"
+  },
+  {
+   "id": "scipy/scipy@81fda2b27a65:scipy/interpolate/_bsplines.py",
+   "case": "scipy/scipy@81fda2b27a65",
+   "file": "scipy/interpolate/_bsplines.py",
+   "lines": [
+    3042
+   ],
+   "language": "python"
+  },
+  {
+   "id": "tornadoweb/tornado@68e81b4a3385:tornado/httputil.py",
+   "case": "tornadoweb/tornado@68e81b4a3385",
+   "file": "tornado/httputil.py",
+   "lines": [
+    358
+   ],
+   "language": "python"
+  },
+  {
+   "id": "matplotlib/matplotlib@ced4c64efd2b:lib/matplotlib/backends/backend_cairo.py",
+   "case": "matplotlib/matplotlib@ced4c64efd2b",
+   "file": "lib/matplotlib/backends/backend_cairo.py",
+   "lines": [
+    381,
+    382,
+    384
+   ],
+   "language": "python"
+  },
+  {
+   "id": "facebook/react@c3555f0ca264:packages/react-reconciler/src/ReactFiberWorkLoop.js",
+   "case": "facebook/react@c3555f0ca264",
+   "file": "packages/react-reconciler/src/ReactFiberWorkLoop.js",
+   "lines": [
+    1349
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "11ty/eleventy@510c336416cc:src/Util/ProjectDirectories.js",
+   "case": "11ty/eleventy@510c336416cc",
+   "file": "src/Util/ProjectDirectories.js",
+   "lines": [
+    253,
+    254
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "facebook/react@8a8df5dbdd57:packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js",
+   "case": "facebook/react@8a8df5dbdd57",
+   "file": "packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js",
+   "lines": [
+    2714
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "facebook/react@a7b829524b29:packages/react-devtools-shared/src/backend/views/utils.js",
+   "case": "facebook/react@a7b829524b29",
+   "file": "packages/react-devtools-shared/src/backend/views/utils.js",
+   "lines": [
+    148
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "CesiumGS/cesium@8fd820d3632e:packages/engine/Source/Scene/BillboardCollection.js",
+   "case": "CesiumGS/cesium@8fd820d3632e",
+   "file": "packages/engine/Source/Scene/BillboardCollection.js",
+   "lines": [
+    1088
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "jsdom/jsdom@bd7c013e9a74:lib/jsdom/living/nodes/SVGElement-impl.js",
+   "case": "jsdom/jsdom@bd7c013e9a74",
+   "file": "lib/jsdom/living/nodes/SVGElement-impl.js",
+   "lines": [
+    49
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "jsdom/jsdom@4097d66ba188:lib/jsdom/living/css/CSSStyleDeclaration-impl.js",
+   "case": "jsdom/jsdom@4097d66ba188",
+   "file": "lib/jsdom/living/css/CSSStyleDeclaration-impl.js",
+   "lines": [
+    395,
+    396
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "jsdom/jsdom@d6c0ab258a84:lib/jsdom/living/custom-elements/ElementInternals-impl.js",
+   "case": "jsdom/jsdom@d6c0ab258a84",
+   "file": "lib/jsdom/living/custom-elements/ElementInternals-impl.js",
+   "lines": [
+    24,
+    32
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "highlightjs/highlight.js@c7d99732227d:src/languages/lib/css-shared.js",
+   "case": "highlightjs/highlight.js@c7d99732227d",
+   "file": "src/languages/lib/css-shared.js",
+   "lines": [
+    14
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "Dash-Industry-Forum/dash.js@7d0d1d011768:src/dash/models/DashManifestModel.js",
+   "case": "Dash-Industry-Forum/dash.js@7d0d1d011768",
+   "file": "src/dash/models/DashManifestModel.js",
+   "lines": [
+    606
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "postcss/postcss@7f5c417f1d2d:lib/stringify.js",
+   "case": "postcss/postcss@7f5c417f1d2d",
+   "file": "lib/stringify.js",
+   "lines": [
+    43
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "postcss/postcss@8f3784702ecb:lib/stringifier.js",
+   "case": "postcss/postcss@8f3784702ecb",
+   "file": "lib/stringifier.js",
+   "lines": [
+    57
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "postcss/postcss@ba587e32fd51:lib/parser.js",
+   "case": "postcss/postcss@ba587e32fd51",
+   "file": "lib/parser.js",
+   "lines": [
+    351
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "postcss/postcss@10edf0b0606f:lib/list.js",
+   "case": "postcss/postcss@10edf0b0606f",
+   "file": "lib/list.js",
+   "lines": [
+    14
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "sindresorhus/eslint-plugin-unicorn@4f724e1f0e59:rules/utils/scope.js",
+   "case": "sindresorhus/eslint-plugin-unicorn@4f724e1f0e59",
+   "file": "rules/utils/scope.js",
+   "lines": [
+    8
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "sindresorhus/eslint-plugin-unicorn@7c99989dc027:rules/prefer-string-slice.js",
+   "case": "sindresorhus/eslint-plugin-unicorn@7c99989dc027",
+   "file": "rules/prefer-string-slice.js",
+   "lines": [
+    20
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "nestjs/nest@96ebd347ebbc:packages/microservices/server/server-mqtt.ts",
+   "case": "nestjs/nest@96ebd347ebbc",
+   "file": "packages/microservices/server/server-mqtt.ts",
+   "lines": [
+    143
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "nestjs/nest@7ef0a0b66fe1:packages/core/injector/injector.ts",
+   "case": "nestjs/nest@7ef0a0b66fe1",
+   "file": "packages/core/injector/injector.ts",
+   "lines": [
+    546
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "nestjs/nest@02ee6d444cfe:packages/common/pipes/parse-enum.pipe.ts",
+   "case": "nestjs/nest@02ee6d444cfe",
+   "file": "packages/common/pipes/parse-enum.pipe.ts",
+   "lines": [
+    93,
+    94,
+    95,
+    96,
+    97,
+    98
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "remix-run/react-router@787e6ce87ff6:packages/react-router/lib/router/router.ts",
+   "case": "remix-run/react-router@787e6ce87ff6",
+   "file": "packages/react-router/lib/router/router.ts",
+   "lines": [
+    1192
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "remix-run/react-router@d86f6b49a1b5:packages/react-router/lib/components.tsx",
+   "case": "remix-run/react-router@d86f6b49a1b5",
+   "file": "packages/react-router/lib/components.tsx",
+   "lines": [
+    797,
+    798
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "remix-run/react-router@5b57f5f37159:packages/react-router-architect/server.ts",
+   "case": "remix-run/react-router@5b57f5f37159",
+   "file": "packages/react-router-architect/server.ts",
+   "lines": [
+    70
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "remix-run/react-router@05da793a3b7f:packages/react-router/lib/rsc/server.rsc.ts",
+   "case": "remix-run/react-router@05da793a3b7f",
+   "file": "packages/react-router/lib/rsc/server.rsc.ts",
+   "lines": [
+    740,
+    838
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "prisma/prisma@cf0ab1ceb083:packages/2-sql/1-core/contract/src/foreign-key-materialization.ts",
+   "case": "prisma/prisma@cf0ab1ceb083",
+   "file": "packages/2-sql/1-core/contract/src/foreign-key-materialization.ts",
+   "lines": [
+    100
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "prisma/prisma@71c2f9444eaf:packages/3-targets/7-drivers/postgres/src/postgres-driver.ts",
+   "case": "prisma/prisma@71c2f9444eaf",
+   "file": "packages/3-targets/7-drivers/postgres/src/postgres-driver.ts",
+   "lines": [
+    402,
+    407,
+    409
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "reduxjs/redux-toolkit@c86d948bd8d6:packages/toolkit/src/query/retry.ts",
+   "case": "reduxjs/redux-toolkit@c86d948bd8d6",
+   "file": "packages/toolkit/src/query/retry.ts",
+   "lines": [
+    40
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "payloadcms/payload@13c24afa6363:packages/payload/src/index.ts",
+   "case": "payloadcms/payload@13c24afa6363",
+   "file": "packages/payload/src/index.ts",
+   "lines": [
+    1048,
+    1057
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "payloadcms/payload@5a25d949bb83:packages/drizzle/src/updateOne.ts",
+   "case": "payloadcms/payload@5a25d949bb83",
+   "file": "packages/drizzle/src/updateOne.ts",
+   "lines": [
+    68,
+    70
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "reduxjs/redux-toolkit@53d02cc83ab4:packages/rtk-query-codegen-openapi/src/generate.ts",
+   "case": "reduxjs/redux-toolkit@53d02cc83ab4",
+   "file": "packages/rtk-query-codegen-openapi/src/generate.ts",
+   "lines": [
+    116
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "payloadcms/payload@e29d1d98d476:packages/plugin-multi-tenant/src/components/GlobalViewRedirect/index.ts",
+   "case": "payloadcms/payload@e29d1d98d476",
+   "file": "packages/plugin-multi-tenant/src/components/GlobalViewRedirect/index.ts",
+   "lines": [
+    15,
+    16,
+    35,
+    36
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "payloadcms/payload@c96fa613bce7:packages/ui/src/elements/DocumentDrawer/index.tsx",
+   "case": "payloadcms/payload@c96fa613bce7",
+   "file": "packages/ui/src/elements/DocumentDrawer/index.tsx",
+   "lines": [
+    38,
+    44
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "jestjs/jest@30ce9da65e53:packages/jest-runtime/src/internals/EsmLoader.ts",
+   "case": "jestjs/jest@30ce9da65e53",
+   "file": "packages/jest-runtime/src/internals/EsmLoader.ts",
+   "lines": [
+    400,
+    403
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "jestjs/jest@63db50f37410:packages/jest-mock/src/index.ts",
+   "case": "jestjs/jest@63db50f37410",
+   "file": "packages/jest-mock/src/index.ts",
+   "lines": [
+    803,
+    804
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "kysely-org/kysely@d7a4fc89af5f:src/dialect/postgres/postgres-driver.ts",
+   "case": "kysely-org/kysely@d7a4fc89af5f",
+   "file": "src/dialect/postgres/postgres-driver.ts",
+   "lines": [
+    337
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "prisma/prisma@524b162a02d3:packages/1-framework/3-tooling/emitter/src/generate-contract-dts.ts",
+   "case": "prisma/prisma@524b162a02d3",
+   "file": "packages/1-framework/3-tooling/emitter/src/generate-contract-dts.ts",
+   "lines": [
+    99,
+    100,
+    105,
+    109,
+    110,
+    111,
+    112
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "containerd/containerd@257a5900b054:core/unpack/unpacker.go",
+   "case": "containerd/containerd@257a5900b054",
+   "file": "core/unpack/unpacker.go",
+   "lines": [
+    811,
+    812,
+    814
+   ],
+   "language": "go"
+  },
+  {
+   "id": "containerd/containerd@9a7500a97438:plugins/snapshots/erofs/erofs.go",
+   "case": "containerd/containerd@9a7500a97438",
+   "file": "plugins/snapshots/erofs/erofs.go",
+   "lines": [
+    357
+   ],
+   "language": "go"
+  },
+  {
+   "id": "containerd/containerd@bc056a5c60a8:internal/cri/nri/nri_api_linux.go",
+   "case": "containerd/containerd@bc056a5c60a8",
+   "file": "internal/cri/nri/nri_api_linux.go",
+   "lines": [
+    637
+   ],
+   "language": "go"
+  },
+  {
+   "id": "vitessio/vitess@56c39b2145db:go/vt/vttablet/tabletmanager/rpc_vreplication.go",
+   "case": "vitessio/vitess@56c39b2145db",
+   "file": "go/vt/vttablet/tabletmanager/rpc_vreplication.go",
+   "lines": [
+    547
+   ],
+   "language": "go"
+  },
+  {
+   "id": "vitessio/vitess@2b25639f250d:go/vt/vttablet/tabletserver/txthrottler/tx_throttler.go",
+   "case": "vitessio/vitess@2b25639f250d",
+   "file": "go/vt/vttablet/tabletserver/txthrottler/tx_throttler.go",
+   "lines": [
+    378
+   ],
+   "language": "go"
+  },
+  {
+   "id": "vitessio/vitess@2c2b8a48ee4c:go/vt/vtgate/engine/plan_description.go",
+   "case": "vitessio/vitess@2c2b8a48ee4c",
+   "file": "go/vt/vtgate/engine/plan_description.go",
+   "lines": [
+    164,
+    165
+   ],
+   "language": "go"
+  },
+  {
+   "id": "jesseduffield/lazygit@85523402d698:pkg/gui/controllers/helpers/cherry_pick_helper.go",
+   "case": "jesseduffield/lazygit@85523402d698",
+   "file": "pkg/gui/controllers/helpers/cherry_pick_helper.go",
+   "lines": [
+    60
+   ],
+   "language": "go"
+  },
+  {
+   "id": "jesseduffield/lazygit@dc795b5db7f3:pkg/gui/controllers/local_commits_controller.go",
+   "case": "jesseduffield/lazygit@dc795b5db7f3",
+   "file": "pkg/gui/controllers/local_commits_controller.go",
+   "lines": [
+    881
+   ],
+   "language": "go"
+  },
+  {
+   "id": "jesseduffield/lazygit@3a03aebd89f0:pkg/gui/controllers/stash_controller.go",
+   "case": "jesseduffield/lazygit@3a03aebd89f0",
+   "file": "pkg/gui/controllers/stash_controller.go",
+   "lines": [
+    170,
+    171,
+    172
+   ],
+   "language": "go"
+  },
+  {
+   "id": "jesseduffield/lazygit@eaaa937315c3:pkg/gui/controllers/helpers/branches_helper.go",
+   "case": "jesseduffield/lazygit@eaaa937315c3",
+   "file": "pkg/gui/controllers/helpers/branches_helper.go",
+   "lines": [
+    278
+   ],
+   "language": "go"
+  },
+  {
+   "id": "gofiber/fiber@d36f70d7f982:middleware/timeout/timeout.go",
+   "case": "gofiber/fiber@d36f70d7f982",
+   "file": "middleware/timeout/timeout.go",
+   "lines": [
+    116
+   ],
+   "language": "go"
+  },
+  {
+   "id": "gofiber/fiber@953914023f38:middleware/hostauthorization/hostauthorization.go",
+   "case": "gofiber/fiber@953914023f38",
+   "file": "middleware/hostauthorization/hostauthorization.go",
+   "lines": [
+    181,
+    186,
+    187,
+    190
+   ],
+   "language": "go"
+  },
+  {
+   "id": "gofiber/fiber@9f4952605a5c:middleware/proxy/proxy.go",
+   "case": "gofiber/fiber@9f4952605a5c",
+   "file": "middleware/proxy/proxy.go",
+   "lines": [
+    581
+   ],
+   "language": "go"
+  },
+  {
+   "id": "gofiber/fiber@fbebc8b54619:client/hooks.go",
+   "case": "gofiber/fiber@fbebc8b54619",
+   "file": "client/hooks.go",
+   "lines": [
+    594,
+    606,
+    607,
+    608
+   ],
+   "language": "go"
+  },
+  {
+   "id": "gofiber/fiber@b6a4198bcbf7:bind.go",
+   "case": "gofiber/fiber@b6a4198bcbf7",
+   "file": "bind.go",
+   "lines": [
+    515,
+    523,
+    539
+   ],
+   "language": "go"
+  },
+  {
+   "id": "gin-gonic/gin@32065bbd4298:response_writer.go",
+   "case": "gin-gonic/gin@32065bbd4298",
+   "file": "response_writer.go",
+   "lines": [
+    20,
+    112
+   ],
+   "language": "go"
+  },
+  {
+   "id": "VictoriaMetrics/VictoriaMetrics@35b3b95cbc62:lib/promscrape/discovery/vultr/api.go",
+   "case": "VictoriaMetrics/VictoriaMetrics@35b3b95cbc62",
+   "file": "lib/promscrape/discovery/vultr/api.go",
+   "lines": [
+    57
+   ],
+   "language": "go"
+  },
+  {
+   "id": "VictoriaMetrics/VictoriaMetrics@e8975e560dfc:lib/promscrape/config.go",
+   "case": "VictoriaMetrics/VictoriaMetrics@e8975e560dfc",
+   "file": "lib/promscrape/config.go",
+   "lines": [
+    836,
+    842
+   ],
+   "language": "go"
+  },
+  {
+   "id": "VictoriaMetrics/VictoriaMetrics@4ba488f806c5:lib/jwt/jwt.go",
+   "case": "VictoriaMetrics/VictoriaMetrics@4ba488f806c5",
+   "file": "lib/jwt/jwt.go",
+   "lines": [
+    764
+   ],
+   "language": "go"
+  },
+  {
+   "id": "cilium/cilium@953e0a7a0ba3:pkg/loadbalancer/reflectors/k8s.go",
+   "case": "cilium/cilium@953e0a7a0ba3",
+   "file": "pkg/loadbalancer/reflectors/k8s.go",
+   "lines": [
+    294
+   ],
+   "language": "go"
+  },
+  {
+   "id": "pola-rs/polars@3def0ce97303:crates/polars-sql/src/functions.rs",
+   "case": "pola-rs/polars@3def0ce97303",
+   "file": "crates/polars-sql/src/functions.rs",
+   "lines": [
+    2740
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "denoland/deno@89a21c5b86cb:cli/type_checker.rs",
+   "case": "denoland/deno@89a21c5b86cb",
+   "file": "cli/type_checker.rs",
+   "lines": [
+    227
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "denoland/deno@8a3ed27eb1fe:ext/net/ops.rs",
+   "case": "denoland/deno@8a3ed27eb1fe",
+   "file": "ext/net/ops.rs",
+   "lines": [
+    1047
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "denoland/deno@d590fb60f6e1:ext/node/ops/process.rs",
+   "case": "denoland/deno@d590fb60f6e1",
+   "file": "ext/node/ops/process.rs",
+   "lines": [
+    267,
+    271,
+    275,
+    280
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "pola-rs/polars@afdbf3056d12:crates/polars-expr/src/expressions/eval.rs",
+   "case": "pola-rs/polars@afdbf3056d12",
+   "file": "crates/polars-expr/src/expressions/eval.rs",
+   "lines": [
+    342
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "denoland/deno@9602e13d53c9:ext/process/lib.rs",
+   "case": "denoland/deno@9602e13d53c9",
+   "file": "ext/process/lib.rs",
+   "lines": [
+    573
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "typst/typst@bf8ef2a4a5ff:crates/typst-html/src/encode.rs",
+   "case": "typst/typst@bf8ef2a4a5ff",
+   "file": "crates/typst-html/src/encode.rs",
+   "lines": [
+    228,
+    229
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "typst/typst@915125994c8e:crates/typst-bundle/src/lib.rs",
+   "case": "typst/typst@915125994c8e",
+   "file": "crates/typst-bundle/src/lib.rs",
+   "lines": [
+    304
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "typst/typst@4001bb6b289f:crates/typst-realize/src/lib.rs",
+   "case": "typst/typst@4001bb6b289f",
+   "file": "crates/typst-realize/src/lib.rs",
+   "lines": [
+    866,
+    867,
+    868
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "diesel-rs/diesel@433a2ddb8b18:diesel_derives/src/as_changeset.rs",
+   "case": "diesel-rs/diesel@433a2ddb8b18",
+   "file": "diesel_derives/src/as_changeset.rs",
+   "lines": [
+    173,
+    176,
+    206,
+    207,
+    208,
+    209,
+    210,
+    212,
+    217
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "jj-vcs/jj@04a91217f5c3:lib/src/commit.rs",
+   "case": "jj-vcs/jj@04a91217f5c3",
+   "file": "lib/src/commit.rs",
+   "lines": [
+    220
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "typst/typst@73253d465192:crates/typst-library/src/text/mod.rs",
+   "case": "typst/typst@73253d465192",
+   "file": "crates/typst-library/src/text/mod.rs",
+   "lines": [
+    832,
+    915
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "swc-project/swc@7344a638b55d:crates/swc_ecma_utils/src/lib.rs",
+   "case": "swc-project/swc@7344a638b55d",
+   "file": "crates/swc_ecma_utils/src/lib.rs",
+   "lines": [
+    514
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "apache/arrow-rs@a49af1de8543:arrow-data/src/equal/run.rs",
+   "case": "apache/arrow-rs@a49af1de8543",
+   "file": "arrow-data/src/equal/run.rs",
+   "lines": [
+    66,
+    67
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "opensearch-project/OpenSearch@2ba7ad8509aa:server/src/main/java/org/opensearch/action/search/TransportSearchAction.java",
+   "case": "opensearch-project/OpenSearch@2ba7ad8509aa",
+   "file": "server/src/main/java/org/opensearch/action/search/TransportSearchAction.java",
+   "lines": [
+    529,
+    530,
+    531,
+    532,
+    534
+   ],
+   "language": "java"
+  },
+  {
+   "id": "opensearch-project/OpenSearch@6f6c070179ef:sandbox/plugins/analytics-engine/src/main/java/org/opensearch/analytics/exec/profile/QueryProfileBuilder.java",
+   "case": "opensearch-project/OpenSearch@6f6c070179ef",
+   "file": "sandbox/plugins/analytics-engine/src/main/java/org/opensearch/analytics/exec/profile/QueryProfileBuilder.java",
+   "lines": [
+    128
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/calcite@20cc78e5f242:core/src/main/java/org/apache/calcite/sql2rel/RelFieldTrimmer.java",
+   "case": "apache/calcite@20cc78e5f242",
+   "file": "core/src/main/java/org/apache/calcite/sql2rel/RelFieldTrimmer.java",
+   "lines": [
+    1383
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/calcite@9723741c3d74:core/src/main/java/org/apache/calcite/runtime/SqlFunctions.java",
+   "case": "apache/calcite@9723741c3d74",
+   "file": "core/src/main/java/org/apache/calcite/runtime/SqlFunctions.java",
+   "lines": [
+    5936,
+    5937,
+    5938,
+    5940,
+    5942
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/calcite@f6e7618998c0:core/src/main/java/org/apache/calcite/sql2rel/RelDecorrelator.java",
+   "case": "apache/calcite@f6e7618998c0",
+   "file": "core/src/main/java/org/apache/calcite/sql2rel/RelDecorrelator.java",
+   "lines": [
+    3240
+   ],
+   "language": "java"
+  },
+  {
+   "id": "opensearch-project/OpenSearch@46a0045a2301:server/src/main/java/org/opensearch/indices/replication/SegmentReplicationTargetService.java",
+   "case": "opensearch-project/OpenSearch@46a0045a2301",
+   "file": "server/src/main/java/org/opensearch/indices/replication/SegmentReplicationTargetService.java",
+   "lines": [
+    352
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/calcite@a83f2f81f927:core/src/main/java/org/apache/calcite/runtime/SqlFunctions.java",
+   "case": "apache/calcite@a83f2f81f927",
+   "file": "core/src/main/java/org/apache/calcite/runtime/SqlFunctions.java",
+   "lines": [
+    920,
+    924
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/calcite@3eac1f7d5672:core/src/main/java/org/apache/calcite/sql2rel/RelDecorrelator.java",
+   "case": "apache/calcite@3eac1f7d5672",
+   "file": "core/src/main/java/org/apache/calcite/sql2rel/RelDecorrelator.java",
+   "lines": [
+    933,
+    934,
+    935,
+    1227,
+    1228,
+    1229
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/druid@1ad1514c2f49:sql/src/main/java/org/apache/druid/sql/calcite/external/BaseUserDefinedTableMacro.java",
+   "case": "apache/druid@1ad1514c2f49",
+   "file": "sql/src/main/java/org/apache/druid/sql/calcite/external/BaseUserDefinedTableMacro.java",
+   "lines": [
+    172
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/druid@4adac582ac01:extensions-core/druid-pac4j/src/main/java/org/apache/druid/security/pac4j/Pac4jFilter.java",
+   "case": "apache/druid@4adac582ac01",
+   "file": "extensions-core/druid-pac4j/src/main/java/org/apache/druid/security/pac4j/Pac4jFilter.java",
+   "lines": [
+    102,
+    112,
+    114
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/pinot@7f4d28e98e88:pinot-segment-local/src/main/java/org/apache/pinot/segment/local/realtime/impl/invertedindex/RealtimeLuceneTextIndex.java",
+   "case": "apache/pinot@7f4d28e98e88",
+   "file": "pinot-segment-local/src/main/java/org/apache/pinot/segment/local/realtime/impl/invertedindex/RealtimeLuceneTextIndex.java",
+   "lines": [
+    347
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/pinot@df39617239f2:pinot-segment-local/src/main/java/org/apache/pinot/segment/local/segment/index/loader/invertedindex/RangeIndexHandler.java",
+   "case": "apache/pinot@df39617239f2",
+   "file": "pinot-segment-local/src/main/java/org/apache/pinot/segment/local/segment/index/loader/invertedindex/RangeIndexHandler.java",
+   "lines": [
+    112,
+    116
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/pinot@3349df12a82e:pinot-core/src/main/java/org/apache/pinot/core/query/utils/OrderByComparatorFactory.java",
+   "case": "apache/pinot@3349df12a82e",
+   "file": "pinot-core/src/main/java/org/apache/pinot/core/query/utils/OrderByComparatorFactory.java",
+   "lines": [
+    77,
+    78,
+    81,
+    104,
+    107,
+    108,
+    109
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/druid@d5eb94d0e0d9:server/src/main/java/org/apache/druid/segment/realtime/appenderator/SinkQuerySegmentWalker.java",
+   "case": "apache/druid@d5eb94d0e0d9",
+   "file": "server/src/main/java/org/apache/druid/segment/realtime/appenderator/SinkQuerySegmentWalker.java",
+   "lines": [
+    109,
+    110,
+    111,
+    112,
+    113,
+    536,
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    543,
+    544
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/pinot@7de143f4a9d8:pinot-common/src/main/java/org/apache/pinot/common/function/scalar/DateTimeConvert.java",
+   "case": "apache/pinot@7de143f4a9d8",
+   "file": "pinot-common/src/main/java/org/apache/pinot/common/function/scalar/DateTimeConvert.java",
+   "lines": [
+    93
+   ],
+   "language": "java"
+  },
+  {
+   "id": "langchain4j/langchain4j@bbd5a780b7cd:langchain4j-agentic/src/main/java/dev/langchain4j/agentic/internal/AgentExecutor.java",
+   "case": "langchain4j/langchain4j@bbd5a780b7cd",
+   "file": "langchain4j-agentic/src/main/java/dev/langchain4j/agentic/internal/AgentExecutor.java",
+   "lines": [
+    58
+   ],
+   "language": "java"
+  },
+  {
+   "id": "langchain4j/langchain4j@a530dcd07d7f:langchain4j-mcp/src/main/java/dev/langchain4j/mcp/client/transport/http/StreamableHttpMcpTransport.java",
+   "case": "langchain4j/langchain4j@a530dcd07d7f",
+   "file": "langchain4j-mcp/src/main/java/dev/langchain4j/mcp/client/transport/http/StreamableHttpMcpTransport.java",
+   "lines": [
+    130,
+    144,
+    170
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/camel@5a1a83630622:dsl/camel-jbang/camel-jbang-core/src/main/java/org/apache/camel/dsl/jbang/core/commands/process/ListProperties.java",
+   "case": "apache/camel@5a1a83630622",
+   "file": "dsl/camel-jbang/camel-jbang-core/src/main/java/org/apache/camel/dsl/jbang/core/commands/process/ListProperties.java",
+   "lines": [
+    155,
+    156,
+    157,
+    158,
+    160
+   ],
+   "language": "java"
+  }
+ ]
+}

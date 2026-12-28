@@ -5,7 +5,7 @@ The [free model review](../../../examples/pr-review/model-review.md) runs on a C
 1. How many seconds and how much money does one review take on a GPU, with the cold start included?
 2. Does a larger open model name the right cause more often, with the same prompt, samples and guardrails?
 
-**The comparison ended on 28 December 2026. One score on a [frozen set](#next-one-score-on-a-frozen-set) is left.** On 93 bugs that nobody had read, `qwen3.8:27b` with reasoning named the right cause of 24. The model in use named 13. The rules were fixed before that run, and the gap is larger than chance explains (p = 0.02), though two disputed labels could change that. The strict count, 21 against 4, is clear. It also wrote a quarter of the findings, and 26% of them were correct, not 3%. A larger model without reasoning did not help.
+**The trial ended on 28 December 2026.** The final score used [106 frozen bugs](#the-final-score-106-frozen-bugs), read once. `qwen3.8:27b` with reasoning named the right cause of 25 and the model in use of 17. Chance could explain that gap (p = 0.22), so we do not say that the larger model finds more bugs. It did explain them far better: 22 against 2 under the strict rule, which also asks for the mechanism and the consequence. It wrote a fifth of the findings, and 29% of them were correct, not 4%. On 93 development bugs the gap in right causes had been larger, 24 against 13. A larger model without reasoning did not help.
 
 ## Results
 
@@ -30,7 +30,7 @@ Second set, 49 newer bugs. The money left did not cover all 164, so `sample` too
 
 Over both sets, against three samples of the model in use, `qwen3.8:27b` with reasoning named 19 causes of 91 and not 13. It found 14 that the other missed and missed 8 that the other found (exact McNemar p = 0.29). Under the strict rule it was 14 against 4 (13 gained, 3 lost, p = 0.02). That last margin is fragile. The two labels in dispute in the second set both belong to `qwen3:14b`, and with the other reading it is 14 against 6 (p = 0.08). It wrote 90 findings and not 403, and 21% were correct and not 3%.
 
-**Time and cost.** With reasoning and one sample, a file took 63 seconds on an L40S and booked about 5 cents. A cold start adds about 45 seconds for the server and the weights. With `qwen3:14b` without reasoning, [three cold reviews](https://github.com/Davmunrey/anti-slop-index/actions/runs/51605160733) of one change of five hunks took 134 to 136 seconds each on an A10, for about 7 cents at most. These two sets booked 17.38 dollars, and the whole trial 21.68. Modal gave no billing report to compare it with.
+**Time and cost.** With reasoning and one sample, a file took 63 seconds on an L40S and booked about 5 cents. A cold start adds about 45 seconds for the server and the weights. With `qwen3:14b` without reasoning, [three cold reviews](https://github.com/Davmunrey/anti-slop-index/actions/runs/51605160733) of one change of five hunks took 134 to 136 seconds each on an A10, for about 7 cents at most. These two sets booked 17.38 dollars, and the whole trial 26.80. Modal gave no billing report to compare it with.
 
 **Limits.**
 
@@ -49,7 +49,7 @@ slop-code bench $d/truth.json $d/qwen3-14b-3-samples.json $d/qwen3.8-27b-think-1
   --labels $d/labels.json --tolerance 3 --markdown
 ```
 
-## The final comparison: 93 more bugs
+## The development comparison: 93 more bugs
 
 On 28 December 2026 the owner approved up to 8 more dollars. `sample` then measured `qwen3.8:27b` with reasoning on the two batches that nobody had read, 43 and 50 bugs. The pinned reviewer, the settings and the single sample are those of the second set.
 
@@ -78,7 +78,7 @@ The larger model found 15 bugs that the other missed and missed 4 that the other
 
 **Limits.**
 
-- These are development bugs, one per file, and the model saw only that file's change. This is not a score for unseen code, and the frozen sets have not been used.
+- These are development bugs, one per file, and the model saw only that file's change. This is not a score for unseen code, and no frozen set had been used by then.
 - The reader compared the parent commit for the 80 bugs with a claim nearby. The other 13 were not compared. [parents.json](next-93/parents.json) holds the result for each bug, and [reasons.json](next-93/reasons.json) the reason for each label.
 - The reader doubts the known cause of two bugs, `google/shaka-player@5ee6a4d2f541` and `Textualize/textual@c6aeb1ee01c7`. Both stay in the count.
 - A finding about another real bug counts as wrong, for both models.
@@ -91,18 +91,38 @@ slop-code bench $d/truth.json $d/qwen3-14b-3-samples.json $d/qwen3.8-27b-think-1
   --labels $d/labels.json --tolerance 3 --markdown
 ```
 
-## Next: one score on a frozen set
+## The final score: 106 frozen bugs
 
-On 28 December 2026 the owner approved up to 7 more dollars to score the winner once on 106 bugs that no reviewer has read and nobody has tuned on. The [rules](https://github.com/Davmunrey/anti-slop-index/blob/1e46c2d9a89b0368b0b11b8da31610845791439e/evals/results/2026-12-13-free-model/README.md#rules-for-the-third-frozen-set) were fixed before any model read the set. They name the setup, the baseline, the main figure, the two blind readers and what counts as the right cause.
+On 28 December 2026 the owner approved up to 7 more dollars to score the winner once on 106 bugs that no reviewer had read and nobody had tuned on. The [rules](https://github.com/Davmunrey/anti-slop-index/blob/1e46c2d9a89b0368b0b11b8da31610845791439e/evals/results/2026-12-13-free-model/README.md#rules-for-the-third-frozen-set) were fixed before any model read the set.
 
-- `sample` accepts `introduced-frozen` only with `qwen3.8:27b`, reasoning and one sample. [budget.py](budget.py) refuses any other setup before it books money.
-- The set runs once. The first completed run of a case counts, and both models are compared only on cases that both read.
-- The case files are public already. The findings go to the log of the run, and nobody who tunes the reviewer opens that log or the known causes before the labels are done.
-- The runner moved to a newer commit of pull request 271, which knows the set. The prompt, the hunks and the token limit are the same. A request may now wait 19 minutes and not 15, but the 8 minutes for each case end first.
+| Model | Right cause | 95% interval | Strict | Findings | Correct findings |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `qwen3:14b`, three samples, on a free runner | 17 (16%) | 10–24% | 2 | 456 | 3.7% |
+| `qwen3.8:27b` with reasoning, one sample, L40S | 25 (24%) | 17–32% | 22 | 86 | 29.1% |
+
+- **Main figure, right cause:** the larger model found 20 bugs that the other missed and missed 12 that the other found (exact McNemar p = 0.22). That does not show that it finds more bugs.
+- **Strict:** 21 gained and 1 lost (p < 0.001). When `qwen3:14b` names a cause, it rarely says how the code fails.
+- **Second figure, only findings marked `bug`:** 19 against 15 (p = 0.58), and 19 against 1 strict. 39.6% of 48 findings were correct, against 3.5% of 430.
+- **Lost answers:** 13 of 112 requests to the larger model ended without an answer and count as finding nothing. The other model lost none.
+- **Time and money:** 58 seconds a file, and 5.12 dollars booked.
+
+**Labels.** Two blind readers labelled all 187 claims within three lines of a bug. They disagreed on 8, on the right cause for 6 and on the strict label for 2, and a third reader settled those. With the first reader alone the right cause is 25 against 18 (p = 0.30), and with the second 28 against 17 (p = 0.06). None passes 0.05. The strict count is 22 or 24 against 2.
+
+**Limits.** The larger model still missed three of every four bugs, and about seven of ten findings did not name the known bug. A finding about another real bug counts as wrong, for both models. The set is spent: a new setup needs new bugs. The readers were agents, not people.
+
+The larger model ran in [this run](https://github.com/Davmunrey/anti-slop-index/actions/runs/52292209118) and the baseline in [this one](https://github.com/Davmunrey/anti-slop-index/actions/runs/52284727976). The findings, the known causes, the settled labels and what each reader wrote are in [frozen-106](frozen-106/):
+
+```sh
+d=evals/results/2026-12-24-gpu-trial/frozen-106
+slop-code bench $d/truth.json $d/qwen3-14b-3-samples.json $d/qwen3.8-27b-think-1-sample.json \
+  --labels $d/labels.json --tolerance 3 --markdown
+```
+
+`sample` accepted the set only with that setup, and [budget.py](budget.py) refuses any other before it books money. The run used a newer commit of pull request 271, which knows the set. The prompt, the hunks and the token limit are the same.
 
 ## What it runs
 
-The [workflow](../../../.github/workflows/gpu-trial.yml) checks out the benchmark at one pinned commit of [pull request 271](https://github.com/Davmunrey/anti-slop-index/pull/271) and uses its runner unchanged. The settings are those of the free review: the recall prompt, three samples (or one, to save money) at temperature 0.7, three lines of context and up to 16 hunks in a request. One setting is newer: a badly copied quote is repaired instead of losing the finding, for every model. Without it, a model that copies better would look like one that reviews better. The server is the same Ollama release. All the code under review is public, and the comparisons above use only development cases: the [42 introducing commits](https://github.com/Davmunrey/anti-slop-index/pull/269) first, as a filter, and then the [164 newer ones](https://github.com/Davmunrey/anti-slop-index/pull/275) for the current model and the best candidate. Nobody has read 144 of those 164 a second time, and about one in four of these may blame the wrong commit, so whoever labels them checks that first. The two older frozen sets never leave the repository, and the third is open to the final score only.
+The [workflow](../../../.github/workflows/gpu-trial.yml) checks out the benchmark at one pinned commit of [pull request 271](https://github.com/Davmunrey/anti-slop-index/pull/271) and uses its runner unchanged. The settings are those of the free review: the recall prompt, three samples (or one, to save money) at temperature 0.7, three lines of context and up to 16 hunks in a request. One setting is newer: a badly copied quote is repaired instead of losing the finding, for every model. Without it, a model that copies better would look like one that reviews better. The server is the same Ollama release. All the code under review is public, and the comparisons above use only development cases: the [42 introducing commits](https://github.com/Davmunrey/anti-slop-index/pull/269) first, as a filter, and then the [164 newer ones](https://github.com/Davmunrey/anti-slop-index/pull/275) for the current model and the best candidate. Nobody has read 144 of those 164 a second time, and about one in four of these may blame the wrong commit, so whoever labels them checks that first. The two older frozen sets never leave the repository, and the third was open to the final score only.
 
 | Model | Size | License | GPU |
 | --- | ---: | --- | --- |

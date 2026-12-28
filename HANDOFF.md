@@ -30,7 +30,7 @@ Decisions the owner made on 14 December 2026:
 - The review check will block only findings that a pull request introduces. Older findings stay in the comment but do not block. The change is in its own pull request with tests.
 - Holdout scores are published as they come out, in the README, the landing page, a release and a public leaderboard.
 - Rule pull requests such as 243 and 245 are measured on the bench before review. A rule that does not raise holdout recall without lowering strict precision is closed with the numbers.
-- The free review stays free by default. Teams may run it on their own runner, for example one with a GPU, to use a larger model. In the [GPU trial](evals/results/2026-12-24-gpu-trial/#results), `qwen3.8:27b` with reasoning was the best candidate. On 93 new development bugs it named the cause of 24, against 13 for the model in use (p = 0.02, which two disputed labels could change), and 21 against 4 under the strict rule. Also, 26% of its findings were correct, against 3%.
+- The free review stays free by default. Teams may run it on their own runner, for example one with a GPU, to use a larger model. In the [GPU trial](evals/results/2026-12-24-gpu-trial/#results), `qwen3.8:27b` with reasoning was the best candidate. On 106 frozen bugs, scored once, it named the right cause of 25, against 17 for the model in use, which chance could explain (p = 0.22). Under the strict rule it was 22 against 2, and 29% of its findings were correct, against 4%. That third frozen set is spent, so a new setup needs new bugs.
 
 Next tasks, in order:
 

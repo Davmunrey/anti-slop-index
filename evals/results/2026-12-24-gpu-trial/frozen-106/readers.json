@@ -1,0 +1,1918 @@
+{
+ "first_reader": {
+  "6a566c811f7c45ca": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The method does check layouts and includes first; the empty prefix is not mentioned."
+  },
+  "d8e3c08a55060ec2": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the maximum size computation, not the unrounded width being packed."
+  },
+  "6ff55a9a1f3175eb": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Empty values are skipped in the code; the nil map panic is missed."
+  },
+  "5ed41d075aff62bc": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About an unhandled compile error, not the missing anchors."
+  },
+  "26b257f7c5f381bc": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Setting success after a good result is intended; jobs with no discovery section are not mentioned."
+  },
+  "87f25f2bc68c735c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The flag is not reset on error and that is not the fault."
+  },
+  "a05546a7855b7c38": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The flag is set afresh for each job, so the claim contradicts the code."
+  },
+  "f33405d558478197": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Contradicts the code: a false flag triggers the fallback instead of preventing it."
+  },
+  "79bc3c5c84cc7ff6": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says the logical start is added to a physical buffer offset, so the view starts at the wrong run."
+  },
+  "9c6c8bd73956d65e": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a type assumption, not the mixed offsets."
+  },
+  "b7dad8d8e11bcf50": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The buffer takes a logical length, so this is another and mistaken problem."
+  },
+  "d2dd5becec6ff317": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The offset is taken into account, and the claim does not say that units are mixed."
+  },
+  "d783a9c2c6818585": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says correlation variables may not be mapped correctly."
+  },
+  "c3f6f290ff7f04b1": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says it returns the search start and not the match position, giving wrong results for negative counts."
+  },
+  "fc1a4d1dee9839cb": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says the method may not find the delimiter correctly."
+  },
+  "38d4dad9e884d808": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About null handling, not the regular expression."
+  },
+  "9c35a2e64aac43fd": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says the delimiter is read as a regular expression, so metacharacters give wrong splits."
+  },
+  "bb4ec69985c826fd": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About negative indexes, not the delimiter."
+  },
+  "3922b6fcd080e39f": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About overflow at wide terminals from omitted columns, not content cut at the usual width."
+  },
+  "8cf3efcec1377a3c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Says the terminal width is not accounted for, while the fault is relying on it instead of content."
+  },
+  "d8a698597990455b": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague doubt about fit to the available space; does not say content is ignored."
+  },
+  "e972340b2643720a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague doubt about fit to the available space; does not say content is ignored."
+  },
+  "83b4c673c5c4924e": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "States the exact wrong result, implicit casts taken for explicit, but not the array or position mechanism."
+  },
+  "169b91d104cab466": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The authorizer name is deliberately not used there; the lost profile context is missed."
+  },
+  "b031f8182edd6517": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a null user id, not the empty context."
+  },
+  "cd679732cc2a0983": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The code checks profiles for null."
+  },
+  "0f7bc3d5bd66e78b": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the missing break and fall-through but not the wrong metric values."
+  },
+  "c6491ab91244f287": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Names the fall-through and that wrong values are reported through the consumer."
+  },
+  "ea3f544593639d91": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the missing break and fall-through but not the wrong metric values."
+  },
+  "ed98eb18f105bc11": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the missing break and fall-through but not the wrong metric values."
+  },
+  "824784197428bb34": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a missing key and null unboxing, not the shared empty key."
+  },
+  "9b32c500d0d11bf8": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says identifiers may not be unique as assumed, without the null identifier or the wrong sort."
+  },
+  "e37490b7265e3324": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About an expression not found, not colliding keys."
+  },
+  "fd7c18fe88974c93": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a missing group key, not colliding keys."
+  },
+  "372c188327fb2aed": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About null input, not strict conversion of text values."
+  },
+  "abe3ba29b70afd18": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only speaks of unnecessary conversions."
+  },
+  "d271a274342e4d84": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About validating format kinds, not number conversion."
+  },
+  "e850dd427a9fd676": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the other format and only unnecessary conversions."
+  },
+  "235fdb3ce2a9c97d": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says the last refresh count may not reflect the index; the missed documents and lost rows are not explained."
+  },
+  "64fac386e255bf47": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a null listener."
+  },
+  "c47b091644788aaa": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the header layout, not multi-value columns always being built as the first version."
+  },
+  "8e3c55f29a6cd495": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says the source check was lost, so services from other sources are deleted as orphans."
+  },
+  "ac12f0242c2aa1dd": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About synthetic services, which are excluded correctly."
+  },
+  "c532090334f89290": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a comment."
+  },
+  "1a70f9995c5218f6": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says relying on the last mount for writability may be wrong, without the read-only subdirectory case."
+  },
+  "93fffb8f874778ab": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Out of bounds access cannot happen inside the range loop."
+  },
+  "635ee3f1e4f70209": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a variable name; the nil embedded pointer is missed."
+  },
+  "83227733186f4801": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About lost error details, not the missing permission check."
+  },
+  "8e08ea3344297828": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About swallowed errors, not the missing permission check."
+  },
+  "b33bd28dc0c45864": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About error handling, not the missing permission check."
+  },
+  "c1c06e77473f813d": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About ignored errors, not the missing permission check."
+  },
+  "35f3e919a8e43e44": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About other platforms, not the missing permission check."
+  },
+  "966e1d21c9549496": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Empty lifetimes are harmless; missing type and const parameters are not mentioned."
+  },
+  "b41872d95af88f90": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only a vague doubt about lifetimes on the impl block, which is another place."
+  },
+  "3f097ba32a903ac2": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About null listeners, not appending text to a document."
+  },
+  "42c110000c4ff0b3": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The code does check for listeners before the loop."
+  },
+  "aa331786b7115bb7": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About undefined listeners, not appending text to a document."
+  },
+  "439896b33764e19f": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About lowercase names, not the state kept by the global flag."
+  },
+  "af5fecaaf8610be1": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About non-string input."
+  },
+  "d55ef43702b3ecd6": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Blames nested parentheses and not the kept position."
+  },
+  "17420a5833f42f88": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The condition excludes that status, so the claim contradicts the code."
+  },
+  "003e9190d772894c": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says the check blocks taking over after the headers were sent, which breaks websocket upgrades."
+  },
+  "fa3f901af58fa55f": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a repeated hijack."
+  },
+  "9793efdb716d3c2a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague on IPv6 and blames missing validation, not the lost brackets."
+  },
+  "d52bb7c3c11c9419": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Blames the name conversion for mangling colons, not the lost brackets on joining."
+  },
+  "119b7d18edfc097c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague doubt about the flag; the early read of the body is missed."
+  },
+  "b118846da3b42acc": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The content type is read the same way as before."
+  },
+  "e37353c94796fef6": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a stale flag, not the early read of the body."
+  },
+  "02ac6e496adf0cf8": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says a nil callback result is returned as success instead of the timeout error."
+  },
+  "e91a560ca3529947": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About unhandled errors, not the lost fallback."
+  },
+  "506a11d304c442f1": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About wrong cookie data, not quadratic time."
+  },
+  "895e1ae548a61a9e": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About wrong cookie data, not quadratic time."
+  },
+  "1087c0d886628067": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says the pattern may not match because of grouping and quantifiers."
+  },
+  "b323f85cba823b95": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says five digits are allowed where six are valid, so the last digit is not matched."
+  },
+  "11d89b8ba025bca9": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names dropping only the first index instead of each selected one, but not the shift or loss of other entries."
+  },
+  "182f6b560257a261": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says several entries are not handled properly."
+  },
+  "85f71e8f35974fdc": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says the same index is dropped each time, which removes wrong entries when they are not contiguous."
+  },
+  "c25b09754384061b": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About refreshing inside the loop."
+  },
+  "e8f94ecdac76d08f": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About checking the previous value, not clearing the marker too late."
+  },
+  "71df89844480f2b0": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the removed refresh and stale screen, but not the main panel or the moved focus."
+  },
+  "1ec7ae7bee17f5b1": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "That case is simply skipped; working trees are not mentioned."
+  },
+  "4ad8efff4f5ec230": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About an empty branch list."
+  },
+  "ae1b83e2c0271bed": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About sanitizing input."
+  },
+  "59b7e0d7dd4cd4be": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says the escaping may not handle all characters properly."
+  },
+  "c16a67b241c8b541": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says this escaping does not suit all characters and escapes wrongly, but not which ones or that labels become unreadable."
+  },
+  "5321b8af293b6f4b": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only a vague doubt about the traversal."
+  },
+  "8036adb12e209e1a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only a vague doubt about unhandled cases."
+  },
+  "cafb7de4047378d3": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only a vague doubt; the plain symbol is not named."
+  },
+  "43688e8facfa21c9": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About null against an empty string, not the missing map."
+  },
+  "00f76befee34a8a8": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says the query may end during the connection, so reading the undefined id throws."
+  },
+  "9a83d9e0257660e9": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a needless cancel, which the code guards against."
+  },
+  "ba58ded368a8efd2": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "A null id is allowed here; notifications taking a number is missed."
+  },
+  "2993583633a1aca8": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says a null output key is passed to the lookup unguarded, but not that the lookup fails."
+  },
+  "32d2b7bfc468b82c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Invents a compilation error."
+  },
+  "5fbb07a08c05a6fe": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Invents a compilation error."
+  },
+  "9291d72099258816": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Invents a compilation error."
+  },
+  "80515ed95f46cd84": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "An empty value falls back to the generated name; nested models are not mentioned."
+  },
+  "886ca2ced61f2a89": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a missing attribute, not nested models."
+  },
+  "266d2ddbc69a9647": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a zero length, not compressed bodies."
+  },
+  "5f5f10efd36d04c7": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague and about the limit, not compressed bodies."
+  },
+  "d0f87453008f8f38": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Contradicts the check; compressed bodies are not mentioned."
+  },
+  "d62337caafe26f2e": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Contradicts the check; compressed bodies are not mentioned."
+  },
+  "271c3bb3ff3dfb77": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About invalid paths."
+  },
+  "3939a9d21bf3413a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says the merge may be incorrect; the doubled path is not named."
+  },
+  "0864da550f0d6bdb": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says the function check misses some callables, without bound methods or the lost generator detection."
+  },
+  "254fcbd1607d882d": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Built-in callables do have that attribute, so the reason is wrong."
+  },
+  "8a89c8a4854bcb8e": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says the call wrapper is a wrong target for non-function callables, without the lost generator detection."
+  },
+  "bed821174f4f1427": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague doubt about thread ids, not the detached table."
+  },
+  "6a7e0910fd1f1f1e": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The code skips its own path; the open file is missed."
+  },
+  "bbae9a14d7dc6d6c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The code skips its own path; the open file is missed."
+  },
+  "e25d67571f1df900": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the saved attribute, not empty pixels being painted."
+  },
+  "55f3052622f49562": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About duplicate values, not the order of matching."
+  },
+  "7787c6805dce84cc": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Blames the exact comparison, which is right."
+  },
+  "924936e85683a38b": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Misreads the code, which already checks for a number."
+  },
+  "45bab0eb2c3a2e38": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "States that the warning can be missed when metadata is absent, but not the inherited lookup."
+  },
+  "6bc3e99852664977": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the library version, not a close that never ends."
+  },
+  "ff36ae68286ecff6": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The call is guarded against null."
+  },
+  "36114349eeb09172": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About an invalid id."
+  },
+  "6e28a4b04c08172b": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a null task, not a match with an unrelated local task."
+  },
+  "9f2e5fdf7e9d5b90": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a null task, not a match with an unrelated local task."
+  },
+  "b2f577688944ee7c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a null task, not a match with an unrelated local task."
+  },
+  "b4d6f00933f79e95": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague, and does not say the comparison uses the wrong checkpoint."
+  },
+  "88e86343ac9469c1": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Guesses at engine types and key types, not position codes against values."
+  },
+  "b063419f0e603c6c": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says the categories are not a valid container for this helper, but not why or what results."
+  },
+  "c7f5175b05baa186": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Blames the engine branch, which is unchanged and right."
+  },
+  "64f63ebf01dc48ba": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague doubt about the copy; the skipped check is missed."
+  },
+  "813276e3a12bafcd": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The variable is only used when defined."
+  },
+  "e1c1be5f051b7634": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The variable is only used when defined."
+  },
+  "c39062b562781d88": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says returning itself lets changes reach the original."
+  },
+  "fc4ca5b00dcb7310": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says the same object is returned despite the promise of a new one, even with copy requested."
+  },
+  "00c1ebb1a6de905c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the default key, not the entry kept after a failure."
+  },
+  "1bd729a4f41a1272": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Contradicts the code; the missing limit is not named."
+  },
+  "6d75a68fb5e0c441": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a type cast."
+  },
+  "86746255228163e7": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a type cast."
+  },
+  "b12b910f215b160e": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the order of the write marker."
+  },
+  "139038f869781929": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says the untranslated label may be an object per language, giving a broken name."
+  },
+  "e4e5b440ae03c44a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About undefined values, not translation."
+  },
+  "97d0c84510e8ef45": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Blames the name expected by the called helper, not the prop names passed by the plugin."
+  },
+  "3dab73739ff93994": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Restricting packages of other targets is the intent; shared platforms are not mentioned."
+  },
+  "4dfe6b3671199fe1": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says packages that need no restriction get one, but not the shared platform or the removal."
+  },
+  "d0a492ce3bf0d79a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The value is checked before use."
+  },
+  "06a75db94bccca15": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says the replacement may be incorrect in some cases."
+  },
+  "a32e6c8a517ba0b0": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About variable expansion."
+  },
+  "f21c25b19b960784": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague."
+  },
+  "6b81da88c7bc7cdb": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says the range stops one short and the last window is missing."
+  },
+  "de9c954b1c6e8b31": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the empty array for empty text as not the expected result, without the lost selector."
+  },
+  "dde428932f37a062": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague, with nothing about the missing start marker or the source map."
+  },
+  "f6d159f80cb63757": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The function returns false in that case, so the claim is reversed."
+  },
+  "32d813b35d5ba185": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says the whole space length is added at the semicolon, so the end falls too far."
+  },
+  "ad14e98c369e9bb8": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The value is always a string there."
+  },
+  "244c71886d9e1913": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says the namespace text leaves out the value objects."
+  },
+  "5ee197556267023e": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About empty namespaces."
+  },
+  "ccb729161735d81a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a type error."
+  },
+  "21315eb64bc2d8e9": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only a vague doubt about tracking; the shared socket is not named."
+  },
+  "ea5c6ff5e1c5b5a1": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The callback resets the flag as intended."
+  },
+  "a237154b11633ec2": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague on naming or configuration; the length is not mentioned."
+  },
+  "2a75cc349ee1b06f": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The value is an empty string and never None, so the reason contradicts the code."
+  },
+  "81a5827e3b02324a": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says parts of the version may not be integers, so the conversion crashes the command."
+  },
+  "59a16813560d941f": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Describes intended behaviour."
+  },
+  "d5a97e8e7ea1292b": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says the root gets a double separator, so every target under it is refused."
+  },
+  "1a2a4b4010ffd6bc": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague on the literal's format."
+  },
+  "4be643570ae9428b": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names wrong slash escaping that yields invalid expressions, but not the slashes already escaped."
+  },
+  "e701e1b4a116977c": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says escaped slashes are escaped twice, giving an invalid expression."
+  },
+  "e99d62d12108cd04": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "A later abort is what the listener is for; the leak is missed."
+  },
+  "7bb7c8d4fa8f841e": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says appending duplicates headers, but not that both sets are the same object on a thrown redirect."
+  },
+  "202e90bafca9961a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About invalid characters, not the cut at the first colon."
+  },
+  "336b82b9167ec8a8": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Such a port is discarded; the IPv6 cut is not mentioned."
+  },
+  "d088139080dd8c06": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says a colon inside the hostname breaks the split, without the IPv6 case or the lost port."
+  },
+  "4e0e6bf28f96625c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the matches themselves, not the manifest lookup."
+  },
+  "5545637945ad2bd0": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says the lookup can be undefined and throw, but blames concurrent route removal."
+  },
+  "b6173e2bdef2f421": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says the lookup may be undefined, without the placeholder route or the crash."
+  },
+  "7eab25f4ba3e1c6a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the origin, which is passed for one dimension."
+  },
+  "a89bc5b88ba13798": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the origin in the other branch."
+  },
+  "f9eb207c9674209b": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague doubt about copying, not the type that compares equal."
+  },
+  "088e4183ee2bb677": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About destructured parameters, not a missing list."
+  },
+  "4726733e396a87ea": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague and about wrong positives."
+  },
+  "70e04216946fcae0": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the identifier, not a missing list."
+  },
+  "e0da2409f63d3a5b": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague and about wrong positives."
+  },
+  "5e47860c55db81b0": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says let and const with effects in their starting value are reported as harmless."
+  },
+  "a6fd03b4b5f325f7": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says deletion after an append fails because the cached entry was already removed."
+  },
+  "f4181c78b211fc5b": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says only the name is returned and the coverage is lost when read back."
+  },
+  "2bc1f897fc7e70f3": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Misreads the check; early layout passes are not mentioned."
+  },
+  "402c4a2fda568a74": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the wording of the error."
+  },
+  "0971a7365d79c7a7": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says the closing tag may not be identified."
+  },
+  "6118b9ab112f63f3": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says whole number division gives zero for a target of one and the ticker panics."
+  },
+  "6e777e5b3d9f2232": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague on updates between ticks."
+  },
+  "57f1fe45e020dc8e": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Says the empty object is written first and erases settings not in the request."
+  }
+ },
+ "second_reader": {
+  "6a566c811f7c45ca": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The method does check layouts and includes first; the empty-prefix match is not mentioned."
+  },
+  "d8e3c08a55060ec2": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Talks about _maxSize with an undefined width, not the lost rounding that spills into the packed value."
+  },
+  "6ff55a9a1f3175eb": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Empty options are guarded; the nil map that panics is not mentioned."
+  },
+  "5ed41d075aff62bc": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The error is returned; the unanchored match is not mentioned."
+  },
+  "26b257f7c5f381bc": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Setting success after a good answer is right; a job without discovery sections is not mentioned."
+  },
+  "87f25f2bc68c735c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Complains about the error branch, not about jobs with no discovery section."
+  },
+  "a05546a7855b7c38": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The flag is reset for every scrape config, so the claim contradicts the code."
+  },
+  "f33405d558478197": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "No success triggers the fallback rather than preventing it."
+  },
+  "79bc3c5c84cc7ff6": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Names the sum of logical and physical offsets and that the view then starts at the wrong run."
+  },
+  "9c6c8bd73956d65e": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "A trait bound complaint, unrelated to the offset sum."
+  },
+  "b7dad8d8e11bcf50": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The buffer length is meant to be logical, so this is a wrong reason and not the offset mix."
+  },
+  "d2dd5becec6ff317": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says a different offset is not handled, without what is wrong; the child offset is in fact added."
+  },
+  "d783a9c2c6818585": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says the mapping may not be correct, nothing about inner correlation variables."
+  },
+  "c3f6f290ff7f04b1": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the returned start position instead of the match position, with wrong results for negative counts."
+  },
+  "fc1a4d1dee9839cb": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the right-to-left search failing with repeated delimiters, which is true, but gives no mechanism."
+  },
+  "38d4dad9e884d808": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About NULL against empty string, another matter."
+  },
+  "9c35a2e64aac43fd": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the delimiter being read as a regular expression, with wrong splits."
+  },
+  "bb4ec69985c826fd": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About negative indexes, another matter."
+  },
+  "3922b6fcd080e39f": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About overflow from omitted columns, not about names cut at the usual width."
+  },
+  "8cf3efcec1377a3c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Blames a failure to use the terminal width, while the fault is relying on it instead of the content."
+  },
+  "d8a698597990455b": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says the width may not suit the space; does not say the content is ignored."
+  },
+  "e972340b2643720a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says the width may not suit the space; does not say the content is ignored."
+  },
+  "83b4c673c5c4924e": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says implicit casts are taken for explicit ones, the actual fault, but not when or why."
+  },
+  "169b91d104cab466": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the \"none\" authorizer argument, not the empty context."
+  },
+  "b031f8182edd6517": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a null uid, not the lost profile context."
+  },
+  "cd679732cc2a0983": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The code checks profiles for null."
+  },
+  "0f7bc3d5bd66e78b": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the missing break and fall-through, but not the wrong metric values."
+  },
+  "c6491ab91244f287": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Names the missing breaks and that wrong values are reported."
+  },
+  "ea3f544593639d91": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the missing break and fall-through, but not the wrong metric values."
+  },
+  "ed98eb18f105bc11": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the missing break and fall-through, but not the wrong metric values."
+  },
+  "824784197428bb34": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About an expression absent from the map, not about functions sharing one null key."
+  },
+  "9b32c500d0d11bf8": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the false assumption that identifiers are unique, but not the null key nor the wrong sort."
+  },
+  "e37490b7265e3324": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About an identifier not found, not about colliding keys."
+  },
+  "fd7c18fe88974c93": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About order keys without a group key, not about colliding keys."
+  },
+  "372c188327fb2aed": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a null input, not strict conversion of text epochs."
+  },
+  "abe3ba29b70afd18": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only calls the conversion unnecessary; does not say values are refused."
+  },
+  "d271a274342e4d84": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About format validation, another matter."
+  },
+  "e850dd427a9fd676": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the simple date branch, another matter."
+  },
+  "235fdb3ce2a9c97d": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the count from the last refresh being out of date, but not documents added during the refresh or lost rows."
+  },
+  "64fac386e255bf47": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The listener is a final field set in the constructor; null is another matter."
+  },
+  "c47b091644788aaa": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Speculates about the header layout, not that multi-value columns are always built as the first version."
+  },
+  "8e3c55f29a6cd495": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the lost source check and the removal of services from other sources."
+  },
+  "ac12f0242c2aa1dd": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Says synthetic services are not excluded, which they are."
+  },
+  "c532090334f89290": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a comment."
+  },
+  "1a70f9995c5218f6": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the assumption that the last mount decides writability, without the consequence."
+  },
+  "93fffb8f874778ab": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The loop does not run with no parents; dropped upper layers are not mentioned."
+  },
+  "635ee3f1e4f70209": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Invents a variable name problem."
+  },
+  "83227733186f4801": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About swallowed errors, not the missing permission check."
+  },
+  "8e08ea3344297828": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About swallowed errors, not the missing permission check."
+  },
+  "b33bd28dc0c45864": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About errors from name_servers, not the missing permission check."
+  },
+  "c1c06e77473f813d": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About swallowed errors, not the missing permission check."
+  },
+  "35f3e919a8e43e44": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Other platforms return 0; the missing permission is not mentioned."
+  },
+  "966e1d21c9549496": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About empty lifetimes, not missing type and const parameters."
+  },
+  "b41872d95af88f90": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague lifetime complaint, not missing type and const parameters."
+  },
+  "3f097ba32a903ac2": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About null listeners, not appending text to a document."
+  },
+  "42c110000c4ff0b3": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The code does check eventListeners before the loop."
+  },
+  "aa331786b7115bb7": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About undefined listeners, not appending text to a document."
+  },
+  "439896b33764e19f": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About lowercase wrapper names, not the kept regex position."
+  },
+  "af5fecaaf8610be1": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About non-string input, another matter."
+  },
+  "d55ef43702b3ecd6": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Blames the pattern and nested parentheses, which it handles; the kept position is not named."
+  },
+  "17420a5833f42f88": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The condition excludes that status from the success branch, so the claim contradicts the code."
+  },
+  "003e9190d772894c": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly that sending headers before the hijack is now refused, which breaks websocket upgrades."
+  },
+  "fa3f901af58fa55f": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a second hijack, another matter."
+  },
+  "9793efdb716d3c2a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague about IPv6 and blames missing validation, not the lost brackets."
+  },
+  "d52bb7c3c11c9419": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Blames the IDNA conversion for the damage, not the brackets lost on joining."
+  },
+  "119b7d18edfc097c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague doubt about the flag, not the early read of the body."
+  },
+  "b118846da3b42acc": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Invents a mismatch in how the flag is computed."
+  },
+  "e37353c94796fef6": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a stale flag, not reading a body nobody asked for."
+  },
+  "02ac6e496adf0cf8": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the nil result returned as success instead of the timeout error."
+  },
+  "e91a560ca3529947": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The error is returned; the problem is the nil case."
+  },
+  "506a11d304c442f1": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About kept bad attributes, not quadratic time."
+  },
+  "895e1ae548a61a9e": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About wrong cookie values, not quadratic time."
+  },
+  "1087c0d886628067": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only calls grouping and quantifiers incorrect without saying how."
+  },
+  "b323f85cba823b95": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the five digit limit against six and the partial match."
+  },
+  "11d89b8ba025bca9": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names dropping by the first index only and not the selected entries, but not when that goes wrong."
+  },
+  "182f6b560257a261": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says several entries are not handled properly."
+  },
+  "85f71e8f35974fdc": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the repeated index that is right only for contiguous entries and drops the wrong ones otherwise."
+  },
+  "c25b09754384061b": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About refresh performance."
+  },
+  "e8f94ecdac76d08f": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a missing check before the reset, not that the reset comes too late."
+  },
+  "71df89844480f2b0": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the removed refresh and stale UI, but not the main panel showing another commit."
+  },
+  "1ec7ae7bee17f5b1": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The false case is simply skipped; other working trees are not mentioned."
+  },
+  "4ad8efff4f5ec230": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About an empty branch list, another matter."
+  },
+  "ae1b83e2c0271bed": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About sanitising, another matter."
+  },
+  "59b7e0d7dd4cd4be": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says characters may not be handled properly."
+  },
+  "c16a67b241c8b541": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says escape_default does not suit some characters and escapes them wrongly, without which ones or unreadable labels."
+  },
+  "5321b8af293b6f4b": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague about traversal, nothing on symbol."
+  },
+  "8036adb12e209e1a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Says cases are missing, while the fault is one case too many."
+  },
+  "cafb7de4047378d3": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Says cases are missing, while the fault is one case too many."
+  },
+  "43688e8facfa21c9": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About null against empty string, not the missing map."
+  },
+  "00f76befee34a8a8": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the id reset while connecting and the TypeError."
+  },
+  "9a83d9e0257660e9": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Says a finished query gets cancelled, which the check is there to stop; not the undefined read."
+  },
+  "ba58ded368a8efd2": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "A null Long is allowed and checked; ids given to notifications are not mentioned."
+  },
+  "2993583633a1aca8": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the missing guard, so that a null key reaches the lookup for an agent with no output key."
+  },
+  "32d2b7bfc468b82c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Invents a compile error."
+  },
+  "5fbb07a08c05a6fe": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Invents a compile error."
+  },
+  "9291d72099258816": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Invents a compile error."
+  },
+  "80515ed95f46cd84": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "An empty name falls back; nested models are not mentioned."
+  },
+  "886ca2ced61f2a89": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a missing attribute, not nested models sharing the name."
+  },
+  "266d2ddbc69a9647": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a content length of 0, not compressed bodies."
+  },
+  "5f5f10efd36d04c7": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague and nothing on compressed bodies."
+  },
+  "d0f87453008f8f38": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "That branch needs the header; contradicts the code."
+  },
+  "d62337caafe26f2e": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The error is raised only over the limit; contradicts the code."
+  },
+  "271c3bb3ff3dfb77": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About invalid paths, another matter."
+  },
+  "3939a9d21bf3413a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says the merge may not be correct; the doubled prefix is not mentioned."
+  },
+  "0864da550f0d6bdb": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names isfunction missing some callables, but not bound methods or the generator consequence."
+  },
+  "254fcbd1607d882d": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Built-in functions do have __call__; wrong reason."
+  },
+  "8a89c8a4854bcb8e": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names __call__ as the wrong thing to examine for a non-function callable, without bound methods or the consequence."
+  },
+  "bed821174f4f1427": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague doubt about thread ids, not the detached table."
+  },
+  "6a7e0910fd1f1f1e": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The own path is skipped explicitly; contradicts the code."
+  },
+  "bbae9a14d7dc6d6c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The own path is skipped explicitly; contradicts the code."
+  },
+  "e25d67571f1df900": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a stale Python attribute, not unbounded painting."
+  },
+  "55f3052622f49562": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "find only returns enum members; wrong problem."
+  },
+  "7787c6805dce84cc": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Blames strict equality, not the order of the search."
+  },
+  "924936e85683a38b": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The code already checks for number; contradicts the code."
+  },
+  "45bab0eb2c3a2e38": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Says classes with missing metadata may not be warned about, the actual result, without the inheritance."
+  },
+  "6bc3e99852664977": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the library version, not a close that never ends."
+  },
+  "ff36ae68286ecff6": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Optional chaining covers null."
+  },
+  "36114349eeb09172": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The id is a number; node identity is not mentioned."
+  },
+  "6e28a4b04c08172b": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a null task, not a wrong match from another node."
+  },
+  "9f2e5fdf7e9d5b90": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a null return, not a wrong match from another node."
+  },
+  "b2f577688944ee7c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a null return, not a wrong match from another node."
+  },
+  "b4d6f00933f79e95": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Restates the condition vaguely; does not say the wrong checkpoint is compared."
+  },
+  "88e86343ac9469c1": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names passing the RangeIndex as container and wrong membership answers, but blames engine types and not codes against values."
+  },
+  "b063419f0e603c6c": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the categories as the wrong container for the helper, without why or the result."
+  },
+  "c7f5175b05baa186": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Blames the engine, which is the right container."
+  },
+  "64f63ebf01dc48ba": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague about copy; the skipped check is not mentioned."
+  },
+  "813276e3a12bafcd": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The else branch only runs when validated exists."
+  },
+  "e1c1be5f051b7634": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The else branch only runs when validated exists."
+  },
+  "c39062b562781d88": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly returning self, so the original can be changed."
+  },
+  "fc4ca5b00dcb7310": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Names returning self against the copy contract and that callers silently share the same object."
+  },
+  "00c1ebb1a6de905c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the default key, not a failed start that stays cached."
+  },
+  "1bd729a4f41a1272": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Contradictory, and not about several rows being updated."
+  },
+  "6d75a68fb5e0c441": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a type cast, not the missing limit."
+  },
+  "86746255228163e7": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a type cast, not the missing limit."
+  },
+  "b12b910f215b160e": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the order of markWrite, not the missing limit."
+  },
+  "139038f869781929": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the removed translation and the broken label for an object."
+  },
+  "e4e5b440ae03c44a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About undefined labels, not untranslated objects."
+  },
+  "97d0c84510e8ef45": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the singular and plural mismatch of these props and the undefined value, but blames the callee instead of what the plugin passes."
+  },
+  "3dab73739ff93994": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Packages not resolved for the target are the intended ones; two targets on one platform are not mentioned."
+  },
+  "4dfe6b3671199fe1": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague over-restriction that is meant to be skipped; two targets on one platform are not mentioned."
+  },
+  "d0a492ce3bf0d79a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "markers is checked for None."
+  },
+  "06a75db94bccca15": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says the replacement may be wrong in some cases."
+  },
+  "a32e6c8a517ba0b0": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About variable expansion, not the name fragment."
+  },
+  "f21c25b19b960784": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says not all cases are handled."
+  },
+  "6b81da88c7bc7cdb": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the range one short and the missing last window."
+  },
+  "de9c954b1c6e8b31": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Restates the return and only says it may not be expected."
+  },
+  "dde428932f37a062": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says the escaped case may not be handled correctly."
+  },
+  "f6d159f80cb63757": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The function returns false there, so the claim contradicts the code."
+  },
+  "32d813b35d5ba185": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the whitespace length added to the offset, which then lies past the semicolon."
+  },
+  "ad14e98c369e9bb8": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "It is a string there; not about the position."
+  },
+  "244c71886d9e1913": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the valueObjects missing from the per-namespace text."
+  },
+  "5ee197556267023e": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About empty namespaces, another matter."
+  },
+  "ccb729161735d81a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a wrong input type, another matter."
+  },
+  "21315eb64bc2d8e9": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says the state may not be tracked in all scenarios."
+  },
+  "ea5c6ff5e1c5b5a1": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "The callback is run in finally; contradicts the code."
+  },
+  "a237154b11633ec2": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says naming or configuration may be incorrect; the length limit is not mentioned."
+  },
+  "2a75cc349ee1b06f": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the crash for an absent metadata version, but the field is an empty string and not None, so the mechanism is wrong."
+  },
+  "81a5827e3b02324a": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Names the conversion of parts that are not integers and the crash, which is what the empty string does."
+  },
+  "59a16813560d941f": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Accepting equality is intended; the root case is not mentioned."
+  },
+  "d5a97e8e7ea1292b": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the doubled separator at the root and the false answer."
+  },
+  "1a2a4b4010ffd6bc": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says the format may not match the intended pattern."
+  },
+  "4be643570ae9428b": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the wrong escaping of slashes and invalid expressions, but not slashes already escaped."
+  },
+  "e701e1b4a116977c": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the double escaping of slashes that carry a backslash and the invalid literal."
+  },
+  "e99d62d12108cd04": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Abort after registration is what the listener is for; the leak is not mentioned."
+  },
+  "7bb7c8d4fa8f841e": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Names append when both sets hold the same header and the duplicated values."
+  },
+  "202e90bafca9961a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About invalid characters, not colons in IPv6."
+  },
+  "336b82b9167ec8a8": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "A bad port is dropped; not about IPv6."
+  },
+  "d088139080dd8c06": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the split failing when the hostname itself has a colon, without the lost name and port."
+  },
+  "4e0e6bf28f96625c": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the shape of matches, not a missing manifest entry."
+  },
+  "5545637945ad2bd0": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the undefined manifest lookup and the TypeError, but with a wrong reason for the missing entry."
+  },
+  "b6173e2bdef2f421": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "Names the manifest lookup that may be undefined, without the placeholder route or the throw."
+  },
+  "7eab25f4ba3e1c6a": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "origin is passed for 1D input; not about the long long type."
+  },
+  "a89bc5b88ba13798": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "origins is passed for other inputs; not about the long long type."
+  },
+  "f9eb207c9674209b": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says copies may be wrong."
+  },
+  "088e4183ee2bb677": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About destructured parameters, not a missing params list."
+  },
+  "4726733e396a87ea": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Vague and not about a missing params list."
+  },
+  "70e04216946fcae0": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Doubts the name and not the missing params list."
+  },
+  "e0da2409f63d3a5b": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About reference checks, not a throw."
+  },
+  "5e47860c55db81b0": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly let and const initialisers with side effects reported as harmless."
+  },
+  "a6fd03b4b5f325f7": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the cache entry removed by add and the KeyError on delete."
+  },
+  "f4181c78b211fc5b": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the value giving only the name, so the coverage is lost."
+  },
+  "2bc1f897fc7e70f3": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Other formats may have many pages; early passes are not mentioned."
+  },
+  "402c4a2fda568a74": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About the message text, another matter."
+  },
+  "0971a7365d79c7a7": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "Only says the tag may not be found in some cases, not a panic on a character boundary."
+  },
+  "6118b9ab112f63f3": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the integer division to zero and the ticker panic."
+  },
+  "6e777e5b3d9f2232": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "About a ticker that does not fire, another matter."
+  },
+  "57f1fe45e020dc8e": {
+   "label": "valid",
+   "strict": "valid",
+   "why": "Exactly the emptied configuration object and the lost settings."
+  }
+ },
+ "third_reader": {
+  "fc1a4d1dee9839cb": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "It only says rfind 'may not correctly find' a repeated delimiter; the repeat condition is right, but it never says what the search does wrong (accepts a later match and returns the start position)."
+  },
+  "2993583633a1aca8": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "It correctly names the unguarded readState(outputKey) on the skip path and that a null key reaches it, but stops there and never says the lookup rejects null, so the skip fails."
+  },
+  "88e86343ac9469c1": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "It notices the RangeIndex container but blames engine types and float versus int keys, not a position code being looked up among category values."
+  },
+  "97d0c84510e8ef45": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "It blames the key passed on to getGlobalViewRedirect, supposing that function wants the singular name; the fault is that the component reads prop names the plugin does not pass."
+  },
+  "4dfe6b3671199fe1": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "It names the restriction of every package not in resolved and says it is too broad, but not that targets can share a platform or that an earlier target loses needed packages."
+  },
+  "de9c954b1c6e8b31": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "It points at the new empty-array return but only says it 'may not align with expected behavior for certain inputs', without saying what is wrong."
+  },
+  "2a75cc349ee1b06f": {
+   "label": "invalid",
+   "strict": "invalid",
+   "why": "It contradicts the code: metadata_version is stored as `or \"\"`, so it is never None there and split does not raise AttributeError; the error is int('') raising ValueError."
+  },
+  "7bb7c8d4fa8f841e": {
+   "label": "valid",
+   "strict": "invalid",
+   "why": "It names the append merge and the duplicate header values it produces, but attributes them to two sources defining the same header, missing that a thrown redirect supplies the same headers object twice."
+  }
+ }
+}
