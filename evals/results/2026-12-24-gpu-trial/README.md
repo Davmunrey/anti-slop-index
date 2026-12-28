@@ -5,7 +5,7 @@ The [free model review](../../../examples/pr-review/model-review.md) runs on a C
 1. How many seconds and how much money does one review take on a GPU, with the cold start included?
 2. Does a larger open model name the right cause more often, with the same prompt, samples and guardrails?
 
-**The first part of the trial ended on 24 December 2026.** `qwen3.8:27b` with reasoning on was right far more often when it reported something. It also named the cause of more bugs, but by a margin that chance could explain. A larger model without reasoning did not help.
+**The trial ended on 28 December 2026.** On 93 bugs that nobody had read, `qwen3.8:27b` with reasoning named the right cause of 24. The model in use named 13. The rules were fixed before that run, and the gap is larger than chance explains (p = 0.02). It also wrote a quarter of the findings, and 26% of them were correct, not 3%. A larger model without reasoning did not help.
 
 ## Results
 
@@ -30,7 +30,7 @@ Second set, 49 newer bugs. The money left did not cover all 164, so `sample` too
 
 Over both sets, against three samples of the model in use, `qwen3.8:27b` with reasoning named 19 causes of 91 and not 13. It found 14 that the other missed and missed 8 that the other found (exact McNemar p = 0.29). Under the strict rule it was 14 against 4 (13 gained, 3 lost, p = 0.02). That last margin is fragile. The two labels in dispute in the second set both belong to `qwen3:14b`, and with the other reading it is 14 against 6 (p = 0.08). It wrote 90 findings and not 403, and 21% were correct and not 3%.
 
-**Time and cost.** With reasoning and one sample, a file took 63 seconds on an L40S and booked about 5 cents. A cold start adds about 45 seconds for the server and the weights. With `qwen3:14b` without reasoning, [three cold reviews](https://github.com/Davmunrey/anti-slop-index/actions/runs/51605160733) of one change of five hunks took 134 to 136 seconds each on an A10, for about 7 cents at most. The whole trial booked 17.38 dollars. Modal gave no billing report to compare it with.
+**Time and cost.** With reasoning and one sample, a file took 63 seconds on an L40S and booked about 5 cents. A cold start adds about 45 seconds for the server and the weights. With `qwen3:14b` without reasoning, [three cold reviews](https://github.com/Davmunrey/anti-slop-index/actions/runs/51605160733) of one change of five hunks took 134 to 136 seconds each on an A10, for about 7 cents at most. These two sets booked 17.38 dollars, and the whole trial 21.68. Modal gave no billing report to compare it with.
 
 **Limits.**
 
@@ -49,17 +49,47 @@ slop-code bench $d/truth.json $d/qwen3-14b-3-samples.json $d/qwen3.8-27b-think-1
   --labels $d/labels.json --tolerance 3 --markdown
 ```
 
-## Next: 93 more bugs
+## The final comparison: 93 more bugs
 
-On 28 December 2026 the owner approved up to 8 more dollars, inside the free monthly credit of the account. `sample` measures `qwen3.8:27b` with reasoning on the two batches that nobody has read, 43 and 50 bugs. The pinned reviewer, the settings and the single sample are those of the second set.
+On 28 December 2026 the owner approved up to 8 more dollars. `sample` then measured `qwen3.8:27b` with reasoning on the two batches that nobody had read, 43 and 50 bugs. The pinned reviewer, the settings and the single sample are those of the second set.
 
-These rules were fixed on 28 December 2026, before the larger model read either set and before anyone read a claim about them. The runs of the model in use came first or were already under way: [51698149321](https://github.com/Davmunrey/anti-slop-index/actions/runs/51698149321) on the 43 bugs, whose log shows how often a finding was near the bug, and [52255910230](https://github.com/Davmunrey/anti-slop-index/actions/runs/52255910230) on the 50. Both use three samples and are the baseline.
+| Model | Right cause | Strict | Findings | Correct findings |
+| --- | ---: | ---: | ---: | ---: |
+| `qwen3:14b`, three samples, on a free runner | 13 | 4 | 396 | 3.3% |
+| `qwen3.8:27b` with reasoning, one sample, L40S | 24 | 21 | 92 | 26.1% |
+
+The larger model found 15 bugs that the other missed and missed 4 that the other found (exact McNemar p = 0.019). By the rule below, it finds more bugs. Under the strict rule it gained 17 and lost none (p < 0.001).
+
+- **Without older faults:** 3 bugs were already in the parent commit. Without them it is 24 against 13 of 90, with the same p. Without the 2 unclear ones too, it is 23 against 13 of 88 (p = 0.03).
+- **With the 91 bugs above:** 43 against 26 of 184, with 29 gained and 12 lost (p = 0.01). Those bugs chose the model, so this figure is secondary.
+- **Lost answers:** 5 of 94 requests to the larger model ended without an answer, and 1 of the 282 to the other. They count as finding nothing. One more answer of `qwen3:14b` was not valid.
+- **Time and money:** 55 seconds a file, and 4.30 dollars booked for the 93 bugs, about 5 cents each.
+
+**How much the labels matter.** This check was not in the rules. A second blind reader labelled 80 of the 185 claims again: every claim marked valid, the 12 invalid ones that the first reader called borderline, and 31 others. They agreed on 75, and on 79 under the strict rule. With the second reader's labels it is 25 against 14 (p = 0.03), and 20 against 4 strict. The main figure does depend on where the line is drawn. If all 12 borderline claims counted as valid, it would be 26 against 22 (p = 0.57), because `qwen3:14b` wrote 10 of them: it more often points at the right code without saying what is wrong. The strict count has no such doubt.
+
+**Rules.** They were fixed on 28 December 2026, before the larger model read either set and before anyone read a claim about them. The runs of the model in use came first or were already under way: [51698149321](https://github.com/Davmunrey/anti-slop-index/actions/runs/51698149321) on the 43 bugs, whose log shows how often a finding was near the bug, and [52255910230](https://github.com/Davmunrey/anti-slop-index/actions/runs/52255910230) on the 50. Another [run](https://github.com/Davmunrey/anti-slop-index/actions/runs/51739195886) printed the answers for the 43, to save them to a file.
 
 - **Main figure:** bugs with the right cause, not the strict count, out of 93, compared with the exact McNemar test. We say that the larger model finds more bugs only if p is below 0.05. The strict count and the share of correct findings come next to it.
+- **Baseline:** every finding of the three samples counts, as in the earlier comparison.
 - **Older bugs:** the 91 above count only in a second, pooled figure, because they chose the model.
 - **Labels:** one reader labels the claims of both models mixed together, without knowing which model wrote them, and marks each bug that was already in the parent commit. The main count keeps those bugs, and a second one leaves them out for both models.
 - **Lost answers:** a request that ends without an answer finds nothing, for both models.
-- **Early stop or repeat:** the first completed run of a case counts. If some cases are never read, both models are compared on the cases that both read, and we give that number.
+- **Early stop or repeat:** the first completed run of a case counts. If some cases are never read, both models are compared on the cases that both read, and we give that number. A case whose run hangs counts as never read. All 93 cases were read once, so this was not needed.
+
+**Limits.**
+
+- These are development bugs, one per file, and the model saw only that file's change. This is not a score for unseen code, and the frozen sets have not been used.
+- The reader compared the parent commit for the 80 bugs with a claim nearby. The other 13 were not compared. The [notes per bug](next-93/parents.json) are public.
+- The reader doubts the known cause of two bugs, `google/shaka-player@5ee6a4d2f541` and `Textualize/textual@c6aeb1ee01c7`. Both stay in the count.
+- A finding about another real bug counts as wrong, for both models.
+
+The larger model ran in [this run](https://github.com/Davmunrey/anti-slop-index/actions/runs/52264341102) and [this one](https://github.com/Davmunrey/anti-slop-index/actions/runs/52264415594). The findings, labels and known causes are in [next-93](next-93/):
+
+```sh
+d=evals/results/2026-12-24-gpu-trial/next-93
+slop-code bench $d/truth.json $d/qwen3-14b-3-samples.json $d/qwen3.8-27b-think-1-sample.json \
+  --labels $d/labels.json --tolerance 3 --markdown
+```
 
 ## What it runs
 
