@@ -23,14 +23,16 @@ from pathlib import Path
 import modal
 
 APP = "anti-slop-gpu-trial"
-SETS = {  # Development sets only, with the number of cases. The frozen sets are never sent.
+SETS = {  # The number of cases. Every set is for development except the last, which budget.py opens to one setup.
     "dev": 59,
     "introduced-dev": 42,
-    "introduced-more-1": 71,
+    "introduced-more-1": 69,
     "introduced-more-2": 43,
     "introduced-more-3": 50,
+    "introduced-frozen": 106,
 }
-STUDIES = ("2026-12-13-free-model", "2026-12-13-projects", "2026-12-24-introduced-dev", "2026-12-24-introduced-more")
+STUDIES = ("2026-12-13-free-model", "2026-12-13-projects", "2026-12-24-introduced-dev", "2026-12-24-introduced-more",
+           "2026-12-24-introduced-frozen")
 SHARDS = 8  # The runner refuses to present fewer as a complete score.
 STARTUP = 10 * 60  # Seconds. A container that is not ready by then is stopped.
 CALL = 25 * 60  # Seconds for one shard.
@@ -331,6 +333,10 @@ def main(argv=None):
     if args.action == "report":
         return report(ledger)
     budget.pick(args.model, args.gpu)
+    try:
+        budget.allow(args.set, action=args.action, model=args.model, think=args.think, samples=args.samples)
+    except ValueError as error:
+        parser.error(str(error))
     chosen = (MODEL, os.environ.get("TRIAL_GPU"), os.environ.get("TRIAL_ACTION"), THINK)
     if chosen != (args.model, args.gpu, args.action, args.think):
         parser.error("TRIAL_MODEL, TRIAL_GPU, TRIAL_ACTION and TRIAL_THINK must match the arguments.")

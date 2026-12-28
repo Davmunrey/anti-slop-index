@@ -5,7 +5,7 @@ The [free model review](../../../examples/pr-review/model-review.md) runs on a C
 1. How many seconds and how much money does one review take on a GPU, with the cold start included?
 2. Does a larger open model name the right cause more often, with the same prompt, samples and guardrails?
 
-**The trial ended on 28 December 2026.** On 93 bugs that nobody had read, `qwen3.8:27b` with reasoning named the right cause of 24. The model in use named 13. The rules were fixed before that run, and the gap is larger than chance explains (p = 0.02), though two disputed labels could change that. The strict count, 21 against 4, is clear. It also wrote a quarter of the findings, and 26% of them were correct, not 3%. A larger model without reasoning did not help.
+**The comparison ended on 28 December 2026. One score on a [frozen set](#next-one-score-on-a-frozen-set) is left.** On 93 bugs that nobody had read, `qwen3.8:27b` with reasoning named the right cause of 24. The model in use named 13. The rules were fixed before that run, and the gap is larger than chance explains (p = 0.02), though two disputed labels could change that. The strict count, 21 against 4, is clear. It also wrote a quarter of the findings, and 26% of them were correct, not 3%. A larger model without reasoning did not help.
 
 ## Results
 
@@ -91,9 +91,18 @@ slop-code bench $d/truth.json $d/qwen3-14b-3-samples.json $d/qwen3.8-27b-think-1
   --labels $d/labels.json --tolerance 3 --markdown
 ```
 
+## Next: one score on a frozen set
+
+On 28 December 2026 the owner approved up to 7 more dollars to score the winner once on 106 bugs that no reviewer has read and nobody has tuned on. The [rules](https://github.com/Davmunrey/anti-slop-index/blob/1e46c2d9a89b0368b0b11b8da31610845791439e/evals/results/2026-12-13-free-model/README.md#rules-for-the-third-frozen-set) were fixed before any model read the set. They name the setup, the baseline, the main figure, the two blind readers and what counts as the right cause.
+
+- `sample` accepts `introduced-frozen` only with `qwen3.8:27b`, reasoning and one sample. [budget.py](budget.py) refuses any other setup before it books money.
+- The set runs once. The first completed run of a case counts, and both models are compared only on cases that both read.
+- The case files are public already. The findings go to the log of the run, and nobody who tunes the reviewer opens that log or the known causes before the labels are done.
+- The runner moved to a newer commit of pull request 271, which knows the set. The prompt, the hunks and the token limit are the same. A request may now wait 19 minutes and not 15, but the 8 minutes for each case end first.
+
 ## What it runs
 
-The [workflow](../../../.github/workflows/gpu-trial.yml) checks out the benchmark at one pinned commit of [pull request 271](https://github.com/Davmunrey/anti-slop-index/pull/271) and uses its runner unchanged. The settings are those of the free review: the recall prompt, three samples (or one, to save money) at temperature 0.7, three lines of context and up to 16 hunks in a request. One setting is newer: a badly copied quote is repaired instead of losing the finding, for every model. Without it, a model that copies better would look like one that reviews better. The server is the same Ollama release. All the code under review is public, and only the development cases are used: the [42 introducing commits](https://github.com/Davmunrey/anti-slop-index/pull/269) first, as a filter, and then the [164 newer ones](https://github.com/Davmunrey/anti-slop-index/pull/275) for the current model and the best candidate. Nobody has read 144 of those 164 a second time, and about one in four of these may blame the wrong commit, so whoever labels them checks that first. The frozen sets never leave the repository.
+The [workflow](../../../.github/workflows/gpu-trial.yml) checks out the benchmark at one pinned commit of [pull request 271](https://github.com/Davmunrey/anti-slop-index/pull/271) and uses its runner unchanged. The settings are those of the free review: the recall prompt, three samples (or one, to save money) at temperature 0.7, three lines of context and up to 16 hunks in a request. One setting is newer: a badly copied quote is repaired instead of losing the finding, for every model. Without it, a model that copies better would look like one that reviews better. The server is the same Ollama release. All the code under review is public, and the comparisons above use only development cases: the [42 introducing commits](https://github.com/Davmunrey/anti-slop-index/pull/269) first, as a filter, and then the [164 newer ones](https://github.com/Davmunrey/anti-slop-index/pull/275) for the current model and the best candidate. Nobody has read 144 of those 164 a second time, and about one in four of these may blame the wrong commit, so whoever labels them checks that first. The two older frozen sets never leave the repository, and the third is open to the final score only.
 
 | Model | Size | License | GPU |
 | --- | ---: | --- | --- |
@@ -104,14 +113,14 @@ The [workflow](../../../.github/workflows/gpu-trial.yml) checks out the benchmar
 
 The order is fixed before the first run. `smoke` reviews one case three times, each in a new container, and gives the cold start. `full` reviews the whole set. `sample` spends most of what is left on one answer for each of some cases of a set. [budget.py](budget.py) shuffles the cases by a hash that was fixed before the first sample ran, and takes the languages in turn. Rare languages therefore weigh more than in the set, so compare models on the same sampled cases only. A second sample would start with the same cases. Then someone labels the claims without knowing which model wrote them, as in the [earlier study](../2026-12-13-free-model/). A score by location alone does not count, because a model often points at the right line for the wrong reason.
 
-## How it stays under 28 dollars
+## How it stays inside the approved money
 
-- [budget.py](budget.py) stops at 25 dollars over all runs. The limit was 18 until 28 December 2026, when 17.38 were booked. It books the most a call can cost before the call starts and refuses a call that could pass the limit. Prices come from the [Modal price list](https://modal.com/pricing) on 24 December 2026.
+- [budget.py](budget.py) stops at 28.60 dollars over all runs. The owner approved 20 on 24 December, 8 more on 28 December, when 17.38 were booked, and later that day up to 7 more, when 21.68 were. The limit was 18 and then 25 before. It books the most a call can cost before the call starts and refuses a call that could pass the limit. Prices come from the [Modal price list](https://modal.com/pricing) on 24 December 2026.
 - Each call has a time limit, there are no retries, and one container runs at a time. An idle container stops after 20 seconds.
 - A call that hangs stops the whole run and its container, and its full amount stays booked.
 - The weights live in the container image. The trial creates no storage volume, which would be billed outside the account's spend limit.
 - The trial closes on 30 December 2026. Modal drops an idle ledger after seven days, and an empty one would allow the money again.
-- The account has its own limits as a second barrier.
+- The account has its own limits as a second barrier. Its usage limit is 28 dollars of real use in a month, and the ledger overstates use.
 
 The ledger counts waiting time and the highest CPU and memory use, so it overstates the bill. The `report` action prints it next to what Modal billed.
 

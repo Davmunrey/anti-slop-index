@@ -11,7 +11,9 @@ from datetime import datetime, timezone
 # Modal drops a stored entry after seven days without use, and an empty ledger would allow the money again.
 # Nothing can be booked before 24 December 2026, so the trial closes before the first entry can expire.
 END = datetime(2026, 12, 30, tzinfo=timezone.utc)
-LIMIT = 25.0  # US dollars over every run. The owner approved 20 on 24 December and 8 more on 28 December 2026.
+# US dollars over every run. The owner approved 20 on 24 December, 8 more on 28 December 2026 and, later that day, up to
+# 7 more for the frozen set. 21.68 were booked by then.
+LIMIT = 28.6
 
 # List prices per second from https://modal.com/pricing, read on 24 December 2026.
 CORE = 0.0000131
@@ -33,6 +35,17 @@ MODELS = {
     "qwen4:35b-a3b": 48,  # 37 GB, a mixture of experts with 3B active parameters.
     "qwen3-coder-next:q4_K_M": 80,  # 52 GB, a mixture of experts with 3B active parameters.
 }
+
+
+# The one frozen set, and the only setup that may read it. The rules were fixed before the run.
+FROZEN = "introduced-frozen"
+FINAL = {"action": "sample", "model": "qwen3.8:27b", "think": True, "samples": 1}
+
+
+def allow(chosen, **setup):
+    """Refuse the frozen set to every setup but the final one, so that nobody tunes on it."""
+    if chosen == FROZEN and setup != FINAL:
+        raise ValueError(f"{FROZEN} is scored once, with the final setup only: {FINAL}.")
 
 
 def draw(groups, seed="gpu-trial-2026-12-24"):
