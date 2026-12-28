@@ -36,9 +36,11 @@ Next tasks, in order:
 
 1. Raise right-cause recall on pull requests that bring a bug in. The free review reached 16% there, against 53% on undone fixes, and it already looks near the defect in 33 of 50 cases. Build development cases of this kind from projects not in `evals/results`, tune on them alone, then freeze a third set and score the new setup once. Ideas worth measuring: ask for the consequence of each change rather than a list of defect types, and send the callers and tests that the static review already finds.
 2. Raise strict precision without losing recall: 34% on the holdout and 1% on the introduced set, against a target of 65%.
-3. Score the free review once on [Qodo's public set](evals/results/2026-12-24-qodo/), converted on 24 December 2026, and label each match by hand. Its bugs were injected and it is public, so it is a second score. Do not copy Augment's set: its repository has no license and its comments give no file or line.
+3. Reach more of a large pull request within the time budget. On [Qodo's public set](evals/results/2026-12-24-qodo/#result) the review never sent the model a line near 76 of 273 bugs, and 15% of its requests failed. Measure on development cases, not on that set.
 4. Add Rust and Java cases. The introduced set has 4 and 6, so those languages give only a rough figure.
 5. Add a heuristic rule only when it raises holdout recall without lowering strict precision.
+
+Done on 28 December 2026: the free review scored once on Qodo's public set. It named the right cause for 42 of 273 bugs, or 15%. The bugs were injected and the set is public, so it is a second score. Do not copy Augment's set: its repository has no license and its comments give no file or line.
 
 Done on 14 December 2026: the second frozen set, built from introducing commits ([#259](https://github.com/Davmunrey/anti-slop-index/pull/259)); Go, Rust and Java cases in it; and at most five open findings in the model review comment ([#261](https://github.com/Davmunrey/anti-slop-index/pull/261)). Version 0.16.0 is [published](https://github.com/Davmunrey/anti-slop-index/releases/tag/v0.16.0).
 

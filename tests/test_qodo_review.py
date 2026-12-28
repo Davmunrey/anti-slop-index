@@ -229,6 +229,26 @@ class Review(unittest.TestCase):
             self.assertEqual(len(calls), expected)
 
 
+class Score(unittest.TestCase):
+    def test_the_readme_quotes_the_published_labels(self):
+        folder = ROOT / "evals/results/2026-12-24-qodo"
+        text = (folder / "README.md").read_text(encoding="utf-8")
+        score = json.loads((folder / "score.json").read_text(encoding="utf-8"))
+        bugs = {d["id"]: d for d in json.loads((folder / "truth-bugs.json").read_text(encoding="utf-8"))["defects"]}
+        for name, rows in (("Every finding", score["findings"]),
+                           ("Open in the comment", [f for f in score["findings"] if f["open"]])):
+            named = [f for f in rows if f.get("defect")]
+            for f in named:
+                bug = bugs[f["defect"]]
+                self.assertEqual((f["case"], f["file"]), (bug["case"], bug["file"]))
+                self.assertLessEqual(min(abs(f["line"] - n) for n in bug["lines"]), 3)
+                self.assertGreater(2 * f["readers"].count(f["defect"]), len(f["readers"]))
+            row = next(line for line in text.splitlines() if line.startswith(f"| {name} |"))
+            self.assertIn(f'| {len({f["defect"] for f in named})} of 273 ', row)
+            self.assertRegex(row, rf"\| {len(named)} \([\d.]+%\) \| {len(rows)} \|$")
+        self.assertEqual(sum("readers" in f for f in score["findings"]), 102)
+
+
 class Commands(unittest.TestCase):
     def run_main(self, *args, **kwargs):
         with redirect_stdout(StringIO()) as shown:
