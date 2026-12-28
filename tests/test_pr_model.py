@@ -84,6 +84,28 @@ class Scan(unittest.TestCase):
         report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=lambda *a: answers.pop(), samples=3)
         self.assertIn(" · 3 samples · ", pr_model.render(report, "o/r"))
 
+    def test_reasoning_is_asked_for_only_when_enabled(self):
+        bodies = []
+
+        def request(url, body, key, protocol):
+            bodies.append(json.loads(body))
+            return json.dumps({"findings": [FINDING]})
+
+        for reason in (False, True):
+            pr_model.scan(getter(), 7, "ollama", "m", request=request, reason=reason)
+        plain, thinking = bodies
+        self.assertEqual(plain["reasoning_effort"], "none")
+        self.assertNotIn("reasoning_effort", thinking)
+        self.assertEqual(thinking["response_format"], {"type": "json_object"})
+        limits = [next(v for k, v in body.items() if k.startswith("max_")) for body in bodies]
+        self.assertEqual(limits, [4096, pr_model.REASON_TOKENS])
+
+    def test_only_the_reasoning_setup_repairs_a_quote(self):
+        marked = json.dumps({"findings": [dict(FINDING, evidence="+" + FINDING["evidence"])]})
+        for reason, count in ((False, 0), (True, 1)):
+            report = pr_model.scan(getter(), 7, "ollama", "m", request=lambda *a: marked, reason=reason)
+            self.assertEqual((len(report["findings"]), report["rejected"]), (count, 1 - count))
+
     def test_lines_that_samples_agree_on_come_first(self):
         other_patch = PATCH + "@@ -9,2 +9,2 @@\n def first(items):\n-    return items[0]\n+    return items[1]\n"
         files = [{"filename": "src/last.py", "status": "modified", "patch": other_patch}]
@@ -224,7 +246,7 @@ class Scan(unittest.TestCase):
         def request(url, body, key, protocol):
             calls.append(json.loads(json.loads(body)["messages"][1]["content"])["items"][0]["patch"][:12])
             if len(calls) == 1:
-                now[0] += 890  # The first request ran into the local limit.
+                now[0] += pr_model.ai_transport.LOCAL_TIMEOUT - 10  # The first request ran into the local limit.
                 raise ValueError("Could not complete the request. Check the connection and provider.")
             now[0] += 60
             return json.dumps({"findings": [second]})

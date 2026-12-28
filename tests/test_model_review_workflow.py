@@ -57,6 +57,14 @@ class ModelReviewWorkflow(unittest.TestCase):
         self.assertIn("GPU: ${{ github.event_name != 'pull_request' && vars.ANTI_SLOP_MODEL_GPU || '' }}", self.scan)
         self.assertRegex(self.comment, r"\n    runs-on: ubuntu-latest\n")
 
+    def test_automatic_runs_never_reason_or_load_the_model_of_the_gpu(self):
+        enabled = "github.event_name != 'pull_request' && vars.ANTI_SLOP_MODEL_REASON == 'true'"
+        self.assertIn(f"MODEL_REASON: ${{{{ {enabled} }}}}", self.scan)
+        self.assertIn(f"MODEL_SAMPLES: ${{{{ {enabled} && '1' || '3' }}}}", self.scan)
+        self.assertIn(f"CONTEXT: ${{{{ {enabled} && '32768' || '16384' }}}}", self.scan)
+        self.assertEqual(self.scan.count("(github.event_name != 'pull_request' || vars.ANTI_SLOP_MODEL_REASON != "
+                                         "'true') && vars.ANTI_SLOP_MODEL || 'qwen3:14b'"), 2)
+
     def test_only_the_comment_job_can_write_and_inputs_reach_shell_through_env(self):
         self.assertIn("pull-requests: read", self.scan)
         self.assertNotIn("write", self.scan.split("permissions:", 1)[1].split("outputs:", 1)[0])

@@ -33,6 +33,163 @@ slop-code bench bench/truth.json bench/scanner-diff.json bench/model-diff.json -
 
 Put `--set holdout` before each command to use the frozen holdout. Score each setup on it once, and never tune on what it shows.
 
+## Compare prompts on commits that introduce a bug
+
+The review named the right cause for 8 of 50 [introducing commits](../2026-12-15-introduced/#results). It often looked near the defect and named another problem. Two experimental prompts ask a different question from the recall prompt, which lists defect types.
+
+- `consequence` asks what each change does to an input or caller that worked before, and assumes the author meant the change.
+- `effects` asks the same, and makes the model write the old and new behaviour before its findings. The runner drops those notes, and the findings pass the same checks as before.
+
+These rules were fixed before any run.
+
+1. Run `recall`, `consequence` and `effects` on the 42 [development cases](../2026-12-24-introduced-dev/), with `product` ticked, `qwen3:14b`, three samples and temperature 0.7. The two frozen sets stay closed. The [162 cases of the three `introduced-more` sets](../2026-12-24-introduced-more/) arrived after the prompts, questions and guardrails were written, so their first run also shows what holds on code that nobody tuned on.
+2. Pool the claims near each defect with `sheet`. It hides which run wrote each claim. Label each one `valid` or `invalid` against the cause. Keep a second set of strict labels.
+3. Compare each new prompt with `recall` using `compare`. It counts the defects that only one of the two runs found and gives an exact McNemar test.
+4. A prompt goes forward when it names more right causes than `recall` with p at most 0.05, and its strict precision is no lower. If both do, take the one with more right causes, or `consequence` on a tie.
+5. Freeze a third set before the winner runs on it, and score the winner there once.
+
+```sh
+run=evals/results/2026-12-13-free-model/run.py
+python3 -I $run --set introduced-dev sheet bench claims.json recall.json consequence.json effects.json
+python3 -I $run --set introduced-dev compare bench claims.json recall.json consequence.json
+```
+
+#### Result on the 42 development cases
+
+`impact`, a prompt from pull request 270, ran in place of `effects` because the two ask almost the same. One reader labelled the 79 claims within three lines of a defect without seeing which run wrote them. The [runs and labels](introduced-dev/) are in this folder.
+
+| `qwen3:14b`, three samples | Near the defect | Right cause | Strict | Findings | Precision | Failed requests | Unusable answers |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [`recall`](https://github.com/Davmunrey/anti-slop-index/actions/runs/51575969585) | 23 of 42 | 4 of 42 | 2 of 42 | 130 | 3% | 2 | 22 |
+| [`consequence`](https://github.com/Davmunrey/anti-slop-index/actions/runs/51576239753) | 21 of 42 | 5 of 42 | 1 of 42 | 129 | 4% | 1 | 17 |
+| [`impact`](https://github.com/Davmunrey/anti-slop-index/actions/runs/51576155028) | 12 of 42 | 0 of 42 | 0 of 42 | 75 | 0% | 4 | 7 |
+
+No prompt passes the rule. `consequence` finds three defects that `recall` misses and loses two (p = 1.0). A finding away from the known defect counts as wrong, although nobody read those claims, so precision here is a lower bound.
+
+The model finds the place and misses the reason. Filters can't repair that, and here they remove right causes. With the first two guardrails, as the comment applies them, `recall` keeps 1 of its 4. With all of them it keeps none, and `consequence` keeps 2 of 5.
+
+#### Findings lost to a badly copied quote
+
+[Run 51597054861](https://github.com/Davmunrey/anti-slop-index/actions/runs/51597054861) repeated `recall` on 61 cases of `introduced-more-1` and recorded each answer. The parser threw away a third of the findings. In 21 of 189 answers one quote was longer than 300 characters, which discarded the whole answer. It rejected another 108 findings, and most of them carried a `+` from the diff, a written-out `\n`, an extra line or the number of the wrong hunk in their quote.
+
+`--salvage` repairs those quotes. One whole line of the quote must still occur in the new version, or the finding is dropped. Both rows below read the same answers, and one reader labelled the pooled claims.
+
+| 61 cases, same answers | Near the defect | Right cause | Strict | Findings | Precision |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before | 35 of 61 | 7 of 61 | 4 of 61 | 171 | 4.1% |
+| With `--salvage` | 41 of 61 | 10 of 61 | 6 of 61 | 247 | 4.0% |
+| Before, two votes | - | 4 of 61 | 2 of 61 | 72 | 5.6% |
+| With `--salvage`, two votes | - | 7 of 61 | 4 of 61 | 103 | 6.8% |
+
+It gains three right causes and loses none (p = 0.25, so not proven on its own). The [frozen set](#result-on-the-third-frozen-set) later showed lower precision with it, so the free review does not use it. Case descriptions of this set were read for the labels, so it is a tuning set from now on.
+
+### Check each finding before showing it
+
+Most findings on introducing commits are wrong, so a second pass tries to refute each one. `verify` sends the model the patch, the new code up to 60 lines either side, and the claim. The model must trace the named input through the new and the old code before it answers. The check also writes the cause it found, because the review often marks the right line for the wrong reason. `merge --upheld 2 --causes` scores that cause in place of the first claim. Each finding records how many of the checks upheld it, and `merge --upheld 2` keeps those with two or more. Nothing is dropped before that, so the pass is scored on the same findings with and without it.
+
+Put the ID of an earlier run in `check_run` to check its findings without reviewing again. The threshold is chosen on the development cases: the one with the highest F1 by right cause, provided it keeps at least 80% of the right causes.
+
+[Run 51606336177](https://github.com/Davmunrey/anti-slop-index/actions/runs/51606336177) checked the `recall` findings with `qwen3:14b`, three checks each. The run is marked incomplete because two requests of the run it checks had failed.
+
+| Findings kept | Right cause | Findings |
+| --- | ---: | ---: |
+| All | 4 | 130 |
+| Upheld once or more | 1 | 56 |
+| Upheld twice or more | 1 | 32 |
+| Upheld three times | 1 | 17 |
+
+The check does not go forward. It loses three of four right causes, and it upheld wrong claims all three times. It refuted "freeing the buffer without checking if it is nil will cause a panic", the clearest right finding, in all three checks. The causes it rewrote named one more defect at most. A check took about 86 seconds on a free runner.
+
+### Guardrails without a model
+
+[guardrails.py](../../../scorer/guardrails.py) holds a finding back when one of these plain rules applies.
+
+- `one-sample`: only one of the samples reported the line.
+- `generic-check`: the suggested test starts with words such as "verify that".
+- `vague-gap`: the claim says that the code "may not handle" something and names no failing input.
+- `empty-value`: the claim is about a null or undefined value, and the hunk removed no condition.
+- `same-hunk`: another finding in the hunk has at least as many votes.
+
+The rules were written after reading the 59 development fixes, so these figures show how they fit and not how they generalize. On the 42 introducing commits [they removed right causes](#result-on-the-42-development-cases), so the review does not use them.
+
+| 59 development fixes | Open today, right cause | Precision | With guardrails, right cause | Precision |
+| --- | ---: | ---: | ---: | ---: |
+| `qwen3:14b` | 38 of 59 | 60% | 37 of 59 | 71% |
+| `qwen2.5-coder:14b` | 33 of 59 | 43% | 32 of 59 | 52% |
+| `gemma3:12b` | 25 of 59 | 40% | 23 of 59 | 40% |
+
+"Open today" applies the first two rules, as the comment does. For `gemma3:12b` the new rules cost two right causes and gain nothing.
+
+`--nearby` changes what the model reads instead. It sends unchanged code of the same file with each hunk: the lines around it and other uses of the names it changes. It does not help enough to pay for itself.
+
+[Its run](https://github.com/Davmunrey/anti-slop-index/actions/runs/51698116721) on `introduced-more-1` lost four of its eight shards, because their runners shut down or lost contact with GitHub after 97 minutes or more. We scored the three shards that had finished, 17 cases. Before reading them we had decided to stop unless it gained more right causes than it lost. It named the right cause for the same 3 of 17 as `recall` with `--salvage`, with 69 findings against 67, and those shards took about a fifth longer than in the base run, whose shards may not hold exactly the same cases. The base findings are the 17 cases of `qwen3-14b-recall-69.json` that these shards cover. The [labels and findings](introduced-more-1/) are in this folder. Seventeen cases cannot rule out a small gain, so this is a decision to stop and not proof of no effect.
+
+Each run also records what the model wrote. `model --replay RUN` with the settings of that run reads those answers again, so a change to the parser or a guardrail needs no new run.
+
+`--questions` sends up to four questions with each hunk and 12 with each request. Rules in `scorer/guardrails.py` write them from the change itself: a search that can find nothing, a loop that may not end, an index from another list, a condition that was changed or dropped, a call that is gone. The model answers them before it reports anything. The rules were written after reading the 42 development causes, so a gain there still needs the third frozen set.
+
+| 42 development cases, `qwen3:14b` | Near the defect | Right cause | Strict | Findings | Precision |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `recall` with `--salvage`, on a GPU | 30 | 5 | 1 | 203 | 2.5% |
+| [with `--questions`](https://github.com/Davmunrey/anti-slop-index/actions/runs/51620820687), on free runners | 25 | 5 | 5 | 152 | 3.3% |
+| `recall` with `--salvage`, three votes | 6 | 0 | 0 | 31 | 0% |
+| with `--questions`, three votes | 19 | 4 | 4 | 67 | 6.0% |
+
+Each finds four defects that the other misses, so the right-cause count does not move (p = 1.0). The questions make the explanations better, five strict against one (p = 0.22), and more stable between samples. Six of the 129 requests with questions passed the 15-minute limit, which the benchmark has now doubled. One reader labelled both runs in one sheet without their origin.
+
+We then ran the questions on `introduced-more-1`, whose causes played no part in writing them. Two cases were withdrawn during the run because the defect may predate the commit, so 69 remain. Both rows used free runners, and no request failed.
+
+| 69 cases of `introduced-more-1`, `qwen3:14b` | Near the defect | Right cause | Strict | Findings | Precision |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `recall` with `--salvage` | 44 | 12 | 6 | 281 | 4.3% |
+| [with `--questions`](https://github.com/Davmunrey/anti-slop-index/actions/runs/51665522295) | 42 | 14 | 6 | 249 | 5.6% |
+| `recall` with `--salvage`, two votes | 30 | 7 | 4 | 114 | 6.1% |
+| with `--questions`, two votes | 32 | 10 | 4 | 134 | 7.5% |
+
+The questions gain eight right causes and lose six (p = 0.79). The strict gain seen on the 42 cases did not repeat: six against six. By the rule above the questions do not pass, so the review does not use them. One reader, who also built the variants, labelled the pooled claims in a sheet that did not show their origin. The [labels and findings](introduced-more-1/) are in this folder.
+
+### Rules for the third frozen set
+
+These rules were fixed on 28 December 2026, before any model read the third frozen set. It holds 106 commits and lives in [pull request 275](https://github.com/Davmunrey/anti-slop-index/pull/275), in `frozen-1.json`, SHA-256 `5e26ed4d2a6351bb5a085f22c20fd93ccdb621026eb36106437dc1733919b705`. It is scored only if the owner approves the GPU cost.
+
+- **Setup under test:** `qwen3.8:27b` with reasoning, one sample, the `recall` prompt, temperature 0.7, 12,288 tokens and `--salvage`. It passed the rule above on [93 development cases](https://github.com/Davmunrey/anti-slop-index/pull/288), with 24 right causes against 13 (p = 0.02).
+- **Baseline:** `qwen3:14b` with three samples on a free runner, as the review runs today. Each setup runs once. A request without an answer finds nothing.
+- **Main figure:** commits with the right cause out of 106, with a 95% interval, and the exact McNemar test against the baseline. The strict count, the findings and the precision stand next to it whatever they show.
+- **Second figure:** the same with only the findings that the model marks `bug`. On 145 development cases those were right 25 times in 74, and the ones marked `risk` 9 times in 54.
+- **Labels:** two readers who tune nothing afterwards label the pooled claims without knowing which model wrote them. A third settles each disagreement.
+
+A claim has the right cause when it names the changed behaviour that is at fault and says what is wrong with it. It may leave the consequence vague. The strict count also needs the right mechanism and consequence. A claim that only says a line "may not work correctly" is wrong, even at the right place. Three development cases show the border.
+
+| Known cause | Claim | Right cause | Strict |
+| --- | --- | --- | --- |
+| An unexpected token now ends the loop and returns a half-filled bean, where an error was raised before | A bare `return bean` swallows the unexpected token and returns a partial bean instead of raising | Yes | Yes |
+| Assigning `undefined` keeps the key in the object, so it still shows up among the properties | Sets the property to `undefined` instead of deleting it, "which may retain unnecessary data" | Yes | No |
+| The replacement request starts with no attributes, so later steps find nothing there | A new request "may not handle the original request's data correctly" | No | No |
+
+The border matters. On the 93 cases, two disputed labels would change 24 against 13 into 24 against 15 (p = 0.08). The strict count, 21 against 4, does not depend on them.
+
+#### Result on the third frozen set
+
+Both runs finished on 28 December 2026. Two blind readers labelled the 187 claims near a defect, and a third settled the eight on which they disagreed. The [GPU trial](https://github.com/Davmunrey/anti-slop-index/tree/main/evals/results/2026-12-24-gpu-trial) holds that run and its labels. This table recomputes the totals from them.
+
+| 106 frozen commits | Right cause | 95% interval | Strict | Findings | Precision |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `qwen3:14b`, three samples, `--salvage` | 17 (16%) | 10% to 24% | 2 | 456 | 3.7% |
+| `qwen3.8:27b` with reasoning, one sample, `--salvage` | 25 (24%) | 17% to 33% | 22 | 86 | 29.1% |
+
+**The main figure does not confirm that the larger model finds more bugs.** It gains 20 commits and loses 12 (p = 0.22). The development result, 24 against 13, was too optimistic. Under the strict rule it gains 21 and loses 1 (p < 0.001), so it explains the defect far better, with about a fifth of the findings. With only the findings marked `bug` it names 19 causes against 15, and 40% of its 48 findings are correct against 3.5%. Of its 112 requests, 13 ended without an answer and count as misses.
+
+**`--salvage` does not pass for the free model.** We read the recorded answers of the baseline again without it. This comparison was not in the rules above. Nine claims had no label yet, and the author of the change labelled them, all as wrong.
+
+| `qwen3:14b`, same answers | Right cause | Strict | Findings | Precision |
+| --- | ---: | ---: | ---: | ---: |
+| Without `--salvage` | 14 | 2 | 327 | 4.3% |
+| With `--salvage` | 17 | 2 | 458 | 3.7% |
+
+It gains three causes and loses none (p = 0.25), but it adds 131 findings and precision falls. The project asks for more recall with no loss of strict precision, so the free review reads answers as before. Only the reasoning setup, which was measured with it, repairs quotes. The second reading keeps two findings in one file that the run had dropped, 458 and not 456. We did not find out why, and both are wrong. The [findings and labels](introduced-frozen/) are in this folder.
+
+This set is spent. A later setup needs a new one.
+
 ## How to read the result
 
 A finding counts when it names the right file near a labelled line. The benchmark does not read the claim. On a synthetic sample the model reported a division by zero three lines below an off-by-one loop. The location matched with a tolerance of three, but the explanation was wrong. Report both tolerances, and read the matched claims before you quote a recall figure. A later version can compare each claim with the `cause` field of the manifest.

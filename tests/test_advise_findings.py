@@ -109,6 +109,42 @@ class Findings(unittest.TestCase):
             digest = self.cli(LOCAL)["preview_id"]
             self.assertIn("No automatic retry", self.cli(LOCAL + ["--send", digest], 2)["error"])
 
+    def test_salvage_drops_only_the_malformed_finding(self):
+        items = [{"id": 1, "file": "cost.py", "source": SOURCE}]
+        for bad in (dict(GOOD, line=0), dict(GOOD, claim="see https://example.org"), dict(GOOD, extra=1), "text", None,
+                    dict(GOOD, claim="x\n::error::escape"), dict(GOOD, severity=[])):
+            with self.subTest(bad=bad):
+                kept, rejected = advise._findings(answer(bad, GOOD), items, VALUE, salvage=True)
+                self.assertEqual(([f["claim"] for f in kept], [(r["claim"], r["reason"]) for r in rejected]),
+                                 ([GOOD["claim"]], [("", "malformed finding")]))
+        for text in (answer(dict(GOOD, test=VALUE), GOOD), "bad", "[]", answer(*[GOOD] * 101)):
+            with self.subTest(text=text[:40]), self.assertRaisesRegex(ValueError, "findings list"):
+                advise._findings(text, items, VALUE, salvage=True)
+
+    def test_salvage_repairs_a_quote_but_never_invents_one(self):
+        patch = ("@@ -1,3 +1,4 @@\n def total(rows):\n-    count = len(rows)\n+    count = len(rows) - 1\n"
+                 "+    limit = count * 2\n     return count\n")
+        items = [{"id": 1, "file": "a.py", "patch": patch},
+                 {"id": 2, "file": "b.py", "patch": "@@ -1 +1 @@\n+other_name = 1\n"}]
+        long = "    count = len(rows) - 1\n" + "    unknown = 0\n" * 40
+        for quote, place in (
+                ("+    count = len(rows) - 1", ("a.py", 2)),
+                ("-    count = len(rows)\n+    count = len(rows) - 1", ("a.py", 2)),
+                ("count = len(rows) - 1\\n    limit = count * 2", ("a.py", 2)),
+                (long, ("a.py", 2)),
+                ("other_name = 1", ("b.py", 1)),
+                ("+    }", None), ("return x", None), ("made_up_call(rows, 1)", None)):
+            with self.subTest(quote=quote[:40]):
+                row = dict(GOOD, line=2, evidence=quote)
+                kept, rejected = advise._findings(answer(row), items, "", salvage=True)
+                self.assertEqual([(f["file"], f["line"]) for f in kept], [place] if place else [])
+                self.assertEqual(len(rejected), 0 if place else 1)
+                if place:
+                    self.assertLessEqual(len(kept[0]["evidence"]), 300)
+        both = [dict(item, patch=items[1]["patch"]) for item in items] + [items[0] | {"id": 3}]
+        kept, _ = advise._findings(answer(dict(GOOD, id=3, line=1, evidence="other_name = 1")), both, "", salvage=True)
+        self.assertEqual(kept, [])  # Two items hold the quote, so nothing says which one it means.
+
     def test_nearest_quote_wins_and_fenced_answers_are_read(self):
         source = "a = load(1)\nb = 2\nc = 3\nd = 4\na = load(1)\n"
         items = [{"id": 1, "file": "x.py", "source": source}]
