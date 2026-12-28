@@ -53,10 +53,13 @@ slop-code bench $d/truth.json $d/qwen3-14b-3-samples.json $d/qwen3.8-27b-think-1
 
 On 28 December 2026 the owner approved up to 8 more dollars, inside the free monthly credit of the account. `sample` measures `qwen3.8:27b` with reasoning on the two batches that nobody has read, 43 and 50 bugs. The pinned reviewer, the settings and the single sample are those of the second set.
 
-These rules were fixed on 28 December 2026, before any result:
+These rules were fixed on 28 December 2026, before the larger model read either set and before anyone read a claim about them. The runs of the model in use came first or were already under way: [51698149321](https://github.com/Davmunrey/anti-slop-index/actions/runs/51698149321) on the 43 bugs, whose log shows how often a finding was near the bug, and [52255910230](https://github.com/Davmunrey/anti-slop-index/actions/runs/52255910230) on the 50. Both use three samples and are the baseline.
 
-- The main comparison is the right cause on the 93 bugs, against three samples of `qwen3:14b`, with the exact McNemar test. The 91 bugs above count only as a second figure, because they chose the model.
-- One reader labels the claims of both models mixed together, without knowing which model wrote them. The reader also marks each bug that was already in the parent commit. The main count keeps those bugs, and a second one leaves them out for both models.
+- **Main figure:** bugs with the right cause, not the strict count, out of 93, compared with the exact McNemar test. We say that the larger model finds more bugs only if p is below 0.05. The strict count and the share of correct findings come next to it.
+- **Older bugs:** the 91 above count only in a second, pooled figure, because they chose the model.
+- **Labels:** one reader labels the claims of both models mixed together, without knowing which model wrote them, and marks each bug that was already in the parent commit. The main count keeps those bugs, and a second one leaves them out for both models.
+- **Lost answers:** a request that ends without an answer finds nothing, for both models.
+- **Early stop or repeat:** the first completed run of a case counts. If some cases are never read, both models are compared on the cases that both read, and we give that number.
 
 ## What it runs
 
