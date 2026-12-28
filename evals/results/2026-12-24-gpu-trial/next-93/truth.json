@@ -1,0 +1,945 @@
+{
+ "defects": [
+  {
+   "id": "mrdoob/three.js@963882db9751:src/math/Line3.js",
+   "case": "mrdoob/three.js@963882db9751",
+   "file": "src/math/Line3.js",
+   "lines": [
+    216,
+    218
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "preactjs/preact@5843ad02a95f:src/diff/index.js",
+   "case": "preactjs/preact@5843ad02a95f",
+   "file": "src/diff/index.js",
+   "lines": [
+    583
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "openlayers/openlayers@f196b988ccbe:src/ol/color.js",
+   "case": "openlayers/openlayers@f196b988ccbe",
+   "file": "src/ol/color.js",
+   "lines": [
+    38,
+    40,
+    42
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "openlayers/openlayers@916f0a93c6df:src/ol/format/MVT.js",
+   "case": "openlayers/openlayers@916f0a93c6df",
+   "file": "src/ol/format/MVT.js",
+   "lines": [
+    193
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "openlayers/openlayers@8bdc281d7a04:src/ol/interaction/Snap.js",
+   "case": "openlayers/openlayers@8bdc281d7a04",
+   "file": "src/ol/interaction/Snap.js",
+   "lines": [
+    311
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "openlayers/openlayers@280b795782dd:src/ol/reproj/DataTile.js",
+   "case": "openlayers/openlayers@280b795782dd",
+   "file": "src/ol/reproj/DataTile.js",
+   "lines": [
+    377,
+    378,
+    510
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "mochajs/mocha@ebdbc4876932:lib/nodejs/esm-utils.js",
+   "case": "mochajs/mocha@ebdbc4876932",
+   "file": "lib/nodejs/esm-utils.js",
+   "lines": [
+    109
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "openlayers/openlayers@60882de1c2b2:src/ol/Collection.js",
+   "case": "openlayers/openlayers@60882de1c2b2",
+   "file": "src/ol/Collection.js",
+   "lines": [
+    316,
+    318,
+    319
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "mochajs/mocha@0ed524af347b:lib/runner.js",
+   "case": "mochajs/mocha@0ed524af347b",
+   "file": "lib/runner.js",
+   "lines": [
+    839,
+    840,
+    841,
+    842,
+    843,
+    844,
+    847,
+    848,
+    849,
+    850,
+    851
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "mochajs/mocha@210d658678a2:lib/utils.js",
+   "case": "mochajs/mocha@210d658678a2",
+   "file": "lib/utils.js",
+   "lines": [
+    697
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "less/less.js@f086c79e2d49:packages/less/src/less/parser/parser.js",
+   "case": "less/less.js@f086c79e2d49",
+   "file": "packages/less/src/less/parser/parser.js",
+   "lines": [
+    2238,
+    2240
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "less/less.js@36626c885376:packages/less/src/less/tree/atrule.js",
+   "case": "less/less.js@36626c885376",
+   "file": "packages/less/src/less/tree/atrule.js",
+   "lines": [
+    138,
+    139
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "jquery/jquery-ui@af8adca5481d:ui/widgets/tabs.js",
+   "case": "jquery/jquery-ui@af8adca5481d",
+   "file": "ui/widgets/tabs.js",
+   "lines": [
+    124,
+    129,
+    131,
+    433
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "rolldown/rolldown@36b0f0d450b9:packages/rolldown/src/plugin/bindingify-output-hooks.ts",
+   "case": "rolldown/rolldown@36b0f0d450b9",
+   "file": "packages/rolldown/src/plugin/bindingify-output-hooks.ts",
+   "lines": [
+    67
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "rolldown/rolldown@b0e79cba9566:packages/rolldown/src/plugin/bindingify-build-hooks.ts",
+   "case": "rolldown/rolldown@b0e79cba9566",
+   "file": "packages/rolldown/src/plugin/bindingify-build-hooks.ts",
+   "lines": [
+    236,
+    252
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "rolldown/rolldown@cacddc71f611:packages/rolldown/src/builtin-plugin/replace-plugin.ts",
+   "case": "rolldown/rolldown@cacddc71f611",
+   "file": "packages/rolldown/src/builtin-plugin/replace-plugin.ts",
+   "lines": [
+    33
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "rolldown/rolldown@48720977fa6f:packages/rolldown/src/utils/validator.ts",
+   "case": "rolldown/rolldown@48720977fa6f",
+   "file": "packages/rolldown/src/utils/validator.ts",
+   "lines": [
+    149
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "drizzle-team/drizzle-orm@6c9e484c3047:drizzle-zod/src/schema.types.internal.ts",
+   "case": "drizzle-team/drizzle-orm@6c9e484c3047",
+   "file": "drizzle-zod/src/schema.types.internal.ts",
+   "lines": [
+    46,
+    47
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "drizzle-team/drizzle-orm@df6d5f78c4e7:drizzle-orm/src/pg-core/schema.ts",
+   "case": "drizzle-team/drizzle-orm@df6d5f78c4e7",
+   "file": "drizzle-orm/src/pg-core/schema.ts",
+   "lines": [
+    26,
+    34
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "ionic-team/ionic-framework@76f6362410fc:core/src/components/menu/menu.tsx",
+   "case": "ionic-team/ionic-framework@76f6362410fc",
+   "file": "core/src/components/menu/menu.tsx",
+   "lines": [
+    270,
+    316,
+    318,
+    796,
+    809
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "ionic-team/ionic-framework@ee4766074542:core/src/components/modal/modal.tsx",
+   "case": "ionic-team/ionic-framework@ee4766074542",
+   "file": "core/src/components/modal/modal.tsx",
+   "lines": [
+    961
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "ionic-team/ionic-framework@1c89cf06ac95:core/src/components/action-sheet/action-sheet.tsx",
+   "case": "ionic-team/ionic-framework@1c89cf06ac95",
+   "file": "core/src/components/action-sheet/action-sheet.tsx",
+   "lines": [
+    567
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "mantinedev/mantine@fe51db08f6ea:packages/@mantine/core/src/components/Popover/Popover.tsx",
+   "case": "mantinedev/mantine@fe51db08f6ea",
+   "file": "packages/@mantine/core/src/components/Popover/Popover.tsx",
+   "lines": [
+    362,
+    363
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "mantinedev/mantine@8bdabaf0df23:packages/@mantine/charts/src/BarChart/BarChart.tsx",
+   "case": "mantinedev/mantine@8bdabaf0df23",
+   "file": "packages/@mantine/charts/src/BarChart/BarChart.tsx",
+   "lines": [
+    136,
+    137,
+    138,
+    139,
+    143,
+    144,
+    145,
+    146,
+    151
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "mantinedev/mantine@1329270a597d:packages/@mantine/core/src/components/Combobox/ComboboxHiddenInput/ComboboxHiddenInput.tsx",
+   "case": "mantinedev/mantine@1329270a597d",
+   "file": "packages/@mantine/core/src/components/Combobox/ComboboxHiddenInput/ComboboxHiddenInput.tsx",
+   "lines": [
+    19
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "microsoft/fluentui@181ade619f4a:packages/web-components/src/tablist/tablist.base.ts",
+   "case": "microsoft/fluentui@181ade619f4a",
+   "file": "packages/web-components/src/tablist/tablist.base.ts",
+   "lines": [
+    161,
+    174
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "microsoft/fluentui@d8701785e817:packages/react-components/react-tag-picker/library/src/components/TagPickerControl/useTagPickerControl.tsx",
+   "case": "microsoft/fluentui@d8701785e817",
+   "file": "packages/react-components/react-tag-picker/library/src/components/TagPickerControl/useTagPickerControl.tsx",
+   "lines": [
+    149,
+    150
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "traefik/traefik@5969d1680d5c:pkg/provider/kubernetes/ingress-nginx/kubernetes.go",
+   "case": "traefik/traefik@5969d1680d5c",
+   "file": "pkg/provider/kubernetes/ingress-nginx/kubernetes.go",
+   "lines": [
+    1007,
+    1008,
+    1009
+   ],
+   "language": "go"
+  },
+  {
+   "id": "traefik/traefik@dc6d54532d57:pkg/provider/kubernetes/ingress-nginx/kubernetes.go",
+   "case": "traefik/traefik@dc6d54532d57",
+   "file": "pkg/provider/kubernetes/ingress-nginx/kubernetes.go",
+   "lines": [
+    850,
+    855,
+    856,
+    857,
+    858
+   ],
+   "language": "go"
+  },
+  {
+   "id": "influxdata/telegraf@f7fa048ba353:config/config.go",
+   "case": "influxdata/telegraf@f7fa048ba353",
+   "file": "config/config.go",
+   "lines": [
+    596
+   ],
+   "language": "go"
+  },
+  {
+   "id": "rclone/rclone@ed84553dc1ef:backend/pikpak/helper.go",
+   "case": "rclone/rclone@ed84553dc1ef",
+   "file": "backend/pikpak/helper.go",
+   "lines": [
+    25,
+    505,
+    524,
+    545,
+    557,
+    578,
+    584,
+    631,
+    633
+   ],
+   "language": "go"
+  },
+  {
+   "id": "rclone/rclone@66ae050a8b53:backend/s3/s3.go",
+   "case": "rclone/rclone@66ae050a8b53",
+   "file": "backend/s3/s3.go",
+   "lines": [
+    2994,
+    2997
+   ],
+   "language": "go"
+  },
+  {
+   "id": "rclone/rclone@d392f9fcd8e1:fs/accounting/accounting.go",
+   "case": "rclone/rclone@d392f9fcd8e1",
+   "file": "fs/accounting/accounting.go",
+   "lines": [
+    303
+   ],
+   "language": "go"
+  },
+  {
+   "id": "rclone/rclone@a56cd52025d3:vfs/dir.go",
+   "case": "rclone/rclone@a56cd52025d3",
+   "file": "vfs/dir.go",
+   "lines": [
+    409,
+    410
+   ],
+   "language": "go"
+  },
+  {
+   "id": "apache/lucene@0d4f93a9ff93:lucene/core/src/java/org/apache/lucene/search/DoubleValuesSource.java",
+   "case": "apache/lucene@0d4f93a9ff93",
+   "file": "lucene/core/src/java/org/apache/lucene/search/DoubleValuesSource.java",
+   "lines": [
+    529,
+    538,
+    541,
+    542,
+    552,
+    555,
+    556
+   ],
+   "language": "java"
+  },
+  {
+   "id": "apache/lucene@18c73e008188:lucene/core/src/java/org/apache/lucene/search/VectorScorer.java",
+   "case": "apache/lucene@18c73e008188",
+   "file": "lucene/core/src/java/org/apache/lucene/search/VectorScorer.java",
+   "lines": [
+    62,
+    63
+   ],
+   "language": "java"
+  },
+  {
+   "id": "spring-projects/spring-boot@72524bcb9eec:module/spring-boot-micrometer-metrics/src/main/java/org/springframework/boot/micrometer/metrics/autoconfigure/jvm/JvmMetricsAutoConfiguration.java",
+   "case": "spring-projects/spring-boot@72524bcb9eec",
+   "file": "module/spring-boot-micrometer-metrics/src/main/java/org/springframework/boot/micrometer/metrics/autoconfigure/jvm/JvmMetricsAutoConfiguration.java",
+   "lines": [
+    114
+   ],
+   "language": "java"
+  },
+  {
+   "id": "spring-projects/spring-boot@dfd41a6b9ff6:module/spring-boot-ldap/src/main/java/org/springframework/boot/ldap/autoconfigure/embedded/EmbeddedLdapProperties.java",
+   "case": "spring-projects/spring-boot@dfd41a6b9ff6",
+   "file": "module/spring-boot-ldap/src/main/java/org/springframework/boot/ldap/autoconfigure/embedded/EmbeddedLdapProperties.java",
+   "lines": [
+    158
+   ],
+   "language": "java"
+  },
+  {
+   "id": "spring-projects/spring-boot@d760b171c353:configuration-metadata/spring-boot-configuration-metadata-changelog-generator/src/main/java/org/springframework/boot/configurationmetadata/changelog/Difference.java",
+   "case": "spring-projects/spring-boot@d760b171c353",
+   "file": "configuration-metadata/spring-boot-configuration-metadata-changelog-generator/src/main/java/org/springframework/boot/configurationmetadata/changelog/Difference.java",
+   "lines": [
+    54
+   ],
+   "language": "java"
+  },
+  {
+   "id": "FasterXML/jackson-databind@ab3ac40a7d13:src/main/java/tools/jackson/databind/deser/bean/BeanDeserializer.java",
+   "case": "FasterXML/jackson-databind@ab3ac40a7d13",
+   "file": "src/main/java/tools/jackson/databind/deser/bean/BeanDeserializer.java",
+   "lines": [
+    453
+   ],
+   "language": "java"
+  },
+  {
+   "id": "FasterXML/jackson-databind@70511f0294f6:src/main/java/com/fasterxml/jackson/databind/ext/CoreXMLDeserializers.java",
+   "case": "FasterXML/jackson-databind@70511f0294f6",
+   "file": "src/main/java/com/fasterxml/jackson/databind/ext/CoreXMLDeserializers.java",
+   "lines": [
+    104
+   ],
+   "language": "java"
+  },
+  {
+   "id": "FasterXML/jackson-databind@8561f507cc6c:src/main/java/tools/jackson/databind/deser/bean/BeanDeserializerBase.java",
+   "case": "FasterXML/jackson-databind@8561f507cc6c",
+   "file": "src/main/java/tools/jackson/databind/deser/bean/BeanDeserializerBase.java",
+   "lines": [
+    870,
+    871,
+    872
+   ],
+   "language": "java"
+  },
+  {
+   "id": "jhy/jsoup@eb35cdcbcd22:src/main/java/org/jsoup/safety/Cleaner.java",
+   "case": "jhy/jsoup@eb35cdcbcd22",
+   "file": "src/main/java/org/jsoup/safety/Cleaner.java",
+   "lines": [
+    200,
+    201,
+    202
+   ],
+   "language": "java"
+  },
+  {
+   "id": "Textualize/textual@83daf3bf8cb6:src/textual/content.py",
+   "case": "Textualize/textual@83daf3bf8cb6",
+   "file": "src/textual/content.py",
+   "lines": [
+    491,
+    492,
+    494
+   ],
+   "language": "python"
+  },
+  {
+   "id": "networkx/networkx@400983fdf1e5:networkx/algorithms/graph_hashing.py",
+   "case": "networkx/networkx@400983fdf1e5",
+   "file": "networkx/algorithms/graph_hashing.py",
+   "lines": [
+    57,
+    62,
+    86,
+    188,
+    252,
+    387
+   ],
+   "language": "python"
+  },
+  {
+   "id": "dask/dask@9531ebe9e848:dask/dataframe/shuffle.py",
+   "case": "dask/dask@9531ebe9e848",
+   "file": "dask/dataframe/shuffle.py",
+   "lines": [
+    841
+   ],
+   "language": "python"
+  },
+  {
+   "id": "dask/dask@d79d4538d7fc:dask/array/reductions.py",
+   "case": "dask/dask@d79d4538d7fc",
+   "file": "dask/array/reductions.py",
+   "lines": [
+    1220
+   ],
+   "language": "python"
+  },
+  {
+   "id": "scikit-learn/scikit-learn@01dddb912c30:sklearn/utils/validation.py",
+   "case": "scikit-learn/scikit-learn@01dddb912c30",
+   "file": "sklearn/utils/validation.py",
+   "lines": [
+    908
+   ],
+   "language": "python"
+  },
+  {
+   "id": "celery/celery@674656e8232e:celery/backends/database/__init__.py",
+   "case": "celery/celery@674656e8232e",
+   "file": "celery/backends/database/__init__.py",
+   "lines": [
+    105
+   ],
+   "language": "python"
+  },
+  {
+   "id": "Textualize/textual@c6aeb1ee01c7:src/textual/dom.py",
+   "case": "Textualize/textual@c6aeb1ee01c7",
+   "file": "src/textual/dom.py",
+   "lines": [
+    1508
+   ],
+   "language": "python"
+  },
+  {
+   "id": "sympy/sympy@30f359ca8c5d:sympy/printing/pycode.py",
+   "case": "sympy/sympy@30f359ca8c5d",
+   "file": "sympy/printing/pycode.py",
+   "lines": [
+    678,
+    679
+   ],
+   "language": "python"
+  },
+  {
+   "id": "sympy/sympy@145d9b2b689f:sympy/calculus/singularities.py",
+   "case": "sympy/sympy@145d9b2b689f",
+   "file": "sympy/calculus/singularities.py",
+   "lines": [
+    103,
+    107,
+    108
+   ],
+   "language": "python"
+  },
+  {
+   "id": "networkx/networkx@7ccc55971dac:networkx/algorithms/structuralholes.py",
+   "case": "networkx/networkx@7ccc55971dac",
+   "file": "networkx/algorithms/structuralholes.py",
+   "lines": [
+    177
+   ],
+   "language": "python"
+  },
+  {
+   "id": "networkx/networkx@7ac7125167bd:networkx/drawing/layout.py",
+   "case": "networkx/networkx@7ac7125167bd",
+   "file": "networkx/drawing/layout.py",
+   "lines": [
+    1333
+   ],
+   "language": "python"
+  },
+  {
+   "id": "dask/dask@8f730a3a395e:dask/array/slicing.py",
+   "case": "dask/dask@8f730a3a395e",
+   "file": "dask/array/slicing.py",
+   "lines": [
+    593
+   ],
+   "language": "python"
+  },
+  {
+   "id": "scikit-learn/scikit-learn@c8f2a908ab60:sklearn/ensemble/_hist_gradient_boosting/binning.py",
+   "case": "scikit-learn/scikit-learn@c8f2a908ab60",
+   "file": "sklearn/ensemble/_hist_gradient_boosting/binning.py",
+   "lines": [
+    80,
+    84
+   ],
+   "language": "python"
+  },
+  {
+   "id": "expressjs/multer@81cbee82db11:index.js",
+   "case": "expressjs/multer@81cbee82db11",
+   "file": "index.js",
+   "lines": [
+    53
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "Leaflet/Leaflet@aee4d5c907ae:src/map/handler/KeyboardHandler.js",
+   "case": "Leaflet/Leaflet@aee4d5c907ae",
+   "file": "src/map/handler/KeyboardHandler.js",
+   "lines": [
+    87
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "Leaflet/Leaflet@2ef0aed66700:src/geo/LatLng.js",
+   "case": "Leaflet/Leaflet@2ef0aed66700",
+   "file": "src/geo/LatLng.js",
+   "lines": [
+    163
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "Leaflet/Leaflet@43907c8f1de7:src/geo/LatLng.js",
+   "case": "Leaflet/Leaflet@43907c8f1de7",
+   "file": "src/geo/LatLng.js",
+   "lines": [
+    165,
+    166,
+    167,
+    168,
+    169
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "Leaflet/Leaflet@45c795a5151e:src/layer/Popup.js",
+   "case": "Leaflet/Leaflet@45c795a5151e",
+   "file": "src/layer/Popup.js",
+   "lines": [
+    231,
+    233,
+    234,
+    258
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "google/shaka-player@afd24224ced9:lib/text/srt_text_parser.js",
+   "case": "google/shaka-player@afd24224ced9",
+   "file": "lib/text/srt_text_parser.js",
+   "lines": [
+    118,
+    182
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "google/shaka-player@6c47f8be65d1:lib/dash/segment_template.js",
+   "case": "google/shaka-player@6c47f8be65d1",
+   "file": "lib/dash/segment_template.js",
+   "lines": [
+    402,
+    403
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "Leaflet/Leaflet@93509f310da0:src/layer/VideoOverlay.js",
+   "case": "Leaflet/Leaflet@93509f310da0",
+   "file": "src/layer/VideoOverlay.js",
+   "lines": [
+    68
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "google/shaka-player@3bd032c9d67f:lib/media/segment_utils.js",
+   "case": "google/shaka-player@3bd032c9d67f",
+   "file": "lib/media/segment_utils.js",
+   "lines": [
+    562,
+    563
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "google/shaka-player@5ee6a4d2f541:lib/ads/interstitial_ad_manager.js",
+   "case": "google/shaka-player@5ee6a4d2f541",
+   "file": "lib/ads/interstitial_ad_manager.js",
+   "lines": [
+    96,
+    97
+   ],
+   "language": "javascript"
+  },
+  {
+   "id": "mantinedev/mantine@4b4964dc4195:packages/@mantine/hooks/src/use-hover/use-hover.ts",
+   "case": "mantinedev/mantine@4b4964dc4195",
+   "file": "packages/@mantine/hooks/src/use-hover/use-hover.ts",
+   "lines": [
+    35
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "microsoft/fluentui@23c05d1de3c0:packages/react-components/priority-overflow/src/overflowManager.ts",
+   "case": "microsoft/fluentui@23c05d1de3c0",
+   "file": "packages/react-components/priority-overflow/src/overflowManager.ts",
+   "lines": [
+    356
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "microsoft/fluentui@8db58cbadb1a:packages/react-components/priority-overflow/src/overflowManager.ts",
+   "case": "microsoft/fluentui@8db58cbadb1a",
+   "file": "packages/react-components/priority-overflow/src/overflowManager.ts",
+   "lines": [
+    305
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "babel/babel@2391ce602cc2:packages/babel-parser/src/parser/expression.ts",
+   "case": "babel/babel@2391ce602cc2",
+   "file": "packages/babel-parser/src/parser/expression.ts",
+   "lines": [
+    419
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "babel/babel@777ded79cd97:packages/babel-plugin-transform-regenerator/src/regenerator/hoist.ts",
+   "case": "babel/babel@777ded79cd97",
+   "file": "packages/babel-plugin-transform-regenerator/src/regenerator/hoist.ts",
+   "lines": [
+    51
+   ],
+   "language": "typescript"
+  },
+  {
+   "id": "rclone/rclone@9c96c13a3563:cmd/bisync/listing.go",
+   "case": "rclone/rclone@9c96c13a3563",
+   "file": "cmd/bisync/listing.go",
+   "lines": [
+    122,
+    123,
+    124
+   ],
+   "language": "go"
+  },
+  {
+   "id": "junegunn/fzf@243a76002c93:src/result.go",
+   "case": "junegunn/fzf@243a76002c93",
+   "file": "src/result.go",
+   "lines": [
+    76,
+    77,
+    78
+   ],
+   "language": "go"
+  },
+  {
+   "id": "junegunn/fzf@b9804f58730d:src/terminal.go",
+   "case": "junegunn/fzf@b9804f58730d",
+   "file": "src/terminal.go",
+   "lines": [
+    1375
+   ],
+   "language": "go"
+  },
+  {
+   "id": "golang/tools@81940297f59a:gopls/internal/golang/hover.go",
+   "case": "golang/tools@81940297f59a",
+   "file": "gopls/internal/golang/hover.go",
+   "lines": [
+    961,
+    962
+   ],
+   "language": "go"
+  },
+  {
+   "id": "oxc-project/oxc@682dca2ea797:crates/oxc_parser/src/diagnostics.rs",
+   "case": "oxc-project/oxc@682dca2ea797",
+   "file": "crates/oxc_parser/src/diagnostics.rs",
+   "lines": [
+    135,
+    136,
+    137
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "oxc-project/oxc@4bc2650c484b:crates/oxc_linter/src/rules/eslint/no_void.rs",
+   "case": "oxc-project/oxc@4bc2650c484b",
+   "file": "crates/oxc_linter/src/rules/eslint/no_void.rs",
+   "lines": [
+    81,
+    82
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "apache/datafusion@6f1040bac3e5:datafusion/physical-optimizer/src/pushdown_sort.rs",
+   "case": "apache/datafusion@6f1040bac3e5",
+   "file": "datafusion/physical-optimizer/src/pushdown_sort.rs",
+   "lines": [
+    164
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "apache/datafusion@2e785088018b:datafusion/functions/src/unicode/common.rs",
+   "case": "apache/datafusion@2e785088018b",
+   "file": "datafusion/functions/src/unicode/common.rs",
+   "lines": [
+    60
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "bytecodealliance/wasmtime@7d316a1b621d:crates/wasmtime/src/runtime/component/concurrent.rs",
+   "case": "bytecodealliance/wasmtime@7d316a1b621d",
+   "file": "crates/wasmtime/src/runtime/component/concurrent.rs",
+   "lines": [
+    1774,
+    1776,
+    1779
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "bytecodealliance/wasmtime@b1c0b5dc485d:crates/wasmtime/src/runtime/component/types.rs",
+   "case": "bytecodealliance/wasmtime@b1c0b5dc485d",
+   "file": "crates/wasmtime/src/runtime/component/types.rs",
+   "lines": [
+    192
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "bytecodealliance/wasmtime@22b2684ad338:crates/c-api/src/component/linker.rs",
+   "case": "bytecodealliance/wasmtime@22b2684ad338",
+   "file": "crates/c-api/src/component/linker.rs",
+   "lines": [
+    216
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "oxc-project/oxc@d6d80f7c9c63:crates/oxc_linter/src/rules/eslint/no_iterator.rs",
+   "case": "oxc-project/oxc@d6d80f7c9c63",
+   "file": "crates/oxc_linter/src/rules/eslint/no_iterator.rs",
+   "lines": [
+    73
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "oxc-project/oxc@0fe3d0cd2cc5:crates/oxc_formatter_htmlish/src/print/mod.rs",
+   "case": "oxc-project/oxc@0fe3d0cd2cc5",
+   "file": "crates/oxc_formatter_htmlish/src/print/mod.rs",
+   "lines": [
+    125,
+    129,
+    134
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "rust-lang/rust-clippy@e8fdfcc086ca:clippy_lints/src/unused_async.rs",
+   "case": "rust-lang/rust-clippy@e8fdfcc086ca",
+   "file": "clippy_lints/src/unused_async.rs",
+   "lines": [
+    287,
+    292
+   ],
+   "language": "rust"
+  },
+  {
+   "id": "FasterXML/jackson-databind@dc10783ee70d:src/main/java/tools/jackson/databind/introspect/AnnotatedMethod.java",
+   "case": "FasterXML/jackson-databind@dc10783ee70d",
+   "file": "src/main/java/tools/jackson/databind/introspect/AnnotatedMethod.java",
+   "lines": [
+    110,
+    111
+   ],
+   "language": "java"
+  },
+  {
+   "id": "FasterXML/jackson-databind@dc10783ee70d:src/main/java/tools/jackson/databind/deser/impl/MethodProperty.java",
+   "case": "FasterXML/jackson-databind@dc10783ee70d",
+   "file": "src/main/java/tools/jackson/databind/deser/impl/MethodProperty.java",
+   "lines": [
+    212
+   ],
+   "language": "java"
+  },
+  {
+   "id": "jhy/jsoup@85a4fa2fb8e9:src/main/java/org/jsoup/helper/W3CDom.java",
+   "case": "jhy/jsoup@85a4fa2fb8e9",
+   "file": "src/main/java/org/jsoup/helper/W3CDom.java",
+   "lines": [
+    363
+   ],
+   "language": "java"
+  },
+  {
+   "id": "jhy/jsoup@4b733b16a8ac:src/main/java/org/jsoup/parser/HtmlTreeBuilder.java",
+   "case": "jhy/jsoup@4b733b16a8ac",
+   "file": "src/main/java/org/jsoup/parser/HtmlTreeBuilder.java",
+   "lines": [
+    39
+   ],
+   "language": "java"
+  },
+  {
+   "id": "jhy/jsoup@a62c7f37d413:src/main/java11/org/jsoup/helper/HttpClientExecutor.java",
+   "case": "jhy/jsoup@a62c7f37d413",
+   "file": "src/main/java11/org/jsoup/helper/HttpClientExecutor.java",
+   "lines": [
+    34,
+    148
+   ],
+   "language": "java"
+  },
+  {
+   "id": "quarkusio/quarkus@cf190355af5f:extensions/oidc/runtime/src/main/java/io/quarkus/oidc/runtime/OidcIdentityProvider.java",
+   "case": "quarkusio/quarkus@cf190355af5f",
+   "file": "extensions/oidc/runtime/src/main/java/io/quarkus/oidc/runtime/OidcIdentityProvider.java",
+   "lines": [
+    110
+   ],
+   "language": "java"
+  },
+  {
+   "id": "quarkusio/quarkus@b2367a349d24:extensions/micrometer/runtime/src/main/java/io/quarkus/micrometer/runtime/binder/vertx/VertxHttpServerMetrics.java",
+   "case": "quarkusio/quarkus@b2367a349d24",
+   "file": "extensions/micrometer/runtime/src/main/java/io/quarkus/micrometer/runtime/binder/vertx/VertxHttpServerMetrics.java",
+   "lines": [
+    211
+   ],
+   "language": "java"
+  },
+  {
+   "id": "quarkusio/quarkus@6fdb412bee0d:extensions/http3/runtime/src/main/java/io/quarkus/http3/runtime/Http3AltSvcHandler.java",
+   "case": "quarkusio/quarkus@6fdb412bee0d",
+   "file": "extensions/http3/runtime/src/main/java/io/quarkus/http3/runtime/Http3AltSvcHandler.java",
+   "lines": [
+    33
+   ],
+   "language": "java"
+  }
+ ]
+}
