@@ -148,6 +148,26 @@ We then ran the questions on `introduced-more-1`, whose causes played no part in
 
 The questions gain eight right causes and lose six (p = 0.79). The strict gain seen on the 42 cases did not repeat: six against six. By the rule above the questions do not pass, so the review does not use them. One reader, who also built the variants, labelled the pooled claims in a sheet that did not show their origin. The [labels and findings](introduced-more-1/) are in this folder.
 
+### Rules for the third frozen set
+
+These rules were fixed on 28 December 2026, before any model read the third frozen set. It holds 106 commits and lives in [pull request 275](https://github.com/Davmunrey/anti-slop-index/pull/275), in `frozen-1.json`, SHA-256 `5e26ed4d2a6351bb5a085f22c20fd93ccdb621026eb36106437dc1733919b705`. It is scored only if the owner approves the GPU cost.
+
+- **Setup under test:** `qwen3.8:27b` with reasoning, one sample, the `recall` prompt, temperature 0.7, 12,288 tokens and `--salvage`. It passed the rule above on [93 development cases](https://github.com/Davmunrey/anti-slop-index/pull/288), with 24 right causes against 13 (p = 0.02).
+- **Baseline:** `qwen3:14b` with three samples on a free runner, as the review runs today. Each setup runs once. A request without an answer finds nothing.
+- **Main figure:** commits with the right cause out of 106, with a 95% interval, and the exact McNemar test against the baseline. The strict count, the findings and the precision stand next to it whatever they show.
+- **Second figure:** the same with only the findings that the model marks `bug`. On 145 development cases those were right 25 times in 74, and the ones marked `risk` 9 times in 54.
+- **Labels:** two readers who tune nothing afterwards label the pooled claims without knowing which model wrote them. A third settles each disagreement.
+
+A claim has the right cause when it names the changed behaviour that is at fault and says what is wrong with it. It may leave the consequence vague. The strict count also needs the right mechanism and consequence. A claim that only says a line "may not work correctly" is wrong, even at the right place. Three development cases show the border.
+
+| Known cause | Claim | Right cause | Strict |
+| --- | --- | --- | --- |
+| An unexpected token now ends the loop and returns a half-filled bean, where an error was raised before | A bare `return bean` swallows the unexpected token and returns a partial bean instead of raising | Yes | Yes |
+| Assigning `undefined` keeps the key in the object, so it still shows up among the properties | Sets the property to `undefined` instead of deleting it, "which may retain unnecessary data" | Yes | No |
+| The replacement request starts with no attributes, so later steps find nothing there | A new request "may not handle the original request's data correctly" | No | No |
+
+The border matters. On the 93 cases, two disputed labels would change 24 against 13 into 24 against 15 (p = 0.08). The strict count, 21 against 4, does not depend on them.
+
 ## How to read the result
 
 A finding counts when it names the right file near a labelled line. The benchmark does not read the claim. On a synthetic sample the model reported a division by zero three lines below an off-by-one loop. The location matched with a tolerance of three, but the explanation was wrong. Report both tolerances, and read the matched claims before you quote a recall figure. A later version can compare each claim with the `cause` field of the manifest.
