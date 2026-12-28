@@ -28,7 +28,7 @@ Second set, 49 newer bugs. The money left did not cover all 164, so `sample` too
 | `qwen3:14b`, the first of those samples | 5 | 1 | 106 | 4.7% |
 | `qwen3.8:27b` with reasoning, one sample, L40S | 10 | 7 | 36 | 27.8% |
 
-Over both sets, against three samples of the model in use, `qwen3.8:27b` with reasoning named 19 causes of 91 and not 13. It found 14 that the other missed and missed 8 that the other found (exact McNemar p = 0.29). Under the strict rule it was 14 against 4 (13 gained, 3 lost, p = 0.02). That last margin is fragile. The two labels in dispute both belong to `qwen3:14b`, and with the other reading it is 14 against 6 (p = 0.08). It wrote 90 findings and not 403, and 21% were correct and not 3%.
+Over both sets, against three samples of the model in use, `qwen3.8:27b` with reasoning named 19 causes of 91 and not 13. It found 14 that the other missed and missed 8 that the other found (exact McNemar p = 0.29). Under the strict rule it was 14 against 4 (13 gained, 3 lost, p = 0.02). That last margin is fragile. The two labels in dispute in the second set both belong to `qwen3:14b`, and with the other reading it is 14 against 6 (p = 0.08). It wrote 90 findings and not 403, and 21% were correct and not 3%.
 
 **Time and cost.** With reasoning and one sample, a file took 63 seconds on an L40S and booked about 5 cents. A cold start adds about 45 seconds for the server and the weights. With `qwen3:14b` without reasoning, [three cold reviews](https://github.com/Davmunrey/anti-slop-index/actions/runs/51605160733) of one change of five hunks took 134 to 136 seconds each on an A10, for about 7 cents at most. The whole trial booked 17.38 dollars. Modal gave no billing report to compare it with.
 
@@ -41,13 +41,23 @@ Over both sets, against three samples of the model in use, `qwen3.8:27b` with re
 - The trial did not run `qwen4:35b-a3b` or `qwen3-coder-next`.
 - The first full run stopped at the fifth of eight shards, because its answer was longer than Modal returns from a spawned call. It is not scored.
 
-The runs come from GitHub Actions: [1](https://github.com/Davmunrey/anti-slop-index/actions/runs/51619478946), [2](https://github.com/Davmunrey/anti-slop-index/actions/runs/51625095084), [3](https://github.com/Davmunrey/anti-slop-index/actions/runs/51625173823), [4](https://github.com/Davmunrey/anti-slop-index/actions/runs/51632677289) for the first table and [this one](https://github.com/Davmunrey/anti-slop-index/actions/runs/51677704675) for the sample. The fourth ends as failed because the workflow rejects a run with failed requests; all its shards finished. The findings, labels and known causes are in [first-42](first-42/) and [sample-49](sample-49/):
+The runs come from GitHub Actions: [1](https://github.com/Davmunrey/anti-slop-index/actions/runs/51619478946), [2](https://github.com/Davmunrey/anti-slop-index/actions/runs/51625095084), [3](https://github.com/Davmunrey/anti-slop-index/actions/runs/51625173823), [4](https://github.com/Davmunrey/anti-slop-index/actions/runs/51632677289) for the first table and [this one](https://github.com/Davmunrey/anti-slop-index/actions/runs/51677704675) for the sample. The fourth ends as failed because the workflow rejects a full run with failed requests; all its shards finished. The findings, labels and known causes are in [first-42](first-42/) and [sample-49](sample-49/):
 
 ```sh
 d=evals/results/2026-12-24-gpu-trial/sample-49
 slop-code bench $d/truth.json $d/qwen3-14b-3-samples.json $d/qwen3.8-27b-think-1-sample.json \
   --labels $d/labels.json --tolerance 3 --markdown
 ```
+
+## Next: 93 more bugs on Google Colab
+
+The money for Modal is spent, so [a notebook](colab.ipynb) measures `qwen3.8:27b` with reasoning on the two batches that nobody has read, 43 and 50 bugs. It keeps the pinned reviewer, the settings and the single sample of the second set. It needs a GPU with 40 GB, saves each case in the owner's Google Drive, carries on after a cut, and ends the session when it finishes. It uses no key or secret.
+
+These rules were fixed on 28 December 2026, before any result:
+
+- The main comparison is the right cause on the 93 bugs, against three samples of `qwen3:14b`, with the exact McNemar test. The 91 bugs above count only as a second figure, because they chose the model.
+- One reader labels the claims of both models mixed together, without knowing which model wrote them. The reader also marks each bug that was already in the parent commit.
+- Questions about each change (`QUESTIONS`) are optional and are reported apart.
 
 ## What it runs
 
