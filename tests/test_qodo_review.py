@@ -101,7 +101,7 @@ class Review(unittest.TestCase):
     def test_the_report_scores_the_bugs_with_the_fixed_rules(self):
         bench = workflow("qodo-bench")
         report = " ".join(job(bench, "report").replace("\\\n", " ").split())
-        self.assertIn("if: ${{ !cancelled() }}", report)
+        self.assertIn("if: ${{ !cancelled() && inputs.show_run == '' }}", report)
         self.assertIn("set -euo pipefail", report)
         for command in ('review.py" merge "$RUNNER_TEMP/score/reviews.json" "$RUNNER_TEMP"/results/review-*.json',
                         'findings "$RUNNER_TEMP/score/reviews.json" "$RUNNER_TEMP/score/every.json" python3',
@@ -111,6 +111,12 @@ class Review(unittest.TestCase):
         self.assertNotIn("--tolerance", report)
         self.assertIn("default: qwen3:14b", bench)
         self.assertEqual(bench.count("inputs.model || 'qwen3:14b'"), 2)
+
+    def test_showing_a_finished_run_starts_no_review(self):
+        bench = workflow("qodo-bench")
+        self.assertIn("    if: inputs.show_run == ''\n", job(bench, "ready"))
+        self.assertIn("    if: inputs.show_run != ''\n", job(bench, "show"))
+        self.assertNotIn("review.py", job(bench, "show"))
 
     def test_merge_accepts_a_later_attempt_and_refuses_any_other_difference(self):
         run = {"GITHUB_SHA": "a", "GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "1", "OLLAMA_VERSION": "v1",

@@ -11,12 +11,17 @@ on:
         required: true
         default: qwen3:14b
         type: string
+      show_run:
+        description: ID of a finished run. Prints its stored reviews in the log and runs no model
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: qodo-bench-${{ github.ref }}
+  group: qodo-bench-${{ github.ref }}${{ inputs.show_run && '-show' }}
   cancel-in-progress: false
 
 env:
@@ -24,7 +29,29 @@ env:
   OLLAMA_SHA256: 6145ff43ff5238ad5ff4ddec271f45ab87e6f068dd6be8c288b95417e78c4bc2
 
 jobs:
+  show:
+    if: inputs.show_run != ''
+    permissions:
+      contents: read
+      actions: read # Read the score of the run that show_run names.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: score
+          path: ${{ runner.temp }}/score
+          run-id: ${{ inputs.show_run }}
+          github-token: ${{ github.token }}
+      - name: Print each review as one line of JSON, with a digest of the file
+        run: |
+          set -euo pipefail
+          sha256sum "$RUNNER_TEMP/score/reviews.json" | cut -c 1-64
+          python3 -I -c 'import json, sys; [print(json.dumps(r)) for r in json.load(open(sys.argv[1], encoding="utf-8"))]' \
+            "$RUNNER_TEMP/score/reviews.json"
+
   ready:
+    if: inputs.show_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -107,7 +134,7 @@ jobs:
 
   report:
     needs: review
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && inputs.show_run == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
