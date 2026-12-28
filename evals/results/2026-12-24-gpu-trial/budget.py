@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 # Modal drops a stored entry after seven days without use, and an empty ledger would allow the money again.
 # Nothing can be booked before 24 December 2026, so the trial closes before the first entry can expire.
 END = datetime(2026, 12, 30, tzinfo=timezone.utc)
-LIMIT = 18.0  # US dollars over every run of the trial. The owner approved 20, and the rest covers what we do not meter.
+LIMIT = 25.0  # US dollars over every run. The owner approved 20 on 24 December and 8 more on 28 December 2026.
 
 # List prices per second from https://modal.com/pricing, read on 24 December 2026.
 CORE = 0.0000131

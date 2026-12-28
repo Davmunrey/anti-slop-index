@@ -1,6 +1,6 @@
 name: GPU trial
 
-# One paid trial, approved by the owner with a cap of 20 US dollars: time the review on a rented GPU and try
+# One paid trial, approved by the owner with a cap of 28 US dollars: time the review on a rented GPU and try
 # larger open models on the development cases. The study folder explains the limits.
 # The two Modal secrets reach one step of one job. That job runs only by hand and only from the default branch,
 # so no pull request and no fork can read them.

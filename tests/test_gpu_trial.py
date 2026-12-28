@@ -55,7 +55,7 @@ class Budget(unittest.TestCase):
         self.assertNotIn(".spawn(", source)
 
     def test_the_limit_stays_under_the_approved_amount(self):
-        self.assertLess(BUDGET["LIMIT"], 20)
+        self.assertLess(BUDGET["LIMIT"], 28)
         # The dearest call the script can book must fit, or the largest model could never run.
         source = (STUDY / "gpu.py").read_text(encoding="utf-8")
         seconds = sum(int(n) * 60 for n in re.findall(r"^(?:STARTUP|THINK_CALL|QUEUE) = (\d+) \* 60", source, re.MULTILINE))
