@@ -102,13 +102,15 @@ On 28 December 2026 the owner approved up to 7 more dollars to score the winner 
 
 - **Main figure, right cause:** the larger model found 20 bugs that the other missed and missed 12 that the other found (exact McNemar p = 0.22). That does not show that it finds more bugs.
 - **Strict:** 21 gained and 1 lost (p < 0.001). When `qwen3:14b` names a cause, it rarely says how the code fails.
-- **Second figure, only findings marked `bug`:** 19 against 15 (p = 0.58), and 19 against 1 strict. 39.6% of 48 findings were correct, against 3.5% of 430.
+- **Second figure, only findings marked `bug`:** 19 (18%, interval 12–26%) against 15 (14%, 9–22%), p = 0.58, and 19 against 1 strict. 39.6% of 48 findings were correct, against 3.5% of 430.
 - **Lost answers:** 13 of 112 requests to the larger model ended without an answer and count as finding nothing. The other model lost none.
 - **Time and money:** 58 seconds a file, and 5.12 dollars booked.
 
 **Labels.** Two blind readers labelled all 187 claims within three lines of a bug. They disagreed on 8, on the right cause for 6 and on the strict label for 2, and a third reader settled those. With the first reader alone the right cause is 25 against 18 (p = 0.30), and with the second 28 against 17 (p = 0.06). None passes 0.05. The strict count is 22 or 24 against 2.
 
-**Limits.** The larger model still missed three of every four bugs, and about seven of ten findings did not name the known bug. A finding about another real bug counts as wrong, for both models. The set is spent: a new setup needs new bugs. The readers were agents, not people.
+The agent that reviewed these results questioned four vague claims of `qwen3:14b` that both readers accepted: `b063419f0e603c6c`, `c16a67b241c8b541`, `83b4c673c5c4924e` and `235fdb3ce2a9c97d`. Without them it would be 25 against 13 (p = 0.04). They were picked after seeing the result, so the labels and the conclusion stay.
+
+**Limits.** The larger model still missed three of every four bugs, and about seven of ten findings did not name the known bug. A finding about another real bug counts as wrong, for both models. The set is spent: a new setup needs new bugs. The projects are public, so either model may have seen a later fix in training. The readers were agents, and no person has checked the cases or the labels.
 
 The larger model ran in [this run](https://github.com/Davmunrey/anti-slop-index/actions/runs/52292209118) and the baseline in [this one](https://github.com/Davmunrey/anti-slop-index/actions/runs/52284727976). The findings, the known causes, the settled labels and what each reader wrote are in [frozen-106](frozen-106/):
 
@@ -122,7 +124,7 @@ slop-code bench $d/truth.json $d/qwen3-14b-3-samples.json $d/qwen3.8-27b-think-1
 
 ## What it runs
 
-The [workflow](../../../.github/workflows/gpu-trial.yml) checks out the benchmark at one pinned commit of [pull request 271](https://github.com/Davmunrey/anti-slop-index/pull/271) and uses its runner unchanged. The settings are those of the free review: the recall prompt, three samples (or one, to save money) at temperature 0.7, three lines of context and up to 16 hunks in a request. One setting is newer: a badly copied quote is repaired instead of losing the finding, for every model. Without it, a model that copies better would look like one that reviews better. The server is the same Ollama release. All the code under review is public, and the comparisons above use only development cases: the [42 introducing commits](https://github.com/Davmunrey/anti-slop-index/pull/269) first, as a filter, and then the [164 newer ones](https://github.com/Davmunrey/anti-slop-index/pull/275) for the current model and the best candidate. Nobody has read 144 of those 164 a second time, and about one in four of these may blame the wrong commit, so whoever labels them checks that first. The two older frozen sets never leave the repository, and the third was open to the final score only.
+The [workflow](../../../.github/workflows/gpu-trial.yml) checks out the benchmark at one pinned commit of [pull request 271](https://github.com/Davmunrey/anti-slop-index/pull/271) and uses its runner unchanged. The settings are those of the free review: the recall prompt, three samples (or one, to save money) at temperature 0.7, three lines of context and up to 16 hunks in a request. One setting is newer: a badly copied quote is repaired instead of losing the finding, for every model. Without it, a model that copies better would look like one that reviews better. The server is the same Ollama release. All the code under review is public, and the comparisons before the final score use only development cases: the [42 introducing commits](https://github.com/Davmunrey/anti-slop-index/pull/269) first, as a filter, and then the [164 newer ones](https://github.com/Davmunrey/anti-slop-index/pull/275) for the current model and the best candidate. Nobody has read 144 of those 164 a second time, and about one in four of these may blame the wrong commit, so whoever labels them checks that first. The two older frozen sets never leave the repository, and the third was open to the final score only.
 
 | Model | Size | License | GPU |
 | --- | ---: | --- | --- |
