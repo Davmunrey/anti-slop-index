@@ -13,7 +13,7 @@ kept only when their Git blob ID matches the frozen manifest.
     python3 -I run.py check OUT/model.json --shards 8
     slop-code bench OUT/truth.json OUT/scanner.json OUT/model.json --markdown
 
-Put --set before a command to leave the 59 development fixes. The choices holdout and introduced are frozen:
+Put --set before a command to leave the 59 development fixes. The choices holdout, introduced and introduced-frozen are frozen:
 score each setup on them once. In introduced and introduced-dev, the pull request is the commit that brought
 the defect in, and introduced-dev and the introduced-more sets are for tuning.
 
@@ -62,8 +62,11 @@ INTRODUCED_MORE_MANIFESTS = {
 # Changes with no known defect. Every finding on one counts as a false alarm until a person reads it.
 INTRODUCED_MORE_MANIFESTS["controls-1"] = {
     "controls-1.json": "7d2bb273dc5a069af9d6b51797eac8ba94010fec83db56918f3d4b8d165a4fd7"}
+# The third frozen set. Readers checked every case against its parent commit. Score the final setup on it once.
+INTRODUCED_FROZEN = ROOT / "evals/results/2026-12-24-introduced-frozen"
+INTRODUCED_FROZEN_MANIFESTS = {"frozen-1.json": "5e26ed4d2a6351bb5a085f22c20fd93ccdb621026eb36106437dc1733919b705"}
 TUNING = ("dev", "introduced-dev", *INTRODUCED_MORE_MANIFESTS)
-SETS = (*TUNING, "holdout", "introduced")
+SETS = (*TUNING, "holdout", "introduced", "introduced-frozen")
 SET = "dev"  # Chosen with --set before the command.
 MAX_FILE = 2 * 1024 * 1024
 CHUNK_BYTES = 20 * 1024
@@ -86,6 +89,8 @@ def sources():
         if not INTRODUCED_MANIFESTS:
             raise ValueError("The introduced set is not frozen yet.")
         return INTRODUCED, INTRODUCED_MANIFESTS
+    if SET == "introduced-frozen":
+        return INTRODUCED_FROZEN, INTRODUCED_FROZEN_MANIFESTS
     if SET == "introduced-dev":
         return INTRODUCED_DEV, INTRODUCED_DEV_MANIFESTS
     if SET in INTRODUCED_MORE_MANIFESTS:
@@ -693,7 +698,8 @@ def show(path):
 
     A case that has left the set since the run is counted and not printed.
     """
-    if SET not in TUNING:
+    # The two readers of the third frozen set need its findings after the single run. Whoever tunes stays out.
+    if SET not in (*TUNING, "introduced-frozen"):
         raise ValueError("Findings on a frozen set stay out of the log.")
     data = json.loads(Path(path).read_text())
     known = {row["case"] for row in rows()}
@@ -793,7 +799,7 @@ def merge(out, paths, votes=1, upheld=0, causes=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--set", choices=SETS, default="dev",
-                        help="The development fixes or introducing commits, or one of the two frozen sets. "
+                        help="The development fixes or introducing commits, or one of the three frozen sets. "
                              "Put it before the command.")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("fetch").add_argument("folder")
