@@ -5,7 +5,7 @@ The [free model review](../../../examples/pr-review/model-review.md) runs on a C
 1. How many seconds and how much money does one review take on a GPU, with the cold start included?
 2. Does a larger open model name the right cause more often, with the same prompt, samples and guardrails?
 
-**The trial ended on 24 December 2026.** `qwen3.8:27b` with reasoning on was right far more often when it reported something. It also named the cause of more bugs, but by a margin that chance could explain. A larger model without reasoning did not help.
+**The first part of the trial ended on 24 December 2026.** `qwen3.8:27b` with reasoning on was right far more often when it reported something. It also named the cause of more bugs, but by a margin that chance could explain. A larger model without reasoning did not help.
 
 ## Results
 
@@ -49,15 +49,14 @@ slop-code bench $d/truth.json $d/qwen3-14b-3-samples.json $d/qwen3.8-27b-think-1
   --labels $d/labels.json --tolerance 3 --markdown
 ```
 
-## Next: 93 more bugs on Google Colab
+## Next: 93 more bugs
 
-The money for Modal is spent, so [a notebook](colab.ipynb) measures `qwen3.8:27b` with reasoning on the two batches that nobody has read, 43 and 50 bugs. It keeps the pinned reviewer, the settings and the single sample of the second set. It needs a GPU with 40 GB, saves each case in the owner's Google Drive, carries on after a cut, and ends the session when it finishes. It uses no key or secret.
+On 28 December 2026 the owner approved up to 8 more dollars, inside the free monthly credit of the account. `sample` measures `qwen3.8:27b` with reasoning on the two batches that nobody has read, 43 and 50 bugs. The pinned reviewer, the settings and the single sample are those of the second set.
 
 These rules were fixed on 28 December 2026, before any result:
 
 - The main comparison is the right cause on the 93 bugs, against three samples of `qwen3:14b`, with the exact McNemar test. The 91 bugs above count only as a second figure, because they chose the model.
-- One reader labels the claims of both models mixed together, without knowing which model wrote them. The reader also marks each bug that was already in the parent commit.
-- Questions about each change (`QUESTIONS`) are optional and are reported apart.
+- One reader labels the claims of both models mixed together, without knowing which model wrote them. The reader also marks each bug that was already in the parent commit. The main count keeps those bugs, and a second one leaves them out for both models.
 
 ## What it runs
 
@@ -72,9 +71,9 @@ The [workflow](../../../.github/workflows/gpu-trial.yml) checks out the benchmar
 
 The order is fixed before the first run. `smoke` reviews one case three times, each in a new container, and gives the cold start. `full` reviews the whole set. `sample` spends most of what is left on one answer for each of some cases of a set. [budget.py](budget.py) shuffles the cases by a hash that was fixed before the first sample ran, and takes the languages in turn. Rare languages therefore weigh more than in the set, so compare models on the same sampled cases only. A second sample would start with the same cases. Then someone labels the claims without knowing which model wrote them, as in the [earlier study](../2026-12-13-free-model/). A score by location alone does not count, because a model often points at the right line for the wrong reason.
 
-## How it stays under 20 dollars
+## How it stays under 28 dollars
 
-- [budget.py](budget.py) stops at 18 dollars over all runs. It books the most a call can cost before the call starts and refuses a call that could pass the limit. Prices come from the [Modal price list](https://modal.com/pricing) on 24 December 2026.
+- [budget.py](budget.py) stops at 25 dollars over all runs. The limit was 18 until 28 December 2026, when 17.38 were booked. It books the most a call can cost before the call starts and refuses a call that could pass the limit. Prices come from the [Modal price list](https://modal.com/pricing) on 24 December 2026.
 - Each call has a time limit, there are no retries, and one container runs at a time. An idle container stops after 20 seconds.
 - A call that hangs stops the whole run and its container, and its full amount stays booked.
 - The weights live in the container image. The trial creates no storage volume, which would be billed outside the account's spend limit.
