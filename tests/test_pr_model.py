@@ -84,6 +84,22 @@ class Scan(unittest.TestCase):
         report = pr_model.scan(getter(files=files), 7, "ollama", "m", request=lambda *a: answers.pop(), samples=3)
         self.assertIn(" · 3 samples · ", pr_model.render(report, "o/r"))
 
+    def test_reasoning_is_asked_for_only_when_enabled(self):
+        bodies = []
+
+        def request(url, body, key, protocol):
+            bodies.append(json.loads(body))
+            return json.dumps({"findings": [FINDING]})
+
+        for reason in (False, True):
+            pr_model.scan(getter(), 7, "ollama", "m", request=request, reason=reason)
+        plain, thinking = bodies
+        self.assertEqual(plain["reasoning_effort"], "none")
+        self.assertNotIn("reasoning_effort", thinking)
+        self.assertEqual(thinking["response_format"], {"type": "json_object"})
+        limits = [next(v for k, v in body.items() if k.startswith("max_")) for body in bodies]
+        self.assertEqual(limits, [4096, pr_model.REASON_TOKENS])
+
     def test_lines_that_samples_agree_on_come_first(self):
         other_patch = PATCH + "@@ -9,2 +9,2 @@\n def first(items):\n-    return items[0]\n+    return items[1]\n"
         files = [{"filename": "src/last.py", "status": "modified", "patch": other_patch}]

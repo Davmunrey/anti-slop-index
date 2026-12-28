@@ -102,11 +102,14 @@ jobs:
           rm ollama.tar.zst
       - name: Serve the model on the loopback interface
         env:
-          MODEL: ${{ inputs.model || vars.ANTI_SLOP_MODEL || 'qwen3:14b' }}
+          # A team that turns reasoning on has chosen a model for its GPU. Automatic runs have none and keep the default.
+          MODEL: ${{ inputs.model || (github.event_name != 'pull_request' || vars.ANTI_SLOP_MODEL_REASON != 'true') && vars.ANTI_SLOP_MODEL || 'qwen3:14b' }}
+          # Reasoning writes thousands of tokens before the answer, so it needs a larger context.
+          CONTEXT: ${{ github.event_name != 'pull_request' && vars.ANTI_SLOP_MODEL_REASON == 'true' && '32768' || '16384' }}
         run: |
           set -euo pipefail
           python3 -I -c 'import os, re, sys; sys.exit(not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}(:[a-z0-9._-]{1,63})?", os.environ["MODEL"]))'
-          export OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_MODELS="$RUNNER_TEMP/models"
+          export OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH="$CONTEXT" OLLAMA_MODELS="$RUNNER_TEMP/models"
           nohup "$RUNNER_TEMP/ollama/bin/ollama" serve > "$RUNNER_TEMP/serve.log" 2>&1 &
           for _ in $(seq 30); do curl --silent --fail http://127.0.0.1:11434/api/version && break; sleep 1; done
           "$RUNNER_TEMP/ollama/bin/ollama" pull "$MODEL"
@@ -114,11 +117,13 @@ jobs:
         id: review
         env:
           GH_TOKEN: ${{ github.token }}
-          MODEL: ${{ inputs.model || vars.ANTI_SLOP_MODEL || 'qwen3:14b' }}
+          MODEL: ${{ inputs.model || (github.event_name != 'pull_request' || vars.ANTI_SLOP_MODEL_REASON != 'true') && vars.ANTI_SLOP_MODEL || 'qwen3:14b' }}
           PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pull_number }}
           # The best free setup measured on 59 historical fixes: three samples of the recall prompt.
           MODEL_PROMPT: recall
-          MODEL_SAMPLES: '3'
+          # With reasoning, one sample: the setup measured on a GPU. A pull_request run has no GPU, so it never reasons.
+          MODEL_SAMPLES: ${{ github.event_name != 'pull_request' && vars.ANTI_SLOP_MODEL_REASON == 'true' && '1' || '3' }}
+          MODEL_REASON: ${{ github.event_name != 'pull_request' && vars.ANTI_SLOP_MODEL_REASON == 'true' }}
           MODEL_TEMPERATURE: '0.7'
         run: python3 -m scorer.pr_model scan
 

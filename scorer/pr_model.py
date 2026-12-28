@@ -25,6 +25,7 @@ MAX_BODY = 60000  # GitHub refuses comments over 65,536 characters.
 # A free runner read about 25 prompt tokens a second with qwen3:14b. One request of 32 KiB passed the
 # 15-minute limit of that run, while the measured pull requests averaged about 3 KiB. Larger changes go in batches.
 BATCH_BYTES = 12 * 1024
+REASON_TOKENS = 12288  # The limit in the GPU trial. There 5 to 17% of the requests got no answer, most because they ran past it.
 BUDGET_SECONDS = 70 * 60  # Start no request after this, so the 90-minute job can still finish.
 _LOCAL = {"ollama", "llamacpp", "vllm", "lmstudio", "sglang"}
 _STUDY = "https://github.com/Davmunrey/anti-slop-index/tree/main/evals/results/2026-12-13-free-model"
@@ -65,8 +66,11 @@ def batches(items, limit=BATCH_BYTES):
 
 
 def scan(get, number, provider, model, request=None, samples=1, prompt="precise", temperature=None,
-         budget=BUDGET_SECONDS, clock=time.monotonic):
-    """Ask the model `samples` times for each batch and keep each grounded line once."""
+         budget=BUDGET_SECONDS, clock=time.monotonic, reason=False):
+    """Ask the model `samples` times for each batch and keep each grounded line once.
+
+    `reason` lets a local model think before it answers. That takes thousands of tokens, so it needs a GPU.
+    """
     pr = get(f"pulls/{number}")
     sha = pr["head"]["sha"]
     if not isinstance(sha, str) or not re.fullmatch("[0-9a-f]{40}", sha):
@@ -93,10 +97,13 @@ def scan(get, number, provider, model, request=None, samples=1, prompt="precise"
     slow = 0.9 * (ai_transport.LOCAL_TIMEOUT if provider in _LOCAL else ai_transport.TIMEOUT)
     start = clock()
     for group in batches(items):
-        data = ai_providers.payload(route, model, system, advise._json({"items": group}), 4096)
+        data = ai_providers.payload(route, model, system, advise._json({"items": group}),
+                                    REASON_TOKENS if reason else 4096)
         if provider in _LOCAL:
             # Small local models follow a JSON schema more reliably, and answer faster without a long chain of thought.
-            data.update(response_format={"type": "json_object"}, reasoning_effort="none")
+            data["response_format"] = {"type": "json_object"}
+            if not reason:
+                data["reasoning_effort"] = "none"
         if temperature is not None:
             data["temperature"] = temperature
         sent = answered = 0
@@ -277,7 +284,8 @@ def main(mode):
         budget = min(BUDGET_SECONDS, max(0, deadline - time.time())) if deadline else BUDGET_SECONDS
         report = scan(pr_bot.request, number, _setting("MODEL_PROVIDER", "ollama"), os.environ["MODEL"],
                       samples=_setting("MODEL_SAMPLES", "3", int), prompt=_setting("MODEL_PROMPT", "recall"),
-                      temperature=_setting("MODEL_TEMPERATURE", "0.7", _temperature), budget=budget)
+                      temperature=_setting("MODEL_TEMPERATURE", "0.7", _temperature), budget=budget,
+                      reason=_setting("MODEL_REASON", "false").lower() == "true")
         body = render(report, os.environ["GITHUB_REPOSITORY"])
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
             print(render(report, os.environ["GITHUB_REPOSITORY"], limit=None), file=summary)
