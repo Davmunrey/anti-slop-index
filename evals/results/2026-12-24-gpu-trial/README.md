@@ -5,7 +5,7 @@ The [free model review](../../../examples/pr-review/model-review.md) runs on a C
 1. How many seconds and how much money does one review take on a GPU, with the cold start included?
 2. Does a larger open model name the right cause more often, with the same prompt, samples and guardrails?
 
-**The trial ended on 28 December 2026.** On 93 bugs that nobody had read, `qwen3.8:27b` with reasoning named the right cause of 24. The model in use named 13. The rules were fixed before that run, and the gap is larger than chance explains (p = 0.02). It also wrote a quarter of the findings, and 26% of them were correct, not 3%. A larger model without reasoning did not help.
+**The trial ended on 28 December 2026.** On 93 bugs that nobody had read, `qwen3.8:27b` with reasoning named the right cause of 24. The model in use named 13. The rules were fixed before that run, and the gap is larger than chance explains (p = 0.02), though two disputed labels could change that. The strict count, 21 against 4, is clear. It also wrote a quarter of the findings, and 26% of them were correct, not 3%. A larger model without reasoning did not help.
 
 ## Results
 
@@ -65,7 +65,7 @@ The larger model found 15 bugs that the other missed and missed 4 that the other
 - **Lost answers:** 5 of 94 requests to the larger model ended without an answer, and 1 of the 282 to the other. They count as finding nothing. One more answer of `qwen3:14b` was not valid.
 - **Time and money:** 55 seconds a file, and 4.30 dollars booked for the 93 bugs, about 5 cents each.
 
-**How much the labels matter.** This check was not in the rules. A second blind reader labelled 80 of the 185 claims again: every claim marked valid, the 12 invalid ones that the first reader called borderline, and 31 others. They agreed on 75, and on 79 under the strict rule. With the second reader's labels it is 25 against 14 (p = 0.03), and 20 against 4 strict. The main figure does depend on where the line is drawn. If all 12 borderline claims counted as valid, it would be 26 against 22 (p = 0.57), because `qwen3:14b` wrote 10 of them: it more often points at the right code without saying what is wrong. The strict count has no such doubt.
+**How much the labels matter.** This check was not in the rules. A second blind reader labelled 80 of the 185 claims again: every claim marked valid, the 12 invalid ones that the first reader called borderline, and 31 others. They agreed on 75, and on 79 under the strict rule. With the second reader's labels it is 25 against 14 (p = 0.03), and 20 against 4 strict. The main figure does depend on where the line is drawn, and two labels are enough to change it. The second reader marked `2a539e692712a3ca` and `ed0c99d6456403ad` valid. With only those two changes it is 24 against 15 (p = 0.08). In the other direction, the first reader accepted `51f03e7431ef2ef0`, which the second rejected and which seems to reverse what the code does. With only that change it is 24 against 12 (p = 0.008). If all 12 borderline claims counted as valid, it would be 26 against 22 (p = 0.57), because `qwen3:14b` wrote 10 of them: it more often points at the right code without saying what is wrong. The strict count has no such doubt.
 
 **Rules.** They were fixed on 28 December 2026, before the larger model read either set and before anyone read a claim about them. The runs of the model in use came first or were already under way: [51698149321](https://github.com/Davmunrey/anti-slop-index/actions/runs/51698149321) on the 43 bugs, whose log shows how often a finding was near the bug, and [52255910230](https://github.com/Davmunrey/anti-slop-index/actions/runs/52255910230) on the 50. Another [run](https://github.com/Davmunrey/anti-slop-index/actions/runs/51739195886) printed the answers for the 43, to save them to a file.
 
@@ -79,7 +79,7 @@ The larger model found 15 bugs that the other missed and missed 4 that the other
 **Limits.**
 
 - These are development bugs, one per file, and the model saw only that file's change. This is not a score for unseen code, and the frozen sets have not been used.
-- The reader compared the parent commit for the 80 bugs with a claim nearby. The other 13 were not compared. The [notes per bug](next-93/parents.json) are public.
+- The reader compared the parent commit for the 80 bugs with a claim nearby. The other 13 were not compared. [parents.json](next-93/parents.json) holds the result for each bug, and [reasons.json](next-93/reasons.json) the reason for each label.
 - The reader doubts the known cause of two bugs, `google/shaka-player@5ee6a4d2f541` and `Textualize/textual@c6aeb1ee01c7`. Both stay in the count.
 - A finding about another real bug counts as wrong, for both models.
 
