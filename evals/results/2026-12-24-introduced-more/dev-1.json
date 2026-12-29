@@ -1,0 +1,1151 @@
+[
+ {
+  "kind": "introduce",
+  "repo": "pydata/xarray",
+  "commit": "9bec4e2807c7d6e086380e9206a7b6628b8dd7ca",
+  "parent": "fcf3901e9de29c837fb9b892d0025d1a4a70a430",
+  "path": "xarray/backends/scipy_.py",
+  "before": "dffb5ffbfe88037c718f70b849afca4ef7600b57",
+  "after": "9d5f33e89476ce435608bf6127553affd1ed5540",
+  "lines": [
+   133,
+   134
+  ],
+  "cause": "Every call that opens a file object builds a fresh class and overwrites the one stored under the same name, so an object made by an earlier call can no longer be pickled.",
+  "test": "xarray/tests/backends/base.py",
+  "fix": "116c7e6a0cbe8297ece556d579a32d536ec3397d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "pydata/xarray",
+  "commit": "c9d3084e98d38a7a9488380789a8d0acfde3256f",
+  "parent": "3dcfa31955d334d0d05f171f21e0af6bebfb36e1",
+  "path": "xarray/backends/scipy_.py",
+  "before": "1ecc70cf376c5ee0dd8dab187e4169e01a150a98",
+  "after": "154d82bb87186a019f9f55253e29925ec3572340",
+  "lines": [
+   69
+  ],
+  "cause": "A plain subscript on the array replaces the outer-indexing adapter, so NumPy applies its own mixed rules and moves axes when a scalar and an array index are separated by a slice.",
+  "test": "xarray/tests/test_backends.py",
+  "fix": "5bf7aa271cc4660aa5768af9d2178042cfc03cd4"
+ },
+ {
+  "kind": "introduce",
+  "repo": "pydata/xarray",
+  "commit": "94798a0fdbb564b0c2e93a86997107fd1913f8d0",
+  "parent": "9b117fa42b2c1f353eb8d737a3e65d9d3c7d0611",
+  "path": "xarray/namedarray/parallelcompat.py",
+  "before": "c1fe5999ecb22f6112c978bac7d4ad76dee63e53",
+  "after": "cd57a8d4487bc41495fd6866b3f60a2eddad62e6",
+  "lines": [
+   353
+  ],
+  "cause": "The current chunk layout is not handed to the helper, so rechunking a cftime array along one dimension also merges the chunks of the dimensions the caller never mentioned.",
+  "test": "xarray/tests/test_dask.py",
+  "fix": "cb81ee1294d27b48f9bc421c31b66219a5a2719d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "pydata/xarray",
+  "commit": "15ed8e5256317e9ef8e81c8e074c8816d0e7fa1e",
+  "parent": "d21d79e91646c883a2daff8faeb7f948080e73ed",
+  "path": "xarray/backends/zarr.py",
+  "before": "486e69413131584bb41a5ee6385422b5d0476b4c",
+  "after": "6645453b009d679ad7c466e3487ca8d3f34a82ee",
+  "lines": [
+   1169,
+   1172,
+   1176,
+   1189
+  ],
+  "cause": "Alignment is computed from the inner zarr chunk even when shards are set, so two dask tasks can write the same shard at once and lose data.",
+  "test": "xarray/tests/test_backends.py",
+  "fix": "e095d9fbf19e28bf5f06cea857c144c7dab22e54"
+ },
+ {
+  "kind": "introduce",
+  "repo": "pydata/xarray",
+  "commit": "b8aaa5311291f773240cc9412a4f1a519b96191a",
+  "parent": "a69815f594f623cb51b30c5ccc58b53fa4aa67fc",
+  "path": "xarray/core/dataset.py",
+  "before": "50cfc7b0c2924f051aaa478769404a2ca3e392f1",
+  "after": "3930b12ef3dbaea942ff6be057239c2a35ff1368",
+  "lines": [
+   10707
+  ],
+  "cause": "The membership test uses the pandas-only index view, which tries to convert every index and raises for a custom one that has no pandas form.",
+  "test": "xarray/tests/test_dataset.py",
+  "fix": "4321ce00971e927eea936aa4035805669de964e3"
+ },
+ {
+  "kind": "introduce",
+  "repo": "python/mypy",
+  "commit": "8ed851015901574d992778b3b3f783f48b5e514b",
+  "parent": "bc95983d916d3dfd425f398d71564f813f1a5345",
+  "path": "mypyc/options.py",
+  "before": "8eb33b2282567c11ec130a4e282cd2ab2def9d60",
+  "after": "a116c549cbf624775d37667fb346e399fb9d8b4e",
+  "lines": [
+   99
+  ],
+  "cause": "The pattern only allows an optional free-threading letter after the digits, so the extension suffix of a debug interpreter, which ends in another letter, never matches and the build stops with an error.",
+  "test": "mypyc/test/test_target_python.py",
+  "fix": "4ceccf0ebf5011dc77086f7a04a65632cdb0bfa9"
+ },
+ {
+  "kind": "introduce",
+  "repo": "python/mypy",
+  "commit": "5fcca776258d11bf8af095ab87a939cbf7612dd5",
+  "parent": "e93f06ceab81d8ff1f777c7587d04c339cfd5a16",
+  "path": "mypy/semanal_main.py",
+  "before": "ded2a9412168a9f4650535c8c70bedaec7a07d52",
+  "after": "92a1c24b7b4cee2431e99dd300a09bd5af9f9c2b",
+  "lines": [
+   247,
+   267
+  ],
+  "cause": "Tracking pending classes in a set assumes one group per class, but an inner class splits its outer class in two, so the first half already releases the subclasses too soon.",
+  "test": "test-data/unit/check-classes.test",
+  "fix": "50c950bb46b31ee0486e85dbacad4dcfd86772f6"
+ },
+ {
+  "kind": "introduce",
+  "repo": "python/mypy",
+  "commit": "a9008315ef56aa3843b957d372989f455acdd7bb",
+  "parent": "c0cced35c1451e04a3aa7d643605262987505863",
+  "path": "mypy/checker.py",
+  "before": "2d23f9c13316499e7915fdd32328e4cd74dfed2b",
+  "after": "e7c546628bc5e9b77e15957c213fd31d408e61f8",
+  "lines": [
+   6785,
+   6786,
+   6787
+  ],
+  "cause": "Enum members and literals are narrowed to a literal without asking whether their class overrides equality, so membership in a fixed tuple rules out values that can still compare equal.",
+  "test": "test-data/unit/check-narrowing.test",
+  "fix": "77ccc7a4d0e15aa0b7f905e348e1c66e37c5d646"
+ },
+ {
+  "kind": "introduce",
+  "repo": "python-poetry/poetry",
+  "commit": "812a81670bdb2e67f4e4ce3665f333cea2546556",
+  "parent": "000b7860cf42245f083037f2f2df25e970683827",
+  "path": "src/poetry/utils/helpers.py",
+  "before": "2e38a0e07abb1881e7724dfb7fa7d775edfb645a",
+  "after": "ebd9e0103065cb5060b9408b5710418c4f47a25f",
+  "lines": [
+   353,
+   354,
+   355,
+   356,
+   357,
+   358,
+   359,
+   360
+  ],
+  "cause": "The copied filter blanks the owner fields with None, but the archive module of the older interpreters that need this copy passes those values to calls that reject None, so unpacking fails.",
+  "test": "tests/utils/test_helpers.py",
+  "fix": "98df56f83d9948b4d4367977ad8a9329e2c865d9"
+ },
+ {
+  "kind": "introduce",
+  "repo": "python-poetry/poetry",
+  "commit": "28ad7d328fe5268f99d17501867fcc4a5a8394f3",
+  "parent": "b5fbcfb5baf222abf6936c9aa63bb7455517c6f1",
+  "path": "src/poetry/installation/executor.py",
+  "before": "9af79d7bdef622fb268185b123b23c7cf3bec58c",
+  "after": "29cb18793417a42c500590a79dce5177ea52f7ed",
+  "lines": [
+   339
+  ],
+  "cause": "A setting may be one string instead of a list, and the inner loop then walks its characters and prints a separate flag for each letter.",
+  "test": "tests/installation/test_executor.py",
+  "fix": "35eb5025dc7374db74ef26ce32a0e70f54d2e3b6"
+ },
+ {
+  "kind": "introduce",
+  "repo": "python-poetry/poetry",
+  "commit": "8a1b01157a38c3efd837576bbd28c2e60400c980",
+  "parent": "364c2c5be9a6aaee368c69fc811843fdcfa19b62",
+  "path": "src/poetry/puzzle/provider.py",
+  "before": "d10b25bf18af4b39cad3d65bff248160f1eea6cf",
+  "after": "0838d6835c0eaa5e1eb9d88673a25c384e7b1a40",
+  "lines": [
+   492,
+   493,
+   494
+  ],
+  "cause": "Whole file records are compared, download address included, so the same file served from another address looks stale and triggers a needless refresh.",
+  "test": "tests/puzzle/test_provider.py",
+  "fix": "6a81e6069f8a01edb58b12c9890113ffb13c0116"
+ },
+ {
+  "kind": "introduce",
+  "repo": "python-poetry/poetry",
+  "commit": "2a5126e356469e4138a4496236ad17398a7f3018",
+  "parent": "992f64b36c3c266ead1de69280a5c87b401d20f9",
+  "path": "src/poetry/console/commands/install.py",
+  "before": "ed1076a0a5051f551b3441caf9702e09f00ba56f",
+  "after": "d40e6f079b74800a989954f90634194409c6e183",
+  "lines": [
+   108
+  ],
+  "cause": "Project plugins are set up on every install without looking at the option that turns plugins off.",
+  "test": "tests/console/commands/test_install.py",
+  "fix": "85f997b766dd1f9dd0c45c82408ea734cdcc45cd"
+ },
+ {
+  "kind": "introduce",
+  "repo": "sphinx-doc/sphinx",
+  "commit": "75400aff91758c3f605a81a8d2afb4ff6a304d49",
+  "parent": "954839afe3a3204a713d40fa4fa9a95da46c305b",
+  "path": "sphinx/search/__init__.py",
+  "before": "1cb05bea0e241e69a30179a147f0835f80a448fd",
+  "after": "cc997bf6456aa3b4e7456c001039258281ab1f26",
+  "lines": [
+   591
+  ],
+  "cause": "The script assigns a stemmer named after the search language, but Chinese ships the English stemmer file, so the browser looks up a class that does not exist.",
+  "test": "tests/test_search.py",
+  "fix": "9af5b469df42c810c62453661c1974c0f254e674"
+ },
+ {
+  "kind": "introduce",
+  "repo": "python/mypy",
+  "commit": "eb41eb1fbe2a383bfadd70cad17f512cd85a3123",
+  "parent": "f4db3cd91c610c396754641ab7dfb6b298bdd5e6",
+  "path": "mypy/checker.py",
+  "before": "59571954e0f727514fc5fd5aca7fbae7472d7788",
+  "after": "620db7078585ce36c9ccdb1319bab505f98a2b9c",
+  "lines": [
+   8385
+  ],
+  "cause": "The guard lets through every declared type except an absent one, so a variable whose type is still partial reaches the binder, which cannot take it, and the checker crashes.",
+  "test": "test-data/unit/check-inference.test",
+  "fix": "3f0c355b7b5fbce50fc192a697bbe4f214e01253"
+ },
+ {
+  "kind": "introduce",
+  "repo": "python/mypy",
+  "commit": "8a1ebf3348051b910d0df82ac2f657defab5ef2f",
+  "parent": "edc47c6bbc59348ef8ae5ba97673397edbf09f4c",
+  "path": "mypy/plugins/default.py",
+  "before": "a994a3a80066de8287022b814443dc6d67e3f35e",
+  "after": "57909ce7c7309cbf617c1a7f5603522b0b63b286",
+  "lines": [
+   220
+  ],
+  "cause": "The outer list always holds one entry per formal parameter, so its length says nothing about whether an argument was passed, and a call without any then indexes into an empty list.",
+  "test": "test-data/unit/check-vec.test",
+  "fix": "c8c9d572d011fef575014f1a0ef85d1a89678e2b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "Textualize/textual",
+  "commit": "ec0c050c9b7b33739f4096a55008ae0ee5af2491",
+  "parent": "5f8cbcd0e1935ef7d7885c08905329be3f20c509",
+  "path": "src/textual/widgets/_text_area.py",
+  "before": "04252cb056d64fcd492bc84dd9ce5b2e6b78255c",
+  "after": "dc310c14f55efa1ae127dda36e4b53d5fbe0bb72",
+  "lines": [
+   1138
+  ],
+  "cause": "The cache key treats any row the selection does not touch as unchanged, but with wrapping on one document line covers several rows, so stale rows stay on screen after selecting.",
+  "test": "tests/snapshot_tests/__snapshots__/test_snapshots/test_textarea_select.svg",
+  "fix": "3339d67dc1f9601d849f666eaa72ce004714ed18"
+ },
+ {
+  "kind": "introduce",
+  "repo": "Textualize/textual",
+  "commit": "82a0bebf9ac796d8f6c88332aa11f8f26a7f89fd",
+  "parent": "7cceaebfeb75cd68a58c3a8d5af65d169d978eb8",
+  "path": "src/textual/screen.py",
+  "before": "1268858e2268a60a2381a9f6604f53108f30f986",
+  "after": "9fb3486059c893e8441164675364301d5784c0c3",
+  "lines": [
+   1378
+  ],
+  "cause": "The height is checked against the breakpoints meant for the width, so vertical classes are never applied and the horizontal ones may be overwritten.",
+  "test": "tests/snapshot_tests/__snapshots__/test_snapshots/test_breakpoints_horizontal[size0].svg",
+  "fix": "2f38af75c2092cd9e2ee5f479f6e0412e9c516ed"
+ },
+ {
+  "kind": "introduce",
+  "repo": "Textualize/textual",
+  "commit": "1c6374f46e2ea1c3a765ff61635816a0e3292573",
+  "parent": "54db93d032fb9f83992b87f613adf9705d4706eb",
+  "path": "src/textual/renderables/tint.py",
+  "before": "d8a96439bf52a1f1e379c8493f1b5f0b4fb1d3e3",
+  "after": "0cc910826d994e7678a455e03d2638c8c7aeb278",
+  "lines": [
+   63
+  ],
+  "cause": "The converter expects the Rich colour type but gets the app's own colour object, so tinting a segment that relies on the terminal palette breaks.",
+  "test": "tests/snapshot_tests/__snapshots__/test_snapshots/test_tint.svg",
+  "fix": "481a2fb5bcbbb6ec9e3b8d36607e0142a5807055"
+ },
+ {
+  "kind": "introduce",
+  "repo": "mozilla/pdf.js",
+  "commit": "88d51ff1685997868308a592e49b5791f94d086f",
+  "parent": "f1ec300e47215c5a20d55d1e333350bed03ad31d",
+  "path": "src/display/canvas.js",
+  "before": "62dff571214491556df07caf6ad8f8844da8cdbf",
+  "after": "edb0ef51dae513ed490fe2f9c5534e1b777e1000",
+  "lines": [
+   734
+  ],
+  "cause": "The cache of path objects is stored as a property of the operator list, and those objects cannot be cloned, so sending a nested list to the worker after a normal render fails.",
+  "test": "test/unit/api_spec.js",
+  "fix": "ce81f4734048dca8bcfdefd4026d968341abfbad"
+ },
+ {
+  "kind": "introduce",
+  "repo": "mozilla/pdf.js",
+  "commit": "7e66cd399421ceab02b35c76ae24acc5ef655e54",
+  "parent": "79da64369f962bb9d06c0d91f2206c8ebd4e7321",
+  "path": "src/core/jpeg_stream.js",
+  "before": "6d579e29f2e2e09727903b26a88c593ad6102079",
+  "after": "0ef04ae2ccbec0b9319956b145851e4dab595cf9",
+  "lines": [
+   175,
+   176,
+   200,
+   203,
+   204
+  ],
+  "cause": "Any difference between the frame size and the dictionary size rules out the browser decoder, although it only matters when the image is going to be scaled down.",
+  "test": "test/unit/jpeg_stream_spec.js",
+  "fix": "c1951c846ae7e405a18c87da09345946f324c544"
+ },
+ {
+  "kind": "introduce",
+  "repo": "preactjs/preact",
+  "commit": "d077d60afe6fb1de196004616a72d5da3dfda598",
+  "parent": "94fbd3903af445523e4aee1c2508a72c55741dfb",
+  "path": "src/diff/children.js",
+  "before": "d304d2ff320fae71c4ef8f3dc14cc8eddee8d0f9",
+  "after": "ecf04e40029de64b9222875f789d8d4feb6d74b1",
+  "lines": [
+   137
+  ],
+  "cause": "The new shortcut takes a component whose first node is the cursor as already in place, but one that threw during its update has not been moved, so it stays in the old position.",
+  "test": "test/browser/lifecycles/componentDidCatch.test.jsx",
+  "fix": "179fc9df482f0e0aaefbbbbfb9f04c4ef0a30d33"
+ },
+ {
+  "kind": "introduce",
+  "repo": "preactjs/preact",
+  "commit": "a69aada2799626d3afbfc1eb6550611ca2444a4d",
+  "parent": "ccd1e71e59018c09fe9c874376170b7aab52014f",
+  "path": "src/diff/props.js",
+  "before": "3338d909ebaab65139311c6e55d37bfbbb55546d",
+  "after": "a9d939382d70d8a3c20c1f436e1afa14f2f02795",
+  "lines": [
+   60
+  ],
+  "cause": "Loose comparison treats zero and an empty string as equal, so a style that goes from one to the other is never written to the element.",
+  "test": "test/browser/style.test.jsx",
+  "fix": "34b99c691166a28fffcb8e279c79a1669156552f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "mozilla/pdf.js",
+  "commit": "3d95aab8d74473f04447b19a6fadad72b10f0edb",
+  "parent": "f8d7c20a1aec55668a462f89bf68dabefccbdc04",
+  "path": "src/core/writer.js",
+  "before": "212d78cf14f810692bda0f79ff20ede2163de3ea",
+  "after": "5b8c595f0d5c4051bff2e2678b8c4e8cd03bfe56",
+  "lines": [
+   154
+  ],
+  "cause": "Fixed formatting still switches to exponent form for huge values, and the zero-stripping pattern then eats digits of that exponent, so the saved file holds a different or invalid number.",
+  "test": "test/unit/writer_spec.js",
+  "fix": "ba7bf7b26c0dfc732f41ec13ffb08a27361f746c"
+ },
+ {
+  "kind": "introduce",
+  "repo": "mozilla/pdf.js",
+  "commit": "8483ae0f88dd3c4eb6e39a80066cfdfc93f18546",
+  "parent": "f1166f480f8ea78771b2ed7c76e7bc970b007305",
+  "path": "src/display/touch_manager.js",
+  "before": "2d5db615d5ca7891432b713a9d070239ab9f8a37",
+  "after": "69f6a9f6d20225db02f2856bb8d9aca8f1e72a4e",
+  "lines": [
+   139,
+   140
+  ],
+  "cause": "Stopping the end-of-touch events during capture also silences listeners on that very element, so a resize in progress is never told that the pointer was released.",
+  "test": "test/integration/ink_editor_spec.mjs",
+  "fix": "7fc7072f9c8e499b068dfc0d860f90ebe6eda36d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "mozilla/pdf.js",
+  "commit": "07b1c625e1bf038d1f8a0a0774f5005c14ed18f2",
+  "parent": "25eae30e4e23b89457b9d5b3166e97f75eef488c",
+  "path": "src/core/document.js",
+  "before": "a2eaa073729de01f73f8026cfb9b82d9bb959041",
+  "after": "093913ba733a9ec9a6f44724ff86d0292404bdd9",
+  "lines": [
+   2014,
+   2016,
+   2017,
+   2019,
+   2020,
+   2021,
+   2023,
+   2024,
+   2025
+  ],
+  "cause": "A field with children is only walked down and never read itself, but a signature field may hold its value next to mere visual children, so that signature is missed.",
+  "test": "test/unit/document_spec.js",
+  "fix": "f472cb081c5713c7275c36ec29fe27f208523f16"
+ },
+ {
+  "kind": "introduce",
+  "repo": "preactjs/preact",
+  "commit": "90d2a92521e564fe959fa4a3979a186ddd51fcc2",
+  "parent": "be0996bc8d71b0db20309980e1e813f03f63bba3",
+  "path": "src/diff/catch-error.js",
+  "before": "87c909c67aa2b5e7f8059ca73af7f511f5b8b428",
+  "after": "05410c8e2d04a0f20c245ac1a664401f77b0e7ae",
+  "lines": [
+   23,
+   43
+  ],
+  "cause": "Any ancestor that happens to be waiting for a render now counts as having handled the error, even without an error handler, so the exception is swallowed.",
+  "test": "test/browser/lifecycles/componentDidCatch.test.jsx",
+  "fix": "ed19c8f17bf70b6ef905ce4880a20bc423ce7eee"
+ },
+ {
+  "kind": "introduce",
+  "repo": "preactjs/preact",
+  "commit": "4a06d3fb985f48376866d2ca8d53b726fbc6f813",
+  "parent": "87e912c126b56320b9976b5c2cccc7dcd8a16d34",
+  "path": "src/diff/index.js",
+  "before": "80487d7a16aded17a797b4bc204810263869ba68",
+  "after": "38e3c95d0921d4f4ffef635027db75b01660e5e6",
+  "lines": [
+   186
+  ],
+  "cause": "The shortcut for an unchanged node also applies when the component has pending state, so a scheduled child is skipped in the update of its parent and appears one pass late.",
+  "test": "test/browser/components.test.jsx",
+  "fix": "97981053ad8aeab3bce30c687d3f7d7b8e94920f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "microsoft/playwright",
+  "commit": "902a864ac6293b079b125abf797bd4dd3684bae3",
+  "parent": "b12432801c2e24135d19d599a1f1d2e707da1250",
+  "path": "packages/injected/src/storageScript.ts",
+  "before": "e373cd8a00f8421612a7c3e62486cf8e20a5db72",
+  "after": "aae4653ce4d9f8b9e6bd821a7481b95bf8838a70",
+  "lines": [
+   305
+  ],
+  "cause": "The restore step for the private file system runs even when the saved state has none, and it fails in contexts where scripts are off or that storage is missing.",
+  "test": "tests/library/browsercontext-storage-state.spec.ts",
+  "fix": "0caa804b4a5149e6839e4ee01274938cfa6a7bcb"
+ },
+ {
+  "kind": "introduce",
+  "repo": "microsoft/playwright",
+  "commit": "8885923554e7d97799f5a83416e5539492e25060",
+  "parent": "4c6ee93b9518523a00d9eb60791dbfdfd30946b8",
+  "path": "packages/playwright-core/src/server/fetch.ts",
+  "before": "3a393b610e8f2a1a42c90ea7ab547c4cc5dce649",
+  "after": "2c086be4df794182ad02fe513b6b4c4ce64ac48b",
+  "lines": [
+   176
+  ],
+  "cause": "The pooled agent keeps idle sockets with no time limit, so a request can go out on a connection the server has already dropped and fail with a reset.",
+  "test": "tests/library/global-fetch.spec.ts",
+  "fix": "452a71b174f4f52fd3ba4c99b6eb6ee52d488c61"
+ },
+ {
+  "kind": "introduce",
+  "repo": "typeorm/typeorm",
+  "commit": "4e31a8648a14766f060f1a3602bf04ddd9157863",
+  "parent": "834e85692f8bb0d6edc2bfed601717e57ac7dcb7",
+  "path": "src/util/VersionUtils.ts",
+  "before": "bc20b206aabddb707e26d8f2a2178d670ecaf119",
+  "after": "71db32c1eb96c29e28bbc47e081e07b52d0c13a4",
+  "lines": [
+   13,
+   14,
+   16
+  ],
+  "cause": "The loop stops at the end of the shorter version and then answers yes, so a version without its last part counts as equal to or newer than a longer one that is in fact higher.",
+  "test": "test/unit/util/version-utils.test.ts",
+  "fix": "5543c7c462a85b79746ae61205ddd43c1d8de157"
+ },
+ {
+  "kind": "introduce",
+  "repo": "typeorm/typeorm",
+  "commit": "56137a1d5331f20cfd2277e4acc2f6d24c9dd0c6",
+  "parent": "f13a452b98057b4d1b3944c33e45ec27d577d2ff",
+  "path": "src/persistence/SubjectExecutor.ts",
+  "before": "db5a22562ea605a8a0a1ce98ab39bd7eecf97741",
+  "after": "bc843fd2790b14fc0af3f8e96319b55c9f56257a",
+  "lines": [
+   1088,
+   1089,
+   1090,
+   1091,
+   1092,
+   1094,
+   1096,
+   1097
+  ],
+  "cause": "Hiding a column from query results is applied to the object the caller passed in, so saving it erases a value the caller had set.",
+  "test": "test/functional/columns/select-control/select-control.test.ts",
+  "fix": "324c46cd8669270dd5f22173cd78a7cab591349c"
+ },
+ {
+  "kind": "introduce",
+  "repo": "typeorm/typeorm",
+  "commit": "72c6991680b39a39799c005914e16b127c8ab805",
+  "parent": "592251962d5294694694c2e106204dabd67595a2",
+  "path": "src/query-builder/InsertQueryBuilder.ts",
+  "before": "203e7a56ba5eed055363e1d8b4d4cafde9aac681",
+  "after": "b71b38c4ff16b39bd60b7964041230d34dda15b6",
+  "lines": [
+   593
+  ],
+  "cause": "The alias is always quoted as one name, so when it is only the default and the table lives in a schema, the condition points to a table the database cannot find.",
+  "test": "test/github-issues/11440/entity/Post.ts",
+  "fix": "2bfa300996110d2ed34b8d190e39c0eeeff24fe7"
+ },
+ {
+  "kind": "introduce",
+  "repo": "typeorm/typeorm",
+  "commit": "e9eaf7960495f3da0d4ee49dc84837abf6ddf293",
+  "parent": "23bb1ee271b1b9d64999efff7c66b3f6a19650fe",
+  "path": "src/driver/sqlserver/SqlServerDriver.ts",
+  "before": "5e636465f1817e6222a3192d9bfa210b97e05ada",
+  "after": "7efc143de4f876b1562eba52d93387a4ccd4ec33",
+  "lines": [
+   990,
+   991,
+   992,
+   993,
+   994,
+   997,
+   999,
+   1004,
+   1007
+  ],
+  "cause": "Converted values are written back into the array the caller supplied, so a list used in a filter is full of driver wrapper objects after the query.",
+  "test": "test/github-issues/11285/issue-11285.ts",
+  "fix": "b8dbca515e4f6db8c33a9059d59386af2c819a13"
+ },
+ {
+  "kind": "introduce",
+  "repo": "microsoft/playwright",
+  "commit": "1ac9a5701eb37e263ae63b561d7595818a8f624a",
+  "parent": "899c7a5e4cd1da09a90cbd7fa64379625d79b3c8",
+  "path": "packages/playwright-core/src/server/firefox/ffNetworkManager.ts",
+  "before": "535d2fbcd242370ca6f121005405077ce9c8e473",
+  "after": "e17afd5c45e69caab04dcd82a65b4e5f58db596d",
+  "lines": [
+   72,
+   73,
+   74
+  ],
+  "cause": "The check for sockets comes after the lookup that returns early when the frame is gone, so the handshake is never recorded and later events refer to an unknown request.",
+  "test": "tests/library/web-socket.spec.ts",
+  "fix": "ab5fac4a15bee1d2ef614247df5bdd7770075af0"
+ },
+ {
+  "kind": "introduce",
+  "repo": "microsoft/playwright",
+  "commit": "9c069597ff7c822052832c0e46eda76f37f9c1ef",
+  "parent": "cec7b21afa00c0f48e46859c683680a2c6e9e029",
+  "path": "packages/playwright-core/src/tools/backend/evaluate.ts",
+  "before": "9e41bc9be40b641ada809f91fdc68bec6df204b3",
+  "after": "0881ac3b65d0ae37ade2b02ac54352dfdca00fe4",
+  "lines": [
+   72
+  ],
+  "cause": "Turning the result into JSON silently changes values JSON cannot hold, so not-a-number becomes null and maps, dates or undefined members lose their content.",
+  "test": "tests/mcp/evaluate.spec.ts",
+  "fix": "530161aae0ba59643dbbfa3c1b8c929874cc18ec"
+ },
+ {
+  "kind": "introduce",
+  "repo": "microsoft/playwright",
+  "commit": "d214778548f10f86ba946d721ac00a89afab1c68",
+  "parent": "8f2c372bd81cd7dc8ede73cd1b81179a30ec0728",
+  "path": "packages/playwright/src/worker/workerMain.ts",
+  "before": "5cd95d77e225be9c07e299d31784b7893521c08b",
+  "after": "8865dd212095eb3ac4881b23b7c016b189e1a7bd",
+  "lines": [
+   364
+  ],
+  "cause": "The flag is set to the opposite of what the comment above it says, so a test can be marked as skipped from a cleanup hook and hide its result.",
+  "test": "tests/playwright-test/hooks.spec.ts",
+  "fix": "08c4cbd067d5636b9300dbef8dd36b086db3cc95"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apollographql/apollo-client",
+  "commit": "8e31a2303b18f6fc4d8ec1cf4c01bf26b90f3f0b",
+  "parent": "ddfc947cce40e1fda9e8781d51cda40cb6aa2d26",
+  "path": "src/link/http/parseAndCheckHttpResponse.ts",
+  "before": "140573be0ed8b43d32683d72ca54d6becf857574",
+  "after": "c6073d61577b906add649222a0c0283be63a8e6d",
+  "lines": [
+   105
+  ],
+  "cause": "The promise returned by the cancel call is neither awaited nor handled, so when the request is torn down its rejection surfaces as an unhandled error.",
+  "test": "src/link/http/__tests__/HttpLink.ts",
+  "fix": "778677132860b061ded75a7702a951bae0de7fe5"
+ },
+ {
+  "kind": "introduce",
+  "repo": "rolldown/rolldown",
+  "commit": "155368ecefc479068aa3fd85d4c399694e257aff",
+  "parent": "d2b79ac5c903eae89d4bc9ccff83eb9edeb911f7",
+  "path": "packages/rolldown/src/utils/transform.ts",
+  "before": "faebb23215ba58c0a187672925f81fe2d071e2e7",
+  "after": "b1d79a38a28e49ca299b139c81a41b6b4db57198",
+  "lines": [
+   53
+  ],
+  "cause": "The guard only asks whether a process object exists, but in a browser it may be a partial stand-in without the directory function, and the call then throws.",
+  "test": "packages/rolldown/tests/utils/transform-browser-cwd.test.ts",
+  "fix": "d26bcf6935abad106aac5f86c6f7d7f587fcd841"
+ },
+ {
+  "kind": "introduce",
+  "repo": "etcd-io/etcd",
+  "commit": "fd2cc937c9d4413a410d36eb340d83981535b00f",
+  "parent": "84e612f39b82d1c8ee3f884a59e3f973209d8fbc",
+  "path": "server/etcdserver/v3_server.go",
+  "before": "30e1c01ce62df61d87380a1bdf39e8e0d5cc02ac",
+  "after": "eceae7ee7eaadf64088c6cce11f12f4cb13befc9",
+  "lines": [
+   245
+  ],
+  "cause": "Adding a byte onto the last key can write into spare room of the slice that was just sent, so the sender still encoding that reply and this loop touch the same memory.",
+  "test": "tests/integration/v3_grpc_test.go",
+  "fix": "ec7668a544daf2ed7a9283cc633d02e5c34660a3"
+ },
+ {
+  "kind": "introduce",
+  "repo": "etcd-io/etcd",
+  "commit": "8bc42d9075229a6b76dd644bf611e71eb5f56efd",
+  "parent": "b0387393a212a0a6be40851ab61d50f2d1ce8bb5",
+  "path": "server/etcdmain/config.go",
+  "before": "7930cf5dfeea8873c569bbee921d98249b76b257",
+  "after": "bf1625e7954f3da616cc01de8a4603903038d342",
+  "lines": [
+   173,
+   174,
+   175,
+   176,
+   179,
+   181
+  ],
+  "cause": "Only options given on the command line are visited, so a deprecated setting that comes from the configuration file never produces a warning.",
+  "test": "server/etcdmain/config_test.go",
+  "fix": "5890801f6edc678b45503b57aa111867700b54a1"
+ },
+ {
+  "kind": "introduce",
+  "repo": "helm/helm",
+  "commit": "ad93b7df635d032a71201206cc3490e76b83bef4",
+  "parent": "d0e56d4362defb8a324f500e2602bf4e00929ab0",
+  "path": "pkg/chart/v2/chart.go",
+  "before": "9d798b4def804ac56623a960f2cad05e3e6300da",
+  "after": "9772754ce1e8a06f4cb940a76df302890dd8ed75",
+  "lines": [
+   182,
+   183,
+   185,
+   188,
+   193,
+   198,
+   203,
+   207
+  ],
+  "cause": "The given time is stored with its zone and fraction of a second, so the lock file text differs between machines even with an identical fixed build date.",
+  "test": "pkg/action/package_test.go",
+  "fix": "9b447b40484b9557fdb14de4a235084a1e4e202f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nats-io/nats-server",
+  "commit": "2a2df9de055634474337d021d38dda820ba60b9d",
+  "parent": "9b7fcd2c1f7f3d38e9b0c4ca19fd43a9160da7c6",
+  "path": "server/stream.go",
+  "before": "82225d2930c6b0cbf638dc9299bb34107920995d",
+  "after": "85f5f92947587f077345f4b33004d6c590da255c",
+  "lines": [
+   7335
+  ],
+  "cause": "The compaction point comes from the consumers, which can be ahead of a stream still replaying its log, so the store is cut beyond its own last message and gets stuck.",
+  "test": "server/jetstream_cluster_1_test.go",
+  "fix": "eea12f49f2fb50afeb25a2d2b39368924dc03b3f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nats-io/nats-server",
+  "commit": "0033a157b2518c37d25273d32e2b6d16a9b873c7",
+  "parent": "02c7003206100d22d298b2444f63bacad78f37c6",
+  "path": "server/raft.go",
+  "before": "248eddb28973153f9fae3396af99e4888b7d0750",
+  "after": "522e3cdea0cb1ef0f2a2ba093ec1330d6a87a6c1",
+  "lines": [
+   1461
+  ],
+  "cause": "The iterator ignores the answer of the callback, so when the caller leaves the loop early it calls it once more and the runtime panics.",
+  "test": "server/raft_test.go",
+  "fix": "d2eb5195f96a8783f445ea1f12f5dc9f6f978a80"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nats-io/nats-server",
+  "commit": "5f1a4b66efb0a02962476cf554323d9fd817ddc5",
+  "parent": "633bb94725a208b34d68bcb22ce67cf0ea4180cf",
+  "path": "server/raft.go",
+  "before": "caf002095db2105de50276d70c38fa1fc82cf520",
+  "after": "45dd31c03b22c9fc259ea5537383269e581d06b2",
+  "lines": [
+   2819
+  ],
+  "cause": "The wait counter goes up before the launch, and the launch can be refused while the server stops, so nobody lowers it and shutdown waits forever.",
+  "test": "server/raft_test.go",
+  "fix": "cbada1b0ced121e652ab445f2d44caa34e44563e"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nats-io/nats-server",
+  "commit": "778987ca9489c7012fdd8d622cfd864c3a1b82c4",
+  "parent": "0d02332f48d4d1ce21c3ed6be0c946b7fd53227f",
+  "path": "server/auth.go",
+  "before": "e97a9cb472cfd613fbcbf4a8df0d7d56fb312737",
+  "after": "2d735c0e2f6b84f02d9589b904d8de8fe04d4003",
+  "lines": [
+   1179
+  ],
+  "cause": "The client lock is released before the connection is added to the tracking map, so one that closes in between has already been cleaned up and stays there for good.",
+  "test": "server/auth_test.go",
+  "fix": "8f3fe9e0500c42764e3ac6f56cd5e3c05c99c330"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nats-io/nats-server",
+  "commit": "db6d661bfce9a3743bcd4591972864f96b560827",
+  "parent": "020a5259d770e0879d858a027ed6fdaab2c53325",
+  "path": "server/server.go",
+  "before": "b5b8ab4f685f2903213e420253a929046aaf3f17",
+  "after": "d8c8a1cb2c870502e3886b59e7289b17bb9bdbd2",
+  "lines": [
+   3444
+  ],
+  "cause": "Reading the header is skipped when encryption is mandatory, although it always arrives in clear text first, so the handshake receives those bytes and fails.",
+  "test": "server/client_proxyproto_test.go",
+  "fix": "186d87fac08b9247f977660efbdc2fbd12337d5d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "influxdata/telegraf",
+  "commit": "4052ae5e3ded10faab52ec89b5d3d8e5e7495d0b",
+  "parent": "ed623b7f34df43c38e6968242df4ef2fc8ad4dbf",
+  "path": "plugins/inputs/nvidia_smi/common/setters.go",
+  "before": "5ca04634ca77ba1d1e1fe631d6f3d04cd71991b6",
+  "after": "3d81332819aa83d4302bed23eb366547f590dc6d",
+  "lines": [
+   36
+  ],
+  "cause": "Any parsed decimal is cast to an integer, so a reading that is not a number or is infinite turns into a meaningless huge value in place of being left out.",
+  "test": "plugins/inputs/nvidia_smi/common/setters_test.go",
+  "fix": "33429ffe3d3c7f647ab7329b1b89cfea33f28f28"
+ },
+ {
+  "kind": "introduce",
+  "repo": "influxdata/telegraf",
+  "commit": "b58c6a4416304ead44c893ac844a9c60b236c13a",
+  "parent": "ef098557bab53a852dfcbf3d9aab8a9435168311",
+  "path": "plugins/processors/converter/converter.go",
+  "before": "8ca1c021fe16f2bcf178742740bdd7c7caed26fa",
+  "after": "76081424b9e571029be909a289caabfd3303edf5",
+  "lines": [
+   264
+  ],
+  "cause": "The type assertion has no check, so a matching field that holds a number or a boolean brings the whole plugin down.",
+  "test": "plugins/processors/converter/converter_test.go",
+  "fix": "8242d483ee8c69146ca802ff20a680e8e05c6e81"
+ },
+ {
+  "kind": "introduce",
+  "repo": "influxdata/telegraf",
+  "commit": "1329ae89eef10940c5bdf4707e58c040242242db",
+  "parent": "ef4cabcfe84055a0a5756c4383800ce37a6c1aa4",
+  "path": "plugins/outputs/azure_monitor/azure_monitor.go",
+  "before": "880b528fd96279b11ea03eadfed39db6c35bbf2b",
+  "after": "25aee617e03324dd011221b0dd826263e85d8ac2",
+  "lines": [
+   350,
+   369
+  ],
+  "cause": "The rejected list is built from the accepted one, so when a later batch fails, metrics already delivered are reported as rejected and earlier rejections are lost.",
+  "test": "plugins/outputs/azure_monitor/azure_monitor_test.go",
+  "fix": "06497347cfc6b372a2d5c972c2cb82e3ae717f06"
+ },
+ {
+  "kind": "introduce",
+  "repo": "influxdata/telegraf",
+  "commit": "53298356187e8deebd48aada02fb40459dde0473",
+  "parent": "16610ce35151406165d52d9726c75fa30c065824",
+  "path": "models/buffer_disk.go",
+  "before": "799ac24758cb10bfd28033aa93a050a15fb7fa71",
+  "after": "9c891112c580ef6cb37a5b32910647df646a11e2",
+  "lines": [
+   231,
+   236,
+   242,
+   259
+  ],
+  "cause": "Zero stands both for no removable entry and for the first one, so the remaining positions are shifted one less than the entries cut off and point at the wrong metrics.",
+  "test": "models/buffer_suite_test.go",
+  "fix": "edec18a941bd96bcd6810d7224d948f814cca110"
+ },
+ {
+  "kind": "introduce",
+  "repo": "astral-sh/uv",
+  "commit": "769afa96a4115dd710187eb22b6d3cfe6a534bfa",
+  "parent": "760cf82ee38a004eacd51670d1a769c61f4bbaa5",
+  "path": "crates/uv-workspace/src/workspace.rs",
+  "before": "7b2fba0f09ec49fe1283f546d8127b910604de16",
+  "after": "ea07f3757fb473b87ed7917218f94689533fdceb",
+  "lines": [
+   1340
+  ],
+  "cause": "Listing paths with a star stops at each directory, but plain pattern matching lets the star cross separators, so deeper projects are taken as members of the workspace.",
+  "test": "crates/uv/tests/workspace/workspace_dir.rs",
+  "fix": "2617c08b1533f118c224b1672955685b75e89577"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nushell/nushell",
+  "commit": "2562e306b65e6d373417040671dc16ba4334431e",
+  "parent": "c82dfce24643ccd57707f343a9e251ea5f91efd9",
+  "path": "crates/nu-protocol/src/value/mod.rs",
+  "before": "385a2b06814d3e19b01ac57dafd560866c27008d",
+  "after": "1136c59d25fef72b8425657ab4df76df8937a9d2",
+  "lines": [
+   2450,
+   2451,
+   2452,
+   2453,
+   2457,
+   2458,
+   2459,
+   2460,
+   2465
+  ],
+  "cause": "Keys are paired only up to the shorter record and values are compared before the lengths, so records whose columns are a prefix of others can sort in a cycle and make the sort panic.",
+  "test": "crates/nu-command/tests/commands/sort.rs",
+  "fix": "12f7273ab47a9471979a1c363c2862c86776ad8b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "astral-sh/uv",
+  "commit": "51ba989e678ba1558ed48e1ea3e66d01a6dc30b3",
+  "parent": "c07a6efb380b2ecd39161194aa7f3bb5d3f967ca",
+  "path": "crates/uv-pypi-types/src/parsed_url.rs",
+  "before": "04b5926af43036eb466b398bb64f44ddac33fbfb",
+  "after": "7872811efac3f8ff9cd54237de631450f9fd439b",
+  "lines": [
+   557,
+   573
+  ],
+  "cause": "The metadata is built from the cleaned-up address used to compare repositories, not from the one the user gave, so its ending and login name are missing from the record.",
+  "test": "crates/uv/tests/it/edit.rs",
+  "fix": "0a709381c61379c4ceb7705dcd8520af673ab277"
+ },
+ {
+  "kind": "introduce",
+  "repo": "astral-sh/uv",
+  "commit": "c42f6358a0b62792e1b2b3b31a88f58b8eedf78c",
+  "parent": "8c697a426f5873092189d49f58958a3f657d2a9a",
+  "path": "crates/uv/src/commands/project/lock.rs",
+  "before": "ef73149e0371957e4959200ae01aadeb6476b13b",
+  "after": "55e50d3a2321898932cab8d6043da1b13350856f",
+  "lines": [
+   220
+  ],
+  "cause": "The hint tells the user to pass an option that the command line does not have, so following it ends in an error.",
+  "test": "crates/uv/tests/it/lock.rs",
+  "fix": "4bd0ae7f435dd6b9c722b986ae098962ad133515"
+ },
+ {
+  "kind": "introduce",
+  "repo": "astral-sh/uv",
+  "commit": "5ede7030cfb215b1aa7093958955c414d48054cc",
+  "parent": "afd816f3cd93f7438f26d7e0ba21d5f6e61d02d3",
+  "path": "crates/uv/src/lib.rs",
+  "before": "99df61f27237eeb18446de2d658c5ffded96b406",
+  "after": "5ef81695063565cd58427663099289a123f0a049",
+  "lines": [
+   140,
+   147
+  ],
+  "cause": "The check assumes a path that is not a folder always failed later on, but a manifest file used to work through its parent folder, so on Unix a valid call now stops.",
+  "test": "crates/uv/tests/it/run.rs",
+  "fix": "add312b6799f9e75e732eba8a0cf1b73dc38f1a9"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nushell/nushell",
+  "commit": "1a7e72848611a0e587b258024656999134399508",
+  "parent": "609383fe062703bda881932834108dde12db6fe5",
+  "path": "crates/nu-command/src/network/http/client.rs",
+  "before": "23989cc6e5bb79c31c4e4af10b86feab5167740e",
+  "after": "8e461206a491b9bd580924ae5687fc9f07449413",
+  "lines": [
+   882,
+   885,
+   886,
+   887,
+   888,
+   890,
+   891,
+   892,
+   893,
+   894,
+   898
+  ],
+  "cause": "The header is compared as a whole string, so a type with a charset or a JSON-based subtype is not recognised and the useful message in the body is dropped.",
+  "test": "crates/nu-command/tests/commands/network/http/get.rs",
+  "fix": "876912d5cf0c1404258453a705850e3cd9adc4d4"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nushell/nushell",
+  "commit": "f7e1850a2a64ee0c28a9d7daac58a307d478fa6d",
+  "parent": "268226b03c8587dae6962a6c84aaddf5fc8f1305",
+  "path": "crates/nu-protocol/src/signature.rs",
+  "before": "60d9aca5ee5fbe4e9c000d7f89d74eb738846986",
+  "after": "dcf4edd905ba0c00f70742ba8bc4361b3d552587",
+  "lines": [
+   409,
+   410,
+   411
+  ],
+  "cause": "The whole union is compared at once, so one custom member marks a list signature as a mere fallback and removes the output type that another member truly matches.",
+  "test": "crates/nu-command/tests/commands/update.rs",
+  "fix": "cfdb5b1375e787078f66c79ad76a127eadd3b82c"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nushell/nushell",
+  "commit": "6be91a68f30158b4f099eaf57f0ae0235702ad15",
+  "parent": "f7d647ac3cad6d0884448fbf4cc60bbf35c4a236",
+  "path": "crates/nu-command/src/viewers/table.rs",
+  "before": "11928d881f6564ff13b262f524e871b1b30a5606",
+  "after": "6cbe057e09d84b265f2a955c5e80ebf27deab231",
+  "lines": [
+   884,
+   885
+  ],
+  "cause": "Buffers are reserved for the count typed by the user, however large, so a huge number asks for more memory than exists and crashes before any row is read.",
+  "test": "crates/nu-command/tests/commands/table/abbreviation.rs",
+  "fix": "77726d8d22c82e2a6c30042f3018ed270aadbb5a"
+ },
+ {
+  "kind": "introduce",
+  "repo": "nushell/nushell",
+  "commit": "c61075e20e328bc33f4765feb6d5fcef5e6039ce",
+  "parent": "baeba19b22c08e7a4c6cf3f1ff4b37df0c54987a",
+  "path": "crates/nu-command/src/filters/last.rs",
+  "before": "7530126c26bbc3a5837128c1b01ddeaf419a610a",
+  "after": "510e6457a8d005f022ce26bf085c83dcd863f88d",
+  "lines": [
+   171
+  ],
+  "cause": "Room is reserved for the count the user asks for, not for the data that arrives, so a very large count overflows or fails to allocate.",
+  "test": "crates/nu-command/tests/commands/last.rs",
+  "fix": "e03b706d72403ee0fa6c0522039da62617602f7f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/datafusion",
+  "commit": "7fa7fe04067103c0ef8395cb8b4e16069c735718",
+  "parent": "a51971b7dd9763fcbe3825c399b22f6f4b2edd69",
+  "path": "datafusion/functions/src/string/split_part.rs",
+  "before": "87beacabe849110fef0f1c131fc1284ad037eeeb",
+  "after": "972a10c26474e623de7e376b58d4397b8cd33184",
+  "lines": [
+   245,
+   248
+  ],
+  "cause": "The shortcut only covers a batch without rows, so a batch where all strings are null goes on to check the position and raises an error instead of giving nulls.",
+  "test": "datafusion/sqllogictest/test_files/expr.slt",
+  "fix": "1641e09ae16e5b2dd51c1c50c89e08040810c697"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/datafusion",
+  "commit": "01234eb66d242366e372efe6403a47065d56659b",
+  "parent": "2a33c8749c6ac4c9e1e6a55d3dd1e0b6d330ce98",
+  "path": "datafusion/core/src/physical_planner.rs",
+  "before": "293f2cfc967013846feb328cb9ee61e13aa72475",
+  "after": "ab123dcceadabb28ca2f514fe5dc67db00bdbe81",
+  "lines": [
+   559
+  ],
+  "cause": "The order is read from the inferred properties of the input, which may be wrong at this stage, so the sink demands an order that the query never asked for.",
+  "test": "datafusion/sqllogictest/test_files/aggregates_topk.slt",
+  "fix": "d9752d6d77e642b85afc7a3b39127add87ebcaf2"
+ },
+ {
+  "kind": "introduce",
+  "repo": "trinodb/trino",
+  "commit": "7278a954e6b77cc3d1e49d32ee08b668f38410af",
+  "parent": "d5ec4d65138f0df8fb84d1495c5a3253c4076c3a",
+  "path": "plugin/trino-iceberg/src/main/java/io/trino/plugin/iceberg/PartitionTransforms.java",
+  "before": "85a9de779fc41fabf9ead3d166a2e14d337f32e1",
+  "after": "871af037d6b3914956c3b5ab2796f5720faa864d",
+  "lines": [
+   663,
+   666,
+   674,
+   689,
+   691,
+   692
+  ],
+  "cause": "One scratch buffer is shared by every call of the hash function, and several threads use that function together, so they overwrite each other's bytes and send rows to the wrong bucket.",
+  "test": "plugin/trino-iceberg/src/test/java/io/trino/plugin/iceberg/BaseIcebergConnectorTest.java",
+  "fix": "6abfd9c451ecc4860be68a8c9df14c5f7212f7a5"
+ },
+ {
+  "kind": "introduce",
+  "repo": "trinodb/trino",
+  "commit": "85feebc20d31e6c485863265b82809dcd6ec4d49",
+  "parent": "6b9d2949e8a0398fd012aa985f097d81cb2a4f0f",
+  "path": "core/trino-spi/src/main/java/io/trino/spi/connector/JoinCondition.java",
+  "before": "83989c1066cff72627c0eabfd3d6eeff2174b419",
+  "after": "1a84b40617f5566a51a5482f9cabeef227cdbf4c",
+  "lines": [
+   49
+  ],
+  "cause": "The new enum value holds a display symbol, but the text is pasted into the query sent to the remote database, which does not understand it.",
+  "test": "plugin/trino-base-jdbc/src/test/java/io/trino/plugin/jdbc/BaseJdbcConnectorTest.java",
+  "fix": "d1ad87e98d6a3ee1ab572862d2421a4261900e4c"
+ },
+ {
+  "kind": "introduce",
+  "repo": "trinodb/trino",
+  "commit": "c36f5a1062483b199d632e6423ee6e7825463705",
+  "parent": "b9da2f24aca5a19fdfb5acd3382a5e549a89a67b",
+  "path": "core/trino-main/src/main/java/io/trino/sql/planner/TranslationMap.java",
+  "before": "2dc2ffa139d72219cd22d2c57c7c1075d26ee8b9",
+  "after": "49407084f0b0b882d780da3b97c43934a8eaa882",
+  "lines": [
+   1015
+  ],
+  "cause": "The value is first turned into text with a cast that only accepts single values and strips quotes, so objects fail and a string holding JSON is parsed as if it were the document.",
+  "test": "core/trino-main/src/test/java/io/trino/sql/query/TestJsonSimplifiedAccessor.java",
+  "fix": "b1f26164a897dd3326ded706dc91722bcfb70e81"
+ },
+ {
+  "kind": "introduce",
+  "repo": "trinodb/trino",
+  "commit": "fe91d8ebbd4841205126a51d6816dab0c607b3ce",
+  "parent": "09472ab4f21fe6388f5455aaca60a019df1aca62",
+  "path": "plugin/trino-cassandra/src/main/java/io/trino/plugin/cassandra/CassandraRecordSetProvider.java",
+  "before": "fbeb84e3e786646450a1e188a2edbb95126b5cfb",
+  "after": "fea3f78751d1885ddb324f9cb331836b5c9b38e8",
+  "lines": [
+   65,
+   66,
+   67,
+   68
+  ],
+  "cause": "The filter of a split can be blank, and it is now passed on as a raw condition, which leaves a dangling keyword and an invalid query.",
+  "test": "plugin/trino-cassandra/src/test/java/io/trino/plugin/cassandra/TestCassandraConnector.java",
+  "fix": "f55276b5e42ae04aeef7904e443a358e0f8f54e1"
+ },
+ {
+  "kind": "introduce",
+  "repo": "trinodb/trino",
+  "commit": "e0b275434390e5fe7271e70992880cf7233a13a3",
+  "parent": "b9f2d9f77760efe9689b73de58f42f259dc58ef4",
+  "path": "core/trino-main/src/main/java/io/trino/sql/ir/IrExpressions.java",
+  "before": "ecc48e98e80b41a4498794d092467173c4ce8405",
+  "after": "74f2d1eb20e7167f59ea160568963bb3d4c11b15",
+  "lines": [
+   44
+  ],
+  "cause": "Only the three operands are examined, not the comparison itself, which can throw for rows or arrays with nulls, so the optimizer believes the expression is safe.",
+  "test": "core/trino-main/src/test/java/io/trino/type/TestArrayOperators.java",
+  "fix": "6d681767fb0acedeb5f8970c2c13f037726f3847"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/lucene",
+  "commit": "e0a3a951e7ef2e7b4e04b6b9966468099e642056",
+  "parent": "b00bfc373570e1da6042d7020c9c50dce5fa81f1",
+  "path": "lucene/join/src/java/org/apache/lucene/search/join/GenericTermsCollector.java",
+  "before": "7a5405f67c8c1a400a1b9e3bce49ed1da89fd40b",
+  "after": "64c214bdc9942a13269092b0a2a408ab8d26afbb",
+  "lines": [
+   239,
+   250,
+   252,
+   264,
+   268,
+   270,
+   271,
+   279,
+   292,
+   294,
+   298,
+   300,
+   304,
+   306,
+   312,
+   317
+  ],
+  "cause": "Partial results are narrowed to single precision before they are combined, so sums and averages differ from those of a run with one collector.",
+  "test": "lucene/join/src/test/org/apache/lucene/search/join/TestJoinUtil.java",
+  "fix": "1cfa86310f76547a561238b1a05f6250cd1cedb7"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/lucene",
+  "commit": "f30bd1b9b4f169e59f01c16ff6f5d27e3b56bf78",
+  "parent": "aa8a3d36156d1ed6c9c47c04f586a351d36da7e2",
+  "path": "lucene/core/src/java/org/apache/lucene/index/SegmentInfos.java",
+  "before": "cfee94fc45d0b14102f778d4c01f787026e04c29",
+  "after": "74b52723d4e10b670374b3eec5e26a147d4ac692",
+  "lines": [
+   412,
+   413,
+   414
+  ],
+  "cause": "The handler wraps every exception, so a passing read error is reported as a damaged index file.",
+  "test": "lucene/core/src/test/org/apache/lucene/index/TestCheckIndex.java",
+  "fix": "330ee57b167ef0be2935cfeac00f532297a55f97"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/lucene",
+  "commit": "6b44b4c2a3afadee94c035d680d8dc9856ee93d7",
+  "parent": "b7c2c202ba695d8fd8cfb7081ad183b89922a462",
+  "path": "lucene/analysis/common/src/java/org/apache/lucene/analysis/th/ThaiTokenizer.java",
+  "before": "50674f1f657afb740e782daf5c882aa1e94779d7",
+  "after": "7e76cfde78024a0fe60357ae902b1555aeab9e1e",
+  "lines": [
+   112
+  ],
+  "cause": "The shortest word length may be zero when the dictionary holds an empty string, so the lookup tries an empty match and asks for the boundary after position minus one.",
+  "test": "lucene/analysis/common/src/test/org/apache/lucene/analysis/th/TestThaiTokenizer.java",
+  "fix": "b304eeae0243892c2e795f7d0a2a9dd4da1b46cb"
+ }
+]
