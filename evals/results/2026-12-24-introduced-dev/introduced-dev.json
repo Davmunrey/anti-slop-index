@@ -1,0 +1,661 @@
+[
+ {
+  "kind": "introduce",
+  "repo": "psf/black",
+  "commit": "0f376e0c35bcb29f87ce18eace30333a3e105841",
+  "parent": "a8bfcc1040fdfce2e02cdd85dc8bf4e7abe0462f",
+  "path": "src/black/comments.py",
+  "before": "ff83a0079c45f2bd81961edce4a78c56b53a0158",
+  "after": "fd133c1f43a56d8324ad49b4b2186746d56f100d",
+  "lines": [
+   408,
+   419
+  ],
+  "cause": "After the move from exact to substring matching, a comment that carries both directives counts as an off marker as well as a skip marker, so its text is written twice on each run.",
+  "test": "tests/data/cases/fmtskip_with_fmt_off_in_same_comment.py",
+  "fix": "a2673740565ec4c29a265c74ea93a2e6da2db79b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "psf/black",
+  "commit": "d2291c38704220a2adf531e055514c5190200fed",
+  "parent": "acd6198877ced2d8126b9b3958bb17f4a65ef0d1",
+  "path": "src/black/__init__.py",
+  "before": "8e834ed8315182be8dcb38bc7a7d6174363565fe",
+  "after": "1218e667bb87bc229ba84bf7ede59d61f9632662",
+  "lines": [
+   1271,
+   1273
+  ],
+  "cause": "The restore step is given ranges already shrunk to match the first pass's output, so final empty lines that the user did select look unselected and are put back.",
+  "test": "tests/test_black.py",
+  "fix": "053ffbca2a00e7afd67de925fb1f73bcae185616"
+ },
+ {
+  "kind": "introduce",
+  "repo": "psf/black",
+  "commit": "f7354342e4616eaff98e51eb00773f2825df5224",
+  "parent": "4865e32612bdc1885bd7f4c24a265fbe2dd214a8",
+  "path": "src/black/comments.py",
+  "before": "25c20a8e6774720d6ba706c2a3b605319eb9cc02",
+  "after": "53d9df3a7feeb1e92eb86fe13da7a3ed2039164e",
+  "lines": [
+   413
+  ],
+  "cause": "The loop that gathers a clause header walks from the first child of the whole statement, so for a later clause it also collects an earlier clause that was already hidden, and blank lines pile up on every pass.",
+  "test": "tests/data/cases/fmtskip_one_liner_later_clause.py",
+  "fix": "45f05c97caf3b0a8ea4bf13197edf25e75d42fbb"
+ },
+ {
+  "kind": "introduce",
+  "repo": "aio-libs/aiohttp",
+  "commit": "d4fcb60db36d7364e2e3dc7393112fd749d104ff",
+  "parent": "09f2de88da57306ed9640038d317636247d77abb",
+  "path": "aiohttp/http_parser.py",
+  "before": "7c040f7bf9399ac35d7bcef4343dc90392c4ff83",
+  "after": "8ad9128ebbce139a36fad0552a094ee8e824302a",
+  "lines": [
+   1257,
+   1307
+  ],
+  "cause": "With chained codings, the second decoder may swallow any amount of data expanded by the first without yielding a byte, and no limit covers that work, so a tiny body burns unbounded CPU.",
+  "test": "tests/test_http_parser.py",
+  "fix": "5d49a2be5082ff33c79b26a7be8055c6255dd4fc"
+ },
+ {
+  "kind": "introduce",
+  "repo": "aio-libs/aiohttp",
+  "commit": "e8f43710c510d90e192e4e28b45dd7ae1d2db7c7",
+  "parent": "76d3a7f12aa088346fafb1cfd82f9c591010d336",
+  "path": "aiohttp/web_request.py",
+  "before": "2034e0b3f83279141a4114064b31b1fbda51a467",
+  "after": "ee85c2af6f2e5a39399d26074152bf6c31501ee5",
+  "lines": [
+   327,
+   329
+  ],
+  "cause": "When no semicolon remains, the search yields minus one, so the slice drops its last character and the cursor returns to zero, and a header that ends in a stray token is parsed forever.",
+  "test": "tests/test_web_request.py",
+  "fix": "b2b2bce03c17521dc454cdd4a6e19ab0a08bce6b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "sqlalchemy/sqlalchemy",
+  "commit": "01194229387ab3d5e43d8395ce368b858dcd2b69",
+  "parent": "4fb459aaf05dd9c31ce3ece57c1bbf81ca9855de",
+  "path": "lib/sqlalchemy/orm/session.py",
+  "before": "eae68db6e6e96ab030fff02dab62485aca92a707",
+  "after": "5b71b214376327ea43be235b371302b35310cac5",
+  "lines": [
+   1207,
+   1208,
+   1212
+  ],
+  "cause": "Session-wide settings are merged and set again at every nesting level, although a nested block gets a connection its parent has already configured, so a setting such as the isolation level errors in mid-transaction.",
+  "test": "test/orm/test_transaction.py",
+  "fix": "4766e1e1e62da74c1574f0df95f6cac88a571e8f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "sqlalchemy/sqlalchemy",
+  "commit": "808fd28297f36bf932443bae77ca5bb16bcbd4dd",
+  "parent": "e00937ec549ecc1d2cae49d4fe84fac3d758b6fb",
+  "path": "lib/sqlalchemy/orm/strategies.py",
+  "before": "d7672b3e4a052d2ad98a24880e9ad306be5d0663",
+  "after": "c79eda64f8c0bb91da935466c6e44dbcbb41b9fc",
+  "lines": [
+   3269
+  ],
+  "cause": "The new shortcut joins the association table with the stored join clause as it is, without rewriting its columns when the target entity is an alias, so the query names a table that is missing from FROM.",
+  "test": "test/orm/test_selectin_relations.py",
+  "fix": "df5fa627fb37b4b7cda15e4c6fc8b2efb1ba1bd1"
+ },
+ {
+  "kind": "introduce",
+  "repo": "sveltejs/svelte",
+  "commit": "c4daa490bbbf483ebba117c1afb6f71b4b19e63c",
+  "parent": "0510174bc0c908c9d4980274717191fdf46a38c6",
+  "path": "packages/svelte/src/compiler/phases/1-parse/state/tag.js",
+  "before": "15c79e03538c7fa1a24b4f72b4ddb88f6357fd79",
+  "after": "f5314d04ed594efb0e8759377ec22a6c9c963c89",
+  "lines": [
+   787
+  ],
+  "cause": "The end of the declaration is taken from wherever the reader stopped, and it has by then also skipped trailing remarks, so the node's range covers text that is not part of it.",
+  "test": "packages/svelte/tests/parser-modern/samples/const-tag-trailing-comment/output.json",
+  "fix": "43262c716ca9e0f0946097cadf4e1bd50c878362"
+ },
+ {
+  "kind": "introduce",
+  "repo": "sveltejs/svelte",
+  "commit": "59d3a36f825d9f2ca29dbdbec0ad27e4f5bf1105",
+  "parent": "656dae67808651fa6a7ca5f8446e28e3a4e76a62",
+  "path": "packages/svelte/src/compiler/phases/3-transform/client/utils.js",
+  "before": "f21fb43fc1294fcf21b78e3615f6a5397b2042d0",
+  "after": "d52b438d92c658333b8962bf3621376d1b02b400",
+  "lines": [
+   195
+  ],
+  "cause": "The exemption covers only the deep reactive kind, so a raw one that nothing writes to keeps the accessor inherited from an outer variable of the same name, and the output unwraps a bare value and shows nothing.",
+  "test": "packages/svelte/tests/runtime-runes/samples/declaration-tag-shadows-reassigned-state/_config.js",
+  "fix": "d29d7bc719790ff12f67ff34ad778a62379e65b8"
+ },
+ {
+  "kind": "introduce",
+  "repo": "sveltejs/svelte",
+  "commit": "b468978e4dd13baf74323f318bcd030cbe5f5176",
+  "parent": "3eef1cb8cf5673b4326d53961050a6c8e59bf81c",
+  "path": "packages/svelte/src/compiler/phases/1-parse/read/context.js",
+  "before": "054d60cb0d2c5551f53b2c95266f8714efe97712",
+  "after": "b69c16d320d2bdd61b3195f73f6fd7759cf8304c",
+  "lines": [
+   127
+  ],
+  "cause": "Dropping each question mark makes the text handed to the TypeScript reader shorter than the original, so every offset it reports past the first optional property is too small and the reader resumes in the wrong place.",
+  "test": "packages/svelte/tests/parser-modern/samples/type-annotation-optional-property/output.json",
+  "fix": "202b04e69ba403e1367188dd815024aa16a73ef1"
+ },
+ {
+  "kind": "introduce",
+  "repo": "prettier/prettier",
+  "commit": "5927216227411bc2cdaf30d50559e0a475ab4832",
+  "parent": "43432349d41a61937ff1e719a025c17439b62d1f",
+  "path": "src/language-markdown/print/whitespace.js",
+  "before": "9cef69da222f774bee11750fbea466c25486ff7c",
+  "after": "e622a71e79086ad48cb903e46348c34e9dbe2a12",
+  "lines": [
+   306,
+   307
+  ],
+  "cause": "The first half of the condition allows either neighbour to be absent, but the second half reads the kind of both without a null check, so a newline at the edge of an inline node throws.",
+  "test": "tests/format/markdown/splitCjkText/__snapshots__/format.test.js.snap",
+  "fix": "ccdf5e4558206091a7a86ece76aa14065998e6a9"
+ },
+ {
+  "kind": "introduce",
+  "repo": "prettier/prettier",
+  "commit": "ca09efd42c508cae1498f6c0caac8d51aee94c89",
+  "parent": "af720efb42e4ed524dd8f641fd9ef6b11ba16844",
+  "path": "src/language-markdown/print/mdast.js",
+  "before": "21205f44a4384f081d5e4c8f28c6696d31c89427",
+  "after": "e70751cc8a18aef4342b4ebd578b4587ab4dbb6f",
+  "lines": [
+   227,
+   242
+  ],
+  "cause": "Going back to the older address helper loses the special case for an empty destination, so a link that has only a title is written without angle brackets and the title is then read as the destination.",
+  "test": "tests/format/markdown/link/__snapshots__/format.test.js.snap",
+  "fix": "cd54ccc7288f2a4585ba5bf96883e2ed3b18e781"
+ },
+ {
+  "kind": "introduce",
+  "repo": "webpack/webpack",
+  "commit": "88696e49303347127c58ed5b334b8cbbe48c656d",
+  "parent": "6b5707e7b8471a537e2669372d866d8aeb417e78",
+  "path": "lib/html/HtmlModulesPlugin.js",
+  "before": "36a1e64ece9f7313e90d20d7a1c2373b83daec10",
+  "after": "108a181a25a7457f1809ea97d28c83146cba7717",
+  "lines": [
+   1401,
+   1420
+  ],
+  "cause": "The page is added after the script among the chunk's entries, and a library exposes whichever entry comes last, so the script's exports vanish; pages emitted as plain strings, which cannot reload, are hooked in too.",
+  "test": "test/configCases/html/html-entry-extract-false-hot/test.js",
+  "fix": "991ad4e66e18b8e7773333a7b0e991835a3fd4aa"
+ },
+ {
+  "kind": "introduce",
+  "repo": "webpack/webpack",
+  "commit": "cd6a20f67ef6044d70ed3f6e0d1185c2f6fb66e3",
+  "parent": "cd80a5c4c18c28d253344492b686e01908f9e267",
+  "path": "lib/worker/WorkerPool.js",
+  "before": "f24ea6600d0e113edaf784c87a62774f3b6457a7",
+  "after": "43b28fc103ab30122dbbc95d255075681b65892c",
+  "lines": [
+   1204,
+   1209
+  ],
+  "cause": "The failure is reported before the replacement run is registered as pending work, so a log hook that shuts the compiler down from that report sees nothing outstanding and finishes too early.",
+  "test": "test/unitCases/WorkerPool.unittest.js",
+  "fix": "0a70b709057fe8a606b3c0b1207c89768c744e35"
+ },
+ {
+  "kind": "introduce",
+  "repo": "vitest-dev/vitest",
+  "commit": "e8ce94cfb5520a8b69f9071cc5638a53129130d6",
+  "parent": "db7a8888016788a715cfadbc3faaedef1651407f",
+  "path": "packages/snapshot/src/port/state.ts",
+  "before": "d12f66746068f87268ddd8a20f846059fa7328a9",
+  "after": "89e777e4155f40968042cd30f62cee6a77a5215f",
+  "lines": [
+   128
+  ],
+  "cause": "Resetting before another attempt copies the stored original for each key, but a key first seen in the failed attempt has no original, so it is left behind holding undefined when it should be dropped.",
+  "test": "test/e2e/snapshots/test-update.test.ts",
+  "fix": "2123874a4a60ca5ea6f8053037fa1ee196ae8b2b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "vitest-dev/vitest",
+  "commit": "b639852cc1466d9f05935142496c0dc551a65e8d",
+  "parent": "e399846850fedf10b8228cbe46a419628998acd9",
+  "path": "packages/browser/src/client/orchestrator.ts",
+  "before": "8b3fbb8cde72a2601acdd3009f6fe4070e33e2a8",
+  "after": "4e16be08d69b63eddb770b8fb6da49c70089f9ae",
+  "lines": [
+   328
+  ],
+  "cause": "Shrinking to fit is now applied for the interface mode alone and the older script that did it for every other mode is gone, so the preview provider, which cannot resize its window, shows an oversized frame.",
+  "test": "test/e2e/test/browser-preview.test.ts",
+  "fix": "034d44e54e587e9e58a164b7ecf246d7077fbc77"
+ },
+ {
+  "kind": "introduce",
+  "repo": "vitest-dev/vitest",
+  "commit": "3850323e2123bd5cc8972436de79a9e80f395340",
+  "parent": "62c795d63f333dd68eedd5f050450da01906a48b",
+  "path": "packages/vitest/src/runtime/workers/vm.ts",
+  "before": "7c529bdbdbbdba250a2a4301f96d0ee9cad3ab1e",
+  "after": "d1510d086037981bc34e86b4a69ec9d605b5bfa0",
+  "lines": [
+   92
+  ],
+  "cause": "The list of names to preserve is recorded before the Node objects such as the process and the immediate timers are placed in the sandbox, so cleanup deletes those too and leftover async work then fails.",
+  "test": "test/e2e/test/vm-threads.test.ts",
+  "fix": "a57b4d8a320e7ef5fff8e74344553083f41d36b9"
+ },
+ {
+  "kind": "introduce",
+  "repo": "typescript-eslint/typescript-eslint",
+  "commit": "b75d42be049b6d221cb20e1d91f441eef79f1787",
+  "parent": "c5dc75566289dbcf8edede63ba624db00404e5ac",
+  "path": "packages/eslint-plugin/src/rules/no-deprecated.ts",
+  "before": "ddbe08eb0926ac4180f608f2f29b6489f8356927",
+  "after": "42eb522d3ca9fca4372ccbf4bf9d854c97187f16",
+  "lines": [
+   55
+  ],
+  "cause": "The walk along re-exported names stops only at a symbol that is not an alias, so a module that re-exports a name from itself keeps the linter spinning forever.",
+  "test": "packages/eslint-plugin/tests/rules/no-deprecated.test.ts",
+  "fix": "2b1f967c3fc54c924f96c6eaa3350ae9531f7069"
+ },
+ {
+  "kind": "introduce",
+  "repo": "typescript-eslint/typescript-eslint",
+  "commit": "73003bfd143c1915c6f7a71741143c6be742df12",
+  "parent": "8b0520832d32a9f80911007693657760a5ff98cc",
+  "path": "packages/eslint-plugin/src/rules/prefer-optional-chain-utils/analyzeChain.ts",
+  "before": "c4364765f92cc38d6858a4db797b92edc05c6d86",
+  "after": "84c1ca6e95930cd78e88ac94fb39bab7106ef658",
+  "lines": [
+   90,
+   91,
+   125,
+   126
+  ],
+  "cause": "The new operand checks look at the raw type of the compared value, so a generic parameter or void, which can hold undefined, is taken as never undefined and the rule offers a rewrite that changes the result.",
+  "test": "packages/eslint-plugin/tests/rules/prefer-optional-chain/prefer-optional-chain-ending-comparison.test.ts",
+  "fix": "2211d3fb8e9f596fe753c19baa48b8c7e52dea42"
+ },
+ {
+  "kind": "introduce",
+  "repo": "withastro/astro",
+  "commit": "882dd98cd9f11c4e7bd0b812d37f865dfca75d3d",
+  "parent": "6aaf0ebe1c10da263508c2a2781fffe3e6d7d326",
+  "path": "packages/integrations/markdoc/src/load-config.ts",
+  "before": "ce181e6048187ad69ccfdfe542abae499ed2c4b9",
+  "after": "3703cb3586d766e548c0031e9dad98ef095467b0",
+  "lines": [
+   67
+  ],
+  "cause": "Every specifier that is neither relative nor absolute is left out of the bundle, including an alias that points at a file inside the project, and Node then cannot load that alias when the config runs.",
+  "test": "packages/integrations/markdoc/test/units/load-config.test.ts",
+  "fix": "31a1ce145bd72aa57f5940e72ccc13df5fb385f2"
+ },
+ {
+  "kind": "introduce",
+  "repo": "withastro/astro",
+  "commit": "8a551c1272a22ab7c3fb836d6685a0eb38c33071",
+  "parent": "10fdf3d23be757432f971738f9174f77f3c8e16b",
+  "path": "packages/astro/src/core/sync/index.ts",
+  "before": "823470e970b102fe3ecc47027a6215e5af85337b",
+  "after": "9e2a2de22d4c92ec8a32b6e07339132229015a0b",
+  "lines": [
+   148
+  ],
+  "cause": "Cleanup is called on the object returned by init and not on the shared holder, which keeps its own reference, so the data that was meant to be released stays in memory.",
+  "test": "packages/astro/test/units/content-layer/sync-cleanup.test.ts",
+  "fix": "6f1a2a82735a1d75799d241276050e71493d656a"
+ },
+ {
+  "kind": "introduce",
+  "repo": "prometheus/prometheus",
+  "commit": "dce8876ba6bc8f453bf32a5bb2496ce3842886bc",
+  "parent": "ae12f1afea9837adad6fd6ee750b83b0b17541e6",
+  "path": "web/api/v1/search.go",
+  "before": "ef1ecfa0040971981abe228944b96ce30539f934",
+  "after": "bf7c32887311215d12fa36177ca089309855613f",
+  "lines": [
+   432,
+   433
+  ],
+  "cause": "Only the last suffix is cut before the family lookup, so a name that repeats a counter or info ending resolves to an unrelated shorter family and is shown with its metadata.",
+  "test": "web/api/v1/search_test.go",
+  "fix": "b2c301420f56e1498bec668b5bb9af7dc45773bf"
+ },
+ {
+  "kind": "introduce",
+  "repo": "prometheus/prometheus",
+  "commit": "a5fa9431d8dd7b692329806131d4170ef6f28899",
+  "parent": "f8508ccafa9dffda67d0a6a248adc3c6adbe47c1",
+  "path": "promql/functions.go",
+  "before": "4eb6dfb65ea26e3f1541347753c59029204efb6e",
+  "after": "786e5082e502760cc859cd6138e6b075d0620cf7",
+  "lines": [
+   791,
+   796
+  ],
+  "cause": "Both candidate times start at zero even when that kind of sample is missing, so for data from before 1970 the zero wins the comparison and is returned as the latest time.",
+  "test": "promql/functions_test.go",
+  "fix": "5c5be17a214a17319dafac23c4dc0671299a241f"
+ },
+ {
+  "kind": "introduce",
+  "repo": "prometheus/prometheus",
+  "commit": "76dce274fa60123a6966a15dd0f5566dc8bee4f2",
+  "parent": "f9d6ab82f8e0d8d069f578285950e65e3e02b2ea",
+  "path": "promql/functions.go",
+  "before": "ef465b761be0d10cd108e35653195766620c5742",
+  "after": "cbf8bb0b7d4127699c77b9c4aa98b9220df65ecb",
+  "lines": [
+   1774,
+   1775,
+   1776
+  ],
+  "cause": "The two readings are added before the total is halved, so two very large but finite values overflow to infinity although their mean would fit.",
+  "test": "promql/promqltest/testdata/functions.test",
+  "fix": "f03f0e4b5b5f18ca02056b3510f82803475883da"
+ },
+ {
+  "kind": "introduce",
+  "repo": "grpc/grpc-go",
+  "commit": "9ab8b62505c85a5e03be1ae97949e960e24b6d4f",
+  "parent": "7e12068baffd8e6328e99d901409cd49d0edebf6",
+  "path": "internal/transport/transport.go",
+  "before": "114a1846016559db46f7d0ed354a7841448df1f6",
+  "after": "fdd6fa86cc15c276177f9e9bdb72b6af530b7d5d",
+  "lines": [
+   85
+  ],
+  "cause": "The early return for a stream that has already failed releases the payload without checking that there is one, and messages that carry only an error have none, so the process panics.",
+  "test": "test/end2end_test.go",
+  "fix": "ecbf7d6d2044558ff0630349fb12403309b794a7"
+ },
+ {
+  "kind": "introduce",
+  "repo": "grpc/grpc-go",
+  "commit": "aa4d281834e244825881a5856a87296bb50c3f7a",
+  "parent": "a21508ee84dbb1051fe617beef4bb95f73886097",
+  "path": "internal/xds/xdsclient/clientimpl.go",
+  "before": "2b5671ada1e645dbeaa2260706dafff3a3ac5334",
+  "after": "23d6227300cd7c6298f56991e32020aab3b8f6e0",
+  "lines": [
+   81
+  ],
+  "cause": "The new gauge is registered with an invented unit string where the design document prescribes the boolean one, so exported data does not match other implementations.",
+  "test": "internal/xds/xdsclient/metrics_test.go",
+  "fix": "6c0c296ea81d7215176b35921fbeb90e2928ba94"
+ },
+ {
+  "kind": "introduce",
+  "repo": "caddyserver/caddy",
+  "commit": "7bf1b9057b29903efef451440e4664efd8775ec5",
+  "parent": "3244ef4105227e7882a95db0f6feb51dc59f10ae",
+  "path": "modules/caddyhttp/rewrite/rewrite.go",
+  "before": "324c531d731be55993103a39cc3c79bab6eb858d",
+  "after": "23da4f9b22c518f8fc06d1b0d2957b0fb1ffe811",
+  "lines": [
+   491
+  ],
+  "cause": "The backward scan sees that the pattern is inside its own escape only from the last hex digit, so on the percent sign itself an encoded percent in the path is decoded, compares equal, and a path that does not end in the pattern is trimmed.",
+  "test": "modules/caddyhttp/rewrite/rewrite_test.go",
+  "fix": "c645c2b43928896ab8deeb555c69fd36fc6bd4d8"
+ },
+ {
+  "kind": "introduce",
+  "repo": "caddyserver/caddy",
+  "commit": "825fe48e0654dc6e4e065df364a51ea79488e44b",
+  "parent": "b28576396956b3e5642c9f7949b750e2d20b6441",
+  "path": "modules/caddyhttp/reverseproxy/selectionpolicies.go",
+  "before": "293ff75e22594776300285eaaaed86a9ec36f64f",
+  "after": "fcf7f90f647d5c76d791dedd31f92d0c958fe69c",
+  "lines": [
+   157
+  ],
+  "cause": "The loop runs over every backend and reads the configured list of weights at the same position, so a pool with more backends than weights goes past the end and the process panics.",
+  "test": "modules/caddyhttp/reverseproxy/selectionpolicies_test.go",
+  "fix": "8ae69fae1e16ac8037762a6e017ed842048f6e51"
+ },
+ {
+  "kind": "introduce",
+  "repo": "rust-lang/cargo",
+  "commit": "5651d3ce4e2ca1867bd417257a73ac990ab0e632",
+  "parent": "d776263294b0e66d8cae082bdb768662f8a0d3d2",
+  "path": "src/ops/cargo_clean.rs",
+  "before": "0619f45c2439cf1c658c5ac854ec2481709b14bd",
+  "after": "fa33bb274d508b376cd1b2eefb3400ee503e3b8d",
+  "lines": [
+   744,
+   745
+  ],
+  "cause": "A link count of one is taken as proof that the file is new, but links are deleted during the walk, so the last surviving name of a file already added to the total is added a second time.",
+  "test": "tests/testsuite/clean.rs",
+  "fix": "2a5e21d6df65c6fbcf5d429d98e59f33ad526ad9"
+ },
+ {
+  "kind": "introduce",
+  "repo": "rust-lang/cargo",
+  "commit": "bc534513dd1cef1625ff30df733141971570e531",
+  "parent": "58da1cec19acf4c2f1e0537aed878cbfc27fd842",
+  "path": "src/cargo/ops/cargo_compile/mod.rs",
+  "before": "3522ef9d34ddeb393b18a4d0fbe07b499ba81947",
+  "after": "0b939d5589d14afdad6881e5ec65601f5597aaa0",
+  "lines": [
+   665,
+   666,
+   667
+  ],
+  "cause": "Only the immediate dependencies are inspected before symbols are dropped, so a crate further down the graph that was built with debug data on purpose loses it in the final binary.",
+  "test": "tests/testsuite/profile_settings.rs",
+  "fix": "c25885c06de634c13323b035ce67d8320df86e63"
+ },
+ {
+  "kind": "introduce",
+  "repo": "rust-lang/cargo",
+  "commit": "86e7c16d7602cc97e8cbfd63dd1d594868de96b6",
+  "parent": "005affe13fac7bde4e175de5babf4469c5937be1",
+  "path": "src/compiler/mod.rs",
+  "before": "d1eded447c99f736397fd76c31deea4a97289afb",
+  "after": "3d7342f116aaf040aaf2efb9afa2da7fb015c12f",
+  "lines": [
+   1850,
+   1859
+  ],
+  "cause": "The walk over search folders halts at any target flagged as a macro crate in the manifest, though an explicit crate type can make it an ordinary library, and the folders of that library's own dependencies are then missing.",
+  "test": "tests/testsuite/build.rs",
+  "fix": "01b026f0a6119442b1104b7eec298da835b22d5b"
+ },
+ {
+  "kind": "introduce",
+  "repo": "astral-sh/ruff",
+  "commit": "d444d52e2b9cc8bc9a078c2bd4ff6ff993290209",
+  "parent": "9622285ed0081fc688149f6efca87f127d9b18dd",
+  "path": "crates/ty_python_semantic/src/types/infer/builder.rs",
+  "before": "520b2e8f7841ef3f8f9a1aa78cd157837986965f",
+  "after": "a23e181e8fd8c577e9cc5e5003e3267d6678dc2c",
+  "lines": [
+   6770,
+   6771,
+   6772
+  ],
+  "cause": "Every entry of the expected signature is used as the type of one argument of the lambda, including the artificial pair that stands for a whole unsolved parameter list, so the first argument gets a bogus type.",
+  "test": "crates/ty_python_semantic/resources/mdtest/generics/pep695/paramspec.md",
+  "fix": "3067e15977ebc32b17a0851f625af4f1dad7c57d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "astral-sh/ruff",
+  "commit": "034fa1835812de7f3ac925a36504a1c4a778ec00",
+  "parent": "08cab22a1599a9f16d0cb4ceaef56a138603a6da",
+  "path": "crates/ty_python_semantic/src/types/set_theoretic.rs",
+  "before": "30afedccb22274275719113e9eaa9057949cc2ed",
+  "after": "7f340e52a3654e67374e1eb053edc72e11627d21",
+  "lines": [
+   68
+  ],
+  "cause": "The new cached step answers a self-reference with an empty value and then iterates, so for types that refer to each other the stored result flips between two shapes until the iteration limit aborts the run.",
+  "test": "crates/ty_python_semantic/resources/mdtest/named_tuple.md",
+  "fix": "4fcfa34c40898526114a8dd99ebec525335385dd"
+ },
+ {
+  "kind": "introduce",
+  "repo": "biomejs/biome",
+  "commit": "f4580289094a8fe5c85252adc3399c060bab811e",
+  "parent": "8f9dec8e8b41d480e1ef9778b0745dda80c92ce2",
+  "path": "crates/biome_js_analyze/src/lint/nursery/use_nullish_coalescing.rs",
+  "before": "5d6b4feaf44c8850aea1f1b581248891aa4f1803",
+  "after": "2b59a0801faa3c2c3ee707ad28f5b0bf43bd0b16",
+  "lines": [
+   675
+  ],
+  "cause": "The exemption compares the callee's name alone and never asks whether that name is bound locally, so an unrelated function that shadows the built-in one also silences the rule.",
+  "test": "crates/biome_js_analyze/tests/specs/nursery/useNullishCoalescing/ignoreBooleanCoercionShadowed.ts",
+  "fix": "ca039a13fb60ee7895a7eb2ef6f47170f4844738"
+ },
+ {
+  "kind": "introduce",
+  "repo": "biomejs/biome",
+  "commit": "50093fb07ab46a3b4288c1aff54a8f162df0d3de",
+  "parent": "6ea65f450eaa55b3858713c6a0a07e1389363dce",
+  "path": "crates/biome_grit_formatter/src/grit/lists/list_pattern_list.rs",
+  "before": "1ba7b0693111674203ddd307ca82cd8ad2694acc",
+  "after": "337c7242082a4967b1926bfc89ab8f92f4addf09",
+  "lines": [
+   15
+  ],
+  "cause": "The comparison counts any newline ahead of an item as an empty row, although an item that merely starts on its own row already has one, so spacing is added between items that had none.",
+  "test": "crates/biome_grit_formatter/tests/specs/grit/patterns/list_pattern_line_breaks.grit",
+  "fix": "53c3a4979c0ad3f530de0fb23f7a00a1d2125bfc"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/kafka",
+  "commit": "6fe1598e6b583938defbdc35ee3f63d108b5febc",
+  "parent": "43350274e8cc4522305a76e1099286d04d386517",
+  "path": "share-coordinator/src/main/java/org/apache/kafka/coordinator/share/ShareCoordinatorShard.java",
+  "before": "35891bddf8d94ea3e7f9773d930602e47ee7ccf9",
+  "after": "d38564fd6f84911fdcb54aed103e058fabe45375",
+  "lines": [
+   585,
+   586,
+   587,
+   591
+  ],
+  "cause": "The check for a quiet system compares two snapshot times that incremental records never touch, so once every partition has been snapshotted by the job it skips all later runs even when new changes are waiting.",
+  "test": "share-coordinator/src/test/java/org/apache/kafka/coordinator/share/ShareCoordinatorShardTest.java",
+  "fix": "f1815c1cd5a888eeb98b8367d899d40451b56f3d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/kafka",
+  "commit": "d6133f6997e0de3931f3d98b30950aeeefd23e70",
+  "parent": "62fe528f4b37def581cc664558cd35ad21603ba2",
+  "path": "connect/runtime/src/main/java/org/apache/kafka/connect/runtime/WorkerTask.java",
+  "before": "fa28a4e7b0ea94a87fd03bdc5d984a6f0fa77141",
+  "after": "1661d710a8659558d4418619f33cda97fab83797",
+  "lines": [
+   468
+  ],
+  "cause": "The gauge hands out an internal enum value and not text, so a remote monitoring client without that class on its path cannot deserialize the attribute.",
+  "test": "connect/runtime/src/test/java/org/apache/kafka/connect/runtime/WorkerTaskTest.java",
+  "fix": "db02bf715f34b7e998210b12e246973ece611459"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/kafka",
+  "commit": "c7f7169772873cc36cc344af9b0d96034ff9c774",
+  "parent": "d793e3779b2fb28474c1b9a643b688a435630ec2",
+  "path": "clients/src/main/java/org/apache/kafka/clients/consumer/internals/StreamsMembershipManager.java",
+  "before": "84ac83125bea738e4418d1c18bff743bb4590174",
+  "after": "fcb0b8ad6c69aec2bda30cd7dedc09129361827e",
+  "lines": [
+   736,
+   737
+  ],
+  "cause": "A postponed computation of new work is put in the same class as missing topics, so a member that is already running is told it is not ready and stops working on what it still owns.",
+  "test": "clients/src/test/java/org/apache/kafka/clients/consumer/internals/StreamsMembershipManagerTest.java",
+  "fix": "0e2b82223f3429759657c93bd3f2d916a5486b9d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/kafka",
+  "commit": "a9f65a5d7ff86fb31d020c7c6bb4afa48521810f",
+  "parent": "be18775af0d256ccf056551a3a6f50ec29bec53a",
+  "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/consumer/ConsumerGroup.java",
+  "before": "68851b5176ce0a0bfad94b4bc0d661016e9682d1",
+  "after": "7fabc657245dd35505ec4de39519bc9c0688e69d",
+  "lines": [
+   1118
+  ],
+  "cause": "The conversion reads each member's data through the protocol the old group has chosen, but during a rebalance none may be chosen yet and a new member may not support it, so the lookup throws.",
+  "test": "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupMetadataManagerTest.java",
+  "fix": "e235a316bc8ec8efccd50eca594c690483fc712d"
+ },
+ {
+  "kind": "introduce",
+  "repo": "apache/kafka",
+  "commit": "eb88e78373e83d060adeea19f03719bbd7c3ac5e",
+  "parent": "56d1dc1b6e12a8a325c91749485aa03bce17c7f1",
+  "path": "group-coordinator/src/main/java/org/apache/kafka/coordinator/group/GroupMetadataManager.java",
+  "before": "fc954754de15bf993ad6b0f45968652b4daf6e95",
+  "after": "718c368f9fdab1a00936e1f8b05f132cc54f9bc0",
+  "lines": [
+   4135
+  ],
+  "cause": "The lookup result is cast and used with no check, but this code runs after an asynchronous call during which the group can be removed or replaced by one of another type, so it hits a null or a bad cast.",
+  "test": "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupMetadataManagerTest.java",
+  "fix": "6cb11d9690bed0aefabddaa127b626664126b5dd"
+ },
+ {
+  "kind": "introduce",
+  "repo": "netty/netty",
+  "commit": "1590b6fd47388abd64626d85c0db68812fa5c7cf",
+  "parent": "4b1102186020f17570de8877598a5c022c42db49",
+  "path": "transport/src/main/java/io/netty/channel/SingleThreadIoEventLoop.java",
+  "before": "72fd5eb231a3d55011a16233fc551ca214f77c81",
+  "after": "2d67e59e1ea5629926e5aa99dda41d0565d47000",
+  "lines": [
+   234,
+   239
+  ],
+  "cause": "The added step after the loop runs even when an iteration has already made the same preparation, so a native transport signals its wakeup descriptor twice and the late read lands in a freed buffer.",
+  "test": "transport/src/test/java/io/netty/channel/SingleThreadIoEventLoopTest.java",
+  "fix": "a829fb2015f8a2126ad6a1295afec4330474becf"
+ },
+ {
+  "kind": "introduce",
+  "repo": "netty/netty",
+  "commit": "1026c3a48150a4b85fb71a3972dd16592753c2f5",
+  "parent": "e6ef1a4fbb35eb87100b6ffa87b7ceda75cd3b7b",
+  "path": "codec-compression/src/main/java/io/netty/handler/codec/compression/BrotliDecoder.java",
+  "before": "8808a3ebf85641d25837af489d10f3bcee5b2975",
+  "after": "054bd478c8293e5ed983266366afa50a429a32a5",
+  "lines": [
+   68,
+   79
+  ],
+  "cause": "The short constructor now feeds a configurable threshold, which users may set to zero or less, into a parameter that must be above zero, so with that setting no decoder can be created.",
+  "test": "codec-compression/src/test/java/io/netty/handler/codec/compression/BrotliDecoderTest.java",
+  "fix": "7ce562782fd11ca2f2907cec7259e48d0928c10c"
+ }
+]

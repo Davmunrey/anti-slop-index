@@ -1,16 +1,16 @@
 name: Free model benchmark
 
-# Score the scanner and a free open-weight model on the 59 development fixes or on a frozen set.
+# Score the scanner and a free open-weight model on development cases or on a frozen set.
 # Public repositories run these jobs at no cost. Nothing here needs a secret or calls a paid API.
 on:
   workflow_dispatch:
     inputs:
       set:
-        description: The development fixes, the frozen holdout, or the introducing commits (score each setup once)
+        description: Tune on dev or introduced-dev. Score each setup once on holdout or introduced, which are frozen
         required: true
         default: dev
         type: choice
-        options: [dev, holdout, introduced]
+        options: [dev, introduced-dev, holdout, introduced]
       model:
         description: Ollama model tag, for example qwen3:8b
         required: true

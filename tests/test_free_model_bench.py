@@ -85,6 +85,19 @@ class Inputs(unittest.TestCase):
         self.assertEqual(len({(r["case"], r["path"]) for r in rows}), 58)
         self.assertFalse(dev & {r["repo"] for r in rows})
 
+    def test_introduced_development_cases_share_no_project_with_any_other_set(self):
+        module = RUN["rows"].__globals__
+        self.addCleanup(module.__setitem__, "SET", module["SET"])
+        rows = {}
+        for name in module["SETS"]:
+            module["SET"] = name
+            rows[name] = module["rows"]()
+        cases = rows.pop("introduced-dev")
+        self.assertEqual(len({(r["case"], r["path"]) for r in cases}), 42)
+        self.assertEqual({r["kind"] for r in cases}, {"introduce"})
+        others = {r["repo"].lower() for found in rows.values() for r in found}
+        self.assertFalse(others & {r["repo"].lower() for r in cases})
+
     def test_introduced_set_must_be_frozen_before_it_runs(self):
         module = RUN["rows"].__globals__
         with mock.patch.dict(module, {"SET": "introduced", "INTRODUCED_MANIFESTS": {}}), \

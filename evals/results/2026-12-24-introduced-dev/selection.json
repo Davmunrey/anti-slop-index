@@ -1,0 +1,332 @@
+{
+ "window": {
+  "from": "2025-01-01",
+  "to": "2026-11-30",
+  "date": "committer date in its own time zone, default branch, first parent"
+ },
+ "introducer_min_date": "2024-01-01 (committer date)",
+ "reasons": {
+  "1_not_a_bug_fix": "The message does not say the change fixes a defect.",
+  "2_not_one_production_file": "The commit does not change exactly one production source file in the project's language.",
+  "3_no_test_change": "The commit adds or changes no test.",
+  "4_production_diff_over_40_lines": "The production file diff changes more than 40 lines.",
+  "5_fix_changes_no_faulty_line": "The fix only adds logic; any removed or changed lines are not the faulty logic.",
+  "6_introducer_before_2024": "The faulty logic was written before 2024-01-01, after following moves and reformatting back.",
+  "7_no_single_introducer_or_cause_unclear": "No single commit introduced the defect, the defect is older than the commit that last wrote the lines, or the cause cannot be stated from the diffs and the regression test.",
+  "8_file_added_by_introducer": "The introducing commit created the file.",
+  "9_introducer_diff_over_300_lines": "The introducing commit changes more than 300 lines in the file.",
+  "10_defect_written_in_another_file": "The faulty logic was written in a different file and later moved.",
+  "11_introducing_change_already_taken": "The same introducing commit and file is already a case."
+ },
+ "projects": [
+  {
+   "repo": "psf/black",
+   "language": "Python",
+   "role": "listed",
+   "examined": 34,
+   "taken": 3,
+   "skipped": {
+    "1_not_a_bug_fix": 3,
+    "2_not_one_production_file": 12,
+    "3_no_test_change": 3,
+    "5_fix_changes_no_faulty_line": 4,
+    "6_introducer_before_2024": 5,
+    "7_no_single_introducer_or_cause_unclear": 3,
+    "9_introducer_diff_over_300_lines": 1
+   }
+  },
+  {
+   "repo": "aio-libs/aiohttp",
+   "language": "Python",
+   "role": "listed",
+   "examined": 336,
+   "taken": 2,
+   "skipped": {
+    "1_not_a_bug_fix": 18,
+    "2_not_one_production_file": 296,
+    "3_no_test_change": 2,
+    "4_production_diff_over_40_lines": 3,
+    "5_fix_changes_no_faulty_line": 4,
+    "6_introducer_before_2024": 9,
+    "7_no_single_introducer_or_cause_unclear": 2
+   }
+  },
+  {
+   "repo": "sqlalchemy/sqlalchemy",
+   "language": "Python",
+   "role": "listed",
+   "examined": 66,
+   "taken": 2,
+   "skipped": {
+    "1_not_a_bug_fix": 13,
+    "2_not_one_production_file": 35,
+    "3_no_test_change": 6,
+    "4_production_diff_over_40_lines": 1,
+    "5_fix_changes_no_faulty_line": 3,
+    "6_introducer_before_2024": 4,
+    "7_no_single_introducer_or_cause_unclear": 1,
+    "10_defect_written_in_another_file": 1
+   }
+  },
+  {
+   "repo": "sveltejs/svelte",
+   "language": "JavaScript",
+   "role": "listed",
+   "examined": 88,
+   "taken": 3,
+   "skipped": {
+    "1_not_a_bug_fix": 5,
+    "2_not_one_production_file": 42,
+    "3_no_test_change": 11,
+    "4_production_diff_over_40_lines": 5,
+    "5_fix_changes_no_faulty_line": 6,
+    "6_introducer_before_2024": 1,
+    "7_no_single_introducer_or_cause_unclear": 7,
+    "8_file_added_by_introducer": 5,
+    "9_introducer_diff_over_300_lines": 3
+   }
+  },
+  {
+   "repo": "prettier/prettier",
+   "language": "JavaScript",
+   "role": "listed",
+   "examined": 566,
+   "taken": 2,
+   "skipped": {
+    "1_not_a_bug_fix": 41,
+    "2_not_one_production_file": 443,
+    "3_no_test_change": 36,
+    "4_production_diff_over_40_lines": 1,
+    "5_fix_changes_no_faulty_line": 15,
+    "6_introducer_before_2024": 19,
+    "7_no_single_introducer_or_cause_unclear": 5,
+    "8_file_added_by_introducer": 4
+   }
+  },
+  {
+   "repo": "webpack/webpack",
+   "language": "JavaScript",
+   "role": "listed",
+   "examined": 31,
+   "taken": 2,
+   "skipped": {
+    "1_not_a_bug_fix": 1,
+    "2_not_one_production_file": 19,
+    "4_production_diff_over_40_lines": 5,
+    "5_fix_changes_no_faulty_line": 1,
+    "7_no_single_introducer_or_cause_unclear": 1,
+    "8_file_added_by_introducer": 1,
+    "9_introducer_diff_over_300_lines": 1
+   }
+  },
+  {
+   "repo": "vitest-dev/vitest",
+   "language": "TypeScript",
+   "role": "listed",
+   "examined": 122,
+   "taken": 3,
+   "skipped": {
+    "1_not_a_bug_fix": 9,
+    "2_not_one_production_file": 74,
+    "3_no_test_change": 7,
+    "4_production_diff_over_40_lines": 1,
+    "5_fix_changes_no_faulty_line": 7,
+    "6_introducer_before_2024": 4,
+    "7_no_single_introducer_or_cause_unclear": 12,
+    "8_file_added_by_introducer": 4,
+    "9_introducer_diff_over_300_lines": 1
+   }
+  },
+  {
+   "repo": "typescript-eslint/typescript-eslint",
+   "language": "TypeScript",
+   "role": "listed",
+   "examined": 116,
+   "taken": 2,
+   "skipped": {
+    "1_not_a_bug_fix": 7,
+    "2_not_one_production_file": 84,
+    "3_no_test_change": 3,
+    "4_production_diff_over_40_lines": 1,
+    "5_fix_changes_no_faulty_line": 5,
+    "6_introducer_before_2024": 7,
+    "7_no_single_introducer_or_cause_unclear": 4,
+    "8_file_added_by_introducer": 2,
+    "9_introducer_diff_over_300_lines": 1
+   }
+  },
+  {
+   "repo": "withastro/astro",
+   "language": "TypeScript",
+   "role": "listed",
+   "examined": 58,
+   "taken": 2,
+   "skipped": {
+    "1_not_a_bug_fix": 7,
+    "2_not_one_production_file": 27,
+    "3_no_test_change": 2,
+    "4_production_diff_over_40_lines": 3,
+    "5_fix_changes_no_faulty_line": 7,
+    "6_introducer_before_2024": 4,
+    "8_file_added_by_introducer": 5,
+    "10_defect_written_in_another_file": 1
+   }
+  },
+  {
+   "repo": "prometheus/prometheus",
+   "language": "Go",
+   "role": "listed",
+   "examined": 306,
+   "taken": 3,
+   "skipped": {
+    "1_not_a_bug_fix": 53,
+    "2_not_one_production_file": 199,
+    "3_no_test_change": 12,
+    "4_production_diff_over_40_lines": 7,
+    "5_fix_changes_no_faulty_line": 9,
+    "6_introducer_before_2024": 16,
+    "7_no_single_introducer_or_cause_unclear": 5,
+    "8_file_added_by_introducer": 1,
+    "10_defect_written_in_another_file": 1
+   }
+  },
+  {
+   "repo": "grpc/grpc-go",
+   "language": "Go",
+   "role": "listed",
+   "examined": 61,
+   "taken": 2,
+   "skipped": {
+    "1_not_a_bug_fix": 12,
+    "2_not_one_production_file": 29,
+    "3_no_test_change": 6,
+    "4_production_diff_over_40_lines": 4,
+    "5_fix_changes_no_faulty_line": 2,
+    "6_introducer_before_2024": 3,
+    "8_file_added_by_introducer": 1,
+    "9_introducer_diff_over_300_lines": 2
+   }
+  },
+  {
+   "repo": "caddyserver/caddy",
+   "language": "Go",
+   "role": "listed",
+   "examined": 159,
+   "taken": 2,
+   "skipped": {
+    "1_not_a_bug_fix": 55,
+    "2_not_one_production_file": 54,
+    "3_no_test_change": 3,
+    "4_production_diff_over_40_lines": 8,
+    "5_fix_changes_no_faulty_line": 8,
+    "6_introducer_before_2024": 16,
+    "7_no_single_introducer_or_cause_unclear": 11,
+    "8_file_added_by_introducer": 2
+   }
+  },
+  {
+   "repo": "rust-lang/cargo",
+   "language": "Rust",
+   "role": "listed",
+   "examined": 133,
+   "taken": 3,
+   "skipped": {
+    "1_not_a_bug_fix": 5,
+    "2_not_one_production_file": 89,
+    "3_no_test_change": 17,
+    "4_production_diff_over_40_lines": 4,
+    "5_fix_changes_no_faulty_line": 3,
+    "6_introducer_before_2024": 5,
+    "7_no_single_introducer_or_cause_unclear": 1,
+    "8_file_added_by_introducer": 4,
+    "9_introducer_diff_over_300_lines": 1,
+    "10_defect_written_in_another_file": 1
+   }
+  },
+  {
+   "repo": "astral-sh/ruff",
+   "language": "Rust",
+   "role": "listed",
+   "examined": 494,
+   "taken": 2,
+   "skipped": {
+    "1_not_a_bug_fix": 27,
+    "2_not_one_production_file": 287,
+    "3_no_test_change": 142,
+    "4_production_diff_over_40_lines": 12,
+    "5_fix_changes_no_faulty_line": 6,
+    "6_introducer_before_2024": 7,
+    "7_no_single_introducer_or_cause_unclear": 6,
+    "8_file_added_by_introducer": 2,
+    "9_introducer_diff_over_300_lines": 3
+   }
+  },
+  {
+   "repo": "biomejs/biome",
+   "language": "Rust",
+   "role": "listed",
+   "examined": 386,
+   "taken": 2,
+   "skipped": {
+    "1_not_a_bug_fix": 5,
+    "2_not_one_production_file": 316,
+    "3_no_test_change": 15,
+    "4_production_diff_over_40_lines": 12,
+    "5_fix_changes_no_faulty_line": 13,
+    "6_introducer_before_2024": 4,
+    "7_no_single_introducer_or_cause_unclear": 7,
+    "8_file_added_by_introducer": 10,
+    "9_introducer_diff_over_300_lines": 2
+   }
+  },
+  {
+   "repo": "apache/kafka",
+   "language": "Java",
+   "role": "listed",
+   "examined": 186,
+   "taken": 5,
+   "skipped": {
+    "1_not_a_bug_fix": 14,
+    "2_not_one_production_file": 117,
+    "3_no_test_change": 21,
+    "4_production_diff_over_40_lines": 13,
+    "5_fix_changes_no_faulty_line": 2,
+    "6_introducer_before_2024": 8,
+    "7_no_single_introducer_or_cause_unclear": 5,
+    "9_introducer_diff_over_300_lines": 1
+   }
+  },
+  {
+   "repo": "netty/netty",
+   "language": "Java",
+   "role": "listed",
+   "examined": 75,
+   "taken": 2,
+   "skipped": {
+    "1_not_a_bug_fix": 3,
+    "2_not_one_production_file": 39,
+    "3_no_test_change": 1,
+    "4_production_diff_over_40_lines": 7,
+    "5_fix_changes_no_faulty_line": 5,
+    "6_introducer_before_2024": 15,
+    "7_no_single_introducer_or_cause_unclear": 1,
+    "8_file_added_by_introducer": 2
+   }
+  },
+  {
+   "repo": "mockito/mockito",
+   "language": "Java",
+   "role": "listed",
+   "examined": 159,
+   "taken": 0,
+   "skipped": {
+    "1_not_a_bug_fix": 3,
+    "2_not_one_production_file": 129,
+    "3_no_test_change": 17,
+    "4_production_diff_over_40_lines": 1,
+    "5_fix_changes_no_faulty_line": 4,
+    "6_introducer_before_2024": 5
+   }
+  }
+ ]
+}
